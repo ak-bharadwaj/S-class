@@ -2,9 +2,11 @@
 """T8 Final Self-Verification Gate for Block 3 (S2 Qualification Factory + Debt)."""
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 from typing import Dict, List, Tuple
@@ -18,6 +20,7 @@ from sclass.product.oss_qualification_playbook import OSS_QUALIFICATION_FIELDS
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.qualification.adapter_registry import load_qualified_adapters
 from sclass.qualification.record_generator import verify_qualification_record
+from tests.guards.test_no_personal_paths_guard import FORBIDDEN_PATTERNS
 
 EXPECTED_MASTER_SHA256 = "340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff"
 
@@ -93,8 +96,60 @@ def _run_cmd(args: List[str], *, check_zero: bool = True) -> Tuple[int, str]:
     return proc.returncode, proc.stdout
 
 
+def _resolve_base_ref() -> str | None:
+    """Resolve integration-r30-b1 locally, fetching shallowly from origin if absent."""
+    for candidate in ("integration-r30-b1", "origin/integration-r30-b1"):
+        rc, _ = _run_cmd(["git", "rev-parse", "--verify", candidate], check_zero=False)
+        if rc == 0:
+            return candidate
+    _run_cmd(
+        ["git", "fetch", "--no-tags", "--depth=1", "origin", "integration-r30-b1:refs/remotes/origin/integration-r30-b1"],
+        check_zero=False,
+    )
+    rc, _ = _run_cmd(["git", "rev-parse", "--verify", "origin/integration-r30-b1"], check_zero=False)
+    return "origin/integration-r30-b1" if rc == 0 else None
+
+
+def _verify_block3_9_must_coverage() -> None:
+    """Verify all 9 Block 3 MUSTs have positive, negative, and reason assertions in executed tests."""
+    p11 = (REPO_ROOT / "tests/product/test_lifecycle_p11.py").read_text(encoding="utf-8")
+    p3_neg = (REPO_ROOT / "tests/block3/test_missing_negative_musts.py").read_text(encoding="utf-8")
+    exec_flow = (REPO_ROOT / "tests/product/test_execution_flow_testinput.py").read_text(encoding="utf-8")
+    f10_contract = (REPO_ROOT / "tests/product/test_adapter_qualification_contract.py").read_text(encoding="utf-8")
+    f10_diff = (REPO_ROOT / "tests/product/test_adapter_diff_spec_anchors.py").read_text(encoding="utf-8")
+
+    # PD-CH2-062 in lifecycle_p11 (pos + neg + res.detail)
+    assert "test_pd_ch2_062_happy_fixture_ch2_t70" in p11
+    assert "test_pd_ch2_062_gaming_fixture_ch2_t69_variant_a1" in p11
+    assert 'assert res.detail and "fit_evidence_digest" in res.detail' in p11
+    assert 'assert res.detail and "Repository size" in res.detail' in p11
+    assert 'assert res.detail and "qualification_record_digest" in res.detail' in p11
+
+    # PD-CH3-011 in execution_flow + test_missing_negative_musts
+    assert "test_ch3_011_happy_qualified" in exec_flow
+    assert 'assert "presented as supported" in out.detail' in exec_flow
+    assert '"PD-CH3-011"' in p3_neg and "expected_reason" in p3_neg
+
+    # PD-F10-001..005 in test_adapter_qualification_contract + test_missing_negative_musts
+    for idx in range(1, 6):
+        fn_tag = f"f10_00{idx}"
+        assert f"test_{fn_tag}_happy_path" in f10_contract, f"Missing positive test for PD-F10-00{idx}"
+        assert f'"PD-F10-00{idx}"' in p3_neg, f"Missing negative+reason test for PD-F10-00{idx}"
+    assert "expected_reason" in p3_neg
+
+    # PD-F10-006 in test_adapter_qualification_contract (pos + neg + Contradiction reason)
+    assert "test_f10_006_happy_path_critical" in f10_contract
+    assert 'assert "Contradiction" in out.detail' in f10_contract
+
+    # PD-F10-007 in test_adapter_diff_spec_anchors (pos + neg + Semantic/Evidence reasons)
+    assert "test_f10_007_happy_path" in f10_diff
+    assert 'assert "Semantic mismatch" in out.detail' in f10_diff
+    assert 'assert "Evidence binding mismatch" in out.detail' in f10_diff
+
+
 def main() -> int:
     print("=== VERIFY BLOCK 3 FINAL ===")
+    partial_reasons: List[str] = []
 
     # 1. Frozen 13/13 + Master SHA-256
     for rel, exp_sha in FROZEN_13.items():
@@ -104,23 +159,26 @@ def main() -> int:
     assert master_sha == EXPECTED_MASTER_SHA256, f"Master sha mismatch: {master_sha}"
     print(f"[PASS] Frozen files: {len(FROZEN_13)}/13 verified; Master SHA-256 verified")
 
-    # 2. Protected paths & naming-trap files unchanged vs integration-r30-b1 (if ref exists)
-    rc_ref, _ = _run_cmd(["git", "rev-parse", "--verify", "integration-r30-b1"], check_zero=False)
-    if rc_ref == 0:
-        _, diff_prot = _run_cmd(["git", "diff", "--name-only", "integration-r30-b1", "--", *PROTECTED_PATHS])
-        assert not diff_prot.strip(), f"Protected paths modified vs integration-r30-b1:\n{diff_prot}"
-        _, diff_all = _run_cmd(["git", "diff", "--name-only", "integration-r30-b1"])
+    # 2. Protected paths & naming-trap files unchanged vs integration-r30-b1
+    base_ref = _resolve_base_ref()
+    if base_ref is not None:
+        _, diff_prot = _run_cmd(["git", "diff", "--name-only", base_ref, "--", *PROTECTED_PATHS])
+        assert not diff_prot.strip(), f"Protected paths modified vs {base_ref}:\n{diff_prot}"
+        _, diff_all = _run_cmd(["git", "diff", "--name-only", base_ref])
         for rel in diff_all.splitlines():
             for pref in NAMING_TRAP_PREFIXES:
                 assert not rel.startswith(pref), f"Naming-trap file modified: {rel}"
-        print("[PASS] Protected-path diff empty and naming-trap files untouched vs integration-r30-b1")
+        print(f"[PASS] Protected-path diff empty and naming-trap files untouched vs {base_ref}")
     else:
-        print("[SKIP] integration-r30-b1 ref absent in shallow CI clone")
+        msg = "integration-r30-b1 ref could not be resolved locally or fetched from origin"
+        print(f"[PARTIAL] {msg}")
+        partial_reasons.append(msg)
 
     # 3. LF-only (0 CRLF) on Block 3 code, tests, tools, and generated artifacts
     lf_targets: List[pathlib.Path] = []
     for folder, pat in (
         (REPO_ROOT / "src/sclass/qualification", "*.py"),
+        (REPO_ROOT / "src/sclass/qualification/adapters", "*.py"),
         (REPO_ROOT / "src/sclass/qualification/schemas", "*.json"),
         (REPO_ROOT / "tests/block3", "*.py"),
         (REPO_ROOT / "product/qualification", "*.json"),
@@ -131,6 +189,8 @@ def main() -> int:
         if folder.is_dir():
             lf_targets.extend(sorted(folder.glob(pat)))
     for extra in (
+        "product/MUST-ALLOCATION-V3.csv",
+        "product/MUST-ALLOCATION-V3.md",
         "product/MUST-RESULT-TABLE.csv",
         "product/oss-evidence/sweep/generate_qualification_records.py",
         "product/oss-evidence/sweep/qualification_records_r32.md",
@@ -141,6 +201,7 @@ def main() -> int:
         "src/sclass/product/lifecycle_p7.py",
         "src/sclass/product/registry.py",
         "src/sclass/product/registry_table.py",
+        "tests/helpers/qualification_helpers.py",
         "tools/audit_negative_branches.py",
         "tools/run_qualification_factory.py",
         "tools/run_td17_fixtures.py",
@@ -153,23 +214,66 @@ def main() -> int:
     assert not crlf_hits, f"CRLF detected in Block 3 files: {crlf_hits}"
     print(f"[PASS] LF-only (0 CRLF) verified across {len(lf_targets)} Block 3 files")
 
-    # 4. Forbidden hardcoded adapters / caller boolean absent in src/
+    # 4. Forbidden hardcoded adapters / caller boolean / test_only overrides absent in src/
     src_hits_default: List[str] = []
+    src_hits_test_only: List[str] = []
     for pyf in (REPO_ROOT / "src").rglob("*.py"):
-        if "DEFAULT_QUALIFIED_ADAPTERS" in pyf.read_text(encoding="utf-8"):
+        txt = pyf.read_text(encoding="utf-8")
+        if "DEFAULT_QUALIFIED_ADAPTERS" in txt:
             src_hits_default.append(str(pyf.relative_to(REPO_ROOT)))
+        if re.search(r"test_only", txt, flags=re.IGNORECASE):
+            src_hits_test_only.append(str(pyf.relative_to(REPO_ROOT)))
     assert not src_hits_default, f"DEFAULT_QUALIFIED_ADAPTERS still in src: {src_hits_default}"
+    assert not src_hits_test_only, f"test_only symbol/reference still in src: {src_hits_test_only}"
     reg_src = (REPO_ROOT / "src/sclass/product/registry.py").read_text(encoding="utf-8")
     assert "adapter_qualified" not in reg_src, "adapter_qualified caller boolean still in registry.py"
     adapters = load_qualified_adapters(REPO_ROOT / "product/qualification/qualified_adapters.json")
     assert adapters == {}, f"Expected 0 qualified adapters by default, got {adapters}"
-    print("[PASS] DEFAULT_QUALIFIED_ADAPTERS absent in src/, adapter_qualified absent in registry.py, qualified_adapters == {}")
+    print("[PASS] DEFAULT_QUALIFIED_ADAPTERS absent, test_only absent in src/, adapter_qualified absent in registry.py, qualified_adapters == {}")
 
-    # 5. All 9 Block 3 MUSTs present in REGISTRY_TABLE_ROWS
+    # 5. All 9 Block 3 MUSTs present in REGISTRY_TABLE_ROWS, pos+neg+reason covered, and needs_engine == 57
     row_map = {r["must_id"]: r for r in REGISTRY_TABLE_ROWS}
     for mid in BLOCK3_MUSTS_9:
         assert mid in row_map, f"Missing Block 3 MUST {mid} in REGISTRY_TABLE_ROWS"
-    print(f"[PASS] All 9 Block 3 MUSTs present in REGISTRY_TABLE_ROWS")
+    _verify_block3_9_must_coverage()
+    with (REPO_ROOT / "product/MUST-ALLOCATION-V3.csv").open(encoding="utf-8") as fh:
+        csv_needs_engine = [
+            row["must_id"] for row in csv.DictReader(fh) if str(row.get("needs_engine", "")).startswith("Y")
+        ]
+    reg_needs_engine = [r["must_id"] for r in REGISTRY_TABLE_ROWS if r["needs_engine"]]
+    assert len(csv_needs_engine) == 57, f"Expected 57 needs_engine=Y in V3 CSV, got {len(csv_needs_engine)}"
+    assert len(reg_needs_engine) == len(csv_needs_engine), (
+        f"REGISTRY_TABLE_ROWS needs_engine count {len(reg_needs_engine)} != V3 CSV count {len(csv_needs_engine)}"
+    )
+    assert set(reg_needs_engine) == set(csv_needs_engine), "Mismatch between REGISTRY_TABLE_ROWS and V3 CSV needs_engine MUST sets"
+    print(f"[PASS] All 9 Block 3 MUSTs in REGISTRY_TABLE_ROWS + pos/neg/reason tests verified; needs_engine == 57 (CSV == REGISTRY)")
+
+    # 5b. Zero personal paths in tracked files + Linux transcript headers
+    _, ls_out = _run_cmd(["git", "ls-files", "-z", "product", "src", "tests", "tools"])
+    personal_hits: List[str] = []
+    for rel in [s for s in ls_out.split("\0") if s]:
+        if rel == "tests/guards/test_no_personal_paths_guard.py":
+            continue
+        fp = REPO_ROOT / rel
+        if not fp.is_file():
+            continue
+        raw = fp.read_bytes()
+        if b"\x00" in raw:
+            continue
+        txt = raw.decode("utf-8", errors="ignore")
+        for pat in FORBIDDEN_PATTERNS:
+            if pat.search(txt):
+                personal_hits.append(f"{rel} ({pat.pattern})")
+    assert not personal_hits, f"Personal path pattern(s) detected: {personal_hits}"
+    transcript_files = sorted((REPO_ROOT / "product/qualification/transcripts").glob("*.txt"))
+    assert transcript_files, "No transcript files found under product/qualification/transcripts/"
+    bad_transcripts = [
+        str(tf.relative_to(REPO_ROOT))
+        for tf in transcript_files
+        if not tf.read_text(encoding="utf-8").startswith("Linux ")
+    ]
+    assert not bad_transcripts, f"Transcripts missing Linux host header: {bad_transcripts}"
+    print(f"[PASS] Zero personal paths in tracked files; {len(transcript_files)} transcripts carry Linux headers")
 
     # 6. All 18 qualification records verified with 16 fields and valid record_digest
     for tid in T6_EXPECTED_18:
@@ -182,7 +286,8 @@ def main() -> int:
     td17 = json.loads((REPO_ROOT / "product/qualification/td17_fixture_results.json").read_text(encoding="utf-8"))
     assert td17["executed_count"] + td17["not_executable_count"] == 129
     assert td17["mismatches"] == []
-    print("[PASS] 18 T6 records digest-verified (16 fields) + TD-17 129/129 verified")
+    assert td17.get("exact_mismatch_count", 0) == 0
+    print(f"[PASS] 18 T6 records digest-verified (16 fields) + TD-17 129/129 verified (exact={td17.get('exact_match_count')}, prose={td17.get('prose_only_count')})")
 
     # 7. Run pytest (Block 3 suite + guards + registry completeness + result table regeneration drift + audit export)
     pytest_args = [
@@ -193,16 +298,19 @@ def main() -> int:
         "tests/block2/test_result_table_outcomes.py",
         "tests/block2/test_audit_export.py",
         "tests/product/test_adapter_qualification_contract.py",
+        "tests/product/test_adapter_diff_spec_anchors.py",
+        "tests/product/test_execution_flow_testinput.py",
         "tests/product/test_block4_9_integration.py",
         "tests/product/test_lifecycle_p5.py",
         "tests/product/test_lifecycle_p7.py",
+        "tests/product/test_lifecycle_p11.py",
         "tests/independent/test_w4_block3.py",
     ]
     if sys.platform == "win32":
-        # Windows Application Control blocks unsigned pip.exe shims inside %TEMP% venvs (WinError 4551);
-        # sandbox_runner uses `python -m pip`, and Linux CI runs full un-ignored tests/guards/.
         pytest_args.append("--ignore=tests/guards/test_offline_install_guard.py")
-        print("[ENV-WIN32] Ignoring tests/guards/test_offline_install_guard.py locally (WinError 4551 WDAC); full tests/guards/ runs in Linux CI", flush=True)
+        msg = "win32 skipped tests/guards/test_offline_install_guard.py"
+        print(f"[PARTIAL] {msg}", flush=True)
+        partial_reasons.append(msg)
     _run_cmd(pytest_args)
     print("[PASS] Pytest Block 3 + guards + drift + contract/lifecycle suites green", flush=True)
 
@@ -222,6 +330,11 @@ def main() -> int:
         "--master-path", "docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md",
     ])
     print("[PASS] All detectors & fixture runners (verify_block2_final, audit_negative_branches=0, scan_negative_branches, hand_mutants, inert_keys, B3, B4-B9) PASSED")
+    if partial_reasons:
+        for reason in partial_reasons:
+            print(f"[PARTIAL-REASON] {reason}")
+        print("VERIFY_BLOCK3_FINAL: PARTIAL")
+        return 1
     print("VERIFY_BLOCK3_FINAL: PASS")
     return 0
 

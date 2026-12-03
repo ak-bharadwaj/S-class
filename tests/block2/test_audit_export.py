@@ -24,7 +24,10 @@ from sclass.product.audit_export import (
     write_audit_bundle,
 )
 from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
-from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+from tests.helpers.qualification_helpers import (
+    attach_test_adapter_ref,
+    use_test_only_qualified_registry,
+)
 import sclass.cli
 
 
@@ -36,7 +39,7 @@ def _build_66_pair_records() -> list[dict]:
     records = []
     with use_test_only_qualified_registry():
         for fix in pairs:
-            ev = PAIR_EVIDENCE_INPUTS.get(fix.fixture_id, {})
+            ev = attach_test_adapter_ref(fix.must_id, PAIR_EVIDENCE_INPUTS.get(fix.fixture_id, {}))
             out = evaluate(fix.must_id, ev, authority=REGISTRY_AUTHORITY)
             records.append(
                 {

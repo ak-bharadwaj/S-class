@@ -7,7 +7,6 @@ from sclass.qualification.adapter_registry import (
     is_adapter_qualified,
     load_qualified_adapters,
     register_qualified_adapter,
-    test_only_qualified_registry,
     write_empty_registry,
 )
 from sclass.qualification.conformance_runner import (
@@ -84,7 +83,6 @@ __all__ = [
     "is_adapter_qualified",
     "load_qualified_adapters",
     "register_qualified_adapter",
-    "test_only_qualified_registry",
     "verify_qualification_record",
     "write_empty_registry",
 ]

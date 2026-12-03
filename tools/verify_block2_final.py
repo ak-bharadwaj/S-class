@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
-for d in (str(REPO_ROOT / "src"), str(REPO_ROOT / "tools")):
+for d in (str(REPO_ROOT), str(REPO_ROOT / "src"), str(REPO_ROOT / "tools")):
     if d not in sys.path:
         sys.path.insert(0, d)
 
@@ -72,7 +72,10 @@ def main() -> int:
     )
 
     # 6. Audit export reconstruction
-    from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+    from tests.helpers.qualification_helpers import (
+        attach_test_adapter_ref,
+        use_test_only_qualified_registry,
+    )
 
     pairs, _ = fixture_runner.parse_master_fixtures(master, fixture_runner.DEFAULT_MASTER_SHA256)
     with use_test_only_qualified_registry():
@@ -80,8 +83,12 @@ def main() -> int:
             {
                 "must_id": p.must_id,
                 "fixture_id": p.fixture_id,
-                "inputs": PAIR_EVIDENCE_INPUTS.get(p.fixture_id, {}),
-                "output": evaluate(p.must_id, PAIR_EVIDENCE_INPUTS.get(p.fixture_id, {}), authority=REGISTRY_AUTHORITY),
+                "inputs": attach_test_adapter_ref(p.must_id, PAIR_EVIDENCE_INPUTS.get(p.fixture_id, {})),
+                "output": evaluate(
+                    p.must_id,
+                    attach_test_adapter_ref(p.must_id, PAIR_EVIDENCE_INPUTS.get(p.fixture_id, {})),
+                    authority=REGISTRY_AUTHORITY,
+                ),
             }
             for p in pairs
         ]

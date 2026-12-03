@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 from sclass.product.gate import GateOutput, GateState
-from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+from tests.helpers.qualification_helpers import use_test_only_qualified_registry
 import sclass.product.f4_lane_selection as f4
 import sclass.product.f8_step_pack as f8
 import sclass.product.replay as rep

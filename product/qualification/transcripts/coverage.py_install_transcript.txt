@@ -1,5 +1,21 @@
-[sclass-sandbox] isolation_mode=UNISOLATED
-[sclass-sandbox] cmd=C:\Users\dorni\AppData\Local\Temp\sclass_s2_venv_3aicvsid\venv\Scripts\python.exe -m pip install --disable-pip-version-check --no-input --require-hashes --no-deps --no-index --find-links C:\Users\dorni\AppData\Local\Temp\sclass_t6_wheels_k5ugckkb\coverage.py -r C:\Users\dorni\AppData\Local\Temp\sclass_t6_wheels_k5ugckkb\coverage.py\coverage.py.lock
-Looking in links: c:\Users\dorni\AppData\Local\Temp\sclass_t6_wheels_k5ugckkb\coverage.py
-ERROR: Could not find a version that satisfies the requirement coverage==7.17.5 (from versions: none)
-ERROR: No matching distribution found for coverage==7.17.5
+Linux AK 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux
+bwrap: bubblewrap 0.11.1
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+[sclass-sandbox] isolation_mode=BUBBLEWRAP
+[sclass-sandbox] cmd=/usr/bin/bwrap --ro-bind / / --tmpfs /tmp --dev /dev --proc /proc --bind /tmp/sclass_s2_venv_wy263u3c /tmp/sclass_s2_venv_wy263u3c --setenv TMPDIR /tmp/sclass_s2_venv_wy263u3c/pip-tmp --setenv TEMP /tmp/sclass_s2_venv_wy263u3c/pip-tmp --setenv TMP /tmp/sclass_s2_venv_wy263u3c/pip-tmp --setenv HOME /tmp/sclass_s2_venv_wy263u3c/pip-tmp --unshare-pid --die-with-parent --ro-bind /tmp/sclass_t6_wheels_t_awmp4x/coverage.py /tmp/sclass_t6_wheels_t_awmp4x/coverage.py --ro-bind /tmp/sclass_t6_wheels_t_awmp4x/coverage.py/coverage.py.lock /tmp/sclass_t6_wheels_t_awmp4x/coverage.py/coverage.py.lock --unshare-net -- /tmp/sclass_s2_venv_wy263u3c/venv/bin/python -m pip install --disable-pip-version-check --no-input --no-cache-dir --require-hashes --no-deps --no-index --find-links /tmp/sclass_t6_wheels_t_awmp4x/coverage.py -r /tmp/sclass_t6_wheels_t_awmp4x/coverage.py/coverage.py.lock
+Looking in links: /tmp/sclass_t6_wheels_t_awmp4x/coverage.py
+Processing /tmp/sclass_t6_wheels_t_awmp4x/coverage.py/coverage-7.17.5-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r /tmp/sclass_t6_wheels_t_awmp4x/coverage.py/coverage.py.lock (line 1))
+Installing collected packages: coverage
+Successfully installed coverage-7.17.5

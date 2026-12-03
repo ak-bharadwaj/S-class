@@ -6,13 +6,16 @@ import ast
 import hashlib
 import inspect
 import json
+import os
 import pathlib
+import platform
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Mapping, Optional, Tuple
@@ -23,7 +26,27 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from sclass.qualification.adapter_registry import write_empty_registry
-from sclass.qualification.f10_validation import canonical_json, compute_sha256_json
+from sclass.qualification.adapters.jsonschema_adapter_v1 import (
+    ADAPTER_CATEGORY as JS_CATEGORY,
+    ADAPTER_ID as JS_ADAPTER_ID,
+    compute_jsonschema_adapter_digest,
+    get_jsonschema_version,
+)
+from sclass.qualification.adapters.jsonschema_reference import (
+    INDEPENDENT_SECOND_REFERENCE_ID,
+    JSONSCHEMA_A1_REFERENCE_FIXTURES,
+    evaluate_jsonschema_independent_ref,
+)
+from sclass.qualification.conformance_runner import (
+    ConformanceSuiteResult,
+    ConformanceVerdict,
+    run_conformance_suite,
+)
+from sclass.qualification.f10_validation import (
+    canonical_json,
+    compute_sha256_json,
+    detect_differential_disagreement,
+)
 from sclass.qualification.facts import FactsVerificationResult, verify_facts_row
 from sclass.qualification.record_generator import (
     compute_record_generator_sha256,
@@ -206,9 +229,113 @@ def _fetch_json(url: str) -> Dict[str, Any]:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _collect_host_metadata() -> Dict[str, Any]:
+    try:
+        uname_a = subprocess.check_output(["uname", "-a"], text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:
+        uname_a = " ".join(platform.uname())
+    os_rel_path = pathlib.Path("/etc/os-release")
+    if os_rel_path.is_file():
+        os_rel_lines = [ln for ln in os_rel_path.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    else:
+        os_rel_lines = [f"SYSTEM={platform.system()}", f"RELEASE={platform.release()}"]
+    bwrap_bin = shutil.which("bwrap")
+    bwrap_ver = "UNAVAILABLE"
+    if bwrap_bin:
+        try:
+            bwrap_ver = subprocess.check_output([bwrap_bin, "--version"], text=True, stderr=subprocess.DEVNULL).strip()
+        except Exception:
+            bwrap_ver = "PRESENT_VERSION_UNKNOWN"
+    return {
+        "platform": sys.platform,
+        "uname_a": uname_a,
+        "os_release_lines": os_rel_lines,
+        "bwrap_available": bool(bwrap_bin),
+        "bwrap_version": bwrap_ver,
+    }
+
+
+def _sanitize_text(text: str) -> str:
+    """Remove repo/host path prefixes before persisting transcripts or captures."""
+    out = text.replace(str(REPO_ROOT), "<REPO_ROOT>")
+    out = re.sub(r"[A-Za-z]:\\Users\\[^\\/\s]+", "<HOST_HOME>", out)
+    out = re.sub(r"/mnt/[a-z]/Users/[^/\s]+", "<HOST_HOME>", out)
+    return out
+
+
+def _get_github_token() -> Optional[str]:
+    tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if tok:
+        return tok.strip()
+    for candidate in ("gh", "/mnt/c/Program Files/GitHub CLI/gh.exe"):
+        if candidate == "gh" and not shutil.which("gh"):
+            continue
+        if candidate.startswith("/") and not pathlib.Path(candidate).is_file():
+            continue
+        try:
+            res = subprocess.check_output([candidate, "auth", "token"], text=True, stderr=subprocess.DEVNULL).strip()
+            if res:
+                return res
+        except Exception:
+            continue
+    return None
+
+
+_GH_TOKEN_CACHE: Optional[str] = None
+_GH_TOKEN_CHECKED = False
+
+
 def _gh_api(endpoint: str) -> Any:
-    out = subprocess.check_output(["gh", "api", endpoint], text=True, stderr=subprocess.PIPE)
-    return json.loads(out)
+    global _GH_TOKEN_CACHE, _GH_TOKEN_CHECKED
+    if not _GH_TOKEN_CHECKED:
+        _GH_TOKEN_CACHE = _get_github_token()
+        _GH_TOKEN_CHECKED = True
+    url = f"https://api.github.com/{endpoint.lstrip('/')}"
+    headers = {
+        "User-Agent": "sclass-qualification-factory/1.0",
+        "Accept": "application/vnd.github+json",
+    }
+    if _GH_TOKEN_CACHE:
+        headers["Authorization"] = f"Bearer {_GH_TOKEN_CACHE}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _pick_compatible_wheel(urls: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Select highest-priority PyPI wheel compatible with running interpreter tags."""
+    whls = [u for u in urls if u.get("packagetype") == "bdist_wheel"]
+    if not whls:
+        return urls[0] if urls else {}
+    try:
+        from packaging.tags import sys_tags  # type: ignore
+
+        tag_rank = {str(t): idx for idx, t in enumerate(sys_tags())}
+        best_rank = None
+        best_item: Optional[Dict[str, Any]] = None
+        for u in whls:
+            fn = str(u.get("filename") or "")
+            stem = fn[:-4] if fn.endswith(".whl") else fn
+            parts = stem.split("-")
+            if len(parts) < 5:
+                continue
+            py_tags, abi_tags, plat_tags = parts[-3].split("."), parts[-2].split("."), parts[-1].split(".")
+            for pt in py_tags:
+                for at in abi_tags:
+                    for plt in plat_tags:
+                        rank = tag_rank.get(f"{pt}-{at}-{plt}")
+                        if rank is not None and (best_rank is None or rank < best_rank):
+                            best_rank = rank
+                            best_item = u
+        if best_item is not None:
+            return best_item
+    except Exception:
+        pass
+    for u in whls:
+        fn = str(u.get("filename") or "")
+        if "py3-none-any" in fn or (sys.platform.startswith("linux") and "linux_x86_64" in fn):
+            return u
+    return whls[0]
 
 
 def _download_file(url: str, dest: pathlib.Path, expected_sha256: str) -> None:
@@ -247,7 +374,7 @@ def _capture_live_tool(spec: Mapping[str, Any], as_of: str) -> Dict[str, Any]:
             "release_date": as_of,
             "version": ver,
             "lock_hashes": {f"stdlib-{spec['stdlib_module']}=={ver}": mod_sha},
-            "module_path": str(src_path),
+            "module_name": src_path.name if src_path else f"{spec['stdlib_module']}.py",
             "module_sha256": mod_sha,
         }
 
@@ -262,10 +389,17 @@ def _capture_live_tool(spec: Mapping[str, Any], as_of: str) -> Dict[str, Any]:
     latest_pub = ""
     commit_sha = ""
     assets_hashes: Dict[str, str] = {}
+    releases_latest_raw: Optional[Dict[str, Any]] = None
     try:
         gh_rel = _gh_api(f"repos/{repo}/releases/latest")
         latest_tag = str(gh_rel.get("tag_name") or "")
         latest_pub = str(gh_rel.get("published_at") or "")[:10]
+        releases_latest_raw = {
+            "endpoint": f"https://api.github.com/repos/{repo}/releases/latest",
+            "tag_name": gh_rel.get("tag_name"),
+            "published_at": gh_rel.get("published_at"),
+            "html_url": gh_rel.get("html_url"),
+        }
         for asset in gh_rel.get("assets") or []:
             dig = str(asset.get("digest") or "")
             if dig.startswith("sha256:"):
@@ -291,8 +425,7 @@ def _capture_live_tool(spec: Mapping[str, Any], as_of: str) -> Dict[str, Any]:
         info = pdata["info"]
         ver = str(info["version"])
         urls = pdata["releases"].get(ver, [])
-        whls = [u for u in urls if u.get("packagetype") == "bdist_wheel"]
-        picked = whls[0] if whls else (urls[0] if urls else {})
+        picked = _pick_compatible_wheel(urls)
         wheel_sha = str((picked.get("digests") or {}).get("sha256") or "")
         wheel_url = str(picked.get("url") or "")
         wheel_filename = str(picked.get("filename") or "")
@@ -356,8 +489,6 @@ def _capture_live_tool(spec: Mapping[str, Any], as_of: str) -> Dict[str, Any]:
     # GitHub binary / repo-only tool (ripgrep, gitleaks, pr-agent)
     ver_clean = latest_tag.lstrip("v") if latest_tag else "0.0.0"
     spdx_final = gh_spdx if gh_spdx and gh_spdx != "NOASSERTION" else "UNKNOWN"
-    bin_name = spec.get("binary_name")
-    installed_bin = shutil.which(bin_name) if bin_name else None
     row = {
         "tool_id": tid,
         "kind": "github_binary_or_repo",
@@ -374,7 +505,7 @@ def _capture_live_tool(spec: Mapping[str, Any], as_of: str) -> Dict[str, Any]:
         "release_date": latest_pub,
         "version": ver_clean,
         "lock_hashes": assets_hashes,
-        "binary_installed_path": installed_bin,
+        "releases_latest_raw": releases_latest_raw,
     }
     if spec.get("never_authority"):
         row["never_authority"] = True
@@ -395,14 +526,17 @@ def run_factory(
     records_dir.mkdir(parents=True, exist_ok=True)
 
     if capture_live:
+        host_env = _collect_host_metadata()
         captured: Dict[str, Any] = {
             "as_of": as_of,
             "captured_python_version": f"{sys.version_info.major}.{sys.version_info.minor}",
             "captured_at_utc": datetime.now(timezone.utc).isoformat(),
+            "host_env": host_env,
             "set_a": {},
             "set_b": {},
             "dropped": DROP_SPECS,
             "t3_results": {},
+            "t4_results": {},
         }
         for spec in SET_A_SPECS:
             captured["set_a"][spec["tool_id"]] = _capture_live_tool(spec, as_of)
@@ -411,9 +545,16 @@ def run_factory(
     else:
         captured = json.loads(CAPTURE_PATH.read_text(encoding="utf-8"))
         as_of = captured["as_of"]
+        host_env = captured.get("host_env") or _collect_host_metadata()
 
-    # If capture_live and not skip_install, run T3 real pip --require-hashes --no-deps installs for Set A PyPI tools
+    # If capture_live and not skip_install, run T3 real pip --require-hashes --no-deps installs + T4 for jsonschema
     if capture_live and not skip_install:
+        host_header = (
+            f"{host_env['uname_a']}\n"
+            f"bwrap: {host_env['bwrap_version']}\n"
+            + "\n".join(host_env["os_release_lines"])
+            + "\n"
+        )
         with tempfile.TemporaryDirectory(prefix="sclass_t6_wheels_") as tmp_dir_str:
             tmp_dir = pathlib.Path(tmp_dir_str)
             for spec in SET_A_SPECS:
@@ -436,10 +577,12 @@ def run_factory(
                         transcript_path=transcript_path,
                         find_links=whl_dir,
                         no_index=True,
-                        use_bwrap=False,
+                        use_bwrap=bool(host_env.get("bwrap_available")),
                     )
-                    # Normalize line endings on saved transcript and recompute sha256
-                    raw_t = transcript_path.read_bytes().replace(b"\r\n", b"\n")
+                    # Prepend Linux host header, sanitize any host paths, normalize LF, and recompute sha256
+                    body_txt = _sanitize_text(transcript_path.read_text(encoding="utf-8", errors="replace"))
+                    full_txt = (host_header + body_txt).replace("\r\n", "\n")
+                    raw_t = full_txt.encode("utf-8")
                     transcript_path.write_bytes(raw_t)
                     t_sha = hashlib.sha256(raw_t).hexdigest()
                     captured["t3_results"][tid] = {
@@ -453,7 +596,53 @@ def run_factory(
                         "installed_files_count": s_res.installed_files_count,
                         "returncode": s_res.returncode,
                     }
-        CAPTURE_PATH.write_text(json.dumps(captured, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        # Run real T4 F10 protocol-v1 conformance suite on `jsonschema` wrapper
+        js_adapter_script = REPO_ROOT / "src/sclass/qualification/adapters/jsonschema_adapter_v1.py"
+        js_ver = get_jsonschema_version()
+        js_dig = compute_jsonschema_adapter_digest()
+        conf_res = run_conformance_suite(
+            command=[sys.executable, str(js_adapter_script)],
+            adapter_id=JS_ADAPTER_ID,
+            adapter_version=js_ver,
+            adapter_digest=js_dig,
+            category=JS_CATEGORY,
+            reference_fixtures=JSONSCHEMA_A1_REFERENCE_FIXTURES,
+        )
+        indep_checks: List[Dict[str, Any]] = []
+        for fix in JSONSCHEMA_A1_REFERENCE_FIXTURES:
+            ind_v, ind_out = evaluate_jsonschema_independent_ref(fix.payload)
+            ok_diff, msg_diff = detect_differential_disagreement(
+                fix.expected_canonical_output,
+                ind_out,
+                {"fixture_id": fix.fixture_id},
+                {"fixture_id": fix.fixture_id},
+            )
+            indep_checks.append({
+                "fixture_id": fix.fixture_id,
+                "independent_ref_id": INDEPENDENT_SECOND_REFERENCE_ID,
+                "expected_verdict": fix.expected_verdict,
+                "independent_verdict": ind_v,
+                "agreed": ok_diff,
+                "detail": msg_diff,
+            })
+        conf_report = conf_res.to_report_dict()
+        conf_report["independent_second_reference"] = indep_checks
+        conf_report["host_env"] = host_env
+        conf_path = EVIDENCE_DIR / "jsonschema_conformance.json"
+        conf_bytes = (json.dumps(conf_report, sort_keys=True, indent=2) + "\n").encode("utf-8")
+        conf_path.write_bytes(conf_bytes)
+        captured["t4_results"]["jsonschema"] = {
+            "report": conf_report,
+            "conformance_rel_path": conf_path.relative_to(REPO_ROOT).as_posix(),
+            "conformance_sha256": hashlib.sha256(conf_bytes).hexdigest(),
+        }
+
+        CAPTURE_PATH.write_text(
+            _sanitize_text(json.dumps(captured, sort_keys=True, indent=2) + "\n"),
+            encoding="utf-8",
+            newline="\n",
+        )
 
     capture_sha = hashlib.sha256(CAPTURE_PATH.read_bytes()).hexdigest()
     capture_rel = CAPTURE_PATH.relative_to(REPO_ROOT).as_posix()
@@ -466,7 +655,25 @@ def run_factory(
         facts_res = verify_facts_row(row, as_of=as_of, freshness_days=30)
 
         sandbox_res: Optional[SandboxInstallResult] = None
+        conf_res: Optional[ConformanceSuiteResult] = None
         extra_reasons: List[str] = []
+
+        t4_stored = captured.get("t4_results", {}).get(tid) if is_set_a else None
+        if t4_stored:
+            rep = t4_stored["report"]
+            conf_res = ConformanceSuiteResult(
+                adapter_id=str(rep["adapter_id"]),
+                adapter_version=str(rep["adapter_version"]),
+                adapter_digest=str(rep["adapter_digest"]),
+                category=str(rep["category"]),
+                verdict=ConformanceVerdict(rep["verdict"]),
+                frozen_results=rep["frozen_results"],
+                additional_results=rep["additional_results"],
+                provenance_bindings=tuple(rep.get("provenance_bindings") or ()),
+                latency_breaches=tuple(rep.get("latency_breaches") or ()),
+                failure_reasons=tuple(rep.get("failures") or ()),
+                report_digest=str(rep["report_digest"]),
+            )
 
         if is_set_a:
             t3_stored = captured.get("t3_results", {}).get(tid)
@@ -486,8 +693,8 @@ def run_factory(
                 extra_reasons.append("STDLIB_BASE_LEVEL_NO_PIP_INSTALL")
             elif tid == "ripgrep":
                 extra_reasons.append("BINARY_HOST_INSTALL_UNVERIFIED")
-            # No third-party OSS package ships an F10 protocol-v1 wrapper binary today
-            extra_reasons.append("NO_F10_PROTOCOL_V1_CONFORMANCE_RUN")
+            if conf_res is None:
+                extra_reasons.append("NO_F10_PROTOCOL_V1_CONFORMANCE_RUN")
             if cat not in (
                 "schema validators",
                 "contract testers",
@@ -504,7 +711,8 @@ def run_factory(
             extra_reasons.append("PYPI_SPDX_UNVERIFIED_RESOLVED_VIA_GH_LICENSE")
 
         ev_ref = {"file_path": capture_rel, "sha256": capture_sha}
-        field_vals = {
+        host_plat = (host_env.get("uname_a") or "Linux x86_64").split()[0]
+        field_vals: Dict[str, Any] = {
             "upstream_repository": row["repo"],
             "immutable_ref": row["tag_or_commit"],
             "license_obligations": {
@@ -517,15 +725,34 @@ def run_factory(
                 "version": row["version"],
             },
             "fallback": spec["fallback"],
-            "os_runtime_assumptions": f"Python {captured.get('captured_python_version', '3.14')} / cross-platform",
+            "os_runtime_assumptions": f"{host_plat} / Python {captured.get('captured_python_version', '3.13')}",
         }
-        field_refs = {k: ev_ref for k in field_vals}
+        field_refs: Dict[str, Dict[str, Any]] = {k: ev_ref for k in field_vals}
         if sandbox_res is not None and sandbox_res.install_succeeded:
             field_vals["install_digest"] = sandbox_res.install_digest
             field_refs["install_digest"] = {
                 "file_path": sandbox_res.transcript_path,
                 "sha256": sandbox_res.transcript_sha256,
             }
+        if conf_res is not None and t4_stored is not None:
+            conf_ev_ref = {
+                "file_path": str(t4_stored["conformance_rel_path"]),
+                "sha256": str(t4_stored["conformance_sha256"]),
+            }
+            field_vals["consumed_api"] = {"protocol": "adapter_protocol_v1", "adapter_id": conf_res.adapter_id}
+            field_refs["consumed_api"] = conf_ev_ref
+            field_vals["adapter_contract_version"] = "1.0"
+            field_refs["adapter_contract_version"] = conf_ev_ref
+            field_vals["replacement_candidate"] = spec["fallback"]
+            field_refs["replacement_candidate"] = conf_ev_ref
+            field_vals["known_failure_modes"] = list(conf_res.failure_reasons)
+            field_refs["known_failure_modes"] = conf_ev_ref
+            field_vals["security_review"] = {
+                "advisories": row.get("advisories", {}),
+                "security_boundary_failure": conf_res.frozen_results.get("security_boundary_failure"),
+            }
+            field_refs["security_review"] = conf_ev_ref
+            field_refs["test_ci_evidence"] = conf_ev_ref
 
         rec = generate_qualification_record(
             tool_id=tid,
@@ -533,7 +760,7 @@ def run_factory(
             as_of=as_of,
             facts_result=facts_res,
             sandbox_result=sandbox_res,
-            conformance_result=None,
+            conformance_result=conf_res,
             field_values=field_vals,
             field_evidence_refs=field_refs,
             extra_reasons=extra_reasons,

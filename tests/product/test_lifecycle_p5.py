@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 
 from sclass.product.gate import GateOutput, GateState
-from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+from tests.helpers.qualification_helpers import use_test_only_qualified_registry
 from sclass.product.lifecycle_p5 import (
     QUALIFIED_EVALUATOR_BOUNDARY,
     evaluate_pd_ch2_033_delta_sequence,

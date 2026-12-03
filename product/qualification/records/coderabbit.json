@@ -1,6 +1,6 @@
 {
   "_header": {
-    "as_of": "2026-11-25",
+    "as_of": "2026-11-26",
     "category": "UNSPECIFIED_IN_MASTER",
     "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
     "reasons": [
@@ -22,7 +22,7 @@
   "license_obligations": "UNVERIFIED",
   "os_runtime_assumptions": "UNVERIFIED",
   "qualification_status": "DROPPED",
-  "record_digest": "a1f69d35fe209ca856709df4e5368a2a023aa286db7a3855ae880595ad242191",
+  "record_digest": "6aa7c926865117d61d21279344362928d03b4239763a2517537940e759e96bef",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

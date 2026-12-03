@@ -1,13 +1,11 @@
 """WI-113 Persisted, Digest-Checked Qualified Adapter Registry (S2 -> S1)."""
 from __future__ import annotations
 
-import contextlib
-import contextvars
 import csv
 import json
 import pathlib
 import re
-from typing import Any, Dict, Iterator, Mapping, Optional, Tuple
+from typing import Any, Dict, Mapping, Optional, Tuple
 
 from sclass.product.adapter_qualification_contract import (
     DECLARED_ADAPTER_CATEGORIES,
@@ -19,18 +17,20 @@ from sclass.qualification.f10_validation import (
 )
 from sclass.qualification.record_generator import verify_qualification_record
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 DEFAULT_REGISTRY_PATH = REPO_ROOT / "product/qualification/qualified_adapters.json"
 _V3_CSV_PATH = REPO_ROOT / "product/MUST-ALLOCATION-V3.csv"
 
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
-# ContextVar used ONLY by explicitly labelled test fixtures (never shipped active by default)
-_TEST_ONLY_REGISTRY_VAR: contextvars.ContextVar[Optional[Dict[str, Dict[str, Any]]]] = (
-    contextvars.ContextVar("_TEST_ONLY_REGISTRY_VAR", default=None)
-)
-
 _MUST_NEEDS_ENGINE_RAW_CACHE: Optional[Dict[str, str]] = None
+
+
+def _resolve_store_path(store_path: Optional[pathlib.Path | str] = None) -> pathlib.Path:
+    """Resolve registry store path at call time (no import-time capture or mutable bypass)."""
+    if store_path is None:
+        return pathlib.Path(DEFAULT_REGISTRY_PATH)
+    return pathlib.Path(store_path)
 
 
 def _get_must_engine_raw_map() -> Dict[str, str]:
@@ -60,9 +60,9 @@ def _is_valid_digest(val: Any) -> bool:
     return bool(_SHA256_HEX_RE.match(cleaned)) and cleaned != "0" * 64
 
 
-def write_empty_registry(store_path: pathlib.Path | str = DEFAULT_REGISTRY_PATH) -> str:
+def write_empty_registry(store_path: Optional[pathlib.Path | str] = None) -> str:
     """Write an empty, digest-checked canonical registry store (LF-only)."""
-    p = pathlib.Path(store_path)
+    p = _resolve_store_path(store_path)
     p.parent.mkdir(parents=True, exist_ok=True)
     body = {"schema_version": "1.0", "adapters": {}}
     digest = compute_sha256_json(body)
@@ -72,14 +72,10 @@ def write_empty_registry(store_path: pathlib.Path | str = DEFAULT_REGISTRY_PATH)
 
 
 def load_qualified_adapters(
-    store_path: pathlib.Path | str = DEFAULT_REGISTRY_PATH,
+    store_path: Optional[pathlib.Path | str] = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Read and digest-verify qualified adapters. Absent or tampered store => empty dict (0 qualified)."""
-    test_override = _TEST_ONLY_REGISTRY_VAR.get()
-    if test_override is not None:
-        return {k: dict(v) for k, v in test_override.items()}
-
-    p = pathlib.Path(store_path)
+    p = _resolve_store_path(store_path)
     if not p.is_file():
         return {}
     try:
@@ -120,7 +116,7 @@ def load_qualified_adapters(
 
 def register_qualified_adapter(
     *,
-    store_path: pathlib.Path | str = DEFAULT_REGISTRY_PATH,
+    store_path: Optional[pathlib.Path | str] = None,
     adapter_id: str,
     adapter_version: str,
     adapter_digest: str,
@@ -164,7 +160,7 @@ def register_qualified_adapter(
         "status": "QUALIFIED",
     }
 
-    p = pathlib.Path(store_path)
+    p = _resolve_store_path(store_path)
     p.parent.mkdir(parents=True, exist_ok=True)
     body = {"schema_version": "1.0", "adapters": existing}
     reg_digest = compute_sha256_json(body)
@@ -178,7 +174,7 @@ def is_adapter_qualified(
     *,
     adapter_digest: Optional[str] = None,
     category: Optional[str] = None,
-    store_path: pathlib.Path | str = DEFAULT_REGISTRY_PATH,
+    store_path: Optional[pathlib.Path | str] = None,
 ) -> bool:
     """Return True iff adapter_id is registered and QUALIFIED with matching digest & category."""
     if type(adapter_id) is not str or not adapter_id.strip():
@@ -200,89 +196,35 @@ def has_qualified_adapter_for_must(
     must_id: str,
     *,
     adapter_ref: Optional[Mapping[str, Any]] = None,
-    store_path: pathlib.Path | str = DEFAULT_REGISTRY_PATH,
+    store_path: Optional[pathlib.Path | str] = None,
 ) -> Tuple[bool, str]:
-    """Lookup engine qualification for a needs_engine MUST from the digest-verified store."""
+    """Lookup engine qualification for a needs_engine MUST bound strictly to adapter identity."""
     adapters = load_qualified_adapters(store_path)
     if not adapters:
         return False, "ENGINE_NOT_QUALIFIED"
 
-    req_category = _extract_f10_category_for_must(must_id)
-
-    if adapter_ref is not None:
-        if not isinstance(adapter_ref, Mapping):
-            return False, "ENGINE_NOT_QUALIFIED"
-        aid = adapter_ref.get("adapter_id")
-        adig = adapter_ref.get("adapter_digest")
-        acat = adapter_ref.get("category")
-        if type(aid) is not str or type(adig) is not str or type(acat) is not str:
-            return False, "ENGINE_NOT_QUALIFIED"
-        if acat in EXTENSION_CATEGORIES or acat not in DECLARED_ADAPTER_CATEGORIES:
-            return False, "ENGINE_NOT_QUALIFIED"
-        if req_category is not None and acat != req_category:
-            return False, "ENGINE_NOT_QUALIFIED"
-        if is_adapter_qualified(aid, adapter_digest=adig, category=acat, store_path=store_path):
-            return True, "QUALIFIED"
+    if not isinstance(adapter_ref, Mapping):
         return False, "ENGINE_NOT_QUALIFIED"
 
-    # Match against qualified adapters registered for the required category
-    for entry in adapters.values():
-        if entry.get("test_only") is True and entry.get("label") == "TEST_ONLY_REGISTRY_FIXTURE":
-            if req_category is None or entry.get("category") == req_category:
-                return True, "TEST_ONLY_QUALIFIED"
-        elif req_category is not None and entry.get("category") == req_category:
-            return True, "QUALIFIED"
+    aid = adapter_ref.get("adapter_id")
+    adig = adapter_ref.get("adapter_digest")
+    acat = adapter_ref.get("category")
+    if (
+        type(aid) is not str
+        or not aid.strip()
+        or type(adig) is not str
+        or not _is_valid_digest(adig)
+        or type(acat) is not str
+        or not acat.strip()
+    ):
+        return False, "ENGINE_NOT_QUALIFIED"
+    if acat in EXTENSION_CATEGORIES or acat not in DECLARED_ADAPTER_CATEGORIES:
+        return False, "ENGINE_NOT_QUALIFIED"
 
+    req_category = _extract_f10_category_for_must(must_id)
+    if req_category is None or acat != req_category:
+        return False, "ENGINE_NOT_QUALIFIED"
+
+    if is_adapter_qualified(aid, adapter_digest=adig, category=acat, store_path=store_path):
+        return True, "QUALIFIED"
     return False, "ENGINE_NOT_QUALIFIED"
-
-
-def _build_test_only_fixture_adapters() -> Dict[str, Dict[str, Any]]:
-    """Build labelled TEST-ONLY registry fixture entries (NEVER shipped as production default)."""
-    entries: Dict[str, Dict[str, Any]] = {}
-    for idx, cat in enumerate(sorted(DECLARED_ADAPTER_CATEGORIES), 1):
-        aid = f"test-only-adapter-{idx}"
-        dig = f"{idx:064x}"
-        entries[aid] = {
-            "adapter_id": aid,
-            "adapter_version": "0.0.0-test",
-            "adapter_digest": dig,
-            "category": cat,
-            "status": "QUALIFIED",
-            "record_digest": f"{idx + 100:064x}",
-            "test_only": True,
-            "label": "TEST_ONLY_REGISTRY_FIXTURE",
-        }
-    for legacy_name in ("pytest-sclass", "junit-sclass", "cargo-test-sclass", "go-test-sclass"):
-        entries[legacy_name] = {
-            "adapter_id": legacy_name,
-            "adapter_version": "0.0.0-test",
-            "adapter_digest": "a" * 64,
-            "category": "contract testers",
-            "status": "QUALIFIED",
-            "record_digest": "b" * 64,
-            "test_only": True,
-            "label": "TEST_ONLY_REGISTRY_FIXTURE",
-        }
-    return entries
-
-
-@contextlib.contextmanager
-def test_only_qualified_registry(
-    extra_adapters: Optional[Mapping[str, Mapping[str, Any]]] = None,
-) -> Iterator[Dict[str, Dict[str, Any]]]:
-    """Explicitly labelled TEST-ONLY registry fixture context manager for tests."""
-    adapters = _build_test_only_fixture_adapters()
-    if extra_adapters:
-        for k, v in extra_adapters.items():
-            d = dict(v)
-            d.setdefault("test_only", True)
-            d.setdefault("label", "TEST_ONLY_REGISTRY_FIXTURE")
-            adapters[str(k)] = d
-    token = _TEST_ONLY_REGISTRY_VAR.set(adapters)
-    try:
-        yield adapters
-    finally:
-        _TEST_ONLY_REGISTRY_VAR.reset(token)
-
-
-use_test_only_qualified_registry = test_only_qualified_registry

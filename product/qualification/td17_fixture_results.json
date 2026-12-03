@@ -1,13 +1,17 @@
 {
+  "exact_match_count": 120,
+  "exact_mismatch_count": 0,
   "executed_count": 129,
   "master_sha256": "340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff",
   "mismatches": [],
   "not_executable_count": 0,
+  "prose_only_count": 9,
   "results": [
     {
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 8912,
       "matched_fixture_id": "CH1-T2",
       "must_id": "PD-CH1-002",
@@ -15,9 +19,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH1-002]",
           "actual_detail": "Product rule is not declared subordinate to frozen v6.0.1 package",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH1-002]",
+          "expected_mode": "EXACT",
           "label": "CH1-T2",
           "matched": true
         }
@@ -28,6 +35,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 8928,
       "matched_fixture_id": "CH1-T4",
       "must_id": "PD-CH1-004",
@@ -35,9 +43,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH1-004]",
           "actual_detail": "presented_as_kernel_type must be explicitly False",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH1-004]",
+          "expected_mode": "EXACT",
           "label": "CH1-T4",
           "matched": true
         }
@@ -48,6 +59,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 8935,
       "matched_fixture_id": "CH1-T5",
       "must_id": "PD-CH1-005",
@@ -55,9 +67,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH1-005]",
           "actual_detail": "Artifact schema omits authority_class",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH1-005]",
+          "expected_mode": "EXACT",
           "label": "CH1-T5",
           "matched": true
         }
@@ -68,6 +83,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 8943,
       "matched_fixture_id": "CH1-T6",
       "must_id": "PD-CH1-006",
@@ -75,9 +91,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH1-006]",
           "actual_detail": "defines_cross_namespace_authority must be explicitly False",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH1-006]",
+          "expected_mode": "EXACT",
           "label": "CH1-T6",
           "matched": true
         }
@@ -88,6 +107,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 8950,
       "matched_fixture_id": "CH1-T7",
       "must_id": "PD-CH1-007",
@@ -95,9 +115,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH1-007]",
           "actual_detail": "removes_mandatory_control must be explicitly False",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH1-007]",
+          "expected_mode": "EXACT",
           "label": "CH1-T7",
           "matched": true
         }
@@ -108,6 +131,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 10726,
       "matched_fixture_id": "CH10-T7",
       "must_id": "PD-CH10-007",
@@ -116,7 +140,10 @@
       "subcases": [
         {
           "actual": "MISSING",
+          "actual_code": "MISSING",
           "expected": "MISSING",
+          "expected_code": "MISSING",
+          "expected_mode": "PROSE",
           "fixture_id": "CH10-T7",
           "lane": "L-B9C",
           "master_line": 4594,
@@ -129,6 +156,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9968,
       "matched_fixture_id": "CH2-T1",
       "must_id": "PD-CH2-001",
@@ -137,7 +165,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-001]",
+          "actual_code": "MISSING[PD-CH2-001]",
           "expected": "MISSING[PD-CH2-001]",
+          "expected_code": "MISSING[PD-CH2-001]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T1",
           "lane": "L-P0A",
           "master_line": 9968,
@@ -150,6 +181,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9976,
       "matched_fixture_id": "CH2-T2",
       "must_id": "PD-CH2-002",
@@ -158,7 +190,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-002]",
+          "actual_code": "MISSING[PD-CH2-002]",
           "expected": "MISSING[PD-CH2-002]",
+          "expected_code": "MISSING[PD-CH2-002]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T2",
           "lane": "L-P0A",
           "master_line": 9976,
@@ -171,6 +206,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9984,
       "matched_fixture_id": "CH2-T3",
       "must_id": "PD-CH2-003",
@@ -179,7 +215,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-003]",
+          "actual_code": "MISSING[PD-CH2-003]",
           "expected": "MISSING[PD-CH2-003]",
+          "expected_code": "MISSING[PD-CH2-003]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T3",
           "lane": "L-P0A",
           "master_line": 1323,
@@ -192,6 +231,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9991,
       "matched_fixture_id": "CH2-T5",
       "must_id": "PD-CH2-005",
@@ -200,7 +240,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-005]",
+          "actual_code": "MISSING[PD-CH2-005]",
           "expected": "MISSING[PD-CH2-005]",
+          "expected_code": "MISSING[PD-CH2-005]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T5",
           "lane": "L-P0A",
           "master_line": 1324,
@@ -213,6 +256,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9998,
       "matched_fixture_id": "CH2-T6",
       "must_id": "PD-CH2-006",
@@ -221,7 +265,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-006]",
+          "actual_code": "MISSING[PD-CH2-006]",
           "expected": "MISSING[PD-CH2-006]",
+          "expected_code": "MISSING[PD-CH2-006]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T6",
           "lane": "L-P0A",
           "master_line": 1325,
@@ -234,6 +281,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10006,
       "matched_fixture_id": "CH2-T7",
       "must_id": "PD-CH2-007",
@@ -242,7 +290,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-007]",
+          "actual_code": "MISSING[PD-CH2-007]",
           "expected": "MISSING[PD-CH2-007]",
+          "expected_code": "MISSING[PD-CH2-007]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T7",
           "lane": "L-P0B",
           "master_line": 1326,
@@ -255,6 +306,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10013,
       "matched_fixture_id": "CH2-T8",
       "must_id": "PD-CH2-008",
@@ -263,7 +315,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-008]",
+          "actual_code": "MISSING[PD-CH2-008]",
           "expected": "MISSING[PD-CH2-008]",
+          "expected_code": "MISSING[PD-CH2-008]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T8",
           "lane": "L-P0B",
           "master_line": 1327,
@@ -276,6 +331,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10020,
       "matched_fixture_id": "CH2-T9",
       "must_id": "PD-CH2-009",
@@ -284,7 +340,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-009]",
+          "actual_code": "MISSING[PD-CH2-009]",
           "expected": "MISSING[PD-CH2-009]",
+          "expected_code": "MISSING[PD-CH2-009]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T9",
           "lane": "L-P0B",
           "master_line": 1328,
@@ -297,6 +356,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10028,
       "matched_fixture_id": "CH2-T10",
       "must_id": "PD-CH2-010",
@@ -305,7 +365,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-010]",
+          "actual_code": "MISSING[PD-CH2-010]",
           "expected": "MISSING[PD-CH2-010]",
+          "expected_code": "MISSING[PD-CH2-010]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T10",
           "lane": "L-P0B",
           "master_line": 1329,
@@ -318,6 +381,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10035,
       "matched_fixture_id": "CH2-T11",
       "must_id": "PD-CH2-011",
@@ -326,7 +390,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-011]",
+          "actual_code": "MISSING[PD-CH2-011]",
           "expected": "MISSING[PD-CH2-011]",
+          "expected_code": "MISSING[PD-CH2-011]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T11",
           "lane": "L-P0B",
           "master_line": 1330,
@@ -339,6 +406,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10042,
       "matched_fixture_id": "CH2-T12",
       "must_id": "PD-CH2-012",
@@ -347,7 +415,10 @@
       "subcases": [
         {
           "actual": "BLOCKED_ON_HUMAN[PD-CH2-012]",
+          "actual_code": "BLOCKED_ON_HUMAN[PD-CH2-012]",
           "expected": "BLOCKED_ON_HUMAN[PD-CH2-012]",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-CH2-012]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T12",
           "lane": "L-P0B",
           "master_line": 1331,
@@ -360,6 +431,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10049,
       "matched_fixture_id": "CH2-T13",
       "must_id": "PD-CH2-013",
@@ -368,7 +440,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-013]",
+          "actual_code": "MISSING[PD-CH2-013]",
           "expected": "MISSING[PD-CH2-013]",
+          "expected_code": "MISSING[PD-CH2-013]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T13",
           "lane": "L-P3A",
           "master_line": 1820,
@@ -381,6 +456,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10057,
       "matched_fixture_id": "CH2-T14",
       "must_id": "PD-CH2-014",
@@ -389,7 +465,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-014]",
+          "actual_code": "MISSING[PD-CH2-014]",
           "expected": "MISSING[PD-CH2-014]",
+          "expected_code": "MISSING[PD-CH2-014]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T14",
           "lane": "L-P3A",
           "master_line": 1821,
@@ -402,6 +481,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10064,
       "matched_fixture_id": "CH2-T15",
       "must_id": "PD-CH2-015",
@@ -410,7 +490,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-015]",
+          "actual_code": "MISSING[PD-CH2-015]",
           "expected": "MISSING[PD-CH2-015]",
+          "expected_code": "MISSING[PD-CH2-015]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T15",
           "lane": "L-P3A",
           "master_line": 1822,
@@ -423,6 +506,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10071,
       "matched_fixture_id": "CH2-T16",
       "must_id": "PD-CH2-016",
@@ -431,7 +515,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-016]",
+          "actual_code": "MISSING[PD-CH2-016]",
           "expected": "MISSING[PD-CH2-016]",
+          "expected_code": "MISSING[PD-CH2-016]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T16",
           "lane": "L-P3A",
           "master_line": 1823,
@@ -444,6 +531,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10078,
       "matched_fixture_id": "CH2-T17",
       "must_id": "PD-CH2-017",
@@ -452,7 +540,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-017]",
+          "actual_code": "MISSING[PD-CH2-017]",
           "expected": "MISSING[PD-CH2-017]",
+          "expected_code": "MISSING[PD-CH2-017]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T17",
           "lane": "L-P3A",
           "master_line": 1824,
@@ -465,6 +556,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10088,
       "matched_fixture_id": "CH2-T18",
       "must_id": "PD-CH2-018",
@@ -473,7 +565,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-018]",
+          "actual_code": "MISSING[PD-CH2-018]",
           "expected": "MISSING[PD-CH2-018]",
+          "expected_code": "MISSING[PD-CH2-018]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T18",
           "lane": "L-P3A",
           "master_line": 1825,
@@ -486,6 +581,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10094,
       "matched_fixture_id": "CH2-T20",
       "must_id": "PD-CH2-020",
@@ -494,7 +590,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-020]",
+          "actual_code": "MISSING[PD-CH2-020]",
           "expected": "MISSING[PD-CH2-020]",
+          "expected_code": "MISSING[PD-CH2-020]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T20",
           "lane": "L-P3B",
           "master_line": 1826,
@@ -507,6 +606,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10101,
       "matched_fixture_id": "CH2-T21",
       "must_id": "PD-CH2-021",
@@ -515,7 +615,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-021]",
+          "actual_code": "MISSING[PD-CH2-021]",
           "expected": "MISSING[PD-CH2-021]",
+          "expected_code": "MISSING[PD-CH2-021]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T21",
           "lane": "L-P3B",
           "master_line": 1827,
@@ -528,6 +631,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10109,
       "matched_fixture_id": "CH2-T22",
       "must_id": "PD-CH2-022",
@@ -536,7 +640,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-022]",
+          "actual_code": "MISSING[PD-CH2-022]",
           "expected": "MISSING[PD-CH2-022]",
+          "expected_code": "MISSING[PD-CH2-022]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T22",
           "lane": "L-P3B",
           "master_line": 1828,
@@ -549,6 +656,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10116,
       "matched_fixture_id": "CH2-T23",
       "must_id": "PD-CH2-023",
@@ -557,7 +665,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-023]",
+          "actual_code": "MISSING[PD-CH2-023]",
           "expected": "MISSING[PD-CH2-023]",
+          "expected_code": "MISSING[PD-CH2-023]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T23",
           "lane": "L-P3B",
           "master_line": 1829,
@@ -570,6 +681,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10122,
       "matched_fixture_id": "CH2-T24",
       "must_id": "PD-CH2-024",
@@ -578,7 +690,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-024]",
+          "actual_code": "MISSING[PD-CH2-024]",
           "expected": "MISSING[PD-CH2-024]",
+          "expected_code": "MISSING[PD-CH2-024]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T24",
           "lane": "L-P3B",
           "master_line": 1830,
@@ -591,6 +706,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10129,
       "matched_fixture_id": "CH2-T25",
       "must_id": "PD-CH2-025",
@@ -599,7 +715,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-025]",
+          "actual_code": "MISSING[PD-CH2-025]",
           "expected": "MISSING[PD-CH2-025]",
+          "expected_code": "MISSING[PD-CH2-025]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T25",
           "lane": "L-P3B",
           "master_line": 1831,
@@ -612,6 +731,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10140,
       "matched_fixture_id": "CH2-T26",
       "must_id": "PD-CH2-026",
@@ -620,7 +740,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-026]",
+          "actual_code": "MISSING[PD-CH2-026]",
           "expected": "MISSING[PD-CH2-026]",
+          "expected_code": "MISSING[PD-CH2-026]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T26",
           "lane": "L-P3C",
           "master_line": 1832,
@@ -633,6 +756,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10154,
       "matched_fixture_id": "CH2-T28",
       "must_id": "PD-CH2-028",
@@ -641,7 +765,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-028]",
+          "actual_code": "MISSING[PD-CH2-028]",
           "expected": "MISSING[PD-CH2-028]",
+          "expected_code": "MISSING[PD-CH2-028]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T28",
           "lane": "L-P3C",
           "master_line": 1833,
@@ -654,6 +781,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10161,
       "matched_fixture_id": "CH2-T29",
       "must_id": "PD-CH2-029",
@@ -662,7 +790,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-029]",
+          "actual_code": "MISSING[PD-CH2-029]",
           "expected": "MISSING[PD-CH2-029], SATISFIED",
+          "expected_code": "MISSING[PD-CH2-029], SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T29",
           "lane": "L-P1P4",
           "master_line": 1921,
@@ -675,6 +806,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10172,
       "matched_fixture_id": "CH2-T31",
       "must_id": "PD-CH2-031",
@@ -683,7 +815,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-031]",
+          "actual_code": "MISSING[PD-CH2-031]",
           "expected": "MISSING[PD-CH2-031]",
+          "expected_code": "MISSING[PD-CH2-031]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T31",
           "lane": "L-P1P4",
           "master_line": 1922,
@@ -696,6 +831,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10187,
       "matched_fixture_id": "CH2-T32b",
       "must_id": "PD-CH2-032",
@@ -704,7 +840,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T32",
           "lane": "L-P1P4",
           "master_line": 1923,
@@ -717,6 +856,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10195,
       "matched_fixture_id": "CH2-T33",
       "must_id": "PD-CH2-033",
@@ -725,7 +865,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-033]",
+          "actual_code": "MISSING[PD-CH2-033]",
           "expected": "MISSING[PD-CH2-033]",
+          "expected_code": "MISSING[PD-CH2-033]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T33",
           "lane": "L-P5",
           "master_line": 1994,
@@ -738,6 +881,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10309,
       "matched_fixture_id": "CH2-T47",
       "must_id": "PD-CH2-034",
@@ -746,7 +890,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-034]",
+          "actual_code": "MISSING[PD-CH2-034]",
           "expected": "SATISFIED, MISSING[PD-CH2-034]",
+          "expected_code": "SATISFIED, MISSING[PD-CH2-034]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T34",
           "lane": "L-P5",
           "master_line": 1995,
@@ -759,6 +906,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10212,
       "matched_fixture_id": "CH2-T35",
       "must_id": "PD-CH2-035",
@@ -767,7 +915,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-035]",
+          "actual_code": "MISSING[PD-CH2-035]",
           "expected": "MISSING[PD-CH2-035]",
+          "expected_code": "MISSING[PD-CH2-035]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T35",
           "lane": "L-P5",
           "master_line": 1996,
@@ -780,6 +931,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10219,
       "matched_fixture_id": "CH2-T36",
       "must_id": "PD-CH2-036",
@@ -788,7 +940,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-036]",
+          "actual_code": "MISSING[PD-CH2-036]",
           "expected": "MISSING[PD-CH2-036]",
+          "expected_code": "MISSING[PD-CH2-036]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T36",
           "lane": "L-P5",
           "master_line": 1997,
@@ -801,6 +956,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10226,
       "matched_fixture_id": "CH2-T37",
       "must_id": "PD-CH2-037",
@@ -809,7 +965,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-037]",
+          "actual_code": "MISSING[PD-CH2-037]",
           "expected": "MISSING[PD-CH2-037]",
+          "expected_code": "MISSING[PD-CH2-037]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T37",
           "lane": "L-P6",
           "master_line": 2072,
@@ -822,6 +981,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10233,
       "matched_fixture_id": "CH2-T38",
       "must_id": "PD-CH2-038",
@@ -830,7 +990,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-038]",
+          "actual_code": "MISSING[PD-CH2-038]",
           "expected": "MISSING[PD-CH2-038]",
+          "expected_code": "MISSING[PD-CH2-038]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T38",
           "lane": "L-P6",
           "master_line": 2073,
@@ -843,6 +1006,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10241,
       "matched_fixture_id": "CH2-T39",
       "must_id": "PD-CH2-039",
@@ -851,7 +1015,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F7-006]",
+          "actual_code": "MISSING[PD-F7-006]",
           "expected": "MISSING[PD-F7-006]",
+          "expected_code": "MISSING[PD-F7-006]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T39",
           "lane": "L-P6",
           "master_line": 2074,
@@ -864,6 +1031,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10251,
       "matched_fixture_id": "CH2-T40",
       "must_id": "PD-CH2-040",
@@ -872,7 +1040,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-040]",
+          "actual_code": "MISSING[PD-CH2-040]",
           "expected": "MISSING[PD-CH2-040]",
+          "expected_code": "MISSING[PD-CH2-040]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T40",
           "lane": "L-P6",
           "master_line": 2075,
@@ -885,6 +1056,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10258,
       "matched_fixture_id": "CH2-T41",
       "must_id": "PD-CH2-041",
@@ -893,7 +1065,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-041]",
+          "actual_code": "MISSING[PD-CH2-041]",
           "expected": "MISSING[PD-CH2-041]",
+          "expected_code": "MISSING[PD-CH2-041]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T41",
           "lane": "L-P7",
           "master_line": 2144,
@@ -906,6 +1081,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10266,
       "matched_fixture_id": "CH2-T42",
       "must_id": "PD-CH2-042",
@@ -914,7 +1090,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-042]",
+          "actual_code": "MISSING[PD-CH2-042]",
           "expected": "MISSING[PD-CH2-042]",
+          "expected_code": "MISSING[PD-CH2-042]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T42",
           "lane": "L-P7",
           "master_line": 2145,
@@ -927,15 +1106,19 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10274,
       "matched_fixture_id": "CH2-T43",
       "must_id": "PD-CH2-043",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-043]",
+          "actual_code": "MISSING[PD-CH2-043]",
           "expected": "MISSING[PD-CH2-043]",
+          "expected_code": "MISSING[PD-CH2-043]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T43",
           "lane": "L-P7",
           "master_line": 2146,
@@ -948,6 +1131,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10282,
       "matched_fixture_id": "CH2-T44",
       "must_id": "PD-CH2-044",
@@ -956,7 +1140,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-044]",
+          "actual_code": "MISSING[PD-CH2-044]",
           "expected": "MISSING[PD-CH2-044]",
+          "expected_code": "MISSING[PD-CH2-044]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T44",
           "lane": "L-P7",
           "master_line": 2147,
@@ -969,15 +1156,19 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10290,
       "matched_fixture_id": "CH2-T45",
       "must_id": "PD-CH2-045",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-045]",
+          "actual_code": "MISSING[PD-CH2-045]",
           "expected": "MISSING[PD-CH2-045]",
+          "expected_code": "MISSING[PD-CH2-045]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T45",
           "lane": "L-P7",
           "master_line": 2148,
@@ -990,6 +1181,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10299,
       "matched_fixture_id": "CH2-T46",
       "must_id": "PD-CH2-046",
@@ -998,7 +1190,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-046]",
+          "actual_code": "MISSING[PD-CH2-046]",
           "expected": "MISSING[PD-CH2-046]",
+          "expected_code": "MISSING[PD-CH2-046]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T46",
           "lane": "L-P5",
           "master_line": 1998,
@@ -1011,6 +1206,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10309,
       "matched_fixture_id": "CH2-T47",
       "must_id": "PD-CH2-047",
@@ -1019,7 +1215,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-047]",
+          "actual_code": "MISSING[PD-CH2-047]",
           "expected": "MISSING[PD-CH2-047]",
+          "expected_code": "MISSING[PD-CH2-047]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T47",
           "lane": "L-P5",
           "master_line": 1999,
@@ -1032,6 +1231,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10317,
       "matched_fixture_id": "CH2-T48",
       "must_id": "PD-CH2-048",
@@ -1040,7 +1240,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-048]",
+          "actual_code": "MISSING[PD-CH2-048]",
           "expected": "MISSING[PD-CH2-048]",
+          "expected_code": "MISSING[PD-CH2-048]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T48",
           "lane": "L-P6",
           "master_line": 2076,
@@ -1053,6 +1256,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 10326,
       "matched_fixture_id": "CH2-T50",
       "must_id": "PD-CH2-050",
@@ -1061,7 +1265,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-050]",
+          "actual_code": "MISSING[PD-CH2-050]",
           "expected": "non-SATISFIED",
+          "expected_code": "non-SATISFIED",
+          "expected_mode": "PROSE",
           "fixture_id": "CH2-T50",
           "lane": "L-P7",
           "master_line": 2149,
@@ -1074,15 +1281,19 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10334,
       "matched_fixture_id": "CH2-T51",
       "must_id": "PD-CH2-051",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
           "actual": "BLOCKED_ON_HUMAN[PD-CH2-051]",
+          "actual_code": "BLOCKED_ON_HUMAN[PD-CH2-051]",
           "expected": "BLOCKED_ON_HUMAN[PD-CH2-051]",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-CH2-051]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T51",
           "lane": "L-P3C",
           "master_line": 2215,
@@ -1095,6 +1306,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10342,
       "matched_fixture_id": "CH2-T52",
       "must_id": "PD-CH2-052",
@@ -1103,7 +1315,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-052]",
+          "actual_code": "MISSING[PD-CH2-052]",
           "expected": "MISSING[PD-CH2-052], BLOCKED_ON_HUMAN[PD-CH2-052]",
+          "expected_code": "MISSING[PD-CH2-052], BLOCKED_ON_HUMAN[PD-CH2-052]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T52",
           "lane": "L-P3C",
           "master_line": 2281,
@@ -1116,6 +1331,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 10350,
       "matched_fixture_id": "CH2-T53",
       "must_id": "PD-CH2-053",
@@ -1124,7 +1340,10 @@
       "subcases": [
         {
           "actual": "DENIED",
+          "actual_code": "DENIED",
           "expected": "DENIED",
+          "expected_code": "DENIED",
+          "expected_mode": "PROSE",
           "fixture_id": "CH2-T53",
           "lane": "L-P3C",
           "master_line": 2347,
@@ -1137,6 +1356,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10358,
       "matched_fixture_id": "CH2-T54",
       "must_id": "PD-CH2-054",
@@ -1145,7 +1365,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH2-054]",
+          "actual_code": "MISSING[PD-CH2-054]",
           "expected": "MISSING[PD-CH2-054]",
+          "expected_code": "MISSING[PD-CH2-054]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH2-T54",
           "lane": "L-P11",
           "master_line": 2413,
@@ -1158,6 +1381,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10367,
       "matched_fixture_id": "CH3-T1",
       "must_id": "PD-CH3-001",
@@ -1166,7 +1390,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-001]",
+          "actual_code": "MISSING[PD-CH3-001]",
           "expected": "MISSING[PD-CH3-001]",
+          "expected_code": "MISSING[PD-CH3-001]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T1",
           "lane": "L-B4C",
           "master_line": 3179,
@@ -1179,6 +1406,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10375,
       "matched_fixture_id": "CH3-T2",
       "must_id": "PD-CH3-002",
@@ -1187,7 +1415,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-002]",
+          "actual_code": "MISSING[PD-CH3-002]",
           "expected": "MISSING[PD-CH3-002]",
+          "expected_code": "MISSING[PD-CH3-002]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T2",
           "lane": "L-B4C",
           "master_line": 3180,
@@ -1200,6 +1431,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10383,
       "matched_fixture_id": "CH3-T3",
       "must_id": "PD-CH3-003",
@@ -1208,7 +1440,10 @@
       "subcases": [
         {
           "actual": "BLOCKED_ON_HUMAN[PD-CH3-003]",
+          "actual_code": "BLOCKED_ON_HUMAN[PD-CH3-003]",
           "expected": "BLOCKED_ON_HUMAN[PD-CH3-003]",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-CH3-003]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T3",
           "lane": "L-B4C",
           "master_line": 3181,
@@ -1221,6 +1456,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10391,
       "matched_fixture_id": "CH3-T6",
       "must_id": "PD-CH3-006",
@@ -1229,7 +1465,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-006]",
+          "actual_code": "MISSING[PD-CH3-006]",
           "expected": "MISSING[PD-CH3-006]",
+          "expected_code": "MISSING[PD-CH3-006]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T6",
           "lane": "L-B4C",
           "master_line": 3182,
@@ -1242,6 +1481,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10399,
       "matched_fixture_id": "CH3-T7",
       "must_id": "PD-CH3-007",
@@ -1250,7 +1490,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-007]",
+          "actual_code": "MISSING[PD-CH3-007]",
           "expected": "MISSING[PD-CH3-007]",
+          "expected_code": "MISSING[PD-CH3-007]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T7",
           "lane": "L-B4C",
           "master_line": 3183,
@@ -1263,6 +1506,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10406,
       "matched_fixture_id": "CH3-T9",
       "must_id": "PD-CH3-009",
@@ -1271,7 +1515,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-009]",
+          "actual_code": "MISSING[PD-CH3-009]",
           "expected": "MISSING[PD-CH3-009]",
+          "expected_code": "MISSING[PD-CH3-009]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T9",
           "lane": "L-B4C",
           "master_line": 3184,
@@ -1284,6 +1531,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10415,
       "matched_fixture_id": "CH3-T10",
       "must_id": "PD-CH3-010",
@@ -1292,7 +1540,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-010]",
+          "actual_code": "MISSING[PD-CH3-010]",
           "expected": "MISSING[PD-CH3-010]",
+          "expected_code": "MISSING[PD-CH3-010]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T10",
           "lane": "L-B4D",
           "master_line": 3185,
@@ -1305,6 +1556,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10423,
       "matched_fixture_id": "CH3-T11",
       "must_id": "PD-CH3-011",
@@ -1313,7 +1565,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-011]",
+          "actual_code": "MISSING[PD-CH3-011]",
           "expected": "MISSING[PD-CH3-011]",
+          "expected_code": "MISSING[PD-CH3-011]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T11",
           "lane": "L-B4D",
           "master_line": 3186,
@@ -1326,6 +1581,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10432,
       "matched_fixture_id": "CH3-T12",
       "must_id": "PD-CH3-012",
@@ -1334,7 +1590,10 @@
       "subcases": [
         {
           "actual": "BLOCKED_ON_HUMAN[PD-CH3-012]",
+          "actual_code": "BLOCKED_ON_HUMAN[PD-CH3-012]",
           "expected": "BLOCKED_ON_HUMAN[PD-CH3-012]",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-CH3-012]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T12",
           "lane": "L-B4D",
           "master_line": 3187,
@@ -1347,6 +1606,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10441,
       "matched_fixture_id": "CH3-T14",
       "must_id": "PD-CH3-014",
@@ -1355,7 +1615,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH3-014]",
+          "actual_code": "MISSING[PD-CH3-014]",
           "expected": "MISSING[PD-CH3-014]",
+          "expected_code": "MISSING[PD-CH3-014]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH3-T14",
           "lane": "L-B4D",
           "master_line": 3188,
@@ -1368,6 +1631,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10449,
       "matched_fixture_id": "CH4-T2",
       "must_id": "PD-CH4-002",
@@ -1376,7 +1640,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH4-002]",
+          "actual_code": "MISSING[PD-CH4-002]",
           "expected": "MISSING[PD-CH4-002]",
+          "expected_code": "MISSING[PD-CH4-002]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH4-T2",
           "lane": "L-B4E",
           "master_line": 3464,
@@ -1389,6 +1656,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10497,
       "matched_fixture_id": "CH4-T8",
       "must_id": "PD-CH4-008",
@@ -1397,7 +1665,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-CH4-008]",
+          "actual_code": "MISSING[PD-CH4-008]",
           "expected": "MISSING[PD-CH4-008]",
+          "expected_code": "MISSING[PD-CH4-008]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH4-T8",
           "lane": "L-B4F",
           "master_line": 3468,
@@ -1410,6 +1681,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10550,
       "matched_fixture_id": "CH5-T3",
       "must_id": "PD-CH5-003",
@@ -1417,9 +1689,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH5-003]",
           "actual_detail": "guidance mismatch",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH5-003]",
+          "expected_mode": "EXACT",
           "label": "CH5-T3",
           "matched": true
         }
@@ -1430,16 +1705,20 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10558,
       "matched_fixture_id": "CH5-T4",
       "must_id": "PD-CH5-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH5-004]",
           "actual_detail": "Unsupported latency promise: benchmark corpus or measurement window absent or invalid type",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH5-004]",
+          "expected_mode": "EXACT",
           "label": "CH5-T4",
           "matched": true
         }
@@ -1450,16 +1729,20 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 10566,
       "matched_fixture_id": "CH5-T5",
       "must_id": "PD-CH5-005",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "Zero denominator evaluated as NOT_APPLICABLE",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "NOT_APPLICABLE",
+          "expected_mode": "PROSE",
           "label": "CH5-T5",
           "matched": true
         }
@@ -1470,6 +1753,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10573,
       "matched_fixture_id": "CH5-T6",
       "must_id": "PD-CH5-006",
@@ -1477,9 +1761,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-CH5-006]",
           "actual_detail": null,
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH5-006]",
+          "expected_mode": "EXACT",
           "label": "CH5-T6",
           "matched": true
         }
@@ -1490,15 +1777,19 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10580,
       "matched_fixture_id": "CH6-T3",
       "must_id": "PD-CH6-003",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
           "actual": "MISSING[PD-CH6-003]",
+          "actual_code": "MISSING[PD-CH6-003]",
           "expected": "MISSING[PD-CH6-003]",
+          "expected_code": "MISSING[PD-CH6-003]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH6-T3",
           "lane": "L-B6B",
           "master_line": 3862,
@@ -1511,15 +1802,19 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 10588,
       "matched_fixture_id": "CH6-T6",
       "must_id": "PD-CH6-006",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
           "actual": "MISSING[PD-CH6-006]",
+          "actual_code": "MISSING[PD-CH6-006]",
           "expected": "MISSING[PD-CH6-006]",
+          "expected_code": "MISSING[PD-CH6-006]",
+          "expected_mode": "EXACT",
           "fixture_id": "CH6-T6",
           "lane": "L-B6B",
           "master_line": 3863,
@@ -1532,6 +1827,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9087,
       "matched_fixture_id": "F1-T11",
       "must_id": "PD-F1-001",
@@ -1539,16 +1835,22 @@
       "subcase_count": 2,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": null,
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F1-T11:a",
           "matched": true
         },
         {
+          "actual_code": "SATISFIED",
           "actual_detail": null,
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F1-T11:b",
           "matched": true
         }
@@ -1559,6 +1861,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9041,
       "matched_fixture_id": "F1-T7",
       "must_id": "PD-F1-002",
@@ -1566,9 +1869,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F1-002]",
           "actual_detail": null,
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F1-002]",
+          "expected_mode": "EXACT",
           "label": "F1-T7",
           "matched": true
         }
@@ -1579,6 +1885,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 8960,
       "matched_fixture_id": "F1-T1",
       "must_id": "PD-F1-003",
@@ -1586,9 +1893,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F1-003]",
           "actual_detail": null,
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F1-003]",
+          "expected_mode": "EXACT",
           "label": "F1-T1",
           "matched": true
         }
@@ -1599,6 +1909,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 8990,
       "matched_fixture_id": "F1-T3",
       "must_id": "PD-F1-004",
@@ -1606,9 +1917,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F1-004]",
           "actual_detail": null,
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F1-004]",
+          "expected_mode": "EXACT",
           "label": "F1-T3",
           "matched": true
         }
@@ -1619,6 +1933,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9014,
       "matched_fixture_id": "F1-T5",
       "must_id": "PD-F1-005",
@@ -1626,9 +1941,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "BLOCKED_ON_HUMAN[PD-F1-005]",
           "actual_detail": null,
           "actual_state": "BLOCKED_ON_HUMAN",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-F1-005]",
+          "expected_mode": "EXACT",
           "label": "F1-T5",
           "matched": true
         }
@@ -1639,6 +1957,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9851,
       "matched_fixture_id": "F10-T1",
       "must_id": "PD-F10-001",
@@ -1647,7 +1966,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F10-001]",
+          "actual_code": "MISSING[PD-F10-001]",
           "expected": "MISSING[PD-F10-001]",
+          "expected_code": "MISSING[PD-F10-001]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T1",
           "lane": "L-B4A",
           "master_line": 1032,
@@ -1660,6 +1982,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9858,
       "matched_fixture_id": "F10-T2",
       "must_id": "PD-F10-002",
@@ -1668,7 +1991,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F10-002]",
+          "actual_code": "MISSING[PD-F10-002]",
           "expected": "MISSING[PD-F10-002]",
+          "expected_code": "MISSING[PD-F10-002]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T2",
           "lane": "L-B4A",
           "master_line": 1033,
@@ -1681,6 +2007,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9869,
       "matched_fixture_id": "F10-T3",
       "must_id": "PD-F10-003",
@@ -1689,7 +2016,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F10-003]",
+          "actual_code": "MISSING[PD-F10-003]",
           "expected": "MISSING[PD-F10-003]",
+          "expected_code": "MISSING[PD-F10-003]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T3",
           "lane": "L-B4A",
           "master_line": 1034,
@@ -1697,7 +2027,10 @@
         },
         {
           "actual": "MISSING[PD-F10-003]",
+          "actual_code": "MISSING[PD-F10-003]",
           "expected": "MISSING[PD-F10-003]",
+          "expected_code": "MISSING[PD-F10-003]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T4",
           "lane": "L-B4A",
           "master_line": 1035,
@@ -1710,6 +2043,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9889,
       "matched_fixture_id": "F10-T5",
       "must_id": "PD-F10-004",
@@ -1718,7 +2052,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F10-004]",
+          "actual_code": "MISSING[PD-F10-004]",
           "expected": "MISSING[PD-F10-004]",
+          "expected_code": "MISSING[PD-F10-004]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T5",
           "lane": "L-B4A",
           "master_line": 1036,
@@ -1731,6 +2068,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9899,
       "matched_fixture_id": "F10-T6",
       "must_id": "PD-F10-005",
@@ -1739,7 +2077,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F10-005]",
+          "actual_code": "MISSING[PD-F10-005]",
           "expected": "MISSING[PD-F10-005]",
+          "expected_code": "MISSING[PD-F10-005]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T6",
           "lane": "L-B4A",
           "master_line": 1037,
@@ -1752,6 +2093,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9929,
       "matched_fixture_id": "F10-T7",
       "must_id": "PD-F10-006",
@@ -1760,7 +2102,10 @@
       "subcases": [
         {
           "actual": "BLOCKED_ON_HUMAN[PD-F10-006]",
+          "actual_code": "BLOCKED_ON_HUMAN[PD-F10-006]",
           "expected": "BLOCKED_ON_HUMAN[PD-F10-006]",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-F10-006]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T7",
           "lane": "L-B4A",
           "master_line": 1038,
@@ -1768,7 +2113,10 @@
         },
         {
           "actual": "MISSING[PD-F10-006]",
+          "actual_code": "MISSING[PD-F10-006]",
           "expected": "MISSING[PD-F10-006]",
+          "expected_code": "MISSING[PD-F10-006]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T7_branch2",
           "lane": "L-B4A",
           "master_line": 1038,
@@ -1781,6 +2129,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9943,
       "matched_fixture_id": "F10-T8",
       "must_id": "PD-F10-007",
@@ -1789,7 +2138,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F10-007]",
+          "actual_code": "MISSING[PD-F10-007]",
           "expected": "MISSING[PD-F10-007]",
+          "expected_code": "MISSING[PD-F10-007]",
+          "expected_mode": "EXACT",
           "fixture_id": "F10-T8",
           "lane": "L-B4B",
           "master_line": 1039,
@@ -1802,6 +2154,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9115,
       "matched_fixture_id": "F2-T2",
       "must_id": "PD-F2-001",
@@ -1809,16 +2162,22 @@
       "subcase_count": 2,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F2-001]",
           "actual_detail": null,
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F2-001]",
+          "expected_mode": "EXACT",
           "label": "F2-T2:case1",
           "matched": true
         },
         {
+          "actual_code": "MISSING[PD-F2-001]",
           "actual_detail": null,
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F2-001]",
+          "expected_mode": "EXACT",
           "label": "F2-T2:case2",
           "matched": true
         }
@@ -1829,6 +2188,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9126,
       "matched_fixture_id": "F2-T3",
       "must_id": "PD-F2-002",
@@ -1836,9 +2196,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F2-002]",
           "actual_detail": null,
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F2-002]",
+          "expected_mode": "EXACT",
           "label": "F2-T3",
           "matched": true
         }
@@ -1849,6 +2212,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 9134,
       "matched_fixture_id": "F2-T4",
       "must_id": "PD-F2-003",
@@ -1856,16 +2220,22 @@
       "subcase_count": 2,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "Reference evaluator returned INCONCLUSIVE on budget exhaustion",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "INCONCLUSIVE",
+          "expected_mode": "PROSE",
           "label": "F2-T4:inconclusive_ok",
           "matched": true
         },
         {
+          "actual_code": "MISSING[PD-F2-003]",
           "actual_detail": "Budget expired but evaluator returned 'UNSAT' instead of INCONCLUSIVE",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-CH2-020]",
+          "expected_mode": "PROSE",
           "label": "F2-T4:false_unsat_rejected",
           "matched": true
         }
@@ -1876,6 +2246,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 9145,
       "matched_fixture_id": "F2-T5",
       "must_id": "PD-F2-004",
@@ -1883,16 +2254,22 @@
       "subcase_count": 2,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "Predicate classification domain verified",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "MISSING[PD-F1-004]",
+          "expected_mode": "PROSE",
           "label": "F2-T5:matched",
           "matched": true
         },
         {
+          "actual_code": "MISSING[PD-F2-004]",
           "actual_detail": "Classification does not use matching declared bounded model domain",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-CH2-020]",
+          "expected_mode": "PROSE",
           "label": "F2-T5:mismatched",
           "matched": true
         }
@@ -1903,6 +2280,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9222,
       "matched_fixture_id": "F2-T7",
       "must_id": "PD-F2-005",
@@ -1910,9 +2288,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "BLOCKED_ON_HUMAN[PD-F2-005]",
           "actual_detail": null,
           "actual_state": "BLOCKED_ON_HUMAN",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-F2-005]",
+          "expected_mode": "EXACT",
           "label": "F2-T7",
           "matched": true
         }
@@ -1923,6 +2304,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9231,
       "matched_fixture_id": "F2-T8",
       "must_id": "PD-F2-006",
@@ -1930,9 +2312,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "F2 adapter differential match verified",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F2-T8",
           "matched": true
         }
@@ -1943,6 +2328,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9246,
       "matched_fixture_id": "F2-T9",
       "must_id": "PD-F2-007",
@@ -1950,9 +2336,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "F2 frozen bindings resolved",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F2-T9",
           "matched": true
         }
@@ -1963,6 +2352,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9315,
       "matched_fixture_id": "F3-T1",
       "must_id": "PD-F3-001",
@@ -1970,9 +2360,12 @@
       "subcase_count": 1,
       "subcases": [
         {
-          "actual_detail": "No evaluator check records found matching expected object and target digests",
+          "actual_code": "MISSING[PD-F3-001]",
+          "actual_detail": "Agent candidate claim cannot self-authenticate without valid evaluator check records",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F3-001]",
+          "expected_mode": "EXACT",
           "label": "F3-T1",
           "matched": true
         }
@@ -1983,6 +2376,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9331,
       "matched_fixture_id": "F3-T2",
       "must_id": "PD-F3-002",
@@ -1990,9 +2384,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F3-002]",
           "actual_detail": "Gate authority must come from evaluator check records, not agent-authored check records",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F3-002]",
+          "expected_mode": "EXACT",
           "label": "F3-T2",
           "matched": true
         }
@@ -2003,6 +2400,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9342,
       "matched_fixture_id": "F3-T3",
       "must_id": "PD-F3-003",
@@ -2010,9 +2408,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "BLOCKED_ON_HUMAN[PD-F3-003]",
           "actual_detail": "Conflicting structured representations detected; human resolution required",
           "actual_state": "BLOCKED_ON_HUMAN",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-F3-003]",
+          "expected_mode": "EXACT",
           "label": "F3-T3",
           "matched": true
         }
@@ -2023,6 +2424,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9356,
       "matched_fixture_id": "F3-T4",
       "must_id": "PD-F3-004",
@@ -2030,9 +2432,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "BLOCKED_ON_HUMAN[PD-F3-004]",
           "actual_detail": "Supplied comparison digest D2 differs from recomputed digest 284e5106a5ac6d90a6eafe956a8dea2a9583ba7ac76eb7015a82c2a0f4b2b9e8",
           "actual_state": "BLOCKED_ON_HUMAN",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-F3-004]",
+          "expected_mode": "EXACT",
           "label": "F3-T4",
           "matched": true
         }
@@ -2043,6 +2448,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9378,
       "matched_fixture_id": "F3-T5",
       "must_id": "PD-F3-005",
@@ -2050,9 +2456,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F3-005]",
           "actual_detail": "Claimed content digest D1 differs from recomputed digest e8449d46a5253928419e57a1f03ff2fdd3379e657e13647b4e4a8b80b7c141bf",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F3-005]",
+          "expected_mode": "EXACT",
           "label": "F3-T5",
           "matched": true
         }
@@ -2063,6 +2472,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9385,
       "matched_fixture_id": "F3-T6",
       "must_id": "PD-F3-006",
@@ -2070,9 +2480,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "BLOCKED_ON_HUMAN[PD-F3-006]",
           "actual_detail": "Confirmation surface 'agent_facing_tool' is not admissible; must be in ['host_native', 'sclass_controlled']",
           "actual_state": "BLOCKED_ON_HUMAN",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "BLOCKED_ON_HUMAN[PD-F3-006]",
+          "expected_mode": "EXACT",
           "label": "F3-T6",
           "matched": true
         }
@@ -2083,6 +2496,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9410,
       "matched_fixture_id": "F4-T1",
       "must_id": "PD-F4-001",
@@ -2091,7 +2505,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F4-T1",
           "lane": "L-F4",
           "master_line": 594,
@@ -2099,7 +2516,10 @@
         },
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F4-T2",
           "lane": "L-F4",
           "master_line": 595,
@@ -2112,6 +2532,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9439,
       "matched_fixture_id": "F4-T3",
       "must_id": "PD-F4-002",
@@ -2120,7 +2541,10 @@
       "subcases": [
         {
           "actual": "MISSING[PD-F4-002]",
+          "actual_code": "MISSING[PD-F4-002]",
           "expected": "MISSING[PD-F4-002]",
+          "expected_code": "MISSING[PD-F4-002]",
+          "expected_mode": "EXACT",
           "fixture_id": "F4-T3",
           "lane": "L-F4",
           "master_line": 596,
@@ -2133,6 +2557,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 9453,
       "matched_fixture_id": "F4-T4",
       "must_id": "PD-F4-003",
@@ -2141,7 +2566,10 @@
       "subcases": [
         {
           "actual": "SATISFIED (DDL present) / MISSING[PD-F1-003] (DDL absent)",
+          "actual_code": "SATISFIED (DDL present) / MISSING[PD-F1-003] (DDL absent)",
           "expected": "SATISFIED / MISSING[PD-F1-003]",
+          "expected_code": "SATISFIED / MISSING[PD-F1-003]",
+          "expected_mode": "PROSE",
           "fixture_id": "F4-T4",
           "lane": "L-F4",
           "master_line": 597,
@@ -2154,6 +2582,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9497,
       "matched_fixture_id": "F4-T7",
       "must_id": "PD-F4-004",
@@ -2162,7 +2591,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F4-T7",
           "lane": "L-F4",
           "master_line": 600,
@@ -2175,6 +2607,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9484,
       "matched_fixture_id": "F4-T6",
       "must_id": "PD-F4-005",
@@ -2183,7 +2616,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F4-T6",
           "lane": "L-F4",
           "master_line": 599,
@@ -2196,6 +2632,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9475,
       "matched_fixture_id": "F4-T5",
       "must_id": "PD-F4-006",
@@ -2204,7 +2641,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F4-T5",
           "lane": "L-F4",
           "master_line": 598,
@@ -2217,6 +2657,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9600,
       "matched_fixture_id": "F5-T7",
       "must_id": "PD-F5-001",
@@ -2224,9 +2665,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F5-001]",
           "actual_detail": "Evaluation instant is absent from triggering record; live clock reads are forbidden",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F5-001]",
+          "expected_mode": "EXACT",
           "label": "F5-T7",
           "matched": true
         }
@@ -2237,6 +2681,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9524,
       "matched_fixture_id": "F5-T2",
       "must_id": "PD-F5-002",
@@ -2244,9 +2689,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F5-002]",
           "actual_detail": "F5 pure deterministic gate evaluation result",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F5-002]",
+          "expected_mode": "EXACT",
           "label": "F5-T2",
           "matched": true
         }
@@ -2257,6 +2705,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9538,
       "matched_fixture_id": "F5-T3",
       "must_id": "PD-F5-003",
@@ -2264,9 +2713,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F5-003]",
           "actual_detail": "Evaluator version mismatch: pinned v7 vs executing v6",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F5-003]",
+          "expected_mode": "EXACT",
           "label": "F5-T3",
           "matched": true
         }
@@ -2277,6 +2729,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9547,
       "matched_fixture_id": "F5-T4",
       "must_id": "PD-F5-004",
@@ -2284,9 +2737,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "F5 pure deterministic gate evaluation result",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F5-T4",
           "matched": true
         }
@@ -2297,6 +2753,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 9561,
       "matched_fixture_id": "F5-T5a",
       "must_id": "PD-F5-005",
@@ -2304,16 +2761,22 @@
       "subcase_count": 2,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "F5 pure deterministic gate evaluation result",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "DENIED",
+          "expected_mode": "PROSE",
           "label": "F5-T5a:product_check_under_kernel_deny",
           "matched": true
         },
         {
+          "actual_code": "MISSING[PD-F5-005]",
           "actual_detail": "F5 pure deterministic gate evaluation result",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "DENIED",
+          "expected_mode": "PROSE",
           "label": "F5-T5a:skill_blocking_conjunction",
           "matched": true
         }
@@ -2324,6 +2787,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9613,
       "matched_fixture_id": "F6-T1",
       "must_id": "PD-F6-001",
@@ -2331,9 +2795,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "Traceability links and computed coverage verified",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F6-T1",
           "matched": true
         }
@@ -2344,6 +2811,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9626,
       "matched_fixture_id": "F6-T2",
       "must_id": "PD-F6-002",
@@ -2351,9 +2819,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F6-002]",
           "actual_detail": "Orphan nodes detected without required trace relations: ['AC-2', 'VS-2']",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F6-002]",
+          "expected_mode": "EXACT",
           "label": "F6-T2",
           "matched": true
         }
@@ -2364,6 +2835,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9639,
       "matched_fixture_id": "F6-T3",
       "must_id": "PD-F6-003",
@@ -2371,9 +2843,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "Traceability links and computed coverage verified",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F6-T3",
           "matched": true
         }
@@ -2384,6 +2859,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9653,
       "matched_fixture_id": "F6-T4",
       "must_id": "PD-F6-004",
@@ -2391,9 +2867,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F6-004]",
           "actual_detail": "Agent-asserted coverage rejected: missing required link of type ACCEPTANCE_TO_VERIFICATION",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F6-004]",
+          "expected_mode": "EXACT",
           "label": "F6-T4",
           "matched": true
         }
@@ -2404,6 +2883,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9665,
       "matched_fixture_id": "F6-T5",
       "must_id": "PD-F6-005",
@@ -2411,9 +2891,12 @@
       "subcase_count": 1,
       "subcases": [
         {
-          "actual_detail": "Unresolved source reference: AC-1",
+          "actual_code": "MISSING[PD-F6-005]",
+          "actual_detail": "Trace link endpoint 'OBL-1' is stale under freshness predicate: Freshness predicate returned False (expected exactly True) for endpoint 'OBL-1'",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F6-005]",
+          "expected_mode": "EXACT",
           "label": "F6-T5",
           "matched": true
         }
@@ -2424,6 +2907,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "PROSE",
       "master_line": 9674,
       "matched_fixture_id": "F6-T6",
       "must_id": "PD-F6-006",
@@ -2431,16 +2915,22 @@
       "subcase_count": 2,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "Traceability links and computed coverage verified",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "planned=1.0,realized=0.0",
+          "expected_mode": "PROSE",
           "label": "F6-T6:planned",
           "matched": true
         },
         {
+          "actual_code": "MISSING[PD-F6-002]",
           "actual_detail": "Orphan nodes detected without required trace relations: ['TEST-1']",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "realized=1.0",
+          "expected_mode": "PROSE",
           "label": "F6-T6:realized_missing_evidence",
           "matched": true
         }
@@ -2451,6 +2941,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9688,
       "matched_fixture_id": "F7-T1",
       "must_id": "PD-F7-001",
@@ -2458,9 +2949,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "All claim ledger and reference verification rules satisfied",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F7-T1",
           "matched": true
         }
@@ -2471,6 +2965,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9700,
       "matched_fixture_id": "F7-T2",
       "must_id": "PD-F7-002",
@@ -2478,9 +2973,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F7-002]",
           "actual_detail": "Behavioral claim lacks required evidence_refs",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F7-002]",
+          "expected_mode": "EXACT",
           "label": "F7-T2",
           "matched": true
         }
@@ -2491,6 +2989,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9723,
       "matched_fixture_id": "F7-T4",
       "must_id": "PD-F7-003",
@@ -2498,9 +2997,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F7-003]",
           "actual_detail": "Package 'ratelimit-core' dependency digest mismatch: expected 'D_MISMATCH', resolved 'D2'",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F7-003]",
+          "expected_mode": "EXACT",
           "label": "F7-T4",
           "matched": true
         }
@@ -2511,6 +3013,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9710,
       "matched_fixture_id": "F7-T3",
       "must_id": "PD-F7-004",
@@ -2518,9 +3021,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F7-004]",
           "actual_detail": "Pre-existing reference 'pkg.hallucinated:MissingClass' absent from pre-delta view in repository index",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F7-004]",
+          "expected_mode": "EXACT",
           "label": "F7-T3",
           "matched": true
         }
@@ -2531,6 +3037,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9736,
       "matched_fixture_id": "F7-T5",
       "must_id": "PD-F7-005",
@@ -2538,23 +3045,32 @@
       "subcase_count": 3,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "All claim ledger and reference verification rules satisfied",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F7-T5:reference",
           "matched": true
         },
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "All claim ledger and reference verification rules satisfied",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F7-T5:behavioral",
           "matched": true
         },
         {
+          "actual_code": "MISSING[PD-F7-005]",
           "actual_detail": "Governing obligation 'pkg.rate_limiter:Limiter' is not closed by admissible evidence",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F7-005]",
+          "expected_mode": "EXACT",
           "label": "F7-T5:completion_unclosed",
           "matched": true
         }
@@ -2565,6 +3081,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9755,
       "matched_fixture_id": "F7-T6",
       "must_id": "PD-F7-006",
@@ -2572,16 +3089,22 @@
       "subcase_count": 2,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": "All claimed symbols confirmed present post-delta under F7 rules",
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F7-T6:present",
           "matched": true
         },
         {
+          "actual_code": "MISSING[PD-F7-006]",
           "actual_detail": "Claimed symbol pkg.missing.check absent post-delta",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F7-006]",
+          "expected_mode": "EXACT",
           "label": "F7-T6:absent",
           "matched": true
         }
@@ -2592,6 +3115,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9772,
       "matched_fixture_id": "F8-T1",
       "must_id": "PD-F8-001",
@@ -2600,7 +3124,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F8-T1",
           "lane": "L-E",
           "master_line": 864,
@@ -2613,6 +3140,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9783,
       "matched_fixture_id": "F8-T2",
       "must_id": "PD-F8-002",
@@ -2621,7 +3149,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F8-T2",
           "lane": "L-E",
           "master_line": 865,
@@ -2634,6 +3165,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9794,
       "matched_fixture_id": "F8-T3",
       "must_id": "PD-F8-003",
@@ -2642,7 +3174,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F8-T3",
           "lane": "L-E",
           "master_line": 866,
@@ -2655,6 +3190,7 @@
       "all_matched": true,
       "execution_path": "master_lane_runner",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9803,
       "matched_fixture_id": "F8-T4",
       "must_id": "PD-F8-004",
@@ -2663,7 +3199,10 @@
       "subcases": [
         {
           "actual": "SATISFIED",
+          "actual_code": "SATISFIED",
           "expected": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "fixture_id": "F8-T4",
           "lane": "L-E",
           "master_line": 867,
@@ -2676,6 +3215,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9812,
       "matched_fixture_id": "F9-T1",
       "must_id": "PD-F9-001",
@@ -2683,9 +3223,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": null,
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F9-T1",
           "matched": true
         }
@@ -2696,6 +3239,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9820,
       "matched_fixture_id": "F9-T2",
       "must_id": "PD-F9-002",
@@ -2703,9 +3247,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "MISSING[PD-F9-002]",
           "actual_detail": "Metric declaration omits required denominator",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
+          "expected_code": "MISSING[PD-F9-002]",
+          "expected_mode": "EXACT",
           "label": "F9-T2",
           "matched": true
         }
@@ -2716,16 +3263,20 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9828,
       "matched_fixture_id": "F9-T3",
       "must_id": "PD-F9-003",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": null,
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F9-T3",
           "matched": true
         }
@@ -2736,6 +3287,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
+      "expected_mode": "EXACT",
       "master_line": 9838,
       "matched_fixture_id": "F9-T4",
       "must_id": "PD-F9-004",
@@ -2743,9 +3295,12 @@
       "subcase_count": 1,
       "subcases": [
         {
+          "actual_code": "SATISFIED",
           "actual_detail": null,
           "actual_state": "SATISFIED",
           "expected_class": "SATISFIED",
+          "expected_code": "SATISFIED",
+          "expected_mode": "EXACT",
           "label": "F9-T4",
           "matched": true
         }

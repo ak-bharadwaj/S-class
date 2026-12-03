@@ -17,7 +17,10 @@ from fixture_runner import parse_master_fixtures, DEFAULT_MASTER_SHA256
 
 from sclass import canonical_c1
 from sclass.product import REGISTRY_AUTHORITY, evaluate, list_musts
-from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+from tests.helpers.qualification_helpers import (
+    attach_test_adapter_ref,
+    use_test_only_qualified_registry,
+)
 from sclass.product.artifacts import freeze_to_c1_compatible
 from sclass.product.check_registry import get_registry
 from sclass.product.claim_ledger import (
@@ -665,7 +668,7 @@ def test_pd_f3_005_fail_before_truthiness_bug_and_fix() -> None:
         "claimed_content_digest": "0" * 64,
     }
     with use_test_only_qualified_registry():
-        out = evaluate("PD-F3-005", bad_ev, authority=REGISTRY_AUTHORITY)
+        out = evaluate("PD-F3-005", attach_test_adapter_ref("PD-F3-005", bad_ev), authority=REGISTRY_AUTHORITY)
     # Fail-before demonstration: bool(out) is True even on GateState.MISSING!
     assert bool(out) is True
     # Fixed behavior: out.state is GateState.MISSING, never SATISFIED.
@@ -710,14 +713,14 @@ def test_all_55_registry_adapters_and_former_survivors_happy_and_violating() -> 
 
     with use_test_only_qualified_registry():
         for mid, happy_ev in sorted(HAPPY_EVIDENCE_BY_MUST.items()):
-            ev = dict(happy_ev)
+            ev = attach_test_adapter_ref(mid, happy_ev)
             out_happy = evaluate(mid, ev, authority=REGISTRY_AUTHORITY)
             assert (
                 out_happy.state == GateState.SATISFIED
             ), f"{mid} happy failed: {out_happy} ({out_happy.detail})"
 
             if mid in VIOLATING_EVIDENCE_BY_MUST:
-                viol_ev = dict(VIOLATING_EVIDENCE_BY_MUST[mid])
+                viol_ev = attach_test_adapter_ref(mid, VIOLATING_EVIDENCE_BY_MUST[mid])
                 out_viol = evaluate(mid, viol_ev, authority=REGISTRY_AUTHORITY)
                 assert (
                     out_viol.state != GateState.SATISFIED
@@ -781,7 +784,7 @@ def test_every_195_must_reaches_satisfied_through_registry() -> None:
             if mid not in all_payloads:
                 unsatisfied.append((mid, "NO_PAYLOAD_REGISTERED"))
                 continue
-            ev = dict(all_payloads[mid])
+            ev = attach_test_adapter_ref(mid, all_payloads[mid])
             out = evaluate(mid, ev, authority=REGISTRY_AUTHORITY)
             if out.state != GateState.SATISFIED:
                 unsatisfied.append((mid, f"{out.state}: {out.detail}"))

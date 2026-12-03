@@ -1,6 +1,6 @@
 {
   "_header": {
-    "as_of": "2026-11-25",
+    "as_of": "2026-11-26",
     "category": "repository-intelligence / symbol resolution",
     "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
     "reasons": [
@@ -20,20 +20,20 @@
   "dependency_summary": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
       "lock_hashes": {
-        "stdlib-ast==3.14.5": "897e3e83094135d3eb4b30a32df40873d928db152686648481896d23140f93e6"
+        "stdlib-ast==3.13.18": "7514eb7df98b1b76eab160ca2a83e6e9a9f3219a4659808cd9fd278b524ede1b"
       },
-      "version": "3.14.5"
+      "version": "3.13.18"
     }
   },
   "fallback": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "n/a (base-level)"
@@ -41,17 +41,17 @@
   "immutable_ref": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
-    "value": "cpython-v3.14.5"
+    "value": "cpython-v3.13.18"
   },
   "install_digest": "UNVERIFIED",
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -65,13 +65,13 @@
   "os_runtime_assumptions": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
-    "value": "Python 3.14 / cross-platform"
+    "value": "Linux / Python 3.13"
   },
   "qualification_status": "BLOCKED",
-  "record_digest": "3e6860a0fa1c4e27ba9c5db1b6116f5c7a67295b826cb42989f50c159d1000c5",
+  "record_digest": "15faee8dd9c5e430f432ff1e72f40200326b208b674bcd914f4f965b5c095743",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
@@ -79,7 +79,7 @@
   "upstream_repository": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "python/cpython"

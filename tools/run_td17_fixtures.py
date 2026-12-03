@@ -4,8 +4,8 @@
 Verifies the Master Product Design SHA-256, parses the matching Master YAML
 fixture blocks, executes the 81 MUSTs covered by run_all_b3_fixtures /
 run_all_b4_b9_fixtures and translates+executes the remaining 48 MUSTs through
-`sclass.product.registry.evaluate` (using `use_test_only_qualified_registry()`
-strictly in-memory for `needs_engine` MUSTs), and emits deterministic LF-only
+`sclass.product.registry.evaluate` (using temp test registry helper
+with `adapter_ref` for `needs_engine` MUSTs), and emits deterministic LF-only
 `product/qualification/td17_fixture_results.json`.
 """
 from __future__ import annotations
@@ -49,7 +49,10 @@ from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.product.traceability import InMemorySourceRefResolver
 from sclass.product.trust_model import CheckRecord, InMemoryCheckRecordSource
-from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+from tests.helpers.qualification_helpers import (
+    attach_test_adapter_ref,
+    use_test_only_qualified_registry,
+)
 from sclass_semantics_v6_0_1 import (
     Authority,
     CompositionMode,
@@ -169,6 +172,73 @@ def parse_all_master_yaml_blocks(master_path: pathlib.Path) -> Dict[str, Dict[st
                     j += 1
         i += 1
     return blocks
+
+
+_EXACT_GATE_TOKEN_RE = re.compile(
+    r"^(?:SATISFIED|(?:MISSING|BLOCKED_ON_HUMAN)\[PD-[A-Z0-9-]+\])$"
+)
+
+_TRANSLATED_PROSE_MUSTS = frozenset({
+    "PD-CH5-005",
+    "PD-F5-005",
+    "PD-F6-006",
+    "PD-F2-003",
+    "PD-F2-004",
+})
+
+
+def _is_exact_gate_token(val: Any) -> bool:
+    return isinstance(val, str) and bool(_EXACT_GATE_TOKEN_RE.match(val.strip()))
+
+
+def _extract_48_expected(must_id: str, label: str, yd: Mapping[str, Any]) -> Tuple[str, str]:
+    """Return (expected_mode, expected_code) for a translated subcase."""
+    if must_id in _TRANSLATED_PROSE_MUSTS:
+        if must_id == "PD-CH5-005":
+            return ("PROSE", str(yd.get("expected_metric", "NOT_APPLICABLE")))
+        if must_id == "PD-F5-005":
+            return ("PROSE", str(yd.get("expected_combined_result", "DENIED")))
+        if must_id == "PD-F6-006":
+            if label.endswith(":planned"):
+                p = yd.get("planned", {})
+                return ("PROSE", f"planned={p.get('expected_planned_coverage')},realized={p.get('expected_realized_coverage')}")
+            r = yd.get("realized", {})
+            return ("PROSE", f"realized={r.get('expected_realized_coverage')}")
+        if must_id == "PD-F2-003":
+            if label.endswith(":inconclusive_ok"):
+                return ("PROSE", str(yd.get("expected_procedure_result", "INCONCLUSIVE")))
+            return ("PROSE", str(yd.get("expected_gate_output", "BLOCKED_ON_HUMAN[PD-CH2-020]")))
+        if must_id == "PD-F2-004":
+            branch = "tautology" if label.endswith(":matched") else "contradiction"
+            return ("PROSE", str(yd.get(branch, {}).get("expected_gate_output", "")))
+
+    raw: Any = None
+    if must_id == "PD-CH1-002":
+        raw = yd.get("expected_product_gate_output")
+    elif must_id == "PD-F1-001":
+        raw = yd.get("expected_gate_output_a") if label.endswith(":a") else yd.get("expected_gate_output_b")
+    elif must_id == "PD-F3-004":
+        raw = yd.get("requirement_confirmation", {}).get("expected_gate_output")
+    elif must_id == "PD-F5-002":
+        eg = yd.get("expected_gate_output")
+        if isinstance(eg, Mapping) and eg.get("failures"):
+            raw = f"{eg.get('state', 'MISSING')}[{eg['failures'][0]['must_id']}]"
+    elif must_id == "PD-F7-005":
+        if label.endswith(":reference"):
+            raw = yd.get("expected_reference_result")
+        elif label.endswith(":behavioral"):
+            raw = yd.get("expected_behavioral_result")
+        else:
+            raw = yd.get("expected_completion_result")
+    elif must_id == "PD-F7-006":
+        raw = yd.get("expected_gate_output") if label.endswith(":present") else yd.get("expected_absent_case")
+    else:
+        raw = yd.get("expected_gate_output")
+
+    token = str(raw).strip() if raw is not None else ""
+    if not _is_exact_gate_token(token):
+        raise ValueError(f"Expected exact gate token for {must_id}/{label}, got {raw!r}")
+    return ("EXACT", token)
 
 
 def _classify_expected(exp_val: Any) -> str:
@@ -482,7 +552,17 @@ def _translate_48_case(
         ], None)
 
     # F3 (PD-F3-001..006)
-    if must_id in ("PD-F3-001", "PD-F3-002"):
+    if must_id == "PD-F3-001":
+        return ([
+            (
+                fid,
+                {
+                    "candidate": dict(yd["candidate"]),
+                },
+                "NON_SATISFIED",
+            )
+        ], None)
+    if must_id == "PD-F3-002":
         return ([
             (
                 fid,
@@ -690,7 +770,7 @@ def _translate_48_case(
                 fid,
                 {
                     "spec": spec,
-                    "resolver": InMemorySourceRefResolver({"REQ-1": {"id": "REQ-1"}, "OBL-1": {"id": "OBL-1"}}),
+                    "resolver": InMemorySourceRefResolver({n: {"id": n} for n in spec["source_refs"]}),
                     "freshness_predicate": lambda nid: dst_fresh if nid == "OBL-1" else True,
                     "mode": "realized",
                 },
@@ -981,6 +1061,9 @@ def run_td17_fixtures(
     results_list: List[Dict[str, Any]] = []
     executed_count = 0
     not_executable_count = 0
+    exact_match_count = 0
+    prose_only_count = 0
+    exact_mismatch_count = 0
     mismatches: List[str] = []
 
     with use_test_only_qualified_registry():
@@ -996,10 +1079,43 @@ def run_td17_fixtures(
             yb = yaml_blocks[matched_fid] if matched_fid else None
 
             if mid in lane_by_must:
-                lane_entries = lane_by_must[mid]
-                all_match = all(e["status"] == "RAN-MATCH" for e in lane_entries)
-                if not all_match:
-                    mismatches.append(f"{mid}: lane runner mismatch {lane_entries}")
+                lane_entries: List[Dict[str, Any]] = []
+                all_match = True
+                all_exact = True
+                for raw_entry in lane_by_must[mid]:
+                    sub_entry = dict(raw_entry)
+                    exp_s = str(sub_entry.get("expected", "")).strip()
+                    act_s = str(sub_entry.get("actual", "")).strip()
+                    tokens = [t.strip() for t in exp_s.split(",") if t.strip()]
+                    if (
+                        tokens
+                        and all(_is_exact_gate_token(t) for t in tokens)
+                        and _is_exact_gate_token(act_s)
+                    ):
+                        sub_mode = "EXACT"
+                        entry_ok = (sub_entry["status"] == "RAN-MATCH") and (act_s in tokens)
+                        if not entry_ok:
+                            all_match = False
+                            exact_mismatch_count += 1
+                            mismatches.append(
+                                f"{mid}/{sub_entry.get('fixture_id', '?')}: exact lane mismatch expected {exp_s!r}, got {act_s!r}"
+                            )
+                    else:
+                        sub_mode = "PROSE"
+                        all_exact = False
+                        if sub_entry["status"] != "RAN-MATCH":
+                            all_match = False
+                            mismatches.append(f"{mid}: lane runner mismatch {sub_entry}")
+                    sub_entry["expected_mode"] = sub_mode
+                    sub_entry["expected_code"] = exp_s
+                    sub_entry["actual_code"] = act_s
+                    lane_entries.append(sub_entry)
+                must_mode = "EXACT" if (lane_entries and all_exact) else "PROSE"
+                if all_match:
+                    if must_mode == "EXACT":
+                        exact_match_count += 1
+                    else:
+                        prose_only_count += 1
                 executed_count += 1
                 results_list.append(
                     {
@@ -1007,6 +1123,7 @@ def run_td17_fixtures(
                         "needs_engine": bool(reg_meta[mid]["needs_engine"]),
                         "execution_status": "EXECUTED",
                         "execution_path": "master_lane_runner",
+                        "expected_mode": must_mode,
                         "matched_fixture_id": matched_fid,
                         "master_line": yb["master_line"] if yb else lane_entries[0]["master_line"],
                         "yaml_sha256": yb["yaml_sha256"] if yb else "",
@@ -1047,27 +1164,52 @@ def run_td17_fixtures(
 
                 sub_out: List[Dict[str, Any]] = []
                 all_ok = True
+                all_exact = True
                 for label, payload, exp_cls in subcases:
-                    out: GateOutput = evaluate(mid, payload, authority=REGISTRY_AUTHORITY)
+                    eval_payload = attach_test_adapter_ref(
+                        mid, payload, needs_engine=bool(reg_meta[mid]["needs_engine"])
+                    )
+                    out: GateOutput = evaluate(mid, eval_payload, authority=REGISTRY_AUTHORITY)
                     if out.detail and "unexpected evidence key" in out.detail:
                         all_ok = False
                         mismatches.append(f"{mid}/{label}: unexpected evidence key: {out.detail}")
                     actual_cls = "SATISFIED" if out.state == GateState.SATISFIED else "NON_SATISFIED"
-                    matched = actual_cls == exp_cls
-                    if not matched:
-                        all_ok = False
-                        mismatches.append(
-                            f"{mid}/{label}: expected {exp_cls}, got {out.state.value} ({out.detail})"
-                        )
+                    actual_code = str(out)
+                    sub_mode, exp_code = _extract_48_expected(mid, label, yb["data"])
+                    if sub_mode == "EXACT":
+                        matched = (actual_cls == exp_cls) and (actual_code == exp_code)
+                        if not matched:
+                            all_ok = False
+                            exact_mismatch_count += 1
+                            mismatches.append(
+                                f"{mid}/{label}: expected exact {exp_code!r} ({exp_cls}), got {actual_code!r} ({out.detail})"
+                            )
+                    else:
+                        all_exact = False
+                        matched = actual_cls == exp_cls
+                        if not matched:
+                            all_ok = False
+                            mismatches.append(
+                                f"{mid}/{label}: expected {exp_cls}, got {out.state.value} ({out.detail})"
+                            )
                     sub_out.append(
                         {
                             "label": label,
+                            "expected_mode": sub_mode,
+                            "expected_code": exp_code,
                             "expected_class": exp_cls,
+                            "actual_code": actual_code,
                             "actual_state": out.state.value,
                             "actual_detail": out.detail,
                             "matched": matched,
                         }
                     )
+                must_mode = "EXACT" if (sub_out and all_exact) else "PROSE"
+                if all_ok:
+                    if must_mode == "EXACT":
+                        exact_match_count += 1
+                    else:
+                        prose_only_count += 1
                 executed_count += 1
                 results_list.append(
                     {
@@ -1075,6 +1217,7 @@ def run_td17_fixtures(
                         "needs_engine": bool(reg_meta[mid]["needs_engine"]),
                         "execution_status": "EXECUTED",
                         "execution_path": "master_yaml_to_registry_evaluate",
+                        "expected_mode": must_mode,
                         "matched_fixture_id": matched_fid,
                         "master_line": yb["master_line"],
                         "yaml_sha256": yb["yaml_sha256"],
@@ -1090,6 +1233,9 @@ def run_td17_fixtures(
         "total_fnr_rows": len(rows),
         "executed_count": executed_count,
         "not_executable_count": not_executable_count,
+        "exact_match_count": exact_match_count,
+        "prose_only_count": prose_only_count,
+        "exact_mismatch_count": exact_mismatch_count,
         "mismatches": mismatches,
         "results": results_list,
     }
@@ -1107,7 +1253,8 @@ def main() -> int:
     print(
         f"TD-17 FIXTURE SUMMARY: total={rep['total_fnr_rows']} "
         f"executed={rep['executed_count']} not_executable={rep['not_executable_count']} "
-        f"mismatches={len(rep['mismatches'])}"
+        f"exact={rep['exact_match_count']} prose_only={rep['prose_only_count']} "
+        f"exact_mismatches={rep['exact_mismatch_count']} mismatches={len(rep['mismatches'])}"
     )
     if rep["mismatches"]:
         for m in rep["mismatches"]:

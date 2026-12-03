@@ -1,24 +1,38 @@
 {
   "_header": {
-    "as_of": "2026-11-25",
+    "as_of": "2026-11-26",
     "category": "schema validators",
     "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
-    "reasons": [
-      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-      "UNISOLATED_NO_BWRAP"
-    ],
+    "reasons": [],
     "t2_verdict": "VERIFIED",
-    "t3_transcript_sha256": "c9e87352a25acc85a4fe547b7de0e31040aad6087fa067e642472e33d593ae63",
-    "t3_verdict": "UNVERIFIED",
-    "t4_verdict": "UNRUN",
+    "t3_transcript_sha256": "2baface745144034d8650144eb2fee72bf6f9d4909d885c608afda83eab1875d",
+    "t3_verdict": "VERIFIED",
+    "t4_verdict": "QUALIFIED",
     "tool_id": "jsonschema"
   },
-  "adapter_contract_version": "UNVERIFIED",
-  "consumed_api": "UNVERIFIED",
+  "adapter_contract_version": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/jsonschema_conformance.json",
+      "sha256": "9af8a562dc39052789c94cedb24f42230960868ca80ec0bea9ec23a47d8056f3"
+    },
+    "status": "VERIFIED",
+    "value": "1.0"
+  },
+  "consumed_api": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/jsonschema_conformance.json",
+      "sha256": "9af8a562dc39052789c94cedb24f42230960868ca80ec0bea9ec23a47d8056f3"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "adapter_id": "jsonschema",
+      "protocol": "adapter_protocol_v1"
+    }
+  },
   "dependency_summary": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -31,7 +45,7 @@
   "fallback": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "kernel-owned validator for kernel schemas only"
@@ -39,7 +53,7 @@
   "immutable_ref": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "v4.26.0@a7277432b0f7bcd0551f6e589d30457017125df4"
@@ -47,16 +61,16 @@
   "install_digest": {
     "evidence_ref": {
       "file_path": "product/qualification/transcripts/jsonschema_install_transcript.txt",
-      "sha256": "c9e87352a25acc85a4fe547b7de0e31040aad6087fa067e642472e33d593ae63"
+      "sha256": "2baface745144034d8650144eb2fee72bf6f9d4909d885c608afda83eab1875d"
     },
     "status": "VERIFIED",
-    "value": "1794f0319b8fda14b42580bb43b66ce0446f634de72612382ccbbc4e32a86b89"
+    "value": "5a769762fd850de4d487a8dc3b4a2d4d1f3a7b3bba3c3844bbd51a181b526cac"
   },
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -70,21 +84,54 @@
   "os_runtime_assumptions": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
-    "value": "Python 3.14 / cross-platform"
+    "value": "Linux / Python 3.13"
   },
-  "qualification_status": "UNVERIFIED",
-  "record_digest": "b44995ccb5476238eba46078e429bf2be94989320d8bb4d5e6fb98766ee5b4fd",
-  "replacement_candidate": "UNVERIFIED",
+  "qualification_status": "QUALIFIED",
+  "record_digest": "913fcb955ca728387bca2a405dd052c82898d5184ab15153c816d97c19531077",
+  "replacement_candidate": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/jsonschema_conformance.json",
+      "sha256": "9af8a562dc39052789c94cedb24f42230960868ca80ec0bea9ec23a47d8056f3"
+    },
+    "status": "VERIFIED",
+    "value": "kernel-owned validator for kernel schemas only"
+  },
   "reviewer_reference": "UNVERIFIED",
-  "security_review": "UNVERIFIED",
-  "test_ci_evidence": "UNVERIFIED",
+  "security_review": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/jsonschema_conformance.json",
+      "sha256": "9af8a562dc39052789c94cedb24f42230960868ca80ec0bea9ec23a47d8056f3"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "advisories": {
+        "count": 0,
+        "items": []
+      },
+      "security_boundary_failure": {
+        "result": "PASS"
+      }
+    }
+  },
+  "test_ci_evidence": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/jsonschema_conformance.json",
+      "sha256": "9af8a562dc39052789c94cedb24f42230960868ca80ec0bea9ec23a47d8056f3"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "additional_passed": 3,
+      "frozen_passed": 14,
+      "verdict": "QUALIFIED"
+    }
+  },
   "upstream_repository": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "python-jsonschema/jsonschema"

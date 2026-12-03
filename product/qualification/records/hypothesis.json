@@ -1,6 +1,6 @@
 {
   "_header": {
-    "as_of": "2026-11-25",
+    "as_of": "2026-11-26",
     "category": "property-test adapters",
     "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
     "reasons": [
@@ -18,12 +18,12 @@
   "dependency_summary": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
       "lock_hashes": {
-        "hypothesis==6.170.17": "ca99f7f9a3ef1d469c10461d605eff25c3a2043c4a71b93051dd8d947bceeae0"
+        "hypothesis==6.170.17": "475bd1ed6971a237540f68a5b2004a415b738a6c7a68bdc3efaa85f8e385d942"
       },
       "version": "6.170.17"
     }
@@ -31,7 +31,7 @@
   "fallback": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "pytest-parametrized tests + kernel seeded generator"
@@ -39,7 +39,7 @@
   "immutable_ref": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "v6.170.17@9a15ddde58248954d62f97e6265c8bf99c25bd54"
@@ -49,7 +49,7 @@
   "license_obligations": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -64,13 +64,13 @@
   "os_runtime_assumptions": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
-    "value": "Python 3.14 / cross-platform"
+    "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "b664c69331efbaa348f285408d07ed55f909ae748cf36effcdf78def4696e6f2",
+  "record_digest": "150be18817e7dd9c2aaea333eb7eed86ce87fa6e53302c398e36ab34c10e95b9",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
@@ -78,7 +78,7 @@
   "upstream_repository": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "HypothesisWorks/hypothesis"

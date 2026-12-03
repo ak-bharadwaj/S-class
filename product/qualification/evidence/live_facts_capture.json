@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-11-25",
-  "captured_at_utc": "2026-11-25T04:41:50.231005+00:00",
-  "captured_python_version": "3.14",
+  "as_of": "2026-11-26",
+  "captured_at_utc": "2026-11-26T12:10:11.966576+00:00",
+  "captured_python_version": "3.13",
   "dropped": [
     {
       "category": "UNSPECIFIED_IN_MASTER",
@@ -10,6 +10,27 @@
       "tool_id": "coderabbit"
     }
   ],
+  "host_env": {
+    "bwrap_available": true,
+    "bwrap_version": "bubblewrap 0.11.1",
+    "os_release_lines": [
+      "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"",
+      "NAME=\"Ubuntu\"",
+      "VERSION_ID=\"26.04\"",
+      "VERSION=\"26.04.1 LTS (Resolute Raccoon)\"",
+      "VERSION_CODENAME=resolute",
+      "ID=ubuntu",
+      "ID_LIKE=debian",
+      "HOME_URL=\"https://www.ubuntu.com/\"",
+      "SUPPORT_URL=\"https://help.ubuntu.com/\"",
+      "BUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"",
+      "PRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+      "UBUNTU_CODENAME=resolute",
+      "LOGO=ubuntu-logo"
+    ],
+    "platform": "linux",
+    "uname_a": "Linux AK 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux"
+  },
   "set_a": {
     "bandit": {
       "advisories": {
@@ -40,7 +61,7 @@
       "pypi_package": "bandit",
       "release_date": "2026-02-25",
       "repo": "PyCQA/bandit",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/bandit/json",
       "tag_or_commit": "1.9.4@92ae8b82fb422a639f0ed8d99e96cea769594e08",
       "tool_id": "bandit",
@@ -59,7 +80,7 @@
       "kind": "pypi_package",
       "license_spdx": "Apache-2.0",
       "lock_hashes": {
-        "coverage==7.17.5": "d1509908115683c92428ab9da815f3f096a6fac847725acf16844c2ac3a5e8b3"
+        "coverage==7.17.5": "94d743e8431478a96291cdf2de4ff38458a4d3ffb008fb056d6d70493a9c82f8"
       },
       "obligations": [
         "Apache-2.0 licence attribution and notice obligations"
@@ -77,14 +98,14 @@
       "pypi_package": "coverage",
       "release_date": "2026-11-23",
       "repo": "coveragepy/coveragepy",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/coverage/json",
       "tag_or_commit": "7.17.5@f1a83cfad76a17d72b0fc44d46815ae96ac3ebf6",
       "tool_id": "coverage.py",
       "version": "7.17.5",
-      "wheel_filename": "coverage-7.17.5-cp311-cp311-macosx_10_9_x86_64.whl",
-      "wheel_sha256": "d1509908115683c92428ab9da815f3f096a6fac847725acf16844c2ac3a5e8b3",
-      "wheel_url": "https://files.pythonhosted.org/packages/b4/56/9cdcc9e32110ac5eeff45c4145554a857442461e490c69a127730a449caf/coverage-7.17.5-cp311-cp311-macosx_10_9_x86_64.whl"
+      "wheel_filename": "coverage-7.17.5-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+      "wheel_sha256": "94d743e8431478a96291cdf2de4ff38458a4d3ffb008fb056d6d70493a9c82f8",
+      "wheel_url": "https://files.pythonhosted.org/packages/d9/65/a0f40c82a3b714c05fc7d70266911a55255368e728625935cce7e6aeaffd/coverage-7.17.5-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl"
     },
     "cyclonedx-bom": {
       "advisories": {
@@ -114,7 +135,7 @@
       "pypi_package": "cyclonedx-bom",
       "release_date": "2026-11-19",
       "repo": "CycloneDX/cyclonedx-python",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/cyclonedx-bom/json",
       "tag_or_commit": "v9.0.0@087a93338905b6c3b4169cb8c35721b442c23ae4",
       "tool_id": "cyclonedx-bom",
@@ -152,7 +173,7 @@
       "pypi_package": "jsonschema",
       "release_date": "2026-01-07",
       "repo": "python-jsonschema/jsonschema",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/jsonschema/json",
       "tag_or_commit": "v4.26.0@a7277432b0f7bcd0551f6e589d30457017125df4",
       "tool_id": "jsonschema",
@@ -171,7 +192,7 @@
       "kind": "pypi_package",
       "license_spdx": "MIT",
       "lock_hashes": {
-        "mypy==2.4.1": "2b4e0aa029ad0c1d42cc494daf86d1e0efd15dab4db7bd096ece29e8a9689c6a"
+        "mypy==2.4.1": "1fb70621535c22fd4b1a0450d37ed1d6c5eb39656a1cebfb189084c12de54ba7"
       },
       "obligations": [
         "MIT licence attribution and notice obligations"
@@ -188,14 +209,14 @@
       "pypi_package": "mypy",
       "release_date": "2026-10-28",
       "repo": "python/mypy",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/mypy/json",
       "tag_or_commit": "v2.4.1@ad02a35e623d105ab7340f75558716bc09f8242e",
       "tool_id": "mypy",
       "version": "2.4.1",
-      "wheel_filename": "mypy-2.4.1-cp310-cp310-macosx_11_0_arm64.whl",
-      "wheel_sha256": "2b4e0aa029ad0c1d42cc494daf86d1e0efd15dab4db7bd096ece29e8a9689c6a",
-      "wheel_url": "https://files.pythonhosted.org/packages/43/73/a216580781d8de91bf4ee5865d29da862301e72badc03cb5b7781431fa04/mypy-2.4.1-cp310-cp310-macosx_11_0_arm64.whl"
+      "wheel_filename": "mypy-2.4.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "wheel_sha256": "1fb70621535c22fd4b1a0450d37ed1d6c5eb39656a1cebfb189084c12de54ba7",
+      "wheel_url": "https://files.pythonhosted.org/packages/a2/45/089b4724b85f0f408941be5298f817ee89181c1ce031a73d60ebb150c2c7/mypy-2.4.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
     },
     "pip-audit": {
       "advisories": {
@@ -222,7 +243,7 @@
       "pypi_package": "pip-audit",
       "release_date": "2026-06-10",
       "repo": "pypa/pip-audit",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/pip-audit/json",
       "tag_or_commit": "v2.10.1@8894eb8cee033531a1fbd9f2fb160892531c14e3",
       "tool_id": "pip-audit",
@@ -259,7 +280,7 @@
       "pypi_package": "pytest",
       "release_date": "2026-10-27",
       "repo": "pytest-dev/pytest",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/pytest/json",
       "tag_or_commit": "9.2.0@ae1d0ff57b8bd4252da9ade7353523ac0ac73281",
       "tool_id": "pytest",
@@ -274,7 +295,6 @@
         "items": []
       },
       "archived": false,
-      "binary_installed_path": null,
       "first_release_date": "2016-03-11",
       "kind": "github_binary_or_repo",
       "license_spdx": "Unlicense",
@@ -319,8 +339,14 @@
       ],
       "publisher": "BurntSushi",
       "release_date": "2026-11-22",
+      "releases_latest_raw": {
+        "endpoint": "https://api.github.com/repos/BurntSushi/ripgrep/releases/latest",
+        "html_url": "https://github.com/BurntSushi/ripgrep/releases/tag/16.0.0",
+        "published_at": "2026-11-22T22:59:48Z",
+        "tag_name": "16.0.0"
+      },
       "repo": "BurntSushi/ripgrep",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://api.github.com/repos/BurntSushi/ripgrep",
       "tag_or_commit": "16.0.0@669cb4c755db20b26c3af3d923c042ae224c7496",
       "tool_id": "ripgrep",
@@ -336,21 +362,21 @@
       "kind": "stdlib_in_process",
       "license_spdx": "PSF-2.0",
       "lock_hashes": {
-        "stdlib-ast==3.14.5": "897e3e83094135d3eb4b30a32df40873d928db152686648481896d23140f93e6"
+        "stdlib-ast==3.13.18": "7514eb7df98b1b76eab160ca2a83e6e9a9f3219a4659808cd9fd278b524ede1b"
       },
-      "module_path": "C:\\Users\\dorni\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\ast.py",
-      "module_sha256": "897e3e83094135d3eb4b30a32df40873d928db152686648481896d23140f93e6",
+      "module_name": "ast.py",
+      "module_sha256": "7514eb7df98b1b76eab160ca2a83e6e9a9f3219a4659808cd9fd278b524ede1b",
       "obligations": [
         "PSF-2.0 attribution; in-process CPython stdlib module"
       ],
       "publisher": "Python Software Foundation",
-      "release_date": "2026-11-25",
+      "release_date": "2026-11-26",
       "repo": "python/cpython",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "python://stdlib/ast",
-      "tag_or_commit": "cpython-v3.14.5",
+      "tag_or_commit": "cpython-v3.13.18",
       "tool_id": "stdlib-ast",
-      "version": "3.14.5"
+      "version": "3.13.18"
     },
     "stdlib-unittest": {
       "advisories": {
@@ -362,21 +388,21 @@
       "kind": "stdlib_in_process",
       "license_spdx": "PSF-2.0",
       "lock_hashes": {
-        "stdlib-unittest==3.14.5": "f6a8ed4b51a29dd660e4689311e785d2dcfe15793f58c0a67ed8d21427d4db81"
+        "stdlib-unittest==3.13.18": "7c22ee0c503b75aba5221e3e8189f9bf4632f85a43315ff841ec9d26a68e3551"
       },
-      "module_path": "C:\\Users\\dorni\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\unittest\\__init__.py",
-      "module_sha256": "f6a8ed4b51a29dd660e4689311e785d2dcfe15793f58c0a67ed8d21427d4db81",
+      "module_name": "__init__.py",
+      "module_sha256": "7c22ee0c503b75aba5221e3e8189f9bf4632f85a43315ff841ec9d26a68e3551",
       "obligations": [
         "PSF-2.0 attribution; in-process CPython stdlib module"
       ],
       "publisher": "Python Software Foundation",
-      "release_date": "2026-11-25",
+      "release_date": "2026-11-26",
       "repo": "python/cpython",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "python://stdlib/unittest",
-      "tag_or_commit": "cpython-v3.14.5",
+      "tag_or_commit": "cpython-v3.13.18",
       "tool_id": "stdlib-unittest",
-      "version": "3.14.5"
+      "version": "3.13.18"
     }
   },
   "set_b": {
@@ -390,7 +416,7 @@
       "kind": "pypi_package",
       "license_spdx": "MIT",
       "lock_hashes": {
-        "ast-grep-cli==0.51.3": "927f9f3e80935dad08081560dde6e5e33e0c3a3075273dcee3a3abb4232eebcf"
+        "ast-grep-cli==0.51.3": "c66a670ec71850bbdd01d5c519f4dad4a1c42194226225a2ee600a9ea6a6bdc7"
       },
       "obligations": [
         "MIT licence attribution and notice obligations"
@@ -406,14 +432,14 @@
       "pypi_package": "ast-grep-cli",
       "release_date": "2026-11-16",
       "repo": "ast-grep/ast-grep",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/ast-grep-cli/json",
       "tag_or_commit": "0.51.3@22d84c44939dd93a128d2b29fd860563d86d4d92",
       "tool_id": "ast-grep",
       "version": "0.51.3",
-      "wheel_filename": "ast_grep_cli-0.51.3-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl",
-      "wheel_sha256": "927f9f3e80935dad08081560dde6e5e33e0c3a3075273dcee3a3abb4232eebcf",
-      "wheel_url": "https://files.pythonhosted.org/packages/2f/14/7619860b72623b8254a300a5434f77151b021cac8b093e544920a1871da9/ast_grep_cli-0.51.3-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl"
+      "wheel_filename": "ast_grep_cli-0.51.3-py3-none-manylinux_2_28_x86_64.whl",
+      "wheel_sha256": "c66a670ec71850bbdd01d5c519f4dad4a1c42194226225a2ee600a9ea6a6bdc7",
+      "wheel_url": "https://files.pythonhosted.org/packages/27/68/3ca6c654dccc5ee792bec196e76fb419ed641cba98f165ff149e457d813b/ast_grep_cli-0.51.3-py3-none-manylinux_2_28_x86_64.whl"
     },
     "cosmic-ray": {
       "advisories": {
@@ -438,7 +464,7 @@
       "pypi_package": "cosmic-ray",
       "release_date": "2026-11-10",
       "repo": "sixty-north/cosmic-ray",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/cosmic-ray/json",
       "tag_or_commit": "release/v8.9.0@6c490ce16443d0c6c11edd6e6d36c34b153c8607",
       "tool_id": "cosmic-ray",
@@ -453,7 +479,6 @@
         "items": []
       },
       "archived": false,
-      "binary_installed_path": null,
       "first_release_date": "2018-01-27",
       "kind": "github_binary_or_repo",
       "license_spdx": "MIT",
@@ -475,8 +500,14 @@
       ],
       "publisher": "gitleaks",
       "release_date": "2026-03-21",
+      "releases_latest_raw": {
+        "endpoint": "https://api.github.com/repos/gitleaks/gitleaks/releases/latest",
+        "html_url": "https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1",
+        "published_at": "2026-03-21T02:17:58Z",
+        "tag_name": "v8.30.1"
+      },
       "repo": "gitleaks/gitleaks",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://api.github.com/repos/gitleaks/gitleaks",
       "tag_or_commit": "v8.30.1@83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
       "tool_id": "gitleaks",
@@ -492,7 +523,7 @@
       "kind": "pypi_package",
       "license_spdx": "MPL-2.0",
       "lock_hashes": {
-        "hypothesis==6.170.17": "ca99f7f9a3ef1d469c10461d605eff25c3a2043c4a71b93051dd8d947bceeae0"
+        "hypothesis==6.170.17": "475bd1ed6971a237540f68a5b2004a415b738a6c7a68bdc3efaa85f8e385d942"
       },
       "obligations": [
         "MPL-2.0 licence attribution and notice obligations"
@@ -509,14 +540,14 @@
       "pypi_package": "hypothesis",
       "release_date": "2026-11-20",
       "repo": "HypothesisWorks/hypothesis",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/hypothesis/json",
       "tag_or_commit": "v6.170.17@9a15ddde58248954d62f97e6265c8bf99c25bd54",
       "tool_id": "hypothesis",
       "version": "6.170.17",
-      "wheel_filename": "hypothesis-6.170.17-cp311-abi3-macosx_10_12_x86_64.whl",
-      "wheel_sha256": "ca99f7f9a3ef1d469c10461d605eff25c3a2043c4a71b93051dd8d947bceeae0",
-      "wheel_url": "https://files.pythonhosted.org/packages/5c/27/9afc9d223af65773b94f0609fc0e2bc7deacedf76ce1a9969ff98ef5c4de/hypothesis-6.170.17-cp311-abi3-macosx_10_12_x86_64.whl"
+      "wheel_filename": "hypothesis-6.170.17-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "wheel_sha256": "475bd1ed6971a237540f68a5b2004a415b738a6c7a68bdc3efaa85f8e385d942",
+      "wheel_url": "https://files.pythonhosted.org/packages/f5/94/50b6330833c24c8e172e3759902fdebed487611c63a1e18e34db7b024bae/hypothesis-6.170.17-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
     },
     "pr-agent": {
       "advisories": {
@@ -524,7 +555,6 @@
         "items": []
       },
       "archived": false,
-      "binary_installed_path": null,
       "first_release_date": "2023-07-05",
       "kind": "github_binary_or_repo",
       "license_spdx": "MIT",
@@ -535,8 +565,14 @@
       ],
       "publisher": "The-PR-Agent",
       "release_date": "2026-11-07",
+      "releases_latest_raw": {
+        "endpoint": "https://api.github.com/repos/The-PR-Agent/pr-agent/releases/latest",
+        "html_url": "https://github.com/The-PR-Agent/pr-agent/releases/tag/v0.50.0",
+        "published_at": "2026-11-07T22:35:29Z",
+        "tag_name": "v0.50.0"
+      },
       "repo": "The-PR-Agent/pr-agent",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://api.github.com/repos/The-PR-Agent/pr-agent",
       "tag_or_commit": "v0.50.0@e673a02076ce09a4726c3d0c3cc85780e59ca52b",
       "tool_id": "pr-agent",
@@ -568,7 +604,7 @@
       "pypi_package": "pyright",
       "release_date": "2026-09-10",
       "repo": "microsoft/pyright",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/pyright/json",
       "tag_or_commit": "1.1.414@a28cce4077d87b80bead12de809f79845e39c8ba",
       "tool_id": "pyright",
@@ -587,7 +623,7 @@
       "kind": "pypi_package",
       "license_spdx": "MIT",
       "lock_hashes": {
-        "tree-sitter==0.27.0": "96d305ec1e47aa6b4ed5c8aa39718c1b70eca08ba67a495d6c525e57b1ce3476"
+        "tree-sitter==0.27.0": "94403572638a71500da80b3d001b17f36c503c158ead38f118bbc7994cd3baa9"
       },
       "obligations": [
         "MIT licence attribution and notice obligations"
@@ -604,107 +640,307 @@
       "pypi_package": "tree-sitter",
       "release_date": "2026-11-23",
       "repo": "tree-sitter/py-tree-sitter",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "source_url": "https://pypi.org/pypi/tree-sitter/json",
       "tag_or_commit": "v0.27.0@79cb0b8e43cf12a9cdbd6613956176d1695020a2",
       "tool_id": "tree-sitter",
       "version": "0.27.0",
-      "wheel_filename": "tree_sitter-0.27.0-cp311-cp311-macosx_10_9_x86_64.whl",
-      "wheel_sha256": "96d305ec1e47aa6b4ed5c8aa39718c1b70eca08ba67a495d6c525e57b1ce3476",
-      "wheel_url": "https://files.pythonhosted.org/packages/89/cf/d4b66ef0b7cfa5737390f7d3a19c85f33fb50b07f67f8110385518a36225/tree_sitter-0.27.0-cp311-cp311-macosx_10_9_x86_64.whl"
+      "wheel_filename": "tree_sitter-0.27.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "wheel_sha256": "94403572638a71500da80b3d001b17f36c503c158ead38f118bbc7994cd3baa9",
+      "wheel_url": "https://files.pythonhosted.org/packages/a9/4a/ba67ab83d25ce096debaf43aa8d55aba13985f5354cdecc39c8c793b3b65/tree_sitter-0.27.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
     }
   },
   "t3_results": {
     "bandit": {
-      "install_digest": "bf2c4c9404cdccd3aa59aa597f0c52b1eedc9dd8990ffdeb5bd1b7ed846c2307",
+      "install_digest": "e993d65efe4c67256a2ce0dd07cce05902879eafabb5cde56858e106042cc197",
       "install_succeeded": true,
       "installed_files_count": 78,
-      "isolation_mode": "UNISOLATED",
-      "reasons": [
-        "UNISOLATED_NO_BWRAP"
-      ],
+      "isolation_mode": "BUBBLEWRAP",
+      "reasons": [],
       "returncode": 0,
       "transcript_rel_path": "product/qualification/transcripts/bandit_install_transcript.txt",
-      "transcript_sha256": "c79932f75670507012fa25255c99fbbcb45cb10c4cfe8d1f764d7a971792bf71",
-      "verdict": "UNVERIFIED"
+      "transcript_sha256": "91b5f3b1503eb319f7dadcdcb4968ca091b3021e089fc9884171af94c022a46c",
+      "verdict": "VERIFIED"
     },
     "coverage.py": {
-      "install_digest": null,
-      "install_succeeded": false,
-      "installed_files_count": 0,
-      "isolation_mode": "UNISOLATED",
-      "reasons": [
-        "PIP_INSTALL_FAILED"
-      ],
-      "returncode": 1,
+      "install_digest": "a3fe06e14ac54f94a16829377da0847bf52525805872f733aa22f0410583c45c",
+      "install_succeeded": true,
+      "installed_files_count": 64,
+      "isolation_mode": "BUBBLEWRAP",
+      "reasons": [],
+      "returncode": 0,
       "transcript_rel_path": "product/qualification/transcripts/coverage.py_install_transcript.txt",
-      "transcript_sha256": "0668659322b14ff059f200e1ed7d34b91909ac8c495d74a51822fd815cda832f",
-      "verdict": "BLOCKED"
+      "transcript_sha256": "710d93a5c32e5e3c498bfb3f99c19157952fd61e6a38957dbc1fd2aefda2322c",
+      "verdict": "VERIFIED"
     },
     "cyclonedx-bom": {
-      "install_digest": "c9f6d2d772b8f8dcc3a7e6345721cd5e7043f98a42a4c8e86d516c57534f1023",
+      "install_digest": "0afcb0c42b5605d185064b6fd5fab7bfa5b4cf993900e232605f3713b80125f1",
       "install_succeeded": true,
       "installed_files_count": 36,
-      "isolation_mode": "UNISOLATED",
-      "reasons": [
-        "UNISOLATED_NO_BWRAP"
-      ],
+      "isolation_mode": "BUBBLEWRAP",
+      "reasons": [],
       "returncode": 0,
       "transcript_rel_path": "product/qualification/transcripts/cyclonedx-bom_install_transcript.txt",
-      "transcript_sha256": "dac395c299f8c09039fad955e9c435f35d2d523471cea7e3df3a9cea249ea83d",
-      "verdict": "UNVERIFIED"
+      "transcript_sha256": "0b6a11af38c1961856924ee95c8d57eebc91a4caba596e13f3c7619c67517b2e",
+      "verdict": "VERIFIED"
     },
     "jsonschema": {
-      "install_digest": "1794f0319b8fda14b42580bb43b66ce0446f634de72612382ccbbc4e32a86b89",
+      "install_digest": "5a769762fd850de4d487a8dc3b4a2d4d1f3a7b3bba3c3844bbd51a181b526cac",
       "install_succeeded": true,
       "installed_files_count": 45,
-      "isolation_mode": "UNISOLATED",
-      "reasons": [
-        "UNISOLATED_NO_BWRAP"
-      ],
+      "isolation_mode": "BUBBLEWRAP",
+      "reasons": [],
       "returncode": 0,
       "transcript_rel_path": "product/qualification/transcripts/jsonschema_install_transcript.txt",
-      "transcript_sha256": "c9e87352a25acc85a4fe547b7de0e31040aad6087fa067e642472e33d593ae63",
-      "verdict": "UNVERIFIED"
+      "transcript_sha256": "2baface745144034d8650144eb2fee72bf6f9d4909d885c608afda83eab1875d",
+      "verdict": "VERIFIED"
     },
     "mypy": {
-      "install_digest": null,
-      "install_succeeded": false,
-      "installed_files_count": 0,
-      "isolation_mode": "UNISOLATED",
-      "reasons": [
-        "PIP_INSTALL_FAILED"
-      ],
-      "returncode": 1,
+      "install_digest": "4e905b0879b4212e286a7f7a4f171beb12500d1dcf4097b84338bdaba6a7d9dd",
+      "install_succeeded": true,
+      "installed_files_count": 1474,
+      "isolation_mode": "BUBBLEWRAP",
+      "reasons": [],
+      "returncode": 0,
       "transcript_rel_path": "product/qualification/transcripts/mypy_install_transcript.txt",
-      "transcript_sha256": "0b81807e0854779089886f4d56ef30a5f9cbc9078f48f594432a8e32ca662163",
-      "verdict": "BLOCKED"
+      "transcript_sha256": "f303b66f3f06ee4d779fbdcc4b3e511e4a269b37aa979fb8412aa5950f6337a8",
+      "verdict": "VERIFIED"
     },
     "pip-audit": {
-      "install_digest": "e453fb43c6f08e5ec49b16770ea4016dbb3e7d2df0708c53c4a80b0abc69b270",
+      "install_digest": "8face98116fc2bad68bfdd87761ea8a2b32b85bcad2431892842233a0c2cb3ea",
       "install_succeeded": true,
       "installed_files_count": 34,
-      "isolation_mode": "UNISOLATED",
-      "reasons": [
-        "UNISOLATED_NO_BWRAP"
-      ],
+      "isolation_mode": "BUBBLEWRAP",
+      "reasons": [],
       "returncode": 0,
       "transcript_rel_path": "product/qualification/transcripts/pip-audit_install_transcript.txt",
-      "transcript_sha256": "12352cd135ac34bfa98f87f9bb4781f87b0749843695e3483ffb23847bbf7db0",
-      "verdict": "UNVERIFIED"
+      "transcript_sha256": "6aa74db3b698b1e54825cbeeb1ac8eaf28effb507b1c5e39daed6ffc1ac17ca7",
+      "verdict": "VERIFIED"
     },
     "pytest": {
-      "install_digest": "f4580de611d66de963865c08e1be8416876c7ec3d8989deaec29116a8581dc13",
+      "install_digest": "395a0b79dc81135a52caa59a4977059f581a5774c97ba202719c132a425a6f2c",
       "install_succeeded": true,
       "installed_files_count": 92,
-      "isolation_mode": "UNISOLATED",
-      "reasons": [
-        "UNISOLATED_NO_BWRAP"
-      ],
+      "isolation_mode": "BUBBLEWRAP",
+      "reasons": [],
       "returncode": 0,
       "transcript_rel_path": "product/qualification/transcripts/pytest_install_transcript.txt",
-      "transcript_sha256": "29c71285c4cf6dfb4b61ef452f5637bc7ed4cbd48b5e40d567d19a27ec33a51c",
-      "verdict": "UNVERIFIED"
+      "transcript_sha256": "4a9e51fb44de2ba864297d9eca390f414298fdf8f65dc5a9a7076f0e36f20905",
+      "verdict": "VERIFIED"
+    }
+  },
+  "t4_results": {
+    "jsonschema": {
+      "conformance_rel_path": "product/qualification/evidence/jsonschema_conformance.json",
+      "conformance_sha256": "9af8a562dc39052789c94cedb24f42230960868ca80ec0bea9ec23a47d8056f3",
+      "report": {
+        "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+        "adapter_id": "jsonschema",
+        "adapter_version": "4.26.0",
+        "additional_results": {
+          "A1_reference_fixture_conformance": {
+            "fixtures_checked": 3,
+            "result": "PASS"
+          },
+          "A2_differential_result_detection": {
+            "result": "PASS"
+          },
+          "A3_stale_evidence_invalidation_after_adapter_change": {
+            "result": "PASS"
+          }
+        },
+        "category": "schema validators",
+        "failures": [],
+        "frozen_results": {
+          "capability_discovery": {
+            "result": "PASS",
+            "result_id": "js-f2c831583ca04ef5a9192d82890d4fb5"
+          },
+          "crash": {
+            "result": "PASS"
+          },
+          "duplicate_output": {
+            "result": "PASS"
+          },
+          "identity_version_mismatch": {
+            "result": "PASS"
+          },
+          "malformed_request": {
+            "result": "PASS"
+          },
+          "malformed_response": {
+            "result": "PASS"
+          },
+          "partial_output": {
+            "result": "PASS"
+          },
+          "recovery": {
+            "result": "PASS"
+          },
+          "replacement": {
+            "result": "PASS"
+          },
+          "resource_exhaustion": {
+            "result": "PASS"
+          },
+          "security_boundary_failure": {
+            "result": "PASS"
+          },
+          "timeout": {
+            "result": "PASS"
+          },
+          "unavailable_dependency": {
+            "result": "PASS"
+          },
+          "unexpected_protocol_message": {
+            "result": "PASS"
+          }
+        },
+        "host_env": {
+          "bwrap_available": true,
+          "bwrap_version": "bubblewrap 0.11.1",
+          "os_release_lines": [
+            "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"",
+            "NAME=\"Ubuntu\"",
+            "VERSION_ID=\"26.04\"",
+            "VERSION=\"26.04.1 LTS (Resolute Raccoon)\"",
+            "VERSION_CODENAME=resolute",
+            "ID=ubuntu",
+            "ID_LIKE=debian",
+            "HOME_URL=\"https://www.ubuntu.com/\"",
+            "SUPPORT_URL=\"https://help.ubuntu.com/\"",
+            "BUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"",
+            "PRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+            "UBUNTU_CODENAME=resolute",
+            "LOGO=ubuntu-logo"
+          ],
+          "platform": "linux",
+          "uname_a": "Linux AK 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux"
+        },
+        "independent_second_reference": [
+          {
+            "agreed": true,
+            "detail": "Differential results agree",
+            "expected_verdict": "PASS",
+            "fixture_id": "JS-A1-VALID-OBJECT",
+            "independent_ref_id": "INDEPENDENT_SECOND_REFERENCE_PY",
+            "independent_verdict": "PASS"
+          },
+          {
+            "agreed": true,
+            "detail": "Differential results agree",
+            "expected_verdict": "FAIL",
+            "fixture_id": "JS-A1-INVALID-TYPE",
+            "independent_ref_id": "INDEPENDENT_SECOND_REFERENCE_PY",
+            "independent_verdict": "FAIL"
+          },
+          {
+            "agreed": true,
+            "detail": "Differential results agree",
+            "expected_verdict": "FAIL",
+            "fixture_id": "JS-A1-MISSING-REQUIRED",
+            "independent_ref_id": "INDEPENDENT_SECOND_REFERENCE_PY",
+            "independent_verdict": "FAIL"
+          }
+        ],
+        "latency_breaches": [],
+        "protocol_version": "1.0",
+        "provenance_bindings": [
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "031fa2580e6cec807a6fe5d7af6923c3f81a21b790e9fcf431185f727289f5cf",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-f2c831583ca04ef5a9192d82890d4fb5",
+            "test_label": "capability_discovery",
+            "verdict": "PASS"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "45ec73c21d618ca7a97a14e03dda8f44599bc85db9686c4beffd1cdeae59d38e",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-0caa4c932fe54f2884d170e36ae16d57",
+            "test_label": "A1:JS-A1-VALID-OBJECT",
+            "verdict": "PASS"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "c9e43014cf7bf3233254aed924e20655b9031eada1bae786ad57d453b26f6aff",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-4d02f75a84df43868a720f5faacee24d",
+            "test_label": "A1:JS-A1-INVALID-TYPE",
+            "verdict": "FAIL"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "724ae0c062dc3db0a7efeef3ef011277a84ee5a2388d9e39f33c181d3d81baad",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-6584877e78304fd98426c50a79326fdb",
+            "test_label": "A1:JS-A1-MISSING-REQUIRED",
+            "verdict": "FAIL"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "45ec73c21d618ca7a97a14e03dda8f44599bc85db9686c4beffd1cdeae59d38e",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-5cbbb3270c6c4fac91ddea2bfab3bae9",
+            "test_label": "A2_differential",
+            "verdict": "PASS"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "aae1bef8acb014e43a3358a331c83de8bfc7c776652cfc95eba4804bbb389461",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-cb5f4832ac8b4f2381af28d35adacf01",
+            "test_label": "unavailable_dependency",
+            "verdict": "FAIL"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "f056fadf7436169f7b2f734fb25d44d49354cbb7781f84e0b58603e20e8b7df9",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-49c56dd2da3d4161bab342ed4fd70d59",
+            "test_label": "unexpected_protocol_message",
+            "verdict": "FAIL"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "3f4158b958ae7fa97864d5b8dd05ad94f832ac0fc0fbd9136eb7d83ef6d9086b",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-25af6186e40b4792811b93dcdb583484",
+            "test_label": "security_boundary_failure",
+            "verdict": "FAIL"
+          },
+          {
+            "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+            "adapter_id": "jsonschema",
+            "adapter_version": "4.26.0",
+            "input_digest": "45ec73c21d618ca7a97a14e03dda8f44599bc85db9686c4beffd1cdeae59d38e",
+            "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+            "result_id": "js-ad42ac94337346bf8b0054eb9379a4a1",
+            "test_label": "recovery",
+            "verdict": "PASS"
+          }
+        ],
+        "report_digest": "c2fd817e89ecf110142c6847bb7e31e0564364f0c507d4f059901839d682fa39",
+        "runner_id": "sclass.qualification.conformance_runner.v1",
+        "verdict": "QUALIFIED"
+      }
     }
   }
 }

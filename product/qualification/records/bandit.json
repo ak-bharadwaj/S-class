@@ -1,16 +1,15 @@
 {
   "_header": {
-    "as_of": "2026-11-25",
+    "as_of": "2026-11-26",
     "category": "security/supply-chain",
     "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
     "reasons": [
       "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-      "EXTENSION_CATEGORY_PENDING_ITEM_H",
-      "UNISOLATED_NO_BWRAP"
+      "EXTENSION_CATEGORY_PENDING_ITEM_H"
     ],
     "t2_verdict": "VERIFIED",
-    "t3_transcript_sha256": "c79932f75670507012fa25255c99fbbcb45cb10c4cfe8d1f764d7a971792bf71",
-    "t3_verdict": "UNVERIFIED",
+    "t3_transcript_sha256": "91b5f3b1503eb319f7dadcdcb4968ca091b3021e089fc9884171af94c022a46c",
+    "t3_verdict": "VERIFIED",
     "t4_verdict": "UNRUN",
     "tool_id": "bandit"
   },
@@ -19,7 +18,7 @@
   "dependency_summary": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -32,7 +31,7 @@
   "fallback": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "none: P9-HARDENING = MISSING / BLOCKED"
@@ -40,7 +39,7 @@
   "immutable_ref": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "1.9.4@92ae8b82fb422a639f0ed8d99e96cea769594e08"
@@ -48,16 +47,16 @@
   "install_digest": {
     "evidence_ref": {
       "file_path": "product/qualification/transcripts/bandit_install_transcript.txt",
-      "sha256": "c79932f75670507012fa25255c99fbbcb45cb10c4cfe8d1f764d7a971792bf71"
+      "sha256": "91b5f3b1503eb319f7dadcdcb4968ca091b3021e089fc9884171af94c022a46c"
     },
     "status": "VERIFIED",
-    "value": "bf2c4c9404cdccd3aa59aa597f0c52b1eedc9dd8990ffdeb5bd1b7ed846c2307"
+    "value": "e993d65efe4c67256a2ce0dd07cce05902879eafabb5cde56858e106042cc197"
   },
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -71,13 +70,13 @@
   "os_runtime_assumptions": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
-    "value": "Python 3.14 / cross-platform"
+    "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "6ecf6f3d6087436ec5d22a7f7fc209ff94ccac4e12051c484e12913aa5395238",
+  "record_digest": "cda6e2b40bea6df1290b8b79b2814d5fbfd861bdff5a855c9f966b4815779b43",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
@@ -85,7 +84,7 @@
   "upstream_repository": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "PyCQA/bandit"

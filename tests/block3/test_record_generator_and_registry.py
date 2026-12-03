@@ -16,10 +16,12 @@ from sclass.product.oss_qualification_playbook import (
 from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.qualification.adapter_registry import (
+    has_qualified_adapter_for_must,
     load_qualified_adapters,
     register_qualified_adapter,
-    use_test_only_qualified_registry,
+    write_empty_registry,
 )
+from tests.helpers.qualification_helpers import use_test_only_qualified_registry
 from sclass.qualification.f10_validation import build_approval_context_payload
 from sclass.qualification.facts import FactsVerdict, verify_facts_row
 from sclass.qualification.record_generator import (
@@ -165,9 +167,9 @@ def test_agent_cannot_write_adapter_registry(tmp_path: pathlib.Path) -> None:
         )
 
 
-def test_67_needs_engine_musts_missing_by_default_even_with_caller_boolean() -> None:
+def test_57_needs_engine_musts_missing_by_default_even_with_caller_boolean() -> None:
     needs_engine_rows = [r for r in REGISTRY_TABLE_ROWS if r["needs_engine"]]
-    assert len(needs_engine_rows) == 67
+    assert len(needs_engine_rows) == 57
     for r in needs_engine_rows:
         out = evaluate(r["must_id"], {"adapter_qualified": True}, authority=REGISTRY_AUTHORITY)
         assert out.state == GateState.MISSING
@@ -188,3 +190,126 @@ def test_lifecycle_p5_p7_reject_unregistered_and_allow_test_only_registry() -> N
         assert ok5.state == GateState.SATISFIED
         ok7 = evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority="QUALIFIED_EVALUATOR")
         assert ok7.state == GateState.SATISFIED
+
+
+def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path: pathlib.Path) -> None:
+    """W4: Missing/mismatched adapter_ref and UNSPECIFIED_IN_MASTER category fail closed."""
+    from sclass.product.adapter_qualification_contract import (
+        ADDITIONAL_PRODUCT_TESTS,
+        FROZEN_ADAPTER_TESTS,
+    )
+    from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
+    from sclass.qualification.f10_validation import ApprovalSet  # type: ignore  # imported cleanly below if needed
+    import hashlib
+
+    ev_file = tmp_path / "ev.json"
+    ev_file.write_text('{"ok": true}\n', encoding="utf-8")
+    fsha = hashlib.sha256(ev_file.read_bytes()).hexdigest()
+    store = tmp_path / "qualified_adapters.json"
+    write_empty_registry(store)
+
+    facts = verify_facts_row(
+        {
+            "tool_id": "ripgrep",
+            "source_url": "https://api.github.com/repos/BurntSushi/ripgrep/releases",
+            "retrieved_at": "2026-11-26",
+            "repo": "BurntSushi/ripgrep",
+            "tag_or_commit": "14.1.1@" + "a" * 40,
+            "license_spdx": "MIT OR Unlicense",
+            "obligations": ["MIT notice"],
+            "publisher": "Andrew Gallant",
+            "advisories": {"count": 0, "items": []},
+            "archived": False,
+            "first_release_date": "2016-09-23",
+            "release_date": "2026-10-01",
+            "version": "14.1.1",
+            "lock_hashes": {"ripgrep==14.1.1": "1" * 64},
+        },
+        as_of="2026-11-26",
+    )
+    assert facts.verdict == FactsVerdict.VERIFIED
+    sbx = SandboxInstallResult(
+        verdict=SandboxVerdict.VERIFIED,
+        install_succeeded=True,
+        isolation_mode="BUBBLEWRAP",
+        reasons=(),
+        transcript_path=str(ev_file),
+        transcript_sha256=fsha,
+        install_digest="2" * 64,
+        installed_files_count=1,
+        returncode=0,
+    )
+    adapter_dig = "3" * 64
+    conf = ConformanceSuiteResult(
+        adapter_id="ripgrep",
+        adapter_version="14.1.1",
+        adapter_digest=adapter_dig,
+        category="repository-intelligence / symbol resolution",
+        verdict=ConformanceVerdict.QUALIFIED,
+        frozen_results={k: {"result": "PASS"} for k in FROZEN_ADAPTER_TESTS},
+        additional_results={k: {"result": "PASS"} for k in ADDITIONAL_PRODUCT_TESTS},
+        provenance_bindings=(),
+        latency_breaches=(),
+        failure_reasons=(),
+        report_digest=fsha,
+    )
+    rec = generate_qualification_record(
+        tool_id="ripgrep",
+        category="repository-intelligence / symbol resolution",
+        as_of="2026-11-26",
+        facts_result=facts,
+        sandbox_result=sbx,
+        conformance_result=conf,
+        field_values={"upstream_repository": "BurntSushi/ripgrep"},
+        field_evidence_refs={"upstream_repository": {"file_path": str(ev_file), "sha256": fsha}},
+    )
+    ctx = build_approval_context_payload(
+        requester_principal_id="human-req",
+        approver_principal_id="human-owner",
+        approver_role="human_owner",
+        adapter_digest="sha256:" + adapter_dig,
+    )
+    register_qualified_adapter(
+        store_path=store,
+        adapter_id="ripgrep",
+        adapter_version="14.1.1",
+        adapter_digest=adapter_dig,
+        category="repository-intelligence / symbol resolution",
+        qualification_record_ref="records/ripgrep.json",
+        qualification_record=rec,
+        approval_set=ctx["approval_set"],
+        approval_context=ctx["approval_context"],
+    )
+
+    # 1. Missing adapter_ref -> ENGINE_NOT_QUALIFIED (no category-only fallback)
+    assert has_qualified_adapter_for_must("PD-F7-003", adapter_ref=None, store_path=store) == (False, "ENGINE_NOT_QUALIFIED")
+    # 2. Wrong digest -> ENGINE_NOT_QUALIFIED
+    assert has_qualified_adapter_for_must(
+        "PD-F7-003",
+        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": "4" * 64, "category": "repository-intelligence / symbol resolution"},
+        store_path=store,
+    ) == (False, "ENGINE_NOT_QUALIFIED")
+    # 3. Wrong category -> ENGINE_NOT_QUALIFIED
+    assert has_qualified_adapter_for_must(
+        "PD-F7-003",
+        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "schema validators"},
+        store_path=store,
+    ) == (False, "ENGINE_NOT_QUALIFIED")
+    # 4. Extension category -> ENGINE_NOT_QUALIFIED
+    assert has_qualified_adapter_for_must(
+        "PD-F7-003",
+        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "security/supply-chain"},
+        store_path=store,
+    ) == (False, "ENGINE_NOT_QUALIFIED")
+    # 5. Non-derivable category (UNSPECIFIED_IN_MASTER) -> real entry MUST NOT qualify
+    assert has_qualified_adapter_for_must(
+        "PD-CH2-006",
+        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"},
+        store_path=store,
+    ) == (False, "ENGINE_NOT_QUALIFIED")
+    # 6. Exact matching adapter_ref for matching F10 category -> QUALIFIED
+    assert has_qualified_adapter_for_must(
+        "PD-F7-003",
+        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"},
+        store_path=store,
+    ) == (True, "QUALIFIED")

@@ -259,6 +259,7 @@ def test_pd_ch2_062_gaming_fixture_ch2_t69_variant_a1():
     res = evaluate_pd_ch2_062_project_class(payload, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert res.state == GateState.MISSING
     assert res.must_id == "PD-CH2-062"
+    assert res.detail and "fit_evidence_digest" in res.detail
 
 
 def test_pd_ch2_062_gaming_fixture_ch2_t69_variant_a2():
@@ -272,6 +273,7 @@ def test_pd_ch2_062_gaming_fixture_ch2_t69_variant_a2():
     res = evaluate_pd_ch2_062_project_class(payload, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert res.state == GateState.MISSING
     assert res.must_id == "PD-CH2-062"
+    assert res.detail and "Repository size" in res.detail
 
 
 def test_pd_ch2_062_gaming_fixture_ch2_t69_variant_a3():
@@ -285,6 +287,7 @@ def test_pd_ch2_062_gaming_fixture_ch2_t69_variant_a3():
     res = evaluate_pd_ch2_062_project_class(payload, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert res.state == GateState.MISSING
     assert res.must_id == "PD-CH2-062"
+    assert res.detail and "qualification_record_digest" in res.detail
 
 
 # =============================================================================

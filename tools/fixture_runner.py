@@ -1032,11 +1032,16 @@ def run_pairs_via_registry(
 ) -> Dict[str, Any]:
     """Execute all 66 gaming/happy pairs (132 vectors) through sclass.product.registry.evaluate."""
     import sys
+    repo_dir = str(Path(__file__).resolve().parents[1])
     src_dir = str(Path(__file__).resolve().parents[1] / "src")
-    if src_dir not in sys.path:
-        sys.path.insert(0, src_dir)
+    for d in (repo_dir, src_dir):
+        if d not in sys.path:
+            sys.path.insert(0, d)
     from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
-    from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+    from tests.helpers.qualification_helpers import (
+        attach_test_adapter_ref,
+        use_test_only_qualified_registry,
+    )
 
     tools_dir = str(Path(__file__).resolve().parent)
     if tools_dir not in sys.path:
@@ -1057,7 +1062,7 @@ def run_pairs_via_registry(
                     for k, v in fix.payload.items()
                     if k not in ("must_id", "fixture_role", "expected_gate_output")
                 }
-            out = evaluate(fix.must_id, ev, authority=REGISTRY_AUTHORITY)
+            out = evaluate(fix.must_id, attach_test_adapter_ref(fix.must_id, ev), authority=REGISTRY_AUTHORITY)
             actual = str(out)
             reason = out.detail or ""
             reason_ok = True if fix.role != "gaming" else _check_gaming_reason(fix.fixture_id, reason)

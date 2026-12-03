@@ -27,12 +27,15 @@ def run_negative_branch_audit():
     print("=== W17 NEGATIVE BRANCH AUDIT ===")
     print(f"Total gaming fixtures from Master: {len(gaming_fixtures)}")
 
-    from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+    from tests.helpers.qualification_helpers import (
+        attach_test_adapter_ref,
+        use_test_only_qualified_registry,
+    )
 
     gaming_violations = []
     with use_test_only_qualified_registry():
         for f in gaming_fixtures:
-            ev = dict(PAIR_EVIDENCE_INPUTS.get(f.fixture_id, {}))
+            ev = attach_test_adapter_ref(f.must_id, PAIR_EVIDENCE_INPUTS.get(f.fixture_id, {}))
             out = evaluate(f.must_id, ev, authority=REGISTRY_AUTHORITY)
             if out.state == GateState.SATISFIED:
                 gaming_violations.append((f.must_id, f.fixture_id, out))

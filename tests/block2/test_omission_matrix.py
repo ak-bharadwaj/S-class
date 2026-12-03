@@ -202,12 +202,15 @@ def test_w22_cl_11_gaming_vectors_reject_string_confusion():
         ("CH8-T16", "PD-CH8-012", "discloses_coverage"),
         ("CH8-T18", "PD-CH8-013", "routed_to_authorized_repair"),
     ]
-    from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+    from tests.helpers.qualification_helpers import (
+        attach_test_adapter_ref,
+        use_test_only_qualified_registry,
+    )
 
     with use_test_only_qualified_registry():
         for fid, mid, key in cl11:
             for bad_val in ("x", "true", 1, 0, [], {}):
-                ev = dict(PAIR_EVIDENCE_INPUTS[fid])
+                ev = attach_test_adapter_ref(mid, PAIR_EVIDENCE_INPUTS[fid])
                 ev[key] = bad_val
                 out = evaluate(mid, ev, authority=REGISTRY_AUTHORITY)
                 assert out.state != GateState.SATISFIED, (

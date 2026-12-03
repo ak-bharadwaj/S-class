@@ -14,7 +14,10 @@ sys.path.insert(0, os.path.abspath("tests/block2"))
 from sclass.product.registry import evaluate, REGISTRY_AUTHORITY
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.product.gate import GateState
-from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+from tests.helpers.qualification_helpers import (
+    attach_test_adapter_ref,
+    use_test_only_qualified_registry,
+)
 from test_registry_adapter_matrix import HAPPY_EVIDENCE_BY_MUST
 from uncovered_76_payloads import UNCOVERED_HAPPY_PAYLOADS
 from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS
@@ -132,7 +135,9 @@ def run_omission_matrix() -> Tuple[int, int, List[Tuple[str, str, Any]], int, in
 
     with use_test_only_qualified_registry():
         for mid, ev in sorted(all_happy.items()):
-            base_ev = dict(ev)
+            base_ev = attach_test_adapter_ref(
+                mid, ev, needs_engine=bool(rows_by_id[mid]["needs_engine"])
+            )
 
             base_out = evaluate(mid, base_ev, authority=REGISTRY_AUTHORITY)
             if base_out.state != GateState.SATISFIED:
@@ -210,7 +215,9 @@ def run_type_confusion_matrix(
 
     with use_test_only_qualified_registry():
         for sid, mid, role, ev in scenarios:
-            base_ev = dict(ev)
+            base_ev = attach_test_adapter_ref(
+                mid, ev, needs_engine=bool(rows_by_id[mid]["needs_engine"])
+            )
             base_out = evaluate(mid, base_ev, authority=REGISTRY_AUTHORITY)
 
             for k, orig in list(base_ev.items()):

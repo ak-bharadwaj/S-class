@@ -14,6 +14,7 @@ if TOOLS_DIR not in sys.path:
 from sclass.product.oss_qualification_playbook import OSS_QUALIFICATION_FIELDS
 from sclass.qualification.adapter_registry import load_qualified_adapters
 from sclass.qualification.record_generator import verify_qualification_record
+from tests.guards.test_no_personal_paths_guard import FORBIDDEN_PATTERNS
 import run_qualification_factory as rqf  # type: ignore
 
 
@@ -67,6 +68,10 @@ def test_t6_all_18_records_exist_valid_16_fields_and_lf_only() -> None:
         t_raw = t_path.read_bytes()
         assert b"\r" not in t_raw, f"Transcript for {tid} contains CRLF"
         assert hashlib.sha256(t_raw).hexdigest() == t3["transcript_sha256"]
+        t_txt = t_raw.decode("utf-8")
+        assert t_txt.startswith("Linux "), f"Transcript for {tid} lacks Linux uname header"
+        for pat in FORBIDDEN_PATTERNS:
+            assert not pat.search(t_txt), f"Personal path pattern {pat.pattern!r} matched in {t_path}"
 
 
 def test_t6_zero_fabricated_qualified_adapters() -> None:
@@ -105,15 +110,27 @@ def test_t6_errata1_win_conditions() -> None:
     for tid in ("bandit", "pip-audit", "cyclonedx-bom"):
         rec = _load_record(tid)
         assert rec["qualification_status"] == "UNVERIFIED"
+        assert rec["_header"]["t3_verdict"] == "VERIFIED"
         assert "EXTENSION_CATEGORY_PENDING_ITEM_H" in rec["_header"]["reasons"]
         assert "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN" in rec["_header"]["reasons"]
 
-    for tid in ("jsonschema", "pytest"):
+    jsonschema_rec = _load_record("jsonschema")
+    assert jsonschema_rec["qualification_status"] == "QUALIFIED"
+    assert jsonschema_rec["_header"]["t2_verdict"] == "VERIFIED"
+    assert jsonschema_rec["_header"]["t3_verdict"] == "VERIFIED"
+    assert jsonschema_rec["_header"]["t4_verdict"] == "QUALIFIED"
+    assert isinstance(jsonschema_rec["install_digest"], dict)
+    assert jsonschema_rec["install_digest"]["status"] == "VERIFIED"
+    assert isinstance(jsonschema_rec["test_ci_evidence"], dict)
+    assert jsonschema_rec["test_ci_evidence"]["status"] == "VERIFIED"
+
+    for tid in ("pytest", "coverage.py", "mypy"):
         rec = _load_record(tid)
         assert rec["qualification_status"] == "UNVERIFIED"
         assert rec["_header"]["t2_verdict"] == "VERIFIED"
-        assert rec["_header"]["t3_verdict"] == "UNVERIFIED"
+        assert rec["_header"]["t3_verdict"] == "VERIFIED"
         assert rec["_header"]["t4_verdict"] == "UNRUN"
+        assert "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN" in rec["_header"]["reasons"]
         assert isinstance(rec["install_digest"], dict)
         assert rec["install_digest"]["status"] == "VERIFIED"
 
@@ -130,7 +147,7 @@ def test_t6_from_capture_reproduces_identical_digests(tmp_path: pathlib.Path) ->
     tmp_records = tmp_path / "records"
     rqf.run_factory(
         capture_live=False,
-        as_of="2026-11-25",
+        as_of="2026-11-26",
         skip_install=True,
         records_dir=tmp_records,
         registry_path=tmp_path / "qualified_adapters.json",

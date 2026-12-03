@@ -142,14 +142,17 @@ def run_mutation_check() -> Dict[str, Any]:
             if tmod is not None and orig_tmod_ref is not None:
                 setattr(tmod, e.function_name, mut)
 
-            from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+            from tests.helpers.qualification_helpers import (
+                attach_test_adapter_ref,
+                use_test_only_qualified_registry,
+            )
 
             killed = False
             try:
                 with use_test_only_qualified_registry():
                     # 1. No-default-pass check (authority valid, empty evidence)
                     if kind in ("always_satisfied", "swallow_exception_satisfied"):
-                        empty_ev = {}
+                        empty_ev = attach_test_adapter_ref(mid, {})
                         if (
                             evaluate(mid, empty_ev, authority=REGISTRY_AUTHORITY).state
                             == GateState.SATISFIED
@@ -158,14 +161,17 @@ def run_mutation_check() -> Dict[str, Any]:
                     # 2. 66-pair fixture runner check
                     if not killed and m_pairs:
                         for fix in m_pairs:
-                            ev = PAIR_EVIDENCE_INPUTS.get(fix.fixture_id, {})
+                            ev = attach_test_adapter_ref(
+                                fix.must_id,
+                                PAIR_EVIDENCE_INPUTS.get(fix.fixture_id, {}),
+                            )
                             out = evaluate(fix.must_id, ev, authority=REGISTRY_AUTHORITY)
                             if str(out) != fix.expected_gate_output:
                                 killed = True
                                 break
                     # 2b. Registry adapter / happy evidence matrix check
                     if not killed and mid in HAPPY_EVIDENCE_BY_MUST:
-                        ev_mat = dict(HAPPY_EVIDENCE_BY_MUST[mid])
+                        ev_mat = attach_test_adapter_ref(mid, HAPPY_EVIDENCE_BY_MUST[mid])
                         if (
                             evaluate(mid, ev_mat, authority=REGISTRY_AUTHORITY).state
                             != GateState.SATISFIED

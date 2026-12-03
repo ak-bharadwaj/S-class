@@ -1,16 +1,15 @@
 {
   "_header": {
-    "as_of": "2026-11-25",
+    "as_of": "2026-11-26",
     "category": "security/supply-chain",
     "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
     "reasons": [
       "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-      "EXTENSION_CATEGORY_PENDING_ITEM_H",
-      "UNISOLATED_NO_BWRAP"
+      "EXTENSION_CATEGORY_PENDING_ITEM_H"
     ],
     "t2_verdict": "VERIFIED",
-    "t3_transcript_sha256": "dac395c299f8c09039fad955e9c435f35d2d523471cea7e3df3a9cea249ea83d",
-    "t3_verdict": "UNVERIFIED",
+    "t3_transcript_sha256": "0b6a11af38c1961856924ee95c8d57eebc91a4caba596e13f3c7619c67517b2e",
+    "t3_verdict": "VERIFIED",
     "t4_verdict": "UNRUN",
     "tool_id": "cyclonedx-bom"
   },
@@ -19,7 +18,7 @@
   "dependency_summary": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -32,7 +31,7 @@
   "fallback": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "none"
@@ -40,7 +39,7 @@
   "immutable_ref": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "v9.0.0@087a93338905b6c3b4169cb8c35721b442c23ae4"
@@ -48,16 +47,16 @@
   "install_digest": {
     "evidence_ref": {
       "file_path": "product/qualification/transcripts/cyclonedx-bom_install_transcript.txt",
-      "sha256": "dac395c299f8c09039fad955e9c435f35d2d523471cea7e3df3a9cea249ea83d"
+      "sha256": "0b6a11af38c1961856924ee95c8d57eebc91a4caba596e13f3c7619c67517b2e"
     },
     "status": "VERIFIED",
-    "value": "c9f6d2d772b8f8dcc3a7e6345721cd5e7043f98a42a4c8e86d516c57534f1023"
+    "value": "0afcb0c42b5605d185064b6fd5fab7bfa5b4cf993900e232605f3713b80125f1"
   },
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -71,13 +70,13 @@
   "os_runtime_assumptions": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
-    "value": "Python 3.14 / cross-platform"
+    "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "8f897bd02518edb3f967543195c760283ca723eaec5c9240a751363e45299248",
+  "record_digest": "a5e4301ba020dada90973e2c88b8ee0e561500728cad7b96e80e6d4e9b37c979",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
@@ -85,7 +84,7 @@
   "upstream_repository": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "CycloneDX/cyclonedx-python"

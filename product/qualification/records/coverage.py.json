@@ -1,15 +1,14 @@
 {
   "_header": {
-    "as_of": "2026-11-25",
+    "as_of": "2026-11-26",
     "category": "contract testers",
     "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
     "reasons": [
-      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-      "PIP_INSTALL_FAILED"
+      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
     ],
     "t2_verdict": "VERIFIED",
-    "t3_transcript_sha256": "0668659322b14ff059f200e1ed7d34b91909ac8c495d74a51822fd815cda832f",
-    "t3_verdict": "BLOCKED",
+    "t3_transcript_sha256": "710d93a5c32e5e3c498bfb3f99c19157952fd61e6a38957dbc1fd2aefda2322c",
+    "t3_verdict": "VERIFIED",
     "t4_verdict": "UNRUN",
     "tool_id": "coverage.py"
   },
@@ -18,12 +17,12 @@
   "dependency_summary": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
       "lock_hashes": {
-        "coverage==7.17.5": "d1509908115683c92428ab9da815f3f096a6fac847725acf16844c2ac3a5e8b3"
+        "coverage==7.17.5": "94d743e8431478a96291cdf2de4ff38458a4d3ffb008fb056d6d70493a9c82f8"
       },
       "version": "7.17.5"
     }
@@ -31,7 +30,7 @@
   "fallback": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "stdlib unittest runner adapter"
@@ -39,17 +38,24 @@
   "immutable_ref": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "7.17.5@f1a83cfad76a17d72b0fc44d46815ae96ac3ebf6"
   },
-  "install_digest": "UNVERIFIED",
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/transcripts/coverage.py_install_transcript.txt",
+      "sha256": "710d93a5c32e5e3c498bfb3f99c19157952fd61e6a38957dbc1fd2aefda2322c"
+    },
+    "status": "VERIFIED",
+    "value": "a3fe06e14ac54f94a16829377da0847bf52525805872f733aa22f0410583c45c"
+  },
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": {
@@ -63,13 +69,13 @@
   "os_runtime_assumptions": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
-    "value": "Python 3.14 / cross-platform"
+    "value": "Linux / Python 3.13"
   },
-  "qualification_status": "BLOCKED",
-  "record_digest": "aeb0c4ef3cf54864d719c9e24c63325717bf9c30397ee6008c4b7d4fa88029a8",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "8b1fff78b4a6b0827d1323bad435e81d5e7c8d6e12d35bdd3a8118c11622c626",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
@@ -77,7 +83,7 @@
   "upstream_repository": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f"
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
     },
     "status": "VERIFIED",
     "value": "coveragepy/coveragepy"

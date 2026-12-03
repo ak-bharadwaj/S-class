@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-11-25",
-  "capture_sha256": "a35131a6144b8b709f9b1b420062ccee17d833f500730e02dd77a8341084831f",
+  "as_of": "2026-11-26",
+  "capture_sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d",
   "counts": {
-    "qualified_count": 0,
+    "qualified_count": 1,
     "set_a": 10,
     "set_b_captured": 7,
     "set_b_dropped": 1,
@@ -14,29 +14,25 @@
     {
       "category": "schema validators",
       "license_spdx": "MIT",
-      "reasons": [
-        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-        "UNISOLATED_NO_BWRAP"
-      ],
-      "record_digest": "b44995ccb5476238eba46078e429bf2be94989320d8bb4d5e6fb98766ee5b4fd",
+      "reasons": [],
+      "record_digest": "913fcb955ca728387bca2a405dd052c82898d5184ab15153c816d97c19531077",
       "record_path": "product/qualification/records/jsonschema.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://pypi.org/pypi/jsonschema/json",
       "tool": "jsonschema",
-      "verdict": "UNVERIFIED",
+      "verdict": "QUALIFIED",
       "version": "4.26.0"
     },
     {
       "category": "contract testers",
       "license_spdx": "MIT",
       "reasons": [
-        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-        "UNISOLATED_NO_BWRAP"
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "4e45b30af0cdabe87a5d388676c2f96594aa1c66bd26692f9cb0e9db05460ae8",
+      "record_digest": "4eb9498eb6ee31aff130198f240c4baaf54e13eb72cf7e44df3288a12e9e9495",
       "record_path": "product/qualification/records/pytest.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://pypi.org/pypi/pytest/json",
       "tool": "pytest",
@@ -47,32 +43,30 @@
       "category": "contract testers",
       "license_spdx": "Apache-2.0",
       "reasons": [
-        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-        "PIP_INSTALL_FAILED"
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "aeb0c4ef3cf54864d719c9e24c63325717bf9c30397ee6008c4b7d4fa88029a8",
+      "record_digest": "8b1fff78b4a6b0827d1323bad435e81d5e7c8d6e12d35bdd3a8118c11622c626",
       "record_path": "product/qualification/records/coverage.py.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://pypi.org/pypi/coverage/json",
       "tool": "coverage.py",
-      "verdict": "BLOCKED",
+      "verdict": "UNVERIFIED",
       "version": "7.17.5"
     },
     {
       "category": "type checkers",
       "license_spdx": "MIT",
       "reasons": [
-        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-        "PIP_INSTALL_FAILED"
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "f75baa84a659d4264c21623944dc5296a6963021aa3ab68958ebb24f33794225",
+      "record_digest": "2b3108e480936f63a19b41a05f4ff5413c8ea92f8df52ecf3a5fb8b0819333a5",
       "record_path": "product/qualification/records/mypy.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://pypi.org/pypi/mypy/json",
       "tool": "mypy",
-      "verdict": "BLOCKED",
+      "verdict": "UNVERIFIED",
       "version": "2.4.1"
     },
     {
@@ -82,9 +76,9 @@
         "BINARY_HOST_INSTALL_UNVERIFIED",
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "c32ef2bdd793362643844828b9f16bc4b02cc4797f04e591e471324dbaa6c1da",
+      "record_digest": "0d40c8cb05b8b8fa6ea12681a99faffd78179fe3a7f9132f2ba2a0be85091feb",
       "record_path": "product/qualification/records/ripgrep.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://api.github.com/repos/BurntSushi/ripgrep",
       "tool": "ripgrep",
@@ -100,26 +94,25 @@
         "INVALID_SOURCE_URL",
         "UNPINNED_COMMIT"
       ],
-      "record_digest": "3e6860a0fa1c4e27ba9c5db1b6116f5c7a67295b826cb42989f50c159d1000c5",
+      "record_digest": "15faee8dd9c5e430f432ff1e72f40200326b208b674bcd914f4f965b5c095743",
       "record_path": "product/qualification/records/stdlib-ast.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "python://stdlib/ast",
       "tool": "stdlib-ast",
       "verdict": "BLOCKED",
-      "version": "3.14.5"
+      "version": "3.13.18"
     },
     {
       "category": "security/supply-chain",
       "license_spdx": "Apache-2.0",
       "reasons": [
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-        "EXTENSION_CATEGORY_PENDING_ITEM_H",
-        "UNISOLATED_NO_BWRAP"
+        "EXTENSION_CATEGORY_PENDING_ITEM_H"
       ],
-      "record_digest": "6ecf6f3d6087436ec5d22a7f7fc209ff94ccac4e12051c484e12913aa5395238",
+      "record_digest": "cda6e2b40bea6df1290b8b79b2814d5fbfd861bdff5a855c9f966b4815779b43",
       "record_path": "product/qualification/records/bandit.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://pypi.org/pypi/bandit/json",
       "tool": "bandit",
@@ -132,12 +125,11 @@
       "reasons": [
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
         "EXTENSION_CATEGORY_PENDING_ITEM_H",
-        "PYPI_SPDX_UNVERIFIED_RESOLVED_VIA_GH_LICENSE",
-        "UNISOLATED_NO_BWRAP"
+        "PYPI_SPDX_UNVERIFIED_RESOLVED_VIA_GH_LICENSE"
       ],
-      "record_digest": "c39d01762b77885291688595710905658d657e65106839d02e38d8e803c8a223",
+      "record_digest": "c7b3095f2a4a325e1e6cba5544937e6cdeb0b8d940b82c317e13e96bd49f9109",
       "record_path": "product/qualification/records/pip-audit.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://pypi.org/pypi/pip-audit/json",
       "tool": "pip-audit",
@@ -149,12 +141,11 @@
       "license_spdx": "Apache-2.0",
       "reasons": [
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-        "EXTENSION_CATEGORY_PENDING_ITEM_H",
-        "UNISOLATED_NO_BWRAP"
+        "EXTENSION_CATEGORY_PENDING_ITEM_H"
       ],
-      "record_digest": "8f897bd02518edb3f967543195c760283ca723eaec5c9240a751363e45299248",
+      "record_digest": "a5e4301ba020dada90973e2c88b8ee0e561500728cad7b96e80e6d4e9b37c979",
       "record_path": "product/qualification/records/cyclonedx-bom.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "https://pypi.org/pypi/cyclonedx-bom/json",
       "tool": "cyclonedx-bom",
@@ -170,14 +161,14 @@
         "INVALID_SOURCE_URL",
         "UNPINNED_COMMIT"
       ],
-      "record_digest": "1b5f0370dfe25353f7706b807001e0b3639d93dd436134d3e992eab878423e48",
+      "record_digest": "acc8852a99f8f181d547557fbb0f14a1974be160480e1edce1b5539f331a6869",
       "record_path": "product/qualification/records/stdlib-unittest.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "A",
       "source_url": "python://stdlib/unittest",
       "tool": "stdlib-unittest",
       "verdict": "BLOCKED",
-      "version": "3.14.5"
+      "version": "3.13.18"
     },
     {
       "category": "property-test adapters",
@@ -186,9 +177,9 @@
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
         "WEAK_COPYLEFT_OBLIGATIONS"
       ],
-      "record_digest": "b664c69331efbaa348f285408d07ed55f909ae748cf36effcdf78def4696e6f2",
+      "record_digest": "150be18817e7dd9c2aaea333eb7eed86ce87fa6e53302c398e36ab34c10e95b9",
       "record_path": "product/qualification/records/hypothesis.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "B",
       "source_url": "https://pypi.org/pypi/hypothesis/json",
       "tool": "hypothesis",
@@ -201,9 +192,9 @@
       "reasons": [
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE"
       ],
-      "record_digest": "57018d3669d244d50ecfecd0265e06fd44c5aad40559cfe84de1ea19a5628a72",
+      "record_digest": "1ed71fb1fe958c81a4916b066410ce8c62d0714ffbf61d256feb415d14fc8a30",
       "record_path": "product/qualification/records/cosmic-ray.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "B",
       "source_url": "https://pypi.org/pypi/cosmic-ray/json",
       "tool": "cosmic-ray",
@@ -217,9 +208,9 @@
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
         "VERSION_BELOW_1_0"
       ],
-      "record_digest": "866fc2d3ac612034840eebe8c402c19539d4b1bba943244cfe8f1623fb1d94f9",
+      "record_digest": "d48e90a890fbb8a6d5edcedfc59f052f68d6dfba50ee70bcfe7445dd6ab2317c",
       "record_path": "product/qualification/records/tree-sitter.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "B",
       "source_url": "https://pypi.org/pypi/tree-sitter/json",
       "tool": "tree-sitter",
@@ -233,9 +224,9 @@
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
         "VERSION_BELOW_1_0"
       ],
-      "record_digest": "e3d0c7b5cd194a83c807353cdfd6553a7f8e0532bcd050556a0872b26a6fc81c",
+      "record_digest": "284d70dde05ea9acf5e929ef869589b7fab9bd8f91da3ff955c57693959a0375",
       "record_path": "product/qualification/records/ast-grep.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "B",
       "source_url": "https://pypi.org/pypi/ast-grep-cli/json",
       "tool": "ast-grep",
@@ -250,9 +241,9 @@
         "UNKNOWN_SPDX",
         "IDENTITY_MISMATCH"
       ],
-      "record_digest": "c775e1ff91cfef8832bfd22ff4d13d14991e5e396832360e4844ac103be3286b",
+      "record_digest": "7abbd46c901d1bde11c3afb7bd108d387ab3fe96dfe195dbb7030555c641b3f5",
       "record_path": "product/qualification/records/pyright.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "B",
       "source_url": "https://pypi.org/pypi/pyright/json",
       "tool": "pyright",
@@ -265,9 +256,9 @@
       "reasons": [
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE"
       ],
-      "record_digest": "960846d5da5f75f2cd3c1138ba6e07d42d1fa671ee73c724751dada0bf0c2315",
+      "record_digest": "f659e2760a294164e35532a288ebe9ac6d730f5bf5eef807a8e94096406852fc",
       "record_path": "product/qualification/records/gitleaks.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "B",
       "source_url": "https://api.github.com/repos/gitleaks/gitleaks",
       "tool": "gitleaks",
@@ -283,9 +274,9 @@
         "VERSION_BELOW_1_0",
         "NEVER_AUTHORITY_TOOL"
       ],
-      "record_digest": "8182f75debdd6c130daf9e4088f6a1e2d0f968bfe5b60db8c07dff0152be4789",
+      "record_digest": "60b38732bf26deffeb93060d61485dce306ae3708a55fb23515e5dbaf9386141",
       "record_path": "product/qualification/records/pr-agent.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "B",
       "source_url": "https://api.github.com/repos/The-PR-Agent/pr-agent",
       "tool": "pr-agent",
@@ -298,9 +289,9 @@
       "reasons": [
         "CLOSED_VENDOR_DROPPED"
       ],
-      "record_digest": "a1f69d35fe209ca856709df4e5368a2a023aa286db7a3855ae880595ad242191",
+      "record_digest": "6aa7c926865117d61d21279344362928d03b4239763a2517537940e759e96bef",
       "record_path": "product/qualification/records/coderabbit.json",
-      "retrieved_at": "2026-11-25",
+      "retrieved_at": "2026-11-26",
       "set": "DROP",
       "source_url": "NONE (closed vendor, not captured)",
       "tool": "coderabbit",

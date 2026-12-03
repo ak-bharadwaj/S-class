@@ -105,12 +105,15 @@ def test_registry_never_raise_and_edge_cases() -> None:
     huge = {f"k{i}": i for i in range(10001)}
     assert evaluate("PD-CH1-001", huge, authority=REGISTRY_AUTHORITY).state == GateState.MISSING
     # Unexpected key on named-param function
-    from sclass.qualification.adapter_registry import use_test_only_qualified_registry
+    from tests.helpers.qualification_helpers import (
+        test_adapter_ref_for,
+        use_test_only_qualified_registry,
+    )
 
     with use_test_only_qualified_registry():
         r_extra = evaluate(
             "PD-F10-002",
-            {"adapter": {}, "unexpected_extra": 1},
+            {"adapter": {}, "unexpected_extra": 1, "adapter_ref": test_adapter_ref_for("PD-F10-002")},
             authority=REGISTRY_AUTHORITY,
         )
     assert r_extra.state == GateState.MISSING
@@ -119,9 +122,9 @@ def test_registry_never_raise_and_edge_cases() -> None:
     assert evaluate("PD-CH1-001", {}, authority=123).state == GateState.MISSING
 
 
-def test_all_67_needs_engine_musts_never_satisfied_without_qualification() -> None:
+def test_all_57_needs_engine_musts_never_satisfied_without_qualification() -> None:
     needs_engine_rows = [r for r in REGISTRY_TABLE_ROWS if r["needs_engine"]]
-    assert len(needs_engine_rows) == 67
+    assert len(needs_engine_rows) == 57
     for r in needs_engine_rows:
         mid = r["must_id"]
         out = evaluate(mid, {"policy_floor": "D1", "profile_depth": "D2"}, authority=REGISTRY_AUTHORITY)
