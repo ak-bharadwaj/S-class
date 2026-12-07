@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "repository-intelligence / symbol resolution",
-    "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
     "reasons": [
       "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
       "VERSION_BELOW_1_0"
@@ -69,7 +69,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "L1_ONLY",
-  "record_digest": "d48e90a890fbb8a6d5edcedfc59f052f68d6dfba50ee70bcfe7445dd6ab2317c",
+  "record_digest": "46f6450a5453dcbee0febc25fd5421b6226c703bb52d3ebd704391dae2825524",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

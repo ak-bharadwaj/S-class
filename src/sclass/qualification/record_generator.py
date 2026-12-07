@@ -147,8 +147,45 @@ def generate_qualification_record(
                 "sha256": conformance_result.report_digest,
             },
         )
+        vals.setdefault(
+            "known_failure_modes",
+            {
+                "verified_frozen_failure_semantics": sorted(conformance_result.frozen_results.keys()),
+                "observed_conformance_failures": list(conformance_result.failure_reasons),
+            },
+        )
+        ev_refs.setdefault(
+            "known_failure_modes",
+            {
+                "runner_output_id": f"conformance:{conformance_result.adapter_id}",
+                "sha256": conformance_result.report_digest,
+            },
+        )
 
-    # Determine overall qualification_status (Errata 1 win conditions #2 & #3)
+    # Materialize all 14 non-status/non-digest fields first so status cannot hide UNVERIFIED fields
+    rec_fields: Dict[str, Any] = {}
+    for field in ORDERED_16_FIELDS:
+        if field in ("qualification_status", "record_digest"):
+            continue
+        val = vals.get(field)
+        ev_ref = ev_refs.get(field)
+        has_val = val is not None and (not isinstance(val, str) or bool(val.strip())) and (not isinstance(val, (list, dict)) or len(val) > 0)
+        if has_val and is_valid_evidence_ref(ev_ref):
+            rec_fields[field] = {
+                "status": "VERIFIED",
+                "value": val,
+                "evidence_ref": dict(ev_ref),
+            }
+        else:
+            rec_fields[field] = "UNVERIFIED"
+
+    unverified_fields = [
+        field
+        for field in ORDERED_16_FIELDS
+        if field not in ("qualification_status", "record_digest") and rec_fields[field] == "UNVERIFIED"
+    ]
+
+    # Determine overall qualification_status (Master §6.8 L3829: QUALIFIED requires all fields evidenced)
     t2_ok = facts_result is not None and facts_result.verdict == FactsVerdict.VERIFIED
     t3_transcript_sha = sandbox_result.transcript_sha256 if sandbox_result is not None else ""
     t3_ok = (
@@ -179,7 +216,15 @@ def generate_qualification_record(
     elif is_blocked:
         qual_status = "BLOCKED"
     elif t2_ok and t3_ok and t4_ok and is_f10_cat and not never_auth:
-        qual_status = "QUALIFIED"
+        if unverified_fields:
+            qual_status = "UNVERIFIED"
+            if "reviewer_reference" in unverified_fields:
+                reasons.append("PENDING_REVIEWER_REFERENCE")
+            for uf in unverified_fields:
+                if uf != "reviewer_reference":
+                    reasons.append(f"UNVERIFIED_FIELD:{uf}")
+        else:
+            qual_status = "QUALIFIED"
     elif is_l1_only:
         qual_status = "L1_ONLY"
     else:
@@ -204,17 +249,7 @@ def generate_qualification_record(
         elif field == "record_digest":
             continue
         else:
-            val = vals.get(field)
-            ev_ref = ev_refs.get(field)
-            has_val = val is not None and (not isinstance(val, str) or bool(val.strip())) and (not isinstance(val, (list, dict)) or len(val) > 0)
-            if has_val and is_valid_evidence_ref(ev_ref):
-                rec[field] = {
-                    "status": "VERIFIED",
-                    "value": val,
-                    "evidence_ref": dict(ev_ref),
-                }
-            else:
-                rec[field] = "UNVERIFIED"
+            rec[field] = rec_fields[field]
 
     rec["record_digest"] = compute_sha256_json(rec)
     return rec
@@ -264,5 +299,12 @@ def verify_qualification_record(record: Mapping[str, Any]) -> Tuple[bool, str]:
             return False, "QUALIFIED requires T4 conformance QUALIFIED"
         if header.get("category") not in DECLARED_ADAPTER_CATEGORIES:
             return False, "QUALIFIED requires canonical F10 category"
+        unverified = [
+            field
+            for field in ORDERED_16_FIELDS
+            if field not in ("qualification_status", "record_digest") and record.get(field) == "UNVERIFIED"
+        ]
+        if unverified:
+            return False, f"QUALIFIED record cannot contain UNVERIFIED fields: {unverified}"
 
     return True, "OK"

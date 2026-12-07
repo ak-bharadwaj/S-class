@@ -345,7 +345,18 @@ def _eval_f1_must(
 def evaluate_pd_f1_001(
     evidence: Mapping[str, Any], *, authority: Optional[str] = None
 ) -> GateOutput:
-    return _eval_f1_must("PD-F1-001", evidence, authority)
+    out = _eval_f1_must("PD-F1-001", evidence, authority)
+    if out.state == GateState.MISSING and out.must_id == "PD-F1-003" and isinstance(evidence, Mapping):
+        art = evidence["artifact"] if isinstance(evidence.get("artifact"), Mapping) else evidence
+        if isinstance(art, Mapping) and art.get("prose") and not art.get("contract"):
+            return GateOutput(
+                GateState.MISSING,
+                must_id="PD-F1-001",
+                detail="Descriptive prose alone cannot satisfy a mechanical representation obligation",
+                failures=["MISSING[PD-F1-001]"],
+                explain={"reason": "prose_only_without_mechanical_contract"},
+            )
+    return out
 
 
 def evaluate_pd_f1_002(

@@ -226,6 +226,19 @@ def test_w3_end_to_end_temp_store_registration_with_labelled_test_approval_leave
         installed_files_count=10,
         returncode=0,
     )
+    ev_ref = {"file_path": str(ev_file), "sha256": t_sha}
+    field_vals = {
+        "upstream_repository": "python-jsonschema/jsonschema",
+        "immutable_ref": f"v{ver}@" + "a" * 40,
+        "license_obligations": {"spdx": "MIT", "class": "PERMISSIVE"},
+        "dependency_summary": {"version": ver, "lock_hashes": {f"jsonschema=={ver}": "1" * 64}},
+        "security_review": {"advisories": {"count": 0}, "security_boundary_failure": {"result": "PASS"}},
+        "os_runtime_assumptions": "Linux / Python 3.13",
+        "consumed_api": {"protocol": "adapter_protocol_v1", "adapter_id": ADAPTER_ID},
+        "adapter_contract_version": "1.0",
+        "replacement_candidate": "kernel-owned validator",
+        "fallback": "kernel-owned validator",
+    }
     rec = generate_qualification_record(
         tool_id=ADAPTER_ID,
         category=ADAPTER_CATEGORY,
@@ -233,10 +246,14 @@ def test_w3_end_to_end_temp_store_registration_with_labelled_test_approval_leave
         facts_result=facts,
         sandbox_result=sbx,
         conformance_result=conf,
-        field_values={"upstream_repository": "python-jsonschema/jsonschema"},
-        field_evidence_refs={"upstream_repository": {"file_path": str(ev_file), "sha256": t_sha}},
+        field_values=field_vals,
+        field_evidence_refs={k: ev_ref for k in field_vals},
     )
-    assert rec["qualification_status"] == "QUALIFIED"
+    assert rec["_header"]["t4_verdict"] == "QUALIFIED"
+    assert rec["known_failure_modes"]["status"] == "VERIFIED"
+    assert rec["reviewer_reference"] == "UNVERIFIED"
+    assert rec["qualification_status"] == "UNVERIFIED"
+    assert "PENDING_REVIEWER_REFERENCE" in rec["_header"]["reasons"]
     ok_rec, msg_rec = verify_qualification_record(rec)
     assert ok_rec, msg_rec
 
@@ -249,7 +266,7 @@ def test_w3_end_to_end_temp_store_registration_with_labelled_test_approval_leave
         approver_role="human_owner",
         adapter_digest="sha256:" + dig,
     )
-    register_qualified_adapter(
+    reg_res = register_qualified_adapter(
         store_path=tmp_store,
         adapter_id=ADAPTER_ID,
         adapter_version=ver,
@@ -260,8 +277,17 @@ def test_w3_end_to_end_temp_store_registration_with_labelled_test_approval_leave
         approval_set=ctx["approval_set"],
         approval_context=ctx["approval_context"],
     )
+    final_rec = reg_res["final_qualification_record"]
+    assert final_rec["qualification_status"] == "QUALIFIED"
+    assert final_rec["reviewer_reference"]["status"] == "VERIFIED"
+    assert final_rec["reviewer_reference"]["value"]["approval_id"] == "APR-S2-1"
+    assert final_rec["record_digest"] != rec["record_digest"]
+    assert "PENDING_REVIEWER_REFERENCE" not in final_rec["_header"]["reasons"]
+    ok_final, msg_final = verify_qualification_record(final_rec)
+    assert ok_final, msg_final
     loaded = load_qualified_adapters(tmp_store)
     assert ADAPTER_ID in loaded
+    assert loaded[ADAPTER_ID]["record_digest"] == final_rec["record_digest"]
 
     # Shipped default store MUST remain empty
     assert load_qualified_adapters() == {}

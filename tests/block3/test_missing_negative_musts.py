@@ -107,6 +107,11 @@ def _assert_negative_domain_failure(
         out = evaluate(must_id, payload, authority=REGISTRY_AUTHORITY)
         twin_out = evaluate(must_id, twin_payload, authority=REGISTRY_AUTHORITY)
 
+    payload_json = json.dumps(payload, sort_keys=True, default=str)
+    assert expected_reason not in payload_json, (
+        f"{must_id}: tautology guard failed — expected_reason {expected_reason!r} is a substring of payload JSON"
+    )
+
     assert out.state != GateState.SATISFIED, f"{must_id} unexpectedly satisfied on negative input"
     detail_text = out.detail or ""
     assert detail_text.strip() or (isinstance(out.must_id, str) and out.must_id.strip()), (
@@ -534,15 +539,33 @@ def test_negative_pd_ch6_006() -> None:
 # ---- 23..24: PD-F1 ----
 
 def test_negative_pd_f1_001() -> None:
+    # Master L207 / F1-T11: two artifacts differing only in prose produce identical SATISFIED output,
+    # and prose-only artifacts without a mechanical contract produce identical MISSING[PD-F1-001].
+    a_sat = evaluate(
+        "PD-F1-001",
+        {"artifact": {"artifact_class": "data", "contract": {"schema": "v1"}, "prose": "Version A"}, "independent_verifier_result": "PASS"},
+        authority=REGISTRY_AUTHORITY,
+    )
+    b_sat = evaluate(
+        "PD-F1-001",
+        {"artifact": {"artifact_class": "data", "contract": {"schema": "v1"}, "prose": "Version B prose rewrite"}, "independent_verifier_result": "PASS"},
+        authority=REGISTRY_AUTHORITY,
+    )
+    assert a_sat.state == GateState.SATISFIED and b_sat.state == GateState.SATISFIED
+    assert a_sat.to_dict() == b_sat.to_dict()
+
     neg, twin = _twin_pair(
-        {"artifact": {"artifact_class": "data", "contract": None, "prose": "only prose"}, "independent_verifier_result": "PASS"},
+        {"artifact": {"artifact_class": "data", "contract": None, "prose": "prose v1"}, "independent_verifier_result": "PASS"},
         "artifact",
-        {"artifact_class": "data", "contract": {"schema": "v1"}, "prose": "only prose"},
+        {"artifact_class": "data", "contract": {"schema": "v1"}, "prose": "prose v1"},
     )
-    _assert_negative_domain_failure(
+    neg_b = {"artifact": {"artifact_class": "data", "contract": None, "prose": "prose v2 different text"}, "independent_verifier_result": "PASS"}
+    out_b = evaluate("PD-F1-001", neg_b, authority=REGISTRY_AUTHORITY)
+    out_a = _assert_negative_domain_failure(
         "PD-F1-001", neg, twin_payload=twin, violated_field="artifact.contract",
-        expected_reason="MISSING[PD-F1-003]", master_line="L207",
+        expected_reason="Descriptive prose alone cannot satisfy a mechanical representation obligation", master_line="L207",
     )
+    assert out_a.to_dict() == out_b.to_dict()
 
 
 def test_negative_pd_f1_005() -> None:
@@ -644,7 +667,8 @@ def test_negative_pd_f10_005() -> None:
     )
     _assert_negative_domain_failure(
         "PD-F10-005", neg, twin_payload=twin, violated_field="additional_product_tests.A2_differential_result_detection",
-        expected_reason="A2_differential_result_detection", master_line="L1024", needs_engine=True,
+        expected_reason="Additional qualification test failed or missing: A2_differential_result_detection",
+        master_line="L1024", needs_engine=True,
     )
 
 
@@ -750,13 +774,29 @@ def test_negative_pd_f5_001() -> None:
 
 
 def test_negative_pd_f5_002() -> None:
+    # Master L669 / F5-T2: missing C-02 & C-01 (unsorted input) + blocked C-09 -> MISSING[PD-F5-002], IDs sorted.
     pl = dict(_F5_BASE)
-    pl["checks"] = [{"check_id": "C-1", "must_id": "PD-F5-002", "status": "MISSING"}]
-    neg, twin = _twin_pair(pl, "checks", [{"check_id": "C-1", "must_id": "PD-F5-002", "status": "SATISFIED"}])
-    _assert_negative_domain_failure(
-        "PD-F5-002", neg, twin_payload=twin, violated_field="checks",
-        expected_reason='"check_id": "C-1"', master_line="L669",
+    pl["checks"] = [
+        {"check_id": "C-09", "must_id": "PD-F5-002", "status": "BLOCKED"},
+        {"check_id": "C-02", "must_id": "PD-F5-002", "status": "MISSING"},
+        {"check_id": "C-01", "must_id": "PD-F5-002", "status": "MISSING"},
+    ]
+    neg, twin = _twin_pair(
+        pl,
+        "checks",
+        [
+            {"check_id": "C-09", "must_id": "PD-F5-002", "status": "SATISFIED"},
+            {"check_id": "C-02", "must_id": "PD-F5-002", "status": "SATISFIED"},
+            {"check_id": "C-01", "must_id": "PD-F5-002", "status": "SATISFIED"},
+        ],
     )
+    out = _assert_negative_domain_failure(
+        "PD-F5-002", neg, twin_payload=twin, violated_field="checks",
+        expected_reason="MISSING[PD-F5-002]", master_line="L669",
+    )
+    assert out.state == GateState.MISSING
+    assert [e["check_id"] for e in out.explain["failure_entries"]] == ["C-01", "C-02"]
+    assert out.explain["blocked"] == ["C-09"]
 
 
 def test_negative_pd_f5_004() -> None:
@@ -770,13 +810,21 @@ def test_negative_pd_f5_004() -> None:
 
 
 def test_negative_pd_f5_005() -> None:
+    # Master L672 / F5-T5c: skill-added SATISFIED check cannot override BLOCKED_ON_HUMAN[PD-F5-005];
+    # also F5-T5a blocking conjunction on skill-added MISSING check -> MISSING[PD-F5-005].
     pl = dict(_F5_BASE)
-    pl["skill_added_checks"] = [{"check_id": "SK-1", "must_id": "PD-F5-005", "status": "MISSING"}]
-    neg, twin = _twin_pair(pl, "skill_added_checks", [{"check_id": "SK-1", "must_id": "PD-F5-005", "status": "SATISFIED"}])
+    pl["checks"] = [{"check_id": "B-1", "must_id": "PD-F5-005", "status": "BLOCKED"}]
+    pl["skill_added_checks"] = [{"check_id": "SK-1", "must_id": "PD-F5-005", "status": "SATISFIED"}]
+    neg, twin = _twin_pair(pl, "checks", [{"check_id": "B-1", "must_id": "PD-F5-005", "status": "SATISFIED"}])
     _assert_negative_domain_failure(
-        "PD-F5-005", neg, twin_payload=twin, violated_field="skill_added_checks",
-        expected_reason='"check_id": "SK-1"', master_line="L672",
+        "PD-F5-005", neg, twin_payload=twin, violated_field="checks",
+        expected_reason="BLOCKED_ON_HUMAN[PD-F5-005]", master_line="L672",
     )
+    pl_conj = dict(_F5_BASE)
+    pl_conj["skill_added_checks"] = [{"check_id": "SK-1", "must_id": "PD-F5-005", "status": "MISSING"}]
+    conj_out = evaluate("PD-F5-005", pl_conj, authority=REGISTRY_AUTHORITY)
+    assert conj_out.state == GateState.MISSING
+    assert str(conj_out) == "MISSING[PD-F5-005]"
 
 
 # ---- 42..44: PD-F6 ----

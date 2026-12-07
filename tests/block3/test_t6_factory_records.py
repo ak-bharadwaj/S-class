@@ -115,14 +115,22 @@ def test_t6_errata1_win_conditions() -> None:
         assert "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN" in rec["_header"]["reasons"]
 
     jsonschema_rec = _load_record("jsonschema")
-    assert jsonschema_rec["qualification_status"] == "QUALIFIED"
+    assert jsonschema_rec["qualification_status"] == "UNVERIFIED"
     assert jsonschema_rec["_header"]["t2_verdict"] == "VERIFIED"
     assert jsonschema_rec["_header"]["t3_verdict"] == "VERIFIED"
     assert jsonschema_rec["_header"]["t4_verdict"] == "QUALIFIED"
+    assert "PENDING_REVIEWER_REFERENCE" in jsonschema_rec["_header"]["reasons"]
+    assert isinstance(jsonschema_rec["known_failure_modes"], dict)
+    assert jsonschema_rec["known_failure_modes"]["status"] == "VERIFIED"
+    assert jsonschema_rec["reviewer_reference"] == "UNVERIFIED"
     assert isinstance(jsonschema_rec["install_digest"], dict)
     assert jsonschema_rec["install_digest"]["status"] == "VERIFIED"
     assert isinstance(jsonschema_rec["test_ci_evidence"], dict)
     assert jsonschema_rec["test_ci_evidence"]["status"] == "VERIFIED"
+
+    summary = json.loads((REPO_ROOT / "product/qualification/evidence/factory_summary.json").read_text(encoding="utf-8"))
+    assert summary["counts"]["qualified_count"] == 0
+    assert summary["counts"]["conformance_passed"] == 1
 
     for tid in ("pytest", "coverage.py", "mypy"):
         rec = _load_record(tid)

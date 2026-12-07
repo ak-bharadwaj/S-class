@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "property-test adapters",
-    "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
     "reasons": [
       "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
       "WEAK_COPYLEFT_OBLIGATIONS"
@@ -70,7 +70,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "150be18817e7dd9c2aaea333eb7eed86ce87fa6e53302c398e36ab34c10e95b9",
+  "record_digest": "f3f941e2c738a426f42543fb678b988355e74d97b27a02f6d859fed6981ec5f4",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "UNSPECIFIED_IN_MASTER",
-    "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
     "reasons": [
       "CLOSED_VENDOR_DROPPED"
     ],
@@ -22,7 +22,7 @@
   "license_obligations": "UNVERIFIED",
   "os_runtime_assumptions": "UNVERIFIED",
   "qualification_status": "DROPPED",
-  "record_digest": "6aa7c926865117d61d21279344362928d03b4239763a2517537940e759e96bef",
+  "record_digest": "04a369877a0d6d72e2a9a648cea782849bf0b82eb02428b9a907544f336925bd",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

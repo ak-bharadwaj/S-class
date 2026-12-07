@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "security/supply-chain",
-    "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
     "reasons": [
       "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
       "EXTENSION_CATEGORY_PENDING_ITEM_H"
@@ -76,7 +76,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "a5e4301ba020dada90973e2c88b8ee0e561500728cad7b96e80e6d4e9b37c979",
+  "record_digest": "ed6a4db9ce64398ec5f5698866da083c05d8e5cb43694becc367c7fca4dcbc9a",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

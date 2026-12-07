@@ -1,6 +1,7 @@
 """WI-113 Persisted, Digest-Checked Qualified Adapter Registry (S2 -> S1)."""
 from __future__ import annotations
 
+import copy
 import csv
 import json
 import pathlib
@@ -143,10 +144,45 @@ def register_qualified_adapter(
     ok_rec, rec_msg = verify_qualification_record(qualification_record)
     if not ok_rec:
         raise ValueError(f"Invalid qualification record: {rec_msg}")
-    if qualification_record.get("qualification_status") != "QUALIFIED":
+    q_status = qualification_record.get("qualification_status")
+    if q_status in ("BLOCKED", "DROPPED", "L1_ONLY"):
         raise ValueError(
-            f"Cannot register adapter with qualification_status={qualification_record.get('qualification_status')!r}"
+            f"Cannot register adapter with qualification_status={q_status!r}"
         )
+
+    approval_set_digest = compute_sha256_json(approval_set)
+    approvals = list(approval_set.get("approvals") or []) if isinstance(approval_set, Mapping) else []
+    first_apr = dict(approvals[0]) if approvals and isinstance(approvals[0], Mapping) else {}
+    approval_id = str(first_apr.get("approval_id") or "")
+    principal_id = str(first_apr.get("principal_id") or "")
+    principal_role = str(first_apr.get("principal_role") or "")
+    set_id = str(approval_set.get("set_id") or "") if isinstance(approval_set, Mapping) else ""
+
+    final_record = copy.deepcopy(dict(qualification_record))
+    final_record.pop("record_digest", None)
+    final_record["reviewer_reference"] = {
+        "status": "VERIFIED",
+        "value": {
+            "set_id": set_id,
+            "approval_id": approval_id,
+            "principal_id": principal_id,
+            "principal_role": principal_role,
+            "approval_set_digest": approval_set_digest,
+        },
+        "evidence_ref": {
+            "runner_output_id": f"approval_record:{approval_id}",
+            "sha256": approval_set_digest,
+        },
+    }
+    header = dict(final_record.get("_header") or {})
+    header["reasons"] = [r for r in (header.get("reasons") or []) if r != "PENDING_REVIEWER_REFERENCE"]
+    final_record["_header"] = header
+    final_record["qualification_status"] = "QUALIFIED"
+    final_record["record_digest"] = compute_sha256_json(final_record)
+
+    ok_final, msg_final = verify_qualification_record(final_record)
+    if not ok_final:
+        raise ValueError(f"Cannot promote qualification record to QUALIFIED: {msg_final}")
 
     existing = load_qualified_adapters(store_path)
     existing[adapter_id] = {
@@ -155,8 +191,8 @@ def register_qualified_adapter(
         "adapter_digest": adapter_digest,
         "category": category,
         "qualification_record_ref": qualification_record_ref,
-        "record_digest": str(qualification_record["record_digest"]),
-        "approval_set_digest": compute_sha256_json(approval_set),
+        "record_digest": str(final_record["record_digest"]),
+        "approval_set_digest": approval_set_digest,
         "status": "QUALIFIED",
     }
 
@@ -166,7 +202,7 @@ def register_qualified_adapter(
     reg_digest = compute_sha256_json(body)
     full = {"schema_version": "1.0", "adapters": existing, "registry_digest": reg_digest}
     p.write_text(json.dumps(full, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n")
-    return full
+    return {**full, "final_qualification_record": final_record}
 
 
 def is_adapter_qualified(

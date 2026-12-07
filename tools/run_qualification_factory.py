@@ -745,7 +745,10 @@ def run_factory(
             field_refs["adapter_contract_version"] = conf_ev_ref
             field_vals["replacement_candidate"] = spec["fallback"]
             field_refs["replacement_candidate"] = conf_ev_ref
-            field_vals["known_failure_modes"] = list(conf_res.failure_reasons)
+            field_vals["known_failure_modes"] = {
+                "verified_frozen_failure_semantics": sorted(conf_res.frozen_results.keys()),
+                "observed_conformance_failures": list(conf_res.failure_reasons),
+            }
             field_refs["known_failure_modes"] = conf_ev_ref
             field_vals["security_review"] = {
                 "advisories": row.get("advisories", {}),
@@ -841,6 +844,11 @@ def run_factory(
             "set_b_dropped": len(DROP_SPECS),
             "total_records": len(summary_rows),
             "qualified_count": sum(1 for r in summary_rows if r["verdict"] == "QUALIFIED"),
+            "conformance_passed": sum(
+                1
+                for t4 in captured.get("t4_results", {}).values()
+                if isinstance(t4, Mapping) and t4.get("report", {}).get("verdict") == "QUALIFIED"
+            ),
         },
         "rows": summary_rows,
     }

@@ -2,8 +2,10 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "schema validators",
-    "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
-    "reasons": [],
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "reasons": [
+      "PENDING_REVIEWER_REFERENCE"
+    ],
     "t2_verdict": "VERIFIED",
     "t3_transcript_sha256": "2baface745144034d8650144eb2fee72bf6f9d4909d885c608afda83eab1875d",
     "t3_verdict": "VERIFIED",
@@ -66,7 +68,32 @@
     "status": "VERIFIED",
     "value": "5a769762fd850de4d487a8dc3b4a2d4d1f3a7b3bba3c3844bbd51a181b526cac"
   },
-  "known_failure_modes": "UNVERIFIED",
+  "known_failure_modes": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/jsonschema_conformance.json",
+      "sha256": "9af8a562dc39052789c94cedb24f42230960868ca80ec0bea9ec23a47d8056f3"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "observed_conformance_failures": [],
+      "verified_frozen_failure_semantics": [
+        "capability_discovery",
+        "crash",
+        "duplicate_output",
+        "identity_version_mismatch",
+        "malformed_request",
+        "malformed_response",
+        "partial_output",
+        "recovery",
+        "replacement",
+        "resource_exhaustion",
+        "security_boundary_failure",
+        "timeout",
+        "unavailable_dependency",
+        "unexpected_protocol_message"
+      ]
+    }
+  },
   "license_obligations": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/live_facts_capture.json",
@@ -89,8 +116,8 @@
     "status": "VERIFIED",
     "value": "Linux / Python 3.13"
   },
-  "qualification_status": "QUALIFIED",
-  "record_digest": "913fcb955ca728387bca2a405dd052c82898d5184ab15153c816d97c19531077",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "2ee47aa7011fb8014a6230d540f31fc6514aacd10eb7108eca1c38d6e1e20cea",
   "replacement_candidate": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/jsonschema_conformance.json",

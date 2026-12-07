@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "type checkers",
-    "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
     "reasons": [
       "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
     ],
@@ -75,7 +75,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "2b3108e480936f63a19b41a05f4ff5413c8ea92f8df52ecf3a5fb8b0819333a5",
+  "record_digest": "8fbc6e302d814772a826b9ddb07c9558f72620472737afe518eaa2c9a6d11004",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

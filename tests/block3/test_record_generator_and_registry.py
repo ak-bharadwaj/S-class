@@ -192,6 +192,82 @@ def test_lifecycle_p5_p7_reject_unregistered_and_allow_test_only_registry() -> N
         assert ok7.state == GateState.SATISFIED
 
 
+def test_m1_verify_rejects_qualified_record_with_any_unverified_field(tmp_path: pathlib.Path) -> None:
+    """M-1: Factory never emits QUALIFIED with UNVERIFIED fields; verify rejects forged QUALIFIED + UNVERIFIED."""
+    from sclass.product.adapter_qualification_contract import (
+        ADDITIONAL_PRODUCT_TESTS,
+        FROZEN_ADAPTER_TESTS,
+    )
+    from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
+    from sclass.qualification.f10_validation import compute_sha256_json
+    import hashlib
+
+    ev_file = tmp_path / "ev.json"
+    ev_file.write_text('{"ok": true}\n', encoding="utf-8")
+    fsha = hashlib.sha256(ev_file.read_bytes()).hexdigest()
+    facts = _sample_verified_facts()
+    sbx = SandboxInstallResult(
+        verdict=SandboxVerdict.VERIFIED,
+        install_succeeded=True,
+        isolation_mode="BUBBLEWRAP",
+        reasons=(),
+        transcript_path=str(ev_file),
+        transcript_sha256=fsha,
+        install_digest="2" * 64,
+        installed_files_count=5,
+        returncode=0,
+    )
+    conf = ConformanceSuiteResult(
+        adapter_id="jsonschema",
+        adapter_version="4.23.0",
+        adapter_digest="3" * 64,
+        category="schema validators",
+        verdict=ConformanceVerdict.QUALIFIED,
+        frozen_results={k: {"result": "PASS"} for k in FROZEN_ADAPTER_TESTS},
+        additional_results={k: {"result": "PASS"} for k in ADDITIONAL_PRODUCT_TESTS},
+        provenance_bindings=(),
+        latency_breaches=(),
+        failure_reasons=(),
+        report_digest=fsha,
+    )
+    ev_ref = {"file_path": str(ev_file), "sha256": fsha}
+    field_vals = {
+        "upstream_repository": "python-jsonschema/jsonschema",
+        "immutable_ref": "v4.23.0@" + "a" * 40,
+        "license_obligations": {"spdx": "MIT"},
+        "dependency_summary": {"version": "4.23.0"},
+        "security_review": {"advisories": {"count": 0}},
+        "os_runtime_assumptions": "Linux / Python 3.13",
+        "consumed_api": {"protocol": "adapter_protocol_v1"},
+        "adapter_contract_version": "1.0",
+        "replacement_candidate": "kernel",
+        "fallback": "kernel",
+    }
+    rec = generate_qualification_record(
+        tool_id="jsonschema",
+        category="schema validators",
+        as_of="2026-11-26",
+        facts_result=facts,
+        sandbox_result=sbx,
+        conformance_result=conf,
+        field_values=field_vals,
+        field_evidence_refs={k: ev_ref for k in field_vals},
+    )
+    assert rec["known_failure_modes"]["status"] == "VERIFIED"
+    assert rec["reviewer_reference"] == "UNVERIFIED"
+    assert rec["qualification_status"] == "UNVERIFIED"
+    assert "PENDING_REVIEWER_REFERENCE" in rec["_header"]["reasons"]
+
+    # Forge qualification_status="QUALIFIED" while reviewer_reference remains UNVERIFIED -> MUST fail verification
+    forged = dict(rec)
+    forged.pop("record_digest", None)
+    forged["qualification_status"] = "QUALIFIED"
+    forged["record_digest"] = compute_sha256_json(forged)
+    ok_forged, msg_forged = verify_qualification_record(forged)
+    assert ok_forged is False
+    assert "UNVERIFIED" in msg_forged and "reviewer_reference" in msg_forged
+
+
 def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path: pathlib.Path) -> None:
     """W4: Missing/mismatched adapter_ref and UNSPECIFIED_IN_MASTER category fail closed."""
     from sclass.product.adapter_qualification_contract import (
@@ -253,6 +329,19 @@ def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path
         failure_reasons=(),
         report_digest=fsha,
     )
+    ev_ref = {"file_path": str(ev_file), "sha256": fsha}
+    field_vals = {
+        "upstream_repository": "BurntSushi/ripgrep",
+        "immutable_ref": "14.1.1@" + "a" * 40,
+        "license_obligations": {"spdx": "MIT OR Unlicense"},
+        "dependency_summary": {"version": "14.1.1"},
+        "security_review": {"advisories": {"count": 0}},
+        "os_runtime_assumptions": "Linux / Python 3.13",
+        "consumed_api": {"protocol": "adapter_protocol_v1"},
+        "adapter_contract_version": "1.0",
+        "replacement_candidate": "kernel",
+        "fallback": "kernel",
+    }
     rec = generate_qualification_record(
         tool_id="ripgrep",
         category="repository-intelligence / symbol resolution",
@@ -260,16 +349,18 @@ def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path
         facts_result=facts,
         sandbox_result=sbx,
         conformance_result=conf,
-        field_values={"upstream_repository": "BurntSushi/ripgrep"},
-        field_evidence_refs={"upstream_repository": {"file_path": str(ev_file), "sha256": fsha}},
+        field_values=field_vals,
+        field_evidence_refs={k: ev_ref for k in field_vals},
     )
+    assert rec["qualification_status"] == "UNVERIFIED"
+    assert "PENDING_REVIEWER_REFERENCE" in rec["_header"]["reasons"]
     ctx = build_approval_context_payload(
         requester_principal_id="human-req",
         approver_principal_id="human-owner",
         approver_role="human_owner",
         adapter_digest="sha256:" + adapter_dig,
     )
-    register_qualified_adapter(
+    reg_out = register_qualified_adapter(
         store_path=store,
         adapter_id="ripgrep",
         adapter_version="14.1.1",
@@ -280,6 +371,8 @@ def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path
         approval_set=ctx["approval_set"],
         approval_context=ctx["approval_context"],
     )
+    assert reg_out["final_qualification_record"]["qualification_status"] == "QUALIFIED"
+    assert reg_out["final_qualification_record"]["reviewer_reference"]["status"] == "VERIFIED"
 
     # 1. Missing adapter_ref -> ENGINE_NOT_QUALIFIED (no category-only fallback)
     assert has_qualified_adapter_for_must("PD-F7-003", adapter_ref=None, store_path=store) == (False, "ENGINE_NOT_QUALIFIED")

@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "UNSPECIFIED_IN_MASTER",
-    "generator_sha256": "4d9ce34612a1e16e692ae03aa3df79a9dd9adb726f2d4e20aebf668228f385ec",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
     "reasons": [
       "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
       "INCOMPLETE_LOCK_HASHES",
@@ -69,7 +69,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "BLOCKED",
-  "record_digest": "60b38732bf26deffeb93060d61485dce306ae3708a55fb23515e5dbaf9386141",
+  "record_digest": "b9b794e737891df5d7f17c28d40e58d0d1a4f7525edb76749945c0cefa64798a",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
