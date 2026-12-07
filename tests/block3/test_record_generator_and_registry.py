@@ -13,7 +13,7 @@ from sclass.product.oss_qualification_playbook import (
     OSS_QUALIFICATION_FIELDS,
     evaluate_pd_ch6_014_oss_qualification_record,
 )
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
+from sclass.product.registry import evaluate
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.qualification.adapter_registry import (
     has_qualified_adapter_for_must,
@@ -21,7 +21,11 @@ from sclass.qualification.adapter_registry import (
     register_qualified_adapter,
     write_empty_registry,
 )
-from tests.helpers.qualification_helpers import use_test_only_qualified_registry
+from tests.helpers.qualification_helpers import (
+    test_only_registry_authority,
+    test_only_trusted_keys,
+    use_test_only_qualified_registry,
+)
 from sclass.qualification.f10_validation import build_approval_context_payload
 from sclass.qualification.facts import FactsVerdict, verify_facts_row
 from sclass.qualification.record_generator import (
@@ -153,25 +157,28 @@ def test_agent_cannot_write_adapter_registry(tmp_path: pathlib.Path) -> None:
         category="schema validators",
         as_of="2026-11-25",
     )
-    with pytest.raises(ValueError):
-        register_qualified_adapter(
-            store_path=store_path,
-            adapter_id="x",
-            adapter_version="1.0.0",
-            adapter_digest="a" * 64,
-            category="schema validators",
-            qualification_record_ref="records/x.json",
-            qualification_record=rec,
-            approval_set=agent_ctx["approval_set"],
-            approval_context=agent_ctx["approval_context"],
-        )
+    with test_only_trusted_keys() as tk:
+        with pytest.raises(ValueError):
+            register_qualified_adapter(
+                store_path=store_path,
+                adapter_id="x",
+                adapter_version="1.0.0",
+                adapter_digest="a" * 64,
+                category="schema validators",
+                qualification_record_ref="records/x.json",
+                qualification_record=rec,
+                approval_set=agent_ctx["approval_set"],
+                approval_context=agent_ctx["approval_context"],
+                **tk,
+            )
 
 
-def test_57_needs_engine_musts_missing_by_default_even_with_caller_boolean() -> None:
+def test_11_needs_engine_musts_missing_by_default_even_with_caller_boolean() -> None:
+    test_auth = test_only_registry_authority()
     needs_engine_rows = [r for r in REGISTRY_TABLE_ROWS if r["needs_engine"]]
-    assert len(needs_engine_rows) == 57
+    assert len(needs_engine_rows) == 11
     for r in needs_engine_rows:
-        out = evaluate(r["must_id"], {"adapter_qualified": True}, authority=REGISTRY_AUTHORITY)
+        out = evaluate(r["must_id"], {"adapter_qualified": True}, authority=test_auth)
         assert out.state == GateState.MISSING
         assert out.detail == "ENGINE_NOT_QUALIFIED"
 
@@ -360,49 +367,56 @@ def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path
         approver_role="human_owner",
         adapter_digest="sha256:" + adapter_dig,
     )
-    reg_out = register_qualified_adapter(
-        store_path=store,
-        adapter_id="ripgrep",
-        adapter_version="14.1.1",
-        adapter_digest=adapter_dig,
-        category="repository-intelligence / symbol resolution",
-        qualification_record_ref="records/ripgrep.json",
-        qualification_record=rec,
-        approval_set=ctx["approval_set"],
-        approval_context=ctx["approval_context"],
-    )
-    assert reg_out["final_qualification_record"]["qualification_status"] == "QUALIFIED"
-    assert reg_out["final_qualification_record"]["reviewer_reference"]["status"] == "VERIFIED"
+    with test_only_trusted_keys() as tk:
+        reg_out = register_qualified_adapter(
+            store_path=store,
+            adapter_id="ripgrep",
+            adapter_version="14.1.1",
+            adapter_digest=adapter_dig,
+            category="repository-intelligence / symbol resolution",
+            qualification_record_ref="records/ripgrep.json",
+            qualification_record=rec,
+            approval_set=ctx["approval_set"],
+            approval_context=ctx["approval_context"],
+            **tk,
+        )
+        assert reg_out["final_qualification_record"]["qualification_status"] == "QUALIFIED"
+        assert reg_out["final_qualification_record"]["reviewer_reference"]["status"] == "VERIFIED"
 
-    # 1. Missing adapter_ref -> ENGINE_NOT_QUALIFIED (no category-only fallback)
-    assert has_qualified_adapter_for_must("PD-F7-003", adapter_ref=None, store_path=store) == (False, "ENGINE_NOT_QUALIFIED")
-    # 2. Wrong digest -> ENGINE_NOT_QUALIFIED
-    assert has_qualified_adapter_for_must(
-        "PD-F7-003",
-        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": "4" * 64, "category": "repository-intelligence / symbol resolution"},
-        store_path=store,
-    ) == (False, "ENGINE_NOT_QUALIFIED")
-    # 3. Wrong category -> ENGINE_NOT_QUALIFIED
-    assert has_qualified_adapter_for_must(
-        "PD-F7-003",
-        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "schema validators"},
-        store_path=store,
-    ) == (False, "ENGINE_NOT_QUALIFIED")
-    # 4. Extension category -> ENGINE_NOT_QUALIFIED
-    assert has_qualified_adapter_for_must(
-        "PD-F7-003",
-        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "security/supply-chain"},
-        store_path=store,
-    ) == (False, "ENGINE_NOT_QUALIFIED")
-    # 5. Non-derivable category (UNSPECIFIED_IN_MASTER) -> real entry MUST NOT qualify
-    assert has_qualified_adapter_for_must(
-        "PD-CH2-006",
-        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"},
-        store_path=store,
-    ) == (False, "ENGINE_NOT_QUALIFIED")
-    # 6. Exact matching adapter_ref for matching F10 category -> QUALIFIED
-    assert has_qualified_adapter_for_must(
-        "PD-F7-003",
-        adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"},
-        store_path=store,
-    ) == (True, "QUALIFIED")
+        # 1. Missing adapter_ref -> ENGINE_NOT_QUALIFIED (no category-only fallback)
+        assert has_qualified_adapter_for_must("PD-F7-003", adapter_ref=None, store_path=store, trusted_keys_path=tk["trusted_keys_path"]) == (False, "ENGINE_NOT_QUALIFIED")
+        # 2. Wrong digest -> ENGINE_NOT_QUALIFIED
+        assert has_qualified_adapter_for_must(
+            "PD-F7-003",
+            adapter_ref={"adapter_id": "ripgrep", "adapter_digest": "4" * 64, "category": "repository-intelligence / symbol resolution"},
+            store_path=store,
+            trusted_keys_path=tk["trusted_keys_path"],
+        ) == (False, "ENGINE_NOT_QUALIFIED")
+        # 3. Wrong category -> ENGINE_NOT_QUALIFIED
+        assert has_qualified_adapter_for_must(
+            "PD-F7-003",
+            adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "schema validators"},
+            store_path=store,
+            trusted_keys_path=tk["trusted_keys_path"],
+        ) == (False, "ENGINE_NOT_QUALIFIED")
+        # 4. Extension category -> ENGINE_NOT_QUALIFIED
+        assert has_qualified_adapter_for_must(
+            "PD-F7-003",
+            adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "security/supply-chain"},
+            store_path=store,
+            trusted_keys_path=tk["trusted_keys_path"],
+        ) == (False, "ENGINE_NOT_QUALIFIED")
+        # 5. Non-derivable category (UNSPECIFIED_IN_MASTER) -> real entry MUST NOT qualify
+        assert has_qualified_adapter_for_must(
+            "PD-CH2-006",
+            adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"},
+            store_path=store,
+            trusted_keys_path=tk["trusted_keys_path"],
+        ) == (False, "ENGINE_NOT_QUALIFIED")
+        # 6. Exact matching adapter_ref for matching F10 category -> QUALIFIED
+        assert has_qualified_adapter_for_must(
+            "PD-F7-003",
+            adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"},
+            store_path=store,
+            trusted_keys_path=tk["trusted_keys_path"],
+        ) == (True, "QUALIFIED")

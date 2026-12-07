@@ -50,13 +50,13 @@ def cmd_audit(args: argparse.Namespace) -> None:
 
 def cmd_audit_export(args: argparse.Namespace) -> None:
     from sclass.product.audit_export import export_audit_bundle, write_audit_bundle
-    from sclass.product.registry import REGISTRY_AUTHORITY, evaluate, list_musts
+    from sclass.product.registry import evaluate, list_musts
 
     out_path = pathlib.Path(args.out)
     musts = list_musts()
     records = []
     for m in musts:
-        out = evaluate(m.must_id, {}, authority=REGISTRY_AUTHORITY)
+        out = evaluate(m.must_id, {}, authority=None)
         records.append({
             "must_id": m.must_id,
             "inputs": {},
@@ -98,10 +98,13 @@ def cmd_verify(args: argparse.Namespace) -> None:
 
 
 def cmd_release(args: argparse.Namespace) -> None:
+    from sclass.product.registry import ProductReleaseVerdict
+
     client = SClassClient.connect(args.db)
     verdict = client.evaluate_and_release(args.workspace)
     print(f"Release verdict: {verdict.name}")
-    if str(verdict) != "ReleaseVerdict.READY":
+    if verdict is not ProductReleaseVerdict.READY:
+        client.close()
         sys.exit(1)
     client.close()
 

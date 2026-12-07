@@ -12,7 +12,12 @@ sys.path.insert(0, os.path.abspath("src"))
 sys.path.insert(0, os.path.abspath("tools"))
 sys.path.insert(0, os.path.abspath("tests/block2"))
 
-from sclass.product.registry import evaluate, REGISTRY_AUTHORITY
+from sclass.product.registry import evaluate
+from tests.helpers.qualification_helpers import (
+    attach_test_adapter_ref,
+    test_only_registry_authority,
+    use_test_only_qualified_registry,
+)
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.product.gate import GateState
 from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS
@@ -27,16 +32,12 @@ def run_negative_branch_audit():
     print("=== W17 NEGATIVE BRANCH AUDIT ===")
     print(f"Total gaming fixtures from Master: {len(gaming_fixtures)}")
 
-    from tests.helpers.qualification_helpers import (
-        attach_test_adapter_ref,
-        use_test_only_qualified_registry,
-    )
-
     gaming_violations = []
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for f in gaming_fixtures:
             ev = attach_test_adapter_ref(f.must_id, PAIR_EVIDENCE_INPUTS.get(f.fixture_id, {}))
-            out = evaluate(f.must_id, ev, authority=REGISTRY_AUTHORITY)
+            out = evaluate(f.must_id, ev, authority=test_auth)
             if out.state == GateState.SATISFIED:
                 gaming_violations.append((f.must_id, f.fixture_id, out))
 

@@ -13,7 +13,7 @@ import pathlib
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from sclass.product.gate import GateOutput
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate, list_musts
+from sclass.product.registry import RegistryAuthority, evaluate, list_musts
 
 
 class AuditBundleTamperError(ValueError):
@@ -352,13 +352,17 @@ def open_bundle_readonly(bundle_path: pathlib.Path) -> tuple[int, Dict[str, Any]
         raise
 
 
-def rerun_bundle_gates(bundle: Mapping[str, Any]) -> List[GateOutput]:
+def rerun_bundle_gates(
+    bundle: Mapping[str, Any],
+    *,
+    authority: Optional[RegistryAuthority] = None,
+) -> List[GateOutput]:
     """Verify bundle integrity and re-run every gate through sclass.product.registry.evaluate."""
     verified = verify_and_load_bundle_dict(bundle)
     outputs: List[GateOutput] = []
     for g in verified["gates"]:
         if "inputs" not in g or not isinstance(g["inputs"], Mapping):
             raise AuditBundleReconstructionError(f"Gate {g.get('must_id')} missing inputs")
-        out = evaluate(g["must_id"], g["inputs"], authority=REGISTRY_AUTHORITY)
+        out = evaluate(g["must_id"], g["inputs"], authority=authority)
         outputs.append(out)
     return outputs

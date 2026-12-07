@@ -21,9 +21,10 @@ for d in (
 
 import fixture_runner  # type: ignore
 from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS  # type: ignore
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
+from sclass.product.registry import evaluate
 from tests.helpers.qualification_helpers import (
     attach_test_adapter_ref,
+    test_only_registry_authority,
     use_test_only_qualified_registry,
 )
 from sclass_runtime_v6_0_1 import SQLiteEventStore
@@ -64,10 +65,11 @@ def test_replay_from_genesis_digest_equality_after_66_pairs(tmp_path: pathlib.Pa
     prev_hash = GENESIS_EVENT_HASH
 
     event_history: list[dict] = []
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for seq, fix in enumerate(pairs, 1):
             ev = attach_test_adapter_ref(fix.must_id, PAIR_EVIDENCE_INPUTS.get(fix.fixture_id, {}))
-            out = evaluate(fix.must_id, ev, authority=REGISTRY_AUTHORITY)
+            out = evaluate(fix.must_id, ev, authority=test_auth)
             evt_id = f"evt-b2-{seq:04d}"
             commit_id = f"cmt-b2-{seq:04d}"
             event_history.append(

@@ -23,9 +23,10 @@ from sclass.product.audit_export import (
     rerun_bundle_gates,
     write_audit_bundle,
 )
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
+from sclass.product.registry import evaluate
 from tests.helpers.qualification_helpers import (
     attach_test_adapter_ref,
+    test_only_registry_authority,
     use_test_only_qualified_registry,
 )
 import sclass.cli
@@ -37,10 +38,11 @@ def _build_66_pair_records() -> list[dict]:
         str(master), fixture_runner.DEFAULT_MASTER_SHA256
     )
     records = []
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for fix in pairs:
             ev = attach_test_adapter_ref(fix.must_id, PAIR_EVIDENCE_INPUTS.get(fix.fixture_id, {}))
-            out = evaluate(fix.must_id, ev, authority=REGISTRY_AUTHORITY)
+            out = evaluate(fix.must_id, ev, authority=test_auth)
             records.append(
                 {
                     "must_id": fix.must_id,
@@ -91,8 +93,9 @@ def test_audit_export_reconstructs_all_66_pairs_100_percent(tmp_path: pathlib.Pa
         os.close(fd)
 
     # Re-run all gates from disk loaded bundle
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
-        re_outputs = rerun_bundle_gates(loaded)
+        re_outputs = rerun_bundle_gates(loaded, authority=test_auth)
     assert len(re_outputs) == 132
     for orig, re_out in zip(recs, re_outputs):
         assert re_out.state == orig["output"].state
@@ -120,7 +123,7 @@ def test_audit_bundle_readonly_viewer_and_one_byte_tamper_rejected(tmp_path: pat
             "must_id": "PD-CH1-001",
             "fixture_id": "CH1-T1",
             "inputs": {"self_report_only": True, "evidence_present": False},
-            "output": evaluate("PD-CH1-001", {"self_report_only": True, "evidence_present": False}, authority=REGISTRY_AUTHORITY),
+            "output": evaluate("PD-CH1-001", {"self_report_only": True, "evidence_present": False}, authority=test_only_registry_authority()),
         }
     ]
     bundle = export_audit_bundle(recs)

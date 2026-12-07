@@ -260,7 +260,7 @@
       "master_line": 9998,
       "matched_fixture_id": "CH2-T6",
       "must_id": "PD-CH2-006",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -335,7 +335,7 @@
       "master_line": 10020,
       "matched_fixture_id": "CH2-T9",
       "must_id": "PD-CH2-009",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -360,7 +360,7 @@
       "master_line": 10028,
       "matched_fixture_id": "CH2-T10",
       "must_id": "PD-CH2-010",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -410,7 +410,7 @@
       "master_line": 10042,
       "matched_fixture_id": "CH2-T12",
       "must_id": "PD-CH2-012",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -585,7 +585,7 @@
       "master_line": 10094,
       "matched_fixture_id": "CH2-T20",
       "must_id": "PD-CH2-020",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -660,7 +660,7 @@
       "master_line": 10116,
       "matched_fixture_id": "CH2-T23",
       "must_id": "PD-CH2-023",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -835,7 +835,7 @@
       "master_line": 10187,
       "matched_fixture_id": "CH2-T32b",
       "must_id": "PD-CH2-032",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -910,7 +910,7 @@
       "master_line": 10212,
       "matched_fixture_id": "CH2-T35",
       "must_id": "PD-CH2-035",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1185,7 +1185,7 @@
       "master_line": 10299,
       "matched_fixture_id": "CH2-T46",
       "must_id": "PD-CH2-046",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1260,7 +1260,7 @@
       "master_line": 10326,
       "matched_fixture_id": "CH2-T50",
       "must_id": "PD-CH2-050",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1310,7 +1310,7 @@
       "master_line": 10342,
       "matched_fixture_id": "CH2-T52",
       "must_id": "PD-CH2-052",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1360,7 +1360,7 @@
       "master_line": 10358,
       "matched_fixture_id": "CH2-T54",
       "must_id": "PD-CH2-054",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1410,7 +1410,7 @@
       "master_line": 10375,
       "matched_fixture_id": "CH3-T2",
       "must_id": "PD-CH3-002",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1435,7 +1435,7 @@
       "master_line": 10383,
       "matched_fixture_id": "CH3-T3",
       "must_id": "PD-CH3-003",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1460,7 +1460,7 @@
       "master_line": 10391,
       "matched_fixture_id": "CH3-T6",
       "must_id": "PD-CH3-006",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1510,7 +1510,7 @@
       "master_line": 10406,
       "matched_fixture_id": "CH3-T9",
       "must_id": "PD-CH3-009",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1535,7 +1535,7 @@
       "master_line": 10415,
       "matched_fixture_id": "CH3-T10",
       "must_id": "PD-CH3-010",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1560,7 +1560,7 @@
       "master_line": 10423,
       "matched_fixture_id": "CH3-T11",
       "must_id": "PD-CH3-011",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1585,7 +1585,7 @@
       "master_line": 10432,
       "matched_fixture_id": "CH3-T12",
       "must_id": "PD-CH3-012",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1610,7 +1610,7 @@
       "master_line": 10441,
       "matched_fixture_id": "CH3-T14",
       "must_id": "PD-CH3-014",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1865,7 +1865,7 @@
       "master_line": 9041,
       "matched_fixture_id": "F1-T7",
       "must_id": "PD-F1-002",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1937,7 +1937,7 @@
       "master_line": 9014,
       "matched_fixture_id": "F1-T5",
       "must_id": "PD-F1-005",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -1986,7 +1986,7 @@
       "master_line": 9858,
       "matched_fixture_id": "F10-T2",
       "must_id": "PD-F10-002",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2047,7 +2047,7 @@
       "master_line": 9889,
       "matched_fixture_id": "F10-T5",
       "must_id": "PD-F10-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2072,7 +2072,7 @@
       "master_line": 9899,
       "matched_fixture_id": "F10-T6",
       "must_id": "PD-F10-005",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2097,7 +2097,7 @@
       "master_line": 9929,
       "matched_fixture_id": "F10-T7",
       "must_id": "PD-F10-006",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 2,
       "subcases": [
         {
@@ -2133,7 +2133,7 @@
       "master_line": 9943,
       "matched_fixture_id": "F10-T8",
       "must_id": "PD-F10-007",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2216,7 +2216,7 @@
       "master_line": 9134,
       "matched_fixture_id": "F2-T4",
       "must_id": "PD-F2-003",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 2,
       "subcases": [
         {
@@ -2250,7 +2250,7 @@
       "master_line": 9145,
       "matched_fixture_id": "F2-T5",
       "must_id": "PD-F2-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 2,
       "subcases": [
         {
@@ -2284,7 +2284,7 @@
       "master_line": 9222,
       "matched_fixture_id": "F2-T7",
       "must_id": "PD-F2-005",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2308,7 +2308,7 @@
       "master_line": 9231,
       "matched_fixture_id": "F2-T8",
       "must_id": "PD-F2-006",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2428,7 +2428,7 @@
       "master_line": 9356,
       "matched_fixture_id": "F3-T4",
       "must_id": "PD-F3-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2452,7 +2452,7 @@
       "master_line": 9378,
       "matched_fixture_id": "F3-T5",
       "must_id": "PD-F3-005",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2586,7 +2586,7 @@
       "master_line": 9497,
       "matched_fixture_id": "F4-T7",
       "must_id": "PD-F4-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2636,7 +2636,7 @@
       "master_line": 9475,
       "matched_fixture_id": "F4-T5",
       "must_id": "PD-F4-006",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2709,7 +2709,7 @@
       "master_line": 9538,
       "matched_fixture_id": "F5-T3",
       "must_id": "PD-F5-003",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2733,7 +2733,7 @@
       "master_line": 9547,
       "matched_fixture_id": "F5-T4",
       "must_id": "PD-F5-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2863,7 +2863,7 @@
       "master_line": 9653,
       "matched_fixture_id": "F6-T4",
       "must_id": "PD-F6-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -2887,7 +2887,7 @@
       "master_line": 9665,
       "matched_fixture_id": "F6-T5",
       "must_id": "PD-F6-005",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {
@@ -3194,7 +3194,7 @@
       "master_line": 9803,
       "matched_fixture_id": "F8-T4",
       "must_id": "PD-F8-004",
-      "needs_engine": true,
+      "needs_engine": false,
       "subcase_count": 1,
       "subcases": [
         {

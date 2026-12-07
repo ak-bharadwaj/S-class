@@ -270,18 +270,20 @@ class SClassClient:
         by the control plane, this method fails closed before creating any WorkProposal, lease,
         authorization claim, digest, or synthetic evidence object.
         """
-        zero_dig = S.Digest("sha256:" + "0" * 64)
         missing_items: list[str] = []
+
+        def _is_nonzero_digest(val: Any) -> bool:
+            if not isinstance(val, str) or not S._is_digest_value(val):
+                return False
+            hex_part = val.split(":", 1)[1] if ":" in val else val
+            return any(ch != "0" for ch in hex_part)
 
         is_genuine_sb = (
             state_binding is not None
             and isinstance(state_binding, S.StateBinding)
-            and S._is_digest_value(state_binding.target_snapshot_digest)
-            and state_binding.target_snapshot_digest != zero_dig
-            and S._is_digest_value(state_binding.causal_frontier_digest)
-            and state_binding.causal_frontier_digest != zero_dig
-            and S._is_digest_value(state_binding.event_head_hash)
-            and state_binding.event_head_hash != zero_dig
+            and _is_nonzero_digest(state_binding.target_snapshot_digest)
+            and _is_nonzero_digest(state_binding.causal_frontier_digest)
+            and _is_nonzero_digest(state_binding.event_head_hash)
         )
         if not is_genuine_sb:
             missing_items.append("state_binding")
@@ -289,8 +291,7 @@ class SClassClient:
         is_genuine_req_dig = (
             request_content_digest is not None
             and isinstance(request_content_digest, str)
-            and S._is_digest_value(request_content_digest)
-            and request_content_digest != zero_dig
+            and _is_nonzero_digest(request_content_digest)
         )
         if not is_genuine_req_dig:
             missing_items.append("request_content_digest")
@@ -298,8 +299,7 @@ class SClassClient:
         is_genuine_ctx_dig = (
             context_digest is not None
             and isinstance(context_digest, str)
-            and S._is_digest_value(context_digest)
-            and context_digest != zero_dig
+            and _is_nonzero_digest(context_digest)
         )
         if not is_genuine_ctx_dig:
             missing_items.append("context_digest")
@@ -404,8 +404,28 @@ class SClassClient:
         closure = plane.create_evidence_closure(obl, receipts, state, plan, contract)
         self._current_closure = closure
 
-    def evaluate_and_release(self, workspace_id: str = "default") -> S.ReleaseVerdict:
-        """Evaluate evidence closure to determine release readiness."""
-        if hasattr(self, "_current_closure") and self._current_closure.verdict == S.ClosureVerdict.SATISFIED:
-            return S.ReleaseVerdict.READY
-        return S.ReleaseVerdict.BLOCKED
+    def evaluate_and_release(
+        self,
+        workspace_id: str = "default",
+        *,
+        evidence_by_must: Mapping[str, Mapping[str, object]] | None = None,
+        authority: object | None = None,
+        required: Any | None = None,
+    ) -> Any:
+        """Evaluate full product release readiness via registry.release_verdict.
+
+        Returns ProductReleaseVerdict.READY only when complete (all 195 active MUSTs evaluated)
+        and all SATISFIED; never promotes a single partial obligation closure to READY.
+        """
+        from sclass.product.registry import ProductReleaseVerdict, release_verdict
+
+        if evidence_by_must is None:
+            if (
+                hasattr(self, "_current_closure")
+                and self._current_closure.verdict == S.ClosureVerdict.SATISFIED
+            ):
+                return ProductReleaseVerdict.PARTIAL
+            return ProductReleaseVerdict.BLOCKED
+
+        res = release_verdict(evidence_by_must, authority=authority, required=required)
+        return ProductReleaseVerdict(res.verdict)

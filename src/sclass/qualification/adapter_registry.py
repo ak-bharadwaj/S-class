@@ -17,10 +17,16 @@ from sclass.qualification.f10_validation import (
     verify_non_agent_approval_set,
 )
 from sclass.qualification.record_generator import verify_qualification_record
+from sclass.qualification.trust_keys import (
+    load_trusted_registry_keys,
+    parse_detached_signature_block,
+    signature_preimage_bytes,
+    verify_ed25519_with_runtime,
+)
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 DEFAULT_REGISTRY_PATH = REPO_ROOT / "product/qualification/qualified_adapters.json"
-_V3_CSV_PATH = REPO_ROOT / "product/MUST-ALLOCATION-V3.csv"
+ADAPTER_ENTRY_SIGNING_DOMAIN = "sclass/qualified-adapter-entry/v1"
 
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
@@ -37,21 +43,44 @@ def _resolve_store_path(store_path: Optional[pathlib.Path | str] = None) -> path
 def _get_must_engine_raw_map() -> Dict[str, str]:
     global _MUST_NEEDS_ENGINE_RAW_CACHE
     if _MUST_NEEDS_ENGINE_RAW_CACHE is None:
+        v3_csv_path = REPO_ROOT / "product/MUST-ALLOCATION-V3.csv"
         mapping: Dict[str, str] = {}
-        if _V3_CSV_PATH.is_file():
-            with open(_V3_CSV_PATH, encoding="utf-8") as f:
+        if v3_csv_path.is_file():
+            with open(v3_csv_path, encoding="utf-8") as f:
                 for row in csv.DictReader(f):
                     mapping[row["must_id"]] = row.get("needs_engine", "")
         _MUST_NEEDS_ENGINE_RAW_CACHE = mapping
     return _MUST_NEEDS_ENGINE_RAW_CACHE
 
 
-def _extract_f10_category_for_must(must_id: str) -> Optional[str]:
+def _is_extension_must(must_id: str) -> bool:
     raw = _get_must_engine_raw_map().get(must_id, "")
+    return "EXTENSION" in raw or any(ext in raw for ext in EXTENSION_CATEGORIES)
+
+
+def _extract_f10_category_for_must(must_id: str) -> Optional[str]:
+    if _is_extension_must(must_id):
+        return None
+    raw = _get_must_engine_raw_map().get(must_id, "")
+    if "ANY_DECLARED" in raw:
+        return "ANY_DECLARED"
     for cat in DECLARED_ADAPTER_CATEGORIES:
         if cat in raw:
             return cat
     return None
+
+
+def _canonical_entry_tuple(entry: Mapping[str, Any]) -> Tuple[str, ...]:
+    return (
+        str(entry["adapter_id"]),
+        str(entry["adapter_version"]),
+        str(entry["adapter_digest"]),
+        str(entry["category"]),
+        str(entry["qualification_record_ref"]),
+        str(entry["record_digest"]),
+        str(entry["approval_set_digest"]),
+        str(entry["status"]),
+    )
 
 
 def _is_valid_digest(val: Any) -> bool:
@@ -74,8 +103,10 @@ def write_empty_registry(store_path: Optional[pathlib.Path | str] = None) -> str
 
 def load_qualified_adapters(
     store_path: Optional[pathlib.Path | str] = None,
+    *,
+    trusted_keys_path: Optional[pathlib.Path | str] = None,
 ) -> Dict[str, Dict[str, Any]]:
-    """Read and digest-verify qualified adapters. Absent or tampered store => empty dict (0 qualified)."""
+    """Read, digest-verify, and Ed25519-verify qualified adapters. Any tamper/untrusted => ignored."""
     p = _resolve_store_path(store_path)
     if not p.is_file():
         return {}
@@ -101,8 +132,22 @@ def load_qualified_adapters(
         return {}
 
     valid: Dict[str, Dict[str, Any]] = {}
+    required_str = (
+        "adapter_id",
+        "adapter_version",
+        "adapter_digest",
+        "category",
+        "qualification_record_ref",
+        "record_digest",
+        "approval_set_digest",
+        "status",
+    )
     for aid, entry in adapters_raw.items():
         if not isinstance(entry, dict):
+            continue
+        if any(type(entry.get(k)) is not str or not str(entry.get(k)).strip() for k in required_str):
+            continue
+        if str(entry.get("adapter_id")) != str(aid):
             continue
         cat = entry.get("category")
         if cat in EXTENSION_CATEGORIES or cat not in DECLARED_ADAPTER_CATEGORIES:
@@ -110,6 +155,19 @@ def load_qualified_adapters(
         if entry.get("status") != "QUALIFIED":
             continue
         if not _is_valid_digest(entry.get("adapter_digest")) or not _is_valid_digest(entry.get("record_digest")):
+            continue
+        parsed_sig = parse_detached_signature_block(entry.get("entry_signature"))
+        if parsed_sig is None:
+            continue
+        sig_block, principal_id = parsed_sig
+        preimage = signature_preimage_bytes(ADAPTER_ENTRY_SIGNING_DOMAIN, _canonical_entry_tuple(entry))
+        ok_sig, _ = verify_ed25519_with_runtime(
+            sig_block,
+            preimage,
+            principal_id=principal_id,
+            trusted_keys_path=trusted_keys_path,
+        )
+        if not ok_sig:
             continue
         valid[str(aid)] = dict(entry)
     return valid
@@ -126,8 +184,13 @@ def register_qualified_adapter(
     qualification_record: Mapping[str, Any],
     approval_set: Any,
     approval_context: Mapping[str, Any],
+    signing_private_key: Any = None,
+    signer_key_id: Optional[str] = None,
+    signer_trust_root: Optional[str] = None,
+    signer_principal_id: Optional[str] = None,
+    trusted_keys_path: Optional[pathlib.Path | str] = None,
 ) -> Dict[str, Any]:
-    """Write a qualified adapter entry ONLY via verified non-agent ApprovalSet + QUALIFIED 16-field record."""
+    """Write a qualified adapter entry ONLY via verified non-agent ApprovalSet + Ed25519 entry signature."""
     if type(adapter_id) is not str or not adapter_id.strip():
         raise ValueError("adapter_id must be a non-empty string")
     if type(adapter_version) is not str or not adapter_version.strip():
@@ -136,6 +199,26 @@ def register_qualified_adapter(
         raise ValueError("adapter_digest must be a valid non-zero sha256")
     if category in EXTENSION_CATEGORIES or category not in DECLARED_ADAPTER_CATEGORIES:
         raise ValueError(f"Category '{category}' is not a normative F10 category")
+
+    trusted_keys = load_trusted_registry_keys(trusted_keys_path)
+    if not trusted_keys:
+        raise PermissionError("No trusted registry signing keys configured (OWNER-DECISION I)")
+    if (
+        signing_private_key is None
+        or type(signer_key_id) is not str
+        or not signer_key_id.strip()
+        or type(signer_trust_root) is not str
+        or not signer_trust_root.strip()
+    ):
+        raise PermissionError("Ed25519 signing_private_key, signer_key_id, and signer_trust_root are required")
+    matched_key = next(
+        (k for k in trusted_keys if k.key_id == signer_key_id and k.trust_root == signer_trust_root),
+        None,
+    )
+    if matched_key is None:
+        raise PermissionError(f"Signer key {signer_key_id!r} for root {signer_trust_root!r} is not pinned")
+    if signer_principal_id is not None and matched_key.principal_id != signer_principal_id:
+        raise PermissionError("Signer principal_id does not match pinned key principal")
 
     ok_auth, auth_msg = verify_non_agent_approval_set(approval_set, approval_context)
     if not ok_auth:
@@ -184,8 +267,7 @@ def register_qualified_adapter(
     if not ok_final:
         raise ValueError(f"Cannot promote qualification record to QUALIFIED: {msg_final}")
 
-    existing = load_qualified_adapters(store_path)
-    existing[adapter_id] = {
+    new_entry: Dict[str, Any] = {
         "adapter_id": adapter_id,
         "adapter_version": adapter_version,
         "adapter_digest": adapter_digest,
@@ -195,6 +277,30 @@ def register_qualified_adapter(
         "approval_set_digest": approval_set_digest,
         "status": "QUALIFIED",
     }
+    preimage = signature_preimage_bytes(ADAPTER_ENTRY_SIGNING_DOMAIN, _canonical_entry_tuple(new_entry))
+    sig_bytes = signing_private_key.sign(preimage)
+    new_entry["entry_signature"] = {
+        "algorithm": "ed25519",
+        "key_id": matched_key.key_id,
+        "trust_root": matched_key.trust_root,
+        "principal_id": matched_key.principal_id,
+        "canonicalization_version": "c1",
+        "signature_hex": sig_bytes.hex(),
+    }
+
+    parsed_sig = parse_detached_signature_block(new_entry["entry_signature"])
+    assert parsed_sig is not None
+    ok_sig, sig_err = verify_ed25519_with_runtime(
+        parsed_sig[0],
+        preimage,
+        principal_id=parsed_sig[1],
+        trusted_keys_path=trusted_keys_path,
+    )
+    if not ok_sig:
+        raise PermissionError(f"Detached Ed25519 entry signature verification failed: {sig_err}")
+
+    existing = load_qualified_adapters(store_path, trusted_keys_path=trusted_keys_path)
+    existing[adapter_id] = new_entry
 
     p = _resolve_store_path(store_path)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -233,9 +339,13 @@ def has_qualified_adapter_for_must(
     *,
     adapter_ref: Optional[Mapping[str, Any]] = None,
     store_path: Optional[pathlib.Path | str] = None,
+    trusted_keys_path: Optional[pathlib.Path | str] = None,
 ) -> Tuple[bool, str]:
     """Lookup engine qualification for a needs_engine MUST bound strictly to adapter identity."""
-    adapters = load_qualified_adapters(store_path)
+    if _is_extension_must(must_id):
+        return False, "ENGINE_NOT_QUALIFIED"
+
+    adapters = load_qualified_adapters(store_path, trusted_keys_path=trusted_keys_path)
     if not adapters:
         return False, "ENGINE_NOT_QUALIFIED"
 
@@ -258,9 +368,17 @@ def has_qualified_adapter_for_must(
         return False, "ENGINE_NOT_QUALIFIED"
 
     req_category = _extract_f10_category_for_must(must_id)
-    if req_category is None or acat != req_category:
+    if req_category is None:
+        return False, "ENGINE_NOT_QUALIFIED"
+    if req_category != "ANY_DECLARED" and acat != req_category:
         return False, "ENGINE_NOT_QUALIFIED"
 
-    if is_adapter_qualified(aid, adapter_digest=adig, category=acat, store_path=store_path):
+    entry = adapters.get(aid)
+    if (
+        entry
+        and entry.get("status") == "QUALIFIED"
+        and entry.get("adapter_digest") == adig
+        and entry.get("category") == acat
+    ):
         return True, "QUALIFIED"
     return False, "ENGINE_NOT_QUALIFIED"

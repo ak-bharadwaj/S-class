@@ -16,9 +16,10 @@ from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS
 from fixture_runner import parse_master_fixtures, DEFAULT_MASTER_SHA256
 
 from sclass import canonical_c1
-from sclass.product import REGISTRY_AUTHORITY, evaluate, list_musts
+from sclass.product import evaluate, list_musts
 from tests.helpers.qualification_helpers import (
     attach_test_adapter_ref,
+    test_only_registry_authority,
     use_test_only_qualified_registry,
 )
 from sclass.product.artifacts import freeze_to_c1_compatible
@@ -668,7 +669,7 @@ def test_pd_f3_005_fail_before_truthiness_bug_and_fix() -> None:
         "claimed_content_digest": "0" * 64,
     }
     with use_test_only_qualified_registry():
-        out = evaluate("PD-F3-005", attach_test_adapter_ref("PD-F3-005", bad_ev), authority=REGISTRY_AUTHORITY)
+        out = evaluate("PD-F3-005", attach_test_adapter_ref("PD-F3-005", bad_ev), authority=test_only_registry_authority())
     # Fail-before demonstration: bool(out) is True even on GateState.MISSING!
     assert bool(out) is True
     # Fixed behavior: out.state is GateState.MISSING, never SATISFIED.
@@ -681,12 +682,13 @@ def test_all_195_musts_empty_and_engine_gating() -> None:
     rows_by_id = {r["must_id"]: r for r in REGISTRY_TABLE_ROWS}
     assert len(rows_by_id) == 195
 
+    test_auth = test_only_registry_authority()
     for entry in list_musts():
         mid = entry.must_id
         row = rows_by_id[mid]
 
         # (b) Empty evidence never returns SATISFIED
-        empty_out = evaluate(mid, {}, authority=REGISTRY_AUTHORITY)
+        empty_out = evaluate(mid, {}, authority=test_auth)
         assert empty_out.state != GateState.SATISFIED, f"{mid} SATISFIED on empty evidence"
 
         # (a) Engine-gated MUST without qualified registry entry returns MISSING (ENGINE_NOT_QUALIFIED),
@@ -694,7 +696,7 @@ def test_all_195_musts_empty_and_engine_gating() -> None:
         if row["needs_engine"]:
             base_ev = dict(HAPPY_EVIDENCE_BY_MUST.get(mid, {"probe": "unqualified"}))
             base_ev["adapter_qualified"] = True
-            gated_out = evaluate(mid, base_ev, authority=REGISTRY_AUTHORITY)
+            gated_out = evaluate(mid, base_ev, authority=test_auth)
             assert gated_out.state == GateState.MISSING, f"{mid} did not fail closed without engine qualification"
             assert gated_out.detail == "ENGINE_NOT_QUALIFIED", f"{mid} detail={gated_out.detail}"
 
@@ -711,17 +713,18 @@ def test_all_55_registry_adapters_and_former_survivors_happy_and_violating() -> 
     assert adapter_ids.issubset(set(HAPPY_EVIDENCE_BY_MUST.keys()))
     assert adapter_ids.issubset(set(VIOLATING_EVIDENCE_BY_MUST.keys()))
 
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for mid, happy_ev in sorted(HAPPY_EVIDENCE_BY_MUST.items()):
             ev = attach_test_adapter_ref(mid, happy_ev)
-            out_happy = evaluate(mid, ev, authority=REGISTRY_AUTHORITY)
+            out_happy = evaluate(mid, ev, authority=test_auth)
             assert (
                 out_happy.state == GateState.SATISFIED
             ), f"{mid} happy failed: {out_happy} ({out_happy.detail})"
 
             if mid in VIOLATING_EVIDENCE_BY_MUST:
                 viol_ev = attach_test_adapter_ref(mid, VIOLATING_EVIDENCE_BY_MUST[mid])
-                out_viol = evaluate(mid, viol_ev, authority=REGISTRY_AUTHORITY)
+                out_viol = evaluate(mid, viol_ev, authority=test_auth)
                 assert (
                     out_viol.state != GateState.SATISFIED
                 ), f"{mid} violating unexpectedly SATISFIED: {out_viol}"
@@ -733,7 +736,8 @@ def test_pd_ch2_053_adapter_happy_violating_and_fail_before() -> None:
 
     # 1. Fail-before: direct evaluator returns ReleaseEvaluationOutput (not a GateOutput)
     # causing registry without adapter to return GateState.MISSING ('invalid_evaluator_output').
-    direct_out = evaluate_pd_ch2_053_p10_kernel_release_evaluation("ALLOWED", True, authority=REGISTRY_AUTHORITY)
+    test_auth = test_only_registry_authority()
+    direct_out = evaluate_pd_ch2_053_p10_kernel_release_evaluation("ALLOWED", True, authority="QUALIFIED_EVALUATOR")
     assert not isinstance(direct_out, GateOutput), f"Direct evaluator returned {type(direct_out).__name__}, not ReleaseEvaluationOutput"
     assert type(direct_out).__name__ == "ReleaseEvaluationOutput"
 
@@ -743,7 +747,7 @@ def test_pd_ch2_053_adapter_happy_violating_and_fail_before() -> None:
         "product_checks_pass": True,
         "detail": "all product checks pass",
     }
-    happy_out = evaluate("PD-CH2-053", happy_ev, authority=REGISTRY_AUTHORITY)
+    happy_out = evaluate("PD-CH2-053", happy_ev, authority=test_auth)
     assert isinstance(happy_out, GateOutput)
     assert happy_out.state == GateState.SATISFIED
     assert happy_out.must_id == "PD-CH2-053"
@@ -754,14 +758,14 @@ def test_pd_ch2_053_adapter_happy_violating_and_fail_before() -> None:
         "product_checks_pass": False,
         "detail": "denied",
     }
-    viol_out = evaluate("PD-CH2-053", viol_ev, authority=REGISTRY_AUTHORITY)
+    viol_out = evaluate("PD-CH2-053", viol_ev, authority=test_auth)
     assert isinstance(viol_out, GateOutput)
     assert viol_out.state == GateState.MISSING
     assert viol_out.must_id == "PD-CH2-053"
 
     # 4. Omission fail-closed: omitting product_checks_pass -> MISSING
     omit_ev = {"kernel_release_evaluation": "ALLOWED"}
-    omit_out = evaluate("PD-CH2-053", omit_ev, authority=REGISTRY_AUTHORITY)
+    omit_out = evaluate("PD-CH2-053", omit_ev, authority=test_auth)
     assert omit_out.state == GateState.MISSING
 
 
@@ -779,13 +783,14 @@ def test_every_195_must_reaches_satisfied_through_registry() -> None:
     all_payloads.update(UNCOVERED_HAPPY_PAYLOADS)
 
     unsatisfied = []
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for mid, row in sorted(rows_by_id.items()):
             if mid not in all_payloads:
                 unsatisfied.append((mid, "NO_PAYLOAD_REGISTERED"))
                 continue
             ev = attach_test_adapter_ref(mid, all_payloads[mid])
-            out = evaluate(mid, ev, authority=REGISTRY_AUTHORITY)
+            out = evaluate(mid, ev, authority=test_auth)
             if out.state != GateState.SATISFIED:
                 unsatisfied.append((mid, f"{out.state}: {out.detail}"))
 

@@ -15,15 +15,119 @@ Gate vocabulary reconciliation (T2):
 from __future__ import annotations
 
 import importlib
+import pathlib
+import time
 from dataclasses import dataclass
+from enum import Enum
 from types import MappingProxyType
 from typing import Any, Callable, Dict, Iterable, Mapping, Optional, Tuple
 
 from sclass.product.gate import GateOutput, GateState
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
+from sclass.qualification.trust_keys import (
+    SignatureBlock,
+    signature_preimage_bytes,
+    verify_ed25519_with_runtime,
+)
 
-REGISTRY_AUTHORITY = "sclass.product.registry"
 MAX_EVIDENCE_KEYS = 10000
+REGISTRY_AUTHORITY_DOMAIN = "sclass/registry-authority/v1"
+REGISTRY_AUTHORITY_SCOPE = "sclass.product.registry"
+
+
+class ProductReleaseVerdict(Enum):
+    """Product-level release readiness verdict distinguishing READY from PARTIAL and BLOCKED."""
+
+    READY = "READY"
+    PARTIAL = "PARTIAL"
+    BLOCKED = "BLOCKED"
+    BLOCKED_ON_HUMAN = "BLOCKED_ON_HUMAN"
+
+
+def to_kernel_release_verdict(verdict: ProductReleaseVerdict) -> Any:
+    """Map ProductReleaseVerdict to frozen semantics S.ReleaseVerdict (non-READY -> BLOCKED)."""
+    import sclass_semantics_v6_0_1 as S
+
+    if verdict is ProductReleaseVerdict.READY:
+        return S.ReleaseVerdict.READY
+    return S.ReleaseVerdict.BLOCKED
+
+
+@dataclass(frozen=True)
+class RegistryAuthorityAttestation:
+    """Signed capability attestation verified by the frozen runtime Ed25519 verifier."""
+
+    issuer_key_id: str
+    trust_root: str
+    scope: str
+    nonce: str
+    issued_at_ns: int
+    expires_at_ns: int
+    signature: SignatureBlock
+
+
+class RegistryAuthority:
+    """Unforgeable capability authorizing registry.evaluate() after Ed25519 key verification."""
+
+    __slots__ = ("_attestation", "_verified_key_id", "_verified_trust_root")
+
+    def __init__(
+        self,
+        attestation: RegistryAuthorityAttestation,
+        *,
+        trusted_keys_path: Optional[pathlib.Path | str] = None,
+    ) -> None:
+        if type(attestation) is not RegistryAuthorityAttestation:
+            raise PermissionError("RegistryAuthority requires a RegistryAuthorityAttestation instance")
+        if attestation.scope != REGISTRY_AUTHORITY_SCOPE:
+            raise PermissionError(f"Invalid RegistryAuthority scope: {attestation.scope!r}")
+        if (
+            type(attestation.nonce) is not str
+            or not attestation.nonce.strip()
+            or type(attestation.issued_at_ns) is not int
+            or type(attestation.expires_at_ns) is not int
+        ):
+            raise PermissionError("Malformed RegistryAuthority attestation fields")
+        now_ns = time.time_ns()
+        if attestation.issued_at_ns > now_ns or attestation.expires_at_ns <= now_ns:
+            raise PermissionError("RegistryAuthority attestation is expired or not yet valid")
+        if type(attestation.signature) is not SignatureBlock:
+            raise PermissionError("RegistryAuthority requires a canonical SignatureBlock")
+        if (
+            attestation.signature.key_id != attestation.issuer_key_id
+            or attestation.signature.trust_root != attestation.trust_root
+        ):
+            raise PermissionError("RegistryAuthority attestation key identity mismatch")
+
+        msg = signature_preimage_bytes(
+            REGISTRY_AUTHORITY_DOMAIN,
+            (
+                attestation.issuer_key_id,
+                attestation.trust_root,
+                attestation.scope,
+                attestation.nonce,
+                attestation.issued_at_ns,
+                attestation.expires_at_ns,
+            ),
+        )
+        ok, reason = verify_ed25519_with_runtime(
+            attestation.signature,
+            msg,
+            trusted_keys_path=trusted_keys_path,
+        )
+        if not ok:
+            raise PermissionError(f"RegistryAuthority Ed25519 verification failed: {reason}")
+        self._attestation = attestation
+        self._verified_key_id = attestation.issuer_key_id
+        self._verified_trust_root = attestation.trust_root
+
+    def _is_verified(self) -> bool:
+        return bool(
+            hasattr(self, "_verified_key_id")
+            and hasattr(self, "_verified_trust_root")
+            and self._verified_key_id
+            and self._verified_trust_root
+        )
 
 
 @dataclass(frozen=True)
@@ -103,7 +207,7 @@ def evaluate(
         return _missing(must_id, "unknown_must_id")
     if row["status_in_registry"] != "IMPLEMENTED":
         return _missing(must_id, "not_implemented")
-    if not isinstance(authority, str) or not authority:
+    if type(authority) is not RegistryAuthority or not authority._is_verified():
         return _missing(must_id, "missing_or_invalid_authority")
     if not isinstance(evidence, Mapping):
         return _missing(must_id, "evidence_not_mapping")
@@ -128,12 +232,7 @@ def evaluate(
         mod = importlib.import_module(row["module"])
         fn: Callable[..., Any] = getattr(mod, row["function_name"])
         mod_auth = getattr(mod, "QUALIFIED_EVALUATOR_BOUNDARY", None)
-        if authority == REGISTRY_AUTHORITY:
-            call_auth = mod_auth
-        elif mod_auth is not None and authority == mod_auth:
-            call_auth = mod_auth
-        else:
-            return _missing(must_id, "unauthorized_caller_authority")
+        call_auth = mod_auth
 
         strip_ref = row["needs_engine"] and "adapter_ref" not in row["param_names"]
         eval_evidence: Dict[str, Any] = {

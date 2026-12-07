@@ -11,11 +11,12 @@ sys.path.insert(0, os.path.abspath("src"))
 sys.path.insert(0, os.path.abspath("tools"))
 sys.path.insert(0, os.path.abspath("tests/block2"))
 
-from sclass.product.registry import evaluate, REGISTRY_AUTHORITY
+from sclass.product.registry import evaluate
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.product.gate import GateState
 from tests.helpers.qualification_helpers import (
     attach_test_adapter_ref,
+    test_only_registry_authority,
     use_test_only_qualified_registry,
 )
 from test_registry_adapter_matrix import HAPPY_EVIDENCE_BY_MUST
@@ -133,13 +134,14 @@ def run_omission_matrix() -> Tuple[int, int, List[Tuple[str, str, Any]], int, in
     unexpected_fail_opens: List[Tuple[str, str, Any]] = []
     exempt_count = 0
 
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for mid, ev in sorted(all_happy.items()):
             base_ev = attach_test_adapter_ref(
                 mid, ev, needs_engine=bool(rows_by_id[mid]["needs_engine"])
             )
 
-            base_out = evaluate(mid, base_ev, authority=REGISTRY_AUTHORITY)
+            base_out = evaluate(mid, base_ev, authority=test_auth)
             if base_out.state != GateState.SATISFIED:
                 raise RuntimeError(f"Base evidence for {mid} did not evaluate to SATISFIED: {base_out.state} ({base_out.detail})")
 
@@ -152,7 +154,7 @@ def run_omission_matrix() -> Tuple[int, int, List[Tuple[str, str, Any]], int, in
                 for alt in alternatives:
                     alt_ev = dict(base_ev)
                     alt_ev[k] = alt
-                    alt_out = evaluate(mid, alt_ev, authority=REGISTRY_AUTHORITY)
+                    alt_out = evaluate(mid, alt_ev, authority=test_auth)
                     if alt_out.state != base_out.state:
                         is_decision_bearing = True
                         break
@@ -160,7 +162,7 @@ def run_omission_matrix() -> Tuple[int, int, List[Tuple[str, str, Any]], int, in
                 # 2. Test omission
                 omit_ev = dict(base_ev)
                 del omit_ev[k]
-                omit_out = evaluate(mid, omit_ev, authority=REGISTRY_AUTHORITY)
+                omit_out = evaluate(mid, omit_ev, authority=test_auth)
 
                 if is_decision_bearing:
                     decision_bearing_count += 1
@@ -213,12 +215,13 @@ def run_type_confusion_matrix(
     subs_count = 0
     remaining: List[Tuple[str, str, str, str, Any, Any]] = []
 
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for sid, mid, role, ev in scenarios:
             base_ev = attach_test_adapter_ref(
                 mid, ev, needs_engine=bool(rows_by_id[mid]["needs_engine"])
             )
-            base_out = evaluate(mid, base_ev, authority=REGISTRY_AUTHORITY)
+            base_out = evaluate(mid, base_ev, authority=test_auth)
 
             for k, orig in list(base_ev.items()):
                 keys_count += 1
@@ -226,7 +229,7 @@ def run_type_confusion_matrix(
                     subs_count += 1
                     test_ev = dict(base_ev)
                     test_ev[k] = sub
-                    out = evaluate(mid, test_ev, authority=REGISTRY_AUTHORITY)
+                    out = evaluate(mid, test_ev, authority=test_auth)
                     if out.state != GateState.SATISFIED:
                         continue
 

@@ -19,7 +19,7 @@ from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS  # type: ignore
 from sclass.product.audit_export import export_audit_bundle, rerun_bundle_gates  # type: ignore
 from sclass.product.invalidation import MonotonicInvalidationGraph  # type: ignore
 from sclass.product.gate import GateOutput, GateState  # type: ignore
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate, list_musts  # type: ignore
+from sclass.product.registry import evaluate, list_musts  # type: ignore
 
 FROZEN_HASHES_EXPECTED = {'00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md': '53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1',
  '10-CONFORMANCE/c1-vectors.v6.0.1.json': 'db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8',
@@ -74,9 +74,11 @@ def main() -> int:
     # 6. Audit export reconstruction
     from tests.helpers.qualification_helpers import (
         attach_test_adapter_ref,
+        test_only_registry_authority,
         use_test_only_qualified_registry,
     )
 
+    test_auth = test_only_registry_authority()
     pairs, _ = fixture_runner.parse_master_fixtures(master, fixture_runner.DEFAULT_MASTER_SHA256)
     with use_test_only_qualified_registry():
         recs = [
@@ -87,13 +89,13 @@ def main() -> int:
                 "output": evaluate(
                     p.must_id,
                     attach_test_adapter_ref(p.must_id, PAIR_EVIDENCE_INPUTS.get(p.fixture_id, {})),
-                    authority=REGISTRY_AUTHORITY,
+                    authority=test_auth,
                 ),
             }
             for p in pairs
         ]
         bundle = export_audit_bundle(recs)
-        re_outs = rerun_bundle_gates(bundle)
+        re_outs = rerun_bundle_gates(bundle, authority=test_auth)
     assert len(re_outs) == 132
     assert all(str(a) == str(b["output"]) for a, b in zip(re_outs, recs))
     print("[6/8] Audit export reconstruction: 132/132 EQUAL")
