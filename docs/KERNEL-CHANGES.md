@@ -15,10 +15,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `c43845feb5e7842ebc81100ed3b7f1be8d4143fa3187978673c37ce614fdefff` | Declared Block 1 R2 Hardened Runtime Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `d1c9d0509cf4204275d383962686b64bbec03d7546bd50d96f23410a7c54226b` | Declared Block 4 Runtime Errata E-RT-8..E-RT-12 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: c43845feb5e7842ebc81100ed3b7f1be8d4143fa3187978673c37ce614fdefff
+BASELINE_20_RUNTIME_SHA256: d1c9d0509cf4204275d383962686b64bbec03d7546bd50d96f23410a7c54226b
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -675,3 +675,36 @@ The following authoritative inventory classifies every swallowed exception, reco
 |:---|:---|:---|:---|:---|
 | `L2` (`win32` URI fallback) | `20-RUNTIME/sclass_runtime_v6_0_1.py:65-68` | `e063d6b1` | Maps `sys.platform == "win32"` `file:` URIs in `SQLiteEventStore.__init__` to `":memory:"` | accepted, undeclared at the time; TD-10, fix in first Block 4 runtime erratum |
 | `L11` (docstring typo edit) | `20-RUNTIME/sclass_runtime_v6_0_1.py:1608-1614` | `4b3c1708` | Docstring typo edit on `LinuxExecutionBoundary` (`isolated` -> `Linux` namespaces) | accepted, undeclared at the time; TD-10, fix in first Block 4 runtime erratum |
+
+---
+
+## 11. Block 4 Runtime Errata E-RT-8 .. E-RT-12 & TD-2 Declaration (PR 4a)
+
+### Hunk 17 (E-RT-8 / TD-14): Cgroup Teardown Poll & Liveness Classification in `LinuxExecutionBoundary._snapshot_tree`
+- **Lines**: 1885–1938, 1940–2023
+- **Reason**: After `root_pid` exits or is reaped, cgroup descendants killed by `SIGKILL` briefly remain in `cgroup.procs` during kernel teardown or enter zombie/dead (`Z`/`X`) states. Failing immediately on transient dying PIDs caused intermittent `BoundaryUnavailable` flakes (~57/100 under CPU contention).
+- **Change**: Define `CGROUP_QUIESCENCE_POLL_INTERVAL_SECONDS = 0.01` and `CGROUP_QUIESCENCE_DEADLINE_SECONDS = 2.0`. Classify `/proc/<pid>/stat` states `Z`/`X`/`x` as dead, `SIGKILL` remaining alive members and `killpg(root_pid, SIGKILL)`, and poll `cgroup.procs` (plus `cgroup.events` `populated=0` where available) every `0.01` s up to `2.0` s before raising `BoundaryUnavailable` (keeping persistent PIDs in the message).
+
+### Hunk 18 (E-RT-9 / TD-5): Fail-Closed `PermissionError` Handling in Liveness Probe
+- **Lines**: 1899–1936, 1966–2020
+- **Reason**: Previously `except (ProcessLookupError, PermissionError): pass` treated unprovable UID/process liveness as dead.
+- **Change**: Treat `PermissionError` on `/proc/<pid>/stat` or `os.kill(pid, 0)` as unprovable/alive and fail closed with `BoundaryUnavailable`.
+
+### Hunk 19 (E-RT-10 / TD-7): Preserve Reservation & Record Kill Error in `ExecutionGate.execute_lifecycle`
+- **Lines**: 3571–3612
+- **Reason**: Swallowing exceptions from `self.boundary.kill(ctx, ...)` previously emitted `LEASE_REVOKED` and `BUDGET_RELEASED` as if quiescence/termination had cleanly completed.
+- **Change**: Capture `kill_error: Optional[str] = f"{type(exc).__name__}: {exc}"` on `boundary.kill` failure. When `kill_error is not None`, omit `LEASE_REVOKED` and `BUDGET_RELEASED` (holding the `RESERVED` budget reservation) and record `kill_error` in `InDoubtRecord.reason`, `IN_DOUBT_DECLARED`, and `WORK_FAILED`.
+
+### Hunk 20 (E-RT-11 / TD-10): Reject Silent `win32` `file:` URI Downgrade in `SQLiteEventStore.__init__`
+- **Lines**: 65–70
+- **Reason**: Supersedes undeclared hunk `L2`, which silently mapped `win32` `file:` URIs to `":memory:"`.
+- **Change**: Raise `BoundaryUnavailable(f"SQLite file: URI is unsupported on win32; refusing silent :memory: downgrade for {path!r}")`.
+
+### Hunk 21 (E-RT-12 / TD-1): Remove `MagicMock` Name Branching in `WorkerContract.execute`
+- **Lines**: 2951–2966
+- **Reason**: Security enforcement must rely on exact canonical types and unforgeable capability identity rather than class `__name__ == "MagicMock"` string checks.
+- **Change**: Enforce `type(request) is not AuthorizedWorkRequest`, `type(boundary) is not BoundaryContext`, and `type(_gate_capability) is not object or _gate_capability is not getattr(self._boundary, "_gate_capability", None)` (paired with identical exact-type checks in `src/sclass/workers/harness.py`).
+
+### Section 11.1 TD-2 Transient Zero-Digest Placeholder Declaration (`20-RUNTIME/sclass_runtime_v6_0_1.py`)
+- `_commit_for_events` (lines 202–220): Initializes `provisional = CommitRecord(..., commit_digest=Digest("sha256:"+"0"*64), ...)` as a transient local dataclass input so `commit_record_digest(provisional)` hashes the remaining fields, then immediately returns `replace(provisional, commit_digest=commit_record_digest(provisional))`. The placeholder zero digest never escapes `_commit_for_events`, never enters SQLite `canonical_commits`, and never reaches a returned verdict.
+- `BoundaryQuiescenceAttestor.attest` (lines 2529–2537): Constructs local `unsigned = QuiescenceProof(..., Digest("sha256:"+"0"*64), self.key_id, placeholder)` to compute `pd = quiescence_proof_digest(unsigned)`, then immediately replaces both `proof_digest=pd` and `attestation_signature=block` (`proof = replace(unsigned, proof_digest=pd, attestation_signature=block)`) before verifying and returning `proof`. Neither placeholder escapes into a signed object, persisted event, or returned verdict.
