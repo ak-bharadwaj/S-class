@@ -282,6 +282,8 @@ def run_sandbox_install(
                 if fp.is_file():
                     pre_files.add(fp.resolve())
 
+        pip_tmp = tmp_dir / "pip-tmp"
+        pip_tmp.mkdir(parents=True, exist_ok=True)
         pip_cmd: List[str] = [
             str(venv_py),
             "-m",
@@ -289,26 +291,38 @@ def run_sandbox_install(
             "install",
             "--disable-pip-version-check",
             "--no-input",
+            "--no-cache-dir",
             "--require-hashes",
             "--no-deps",
         ]
         if no_index:
             pip_cmd.append("--no-index")
-        if find_links is not None:
-            pip_cmd.extend(["--find-links", str(pathlib.Path(find_links).resolve())])
-        pip_cmd.extend(["-r", str(l_path.resolve())])
+        fl_resolved = str(pathlib.Path(find_links).resolve()) if find_links is not None else None
+        if fl_resolved is not None:
+            pip_cmd.extend(["--find-links", fl_resolved])
+        lock_resolved = str(l_path.resolve())
+        pip_cmd.extend(["-r", lock_resolved])
 
         if isolation_mode == "BUBBLEWRAP":
             assert bwrap_bin is not None
             bwrap_cmd: List[str] = [
                 bwrap_bin,
                 "--ro-bind", "/", "/",
+                "--tmpfs", "/tmp",
                 "--dev", "/dev",
                 "--proc", "/proc",
                 "--bind", str(tmp_dir), str(tmp_dir),
+                "--setenv", "TMPDIR", str(pip_tmp),
+                "--setenv", "TEMP", str(pip_tmp),
+                "--setenv", "TMP", str(pip_tmp),
+                "--setenv", "HOME", str(pip_tmp),
                 "--unshare-pid",
                 "--die-with-parent",
             ]
+            if fl_resolved is not None and fl_resolved != str(tmp_dir):
+                bwrap_cmd.extend(["--ro-bind", fl_resolved, fl_resolved])
+            if lock_resolved != str(tmp_dir):
+                bwrap_cmd.extend(["--ro-bind", lock_resolved, lock_resolved])
             if no_index:
                 bwrap_cmd.append("--unshare-net")
             exec_cmd = bwrap_cmd + ["--"] + pip_cmd

@@ -1,0 +1,305 @@
+{
+  "as_of": "2026-11-26",
+  "capture_sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d",
+  "counts": {
+    "conformance_passed": 1,
+    "qualified_count": 0,
+    "set_a": 10,
+    "set_b_captured": 7,
+    "set_b_dropped": 1,
+    "total_records": 18
+  },
+  "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+  "registry_digest": "ed737db1296880960a9bf72cbf8a2ce4c90c5c9014aa2f47954a1cb3f378775a",
+  "rows": [
+    {
+      "category": "schema validators",
+      "license_spdx": "MIT",
+      "reasons": [
+        "PENDING_REVIEWER_REFERENCE"
+      ],
+      "record_digest": "2ee47aa7011fb8014a6230d540f31fc6514aacd10eb7108eca1c38d6e1e20cea",
+      "record_path": "product/qualification/records/jsonschema.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://pypi.org/pypi/jsonschema/json",
+      "tool": "jsonschema",
+      "verdict": "UNVERIFIED",
+      "version": "4.26.0"
+    },
+    {
+      "category": "contract testers",
+      "license_spdx": "MIT",
+      "reasons": [
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
+      ],
+      "record_digest": "38e8646e454f6662c3f2229a38e2ec60ffca9034be52d52496b7efaad0374f84",
+      "record_path": "product/qualification/records/pytest.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://pypi.org/pypi/pytest/json",
+      "tool": "pytest",
+      "verdict": "UNVERIFIED",
+      "version": "9.2.0"
+    },
+    {
+      "category": "contract testers",
+      "license_spdx": "Apache-2.0",
+      "reasons": [
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
+      ],
+      "record_digest": "fe8c897e64ef558b208878bea3a9e44af9b7295da43df59503c56f05401c3bfe",
+      "record_path": "product/qualification/records/coverage.py.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://pypi.org/pypi/coverage/json",
+      "tool": "coverage.py",
+      "verdict": "UNVERIFIED",
+      "version": "7.17.5"
+    },
+    {
+      "category": "type checkers",
+      "license_spdx": "MIT",
+      "reasons": [
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
+      ],
+      "record_digest": "8fbc6e302d814772a826b9ddb07c9558f72620472737afe518eaa2c9a6d11004",
+      "record_path": "product/qualification/records/mypy.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://pypi.org/pypi/mypy/json",
+      "tool": "mypy",
+      "verdict": "UNVERIFIED",
+      "version": "2.4.1"
+    },
+    {
+      "category": "repository-intelligence / symbol resolution",
+      "license_spdx": "Unlicense",
+      "reasons": [
+        "BINARY_HOST_INSTALL_UNVERIFIED",
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
+      ],
+      "record_digest": "5f794ec6669c2281276f23c96d8c93276910f9873d22f7687bd029e5960dfa16",
+      "record_path": "product/qualification/records/ripgrep.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://api.github.com/repos/BurntSushi/ripgrep",
+      "tool": "ripgrep",
+      "verdict": "UNVERIFIED",
+      "version": "16.0.0"
+    },
+    {
+      "category": "repository-intelligence / symbol resolution",
+      "license_spdx": "PSF-2.0",
+      "reasons": [
+        "STDLIB_BASE_LEVEL_NO_PIP_INSTALL",
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
+        "INVALID_SOURCE_URL",
+        "UNPINNED_COMMIT"
+      ],
+      "record_digest": "7a0640cbcc5e09399221139df81c1be4ec965fb0210c2d510d1c94be93b9fd04",
+      "record_path": "product/qualification/records/stdlib-ast.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "python://stdlib/ast",
+      "tool": "stdlib-ast",
+      "verdict": "BLOCKED",
+      "version": "3.13.18"
+    },
+    {
+      "category": "security/supply-chain",
+      "license_spdx": "Apache-2.0",
+      "reasons": [
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
+        "EXTENSION_CATEGORY_PENDING_ITEM_H"
+      ],
+      "record_digest": "6d3cd5f243b9ddf2ed0de23409a051fac05fb0e9f57b5e76b603c5d8bcd7069b",
+      "record_path": "product/qualification/records/bandit.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://pypi.org/pypi/bandit/json",
+      "tool": "bandit",
+      "verdict": "UNVERIFIED",
+      "version": "1.9.4"
+    },
+    {
+      "category": "security/supply-chain",
+      "license_spdx": "Apache-2.0",
+      "reasons": [
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
+        "EXTENSION_CATEGORY_PENDING_ITEM_H",
+        "PYPI_SPDX_UNVERIFIED_RESOLVED_VIA_GH_LICENSE"
+      ],
+      "record_digest": "8961abd7766a8f508fa8c571574a54bde0aa3993199811306e0b147f2f30c9a2",
+      "record_path": "product/qualification/records/pip-audit.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://pypi.org/pypi/pip-audit/json",
+      "tool": "pip-audit",
+      "verdict": "UNVERIFIED",
+      "version": "2.10.1"
+    },
+    {
+      "category": "security/supply-chain",
+      "license_spdx": "Apache-2.0",
+      "reasons": [
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
+        "EXTENSION_CATEGORY_PENDING_ITEM_H"
+      ],
+      "record_digest": "ed6a4db9ce64398ec5f5698866da083c05d8e5cb43694becc367c7fca4dcbc9a",
+      "record_path": "product/qualification/records/cyclonedx-bom.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "https://pypi.org/pypi/cyclonedx-bom/json",
+      "tool": "cyclonedx-bom",
+      "verdict": "UNVERIFIED",
+      "version": "9.0.0"
+    },
+    {
+      "category": "contract testers",
+      "license_spdx": "PSF-2.0",
+      "reasons": [
+        "STDLIB_BASE_LEVEL_NO_PIP_INSTALL",
+        "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
+        "INVALID_SOURCE_URL",
+        "UNPINNED_COMMIT"
+      ],
+      "record_digest": "941195809c612015189ce3000ea2eb5571ff33b029c993b45aa8bdc770bf7b1d",
+      "record_path": "product/qualification/records/stdlib-unittest.json",
+      "retrieved_at": "2026-11-26",
+      "set": "A",
+      "source_url": "python://stdlib/unittest",
+      "tool": "stdlib-unittest",
+      "verdict": "BLOCKED",
+      "version": "3.13.18"
+    },
+    {
+      "category": "property-test adapters",
+      "license_spdx": "MPL-2.0",
+      "reasons": [
+        "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
+        "WEAK_COPYLEFT_OBLIGATIONS"
+      ],
+      "record_digest": "f3f941e2c738a426f42543fb678b988355e74d97b27a02f6d859fed6981ec5f4",
+      "record_path": "product/qualification/records/hypothesis.json",
+      "retrieved_at": "2026-11-26",
+      "set": "B",
+      "source_url": "https://pypi.org/pypi/hypothesis/json",
+      "tool": "hypothesis",
+      "verdict": "UNVERIFIED",
+      "version": "6.170.17"
+    },
+    {
+      "category": "mutation adapters",
+      "license_spdx": "MIT",
+      "reasons": [
+        "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE"
+      ],
+      "record_digest": "26835bd7eac5fcd9a535829874c66c7ece7ba6cbe12db2777d84965410f6c5d9",
+      "record_path": "product/qualification/records/cosmic-ray.json",
+      "retrieved_at": "2026-11-26",
+      "set": "B",
+      "source_url": "https://pypi.org/pypi/cosmic-ray/json",
+      "tool": "cosmic-ray",
+      "verdict": "UNVERIFIED",
+      "version": "8.9.0"
+    },
+    {
+      "category": "repository-intelligence / symbol resolution",
+      "license_spdx": "MIT",
+      "reasons": [
+        "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
+        "VERSION_BELOW_1_0"
+      ],
+      "record_digest": "46f6450a5453dcbee0febc25fd5421b6226c703bb52d3ebd704391dae2825524",
+      "record_path": "product/qualification/records/tree-sitter.json",
+      "retrieved_at": "2026-11-26",
+      "set": "B",
+      "source_url": "https://pypi.org/pypi/tree-sitter/json",
+      "tool": "tree-sitter",
+      "verdict": "L1_ONLY",
+      "version": "0.27.0"
+    },
+    {
+      "category": "repository-intelligence / symbol resolution",
+      "license_spdx": "MIT",
+      "reasons": [
+        "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
+        "VERSION_BELOW_1_0"
+      ],
+      "record_digest": "78db9088d9ac98fc446fa959cddbde43f932ed3aafc15d668445481b22d5b7ad",
+      "record_path": "product/qualification/records/ast-grep.json",
+      "retrieved_at": "2026-11-26",
+      "set": "B",
+      "source_url": "https://pypi.org/pypi/ast-grep-cli/json",
+      "tool": "ast-grep",
+      "verdict": "L1_ONLY",
+      "version": "0.51.3"
+    },
+    {
+      "category": "type checkers",
+      "license_spdx": "NOASSERTION",
+      "reasons": [
+        "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
+        "UNKNOWN_SPDX",
+        "IDENTITY_MISMATCH"
+      ],
+      "record_digest": "094ada174ac9e0603382de905bb6971cbfaba0aa7fa68207d59451c7a8ae9911",
+      "record_path": "product/qualification/records/pyright.json",
+      "retrieved_at": "2026-11-26",
+      "set": "B",
+      "source_url": "https://pypi.org/pypi/pyright/json",
+      "tool": "pyright",
+      "verdict": "BLOCKED",
+      "version": "1.1.414"
+    },
+    {
+      "category": "security/supply-chain",
+      "license_spdx": "MIT",
+      "reasons": [
+        "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE"
+      ],
+      "record_digest": "b2a321d790dac6b96b4d2cff20947ab921e1629d96134fab0e7e963d045143a7",
+      "record_path": "product/qualification/records/gitleaks.json",
+      "retrieved_at": "2026-11-26",
+      "set": "B",
+      "source_url": "https://api.github.com/repos/gitleaks/gitleaks",
+      "tool": "gitleaks",
+      "verdict": "UNVERIFIED",
+      "version": "8.30.1"
+    },
+    {
+      "category": "UNSPECIFIED_IN_MASTER",
+      "license_spdx": "MIT",
+      "reasons": [
+        "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
+        "INCOMPLETE_LOCK_HASHES",
+        "VERSION_BELOW_1_0",
+        "NEVER_AUTHORITY_TOOL"
+      ],
+      "record_digest": "b9b794e737891df5d7f17c28d40e58d0d1a4f7525edb76749945c0cefa64798a",
+      "record_path": "product/qualification/records/pr-agent.json",
+      "retrieved_at": "2026-11-26",
+      "set": "B",
+      "source_url": "https://api.github.com/repos/The-PR-Agent/pr-agent",
+      "tool": "pr-agent",
+      "verdict": "BLOCKED",
+      "version": "0.50.0"
+    },
+    {
+      "category": "UNSPECIFIED_IN_MASTER",
+      "license_spdx": "PROPRIETARY",
+      "reasons": [
+        "CLOSED_VENDOR_DROPPED"
+      ],
+      "record_digest": "04a369877a0d6d72e2a9a648cea782849bf0b82eb02428b9a907544f336925bd",
+      "record_path": "product/qualification/records/coderabbit.json",
+      "retrieved_at": "2026-11-26",
+      "set": "DROP",
+      "source_url": "NONE (closed vendor, not captured)",
+      "tool": "coderabbit",
+      "verdict": "DROPPED",
+      "version": "NONE"
+    }
+  ]
+}

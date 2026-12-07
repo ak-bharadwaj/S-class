@@ -1,0 +1,208 @@
+{
+  "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+  "adapter_id": "jsonschema",
+  "adapter_version": "4.26.0",
+  "additional_results": {
+    "A1_reference_fixture_conformance": {
+      "fixtures_checked": 3,
+      "result": "PASS"
+    },
+    "A2_differential_result_detection": {
+      "result": "PASS"
+    },
+    "A3_stale_evidence_invalidation_after_adapter_change": {
+      "result": "PASS"
+    }
+  },
+  "category": "schema validators",
+  "failures": [],
+  "frozen_results": {
+    "capability_discovery": {
+      "result": "PASS",
+      "result_id": "js-f2c831583ca04ef5a9192d82890d4fb5"
+    },
+    "crash": {
+      "result": "PASS"
+    },
+    "duplicate_output": {
+      "result": "PASS"
+    },
+    "identity_version_mismatch": {
+      "result": "PASS"
+    },
+    "malformed_request": {
+      "result": "PASS"
+    },
+    "malformed_response": {
+      "result": "PASS"
+    },
+    "partial_output": {
+      "result": "PASS"
+    },
+    "recovery": {
+      "result": "PASS"
+    },
+    "replacement": {
+      "result": "PASS"
+    },
+    "resource_exhaustion": {
+      "result": "PASS"
+    },
+    "security_boundary_failure": {
+      "result": "PASS"
+    },
+    "timeout": {
+      "result": "PASS"
+    },
+    "unavailable_dependency": {
+      "result": "PASS"
+    },
+    "unexpected_protocol_message": {
+      "result": "PASS"
+    }
+  },
+  "host_env": {
+    "bwrap_available": true,
+    "bwrap_version": "bubblewrap 0.11.1",
+    "os_release_lines": [
+      "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"",
+      "NAME=\"Ubuntu\"",
+      "VERSION_ID=\"26.04\"",
+      "VERSION=\"26.04.1 LTS (Resolute Raccoon)\"",
+      "VERSION_CODENAME=resolute",
+      "ID=ubuntu",
+      "ID_LIKE=debian",
+      "HOME_URL=\"https://www.ubuntu.com/\"",
+      "SUPPORT_URL=\"https://help.ubuntu.com/\"",
+      "BUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"",
+      "PRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+      "UBUNTU_CODENAME=resolute",
+      "LOGO=ubuntu-logo"
+    ],
+    "platform": "linux",
+    "uname_a": "Linux AK 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux"
+  },
+  "independent_second_reference": [
+    {
+      "agreed": true,
+      "detail": "Differential results agree",
+      "expected_verdict": "PASS",
+      "fixture_id": "JS-A1-VALID-OBJECT",
+      "independent_ref_id": "INDEPENDENT_SECOND_REFERENCE_PY",
+      "independent_verdict": "PASS"
+    },
+    {
+      "agreed": true,
+      "detail": "Differential results agree",
+      "expected_verdict": "FAIL",
+      "fixture_id": "JS-A1-INVALID-TYPE",
+      "independent_ref_id": "INDEPENDENT_SECOND_REFERENCE_PY",
+      "independent_verdict": "FAIL"
+    },
+    {
+      "agreed": true,
+      "detail": "Differential results agree",
+      "expected_verdict": "FAIL",
+      "fixture_id": "JS-A1-MISSING-REQUIRED",
+      "independent_ref_id": "INDEPENDENT_SECOND_REFERENCE_PY",
+      "independent_verdict": "FAIL"
+    }
+  ],
+  "latency_breaches": [],
+  "protocol_version": "1.0",
+  "provenance_bindings": [
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "031fa2580e6cec807a6fe5d7af6923c3f81a21b790e9fcf431185f727289f5cf",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-f2c831583ca04ef5a9192d82890d4fb5",
+      "test_label": "capability_discovery",
+      "verdict": "PASS"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "45ec73c21d618ca7a97a14e03dda8f44599bc85db9686c4beffd1cdeae59d38e",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-0caa4c932fe54f2884d170e36ae16d57",
+      "test_label": "A1:JS-A1-VALID-OBJECT",
+      "verdict": "PASS"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "c9e43014cf7bf3233254aed924e20655b9031eada1bae786ad57d453b26f6aff",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-4d02f75a84df43868a720f5faacee24d",
+      "test_label": "A1:JS-A1-INVALID-TYPE",
+      "verdict": "FAIL"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "724ae0c062dc3db0a7efeef3ef011277a84ee5a2388d9e39f33c181d3d81baad",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-6584877e78304fd98426c50a79326fdb",
+      "test_label": "A1:JS-A1-MISSING-REQUIRED",
+      "verdict": "FAIL"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "45ec73c21d618ca7a97a14e03dda8f44599bc85db9686c4beffd1cdeae59d38e",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-5cbbb3270c6c4fac91ddea2bfab3bae9",
+      "test_label": "A2_differential",
+      "verdict": "PASS"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "aae1bef8acb014e43a3358a331c83de8bfc7c776652cfc95eba4804bbb389461",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-cb5f4832ac8b4f2381af28d35adacf01",
+      "test_label": "unavailable_dependency",
+      "verdict": "FAIL"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "f056fadf7436169f7b2f734fb25d44d49354cbb7781f84e0b58603e20e8b7df9",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-49c56dd2da3d4161bab342ed4fd70d59",
+      "test_label": "unexpected_protocol_message",
+      "verdict": "FAIL"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "3f4158b958ae7fa97864d5b8dd05ad94f832ac0fc0fbd9136eb7d83ef6d9086b",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-25af6186e40b4792811b93dcdb583484",
+      "test_label": "security_boundary_failure",
+      "verdict": "FAIL"
+    },
+    {
+      "adapter_digest": "beab5c2e0964acdbbc4bd9c634db74d5bf8f658f794763df70d371f17b122ea0",
+      "adapter_id": "jsonschema",
+      "adapter_version": "4.26.0",
+      "input_digest": "45ec73c21d618ca7a97a14e03dda8f44599bc85db9686c4beffd1cdeae59d38e",
+      "limits_digest": "fa4822f145399fd4c8990a2ad54216e831dd8d2f08e236b4756deeb90322c859",
+      "result_id": "js-ad42ac94337346bf8b0054eb9379a4a1",
+      "test_label": "recovery",
+      "verdict": "PASS"
+    }
+  ],
+  "report_digest": "c2fd817e89ecf110142c6847bb7e31e0564364f0c507d4f059901839d682fa39",
+  "runner_id": "sclass.qualification.conformance_runner.v1",
+  "verdict": "QUALIFIED"
+}

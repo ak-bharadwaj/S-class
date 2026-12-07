@@ -1,0 +1,92 @@
+{
+  "_header": {
+    "as_of": "2026-11-26",
+    "category": "security/supply-chain",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "reasons": [
+      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
+      "EXTENSION_CATEGORY_PENDING_ITEM_H"
+    ],
+    "t2_verdict": "VERIFIED",
+    "t3_transcript_sha256": "0b6a11af38c1961856924ee95c8d57eebc91a4caba596e13f3c7619c67517b2e",
+    "t3_verdict": "VERIFIED",
+    "t4_verdict": "UNRUN",
+    "tool_id": "cyclonedx-bom"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_hashes": {
+        "cyclonedx-bom==9.0.0": "15ccb78616831688cab1d1ddd5e0ba2e7886cd83462f63d11d1b922f43a294c0"
+      },
+      "version": "9.0.0"
+    }
+  },
+  "fallback": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "none"
+  },
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "v9.0.0@087a93338905b6c3b4169cb8c35721b442c23ae4"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/transcripts/cyclonedx-bom_install_transcript.txt",
+      "sha256": "0b6a11af38c1961856924ee95c8d57eebc91a4caba596e13f3c7619c67517b2e"
+    },
+    "status": "VERIFIED",
+    "value": "0afcb0c42b5605d185064b6fd5fab7bfa5b4cf993900e232605f3713b80125f1"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "class": "PERMISSIVE",
+      "obligations": [
+        "Apache-2.0 licence attribution and notice obligations"
+      ],
+      "spdx": "Apache-2.0"
+    }
+  },
+  "os_runtime_assumptions": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "Linux / Python 3.13"
+  },
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "ed6a4db9ce64398ec5f5698866da083c05d8e5cb43694becc367c7fca4dcbc9a",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "CycloneDX/cyclonedx-python"
+  }
+}

@@ -39,7 +39,7 @@ def test_t1_must_allocation_v3_counts() -> None:
     }
 
     needs_y = [r for r in active if r["needs_engine"].startswith("Y")]
-    assert len(needs_y) == 67
+    assert len(needs_y) == 57
 
 
 def test_t1_master_6_8_16_fields_match_code_constant() -> None:

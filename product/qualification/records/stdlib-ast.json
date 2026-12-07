@@ -1,0 +1,87 @@
+{
+  "_header": {
+    "as_of": "2026-11-26",
+    "category": "repository-intelligence / symbol resolution",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "reasons": [
+      "STDLIB_BASE_LEVEL_NO_PIP_INSTALL",
+      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
+      "INVALID_SOURCE_URL",
+      "UNPINNED_COMMIT"
+    ],
+    "t2_verdict": "BLOCKED",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "stdlib-ast"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_hashes": {
+        "stdlib-ast==3.13.18": "7514eb7df98b1b76eab160ca2a83e6e9a9f3219a4659808cd9fd278b524ede1b"
+      },
+      "version": "3.13.18"
+    }
+  },
+  "fallback": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "n/a (base-level)"
+  },
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "cpython-v3.13.18"
+  },
+  "install_digest": "UNVERIFIED",
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "class": "PERMISSIVE",
+      "obligations": [
+        "PSF-2.0 attribution; in-process CPython stdlib module"
+      ],
+      "spdx": "PSF-2.0"
+    }
+  },
+  "os_runtime_assumptions": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "Linux / Python 3.13"
+  },
+  "qualification_status": "BLOCKED",
+  "record_digest": "7a0640cbcc5e09399221139df81c1be4ec965fb0210c2d510d1c94be93b9fd04",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "python/cpython"
+  }
+}

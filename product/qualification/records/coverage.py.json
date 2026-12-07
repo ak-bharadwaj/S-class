@@ -1,0 +1,91 @@
+{
+  "_header": {
+    "as_of": "2026-11-26",
+    "category": "contract testers",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "reasons": [
+      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
+    ],
+    "t2_verdict": "VERIFIED",
+    "t3_transcript_sha256": "710d93a5c32e5e3c498bfb3f99c19157952fd61e6a38957dbc1fd2aefda2322c",
+    "t3_verdict": "VERIFIED",
+    "t4_verdict": "UNRUN",
+    "tool_id": "coverage.py"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_hashes": {
+        "coverage==7.17.5": "94d743e8431478a96291cdf2de4ff38458a4d3ffb008fb056d6d70493a9c82f8"
+      },
+      "version": "7.17.5"
+    }
+  },
+  "fallback": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "stdlib unittest runner adapter"
+  },
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "7.17.5@f1a83cfad76a17d72b0fc44d46815ae96ac3ebf6"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/transcripts/coverage.py_install_transcript.txt",
+      "sha256": "710d93a5c32e5e3c498bfb3f99c19157952fd61e6a38957dbc1fd2aefda2322c"
+    },
+    "status": "VERIFIED",
+    "value": "a3fe06e14ac54f94a16829377da0847bf52525805872f733aa22f0410583c45c"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "class": "PERMISSIVE",
+      "obligations": [
+        "Apache-2.0 licence attribution and notice obligations"
+      ],
+      "spdx": "Apache-2.0"
+    }
+  },
+  "os_runtime_assumptions": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "Linux / Python 3.13"
+  },
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "fe8c897e64ef558b208878bea3a9e44af9b7295da43df59503c56f05401c3bfe",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "coveragepy/coveragepy"
+  }
+}

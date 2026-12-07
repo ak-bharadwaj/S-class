@@ -1,0 +1,91 @@
+{
+  "_header": {
+    "as_of": "2026-11-26",
+    "category": "type checkers",
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "reasons": [
+      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
+    ],
+    "t2_verdict": "VERIFIED",
+    "t3_transcript_sha256": "f303b66f3f06ee4d779fbdcc4b3e511e4a269b37aa979fb8412aa5950f6337a8",
+    "t3_verdict": "VERIFIED",
+    "t4_verdict": "UNRUN",
+    "tool_id": "mypy"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_hashes": {
+        "mypy==2.4.1": "1fb70621535c22fd4b1a0450d37ed1d6c5eb39656a1cebfb189084c12de54ba7"
+      },
+      "version": "2.4.1"
+    }
+  },
+  "fallback": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "none: Testability type evidence = MISSING -> J"
+  },
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "v2.4.1@ad02a35e623d105ab7340f75558716bc09f8242e"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/transcripts/mypy_install_transcript.txt",
+      "sha256": "f303b66f3f06ee4d779fbdcc4b3e511e4a269b37aa979fb8412aa5950f6337a8"
+    },
+    "status": "VERIFIED",
+    "value": "4e905b0879b4212e286a7f7a4f171beb12500d1dcf4097b84338bdaba6a7d9dd"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "class": "PERMISSIVE",
+      "obligations": [
+        "MIT licence attribution and notice obligations"
+      ],
+      "spdx": "MIT"
+    }
+  },
+  "os_runtime_assumptions": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "Linux / Python 3.13"
+  },
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "8fbc6e302d814772a826b9ddb07c9558f72620472737afe518eaa2c9a6d11004",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/evidence/live_facts_capture.json",
+      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+    },
+    "status": "VERIFIED",
+    "value": "python/mypy"
+  }
+}
