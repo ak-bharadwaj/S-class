@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from sclass_runtime_v6_0_1 import (
+    BoundaryIsolation,
     BoundaryRunResult,
     LinuxExecutionBoundary,
     SubprocessWorker,
@@ -77,6 +78,43 @@ class WorkerHarness(ABC, WorkerContract):
         if request_id in self._cancelled_requests:
             return WorkerHealth.EXITED
         return WorkerHealth.ALIVE
+
+    def attest_prevention_boundary(
+        self,
+        boundary_context: BoundaryContext | None,
+        boundary_result: BoundaryRunResult | None = None,
+        *,
+        prevention_claimed: bool = True,
+        is_native_ide_activity: bool = False,
+        authority: Any = None,
+    ) -> dict[str, Any]:
+        """Produce PD-CH8-008 prevention-boundary evidence from real launched boundary state."""
+        res = boundary_result if boundary_result is not None else self._last_result
+        inside = bool(
+            isinstance(self._boundary, LinuxExecutionBoundary)
+            and type(boundary_context) is BoundaryContext
+            and boundary_context.isolation is IsolationLevel.CONTAINER
+            and isinstance(res, BoundaryRunResult)
+            and res.isolation is BoundaryIsolation.BUBBLEWRAP
+            and not is_native_ide_activity
+        )
+        evidence = {
+            "prevention_claimed": bool(prevention_claimed),
+            "inside_qualified_enforcement_boundary": inside,
+            "is_native_ide_activity": bool(is_native_ide_activity),
+        }
+        action_result = "SATISFIED" if (inside and prevention_claimed) else "BLOCKED"
+        gate_out = None
+        if authority is not None:
+            from sclass.product.registry import evaluate
+
+            gate_out = evaluate("PD-CH8-008", evidence, authority=authority)
+            action_result = "SATISFIED" if gate_out.state.value == "SATISFIED" else "BLOCKED"
+        return {
+            "evidence": evidence,
+            "action_result": action_result,
+            "gate_output": gate_out,
+        }
 
     def _validate_request(
         self,

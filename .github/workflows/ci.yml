@@ -211,15 +211,20 @@ jobs:
     - name: Execute M5 Boundary Hardening Tests (Strict Zero Skip / Zero Fail Qualification)
       run: |
         python -m pytest -v tests/security/test_boundary_hardening.py -k "test_m5"
+        python -m pytest -v tests/adversarial_linux/
         # Verify strict zero skips: skips do NOT qualify the sandbox
         python -c "
         import subprocess, sys
-        res = subprocess.run([sys.executable, '-m', 'pytest', '-q', 'tests/security/test_boundary_hardening.py', '-k', 'test_m5'], capture_output=True, text=True)
-        print(res.stdout)
-        if 'skipped' in res.stdout or res.returncode != 0:
-            print('SANDBOX QUALIFICATION FAILED: M5 tests were skipped or failed!')
-            sys.exit(1)
-        print('PASS: All M5 boundary hardening tests qualified successfully without skips.')
+        for args in (
+            ['-m', 'pytest', '-q', 'tests/security/test_boundary_hardening.py', '-k', 'test_m5'],
+            ['-m', 'pytest', '-q', 'tests/adversarial_linux/'],
+        ):
+            res = subprocess.run([sys.executable, *args], capture_output=True, text=True)
+            print(res.stdout)
+            if 'skipped' in res.stdout or res.returncode != 0:
+                print('SANDBOX QUALIFICATION FAILED: Boundary/adversarial tests were skipped or failed!')
+                sys.exit(1)
+        print('PASS: All M5 and 18 adversarial Linux tests qualified successfully without skips.')
         "
 
   e4-mutation-battery:
@@ -243,6 +248,10 @@ jobs:
     - name: Execute E4 Mutation Battery
       run: |
         python tools/run_e4_mutations.py
+
+    - name: Run R6 Hand-Mutant Soundness Battery (M1)
+      run: |
+        python tools/run_hand_mutants_r6.py
 
     - name: Upload E4 Mutation Evidence Artifacts
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
