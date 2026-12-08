@@ -23,3 +23,4 @@ Status: IMPLEMENTED (UNVERIFIED)
 ## Legacy Tools (Unchanged)
 
 - `sclass_guide_task`, `sclass_validate_patch`, `sclass_get_status` remain preserved verbatim on `SClassMCPServer` and `create_mcp_app`.
+- **TD-24 (Block 11)**: v1 methods are hidden from default `tools/list` (opt-in via `include_v1=True` / `expose_v1_tools=True`) solely because one legacy test (`tests/interfaces/test_mcp_server.py:80`) asserts the exact 3-tool set; default exposure for the VS Code host and updating that legacy test are scheduled for Block 11.

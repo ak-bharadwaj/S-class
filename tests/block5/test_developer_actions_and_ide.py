@@ -305,7 +305,7 @@ def test_wi123_all_four_developer_actions_via_control_plane_and_agent_rejected(t
         assert out_ok_app.event_head_sequence == st_cur.event_sequence + 1
         assert out_ok_app.pd_ch7_013.state == GateState.SATISFIED
 
-        # 2. waive (WAIVER_GRANTED) - routed to ControlPlane; agent rejected, human hits frozen ObligationStatus transition gap
+        # 2. waive (WAIVE BLOCKED (TD-23)) - routed to ControlPlane; agent rejected, human hits frozen ObligationStatus transition gap
         st_cur = store._load_canonical_state(ws_id)
         waiver_unsigned = S.AcceptedRiskWaiver(
             "waiver-1",
@@ -526,3 +526,147 @@ def test_wi123_ide_fallback_matrix_all_6_cells_plus_t6_blocked_record() -> None:
     assert t6_rec["qualification_status"] == "UNVERIFIED"
     assert t6_rec["conformance_passed"] is False
     assert load_qualified_adapters() == {}
+
+
+def test_td22_reducer_does_not_materialize_decisions(tmp_path: pathlib.Path) -> None:
+    """Gap guard (TD-22): DECISION_CREATED/OUTCOME commit to store & replay cleanly, but state.decisions stays empty."""
+    # TD-22 frozen reducer defect (10-CONFORMANCE/sclass_semantics_v6_0_1.py:3392-3409 omits DECISION_CREATED /
+    # DECISION_OUTCOME_RECORDED from object_fields): Block 6 owner-merged erratum must flip these state assertions.
+    ws_id = "ws-td22"
+    store = SQLiteEventStore(str(tmp_path / "td22.sqlite"))
+    cp = SClassControlPlane(store)
+    try:
+        human_priv = _register_ed25519_key(cp, trust_root="root-td22", key_id="key-td22")
+        ts = S.UtcInstant(time.time_ns())
+        actor = S.ActorIdentity("human-td22", S.ActorKind.HUMAN, None)
+        dec = S.Decision(
+            "dec-td22-1",
+            "Materialize decision in canonical state?",
+            (S.DecisionOption("opt-a", "Option A", 10, 9000),),
+            "opt-a",
+            "Human rationale",
+            (),
+            (),
+            "6.0.1",
+            "scope",
+            (),
+            None,
+            "human-td22",
+        )
+        cmd1 = _sign_cmd(
+            S.Command(
+                command_id="cmd-td22-dec",
+                workspace_id=ws_id,
+                actor=actor,
+                event_type=S.EventType.DECISION_CREATED,
+                payload=S.FrozenMap.from_items((("decision", dec),)),
+                expected_head=S.GENESIS_EVENT_HASH,
+                actor_signature=None,
+                aggregate_id="dec-td22-1",
+            ),
+            human_priv,
+            key_id="key-td22",
+            trust_root="root-td22",
+        )
+        r1 = cp.submit(cmd1)
+        assert r1.disposition.name == "APPLIED"
+
+        out = S.DecisionOutcome("dec-td22-1", "APPROVED", 10, 9000, ts)
+        cmd2 = _sign_cmd(
+            S.Command(
+                command_id="cmd-td22-out",
+                workspace_id=ws_id,
+                actor=actor,
+                event_type=S.EventType.DECISION_OUTCOME_RECORDED,
+                payload=S.FrozenMap.from_items((("outcome", out),)),
+                expected_head=store._load_canonical_state(ws_id).event_head_hash,
+                actor_signature=None,
+                aggregate_id="dec-td22-1",
+            ),
+            human_priv,
+            key_id="key-td22",
+            trust_root="root-td22",
+        )
+        r2 = cp.submit(cmd2)
+        assert r2.disposition.name == "APPLIED"
+
+        assert store.verify_chain(ws_id, 1, 2) is S.ChainStatus.VALID
+        events = store.read(ws_id, 1, 2)
+        assert len(events) == 2
+        assert events[0].event_type is S.EventType.DECISION_CREATED
+        assert events[1].event_type is S.EventType.DECISION_OUTCOME_RECORDED
+
+        replayed = store.replay(ws_id)
+        # TD-22 assertion to FLIP in Block 6 erratum: currently reducer leaves decisions & decision_outcomes empty
+        assert len(replayed.decisions) == 0
+        assert len(replayed.decision_outcomes) == 0
+    finally:
+        store.close()
+
+
+def test_td23_waived_transition_missing(tmp_path: pathlib.Path) -> None:
+    """Gap guard (TD-23): frozen ObligationStatus machine omits 'WAIVED' from all outgoing transitions."""
+    # TD-23 frozen state-machine defect (10-CONFORMANCE/state-machines.v6.0.1.json:181-183,329):
+    # Block 6 owner-merged erratum must add ->WAIVED transition and flip this assertion.
+    obl_machine = S.STATE_MACHINE_SOURCE["machines"]["ObligationStatus"]
+    assert all("WAIVED" not in targets for targets in obl_machine.values())
+
+    ws_id = "ws-td23"
+    store = SQLiteEventStore(str(tmp_path / "td23.sqlite"))
+    cp = SClassControlPlane(store)
+    try:
+        human_priv = _register_ed25519_key(cp, trust_root="root-td23", key_id="key-td23")
+        ts_seed = _append_genesis_seed(store, ws_id, approver_id="human-td23")
+        svc = DeveloperActionService(
+            cp,
+            PrincipalDirectory((PrincipalRecord("human-td23", S.ActorKind.HUMAN, "human-td23", "key-td23", is_agent=False),)),
+        )
+        st_cur = store._load_canonical_state(ws_id)
+        base_sig = S.SignatureBlock("ed25519", "key-td23", "root-td23", "c1", b"\x00" * 64)
+        waiver_unsigned = S.AcceptedRiskWaiver(
+            "waiver-td23",
+            "obl-1",
+            (S.EvidenceKind.PERFORMANCE,),
+            S.RequestedEffect((), (), (), S.FrozenMap.from_items(), (), (), S.ResourceBudget(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), None),
+            "6.0.1",
+            "rev-dev-1",
+            ws_id,
+            "human-td23",
+            "aset-1",
+            "TD-23 gap guard",
+            ts_seed,
+            S.UtcInstant(ts_seed.epoch_ns + 500_000_000_000),
+            base_sig,
+        )
+        waiver_sig = _sign_artifact(waiver_unsigned, "sclass/waiver-signed-payload/v1", human_priv, key_id="key-td23", trust_root="root-td23")
+        waiver = S.replace(waiver_unsigned, signature=waiver_sig)
+        waiver_ver = S.SignatureVerificationRecord(
+            "waiver-td23",
+            S.waiver_signed_payload_digest(waiver),
+            S.signature_block_digest(waiver_sig),
+            "key-td23",
+            S.SignatureVerificationResult.VALID,
+            ts_seed,
+        )
+        cmd = _sign_cmd(
+            S.Command(
+                command_id="cmd-td23-waive",
+                workspace_id=ws_id,
+                actor=S.ActorIdentity("human-td23", S.ActorKind.HUMAN, None),
+                event_type=S.EventType.WAIVER_GRANTED,
+                payload=S.FrozenMap.from_items((("waiver_id", "waiver-td23"), ("waiver", waiver), ("signature_verification", waiver_ver))),
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="obl-1",
+            ),
+            human_priv,
+            key_id="key-td23",
+            trust_root="root-td23",
+        )
+        out = svc.waive(principal_id="human-td23", command=cmd)
+        assert out.authorized is False
+        assert out.reason_code == "FROZEN_REDUCER_REJECTED"
+        assert "illegal ObligationStatus transition PENDING->WAIVED" in out.detail
+        assert store._load_canonical_state(ws_id).event_sequence == st_cur.event_sequence
+    finally:
+        store.close()

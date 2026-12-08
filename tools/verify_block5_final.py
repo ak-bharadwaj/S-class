@@ -203,6 +203,10 @@ def check_detectors_and_gates() -> Dict[str, Any]:
         assert mid in r6.stdout and "SURVIVED" in r6.stdout
     out["run_hand_mutants_r6"] = "10/14 KILLED, 4/14 SURVIVED (R6-M02,R6-M04,R6-M07,R6-M12), Invalid=0, InvalidBaseline=0"
 
+    b5m = _run([sys.executable, "tools/run_block5_mutants.py"], check=True)
+    assert "Summary: Total=15 | Killed=15 | Survived=0 | Invalid=0 | InvalidBaseline=0" in b5m.stdout, b5m.stdout
+    out["run_block5_mutants"] = "15/15 KILLED, 0 SURVIVED, Invalid=0, InvalidBaseline=0"
+
     for label, script in (
         ("gate_frozen_diff", "tools/gates/gate_frozen_diff.py"),
         ("gate_docs_labels", "tools/gates/gate_docs_labels.py"),
@@ -268,6 +272,7 @@ def run_self_verify_20(seed: int = 20261208) -> List[Dict[str, Any]]:
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     do_sv20 = "--self-verify-20" in args
+    do_table_m = "--print-table-m" in args
     ci_sha: Optional[str] = None
     if "--ci-skip-sha" in args:
         idx = args.index("--ci-skip-sha")
@@ -286,6 +291,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "block5_suites_and_c0": check_block5_suites_and_c0(),
         "detectors_and_gates": check_detectors_and_gates(),
     }
+    if do_table_m:
+        from tests.block5.test_block5_registry_15_musts import collect_table_m_rows
+
+        report["table_m"] = collect_table_m_rows()
     if do_sv20:
         report["self_verify_20_seed_20261208"] = run_self_verify_20(20261208)
     if ci_sha:
