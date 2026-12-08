@@ -678,7 +678,7 @@ The following authoritative inventory classifies every swallowed exception, reco
 
 ---
 
-## 11. Block 4 Runtime Errata E-RT-8 .. E-RT-12 & TD-2 Declaration (PR 4a)
+## 11. Block 4 Runtime Errata E-RT-8 .. E-RT-16 & TD-2 / TD-21 Declarations (PR 4a)
 
 ### Hunk 17 (E-RT-8 / TD-14): Cgroup Teardown Poll & Liveness Classification in `LinuxExecutionBoundary._snapshot_tree`
 - **Lines**: 1885–1938, 1940–2023
@@ -705,6 +705,25 @@ The following authoritative inventory classifies every swallowed exception, reco
 - **Reason**: Security enforcement must rely on exact canonical types and unforgeable capability identity rather than class `__name__ == "MagicMock"` string checks.
 - **Change**: Enforce `type(request) is not AuthorizedWorkRequest`, `type(boundary) is not BoundaryContext`, and `type(_gate_capability) is not object or _gate_capability is not getattr(self._boundary, "_gate_capability", None)` (paired with identical exact-type checks in `src/sclass/workers/harness.py`).
 
-### Section 11.1 TD-2 Transient Zero-Digest Placeholder Declaration (`20-RUNTIME/sclass_runtime_v6_0_1.py`)
-- `_commit_for_events` (lines 202–220): Initializes `provisional = CommitRecord(..., commit_digest=Digest("sha256:"+"0"*64), ...)` as a transient local dataclass input so `commit_record_digest(provisional)` hashes the remaining fields, then immediately returns `replace(provisional, commit_digest=commit_record_digest(provisional))`. The placeholder zero digest never escapes `_commit_for_events`, never enters SQLite `canonical_commits`, and never reaches a returned verdict.
-- `BoundaryQuiescenceAttestor.attest` (lines 2529–2537): Constructs local `unsigned = QuiescenceProof(..., Digest("sha256:"+"0"*64), self.key_id, placeholder)` to compute `pd = quiescence_proof_digest(unsigned)`, then immediately replaces both `proof_digest=pd` and `attestation_signature=block` (`proof = replace(unsigned, proof_digest=pd, attestation_signature=block)`) before verifying and returning `proof`. Neither placeholder escapes into a signed object, persisted event, or returned verdict.
+### Hunk 22 (E-RT-13 / CL F1): Observable Canonical Recording & Typed Error on `boundary.exit(ctx)` Failure
+- **Lines**: `ExecutionGate.execute_lifecycle` quiescence-failure teardown (`~3680`)
+- **Reason**: Swallowing `boundary.exit(ctx)` exception into `_exit_err = exit_exc` hid cleanup failure from canonical state and callers.
+- **Change**: Capture `exit_error`, append canonical `EventType.IN_DOUBT_DECLARED` (appending `boundary.exit failed: {exit_error}` to reason) and `EventType.WORK_FAILED` (`BoundaryExitFailure`), and raise `BoundaryUnavailable` after commit.
+
+### Hunk 23 (E-RT-14 / CL F4): Canonical Retry Budget Enforcement & Frozen Semantics `fmap_insert_immutable` Compensation
+- **Lines**: `SClassControlPlane._submit`, `register_retry_budget_canonical`, `consume_retry_canonical`, `_budget_fingerprint_ok` (`~1164`, `~1280`, `~1526`)
+- **Reason**: Direct `EventType.RETRY_CONSUMED` submission bypassed retry budget monotonicity; `_budget_fingerprint_ok` called `isinstance(value, Digest)` (`typing.NewType` `TypeError`); and frozen `10-CONFORMANCE/sclass_semantics_v6_0_1.py:3802` calls `fmap_insert_immutable` instead of `fmap_update` on `state.retry_budgets`.
+- **Change**: Reject direct `EventType.RETRY_CONSUMED` in `_submit`; validate canonical `budget_id` (no `:` or `@`); fix `_budget_fingerprint_ok` to check `isinstance(value, str) and S._is_digest_value(value)`; add `register_retry_budget_canonical`; and in `consume_retry_canonical` store successive canonical `RetryBudget` updates under versioned map slot `f"{budget_id}@v{updated.version}"` when `budget_id` is already present while keeping `updated.budget_id == budget_id` and projecting to `SQLiteRetryBudgetStore`.
+
+### Hunk 24 (E-RT-15 / TD-21 + CPU Stats): Tolerant Retry & Vanished-PID Accounting on `/proc/<pid>/exe` `EACCES` + `cpu.stat`/`cpu.max` Capture
+- **Lines**: `LinuxExecutionBoundary.__init__`, `_snapshot_tree`, `_run_from_gate` cleanup (`~1680`, `~2140`, `~2420`)
+- **Reason (TD-21)**: During short-lived `bwrap`/child teardown, `/proc/<pid>/exe` can transiently raise `PermissionError` right as the child becomes non-dumpable or exits. Also `_run_from_gate` needed `cpu.stat` (`nr_throttled`, `throttled_usec`) and `cpu.max` capture for cgroup enforcement attestation.
+- **Change**: Retry `os.readlink(/proc/<pid>/exe)` up to 5 × `0.005s`; if the PID vanishes (`not exists`, `Z`/`X`/`x`, or `ESRCH`), skip it and increment `last_snapshot_vanished_eacces_count` / `last_snapshot_vanished_eacces_notes`; if still live and unreadable, raise `BoundaryUnavailable` fail-closed. Record `cpu.stat` and `cpu.max` into `cgroup_events`.
+
+### Hunk 25 (E-RT-16 / CL F8 / TD-2): Remove Transient Zero-Digest & Zero-Signature Placeholders (`20-RUNTIME/sclass_runtime_v6_0_1.py`)
+- **Lines**: `_commit_for_events` (`~198–232`) and `BoundaryQuiescenceAttestor.attest` (`~2590–2625`)
+- **Reason**: Eliminates all `Digest("sha256:"+"0"*64)` and `b"\x00"*64` literal placeholders from runtime construction paths.
+- **Change**: Pre-compute `commit_record_digest` and `quiescence_proof_digest` over lightweight namespace inputs containing the hashed fields before instantiating `CommitRecord` and `QuiescenceProof` directly with final cryptographic digests and signatures.
+
+### Section 11.1 TD-21 Debt Record
+- **TD-21 (New)**: Transient `/proc/<pid>/exe` `PermissionError` (`EACCES`) race during fast `bwrap`/forked-child exit in `LinuxExecutionBoundary._snapshot_tree`. Fixed via bounded 5×5ms retry and vanished-PID accounting (`last_snapshot_vanished_eacces_count` / `last_snapshot_vanished_eacces_notes`); live unreadable PIDs still fail closed with `BoundaryUnavailable`.
