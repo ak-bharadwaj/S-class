@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sqlite3
 import statistics
 import sys
@@ -107,9 +109,53 @@ def _measure_sqlite_fsync_baseline_p95_ms(db_path: Path) -> float:
         conn.close()
 
 
+def _measure_python_cpu_baseline_p95_ms() -> float:
+    """Measure pure-Python AST/tuple walk + JSON + SHA-256 CPU speed baseline.
+
+    Almost all latency of SClassControlPlane._submit_internal() is pure-Python work
+    (C1 encoding, deep_freeze, control-char checks, reducer transitions), which varies
+    widely between CPython versions (3.10 vs 3.13) and CI runner CPU speeds.
+    Never calls SClassControlPlane or SQLiteEventStore so regressions stay detectable.
+    """
+    sample = {
+        "a": ("hello-world-0123456789", 42, True),
+        "b": {"nested": ("alpha", "beta", "gamma", 99), "flag": False},
+    }
+
+    def _walk(node):
+        if isinstance(node, dict):
+            return {
+                k: _walk(v)
+                for k, v in sorted(node.items())
+                if not any(ord(c) < 32 for c in str(k))
+            }
+        if isinstance(node, tuple):
+            return tuple(_walk(x) for x in node)
+        if isinstance(node, str):
+            if any(ord(c) < 32 for c in node):
+                raise ValueError("control character")
+            return node
+        return node
+
+    durations: list[float] = []
+    # 3 warmup iterations + 15 measured iterations (~25-35 ms on WSL2 Py3.13)
+    for idx in range(18):
+        t0 = time.perf_counter()
+        acc = b""
+        for _ in range(4000):
+            norm = _walk(sample)
+            enc = json.dumps(norm, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            acc = hashlib.sha256(enc).digest()
+        if idx >= 3 and acc:
+            durations.append((time.perf_counter() - t0) * 1000.0)
+    return calculate_percentiles(durations)["p95"]
+
+
 def test_perf_event_append_and_commit_latency_contract(tmp_path):
-    """§17.1 Event append and durable commit latency contract calibrated against same-run disk fsync baseline."""
-    baseline_p95_ms = _measure_sqlite_fsync_baseline_p95_ms(tmp_path / "perf_cal_baseline.sqlite")
+    """§17.1 Event append and durable commit latency contract calibrated against fsync + Python CPU baselines."""
+    fsync_baseline_p95_ms = _measure_sqlite_fsync_baseline_p95_ms(tmp_path / "perf_cal_baseline.sqlite")
+    cpu_baseline_p95_ms = _measure_python_cpu_baseline_p95_ms()
+    combined_baseline_ms = fsync_baseline_p95_ms + cpu_baseline_p95_ms
 
     # Warmup round on SClassControlPlane (5 sequential commits discarded)
     warm_store = SQLiteEventStore(str(tmp_path / "perf_commit_warmup.sqlite"))
@@ -166,10 +212,11 @@ def test_perf_event_append_and_commit_latency_contract(tmp_path):
         store.close()
 
     median_p95 = statistics.median(round_p95s)
-    max_calibrated_ms = max(baseline_p95_ms * 5.0, baseline_p95_ms + 120.0)
+    max_calibrated_ms = min(900.0, max(combined_baseline_ms * 4.5, combined_baseline_ms + 80.0))
     assert median_p95 <= max_calibrated_ms, (
         f"Commit median p95 ({median_p95:.3f} ms) exceeded calibrated threshold "
-        f"({max_calibrated_ms:.3f} ms from baseline p95={baseline_p95_ms:.3f} ms; rounds={round_p95s})"
+        f"({max_calibrated_ms:.3f} ms from fsync_p95={fsync_baseline_p95_ms:.3f} ms + "
+        f"cpu_p95={cpu_baseline_p95_ms:.3f} ms = {combined_baseline_ms:.3f} ms; rounds={round_p95s})"
     )
     assert median_p95 < 1000.0, (
         f"Commit median p95 ({median_p95:.3f} ms) exceeded 1000ms hard ceiling (rounds={round_p95s})"
