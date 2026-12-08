@@ -327,7 +327,7 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 58,
+      "authoritative_source_line": 63,
       "authoritative_symbol": "client = SClassClient.connect(self.db_path)",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer.sclass_guide_task, sclass_get_status, load_state_binding_provenance",
@@ -339,7 +339,7 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 43,
+      "authoritative_source_line": 46,
       "authoritative_symbol": "self.db_path =",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer tools and wire router",
@@ -350,16 +350,16 @@
       "who_may_write": "SClassMCPServer.__init__ binds self.db_path from workspace_root / db_path (ephemeral tmp_path in tests vs workspace SQLite in host); never grants write authority"
     },
     {
-      "authoritative_source_file": "src/sclass/guidance/provenance.py",
-      "authoritative_source_line": 181,
-      "authoritative_symbol": "client = SClassClient.connect(db_path)",
+      "authoritative_source_file": "src/sclass/mcp/wire/idempotency.py",
+      "authoritative_source_line": 31,
+      "authoritative_symbol": "class TransportIdempotencyStore:",
       "category": "MCPSQLiteLineage",
-      "consumed_by": "resolve_state_binding_provenance, load_state_binding_provenance",
-      "fail_closed_behaviour": "On store error or missing canonical state returns StateBindingProvenance(status='BLOCKED')",
-      "field": "mcp_non_authoritative_provenance_boundary",
-      "quoted_code": "client = SClassClient.connect(db_path)",
-      "test_name": "tests/block5/test_c0_provenance.py::test_provenance_sourced_and_blocked_paths",
-      "who_may_write": "Guidance provenance opens canonical store read-only; non-authoritative MCP transport idempotency state lives outside canonical EngineeringState (wired in 5b)"
+      "consumed_by": "MCPWireRouter.handle_request (PD-CH7-009 idempotent replay / VERSION_CONFLICT detection)",
+      "fail_closed_behaviour": "Mismatched request_digest rejects with DUPLICATE_REQUEST; dropping sidecar DB leaves all canonical gate verdicts unchanged",
+      "field": "mcp_non_authoritative_idempotency_store",
+      "quoted_code": "class TransportIdempotencyStore:",
+      "test_name": "tests/block5/test_mcp_wire_contract.py::test_wire_idempotency_and_drop_non_authoritative_db_independence",
+      "who_may_write": "MCPWireRouter writes response bytes ONLY to dedicated sidecar <db>.mcp_transport.sqlite (non-authoritative; never read by gates)"
     }
   ],
   "schema_version": "1.0",
