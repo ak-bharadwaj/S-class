@@ -1,0 +1,10 @@
+{
+  "block": "Block 5",
+  "files": {
+    "steppack-p5-critical.bin": "sha256:206acbe4b4ca8f162e110d4db11d322ad48fa66fdd372472dbb8ae3377e1dcda",
+    "steppack-p5-micro.bin": "sha256:a30a51429ecf54bd1a5c4cc7dae0196b0722791c131fa8c20944a1c7a1c89be7",
+    "steppack-p5-standard.bin": "sha256:0b85072a659ff6fc6fa51407e02c4b83ed0afc532cc3e4531c457fed8c4d0afc"
+  },
+  "schema_version": "sclass/steppack-golden-manifest/v1",
+  "wi": "WI-122"
+}
