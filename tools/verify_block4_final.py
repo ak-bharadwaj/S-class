@@ -35,7 +35,7 @@ FROZEN_13: Dict[str, str] = {
     "10-CONFORMANCE/test_sclass_v6_0_1_conformance.py": "ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158",
     "20-RUNTIME/README.md": "254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f",
     "20-RUNTIME/requirements.txt": "ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15",
-    "20-RUNTIME/sclass_runtime_v6_0_1.py": "d1c9d0509cf4204275d383962686b64bbec03d7546bd50d96f23410a7c54226b",
+    "20-RUNTIME/sclass_runtime_v6_0_1.py": "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4",
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",
 }
 
@@ -209,6 +209,10 @@ def check_detectors(*, include_e4_r6: bool = False) -> Dict[str, Any]:
     gkb = _run([sys.executable, "tools/gates/gate_kernel_bytes.py"])
     assert gkb.returncode == 0
     out["gate_kernel_bytes"] = "PASS"
+
+    gev = _run([sys.executable, "tools/gates/gate_env_vars.py"])
+    assert gev.returncode == 0 and "Gate 6 Result: PASS" in gev.stdout
+    out["gate_env_vars"] = "PASS"
 
     if include_e4_r6:
         r6 = _run([sys.executable, "tools/run_hand_mutants_r6.py"], check=False)
