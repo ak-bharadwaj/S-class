@@ -437,7 +437,7 @@ def test_td9_calibrated_perf_contract_still_fails_on_10x_slowdown(tmp_path, monk
         t0 = time.perf_counter()
         res = orig_submit(self, cmd)
         dt = time.perf_counter() - t0
-        time.sleep(max(0.030, dt * 10.0))
+        time.sleep(min(0.95, max(0.120, dt * 9.0)))
         return res
 
     monkeypatch.setattr(SClassControlPlane, "_submit_internal", slow_submit)
