@@ -45,6 +45,7 @@ from sclass_semantics_v6_0_1 import (
     LeaseState,
     ResourceBudget,
     RetryBudget,
+    StateBinding,
     WorkerClaimStatus,
     WorkerContract,
     WorkerHealth,
@@ -54,8 +55,10 @@ from sclass_semantics_v6_0_1 import (
     WorkProposal,
     WorkResult,
     WorkspaceSnapshotHandle,
+    _is_digest_value,
     digest,
     replace as sem_replace,
+    state_binding_digest,
 )
 
 from sclass.intelligence.world_model import ContextPackage
@@ -737,9 +740,9 @@ class PatchAgentWorker(WorkerHarness):
         sb_digest = getattr(request, "state_binding_digest", None) or getattr(
             request.proposal, "state_binding_digest", None
         )
-        if sb_digest is None and isinstance(state_binding, S.StateBinding):
-            sb_digest = S.state_binding_digest(state_binding)
-        if not isinstance(sb_digest, str) or not S._is_digest_value(sb_digest) or not any(
+        if sb_digest is None and isinstance(state_binding, StateBinding):
+            sb_digest = state_binding_digest(state_binding)
+        if not isinstance(sb_digest, str) or not _is_digest_value(sb_digest) or not any(
             ch != "0" for ch in sb_digest.split(":", 1)[-1]
         ):
             raise PermissionError("Missing authentic state_binding_digest on AuthorizedWorkRequest")
