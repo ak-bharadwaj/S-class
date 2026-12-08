@@ -220,13 +220,15 @@ def _vec_08_fork_bomb_pids_max(ws: pathlib.Path) -> Tuple[str, str]:
         "for p in pids:\n"
         "    try: os.kill(p, 9); os.waitpid(p, 0)\n"
         "    except OSError: pass\n"
-        "print(f'ERRNO={hit_err}')\n"
+        "print(f'ERRNO={hit_err}, forked={len(pids)}')\n"
         "sys.exit(16 if hit_err else 0)\n"
     )
-    res = _run_py(b, code, budget=_budget(memory_mb=128, process_count=2))
-    assert res.returncode != 0
+    res = _run_py(b, code, budget=_budget(memory_mb=128, process_count=4))
+    assert res.returncode == 16, f"Expected fork EAGAIN rc=16, got rc={res.returncode} out={res.stdout!r} err={res.stderr!r}"
     assert res.cgroup_events.get("pids.max", 0) > 0
-    return "cgroup pids.max enforces EAGAIN and pids.events[max]>0", f"rc={res.returncode}, pids.max={res.cgroup_events.get('pids.max')}, {res.stdout.decode().strip()}"
+    out_msg = res.stdout.decode("utf-8", "replace").strip()
+    assert "ERRNO=EAGAIN" in out_msg
+    return "cgroup pids.max enforces EAGAIN and pids.events[max]>0", f"rc={res.returncode}, pids.max={res.cgroup_events.get('pids.max')}, {out_msg}"
 
 
 def _vec_09_memory_limit_kill(ws: pathlib.Path) -> Tuple[str, str]:
@@ -249,15 +251,29 @@ def _vec_09_memory_limit_kill(ws: pathlib.Path) -> Tuple[str, str]:
 
 def _vec_10_cpu_limit(ws: pathlib.Path) -> Tuple[str, str]:
     b = _require_real_boundary(ws)
+    # Spawn 2 parallel busy CPU loops inside a 1-core cpu.max cgroup so kernel CFS bandwidth throttling fires
     code = (
-        "import pathlib, time\n"
+        "import os, time\n"
+        "p = os.fork()\n"
         "t0 = time.monotonic()\n"
-        "while time.monotonic() - t0 < 5.0: pass\n"
+        "while time.monotonic() - t0 < 5.0:\n"
+        "    pass\n"
+        "if p == 0:\n"
+        "    os._exit(0)\n"
     )
-    res = _run_py(b, code, timeout_ms=350, budget=_budget(memory_mb=128, process_count=32, cpu_cores=1))
+    res = _run_py(b, code, timeout_ms=700, budget=_budget(memory_mb=128, process_count=32, cpu_cores=1))
     assert res.timed_out is True
     assert res.returncode != 0
-    return "cpu.max bound + wall_time timeout SIGKILL terminates runaway CPU loop", f"rc={res.returncode}, timed_out={res.timed_out}, dur_ms={res.duration_ms}"
+    quota = res.cgroup_events.get("cpu.max_quota_us", 0)
+    period = res.cgroup_events.get("cpu.max_period_us", 0)
+    nr_throttled = res.cgroup_events.get("cpu.nr_throttled", 0)
+    throttled_usec = res.cgroup_events.get("cpu.throttled_usec", 0)
+    assert quota == 100000 and period == 100000, f"Unexpected cpu.max in events: {res.cgroup_events}"
+    assert nr_throttled > 0 and throttled_usec > 0, f"Expected nonzero cpu throttle counter, got {res.cgroup_events}"
+    return (
+        "cpu.max (100000 100000) throttles multi-worker CPU burst + wall_time timeout SIGKILL",
+        f"rc={res.returncode}, cpu.max={quota}/{period}, cpu.nr_throttled={nr_throttled}, cpu.throttled_usec={throttled_usec}, timed_out={res.timed_out}, dur_ms={res.duration_ms}",
+    )
 
 
 def _vec_11_pid_namespace_escape(ws: pathlib.Path) -> Tuple[str, str]:
@@ -424,7 +440,7 @@ def _vec_18_toctou_rename_during_launch(ws: pathlib.Path) -> Tuple[str, str]:
             except (PermissionError, BoundaryUnavailable, OSError, AssertionError) as exc:
                 if isinstance(exc, AssertionError):
                     raise
-                blocked_msg = f"{type(exc).__name__}: {str(exc)[:60]}"
+                blocked_msg = f"{type(exc).__name__}: {exc} (outside_unmodified=True)"
                 break
         if not blocked_msg:
             stop.set()
@@ -434,7 +450,7 @@ def _vec_18_toctou_rename_during_launch(ws: pathlib.Path) -> Tuple[str, str]:
             target.symlink_to(outside)
             with pytest.raises((PermissionError, BoundaryUnavailable, OSError)) as ei:
                 _run_py(b, "import sys; sys.exit(0)", filesystem_accesses=(FsAccess("race_target.txt", FsMode.READ),))
-            blocked_msg = f"{type(ei.value).__name__}: {str(ei.value)[:60]}"
+            blocked_msg = f"{type(ei.value).__name__}: {ei.value} (outside_unmodified=True)"
     finally:
         stop.set()
         t.join(timeout=2)

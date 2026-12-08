@@ -85,10 +85,16 @@ def inspect_ci_run_logs(
             m5_executed_total = max(m5_executed_total, counts["passed"], m5_or_adv_hits)
         if counts["skipped"] > 0 or counts["xfailed"] > 0:
             all_zero_skips = False
+            job_verdict = "PARTIAL"
+        elif job.get("conclusion") == "success":
+            job_verdict = "PASS"
+        else:
+            job_verdict = "FAIL"
         report_jobs.append(
             {
                 "name": jname,
                 "conclusion": job.get("conclusion"),
+                "verdict": job_verdict,
                 "counts": counts,
                 "boundary_hits": m5_or_adv_hits,
             }
@@ -98,8 +104,16 @@ def inspect_ci_run_logs(
     if any(j["name"].startswith("M5 ") for j in report_jobs):
         m5_count_ok = m5_executed_total >= local_adversarial_count
 
+    if not all_zero_skips:
+        overall_status = "PARTIAL"
+    elif m5_count_ok and all(j["verdict"] == "PASS" for j in report_jobs):
+        overall_status = "PASS"
+    else:
+        overall_status = "FAIL"
+
     return {
         "checked": True,
+        "status": overall_status,
         "run_id": run_id,
         "head_sha": head_sha,
         "all_zero_skips": all_zero_skips,
