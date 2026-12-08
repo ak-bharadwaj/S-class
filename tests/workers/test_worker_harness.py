@@ -31,7 +31,7 @@ def _make_sample_authorized_request(
     fencing_token: int = 1,
     filesystem_accesses: Sequence[S.FsAccess] = (),
 ) -> S.AuthorizedWorkRequest:
-    zero_dig = S.Digest("sha256:" + "0" * 64)
+    sample_dig = S.digest("sclass/test-worker-harness/v1", request_id)
     z_budget = S.ResourceBudget(0, 0, 0, 30000, 0, 0, 0, 0, 0, 0, 0)
     req_eff = S.RequestedEffect(
         filesystem=tuple(filesystem_accesses),
@@ -46,9 +46,10 @@ def _make_sample_authorized_request(
     scope = S.EffectScope((), (), (), S.FrozenMap.from_items(), ".", (), (), z_budget)
     sb = S.StateBinding(
         "ws-1", "rev-1", "wg-1", "policy-v1", "ws-snap-1",
-        zero_dig, zero_dig, "budget-1", 1, "epoch-1", zero_dig
+        sample_dig, sample_dig, "budget-1", 1, "epoch-1", sample_dig
     )
-    proposal = S.WorkProposal("prop-1", "node-1", zero_dig, sb, zero_dig, req_eff)
+    sb_dig = S.state_binding_digest(sb)
+    proposal = S.WorkProposal("prop-1", "node-1", sample_dig, sb, sample_dig, req_eff)
     exe_path = Path(sys.executable)
     exe_dig = LinuxExecutionBoundary._file_digest(exe_path)
     ex_id = S.ExecutionIdentity(
@@ -56,13 +57,13 @@ def _make_sample_authorized_request(
         exe_dig, exe_dig, 1000, ()
     )
     ex_lease = S.ExecutionLease(
-        "lease-1", "ws", "node-1", zero_dig, 1, "attempt-1",
-        zero_dig, "lineage-1", "res-1", "snap-1", zero_dig,
+        "lease-1", "ws", "node-1", sample_dig, 1, "attempt-1",
+        sample_dig, "lineage-1", "res-1", "snap-1", sample_dig,
         "auth-lease-1", "rev-1", "pol-1", "worker-1", ex_id,
-        zero_dig, "rev-1", fencing_token, S.UtcInstant(1), S.UtcInstant(1000)
+        sb_dig, "rev-1", fencing_token, S.UtcInstant(1), S.UtcInstant(1000)
     )
     auth_claims = S.AuthorizationLeaseClaims(
-        "auth-lease-1", "dec-1", zero_dig, zero_dig, "pol-1", (),
+        "auth-lease-1", "dec-1", sample_dig, sample_dig, "pol-1", (),
         "ws", "snap-1", "worker-1", "nonce-1", "issuer-1",
         S.UtcInstant(1), S.UtcInstant(1000)
     )
@@ -72,17 +73,17 @@ def _make_sample_authorized_request(
         4000,
         S.ContextItem(
             "rm", S.ContextItemKind.REPO_MAP, "s", None, None, None,
-            zero_dig, S.DataClassification.INTERNAL, S.TrustLevel.TRUSTED, 1, 100
+            sample_dig, S.DataClassification.INTERNAL, S.TrustLevel.TRUSTED, 1, 100
         ),
         (), "ob-1", (), (),
         S.TokenUsage(0, 0, 0, 0, 100, 100, 0),
-        S.RedactionReport("pol", (), 0, zero_dig), "c1"
+        S.RedactionReport("pol", (), 0, sample_dig), "c1"
     )
 
     return S.AuthorizedWorkRequest(
-        request_id, "node-1", 1, "attempt-1", "lineage-1", "res-1", zero_dig,
+        request_id, "node-1", 1, "attempt-1", "lineage-1", "res-1", sample_dig,
         "obl-1", frozenset({"obl-1"}), "action", S.ActionType.CODE_EDIT,
-        req_eff, scope, ctx_pkg, (), proposal, auth_lease, ex_lease, zero_dig, zero_dig
+        req_eff, scope, ctx_pkg, (), proposal, auth_lease, ex_lease, sb_dig, sample_dig
     )
 
 
