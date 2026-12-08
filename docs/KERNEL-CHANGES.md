@@ -15,10 +15,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `d1c9d0509cf4204275d383962686b64bbec03d7546bd50d96f23410a7c54226b` | Declared Block 4 Runtime Errata E-RT-8..E-RT-12 Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4` | Declared Block 4 Runtime Errata E-RT-8..E-RT-16 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: d1c9d0509cf4204275d383962686b64bbec03d7546bd50d96f23410a7c54226b
+BASELINE_20_RUNTIME_SHA256: cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
