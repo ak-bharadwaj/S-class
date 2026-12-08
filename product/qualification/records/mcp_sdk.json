@@ -1,0 +1,22 @@
+{
+  "_header": {
+    "block": "Block 5",
+    "task": "T6",
+    "status": "BLOCKED",
+    "reason": "NO_HASH_LOCKED_MCP_PACKAGE_IN_REPO_LOCKS",
+    "evidence": [
+      "requirements-linux.txt: 0 mcp package entries",
+      "requirements.txt: 0 mcp package entries",
+      "requirements-audit.txt: 0 mcp package entries",
+      "constraints.txt: 0 mcp package entries",
+      "pyproject.toml: 0 mcp package dependencies",
+      "importlib.util.find_spec('mcp') returned None in offline venv"
+    ]
+  },
+  "adapter_id": "mcp_sdk",
+  "qualification_status": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "conformance_passed": false,
+  "wire_fallback_active": true,
+  "wire_fallback_module": "src/sclass/mcp/wire"
+}

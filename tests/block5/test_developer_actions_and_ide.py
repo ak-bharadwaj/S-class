@@ -1,0 +1,528 @@
+"""Tests for WI-123 Developer Actions (ControlPlane), Notifications, IDE Fallback Matrix & T6 BLOCKED."""
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+import time
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+for _p in (REPO_ROOT, REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import sclass_semantics_v6_0_1 as S  # noqa: E402
+from sclass_runtime_v6_0_1 import (  # noqa: E402
+    SClassControlPlane,
+    SQLiteEventStore,
+    _commit_for_events,
+    _object_without_signature,
+    command_signature_message,
+)
+from sclass.guidance.developer_actions import (  # noqa: E402
+    DeveloperActionService,
+    IDEFallbackMatrix,
+    IDEHostCapabilityDeclaration,
+    NotificationProjector,
+    PrincipalDirectory,
+    PrincipalRecord,
+)
+from sclass.product.gate import GateOutput, GateState  # noqa: E402
+from sclass.qualification.adapter_registry import load_qualified_adapters  # noqa: E402
+from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
+
+
+def _register_ed25519_key(cp: SClassControlPlane, *, trust_root: str, key_id: str) -> Ed25519PrivateKey:
+    priv = Ed25519PrivateKey.generate()
+    pub = priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    cp.keys.add_root(trust_root)
+    cp.keys.register(key_id, trust_root, pub)
+    return priv
+
+
+def _sign_cmd(cmd: S.Command, priv: Ed25519PrivateKey, *, key_id: str, trust_root: str) -> S.Command:
+    msg = command_signature_message(cmd)
+    sig = S.SignatureBlock("ed25519", key_id, trust_root, "c1", priv.sign(msg))
+    return S.replace(cmd, actor_signature=sig)
+
+
+def _sign_artifact(obj: object, domain: str, priv: Ed25519PrivateKey, *, key_id: str, trust_root: str) -> S.SignatureBlock:
+    msg = S.signature_preimage(domain, _object_without_signature(obj))
+    return S.SignatureBlock("ed25519", key_id, trust_root, "c1", priv.sign(msg))
+
+
+def _append_genesis_seed(store: SQLiteEventStore, ws_id: str, *, approver_id: str) -> S.UtcInstant:
+    now_ns = time.time_ns()
+    ts_issue = S.UtcInstant(now_ns)
+    d1 = S.digest("sclass/wi123-seed/v1", ws_id)
+    target_snap = S.TargetSnapshot(
+        snapshot_id="snap-dev-1",
+        workspace_id=ws_id,
+        repository_identity_digest=d1,
+        workspace_state_digest=d1,
+        dependency_lock_digest=None,
+        generated_state_digest=None,
+        untracked_manifest_digest=d1,
+        environment_digest=d1,
+        toolchain_digest=d1,
+        external_state_reference_digests=(),
+        dependency_digests=S.FrozenMap.from_items(),
+        target_policy_version="6.0.1",
+        created_at=ts_issue,
+    )
+    es = S.EngineeringSnapshot(
+        "es-dev-1",
+        1,
+        d1,
+        S.ContentManifestState(d1, 1),
+        "wm-dev-1",
+        "6.0.1",
+        "sclass-classifier-v1",
+        "6.0.1",
+        "python-3.13",
+        d1,
+    )
+    si = S.StructuredIntent(1, "verify developer action plane", ("a.py",), (), ("a.py",), ("pass",))
+    obj_rev = S.ObjectiveRevision("rev-dev-1", 1, si, (), (), (), es, None)
+    obj = S.CanonicalObjective("obj-dev-1", ws_id, (obj_rev,))
+
+    z_budget = S.ResourceBudget(10, 1024, 1000, 60000, 100000, 64, 100, 1000, 10, 1000, 10)
+    indep = S.IndependenceProfile(
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+    )
+    ctrl_prof = S.ControlProfile(S.AuthorizationMode.AUTO, S.IsolationLevel.PROCESS, (), indep, 3, True)
+    profiles = S.FrozenMap.from_items(((t, ctrl_prof) for t in S.RiskTier))
+    waiver_rules = S.WaiverRules((approver_id,), 10**9, False)
+    pol = S.Policy(
+        "pol-dev-1",
+        "6.0.1",
+        S.RiskMapping("rm-1", (), profiles),
+        S.AuthorizationRules(60000, 60000, ("worker",), False, ()),
+        S.EvidenceRules((), False, 1024),
+        S.RetryRules(3, 1),
+        S.BudgetRules(z_budget, 5000),
+        S.ProviderEgressPolicy((), S.DataClassification.SECRET, (), False, True),
+        S.ReleaseRules(("test",), (), True, 1000),
+        waiver_rules,
+        S.DependencyRules(False, True),
+        S.DataClassificationPolicy(S.DataClassification.PUBLIC, ()),
+        S.RedactionPolicy((), "[R]", False),
+        S.RetentionPolicy(1, 1, 1),
+        S.TelemetryPrivacyPolicy((), True, True),
+        1,
+        "floor-1",
+        S.Digest("sha256:" + "f" * 64),
+    )
+    pol_dig = S.digest("sclass/policy/v1", pol)
+    contract = S.AcceptanceContract(
+        contract_id="ctr-1",
+        obligation_id="obl-1",
+        revision=1,
+        required_evidence=(
+            S.RequiredEvidence("perf-bench", S.EvidenceKind.PERFORMANCE, "bench-v1", indep, (), True, 1),
+        ),
+        composition=S.EvidenceComposition(S.CompositionMode.ALL_OF, 0),
+        waiver_rules=waiver_rules,
+        authored_by=S.Authority.USER,
+    )
+    obligation = S.Obligation(
+        obligation_id="obl-1",
+        objective_id="obj-dev-1",
+        revision=1,
+        description="Benchmark latency check",
+        kind=S.ObligationKind.PERFORMANCE,
+        risk_tier=S.RiskTier.MODERATE,
+        status=S.ObligationStatus.PENDING,
+        depends_on=frozenset(),
+        acceptance_contract_id="ctr-1",
+        satisfied_by=None,
+    )
+    sys_actor = S.ActorIdentity("system", S.ActorKind.SYSTEM, None)
+
+    seed_items = [
+        (S.EventType.OBJECTIVE_CREATED, "obj-dev-1", S.FrozenMap.from_items((("objective", obj),))),
+        (S.EventType.POLICY_ACTIVATED, "pol-dev-1", S.FrozenMap.from_items((("policy", pol), ("policy_digest", pol_dig)))),
+        (S.EventType.WORKSPACE_ROLLED_BACK, "snap-dev-1", S.FrozenMap.from_items((("target_snapshot", target_snap),))),
+        (S.EventType.ACCEPTANCE_CONTRACT_REVISED, "ctr-1", S.FrozenMap.from_items((("acceptance_contract", contract), ("contract_id", "ctr-1")))),
+        (S.EventType.OBLIGATION_CREATED, "obl-1", S.FrozenMap.from_items((("obligation", obligation), ("obligation_id", "obl-1")))),
+    ]
+    st = store._load_canonical_state(ws_id)
+    for idx, (ev_type, agg_id, payload) in enumerate(seed_items, start=1):
+        ev = S.CanonicalEvent.create(
+            f"evt-seed-{idx}",
+            f"commit-seed-{idx}",
+            ws_id,
+            idx,
+            ev_type,
+            S.EVENT_SCHEMA_VERSION,
+            agg_id,
+            sys_actor,
+            "seed-causation",
+            "seed-correlation",
+            payload,
+            st.event_head_hash,
+            "6.0.1",
+            S.REDUCER_VERSION,
+            ts_issue,
+        )
+        derived = S.REFERENCE_REDUCER.reduce(st, ev)
+        commit = _commit_for_events((ev,), st, derived, f"commit-seed-{idx}", ts_issue)
+        store.append_batch_in_transaction((ev,), commit, st.event_head_hash)
+        st = derived
+    return ts_issue
+
+
+def test_wi123_all_four_developer_actions_via_control_plane_and_agent_rejected(tmp_path: pathlib.Path) -> None:
+    """approve, waive, escalate, reject route strictly via ControlPlane + verify replay-from-genesis."""
+    ws_id = "ws-dev-actions"
+    db_path = tmp_path / "dev_actions.sqlite"
+    store = SQLiteEventStore(str(db_path))
+    cp = SClassControlPlane(store)
+    reg_auth = test_only_registry_authority()
+
+    try:
+        human_priv = _register_ed25519_key(cp, trust_root="root-human", key_id="key-human-1")
+        agent_priv = _register_ed25519_key(cp, trust_root="root-agent", key_id="key-agent-1")
+        ts_seed = _append_genesis_seed(store, ws_id, approver_id="human-approver-1")
+
+        pdir = PrincipalDirectory(
+            (
+                PrincipalRecord("human-approver-1", S.ActorKind.HUMAN, "human-approver-1", "key-human-1", is_agent=False),
+            )
+        )
+        svc = DeveloperActionService(cp, pdir)
+        human_actor = S.ActorIdentity("human-approver-1", S.ActorKind.HUMAN, None)
+        agent_actor = S.ActorIdentity("agent-worker-1", S.ActorKind.WORKER, "exec-agent-1")
+
+        # 1. approve (APPROVAL_RECORDED) - Agent rejected BEFORE ControlPlane, Human succeeds
+        st_cur = store._load_canonical_state(ws_id)
+        base_sig = S.SignatureBlock("ed25519", "key-human-1", "root-human", "c1", b"\x00" * 64)
+        app_unsigned = S.ApprovalRecord(
+            "app-1",
+            S.ApprovalKind.DUAL_AUTHORIZATION,
+            "human-approver-1",
+            "APPROVER",
+            ws_id,
+            S.target_snapshot_digest(st_cur.target_snapshot),
+            "6.0.1",
+            S.digest("sclass/approval-scope/v1", "scope-1"),
+            ts_seed,
+            S.UtcInstant(ts_seed.epoch_ns + 600_000_000_000),
+            base_sig,
+        )
+        app_sig = _sign_artifact(app_unsigned, "sclass/approval-signed-payload/v1", human_priv, key_id="key-human-1", trust_root="root-human")
+        app_rec = S.replace(app_unsigned, signature=app_sig)
+        app_set = S.ApprovalSet(
+            "aset-1",
+            S.ApprovalKind.DUAL_AUTHORIZATION,
+            ws_id,
+            app_rec.target_digest,
+            "6.0.1",
+            app_rec.scope_digest,
+            1,
+            (app_rec,),
+            "human-requester-1",
+        )
+        app_ver = S.SignatureVerificationRecord(
+            "app-1",
+            S.approval_signed_payload_digest(app_rec),
+            S.signature_block_digest(app_sig),
+            "key-human-1",
+            S.SignatureVerificationResult.VALID,
+            ts_seed,
+        )
+        app_payload = S.FrozenMap.from_items((
+            ("approval_id", "app-1"),
+            ("approval_record", app_rec),
+            ("approval_set", app_set),
+            ("signature_verification", app_ver),
+        ))
+
+        cmd_agent_app = _sign_cmd(
+            S.Command(
+                command_id="cmd-agent-app",
+                workspace_id=ws_id,
+                actor=agent_actor,
+                event_type=S.EventType.APPROVAL_RECORDED,
+                payload=app_payload,
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="app-1",
+            ),
+            agent_priv,
+            key_id="key-agent-1",
+            trust_root="root-agent",
+        )
+        out_agent_app = svc.approve(principal_id="agent-worker-1", command=cmd_agent_app, registry_authority=reg_auth)
+        assert out_agent_app.authorized is False
+        assert out_agent_app.reason_code == "NOT_AUTHORIZED"
+        assert out_agent_app.event_head_sequence == st_cur.event_sequence
+        assert out_agent_app.pd_ch7_013.state == GateState.MISSING
+
+        # Forged actor signature on human principal rejected by ControlPlane (0 events appended)
+        cmd_bad_sig = S.Command(
+            command_id="cmd-bad-app",
+            workspace_id=ws_id,
+            actor=human_actor,
+            event_type=S.EventType.APPROVAL_RECORDED,
+            payload=app_payload,
+            expected_head=st_cur.event_head_hash,
+            actor_signature=S.SignatureBlock("ed25519", "key-human-1", "root-human", "c1", b"\x01" * 64),
+            aggregate_id="app-1",
+        )
+        out_bad_sig = svc.approve(principal_id="human-approver-1", command=cmd_bad_sig, registry_authority=reg_auth)
+        assert out_bad_sig.authorized is False
+        assert out_bad_sig.reason_code == "CONTROL_PLANE_DENIED"
+        assert store._load_canonical_state(ws_id).event_sequence == st_cur.event_sequence
+
+        # Valid human approve -> APPLIED & replayed from genesis
+        cmd_ok_app = _sign_cmd(
+            S.Command(
+                command_id="cmd-ok-app",
+                workspace_id=ws_id,
+                actor=human_actor,
+                event_type=S.EventType.APPROVAL_RECORDED,
+                payload=app_payload,
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="app-1",
+            ),
+            human_priv,
+            key_id="key-human-1",
+            trust_root="root-human",
+        )
+        out_ok_app = svc.approve(principal_id="human-approver-1", command=cmd_ok_app, registry_authority=reg_auth)
+        assert out_ok_app.authorized is True
+        assert out_ok_app.replay_verified is True
+        assert out_ok_app.event_head_sequence == st_cur.event_sequence + 1
+        assert out_ok_app.pd_ch7_013.state == GateState.SATISFIED
+
+        # 2. waive (WAIVER_GRANTED) - routed to ControlPlane; agent rejected, human hits frozen ObligationStatus transition gap
+        st_cur = store._load_canonical_state(ws_id)
+        waiver_unsigned = S.AcceptedRiskWaiver(
+            "waiver-1",
+            "obl-1",
+            (S.EvidenceKind.PERFORMANCE,),
+            S.RequestedEffect((), (), (), S.FrozenMap.from_items(), (), (), S.ResourceBudget(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), None),
+            "6.0.1",
+            "rev-dev-1",
+            ws_id,
+            "human-approver-1",
+            "aset-1",
+            "Benchmark tolerance accepted",
+            ts_seed,
+            S.UtcInstant(ts_seed.epoch_ns + 500_000_000_000),
+            base_sig,
+        )
+        waiver_sig = _sign_artifact(waiver_unsigned, "sclass/waiver-signed-payload/v1", human_priv, key_id="key-human-1", trust_root="root-human")
+        waiver = S.replace(waiver_unsigned, signature=waiver_sig)
+        waiver_ver = S.SignatureVerificationRecord(
+            "waiver-1",
+            S.waiver_signed_payload_digest(waiver),
+            S.signature_block_digest(waiver_sig),
+            "key-human-1",
+            S.SignatureVerificationResult.VALID,
+            ts_seed,
+        )
+        waiver_payload = S.FrozenMap.from_items((
+            ("waiver_id", "waiver-1"),
+            ("waiver", waiver),
+            ("signature_verification", waiver_ver),
+        ))
+        cmd_agent_waive = _sign_cmd(
+            S.Command(
+                command_id="cmd-agent-waive",
+                workspace_id=ws_id,
+                actor=agent_actor,
+                event_type=S.EventType.WAIVER_GRANTED,
+                payload=waiver_payload,
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="obl-1",
+            ),
+            agent_priv,
+            key_id="key-agent-1",
+            trust_root="root-agent",
+        )
+        out_agent_waive = svc.waive(principal_id="agent-worker-1", command=cmd_agent_waive, registry_authority=reg_auth)
+        assert out_agent_waive.authorized is False
+        assert out_agent_waive.reason_code == "NOT_AUTHORIZED"
+        assert store._load_canonical_state(ws_id).event_sequence == st_cur.event_sequence
+
+        cmd_ok_waive = _sign_cmd(
+            S.Command(
+                command_id="cmd-ok-waive",
+                workspace_id=ws_id,
+                actor=human_actor,
+                event_type=S.EventType.WAIVER_GRANTED,
+                payload=waiver_payload,
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="obl-1",
+            ),
+            human_priv,
+            key_id="key-human-1",
+            trust_root="root-human",
+        )
+        out_waive = svc.waive(principal_id="human-approver-1", command=cmd_ok_waive, registry_authority=reg_auth)
+        assert out_waive.authorized is False
+        assert out_waive.reason_code == "FROZEN_REDUCER_REJECTED"
+        assert "illegal ObligationStatus transition PENDING->WAIVED" in out_waive.detail
+        assert store._load_canonical_state(ws_id).event_sequence == st_cur.event_sequence
+        assert out_waive.pd_ch7_013.state == GateState.MISSING
+
+        # 3. escalate (DECISION_CREATED)
+        st_cur = store._load_canonical_state(ws_id)
+        dec = S.Decision(
+            "dec-esc-1",
+            "Escalate architecture change to owner?",
+            (S.DecisionOption("opt-hold", "Hold release", 10, 9000),),
+            "opt-hold",
+            "Requires owner sign-off",
+            (),
+            (),
+            "6.0.1",
+            "escalation",
+            (),
+            None,
+            "human-approver-1",
+        )
+        cmd_esc = _sign_cmd(
+            S.Command(
+                command_id="cmd-ok-esc",
+                workspace_id=ws_id,
+                actor=human_actor,
+                event_type=S.EventType.DECISION_CREATED,
+                payload=S.FrozenMap.from_items((("decision", dec),)),
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="dec-esc-1",
+            ),
+            human_priv,
+            key_id="key-human-1",
+            trust_root="root-human",
+        )
+        out_esc = svc.escalate(principal_id="human-approver-1", command=cmd_esc, registry_authority=reg_auth)
+        assert out_esc.authorized is True
+        assert out_esc.replay_verified is True
+        assert out_esc.pd_ch7_013.state == GateState.SATISFIED
+
+        # 4. reject (DECISION_OUTCOME_RECORDED with outcome_status="REJECTED")
+        st_cur = store._load_canonical_state(ws_id)
+        rej_out = S.DecisionOutcome("dec-esc-1", "REJECTED", 0, 0, ts_seed)
+        cmd_rej = _sign_cmd(
+            S.Command(
+                command_id="cmd-ok-rej",
+                workspace_id=ws_id,
+                actor=human_actor,
+                event_type=S.EventType.DECISION_OUTCOME_RECORDED,
+                payload=S.FrozenMap.from_items((("outcome", rej_out),)),
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="dec-esc-1",
+            ),
+            human_priv,
+            key_id="key-human-1",
+            trust_root="root-human",
+        )
+        out_rej = svc.reject(principal_id="human-approver-1", command=cmd_rej, registry_authority=reg_auth)
+        assert out_rej.authorized is True
+        assert out_rej.replay_verified is True
+        assert out_rej.pd_ch7_013.state == GateState.SATISFIED
+        committed = store.read(ws_id, 1, out_rej.event_head_sequence)
+        assert any(
+            e.event_type is S.EventType.DECISION_CREATED and e.payload["decision"].decision_id == "dec-esc-1"
+            for e in committed
+        )
+        assert any(
+            e.event_type is S.EventType.DECISION_OUTCOME_RECORDED and e.payload["outcome"].outcome_status == "REJECTED"
+            for e in committed
+        )
+    finally:
+        store.close()
+
+
+def test_wi123_notifications_dedup_and_reject_model_implied_approval() -> None:
+    """NotificationProjector builds deterministic deduped bytes from GateOutputs & rejects model messages."""
+    reg_auth = test_only_registry_authority()
+    g1 = GateOutput(state=GateState.SATISFIED, must_id="PD-CH7-016", detail="envelope ok")
+    g2 = GateOutput(state=GateState.BLOCKED_ON_HUMAN, must_id="PD-CH3-003", detail="needs confirmation")
+    projections = [
+        ("PD-CH7-016", "ENV_OK", g1),
+        ("PD-CH7-016", "ENV_OK", g1),  # duplicate tuple should deduplicate
+        ("PD-CH3-003", "HUMAN_CONF", g2),
+    ]
+    b1, d1, v1 = NotificationProjector.project(
+        projections,
+        binding_digest="sha256:" + "1" * 64,
+        model_text_source=False,
+        implies_approval_on_model_message=False,
+        registry_authority=reg_auth,
+    )
+    b2, d2, _v2 = NotificationProjector.project(
+        list(reversed(projections)),
+        binding_digest="sha256:" + "1" * 64,
+        model_text_source=False,
+        implies_approval_on_model_message=False,
+        registry_authority=reg_auth,
+    )
+    assert v1.state == GateState.SATISFIED
+    assert b1 == b2 and d1 == d2
+    doc = json.loads(b1.decode("utf-8"))
+    assert doc["dedup_count"] == 2
+
+    # Model-authored text or implied approval fails closed
+    bad_b, bad_d, bad_v = NotificationProjector.project(
+        projections,
+        binding_digest="sha256:" + "1" * 64,
+        model_text_source=True,
+        implies_approval_on_model_message=True,
+        registry_authority=reg_auth,
+    )
+    assert bad_b is None and bad_d is None
+    assert bad_v.state == GateState.MISSING
+
+
+def test_wi123_ide_fallback_matrix_all_6_cells_plus_t6_blocked_record() -> None:
+    """All E0/E1/E2 x qualified/unqualified cells behave fail-closed; T6 MCP SDK stays honestly BLOCKED."""
+    reg_auth = test_only_registry_authority()
+    expected_modes = {
+        "E0": ("ADVISORY_READ_ONLY", False, False),
+        "E1": ("GUARDED_PATCH_VALIDATION", False, False),
+        "E2": ("QUALIFIED_HOST_ENFORCED", True, True),
+    }
+    for tier, (mode, intercept, claims) in expected_modes.items():
+        q = IDEFallbackMatrix.resolve(
+            IDEHostCapabilityDeclaration("vscode", "1.95", tier, host_qualified=True),
+            registry_authority=reg_auth,
+        )
+        assert q.verdict.state == GateState.SATISFIED
+        assert q.verification_status == "QUALIFIED_HOST"
+        assert q.effective_mode == mode
+        assert q.can_intercept_writes is intercept
+        assert q.claims_host_prevention is claims
+
+        u = IDEFallbackMatrix.resolve(
+            IDEHostCapabilityDeclaration("unknown-ide", "0.1", tier, host_qualified=False),
+            registry_authority=reg_auth,
+        )
+        assert u.verdict.state == GateState.MISSING
+        assert u.verification_status == "UNVERIFIED"
+        assert u.effective_mode == "ADVISORY_READ_ONLY"
+        assert u.can_intercept_writes is False
+        assert u.claims_host_prevention is False
+
+    # T6 honest BLOCKED verification
+    t6_rec = json.loads((REPO_ROOT / "product/qualification/records/mcp_sdk.json").read_text(encoding="utf-8"))
+    assert t6_rec["_header"]["status"] == "BLOCKED"
+    assert t6_rec["qualification_status"] == "UNVERIFIED"
+    assert t6_rec["conformance_passed"] is False
+    assert load_qualified_adapters() == {}
