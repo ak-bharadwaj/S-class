@@ -24,6 +24,7 @@ import sqlite3
 import subprocess
 import tempfile
 import time
+import types
 import uuid
 
 try:
@@ -63,9 +64,10 @@ class SQLiteEventStore(S.SQLiteEventStore):
         if "fault_injector" in kwargs:
             raise TypeError("Production SQLiteEventStore does not accept fault_injector; use TestSQLiteEventStore for fault injection testing")
         if sys.platform == "win32" and path.startswith("file:"):
-            super().__init__(":memory:")
-        else:
-            super().__init__(path)
+            raise BoundaryUnavailable(
+                f"SQLite file: URI is unsupported on win32; refusing silent :memory: downgrade for {path!r}"
+            )
+        super().__init__(path)
         self._db.execute("PRAGMA journal_mode = WAL;")
         self._db.execute("PRAGMA synchronous = FULL;")
         self._db.execute("PRAGMA foreign_keys = ON;")
@@ -197,26 +199,40 @@ def _stable_id(prefix: str, payload: Any) -> str:
 def _commit_for_events(events: tuple[CanonicalEvent, ...], previous: EngineeringState, derived: EngineeringState, commit_id: str, now: UtcInstant) -> CommitRecord:
     participants=[e.event_id for e in events] + [f"state:{previous.workspace_id}"]
     hashes=[e.event_hash for e in events] + [engineering_state_digest(derived)]
-    types=["event"]*len(events)+["state"]
-    provisional=CommitRecord(
+    types_list=["event"]*len(events)+["state"]
+    cd=commit_record_digest(types.SimpleNamespace(
         commit_id=commit_id,
         workspace_id=previous.workspace_id,
         participant_ids=tuple(participants),
         participant_hashes=tuple(hashes),
-        participant_types=tuple(types),
+        participant_types=tuple(types_list),
+        previous_head=previous.event_head_hash,
+        resulting_head=events[-1].event_hash,
+        resulting_state_revision=derived.state_revision,
+        resulting_state_digest=engineering_state_digest(derived),
+        event_sequence_start=events[0].event_sequence,
+        event_sequence_end=events[-1].event_sequence,
+        schema_version=COMMIT_SCHEMA_VERSION,
+        state=CommitState.COMMITTED,
+    ))
+    return CommitRecord(
+        commit_id=commit_id,
+        workspace_id=previous.workspace_id,
+        participant_ids=tuple(participants),
+        participant_hashes=tuple(hashes),
+        participant_types=tuple(types_list),
         previous_head=previous.event_head_hash,
         resulting_head=events[-1].event_hash,
         resulting_state_revision=derived.state_revision,
         event_sequence_start=events[0].event_sequence,
         event_sequence_end=events[-1].event_sequence,
         schema_version=COMMIT_SCHEMA_VERSION,
-        commit_digest=Digest("sha256:"+"0"*64),
+        commit_digest=cd,
         state=CommitState.COMMITTED,
         prepared_at_epoch_ns=now.epoch_ns,
         committed_at_epoch_ns=now.epoch_ns,
         resulting_state_digest=engineering_state_digest(derived),
     )
-    return replace(provisional, commit_digest=commit_record_digest(provisional))
 
 
 def _make_event(previous: EngineeringState, event_type: EventType, aggregate_id: str, payload: FrozenMap,
@@ -1160,6 +1176,8 @@ class SClassControlPlane:
             return CommandResult(RuntimeDisposition.IDEMPOTENT_REPLAY,command.command_id,head,existing[4])
         if command.actor.kind in (ActorKind.SYSTEM, ActorKind.VERIFIER) and not internal:
             return CommandResult(RuntimeDisposition.DENIED,command.command_id,None,"privileged actor requires authenticated internal ingress")
+        if command.event_type is EventType.RETRY_CONSUMED:
+            return CommandResult(RuntimeDisposition.DENIED,command.command_id,None,"direct RETRY_CONSUMED events are prohibited; use consume_retry_canonical")
         if command.actor.kind != ActorKind.SYSTEM:
             if command.actor_signature is None: return CommandResult(RuntimeDisposition.DENIED,command.command_id,None,"authenticated actor signature required")
             verification=self.keys.verify_current(command.actor_signature,command_signature_message(command),_now())
@@ -1252,15 +1270,55 @@ class SClassControlPlane:
             except Exception:pass
             raise
 
+    @staticmethod
+    def _validate_canonical_retry_budget_id(budget_id: str) -> None:
+        if not isinstance(budget_id, str) or not budget_id or ":" in budget_id or "@" in budget_id:
+            raise ValueError(f"non-canonical retry budget_id: {budget_id!r}")
+
+    @staticmethod
+    def _latest_canonical_retry_budget(state: EngineeringState, budget_id: str) -> Optional[RetryBudget]:
+        matches=[rb for rb in state.retry_budgets.values() if isinstance(rb, RetryBudget) and rb.budget_id == budget_id]
+        if not matches:
+            return None
+        return max(matches, key=lambda b: b.version)
+
+    def register_retry_budget_canonical(self, workspace_id: str, budget: RetryBudget, *, now: Optional[UtcInstant]=None) -> RetryBudget:
+        """Register initial RetryBudget in canonical history and SQLite projection."""
+        now=now or _now()
+        self._validate_canonical_retry_budget_id(budget.budget_id)
+        if budget.consumed != 0 or budget.version != 0 or budget.max_retries < 0:
+            raise ValueError("initial canonical RetryBudget requires consumed=0, version=0, max_retries>=0")
+        self.store.begin_immediate()
+        try:
+            state=self.store._load_canonical_state(workspace_id)
+            if self._latest_canonical_retry_budget(state, budget.budget_id) is not None:
+                raise ValueError(f"retry budget {budget.budget_id!r} already registered")
+            commit_id=_stable_id("commit",("retry-init",budget.budget_id,state.event_head_hash))
+            event=_make_event(state,EventType.RETRY_CONSUMED,budget.budget_id,
+                              FrozenMap.from_items((("retry_budget",budget),("budget_id",budget.budget_id))),
+                              ActorIdentity("system",ActorKind.SYSTEM,None),state.policy_version,commit_id=commit_id,recorded_at=now)
+            derived=REFERENCE_REDUCER.reduce(state,event)
+            commit=_commit_for_events((event,),state,derived,commit_id,now)
+            self.retries.project_from_canonical_in_transaction(budget)
+            result,_head=self.store.append_batch_in_transaction((event,),commit,state.event_head_hash)
+            if result is not AppendResult.APPENDED: raise ValueError("retry registration canonical append failed")
+            self.store.commit_transaction()
+            return budget
+        except Exception:
+            try:self.store.rollback_transaction()
+            except Exception:pass
+            raise
+
     def consume_retry_canonical(self, workspace_id: str, budget_id: str, failure_fingerprint: Digest, *, now: Optional[UtcInstant]=None) -> RetryBudget:
         """Consume retry budget from canonical state; runtime table is only a projection."""
         now=now or _now()
+        self._validate_canonical_retry_budget_id(budget_id)
         if not _budget_fingerprint_ok(failure_fingerprint):
             raise ValueError("invalid retry failure fingerprint")
         self.store.begin_immediate()
         try:
             state=self.store._load_canonical_state(workspace_id)
-            budget=state.retry_budgets.get(budget_id)
+            budget=self._latest_canonical_retry_budget(state, budget_id)
             if budget is None: raise KeyError(budget_id)
             max_same=state.active_policy.retry_rules.max_same_failure if state.active_policy is not None else budget.max_retries
             if budget.consumed >= budget.max_retries:
@@ -1269,9 +1327,12 @@ class SClassControlPlane:
             if same > max_same:
                 raise ValueError("retry convergence guard exhausted")
             updated=replace(budget,consumed=budget.consumed+1,same_failure_count=same,last_failure_fingerprint=failure_fingerprint,version=budget.version+1)
+            # Frozen semantics (sclass_semantics_v6_0_1.py:3802) uses fmap_insert_immutable on state.retry_budgets;
+            # use a distinct versioned map slot when budget_id already exists while keeping updated.budget_id canonical.
+            storage_key=budget_id if budget_id not in state.retry_budgets else f"{budget_id}@v{updated.version}"
             commit_id=_stable_id("commit",("retry",budget_id,updated.version,state.event_head_hash))
             event=_make_event(state,EventType.RETRY_CONSUMED,budget_id,
-                              FrozenMap.from_items((("retry_budget",updated),("budget_id",budget_id))),
+                              FrozenMap.from_items((("retry_budget",updated),("budget_id",storage_key))),
                               ActorIdentity("system",ActorKind.SYSTEM,None),state.policy_version,commit_id=commit_id,recorded_at=now)
             derived=REFERENCE_REDUCER.reduce(state,event)
             commit=_commit_for_events((event,),state,derived,commit_id,now)
@@ -1463,7 +1524,7 @@ class SQLiteRetryBudgetStore:
 
 
 def _budget_fingerprint_ok(value: Digest) -> bool:
-    return isinstance(value,Digest) and _is_digest_value(value)
+    return isinstance(value, str) and S._is_digest_value(value)
 
 
 class SQLiteBreakGlassLedger:
@@ -1620,6 +1681,8 @@ class LinuxExecutionBoundary:
         self._gate_capability=object()
         self._active_pids:set[int]=set()
         self.last_cgroup_events: dict[str, int] = {}
+        self.last_snapshot_vanished_eacces_count: int = 0
+        self.last_snapshot_vanished_eacces_notes: list[str] = []
         if cgroup_root is not None:
             self.cgroup_root=Path(cgroup_root).resolve()
         elif Path("/sys/fs/cgroup/sclass").exists():
@@ -1881,6 +1944,61 @@ class LinuxExecutionBoundary:
         cmd += normalized
         return cmd, tuple(source_fds), tuple(accesses)
 
+    CGROUP_QUIESCENCE_POLL_INTERVAL_SECONDS = 0.01
+    CGROUP_QUIESCENCE_DEADLINE_SECONDS = 2.0
+
+    @staticmethod
+    def _proc_stat_state(proc_dir: Path, pid: int) -> Optional[str]:
+        """Return single-character Linux /proc/<pid>/stat state, or None if process is absent."""
+        stat_path = proc_dir / str(pid) / "stat"
+        try:
+            stat_text = stat_path.read_text()
+        except (FileNotFoundError, ProcessLookupError):
+            return None
+        after = stat_text.rsplit(") ", 1)[1].split()
+        if not after:
+            raise ValueError(f"empty /proc/{pid}/stat fields")
+        return after[0]
+
+    @classmethod
+    def _classify_proc_liveness(cls, proc_dir: Path, pid: int) -> tuple[bool, bool]:
+        """Classify (is_alive_or_unprovable, permission_denied) for a PID using /proc/<pid>/stat and kill(0)."""
+        try:
+            state = cls._proc_stat_state(proc_dir, pid)
+        except PermissionError:
+            return True, True
+        except (OSError, ValueError, IndexError):
+            return True, False
+        if state is not None:
+            if state in ("Z", "X", "x"):
+                return False, False
+            return True, False
+        try:
+            os.kill(pid, 0)
+            return True, False
+        except ProcessLookupError:
+            return False, False
+        except PermissionError:
+            return True, True
+        except OSError as exc:
+            if getattr(exc, "errno", None) == errno.ESRCH:
+                return False, False
+            return True, False
+
+    @staticmethod
+    def _read_cgroup_populated(cgroup: Path) -> Optional[int]:
+        events_file = cgroup / "cgroup.events"
+        if not events_file.exists():
+            return None
+        try:
+            for line in events_file.read_text().splitlines():
+                parts = line.strip().split()
+                if len(parts) == 2 and parts[0] == "populated" and parts[1].isdigit():
+                    return int(parts[1])
+        except (PermissionError, OSError) as exc:
+            raise BoundaryUnavailable(f"failed to read cgroup.events: {exc}") from exc
+        return None
+
     def _snapshot_tree(
         self,
         root_pid: int,
@@ -1910,15 +2028,17 @@ class LinuxExecutionBoundary:
 
                 cgroup_pids = [int(p) for p in cgroup_text.split() if p.isdigit()]
                 alive_descendants = []
+                unprovable_pids = []
                 for p in cgroup_pids:
-                    if (p_dir / str(p)).exists():
+                    alive, perm_denied = self._classify_proc_liveness(p_dir, p)
+                    if alive:
                         alive_descendants.append(p)
-                    else:
-                        try:
-                            os.kill(p, 0)
-                            alive_descendants.append(p)
-                        except (ProcessLookupError, PermissionError):
-                            pass
+                    if perm_denied:
+                        unprovable_pids.append(p)
+                if unprovable_pids:
+                    raise BoundaryUnavailable(
+                        f"root process {root_pid} exited and descendant liveness is unprovable (PermissionError): {unprovable_pids}"
+                    )
                 if alive_descendants:
                     for p in alive_descendants:
                         try:
@@ -1934,10 +2054,42 @@ class LinuxExecutionBoundary:
                             pass
                         except OSError as exc:
                             raise BoundaryUnavailable(f"killpg failed on root PID {root_pid}: {exc}") from exc
-                    raise BoundaryUnavailable(
-                        f"root process {root_pid} exited but active descendants remain in cgroup: {alive_descendants}"
-                    )
-                return ()
+
+                populated = self._read_cgroup_populated(cgroup)
+                if not cgroup_pids and (populated is None or populated == 0):
+                    return ()
+                if not alive_descendants and populated is None:
+                    return ()
+
+                deadline = time.monotonic() + self.CGROUP_QUIESCENCE_DEADLINE_SECONDS
+                remaining_pids = list(cgroup_pids)
+                while True:
+                    if not remaining_pids and (populated is None or populated == 0):
+                        return ()
+                    if time.monotonic() >= deadline:
+                        raise BoundaryUnavailable(
+                            f"root process {root_pid} exited but active descendants remain in cgroup: {remaining_pids}"
+                        )
+                    time.sleep(self.CGROUP_QUIESCENCE_POLL_INTERVAL_SECONDS)
+                    try:
+                        cgroup_text = procs_file.read_text()
+                    except (PermissionError, OSError) as exc:
+                        raise BoundaryUnavailable(f"failed to read cgroup.procs during teardown poll: {exc}") from exc
+                    remaining_pids = [int(p) for p in cgroup_text.split() if p.isdigit()]
+                    populated = self._read_cgroup_populated(cgroup)
+                    for p in remaining_pids:
+                        alive, perm_denied = self._classify_proc_liveness(p_dir, p)
+                        if perm_denied:
+                            raise BoundaryUnavailable(
+                                f"root process {root_pid} exited and descendant liveness is unprovable (PermissionError): {[p]}"
+                            )
+                        if alive:
+                            try:
+                                os.kill(p, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                            except OSError as exc:
+                                raise BoundaryUnavailable(f"kill failed on descendant {p}: {exc}") from exc
             else:
                 if hasattr(os, "killpg"):
                     try:
@@ -1983,6 +2135,8 @@ class LinuxExecutionBoundary:
         except (PermissionError, OSError) as exc:
             raise BoundaryUnavailable(f"failed to iterate procfs directory {p_dir}: {exc}") from exc
 
+        self.last_snapshot_vanished_eacces_count = 0
+        self.last_snapshot_vanished_eacces_notes = []
         seen = {root_pid}
         queue = [root_pid]
         while queue:
@@ -1991,7 +2145,42 @@ class LinuxExecutionBoundary:
                 continue
             try:
                 exe_link = p_dir / str(pid) / "exe"
-                exe_path = Path(os.readlink(str(exe_link))).resolve()
+                exe_path = None
+                for _attempt in range(5):
+                    try:
+                        exe_path = Path(os.readlink(str(exe_link))).resolve()
+                        break
+                    except PermissionError as p_exc:
+                        time.sleep(0.005)
+                        if not (p_dir / str(pid)).exists():
+                            self.last_snapshot_vanished_eacces_count += 1
+                            self.last_snapshot_vanished_eacces_notes.append(f"pid={pid}:vanished_after_eacces")
+                            exe_path = None
+                            break
+                        if _attempt == 4:
+                            # TD-21: check whether target PID vanished/exited after EACCES vs remains live/unreadable.
+                            vanished = False
+                            try:
+                                st_char = self._proc_stat_state(p_dir, pid)
+                                if st_char in (None, "Z", "X", "x"):
+                                    vanished = True
+                            except PermissionError:
+                                vanished = False
+                            if not vanished and proc_dir is None:
+                                try:
+                                    os.kill(pid, 0)
+                                except ProcessLookupError:
+                                    vanished = True
+                                except OSError as k_exc:
+                                    if getattr(k_exc, "errno", None) == errno.ESRCH:
+                                        vanished = True
+                            if not vanished:
+                                raise p_exc
+                            self.last_snapshot_vanished_eacces_count += 1
+                            self.last_snapshot_vanished_eacces_notes.append(f"pid={pid}:vanished_after_eacces")
+                            exe_path = None
+                if exe_path is None:
+                    continue
                 exe_digest = self._file_digest(exe_path)
                 cmdline = (p_dir / str(pid) / "cmdline").read_bytes().split(b"\x00")[:-1]
                 argv_digest = digest("sclass/argv/v1", tuple(x.decode("utf-8", "replace") for x in cmdline))
@@ -2263,6 +2452,28 @@ class LinuxExecutionBoundary:
                     except OSError as exc:
                         if cleanup_err is None:
                             cleanup_err = BoundaryUnavailable(f"failed to read pids.events: {exc}")
+                cpu_stat = cgroup / "cpu.stat"
+                if cpu_stat.exists():
+                    try:
+                        for line in cpu_stat.read_text().splitlines():
+                            parts = line.strip().split()
+                            if len(parts) == 2 and parts[1].isdigit():
+                                cgroup_events[f"cpu.{parts[0]}"] = int(parts[1])
+                    except OSError as exc:
+                        if cleanup_err is None:
+                            cleanup_err = BoundaryUnavailable(f"failed to read cpu.stat: {exc}")
+                cpu_max_file = cgroup / "cpu.max"
+                if cpu_max_file.exists():
+                    try:
+                        parts = cpu_max_file.read_text().strip().split()
+                        if len(parts) >= 2:
+                            if parts[0].isdigit():
+                                cgroup_events["cpu.max_quota_us"] = int(parts[0])
+                            if parts[1].isdigit():
+                                cgroup_events["cpu.max_period_us"] = int(parts[1])
+                    except OSError as exc:
+                        if cleanup_err is None:
+                            cleanup_err = BoundaryUnavailable(f"failed to read cpu.max: {exc}")
                 try:
                     self._remove_cgroup(cgroup)
                 except Exception as exc:
@@ -2436,13 +2647,26 @@ class LocalQuiescenceAttestor:
             raise PermissionError("quiescence attestation requires provisioned boundary authority")
         boundary_id=_stable_id("boundary",(request.execution_lease.lease_id,request.execution_attempt_id))
         proof_id=_stable_id("q",(boundary_id,result.process_id,result.process_start_time_ns))
-        placeholder=SignatureBlock("ed25519",self.key_id,self.trust_root,"c1",b"\x00"*64)
-        unsigned=QuiescenceProof(proof_id,boundary_id,"linux-process-group",digest("sclass/execution-identity/v1",request.execution_lease.executable_identity),request.execution_lease.lease_id,request.execution_generation,request.execution_attempt_id,request.execution_lease.worker_identity,result.process_id,result.process_start_time_ns,_now(),Digest("sha256:"+"0"*64),self.key_id,placeholder)
-        pd=quiescence_proof_digest(unsigned)
-        msg=signature_preimage("sclass/quiescence-attestation/v3",(unsigned.proof_id,unsigned.boundary_id,unsigned.mechanism,unsigned.target_execution_identity_digest,unsigned.execution_lease_id,unsigned.execution_generation,unsigned.execution_attempt_id,unsigned.worker_identity,unsigned.process_id,unsigned.process_start_time_ns,unsigned.proven_at,pd))
+        proven_at=_now()
+        target_exec_dig=digest("sclass/execution-identity/v1",request.execution_lease.executable_identity)
+        pd=quiescence_proof_digest(types.SimpleNamespace(
+            proof_id=proof_id,
+            boundary_id=boundary_id,
+            mechanism="linux-process-group",
+            target_execution_identity_digest=target_exec_dig,
+            execution_lease_id=request.execution_lease.lease_id,
+            execution_generation=request.execution_generation,
+            execution_attempt_id=request.execution_attempt_id,
+            worker_identity=request.execution_lease.worker_identity,
+            process_id=result.process_id,
+            process_start_time_ns=result.process_start_time_ns,
+            proven_at=proven_at,
+            attestation_key_id=self.key_id,
+        ))
+        msg=signature_preimage("sclass/quiescence-attestation/v3",(proof_id,boundary_id,"linux-process-group",target_exec_dig,request.execution_lease.lease_id,request.execution_generation,request.execution_attempt_id,request.execution_lease.worker_identity,result.process_id,result.process_start_time_ns,proven_at,pd))
         sig=self.private.sign(msg)
         block=SignatureBlock("ed25519",self.key_id,self.trust_root,"c1",sig)
-        proof=replace(unsigned,proof_digest=pd,attestation_signature=block)
+        proof=QuiescenceProof(proof_id,boundary_id,"linux-process-group",target_exec_dig,request.execution_lease.lease_id,request.execution_generation,request.execution_attempt_id,request.execution_lease.worker_identity,result.process_id,result.process_start_time_ns,proven_at,pd,self.key_id,block)
         if not _verify_quiescence_attestation(self.keys,proof,_now()): raise PermissionError("boundary quiescence verification failed")
         return proof
 
@@ -2860,9 +3084,9 @@ class SubprocessWorker(WorkerContract):
                 filesystem_accesses: Sequence[FilesystemAccess] = ()) -> WorkResult:
         if isinstance(request, (WorkProposal, WorkNode)):
             raise PermissionError("WorkerContract.execute accepts only AuthorizedWorkRequest; WorkProposal/WorkNode execution is prohibited")
-        if not isinstance(request, AuthorizedWorkRequest) or type(request).__name__ == "MagicMock":
+        if type(request) is not AuthorizedWorkRequest:
             raise PermissionError("WorkerContract.execute accepts only AuthorizedWorkRequest; WorkProposal/WorkNode execution is prohibited")
-        if boundary is None or not isinstance(boundary, BoundaryContext) or type(boundary).__name__ == "MagicMock":
+        if type(boundary) is not BoundaryContext:
             raise PermissionError("WorkerContract.execute requires an authentic BoundaryContext; direct execution outside ExecutionGate is prohibited")
         if handle is None:
             raise PermissionError("WorkspaceSnapshotHandle is required")
@@ -2870,7 +3094,7 @@ class SubprocessWorker(WorkerContract):
             raise PermissionError("boundary fencing token does not match execution lease")
         if self._boundary is None:
             raise PermissionError("Execution boundary is not configured on worker")
-        if _gate_capability is None or _gate_capability is not getattr(self._boundary, "_gate_capability", None) or type(self._boundary).__name__ == "MagicMock":
+        if _gate_capability is None or type(_gate_capability) is not object or _gate_capability is not getattr(self._boundary, "_gate_capability", None):
             raise PermissionError("WorkerContract.execute cannot be invoked outside ExecutionGate; gate capability missing or invalid")
         if request.request_id in self._cancelled_requests:
             raise PermissionError("execution request was cancelled")
@@ -3479,34 +3703,55 @@ class ExecutionGate:
                             quiescence_proven = False
 
             if not quiescence_proven:
+                kill_error: Optional[str] = None
                 try:
                     self.boundary.kill(ctx, "quiescence cannot be proven")
-                except Exception:
-                    pass
+                except Exception as exc:
+                    kill_error = f"{type(exc).__name__}: {exc}"
                 state = self.control_plane.store._load_canonical_state(request.proposal.state_binding.workspace_id)
                 events = []
-                lease = state.leases.get(request.execution_lease.lease_id)
-                if lease is not None and lease.state is LeaseState.ACTIVE:
-                    events.append((EventType.LEASE_REVOKED, request.execution_lease.lease_id, FrozenMap.from_items((("lease_id", request.execution_lease.lease_id),))))
+                if kill_error is None:
+                    lease = state.leases.get(request.execution_lease.lease_id)
+                    if lease is not None and lease.state is LeaseState.ACTIVE:
+                        events.append((EventType.LEASE_REVOKED, request.execution_lease.lease_id, FrozenMap.from_items((("lease_id", request.execution_lease.lease_id),))))
+                reason = (
+                    f"quiescence cannot be proven and boundary.kill failed: {kill_error}"
+                    if kill_error is not None
+                    else "quiescence cannot be proven: process still active or identity unverifiable"
+                )
                 in_doubt_record = InDoubtRecord(
                     node_id=request.node_id,
-                    reason="quiescence cannot be proven: process still active or identity unverifiable",
+                    reason=reason,
                     unresolved_effect_ids=(),
                     since_sequence=state.event_sequence,
                 )
                 events.append((EventType.IN_DOUBT_DECLARED, in_doubt_record.node_id, FrozenMap.from_items((("in_doubt", in_doubt_record), ("node_id", in_doubt_record.node_id)))))
-                failure_fp = digest("sclass/work-failure/v1", (request.request_id, "QuiescenceFailure", "quiescence cannot be proven"))
+                failure_fp = digest("sclass/work-failure/v1", (request.request_id, "QuiescenceFailure", reason))
                 events.append((EventType.WORK_FAILED, request.node_id, FrozenMap.from_items((("failure_fingerprint", failure_fp),))))
-                r = state.budget_reservations.get(request.budget_reservation_id)
-                if r is not None and r.lifecycle_state is BudgetReservationState.RESERVED:
-                    released = replace(r, lifecycle_state=BudgetReservationState.RELEASED, version=r.version + 1, released_amount=r.amount)
-                    events.append((EventType.BUDGET_RELEASED, r.reservation_id, FrozenMap.from_items((("reservation", released), ("reservation_id", r.reservation_id)))))
+                if kill_error is None:
+                    r = state.budget_reservations.get(request.budget_reservation_id)
+                    if r is not None and r.lifecycle_state is BudgetReservationState.RESERVED:
+                        released = replace(r, lifecycle_state=BudgetReservationState.RELEASED, version=r.version + 1, released_amount=r.amount)
+                        events.append((EventType.BUDGET_RELEASED, r.reservation_id, FrozenMap.from_items((("reservation", released), ("reservation_id", r.reservation_id)))))
                 if events:
                     commit_events(tuple(events))
                 try:
                     self.boundary.exit(ctx)
-                except Exception:
-                    pass
+                except Exception as exit_exc:
+                    exit_error = f"{type(exit_exc).__name__}: {exit_exc}"
+                    post_state = self.control_plane.store._load_canonical_state(request.proposal.state_binding.workspace_id)
+                    exit_in_doubt = InDoubtRecord(
+                        node_id=request.node_id,
+                        reason=f"{reason}; boundary.exit failed: {exit_error}",
+                        unresolved_effect_ids=(),
+                        since_sequence=post_state.event_sequence,
+                    )
+                    exit_fp = digest("sclass/work-failure/v1", (request.request_id, "BoundaryExitFailure", exit_error))
+                    commit_events((
+                        (EventType.IN_DOUBT_DECLARED, exit_in_doubt.node_id, FrozenMap.from_items((("in_doubt", exit_in_doubt), ("node_id", exit_in_doubt.node_id)))),
+                        (EventType.WORK_FAILED, request.node_id, FrozenMap.from_items((("failure_fingerprint", exit_fp),))),
+                    ))
+                    raise BoundaryUnavailable(f"boundary.exit failed after quiescence-failure commit: {exit_error}") from exit_exc
                 return ExecutionOutcome(
                     request_id=request.request_id,
                     gate_result=GateResult.BOUNDARY_VIOLATION,

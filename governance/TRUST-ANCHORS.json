@@ -33,9 +33,9 @@
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
       "erratum_id": "E-RT-BASELINE",
-      "description": "Authorized runtime baseline (H1b X1-X3)",
+      "description": "Authorized runtime baseline (H1b X1-X3 + Block 4 E-RT-8..E-RT-16)",
       "authorized_hashes": [
-        "c43845feb5e7842ebc81100ed3b7f1be8d4143fa3187978673c37ce614fdefff"
+        "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4"
       ]
     },
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": {

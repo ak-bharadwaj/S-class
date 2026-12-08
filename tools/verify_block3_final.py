@@ -36,7 +36,7 @@ FROZEN_13: Dict[str, str] = {
     "10-CONFORMANCE/test_sclass_v6_0_1_conformance.py": "ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158",
     "20-RUNTIME/README.md": "254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f",
     "20-RUNTIME/requirements.txt": "ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15",
-    "20-RUNTIME/sclass_runtime_v6_0_1.py": "c43845feb5e7842ebc81100ed3b7f1be8d4143fa3187978673c37ce614fdefff",
+    "20-RUNTIME/sclass_runtime_v6_0_1.py": "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4",
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",
 }
 

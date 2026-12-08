@@ -69,9 +69,9 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
         "erratum_id": "E-RT-BASELINE",
-        "description": "Authorized runtime baseline and documented errata",
+        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16)",
         "authorized_hashes": {
-            "c43845feb5e7842ebc81100ed3b7f1be8d4143fa3187978673c37ce614fdefff",  # Current delivery baseline
+            "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4",  # Block 4 E-RT-8..E-RT-16 runtime baseline
         },
     },
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": {

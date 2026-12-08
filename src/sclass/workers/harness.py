@@ -89,15 +89,11 @@ class WorkerHarness(ABC, WorkerContract):
             raise PermissionError(
                 "Worker accepts only AuthorizedWorkRequest; WorkProposal/WorkNode execution prohibited"
             )
-        if not isinstance(request, AuthorizedWorkRequest) or type(request).__name__ == "MagicMock":
+        if type(request) is not AuthorizedWorkRequest:
             raise PermissionError(
                 "Worker accepts only AuthorizedWorkRequest; unauthorized execution prohibited"
             )
-        if (
-            boundary is None
-            or not isinstance(boundary, BoundaryContext)
-            or type(boundary).__name__ == "MagicMock"
-        ):
+        if type(boundary) is not BoundaryContext:
             raise PermissionError(
                 "Worker requires authentic BoundaryContext; direct execution outside ExecutionGate is prohibited"
             )
