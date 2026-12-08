@@ -22,7 +22,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
-for _p in (REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME"):
+for _p in (REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
@@ -509,14 +509,8 @@ def run_kill_matrix_stage(base_dir: pathlib.Path, stage: str, expected_state: st
     ws_dir.mkdir(parents=True, exist_ok=True)
     db_path = stage_dir / f"{stage}.sqlite"
 
-    env = dict(os.environ)
-    existing_pp = env.get("PYTHONPATH", "")
-    roots = os.pathsep.join([str(REPO_ROOT / "src"), str(REPO_ROOT / "10-CONFORMANCE"), str(REPO_ROOT / "20-RUNTIME")])
-    env["PYTHONPATH"] = roots if not existing_pp else roots + os.pathsep + existing_pp
-
     proc = subprocess.run(
-        [sys.executable, "-m", "sclass.workers.kill_matrix", "--db", str(db_path), "--ws", str(ws_dir), "--stage", stage],
-        env=env,
+        [sys.executable, str(pathlib.Path(__file__).resolve()), "--db", str(db_path), "--ws", str(ws_dir), "--stage", stage],
         capture_output=True,
         text=True,
         timeout=30,
