@@ -718,7 +718,7 @@ The following authoritative inventory classifies every swallowed exception, reco
 ### Hunk 24 (E-RT-15 / TD-21 + CPU Stats): Tolerant Retry & Vanished-PID Accounting on `/proc/<pid>/exe` `EACCES` + `cpu.stat`/`cpu.max` Capture
 - **Lines**: `LinuxExecutionBoundary.__init__`, `_snapshot_tree`, `_run_from_gate` cleanup (`~1680`, `~2140`, `~2420`)
 - **Reason (TD-21)**: During short-lived `bwrap`/child teardown, `/proc/<pid>/exe` can transiently raise `PermissionError` right as the child becomes non-dumpable or exits. Also `_run_from_gate` needed `cpu.stat` (`nr_throttled`, `throttled_usec`) and `cpu.max` capture for cgroup enforcement attestation.
-- **Change**: Retry `os.readlink(/proc/<pid>/exe)` up to 5 × `0.005s`; if the PID vanishes (`not exists`, `Z`/`X`/`x`, or `ESRCH`), skip it and increment `last_snapshot_vanished_eacces_count` / `last_snapshot_vanished_eacces_notes`; if still live and unreadable, raise `BoundaryUnavailable` fail-closed. Record `cpu.stat` and `cpu.max` into `cgroup_events`.
+- **Change**: Retry `os.readlink(/proc/<pid>/exe)` up to 5 × `0.005s`; if the PID vanishes (`not exists`, `Z`/`X`/`x`, or `ESRCH`), skip it and increment `last_snapshot_vanished_eacces_count` / `last_snapshot_vanished_eacces_notes`; if still running and unreadable, raise `BoundaryUnavailable` fail-closed. Record `cpu.stat` and `cpu.max` into `cgroup_events`.
 
 ### Hunk 25 (E-RT-16 / CL F8 / TD-2): Remove Transient Zero-Digest & Zero-Signature Placeholders (`20-RUNTIME/sclass_runtime_v6_0_1.py`)
 - **Lines**: `_commit_for_events` (`~198–232`) and `BoundaryQuiescenceAttestor.attest` (`~2590–2625`)
@@ -726,4 +726,4 @@ The following authoritative inventory classifies every swallowed exception, reco
 - **Change**: Pre-compute `commit_record_digest` and `quiescence_proof_digest` over lightweight namespace inputs containing the hashed fields before instantiating `CommitRecord` and `QuiescenceProof` directly with final cryptographic digests and signatures.
 
 ### Section 11.1 TD-21 Debt Record
-- **TD-21 (New)**: Transient `/proc/<pid>/exe` `PermissionError` (`EACCES`) race during fast `bwrap`/forked-child exit in `LinuxExecutionBoundary._snapshot_tree`. Fixed via bounded 5×5ms retry and vanished-PID accounting (`last_snapshot_vanished_eacces_count` / `last_snapshot_vanished_eacces_notes`); live unreadable PIDs still fail closed with `BoundaryUnavailable`.
+- **TD-21 (New)**: Transient `/proc/<pid>/exe` `PermissionError` (`EACCES`) race during fast `bwrap`/forked-child exit in `LinuxExecutionBoundary._snapshot_tree`. Fixed via bounded 5×5ms retry and vanished-PID accounting (`last_snapshot_vanished_eacces_count` / `last_snapshot_vanished_eacces_notes`); still-running unreadable PIDs fail closed with `BoundaryUnavailable`.
