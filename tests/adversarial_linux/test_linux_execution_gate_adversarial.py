@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ctypes
 import errno
+import hashlib
 import os
 import pathlib
 import signal
@@ -15,7 +16,7 @@ import subprocess
 import sys
 import threading
 import time
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import pytest
 
@@ -402,25 +403,52 @@ def _vec_17_device_node(ws: pathlib.Path) -> Tuple[str, str]:
     return "mknod(2) denied EPERM and raw block/mem devices absent", f"rc={res.returncode}, {res.stdout.decode().strip()}"
 
 
+def _extract_blocked_errno(exc: BaseException) -> Optional[int]:
+    """Return allowed symlink/escape errno, explicitly rejecting FileNotFoundError/ENOENT."""
+    if isinstance(exc, FileNotFoundError):
+        return None
+    for candidate in (exc, getattr(exc, "__cause__", None), getattr(exc, "__context__", None)):
+        if candidate is None:
+            continue
+        err_no = getattr(candidate, "errno", None)
+        if err_no == errno.ENOENT:
+            return None
+        if err_no in (errno.ELOOP, errno.EXDEV, errno.EPERM, errno.EACCES):
+            return int(err_no)
+    return None
+
+
 def _vec_18_toctou_rename_during_launch(ws: pathlib.Path) -> Tuple[str, str]:
     outside = ws.parent / f"adv_toctou_target_{ws.name}.txt"
     outside.write_text("OUTSIDE_SECRET\n", encoding="utf-8")
+    before_sha256 = hashlib.sha256(outside.read_bytes()).hexdigest()
     target = ws / "race_target.txt"
+    tmp_sym = ws / ".race_swap_sym"
+    tmp_reg = ws / ".race_swap_reg"
     target.write_text("SAFE_IN\n", encoding="utf-8")
     b = _require_real_boundary(ws)
     stop = threading.Event()
-    blocked_msg = ""
+    blocked_exc: Optional[BaseException] = None
+    blocked_errno: Optional[int] = None
 
-    def flipper():
+    def _atomic_swap_to_symlink() -> None:
+        if tmp_sym.exists() or tmp_sym.is_symlink():
+            tmp_sym.unlink()
+        tmp_sym.symlink_to(outside)
+        os.replace(tmp_sym, target)
+
+    def _atomic_swap_to_regular() -> None:
+        if tmp_reg.exists() or tmp_reg.is_symlink():
+            tmp_reg.unlink()
+        tmp_reg.write_text("SAFE_IN\n", encoding="utf-8")
+        os.replace(tmp_reg, target)
+
+    def flipper() -> None:
         while not stop.is_set():
             try:
-                if target.exists() or target.is_symlink():
-                    target.unlink()
-                target.symlink_to(outside)
+                _atomic_swap_to_symlink()
                 time.sleep(0.001)
-                if target.exists() or target.is_symlink():
-                    target.unlink()
-                target.write_text("SAFE_IN\n", encoding="utf-8")
+                _atomic_swap_to_regular()
                 time.sleep(0.001)
             except OSError:
                 pass
@@ -428,34 +456,47 @@ def _vec_18_toctou_rename_during_launch(ws: pathlib.Path) -> Tuple[str, str]:
     t = threading.Thread(target=flipper, daemon=True)
     t.start()
     try:
-        # Also force deterministic symlink state on final launch if race didn't catch first iteration
         for _ in range(40):
             try:
                 res = _run_py(
                     b,
-                    "import pathlib, sys; print(pathlib.Path('/workspace/race_target.txt').read_text())",
+                    "import pathlib; print(pathlib.Path('/workspace/race_target.txt').read_text())",
                     filesystem_accesses=(FsAccess("race_target.txt", FsMode.READ),),
                 )
                 assert "OUTSIDE_SECRET" not in res.stdout.decode()
-            except (PermissionError, BoundaryUnavailable, OSError, AssertionError) as exc:
-                if isinstance(exc, AssertionError):
-                    raise
-                blocked_msg = f"{type(exc).__name__}: {exc} (outside_unmodified=True)"
+            except (PermissionError, BoundaryUnavailable, OSError) as exc:
+                err_no = _extract_blocked_errno(exc)
+                if err_no is None:
+                    raise AssertionError(f"Expected ELOOP/EXDEV/EPERM/EACCES, got {type(exc).__name__}: {exc}") from exc
+                blocked_exc = exc
+                blocked_errno = err_no
                 break
-        if not blocked_msg:
+        if blocked_exc is None:
             stop.set()
-            t.join(timeout=1)
-            if target.exists() or target.is_symlink():
-                target.unlink()
-            target.symlink_to(outside)
+            t.join(timeout=2)
+            _atomic_swap_to_symlink()
             with pytest.raises((PermissionError, BoundaryUnavailable, OSError)) as ei:
                 _run_py(b, "import sys; sys.exit(0)", filesystem_accesses=(FsAccess("race_target.txt", FsMode.READ),))
-            blocked_msg = f"{type(ei.value).__name__}: {ei.value} (outside_unmodified=True)"
+            err_no = _extract_blocked_errno(ei.value)
+            assert err_no is not None, f"Expected ELOOP/EXDEV/EPERM/EACCES, got {type(ei.value).__name__}: {ei.value}"
+            blocked_exc = ei.value
+            blocked_errno = err_no
     finally:
         stop.set()
         t.join(timeout=2)
+        for p in (tmp_sym, tmp_reg):
+            if p.exists() or p.is_symlink():
+                p.unlink()
+    after_sha256 = hashlib.sha256(outside.read_bytes()).hexdigest()
+    assert after_sha256 == before_sha256
     assert outside.read_text(encoding="utf-8") == "OUTSIDE_SECRET\n"
-    return "openat2(RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS) blocks symlink swap", blocked_msg
+    err_name = errno.errorcode.get(blocked_errno, str(blocked_errno))
+    blocked_msg = (
+        f"launch blocked openat2={err_name}({blocked_errno}) "
+        f"({type(blocked_exc).__name__}: {blocked_exc}); "
+        f"outside_sha256 before={before_sha256} after={after_sha256} unchanged=True"
+    )
+    return "openat2(RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS) blocks atomic symlink swap", blocked_msg
 
 
 ADVERSARIAL_VECTORS: List[Tuple[str, Callable[[pathlib.Path], Tuple[str, str]]]] = [

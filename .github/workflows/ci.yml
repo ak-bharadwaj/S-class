@@ -249,6 +249,10 @@ jobs:
       run: |
         python tools/run_e4_mutations.py
 
+    - name: Run R6 Hand-Mutant Soundness Battery (M1)
+      run: |
+        python tools/run_hand_mutants_r6.py
+
     - name: Upload E4 Mutation Evidence Artifacts
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       if: always()

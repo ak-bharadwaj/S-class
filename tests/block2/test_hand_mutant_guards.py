@@ -33,6 +33,7 @@ from sclass.product.architecture_governance import (
     evaluate_pd_ch1_006_namespace_authority_isolation,
 )
 from sclass.product.f4_lane_selection import Lane, compute_lane
+from sclass.product.trust_model import InMemoryHostAttestationSource, evaluate_f3_trust
 
 
 # =============================================================================
@@ -275,3 +276,27 @@ def test_pd_ch1_006_cross_namespace_redefinition_r6_m10_guard() -> None:
     )
     assert out_fail.state == GateState.MISSING
     assert out_fail.must_id == "PD-CH1-006"
+
+
+def test_pd_f3_006_approval_forwarding_tool_available_r6_m11_guard() -> None:
+    """R6-M11 guard: payload approval_forwarding_tool_available=True MUST fail closed."""
+    host = InMemoryHostAttestationSource(
+        confirmation_surface="host_native",
+        principal_key_accessible_to_agent=False,
+        approval_forwarding_tool_available=False,
+        user_presence_required=True,
+    )
+    out_fail = evaluate_f3_trust(
+        {"confirmation_surface": "host_native", "approval_forwarding_tool_available": True},
+        host_attestation_source=host,
+    )
+    assert out_fail.state == GateState.BLOCKED_ON_HUMAN
+    assert out_fail.must_id == "PD-F3-006"
+    assert out_fail.explain.get("reason") == "payload_surface_facts_inadmissible"
+
+    out_ok = evaluate_f3_trust(
+        {"confirmation_surface": "host_native", "approval_forwarding_tool_available": False},
+        host_attestation_source=host,
+    )
+    assert out_ok.state == GateState.SATISFIED
+    assert out_ok.explain.get("key_custody_verified") is True
