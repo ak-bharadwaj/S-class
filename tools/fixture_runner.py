@@ -1037,9 +1037,10 @@ def run_pairs_via_registry(
     for d in (repo_dir, src_dir):
         if d not in sys.path:
             sys.path.insert(0, d)
-    from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
+    from sclass.product.registry import evaluate
     from tests.helpers.qualification_helpers import (
         attach_test_adapter_ref,
+        test_only_registry_authority,
         use_test_only_qualified_registry,
     )
 
@@ -1052,6 +1053,7 @@ def run_pairs_via_registry(
     rows: List[Dict[str, Any]] = []
     passed = 0
     failed = 0
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for fix in pairs:
             if fix.fixture_id in PAIR_EVIDENCE_INPUTS:
@@ -1062,7 +1064,7 @@ def run_pairs_via_registry(
                     for k, v in fix.payload.items()
                     if k not in ("must_id", "fixture_role", "expected_gate_output")
                 }
-            out = evaluate(fix.must_id, attach_test_adapter_ref(fix.must_id, ev), authority=REGISTRY_AUTHORITY)
+            out = evaluate(fix.must_id, attach_test_adapter_ref(fix.must_id, ev), authority=test_auth)
             actual = str(out)
             reason = out.detail or ""
             reason_ok = True if fix.role != "gaming" else _check_gaming_reason(fix.fixture_id, reason)

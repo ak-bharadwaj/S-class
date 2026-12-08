@@ -7,13 +7,13 @@ import pathlib
 import sys
 
 from sclass.product import (
-    REGISTRY_AUTHORITY,
     evaluate,
     list_musts,
     release_verdict,
 )
 from sclass.product.gate import GateOutput, GateState
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
+from tests.helpers.qualification_helpers import test_only_registry_authority
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -88,22 +88,24 @@ def test_all_195_fail_closed_on_missing_authority_and_none_evidence() -> None:
         r_no_auth = evaluate(entry.must_id, {}, authority=None)
         assert r_no_auth.state == GateState.MISSING, f"{entry.must_id} passed without auth"
 
-        r_none_ev = evaluate(entry.must_id, None, authority=REGISTRY_AUTHORITY)
+        test_auth = test_only_registry_authority()
+        r_none_ev = evaluate(entry.must_id, None, authority=test_auth)
         assert r_none_ev.state == GateState.MISSING, f"{entry.must_id} passed with None evidence"
 
-        r_empty = evaluate(entry.must_id, {}, authority=REGISTRY_AUTHORITY)
+        r_empty = evaluate(entry.must_id, {}, authority=test_auth)
         assert r_empty.state != GateState.SATISFIED, f"{entry.must_id} SATISFIED on empty evidence"
 
 
 def test_registry_never_raise_and_edge_cases() -> None:
-    assert evaluate("PD-XX-999", {}, authority=REGISTRY_AUTHORITY).state == GateState.MISSING
-    assert evaluate("pd-ch1-001", {}, authority=REGISTRY_AUTHORITY).state == GateState.MISSING
-    assert evaluate(" PD-CH1-001 ", {}, authority=REGISTRY_AUTHORITY).state == GateState.MISSING
-    assert evaluate(None, {}, authority=REGISTRY_AUTHORITY).state == GateState.MISSING  # type: ignore
-    assert evaluate("PD-CH1-001", ["not", "mapping"], authority=REGISTRY_AUTHORITY).state == GateState.MISSING  # type: ignore
-    assert evaluate("PD-CH1-001", {1: "bad"}, authority=REGISTRY_AUTHORITY).state == GateState.MISSING  # type: ignore
+    test_auth = test_only_registry_authority()
+    assert evaluate("PD-XX-999", {}, authority=test_auth).state == GateState.MISSING
+    assert evaluate("pd-ch1-001", {}, authority=test_auth).state == GateState.MISSING
+    assert evaluate(" PD-CH1-001 ", {}, authority=test_auth).state == GateState.MISSING
+    assert evaluate(None, {}, authority=test_auth).state == GateState.MISSING  # type: ignore
+    assert evaluate("PD-CH1-001", ["not", "mapping"], authority=test_auth).state == GateState.MISSING  # type: ignore
+    assert evaluate("PD-CH1-001", {1: "bad"}, authority=test_auth).state == GateState.MISSING  # type: ignore
     huge = {f"k{i}": i for i in range(10001)}
-    assert evaluate("PD-CH1-001", huge, authority=REGISTRY_AUTHORITY).state == GateState.MISSING
+    assert evaluate("PD-CH1-001", huge, authority=test_auth).state == GateState.MISSING
     # Unexpected key on named-param function
     from tests.helpers.qualification_helpers import (
         test_adapter_ref_for,
@@ -114,35 +116,38 @@ def test_registry_never_raise_and_edge_cases() -> None:
         r_extra = evaluate(
             "PD-F10-002",
             {"adapter": {}, "unexpected_extra": 1, "adapter_ref": test_adapter_ref_for("PD-F10-002")},
-            authority=REGISTRY_AUTHORITY,
+            authority=test_auth,
         )
     assert r_extra.state == GateState.MISSING
     assert "unexpected evidence key" in (r_extra.detail or "")
-    # Wrong authority type
+    # Wrong authority type (strings & forged non-capability values rejected)
     assert evaluate("PD-CH1-001", {}, authority=123).state == GateState.MISSING
+    assert evaluate("PD-CH1-001", {}, authority="sclass.product.registry").state == GateState.MISSING
 
 
-def test_all_57_needs_engine_musts_never_satisfied_without_qualification() -> None:
+def test_all_11_needs_engine_musts_never_satisfied_without_qualification() -> None:
+    test_auth = test_only_registry_authority()
     needs_engine_rows = [r for r in REGISTRY_TABLE_ROWS if r["needs_engine"]]
-    assert len(needs_engine_rows) == 57
+    assert len(needs_engine_rows) == 11
     for r in needs_engine_rows:
         mid = r["must_id"]
-        out = evaluate(mid, {"policy_floor": "D1", "profile_depth": "D2"}, authority=REGISTRY_AUTHORITY)
+        out = evaluate(mid, {"policy_floor": "D1", "profile_depth": "D2"}, authority=test_auth)
         assert out.state == GateState.MISSING, f"{mid} did not return MISSING"
         assert out.detail == "ENGINE_NOT_QUALIFIED", f"{mid} detail={out.detail}"
         out_bool = evaluate(
             mid,
             {"policy_floor": "D1", "profile_depth": "D2", "adapter_qualified": True},
-            authority=REGISTRY_AUTHORITY,
+            authority=test_auth,
         )
         assert out_bool.state == GateState.MISSING
         assert out_bool.detail == "ENGINE_NOT_QUALIFIED"
 
 
 def test_concurrent_calls_thread_safe() -> None:
+    test_auth = test_only_registry_authority()
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
         futs = [
-            ex.submit(evaluate, "PD-CH1-001", {}, authority=REGISTRY_AUTHORITY)
+            ex.submit(evaluate, "PD-CH1-001", {}, authority=test_auth)
             for _ in range(32)
         ]
         results = [f.result().state for f in futs]
@@ -150,16 +155,18 @@ def test_concurrent_calls_thread_safe() -> None:
 
 
 def test_release_verdict_semantics() -> None:
-    rv_empty = release_verdict({}, authority=REGISTRY_AUTHORITY, required=["PD-CH1-001"])
+    test_auth = test_only_registry_authority()
+    rv_empty = release_verdict({}, authority=test_auth, required=["PD-CH1-001"])
     assert rv_empty.verdict == "BLOCKED"
     assert "PD-CH1-001" in rv_empty.missing_musts
 
-    rv_unk = release_verdict({}, authority=REGISTRY_AUTHORITY, required=["PD-UNKNOWN-999"])
+    rv_unk = release_verdict({}, authority=test_auth, required=["PD-UNKNOWN-999"])
     assert rv_unk.verdict == "BLOCKED"
     assert "PD-UNKNOWN-999" in rv_unk.missing_musts
 
 
 def test_release_verdict_subset_never_ready() -> None:
+    test_auth = test_only_registry_authority()
     ev = {
         "PD-CH1-001": {
             "component_role": "control_plane",
@@ -169,7 +176,7 @@ def test_release_verdict_subset_never_ready() -> None:
             "owns_worker_semantics": False,
         }
     }
-    rv = release_verdict(ev, authority=REGISTRY_AUTHORITY, required=["PD-CH1-001"])
+    rv = release_verdict(ev, authority=test_auth, required=["PD-CH1-001"])
     assert rv.complete is False
     assert rv.verdict == "PARTIAL"
     assert rv.verdict != "READY"

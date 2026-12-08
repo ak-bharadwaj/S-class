@@ -17,7 +17,11 @@ from sclass.product.adapter_qualification_contract import (
     FROZEN_ADAPTER_TESTS,
 )
 from sclass.product.gate import GateState
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
+from sclass.product.registry import evaluate
+from tests.helpers.qualification_helpers import (
+    test_only_registry_authority,
+    test_only_trusted_keys,
+)
 from sclass.qualification.adapter_registry import (
     has_qualified_adapter_for_must,
     load_qualified_adapters,
@@ -266,37 +270,40 @@ def test_w3_end_to_end_temp_store_registration_with_labelled_test_approval_leave
         approver_role="human_owner",
         adapter_digest="sha256:" + dig,
     )
-    reg_res = register_qualified_adapter(
-        store_path=tmp_store,
-        adapter_id=ADAPTER_ID,
-        adapter_version=ver,
-        adapter_digest=dig,
-        category=ADAPTER_CATEGORY,
-        qualification_record_ref="records/jsonschema.json",
-        qualification_record=rec,
-        approval_set=ctx["approval_set"],
-        approval_context=ctx["approval_context"],
-    )
-    final_rec = reg_res["final_qualification_record"]
-    assert final_rec["qualification_status"] == "QUALIFIED"
-    assert final_rec["reviewer_reference"]["status"] == "VERIFIED"
-    assert final_rec["reviewer_reference"]["value"]["approval_id"] == "APR-S2-1"
-    assert final_rec["record_digest"] != rec["record_digest"]
-    assert "PENDING_REVIEWER_REFERENCE" not in final_rec["_header"]["reasons"]
-    ok_final, msg_final = verify_qualification_record(final_rec)
-    assert ok_final, msg_final
-    loaded = load_qualified_adapters(tmp_store)
-    assert ADAPTER_ID in loaded
-    assert loaded[ADAPTER_ID]["record_digest"] == final_rec["record_digest"]
+    with test_only_trusted_keys() as tk:
+        reg_res = register_qualified_adapter(
+            store_path=tmp_store,
+            adapter_id=ADAPTER_ID,
+            adapter_version=ver,
+            adapter_digest=dig,
+            category=ADAPTER_CATEGORY,
+            qualification_record_ref="records/jsonschema.json",
+            qualification_record=rec,
+            approval_set=ctx["approval_set"],
+            approval_context=ctx["approval_context"],
+            **tk,
+        )
+        final_rec = reg_res["final_qualification_record"]
+        assert final_rec["qualification_status"] == "QUALIFIED"
+        assert final_rec["reviewer_reference"]["status"] == "VERIFIED"
+        assert final_rec["reviewer_reference"]["value"]["approval_id"] == "APR-S2-1"
+        assert final_rec["record_digest"] != rec["record_digest"]
+        assert "PENDING_REVIEWER_REFERENCE" not in final_rec["_header"]["reasons"]
+        ok_final, msg_final = verify_qualification_record(final_rec)
+        assert ok_final, msg_final
+        loaded = load_qualified_adapters(tmp_store, trusted_keys_path=tk["trusted_keys_path"])
+        assert ADAPTER_ID in loaded
+        assert loaded[ADAPTER_ID]["record_digest"] == final_rec["record_digest"]
 
-    # Shipped default store MUST remain empty
-    assert load_qualified_adapters() == {}
-    out_default = evaluate("PD-F7-003", {"adapter_qualified": True}, authority=REGISTRY_AUTHORITY)
-    assert out_default.state == GateState.MISSING
-    assert out_default.detail == "ENGINE_NOT_QUALIFIED"
-    # Temp store still rejects wrong-category lookup (PD-F7-003 requires repo-intel, not schema validators)
-    assert has_qualified_adapter_for_must(
-        "PD-F7-003",
-        adapter_ref={"adapter_id": ADAPTER_ID, "adapter_digest": dig, "category": ADAPTER_CATEGORY},
-        store_path=tmp_store,
-    ) == (False, "ENGINE_NOT_QUALIFIED")
+        # Shipped default store MUST remain empty
+        assert load_qualified_adapters() == {}
+        out_default = evaluate("PD-F7-003", {"adapter_qualified": True}, authority=test_only_registry_authority())
+        assert out_default.state == GateState.MISSING
+        assert out_default.detail == "ENGINE_NOT_QUALIFIED"
+        # Temp store still rejects wrong-category lookup (PD-F7-003 requires repo-intel, not schema validators)
+        assert has_qualified_adapter_for_must(
+            "PD-F7-003",
+            adapter_ref={"adapter_id": ADAPTER_ID, "adapter_digest": dig, "category": ADAPTER_CATEGORY},
+            store_path=tmp_store,
+            trusted_keys_path=tk["trusted_keys_path"],
+        ) == (False, "ENGINE_NOT_QUALIFIED")

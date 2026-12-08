@@ -147,19 +147,25 @@ __all__ = [
     "evaluate_f7_claims",
     "evaluate_f7_claim_ledger",
     # Unified WI-100 Registry
-    "REGISTRY_AUTHORITY",
+    "ProductReleaseVerdict",
+    "RegistryAuthority",
+    "RegistryAuthorityAttestation",
     "MustEntry",
     "ReleaseVerdictResult",
     "evaluate",
     "list_musts",
     "release_verdict",
+    "to_kernel_release_verdict",
 ]
 
 from sclass.product.registry import (  # noqa: E402
-    REGISTRY_AUTHORITY,
+    ProductReleaseVerdict,
+    RegistryAuthority,
+    RegistryAuthorityAttestation,
     MustEntry,
     ReleaseVerdictResult,
     evaluate,
     list_musts,
     release_verdict,
+    to_kernel_release_verdict,
 )

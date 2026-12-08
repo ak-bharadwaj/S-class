@@ -45,12 +45,13 @@ from sclass.product.predicate_evaluator import (
     Requirement,
     VerificationStep,
 )
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
+from sclass.product.registry import evaluate
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.product.traceability import InMemorySourceRefResolver
 from sclass.product.trust_model import CheckRecord, InMemoryCheckRecordSource
 from tests.helpers.qualification_helpers import (
     attach_test_adapter_ref,
+    test_only_registry_authority,
     use_test_only_qualified_registry,
 )
 from sclass_semantics_v6_0_1 import (
@@ -1169,7 +1170,7 @@ def run_td17_fixtures(
                     eval_payload = attach_test_adapter_ref(
                         mid, payload, needs_engine=bool(reg_meta[mid]["needs_engine"])
                     )
-                    out: GateOutput = evaluate(mid, eval_payload, authority=REGISTRY_AUTHORITY)
+                    out: GateOutput = evaluate(mid, eval_payload, authority=test_only_registry_authority())
                     if out.detail and "unexpected evidence key" in out.detail:
                         all_ok = False
                         mismatches.append(f"{mid}/{label}: unexpected evidence key: {out.detail}")

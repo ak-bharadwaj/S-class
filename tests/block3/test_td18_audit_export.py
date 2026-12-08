@@ -9,9 +9,11 @@ import sys
 import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
-for _p in (REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE"):
+for _p in (REPO_ROOT, REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
+
+from tests.helpers.qualification_helpers import test_only_registry_authority
 
 import sclass_semantics_v6_0_1 as sem
 from sclass.client import SClassClient
@@ -200,7 +202,7 @@ def test_td18_collect_and_export_all_six_real_producers(tmp_path: pathlib.Path) 
         assert loaded["bundle_sha256"] == bundle["bundle_sha256"]
     finally:
         os.close(fd)
-    re_outs = rerun_bundle_gates(loaded)
+    re_outs = rerun_bundle_gates(loaded, authority=test_only_registry_authority())
     assert len(re_outs) == 1 and re_outs[0].state == GateState.SATISFIED
 
     tampered = dict(loaded)

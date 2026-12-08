@@ -28,7 +28,7 @@ for d in (
 import fixture_runner  # type: ignore
 from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS  # type: ignore
 from sclass.product.gate import GateOutput, GateState  # type: ignore
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate, list_musts  # type: ignore
+from sclass.product.registry import evaluate, list_musts  # type: ignore
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS  # type: ignore
 from test_registry_adapter_matrix import HAPPY_EVIDENCE_BY_MUST  # type: ignore
 
@@ -144,9 +144,11 @@ def run_mutation_check() -> Dict[str, Any]:
 
             from tests.helpers.qualification_helpers import (
                 attach_test_adapter_ref,
+                test_only_registry_authority,
                 use_test_only_qualified_registry,
             )
 
+            test_auth = test_only_registry_authority()
             killed = False
             try:
                 with use_test_only_qualified_registry():
@@ -154,7 +156,7 @@ def run_mutation_check() -> Dict[str, Any]:
                     if kind in ("always_satisfied", "swallow_exception_satisfied"):
                         empty_ev = attach_test_adapter_ref(mid, {})
                         if (
-                            evaluate(mid, empty_ev, authority=REGISTRY_AUTHORITY).state
+                            evaluate(mid, empty_ev, authority=test_auth).state
                             == GateState.SATISFIED
                         ):
                             killed = True
@@ -165,7 +167,7 @@ def run_mutation_check() -> Dict[str, Any]:
                                 fix.must_id,
                                 PAIR_EVIDENCE_INPUTS.get(fix.fixture_id, {}),
                             )
-                            out = evaluate(fix.must_id, ev, authority=REGISTRY_AUTHORITY)
+                            out = evaluate(fix.must_id, ev, authority=test_auth)
                             if str(out) != fix.expected_gate_output:
                                 killed = True
                                 break
@@ -173,7 +175,7 @@ def run_mutation_check() -> Dict[str, Any]:
                     if not killed and mid in HAPPY_EVIDENCE_BY_MUST:
                         ev_mat = attach_test_adapter_ref(mid, HAPPY_EVIDENCE_BY_MUST[mid])
                         if (
-                            evaluate(mid, ev_mat, authority=REGISTRY_AUTHORITY).state
+                            evaluate(mid, ev_mat, authority=test_auth).state
                             != GateState.SATISFIED
                         ):
                             killed = True

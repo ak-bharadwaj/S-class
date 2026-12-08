@@ -184,7 +184,7 @@ def test_w22_type_confusion_matrix_zero_remaining():
 
 def test_w22_cl_11_gaming_vectors_reject_string_confusion():
     """W22: All 11 CL-flagged gaming vectors reject truthy string 'x' and non-bool values."""
-    from sclass.product.registry import evaluate, REGISTRY_AUTHORITY
+    from sclass.product.registry import evaluate
     from sclass.product.registry_table import REGISTRY_TABLE_ROWS
     from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS
 
@@ -204,15 +204,17 @@ def test_w22_cl_11_gaming_vectors_reject_string_confusion():
     ]
     from tests.helpers.qualification_helpers import (
         attach_test_adapter_ref,
+        test_only_registry_authority,
         use_test_only_qualified_registry,
     )
 
+    test_auth = test_only_registry_authority()
     with use_test_only_qualified_registry():
         for fid, mid, key in cl11:
             for bad_val in ("x", "true", 1, 0, [], {}):
                 ev = attach_test_adapter_ref(mid, PAIR_EVIDENCE_INPUTS[fid])
                 ev[key] = bad_val
-                out = evaluate(mid, ev, authority=REGISTRY_AUTHORITY)
+                out = evaluate(mid, ev, authority=test_auth)
                 assert out.state != GateState.SATISFIED, (
                     f"{fid} ({mid}) key={key} accepted {bad_val!r} -> {out}"
                 )

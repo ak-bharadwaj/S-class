@@ -28,7 +28,7 @@ from sclass.product.predicate_evaluator import (
     Requirement,
     VerificationStep,
 )
-from sclass.product.registry import REGISTRY_AUTHORITY, evaluate
+from sclass.product.registry import evaluate
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.product.traceability import InMemorySourceRefResolver
 from sclass.qualification.f10_validation import (
@@ -52,6 +52,7 @@ from sclass_semantics_v6_0_1 import (
 )
 from tests.helpers.qualification_helpers import (
     attach_test_adapter_ref,
+    test_only_registry_authority,
     use_test_only_qualified_registry,
 )
 
@@ -87,25 +88,26 @@ def _assert_negative_domain_failure(
         f"{must_id}: twin must fix ONLY {top_field!r}, got diff={diff_keys}"
     )
 
+    test_auth = test_only_registry_authority()
     requires_engine = _NEEDS_ENGINE_BY_MUST.get(must_id, needs_engine)
     if requires_engine:
         # Unqualified default registry must fail closed with ENGINE_NOT_QUALIFIED
-        no_eng = evaluate(must_id, payload, authority=REGISTRY_AUTHORITY)
+        no_eng = evaluate(must_id, payload, authority=test_auth)
         assert no_eng.state != GateState.SATISFIED
         with use_test_only_qualified_registry():
             out = evaluate(
                 must_id,
                 attach_test_adapter_ref(must_id, payload, needs_engine=True),
-                authority=REGISTRY_AUTHORITY,
+                authority=test_auth,
             )
             twin_out = evaluate(
                 must_id,
                 attach_test_adapter_ref(must_id, twin_payload, needs_engine=True),
-                authority=REGISTRY_AUTHORITY,
+                authority=test_auth,
             )
     else:
-        out = evaluate(must_id, payload, authority=REGISTRY_AUTHORITY)
-        twin_out = evaluate(must_id, twin_payload, authority=REGISTRY_AUTHORITY)
+        out = evaluate(must_id, payload, authority=test_auth)
+        twin_out = evaluate(must_id, twin_payload, authority=test_auth)
 
     payload_json = json.dumps(payload, sort_keys=True, default=str)
     assert expected_reason not in payload_json, (
@@ -541,15 +543,16 @@ def test_negative_pd_ch6_006() -> None:
 def test_negative_pd_f1_001() -> None:
     # Master L207 / F1-T11: two artifacts differing only in prose produce identical SATISFIED output,
     # and prose-only artifacts without a mechanical contract produce identical MISSING[PD-F1-001].
+    test_auth = test_only_registry_authority()
     a_sat = evaluate(
         "PD-F1-001",
         {"artifact": {"artifact_class": "data", "contract": {"schema": "v1"}, "prose": "Version A"}, "independent_verifier_result": "PASS"},
-        authority=REGISTRY_AUTHORITY,
+        authority=test_auth,
     )
     b_sat = evaluate(
         "PD-F1-001",
         {"artifact": {"artifact_class": "data", "contract": {"schema": "v1"}, "prose": "Version B prose rewrite"}, "independent_verifier_result": "PASS"},
-        authority=REGISTRY_AUTHORITY,
+        authority=test_auth,
     )
     assert a_sat.state == GateState.SATISFIED and b_sat.state == GateState.SATISFIED
     assert a_sat.to_dict() == b_sat.to_dict()
@@ -560,7 +563,7 @@ def test_negative_pd_f1_001() -> None:
         {"artifact_class": "data", "contract": {"schema": "v1"}, "prose": "prose v1"},
     )
     neg_b = {"artifact": {"artifact_class": "data", "contract": None, "prose": "prose v2 different text"}, "independent_verifier_result": "PASS"}
-    out_b = evaluate("PD-F1-001", neg_b, authority=REGISTRY_AUTHORITY)
+    out_b = evaluate("PD-F1-001", neg_b, authority=test_auth)
     out_a = _assert_negative_domain_failure(
         "PD-F1-001", neg, twin_payload=twin, violated_field="artifact.contract",
         expected_reason="Descriptive prose alone cannot satisfy a mechanical representation obligation", master_line="L207",
@@ -822,7 +825,7 @@ def test_negative_pd_f5_005() -> None:
     )
     pl_conj = dict(_F5_BASE)
     pl_conj["skill_added_checks"] = [{"check_id": "SK-1", "must_id": "PD-F5-005", "status": "MISSING"}]
-    conj_out = evaluate("PD-F5-005", pl_conj, authority=REGISTRY_AUTHORITY)
+    conj_out = evaluate("PD-F5-005", pl_conj, authority=test_only_registry_authority())
     assert conj_out.state == GateState.MISSING
     assert str(conj_out) == "MISSING[PD-F5-005]"
 
