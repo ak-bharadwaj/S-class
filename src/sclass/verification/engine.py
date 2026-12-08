@@ -439,6 +439,7 @@ class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
         observation_id: str = "obs-1",
         objective_revision: str = "rev-1",
         targets: Sequence[str] = (),
+        policy_digest: Digest | None = None,
     ) -> EvidenceReceipt:
         """Execute a verification step and emit an authentic Ed25519 signed evidence receipt."""
         engine = self._engines.get(step.verifier_id)
@@ -466,7 +467,10 @@ class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
             effective_obs_id = observation_id
 
         raw_output_digest = digest("sclass/verifier-output/v1", (record.stdout, record.stderr))
-        zero_dig = Digest("sha256:" + "0" * 64)
+        effective_policy_digest = policy_digest if policy_digest is not None else digest(
+            "sclass/policy-version/v1",
+            (target_snapshot.target_policy_version, step.verifier_id),
+        )
 
         payload = SignedEvidencePayload(
             serialization_version="c1",
@@ -483,7 +487,7 @@ class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
             dependency_set_digest=digest("sclass/dependency-set/v1", ()),
             result_status=status,
             input_digest=raw_output_digest,
-            policy_digest=zero_dig,
+            policy_digest=effective_policy_digest,
             artifact_digest=raw_output_digest,
             environment_digest=target_snapshot.environment_digest,
             tool_identity=engine.verifier_id,
@@ -513,6 +517,7 @@ class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
         observation_id: str = "obs-1",
         objective_revision: str = "rev-1",
         targets: Sequence[str] = (),
+        policy_digest: Digest | None = None,
     ) -> tuple[EvidenceReceipt, ...]:
         """Execute all steps in a canonical verification plan."""
         receipts: list[EvidenceReceipt] = []
@@ -525,6 +530,7 @@ class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
                 observation_id=observation_id,
                 objective_revision=objective_revision,
                 targets=targets,
+                policy_digest=policy_digest,
             )
             receipts.append(receipt)
         return tuple(receipts)
@@ -582,7 +588,15 @@ class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
             world_model_revision=state.world_model_revision,
             verification_plan_revision=plan.revision,
             acceptance_contract_revision=contract.revision,
-            verifier_config_digest=Digest("sha256:" + "0" * 64),
+            verifier_config_digest=digest(
+                "sclass/verifier-config/v1",
+                (
+                    plan.plan_id,
+                    plan.revision,
+                    tuple((s.step_id, s.verifier_id, s.evidence_kind.value) for s in plan.steps),
+                    state.policy_version,
+                ),
+            ),
             environment_digest=state.target_snapshot.environment_digest,
             dependency_set=dep_set,
             evidence_receipts=tuple(receipts),

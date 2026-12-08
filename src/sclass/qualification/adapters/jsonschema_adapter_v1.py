@@ -72,14 +72,13 @@ def handle_request_text(raw_stdin: str) -> Dict[str, Any]:
     t_cpu0 = time.process_time()
     tracemalloc.start()
     try:
-        zero_dig = "0" * 64
+        raw_req_dig = hashlib.sha256(raw_stdin.encode("utf-8", errors="replace")).hexdigest()
         try:
             req = json.loads(raw_stdin)
         except Exception:
-            req_dig = hashlib.sha256(raw_stdin.encode("utf-8", errors="replace")).hexdigest()
             return _make_response(
                 request_id="malformed-request",
-                input_digest=req_dig or zero_dig,
+                input_digest=raw_req_dig,
                 category=ADAPTER_CATEGORY,
                 verdict="FAIL",
                 canonical_output={"valid": False, "error_count": 1, "error": "MALFORMED_REQUEST_JSON"},
@@ -89,10 +88,9 @@ def handle_request_text(raw_stdin: str) -> Dict[str, Any]:
             )
 
         if not isinstance(req, dict):
-            req_dig = hashlib.sha256(raw_stdin.encode("utf-8", errors="replace")).hexdigest()
             return _make_response(
                 request_id="malformed-non-object",
-                input_digest=req_dig,
+                input_digest=raw_req_dig,
                 category=ADAPTER_CATEGORY,
                 verdict="FAIL",
                 canonical_output={"valid": False, "error_count": 1, "error": "MALFORMED_REQUEST_NON_OBJECT"},
@@ -104,7 +102,7 @@ def handle_request_text(raw_stdin: str) -> Dict[str, Any]:
         req_id = str(req.get("request_id") or "missing-request-id")
         in_dig = req.get("input_digest")
         if not isinstance(in_dig, str) or len(in_dig) != 64:
-            in_dig = zero_dig
+            in_dig = raw_req_dig
         category = str(req.get("category") or ADAPTER_CATEGORY)
 
         if req.get("protocol_version") != PROTOCOL_VERSION:

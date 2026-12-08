@@ -57,6 +57,7 @@ from sclass_semantics_v6_0_1 import (
     WorkGraph,
     WorkNode,
     WorkNodeStatus,
+    digest,
 )
 
 from sclass.intelligence.world_model import EngineeringWorldModel
@@ -262,7 +263,6 @@ class IntentCompiler:
         )
 
         # 4. EngineeringSnapshot & Objective
-        zero_dig = Digest("sha256:" + "0" * 64)
         snapshot = EngineeringSnapshot(
             snapshot_id=f"es-{intent_prefix}",
             snapshot_schema_version=1,
@@ -276,7 +276,15 @@ class IntentCompiler:
             risk_classifier_version="sclass-classifier-v1",
             sdk_version="6.0.1",
             toolchain_version="python-3.14",
-            platform_fingerprint=zero_dig,
+            platform_fingerprint=digest(
+                "sclass/platform-fingerprint/v1",
+                (
+                    str(world_model.target_snapshot.environment_digest),
+                    "6.0.1",
+                    "python-3.14",
+                    self.policy_version,
+                ),
+            ),
         )
 
         obj_rev = ObjectiveRevision(

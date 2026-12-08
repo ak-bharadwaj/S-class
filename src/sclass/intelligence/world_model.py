@@ -415,7 +415,7 @@ class ContextCompiler:
             policy_id="redaction-default",
             redacted_item_ids=(),
             redaction_count=0,
-            report_digest=Digest("sha256:" + "0" * 64),
+            report_digest=digest("sclass/redaction-report/v1", ("redaction-default", (), 0)),
         )
 
         obligation_ctx = f"Primary Obligation: {node.primary_obligation_id}"
