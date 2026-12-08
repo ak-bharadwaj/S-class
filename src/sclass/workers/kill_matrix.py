@@ -9,6 +9,8 @@ from genesis through REFERENCE_REDUCER, and checks replay_digest == live_digest.
 from __future__ import annotations
 
 import argparse
+import errno
+import json
 import os
 import pathlib
 import signal
@@ -28,54 +30,128 @@ for _p in (REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNT
 
 import sclass_runtime_v6_0_1 as R  # noqa: E402
 import sclass_semantics_v6_0_1 as S  # noqa: E402
+from sclass.workers.harness import SubprocessToolWorker, WorkerLifecycleState  # noqa: E402
 
 
-KILL_MATRIX_STAGES: Tuple[Tuple[str, str], ...] = (
-    ("K0_request_admitted", "AUTHORIZED"),
-    ("K1_lease_granted", "LEASE_ACTIVE"),
-    ("K2_budget_reserved", "BUDGET_RESERVED"),
-    ("K3_boundary_launched", "EXECUTION_ACTIVE"),
-    ("K4_worker_running", "EXECUTION_ACTIVE"),
-    ("K5_result_received", "EXECUTION_ACTIVE"),
-    ("K6_quiescence_checked", "QUIESCENCE_PROVEN"),
-    ("K7_events_appended", "QUIESCENCE_PROVEN"),
-    ("K8_command_committed", "EXECUTION_COMPLETED"),
-    ("K9_budget_released", "BUDGET_RELEASED"),
-    ("K10_lease_released", "LEASE_REVOKED"),
+# Independent hand-written expectations per stage (F2 — non-tautological; zero shared derive fn)
+EXPECTED_STAGE_SPECS: Dict[str, Dict[str, Any]] = {
+    "K0_request_admitted": {
+        "seq": 6,
+        "last_event": "AuthorizationGranted",
+        "lease": "ABSENT",
+        "budget": "ABSENT",
+        "gen": "ABSENT",
+        "liveness": "NOT_SPAWNED",
+        "recovery": "RECOVERED_PRE_LEASE",
+    },
+    "K1_lease_granted": {
+        "seq": 8,
+        "last_event": "LeaseIssued",
+        "lease": "ACTIVE",
+        "budget": "RESERVED",
+        "gen": "ABSENT",
+        "liveness": "NOT_SPAWNED",
+        "recovery": "IN_DOUBT_DECLARED",
+    },
+    "K2_budget_reserved": {
+        "seq": 7,
+        "last_event": "BudgetReserved",
+        "lease": "ABSENT",
+        "budget": "RESERVED",
+        "gen": "ABSENT",
+        "liveness": "NOT_SPAWNED",
+        "recovery": "RECOVERED_PRE_LEASE",
+    },
+    "K3_boundary_launched": {
+        "seq": 10,
+        "last_event": "ExecutionStarted",
+        "lease": "ACTIVE",
+        "budget": "RESERVED",
+        "gen": "ACTIVE",
+        "liveness": "BOUNDARY_ENTERED_NO_PID",
+        "recovery": "IN_DOUBT_DECLARED",
+    },
+    "K4_worker_running": {
+        "seq": 10,
+        "last_event": "ExecutionStarted",
+        "lease": "ACTIVE",
+        "budget": "RESERVED",
+        "gen": "ACTIVE",
+        "liveness": "SPAWNED_KILLED_ESRCH",
+        "recovery": "IN_DOUBT_DECLARED",
+    },
+    "K5_result_received": {
+        "seq": 10,
+        "last_event": "ExecutionStarted",
+        "lease": "ACTIVE",
+        "budget": "RESERVED",
+        "gen": "ACTIVE",
+        "liveness": "EXITED_RC0_UNATTESTED",
+        "recovery": "IN_DOUBT_DECLARED",
+    },
+    "K6_quiescence_checked": {
+        "seq": 11,
+        "last_event": "QuiescenceProven",
+        "lease": "ACTIVE",
+        "budget": "RESERVED",
+        "gen": "ACTIVE",
+        "liveness": "QUIESCENCE_PROVEN",
+        "recovery": "IN_DOUBT_DECLARED",
+    },
+    "K7_events_appended": {
+        "seq": 11,
+        "last_event": "QuiescenceProven",
+        "lease": "ACTIVE",
+        "budget": "RESERVED",
+        "gen": "ACTIVE",
+        "liveness": "TX_ROLLED_BACK_NO_OUTCOME",
+        "recovery": "IN_DOUBT_DECLARED",
+    },
+    "K8_command_committed": {
+        "seq": 12,
+        "last_event": "ExecutionCompleted",
+        "lease": "ACTIVE",
+        "budget": "RESERVED",
+        "gen": "ACTIVE",
+        "liveness": "OUTCOME_DURABLE",
+        "recovery": "COMPLETED",
+    },
+    "K9_budget_released": {
+        "seq": 12,
+        "last_event": "ExecutionCompleted",
+        "lease": "ACTIVE",
+        "budget": "RELEASED",
+        "gen": "ACTIVE",
+        "liveness": "BUDGET_RELEASED",
+        "recovery": "COMPLETED_NO_DOUBLE_RELEASE",
+    },
+    "K10_lease_released": {
+        "seq": 13,
+        "last_event": "LeaseRevoked",
+        "lease": "REVOKED",
+        "budget": "RELEASED",
+        "gen": "ACTIVE",
+        "liveness": "LEASE_REVOKED",
+        "recovery": "COMPLETED_NO_ACTIVE_LEASE",
+    },
+}
+
+KILL_MATRIX_STAGES: Tuple[Tuple[str, Dict[str, Any]], ...] = tuple(
+    (k, EXPECTED_STAGE_SPECS[k])
+    for k in (
+        "K0_request_admitted",
+        "K1_lease_granted",
+        "K2_budget_reserved",
+        "K3_boundary_launched",
+        "K4_worker_running",
+        "K5_result_received",
+        "K6_quiescence_checked",
+        "K7_events_appended",
+        "K8_command_committed",
+        "K9_budget_released",
+        "K10_lease_released",
+    )
 )
-
-
-def _derive_stage_from_replayed_state(
-    state: S.EngineeringState,
-    budgets_db: Any = None,
-    workspace_id: str = "ws-km",
-    reservation_id: str = "res-km-1",
-    lease_id: str = "lease-km-1",
-    request_id: str = "req-km-1",
-) -> str:
-    lrec = state.leases.get(lease_id)
-    if lrec is not None and lrec.state is S.LeaseState.REVOKED:
-        return "LEASE_REVOKED"
-    if budgets_db is not None and request_id in state.execution_outcomes:
-        try:
-            row = budgets_db._read(workspace_id, reservation_id)
-            if row and row[4] == S.BudgetReservationState.RELEASED.value:
-                return "BUDGET_RELEASED"
-        except KeyError:
-            pass
-    if request_id in state.execution_outcomes:
-        return "EXECUTION_COMPLETED"
-    if state.quiescence_proofs:
-        return "QUIESCENCE_PROVEN"
-    if state.execution_generations:
-        return "EXECUTION_ACTIVE"
-    if lrec is not None and lrec.state is S.LeaseState.ACTIVE:
-        return "LEASE_ACTIVE"
-    if reservation_id in state.budget_reservations:
-        return "BUDGET_RESERVED"
-    if state.authorization_decisions:
-        return "AUTHORIZED"
-    return "GENESIS"
 
 
 def _make_attestor(key_dir: R.SQLiteKeyDirectory, root: str = "root-km") -> R.LocalQuiescenceAttestor:
@@ -426,8 +502,10 @@ def _run_stage_until_sigkill(db_path: pathlib.Path, ws_dir: pathlib.Path, stage:
     b = R.LinuxExecutionBoundary(str(ws_dir))
     h = R.LocalWorkspaceSnapshotHandle(ws_dir, ws, "snap-km-1", 1)
     ctx = b.enter(req2, h)
+    stage_dir = db_path.parent
+    (stage_dir / "boundary_ctx.json").write_text(json.dumps({"boundary_id": ctx.boundary_id}), encoding="utf-8")
 
-    # K3: boundary launched (before worker execution)
+    # K3: boundary launched (before worker process spawn)
     if stage == "K3_boundary_launched":
         sigkill_now()
 
@@ -435,11 +513,14 @@ def _run_stage_until_sigkill(db_path: pathlib.Path, ws_dir: pathlib.Path, stage:
     if stage == "K4_worker_running":
         import threading
 
+        pid_file = stage_dir / "worker_pid.txt"
+
         def _killer() -> None:
             deadline = time.monotonic() + 2.0
             while time.monotonic() < deadline:
                 time.sleep(0.05)
                 if b._active_pids:
+                    pid_file.write_text(str(sorted(b._active_pids)[0]), encoding="utf-8")
                     sigkill_now()
             sigkill_now()
 
@@ -451,6 +532,10 @@ def _run_stage_until_sigkill(db_path: pathlib.Path, ws_dir: pathlib.Path, stage:
     rres = b._run_from_gate(b._gate_capability, [sys.executable, "-c", "print('km-stage-ok')"], budget=amt)
     b.exit(ctx)
     proof = att.attest(req2, rres)
+    (stage_dir / "worker_result.json").write_text(
+        json.dumps({"returncode": rres.returncode, "process_id": rres.process_id, "proof_id": proof.proof_id}),
+        encoding="utf-8",
+    )
 
     # K5: result received (before QUIESCENCE_PROVEN commit)
     if stage == "K5_result_received":
@@ -483,6 +568,7 @@ def _run_stage_until_sigkill(db_path: pathlib.Path, ws_dir: pathlib.Path, stage:
         derived_k7 = S.REFERENCE_REDUCER.reduce(cur, ev_k7)
         c_k7 = R._commit_for_events((ev_k7,), cur, derived_k7, cid, ev_k7.recorded_at)
         store.append_batch_in_transaction((ev_k7,), c_k7, cur.event_head_hash)
+        (stage_dir / "k7_uncommitted.flag").write_text("UNCOMMITTED", encoding="utf-8")
         # Intentionally kill BEFORE store.commit_transaction()
         sigkill_now()
 
@@ -502,8 +588,93 @@ def _run_stage_until_sigkill(db_path: pathlib.Path, ws_dir: pathlib.Path, stage:
         sigkill_now()
 
 
-def run_kill_matrix_stage(base_dir: pathlib.Path, stage: str, expected_state: str) -> Dict[str, Any]:
-    """Run one real child process SIGKILL crash + genesis replay verification."""
+def _observe_liveness(stage_dir: pathlib.Path, replayed_state: S.EngineeringState, budgets_db: Any, stage: str) -> str:
+    if stage == "K7_events_appended" and (stage_dir / "k7_uncommitted.flag").exists():
+        return "TX_ROLLED_BACK_NO_OUTCOME" if "req-km-1" not in replayed_state.execution_outcomes else "UNEXPECTED_OUTCOME"
+    lrec = replayed_state.leases.get("lease-km-1")
+    if lrec is not None and lrec.state is S.LeaseState.REVOKED:
+        return "LEASE_REVOKED"
+    if "req-km-1" in replayed_state.execution_outcomes:
+        try:
+            brow = budgets_db._read("ws-km", "res-km-1")
+            if brow and brow[4] == S.BudgetReservationState.RELEASED.value:
+                return "BUDGET_RELEASED"
+        except KeyError:
+            pass
+        return "OUTCOME_DURABLE"
+    if replayed_state.quiescence_proofs:
+        return "QUIESCENCE_PROVEN"
+    if (stage_dir / "worker_result.json").exists():
+        return "EXITED_RC0_UNATTESTED"
+    pid_file = stage_dir / "worker_pid.txt"
+    if pid_file.exists():
+        pid = int(pid_file.read_text(encoding="utf-8").strip())
+        try:
+            os.kill(pid, 0)
+            return f"SPAWNED_STILL_ALIVE({pid})"
+        except ProcessLookupError:
+            return "SPAWNED_KILLED_ESRCH"
+        except OSError as exc:
+            return "SPAWNED_KILLED_ESRCH" if exc.errno == errno.ESRCH else f"SPAWNED_ERR({exc.errno})"
+    if (stage_dir / "boundary_ctx.json").exists():
+        return "BOUNDARY_ENTERED_NO_PID"
+    return "NOT_SPAWNED"
+
+
+def _run_post_kill_recovery(store: R.SQLiteEventStore, budgets: R.SQLiteBudgetAllocator, ws_dir: pathlib.Path, stage: str) -> str:
+    cp_rec = R.SClassControlPlane(store)
+    harness = SubprocessToolWorker(boundary=R.LinuxExecutionBoundary(str(ws_dir), require_sandbox=False))
+    rec = harness.recover_from_control_plane(cp_rec, "ws-km", "req-km-1", node_id="node-km")
+    post_state = store._load_canonical_state("ws-km")
+
+    if stage in ("K0_request_admitted", "K2_budget_reserved"):
+        if rec.state is WorkerLifecycleState.RECOVERED and "node-km" not in post_state.in_doubt:
+            return "RECOVERED_PRE_LEASE"
+        return f"UNEXPECTED({rec.state.value})"
+
+    if stage in (
+        "K1_lease_granted",
+        "K3_boundary_launched",
+        "K4_worker_running",
+        "K5_result_received",
+        "K6_quiescence_checked",
+        "K7_events_appended",
+    ):
+        has_in_doubt = "node-km" in post_state.in_doubt
+        no_outcome = "req-km-1" not in post_state.execution_outcomes
+        if rec.state is WorkerLifecycleState.RECOVERED and has_in_doubt and no_outcome:
+            return "IN_DOUBT_DECLARED"
+        return f"UNEXPECTED({rec.state.value},in_doubt={has_in_doubt},no_out={no_outcome})"
+
+    if stage == "K8_command_committed":
+        if rec.state is WorkerLifecycleState.COMPLETED and "node-km" not in post_state.in_doubt:
+            return "COMPLETED"
+        return f"UNEXPECTED({rec.state.value})"
+
+    if stage == "K9_budget_released":
+        double_release_blocked = False
+        try:
+            budgets.release("ws-km", "res-km-1")
+        except ValueError:
+            double_release_blocked = True
+        brow = budgets._read("ws-km", "res-km-1")
+        if rec.state is WorkerLifecycleState.COMPLETED and double_release_blocked and brow[4] == S.BudgetReservationState.RELEASED.value:
+            return "COMPLETED_NO_DOUBLE_RELEASE"
+        return f"UNEXPECTED_K9(blocked={double_release_blocked},row={brow[4]})"
+
+    if stage == "K10_lease_released":
+        active_leases = [lr for lr in post_state.leases.values() if lr.state is S.LeaseState.ACTIVE]
+        lrec = post_state.leases.get("lease-km-1")
+        if rec.state is WorkerLifecycleState.COMPLETED and not active_leases and lrec is not None and lrec.state is S.LeaseState.REVOKED:
+            return "COMPLETED_NO_ACTIVE_LEASE"
+        return f"UNEXPECTED_K10(active={len(active_leases)},state={lrec.state if lrec else None})"
+
+    return "UNKNOWN_STAGE"
+
+
+def run_kill_matrix_stage(base_dir: pathlib.Path, stage: str, expected_spec: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Run one real child process SIGKILL crash, check independent expectations & recovery."""
+    spec = expected_spec if expected_spec is not None else EXPECTED_STAGE_SPECS[stage]
     stage_dir = base_dir / stage
     ws_dir = stage_dir / "ws"
     ws_dir.mkdir(parents=True, exist_ok=True)
@@ -530,21 +701,63 @@ def run_kill_matrix_stage(base_dir: pathlib.Path, stage: str, expected_state: st
         live_digest = R.engineering_state_digest(live_state)
         replay_digest = R.engineering_state_digest(replayed_state)
         digests_equal = str(live_digest) == str(replay_digest) and chain_ok
-        observed_state = _derive_stage_from_replayed_state(replayed_state, budgets_db=budgets)
+
+        last_event = events[-1].event_type.value if events else "GENESIS"
+        lrec = replayed_state.leases.get("lease-km-1")
+        lease_state = lrec.state.value if lrec is not None else "ABSENT"
+        try:
+            brow = budgets._read("ws-km", "res-km-1")
+            budget_state = str(brow[4])
+        except KeyError:
+            budget_state = "ABSENT"
+        grec = replayed_state.execution_generations.get("node-km")
+        gen_status = grec.status.value if grec is not None else "ABSENT"
+        liveness = _observe_liveness(stage_dir, replayed_state, budgets, stage)
+
+        k7_rollback_ok = True
+        if stage == "K7_events_appended":
+            k7_ev_rows = store._db.execute(
+                "SELECT COUNT(*) FROM canonical_events WHERE workspace_id='ws-km' AND CAST(event_blob AS TEXT) LIKE '%ExecutionCompleted%'"
+            ).fetchone()[0]
+            k7_rollback_ok = (
+                head.sequence == EXPECTED_STAGE_SPECS["K6_quiescence_checked"]["seq"]
+                and not any(e.event_type is S.EventType.EXECUTION_COMPLETED for e in events)
+                and "req-km-1" not in replayed_state.execution_outcomes
+                and last_event == "QuiescenceProven"
+                and k7_ev_rows == 0
+            )
+
+        recovery_outcome = _run_post_kill_recovery(store, budgets, ws_dir, stage)
     finally:
         store.close()
 
-    matched = proc.returncode == -signal.SIGKILL and digests_equal and observed_state == expected_state
+    matched = (
+        proc.returncode == -signal.SIGKILL
+        and digests_equal
+        and k7_rollback_ok
+        and head.sequence == spec["seq"]
+        and last_event == spec["last_event"]
+        and lease_state == spec["lease"]
+        and budget_state == spec["budget"]
+        and gen_status == spec["gen"]
+        and liveness == spec["liveness"]
+        and recovery_outcome == spec["recovery"]
+    )
     return {
         "stage": stage,
         "child_exit_code": proc.returncode,
-        "state_after_replay": observed_state,
+        "event_sequence": head.sequence,
+        "last_event": last_event,
+        "lease_state": lease_state,
+        "budget_state": budget_state,
+        "generation_status": gen_status,
+        "worker_liveness": liveness,
         "replay_digest_equals_live_digest": digests_equal,
-        "expected": expected_state,
+        "recovery_outcome": recovery_outcome,
+        "expected": spec,
         "match": matched,
         "replay_digest": str(replay_digest),
         "live_digest": str(live_digest),
-        "event_sequence": head.sequence,
     }
 
 
@@ -552,16 +765,20 @@ def run_kill_matrix(base_dir: Optional[pathlib.Path] = None) -> List[Dict[str, A
     """Execute the full K0..K10 SIGKILL matrix and return structured Table K rows."""
     if base_dir is None:
         with tempfile.TemporaryDirectory() as td:
-            return [run_kill_matrix_stage(pathlib.Path(td), st, exp) for st, exp in KILL_MATRIX_STAGES]
-    return [run_kill_matrix_stage(pathlib.Path(base_dir), st, exp) for st, exp in KILL_MATRIX_STAGES]
+            return [run_kill_matrix_stage(pathlib.Path(td), st, spec) for st, spec in KILL_MATRIX_STAGES]
+    return [run_kill_matrix_stage(pathlib.Path(base_dir), st, spec) for st, spec in KILL_MATRIX_STAGES]
 
 
 def format_table_k(rows: List[Dict[str, Any]]) -> str:
-    lines = ["stage | child exit code | state after replay | replay digest == live digest | expected | match"]
+    lines = [
+        "stage | rc | seq | last_event | lease | budget | gen | liveness | digest_eq | recovery | match"
+    ]
     for r in rows:
         lines.append(
-            f"{r['stage']} | {r['child_exit_code']} | {r['state_after_replay']} | "
-            f"{r['replay_digest_equals_live_digest']} | {r['expected']} | {r['match']}"
+            f"{r['stage']} | {r['child_exit_code']} | {r['event_sequence']} | {r['last_event']} | "
+            f"{r['lease_state']} | {r['budget_state']} | {r['generation_status']} | "
+            f"{r['worker_liveness']} | {r['replay_digest_equals_live_digest']} | "
+            f"{r['recovery_outcome']} | {r['match']}"
         )
     return "\n".join(lines)
 

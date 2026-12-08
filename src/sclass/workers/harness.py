@@ -196,13 +196,12 @@ class WorkerHarness(ABC, WorkerContract):
         max_same_failure: int = 2,
         request_id: str | None = None,
     ) -> RetryBudget:
-        """Consume one retry solely against frozen RetryBudget + canonical EventStore (no second ledger)."""
+        """Consume one retry strictly via SClassControlPlane.consume_retry_canonical (E-RT-14)."""
         state = control_plane.store._load_canonical_state(workspace_id)
-        current = self._latest_canonical_retry_budget(state, budget_id)
-        actor = ActorIdentity("system", ActorKind.SYSTEM, None)
+        current = control_plane._latest_canonical_retry_budget(state, budget_id)
 
         if current is None:
-            current = RetryBudget(
+            initial = RetryBudget(
                 budget_id=budget_id,
                 node_id=node_id,
                 max_retries=max_retries,
@@ -211,19 +210,7 @@ class WorkerHarness(ABC, WorkerContract):
                 last_failure_fingerprint=None,
                 version=0,
             )
-            init_cmd = Command(
-                f"cmd-retry-init-{budget_id}-{time.time_ns()}",
-                workspace_id,
-                actor,
-                EventType.RETRY_CONSUMED,
-                FrozenMap.from_items((("retry_budget", current), ("budget_id", f"{budget_id}:v0"))),
-                state.event_head_hash,
-                None,
-                budget_id,
-            )
-            init_res = control_plane._submit_internal(init_cmd)
-            if init_res.disposition is not RuntimeDisposition.APPLIED:
-                raise RuntimeError(f"Failed to register canonical RetryBudget: {init_res.detail}")
+            current = control_plane.register_retry_budget_canonical(workspace_id, initial)
             state = control_plane.store._load_canonical_state(workspace_id)
 
         policy_max_same = (
@@ -232,33 +219,13 @@ class WorkerHarness(ABC, WorkerContract):
             else max_same_failure
         )
         eff_max_same = min(max_same_failure, policy_max_same)
+        same = current.same_failure_count + 1 if current.last_failure_fingerprint == failure_fingerprint else 1
         if current.consumed >= current.max_retries:
             raise ValueError(f"retry budget exhausted for {budget_id} ({current.consumed}/{current.max_retries})")
-
-        same = current.same_failure_count + 1 if current.last_failure_fingerprint == failure_fingerprint else 1
         if same > eff_max_same:
             raise ValueError(f"retry convergence guard exhausted for {budget_id} ({same}>{eff_max_same})")
 
-        updated = sem_replace(
-            current,
-            consumed=current.consumed + 1,
-            same_failure_count=same,
-            last_failure_fingerprint=failure_fingerprint,
-            version=current.version + 1,
-        )
-        cmd = Command(
-            f"cmd-retry-{budget_id}-v{updated.version}-{time.time_ns()}",
-            workspace_id,
-            actor,
-            EventType.RETRY_CONSUMED,
-            FrozenMap.from_items((("retry_budget", updated), ("budget_id", f"{budget_id}:v{updated.version}"))),
-            state.event_head_hash,
-            None,
-            budget_id,
-        )
-        res = control_plane._submit_internal(cmd)
-        if res.disposition is not RuntimeDisposition.APPLIED:
-            raise RuntimeError(f"Canonical retry consume failed: {res.detail}")
+        updated = control_plane.consume_retry_canonical(workspace_id, budget_id, failure_fingerprint)
         if request_id and request_id in self._lifecycle:
             self._lifecycle[request_id].retries_consumed = updated.consumed
             self._lifecycle[request_id].budget_id = budget_id
@@ -433,12 +400,15 @@ class WorkerHarness(ABC, WorkerContract):
         active_leases = [lr for lr in state.leases.values() if lr.state is LeaseState.ACTIVE and lr.lease.node_id == node_id]
         revoked_leases = [lr for lr in state.leases.values() if lr.state in (LeaseState.REVOKED, LeaseState.CANCELLED) and lr.lease.node_id == node_id]
         if active_leases:
+            now_ns = time.time_ns()
             rec_obj = RuntimeRecoveryRecord(
+                case_id=f"rec-{request_id}-{now_ns}",
                 workspace_id=workspace_id,
                 node_id=node_id,
                 decision=RecoveryDecision.IN_DOUBT,
                 reason=f"recovered active execution lease {active_leases[0].lease.lease_id} on restart",
                 unresolved_effect_ids=(request_id,),
+                reconciled_at=now_ns,
             )
             control_plane.record_recovery_canonical(rec_obj, ())
             return self._set_lifecycle(

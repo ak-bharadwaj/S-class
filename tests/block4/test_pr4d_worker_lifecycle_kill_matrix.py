@@ -115,15 +115,31 @@ def test_wi131_timeout_uses_frozen_retry_budget_no_second_ledger(tmp_path: pathl
         assert rec.attempt == 3
         assert "exhausted" in (rec.error_detail or "")
 
-        # Verify zero second ledger: state in fresh store carries exact canonical RETRY_CONSUMED records
+        # Verify zero second ledger & F4 canonical routing:
+        # 1) Fresh store carries exact canonical RETRY_CONSUMED records under consume_retry_canonical
         store.close()
         store2 = R.SQLiteEventStore(str(db_path))
+        cp2 = R.SClassControlPlane(store2)
         st2 = store2._load_canonical_state("ws")
-        latest = WorkerHarness._latest_canonical_retry_budget(st2, "rb-timeout-1")
+        latest = R.SClassControlPlane._latest_canonical_retry_budget(st2, "rb-timeout-1")
         assert latest is not None
         assert latest.consumed == 2
         assert latest.same_failure_count == 2
         assert latest.version == 2
+        # 2) Direct RETRY_CONSUMED command & non-canonical keys rejected
+        direct_cmd = R.Command(
+            "cmd-direct-forged",
+            "ws",
+            S.ActorIdentity("system", S.ActorKind.SYSTEM, None),
+            S.EventType.RETRY_CONSUMED,
+            S.FrozenMap.from_items((("retry_budget", latest), ("budget_id", "rb-timeout-1"))),
+            st2.event_head_hash,
+            None,
+            "rb-timeout-1",
+        )
+        assert cp2._submit_internal(direct_cmd).disposition is R.RuntimeDisposition.DENIED
+        with pytest.raises(ValueError, match="non-canonical retry budget_id"):
+            worker.consume_retry(cp2, "ws", "rb:noncanonical", S.digest("sclass/f/v1", "x"))
         store2.close()
     finally:
         boundary.exit(ctx)
@@ -155,17 +171,23 @@ def test_wi131_cancel_and_recovery_from_active_lease(tmp_path: pathlib.Path) -> 
     store.close()
 
 
-@pytest.mark.parametrize("stage,expected_state", KILL_MATRIX_STAGES, ids=[s for s, _ in KILL_MATRIX_STAGES])
+@pytest.mark.parametrize("stage,expected_spec", KILL_MATRIX_STAGES, ids=[s for s, _ in KILL_MATRIX_STAGES])
 def test_wi135_kill_matrix_stage_sigkill_and_replay_parity(
-    tmp_path: pathlib.Path, stage: str, expected_state: str
+    tmp_path: pathlib.Path, stage: str, expected_spec: dict
 ) -> None:
     capable, reason = check_delegated_cgroup_v2_available()
     assert capable, f"Real Linux bwrap+cgroup v2 required: {reason}"
 
-    row = run_kill_matrix_stage(tmp_path, stage, expected_state)
+    row = run_kill_matrix_stage(tmp_path, stage, expected_spec)
     assert row["child_exit_code"] == -signal.SIGKILL, f"{stage} did not terminate by SIGKILL: {row}"
     assert row["replay_digest_equals_live_digest"] is True, f"{stage} digest mismatch: {row}"
-    assert row["state_after_replay"] == expected_state, f"{stage} state mismatch: {row}"
+    assert row["event_sequence"] == expected_spec["seq"]
+    assert row["last_event"] == expected_spec["last_event"]
+    assert row["lease_state"] == expected_spec["lease"]
+    assert row["budget_state"] == expected_spec["budget"]
+    assert row["generation_status"] == expected_spec["gen"]
+    assert row["worker_liveness"] == expected_spec["liveness"]
+    assert row["recovery_outcome"] == expected_spec["recovery"]
     assert row["match"] is True
 
 
