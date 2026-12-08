@@ -101,49 +101,203 @@ def _seed_store_with_retry_budget(db_path: pathlib.Path, ws_id: str = "ws-c0") -
     return str(db_path)
 
 
-def test_wire_conformance_transcript_byte_identical_replay(tmp_path: pathlib.Path) -> None:
-    """Replay every golden method & error pair from mcp_v1_conformance.jsonl comparing exact bytes."""
-    (tmp_path / "mod.py").write_text("def a(): return 1\n", encoding="utf-8")
-    state, lineage = _make_canonical_state(tmp_path, ws_id="ws-c0")
-    db_file = _seed_store_with_retry_budget(tmp_path / "wire_conf.sqlite", ws_id="ws-c0")
-    empty_db = tmp_path / "empty_conf.sqlite"
-    est = SQLiteEventStore(str(empty_db))
-    est.close()
+def _make_deterministic_conformance_state(ws_id: str = "ws-c0") -> tuple[S.EngineeringState, S.GoverningBudgetLineage]:
+    """Build host-, path-, and Python-version-independent canonical EngineeringState for conformance replay."""
+    st0 = S.genesis_engineering_state(ws_id)
+    d1 = S.digest("sclass/conformance-fixed/v1", "seed")
+    snap_id = "snap-ws-c0-fixed-1"
+    dep_map = S.FrozenMap.from_items((("python", S.Digest("sha256:" + "5" * 64)),))
+    target_snap = S.TargetSnapshot(
+        snapshot_id=snap_id,
+        workspace_id=ws_id,
+        repository_identity_digest=S.digest("sclass/conformance-fixed/v1", "repo"),
+        workspace_state_digest=S.digest("sclass/conformance-fixed/v1", "ws"),
+        dependency_lock_digest=None,
+        generated_state_digest=None,
+        untracked_manifest_digest=S.digest("sclass/conformance-fixed/v1", "untracked"),
+        environment_digest=S.digest("sclass/conformance-fixed/v1", "env"),
+        toolchain_digest=S.digest("sclass/conformance-fixed/v1", "toolchain"),
+        external_state_reference_digests=(),
+        dependency_digests=dep_map,
+        target_policy_version="6.0.1",
+        created_at=S.UtcInstant(1000),
+    )
+    z_budget = S.ResourceBudget(10, 1024, 1000, 60000, 100000, 64, 100, 1000, 10, 1000, 10)
+    indep = S.IndependenceProfile(
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+    )
+    ctrl_prof = S.ControlProfile(S.AuthorizationMode.AUTO, S.IsolationLevel.PROCESS, (), indep, 3, True)
+    profiles = S.FrozenMap.from_items(((t, ctrl_prof) for t in S.RiskTier))
+    pol = S.Policy(
+        "pol-c0",
+        "6.0.1",
+        S.RiskMapping("rm-1", (), profiles),
+        S.AuthorizationRules(60000, 60000, ("worker",), False, ()),
+        S.EvidenceRules((), False, 1024),
+        S.RetryRules(3, 1),
+        S.BudgetRules(z_budget, 5000),
+        S.ProviderEgressPolicy((), S.DataClassification.SECRET, (), False, True),
+        S.ReleaseRules(("test",), (), True, 1000),
+        S.WaiverRules(("sec",), 1000, False),
+        S.DependencyRules(False, True),
+        S.DataClassificationPolicy(S.DataClassification.PUBLIC, ()),
+        S.RedactionPolicy((), "[R]", False),
+        S.RetentionPolicy(1, 1, 1),
+        S.TelemetryPrivacyPolicy((), True, True),
+        1,
+        "floor-1",
+        S.Digest("sha256:" + "f" * 64),
+    )
+    pol_dig = S.digest("sclass/policy/v1", pol)
+    es = S.EngineeringSnapshot(
+        "es-fixed-1",
+        1,
+        target_snap.workspace_state_digest,
+        S.ContentManifestState(target_snap.workspace_state_digest, 1),
+        "wm-fixed-1",
+        "6.0.1",
+        "sclass-classifier-v1",
+        "6.0.1",
+        "python-fixed",
+        S.digest("sclass/conformance-fixed/v1", "pf"),
+    )
+    si = S.StructuredIntent(1, "build fixed sample module", ("mod.py",), ("none",), ("mod.py",), ("pass",))
+    obj_rev = S.ObjectiveRevision("rev-fixed-1", 1, si, (), (), (), es, None)
+    obj = S.CanonicalObjective("obj-fixed-1", ws_id, (obj_rev,))
+    req_eff = S.RequestedEffect((), (), (), S.FrozenMap.from_items(), (), (), z_budget, None)
+    scope = S.EffectScope((), (), (), S.FrozenMap.from_items(), ".", (), (), z_budget)
+    lineage_id = "lineage-c0-node-1"
+    node = S.WorkNode(
+        "node-1",
+        "obl-1",
+        frozenset({"obl-1"}),
+        "implement",
+        S.ActionType.CODE_EDIT,
+        req_eff,
+        scope,
+        100,
+        1000,
+        S.WorkNodeStatus.READY,
+        S.Idempotency.IDEMPOTENT,
+        "worker-1",
+        "rb-task-10",
+        S.RiskTier.LOW,
+        1,
+        lineage_id,
+    )
+    wg = S.WorkGraph(
+        "wg-rev-1",
+        "rev-fixed-1",
+        "og-rev-1",
+        "6.0.1",
+        "wm-fixed-1",
+        S.SemanticGraph(("node-1",), ()),
+        S.FrozenMap.from_items((("node-1", node),)),
+    )
+    lineage = S.GoverningBudgetLineage(
+        lineage_id=lineage_id,
+        workspace_id=ws_id,
+        objective_budget_id="obj-b-1",
+        consumed_digest=d1,
+        reserved_digest=d1,
+        retry_budget_ids=(),
+        recovery_reservation_ids=(),
+        verification_reservation_ids=(),
+        model_spend_reservation_ids=(),
+        revision=1,
+    )
+    dec = S.AuthorizationDecision(
+        "dec-auth-1",
+        "prop-1",
+        S.digest("sclass/req/v1", "fixed"),
+        d1,
+        S.AuthorizationState.ALLOW,
+        S.Authority.USER,
+        "principal-human-1",
+        ("RULE-C0",),
+        "canonical authorized decision",
+        S.UtcInstant(10),
+        S.UtcInstant(10**12),
+        "rev-fixed-1",
+        "worker-1",
+        S.digest("sclass/cap/v1", "cap"),
+        "6.0.1",
+        scope,
+        snap_id,
+        S.RiskTier.LOW,
+    )
+    st1 = S.replace(
+        st0,
+        objective=obj,
+        work_graph=wg,
+        target_snapshot=target_snap,
+        workspace_snapshot_id=snap_id,
+        active_policy=pol,
+        policy_version="6.0.1",
+        policy_digest=pol_dig,
+        event_sequence=5,
+        event_head_hash=S.digest("sclass/event-head/v1", "evt-5"),
+        governing_budget_lineages=S.FrozenMap.from_items(((lineage_id, lineage),)),
+    )
+    frontier = S.canonical_causal_frontier(st1, dec, lineage, S.RiskTier.LOW)
+    return S.replace(st1, causal_frontier=frontier), lineage
 
+
+def test_wire_conformance_transcript_byte_identical_replay(tmp_path: pathlib.Path) -> None:
+    """Replay every golden method & error pair from mcp_v1_conformance.jsonl across two separate tmp dirs."""
+    state, lineage = _make_deterministic_conformance_state(ws_id="ws-c0")
     lines = [ln for ln in CONFORMANCE_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
     assert len(lines) >= len(WIRE_METHODS) + len(WireErrorCode)
 
-    router = MCPWireRouter(db_path=db_file, workspace_id="ws-c0")
-    empty_router = MCPWireRouter(db_path=empty_db, workspace_id="ws-c0")
-    try:
-        seen_methods = set()
-        seen_errors = set()
-        for raw_line in lines:
-            entry = json.loads(raw_line)
-            req = entry["request"]
-            exp_resp_bytes = canonical_json_bytes(entry["response"])
-            active_router = empty_router if entry.get("use_empty_state") else router
-            if entry.get("case_id") == "err_internal_error":
-                active_router.set_step_pack_compiler(lambda **kw: (_ for _ in ()).throw(RuntimeError("simulated compiler fault")))
-            else:
-                active_router.set_step_pack_compiler(None)
-            outcome = active_router.handle_request(
-                req,
-                canonical_state=None if entry.get("use_empty_state") else state,
-                governing_budget_lineage_id=None if entry.get("use_empty_state") else lineage.lineage_id,
-            )
-            assert outcome.canonical_bytes == exp_resp_bytes, f"Mismatch on {entry['case_id']}"
-            ok_resp, msg = validate_wire_response(outcome.envelope)
-            assert ok_resp, msg
-            if isinstance(req, Mapping) and req.get("method") in WIRE_METHODS and outcome.envelope["error"] is None:
-                seen_methods.add(req["method"])
-            if outcome.envelope["error"] is not None:
-                seen_errors.add(outcome.envelope["error"]["code"])
-        assert seen_methods == set(WIRE_METHODS)
-        assert seen_errors == {e.value for e in WireErrorCode}
-    finally:
-        router.close()
-        empty_router.close()
+    per_dir_bytes: list[list[bytes]] = []
+    for sub_name in ("replay_a", "replay_b"):
+        sub_dir = tmp_path / sub_name
+        sub_dir.mkdir()
+        db_file = _seed_store_with_retry_budget(sub_dir / "wire_conf.sqlite", ws_id="ws-c0")
+        empty_db = sub_dir / "empty_conf.sqlite"
+        est = SQLiteEventStore(str(empty_db))
+        est.close()
+
+        router = MCPWireRouter(db_path=db_file, workspace_id="ws-c0")
+        empty_router = MCPWireRouter(db_path=empty_db, workspace_id="ws-c0")
+        captured: list[bytes] = []
+        try:
+            seen_methods = set()
+            seen_errors = set()
+            for raw_line in lines:
+                entry = json.loads(raw_line)
+                req = entry["request"]
+                exp_resp_bytes = canonical_json_bytes(entry["response"])
+                active_router = empty_router if entry.get("use_empty_state") else router
+                if entry.get("case_id") == "err_internal_error":
+                    active_router.set_step_pack_compiler(lambda **kw: (_ for _ in ()).throw(RuntimeError("simulated compiler fault")))
+                else:
+                    active_router.set_step_pack_compiler(None)
+                outcome = active_router.handle_request(
+                    req,
+                    canonical_state=None if entry.get("use_empty_state") else state,
+                    governing_budget_lineage_id=None if entry.get("use_empty_state") else lineage.lineage_id,
+                )
+                assert outcome.canonical_bytes == exp_resp_bytes, f"Mismatch on {entry['case_id']}"
+                captured.append(outcome.canonical_bytes)
+                ok_resp, msg = validate_wire_response(outcome.envelope)
+                assert ok_resp, msg
+                if isinstance(req, Mapping) and req.get("method") in WIRE_METHODS and outcome.envelope["error"] is None:
+                    seen_methods.add(req["method"])
+                if outcome.envelope["error"] is not None:
+                    seen_errors.add(outcome.envelope["error"]["code"])
+            assert seen_methods == set(WIRE_METHODS)
+            assert seen_errors == {e.value for e in WireErrorCode}
+        finally:
+            router.close()
+            empty_router.close()
+        per_dir_bytes.append(captured)
+
+    assert per_dir_bytes[0] == per_dir_bytes[1]
 
 
 def test_wire_stdio_subprocess_roundtrip(tmp_path: pathlib.Path) -> None:
