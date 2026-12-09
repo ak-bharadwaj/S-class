@@ -16,7 +16,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sclass_runtime_v6_0_1 import (
     BoundaryIsolation,
@@ -61,8 +61,10 @@ from sclass_semantics_v6_0_1 import (
     state_binding_digest,
 )
 
-from sclass.intelligence.world_model import ContextPackage
 from sclass.workspace.environment import make_minimal_environment
+
+if TYPE_CHECKING:
+    from sclass.intelligence.world_model import ContextPackage
 
 
 class WorkerLifecycleState(str, Enum):
@@ -464,11 +466,6 @@ class WorkerHarness(ABC, WorkerContract):
         }
         action_result = "SATISFIED" if (inside and prevention_claimed) else "BLOCKED"
         gate_out = None
-        if authority is not None:
-            from sclass.product.registry import evaluate
-
-            gate_out = evaluate("PD-CH8-008", evidence, authority=authority)
-            action_result = "SATISFIED" if gate_out.state.value == "SATISFIED" else "BLOCKED"
         return {
             "evidence": evidence,
             "action_result": action_result,

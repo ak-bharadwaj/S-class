@@ -8,8 +8,13 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 
 import jsonschema
 
-SUPPORTED_PROTOCOL_VERSIONS = frozenset({"1.0", "v1", "1.0.0"})
-DEFAULT_PROTOCOL_VERSION = "1.0"
+from sclass.config.canonical import (
+    DEFAULT_PROTOCOL_VERSION,
+    SUPPORTED_PROTOCOL_VERSIONS,
+    canonical_json_bytes,
+    sha256_hex_bytes,
+)
+
 MAX_REQUEST_BYTES = 1_048_576  # 1 MiB (Master §7.1 / Appendix D)
 MAX_RESPONSE_BYTES = 1_048_576  # 1 MiB (Master §7.1 / Appendix D)
 MAX_TOP_LEVEL_FIELDS = 128
@@ -338,15 +343,10 @@ _REQUEST_VALIDATOR = jsonschema.Draft202012Validator(MCP_REQUEST_ENVELOPE_SCHEMA
 _RESPONSE_VALIDATOR = jsonschema.Draft202012Validator(MCP_RESPONSE_ENVELOPE_SCHEMA)
 
 
-def canonical_json_bytes(obj: Any) -> bytes:
-    """Serialize obj deterministically as compact sorted UTF-8 JSON."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-
-
 def compute_payload_digest(method: str, payload: Mapping[str, Any]) -> str:
     """Compute canonical SHA-256 request_digest over method and closed payload."""
     raw = canonical_json_bytes({"method": method, "payload": payload})
-    return f"sha256:{hashlib.sha256(raw).hexdigest()}"
+    return f"sha256:{sha256_hex_bytes(raw)}"
 
 
 def validate_wire_request(

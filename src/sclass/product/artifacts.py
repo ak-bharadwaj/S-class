@@ -23,40 +23,14 @@ import jsonschema
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from sclass import FrozenMap, canonical_c1
+from sclass_semantics_v6_0_1 import FrozenMap, canonical_c1
+from sclass.config.canonical import AuthorityClass, Phase, QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.gate import GateOutput, GateState
-
-
-# Closed-set caller authority boundary constant
-QUALIFIED_EVALUATOR_BOUNDARY: str = "QUALIFIED_EVALUATOR"
 
 
 # -----------------------------------------------------------------------------
 # 1. Enums and Registries from Section 2.5 and Section F1
 # -----------------------------------------------------------------------------
-
-class Phase(str, Enum):
-    P0 = "P0"
-    P1 = "P1"
-    P2 = "P2"
-    P3 = "P3"
-    P4 = "P4"
-    P5 = "P5"
-    P6 = "P6"
-    P7 = "P7"
-    P8 = "P8"
-    P9 = "P9"
-    P10 = "P10"
-    P11 = "P11"
-
-
-class AuthorityClass(str, Enum):
-    """Classification is process metadata, NOT trust or authority."""
-    PROCESS_ARTIFACT = "PROCESS_ARTIFACT"
-    DOCUMENTATION = "DOCUMENTATION"
-    PROJECTION = "PROJECTION"
-    GUIDANCE = "GUIDANCE"
-    IMPLEMENTATION_METADATA = "IMPLEMENTATION_METADATA"
 
 
 class WorkType(str, Enum):

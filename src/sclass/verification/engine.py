@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from sclass.config.canonical import sha256_hex_bytes
 from sclass.workspace.environment import make_minimal_environment
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from sclass_runtime_v6_0_1 import (
@@ -66,7 +67,7 @@ class VerifierExecutionRecord:
 
 def compute_sha256(data: bytes) -> Digest:
     """Compute standard SHA-256 Digest."""
-    return Digest(f"sha256:{hashlib.sha256(data).hexdigest()}")
+    return Digest(f"sha256:{sha256_hex_bytes(data)}")
 
 
 def sanitize_targets(targets: Sequence[str]) -> tuple[str, ...]:

@@ -18,11 +18,9 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.artifacts import canonical_c1, freeze_to_c1_compatible
 from sclass.product.gate import GateOutput, GateState
-
-QUALIFIED_EVALUATOR_BOUNDARY = "sclass.product.check_registry"
-"""Enforces caller authority. The real boundary is caller wiring in S-Class execution."""
 
 UNSPECIFIED_IN_MASTER = "UNSPECIFIED_IN_MASTER"
 

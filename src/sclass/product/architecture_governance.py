@@ -17,7 +17,7 @@ from typing import Any, FrozenSet, Mapping, Optional, Sequence
 
 from sclass.product.gate import GateOutput, GateState, require_bool_field, require_str_field
 
-QUALIFIED_EVALUATOR_BOUNDARY: str = "QUALIFIED_EVALUATOR"
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 """Enforces closed-set caller authority boundary across Chapter 1 architecture evaluation."""
 
 # Closed vocabulary for product concept classifications & artifact authority classes (PD-CH1-004, PD-CH1-005)

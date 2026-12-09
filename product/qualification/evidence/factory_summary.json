@@ -9,7 +9,7 @@
     "set_b_dropped": 1,
     "total_records": 18
   },
-  "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+  "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
   "registry_digest": "ed737db1296880960a9bf72cbf8a2ce4c90c5c9014aa2f47954a1cb3f378775a",
   "rows": [
     {
@@ -18,7 +18,7 @@
       "reasons": [
         "PENDING_REVIEWER_REFERENCE"
       ],
-      "record_digest": "2ee47aa7011fb8014a6230d540f31fc6514aacd10eb7108eca1c38d6e1e20cea",
+      "record_digest": "b7f31440a7ab016a12c7f788bf2ff7d96a3b8525764558d858b5217fe4704ac2",
       "record_path": "product/qualification/records/jsonschema.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -33,7 +33,7 @@
       "reasons": [
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "38e8646e454f6662c3f2229a38e2ec60ffca9034be52d52496b7efaad0374f84",
+      "record_digest": "df5af1bafddbda54d49b95e8840991b1e1981bb9ebd7453abd5ec3a3759448da",
       "record_path": "product/qualification/records/pytest.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -48,7 +48,7 @@
       "reasons": [
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "fe8c897e64ef558b208878bea3a9e44af9b7295da43df59503c56f05401c3bfe",
+      "record_digest": "2c187885dcc90de71f5588a705578622ae5d15be7cc9a10d6d505affa9bf1afd",
       "record_path": "product/qualification/records/coverage.py.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -63,7 +63,7 @@
       "reasons": [
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "8fbc6e302d814772a826b9ddb07c9558f72620472737afe518eaa2c9a6d11004",
+      "record_digest": "b75601f7ffe51d22f7058c8bfa70f089eb9e438f2bc5f06fb0f2a94e8d6002a4",
       "record_path": "product/qualification/records/mypy.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -79,7 +79,7 @@
         "BINARY_HOST_INSTALL_UNVERIFIED",
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
       ],
-      "record_digest": "5f794ec6669c2281276f23c96d8c93276910f9873d22f7687bd029e5960dfa16",
+      "record_digest": "f53ec693be4c18a0ab4c985634cad9ec9eb59e61937f8e89c68cafdebb4e60d4",
       "record_path": "product/qualification/records/ripgrep.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -97,7 +97,7 @@
         "INVALID_SOURCE_URL",
         "UNPINNED_COMMIT"
       ],
-      "record_digest": "7a0640cbcc5e09399221139df81c1be4ec965fb0210c2d510d1c94be93b9fd04",
+      "record_digest": "786c69b60e718af463365bdb1814821d589aa33e3b3f3e8b25bd7839ace6d1fe",
       "record_path": "product/qualification/records/stdlib-ast.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -113,7 +113,7 @@
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
         "EXTENSION_CATEGORY_PENDING_ITEM_H"
       ],
-      "record_digest": "6d3cd5f243b9ddf2ed0de23409a051fac05fb0e9f57b5e76b603c5d8bcd7069b",
+      "record_digest": "3e95b75dd4090d21ac10b4203d8a982fcd6933de4c51da0669bf64f8126bee1b",
       "record_path": "product/qualification/records/bandit.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -130,7 +130,7 @@
         "EXTENSION_CATEGORY_PENDING_ITEM_H",
         "PYPI_SPDX_UNVERIFIED_RESOLVED_VIA_GH_LICENSE"
       ],
-      "record_digest": "8961abd7766a8f508fa8c571574a54bde0aa3993199811306e0b147f2f30c9a2",
+      "record_digest": "41d091b0e30751eed77fce7fa490c6286f3927b4ad2ec818565a3a5c9794989d",
       "record_path": "product/qualification/records/pip-audit.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -146,7 +146,7 @@
         "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
         "EXTENSION_CATEGORY_PENDING_ITEM_H"
       ],
-      "record_digest": "ed6a4db9ce64398ec5f5698866da083c05d8e5cb43694becc367c7fca4dcbc9a",
+      "record_digest": "1fb97c02d7db148ef0082f89a230528a3c050244260fd052ae40b211735f4291",
       "record_path": "product/qualification/records/cyclonedx-bom.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -164,7 +164,7 @@
         "INVALID_SOURCE_URL",
         "UNPINNED_COMMIT"
       ],
-      "record_digest": "941195809c612015189ce3000ea2eb5571ff33b029c993b45aa8bdc770bf7b1d",
+      "record_digest": "0c604f9dad13af9616c762b54730d0414d2acede6ebb00038cc6c67aae6a45c0",
       "record_path": "product/qualification/records/stdlib-unittest.json",
       "retrieved_at": "2026-11-26",
       "set": "A",
@@ -180,7 +180,7 @@
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
         "WEAK_COPYLEFT_OBLIGATIONS"
       ],
-      "record_digest": "f3f941e2c738a426f42543fb678b988355e74d97b27a02f6d859fed6981ec5f4",
+      "record_digest": "3eabbf0759b642660240a24d4b248be61975fa0edae4676c9799d56696022ae5",
       "record_path": "product/qualification/records/hypothesis.json",
       "retrieved_at": "2026-11-26",
       "set": "B",
@@ -195,7 +195,7 @@
       "reasons": [
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE"
       ],
-      "record_digest": "26835bd7eac5fcd9a535829874c66c7ece7ba6cbe12db2777d84965410f6c5d9",
+      "record_digest": "a5a4527857a201959503aca7993138b575d69dacdced06e2eae00b29a05083a5",
       "record_path": "product/qualification/records/cosmic-ray.json",
       "retrieved_at": "2026-11-26",
       "set": "B",
@@ -211,7 +211,7 @@
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
         "VERSION_BELOW_1_0"
       ],
-      "record_digest": "46f6450a5453dcbee0febc25fd5421b6226c703bb52d3ebd704391dae2825524",
+      "record_digest": "c557d2c7a59ad3e321becead37bf63e1e87690111f9c1acc39cc01404f680c24",
       "record_path": "product/qualification/records/tree-sitter.json",
       "retrieved_at": "2026-11-26",
       "set": "B",
@@ -227,7 +227,7 @@
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
         "VERSION_BELOW_1_0"
       ],
-      "record_digest": "78db9088d9ac98fc446fa959cddbde43f932ed3aafc15d668445481b22d5b7ad",
+      "record_digest": "3c412fc1e9588e5fef6c542c158df23b6c43b43c005f7188b9c29c65fd0cf734",
       "record_path": "product/qualification/records/ast-grep.json",
       "retrieved_at": "2026-11-26",
       "set": "B",
@@ -244,7 +244,7 @@
         "UNKNOWN_SPDX",
         "IDENTITY_MISMATCH"
       ],
-      "record_digest": "094ada174ac9e0603382de905bb6971cbfaba0aa7fa68207d59451c7a8ae9911",
+      "record_digest": "aa9643ebc11bcac5cec4ff85cad66f677bab2a87f18aadc0d6772fa7725cfd64",
       "record_path": "product/qualification/records/pyright.json",
       "retrieved_at": "2026-11-26",
       "set": "B",
@@ -259,7 +259,7 @@
       "reasons": [
         "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE"
       ],
-      "record_digest": "b2a321d790dac6b96b4d2cff20947ab921e1629d96134fab0e7e963d045143a7",
+      "record_digest": "b65f0845815a3e3633155f61a23b2bceb2bdd03994b57d9e9a1756a15ecf6c44",
       "record_path": "product/qualification/records/gitleaks.json",
       "retrieved_at": "2026-11-26",
       "set": "B",
@@ -277,7 +277,7 @@
         "VERSION_BELOW_1_0",
         "NEVER_AUTHORITY_TOOL"
       ],
-      "record_digest": "b9b794e737891df5d7f17c28d40e58d0d1a4f7525edb76749945c0cefa64798a",
+      "record_digest": "f7454dd45d93daab7e67f259f611e72242346e4dae0b76095b8559e593aa4983",
       "record_path": "product/qualification/records/pr-agent.json",
       "retrieved_at": "2026-11-26",
       "set": "B",
@@ -292,7 +292,7 @@
       "reasons": [
         "CLOSED_VENDOR_DROPPED"
       ],
-      "record_digest": "04a369877a0d6d72e2a9a648cea782849bf0b82eb02428b9a907544f336925bd",
+      "record_digest": "eb7b30dca2ecfc928defbc67f56b6e8afc069b9afc034ee18b9bf80a234e6cb3",
       "record_path": "product/qualification/records/coderabbit.json",
       "retrieved_at": "2026-11-26",
       "set": "DROP",

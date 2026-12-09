@@ -9,10 +9,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
+from sclass.config.canonical import (
+    QUALIFIED_EVALUATOR_BOUNDARY,
+    STANDARD_LIFECYCLE_PHASES as PHASE_ORDER,
+)
 from sclass.product.gate import GateOutput, GateState
-
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority. The real boundary is caller wiring in S-Class execution."""
 
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",
@@ -20,8 +21,6 @@ __all__ = [
     "evaluate_ch2_065_lifecycle_proof",
     "evaluate_replay_gate",
 ]
-
-PHASE_ORDER = ("P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11")
 
 
 def evaluate_ch2_064_replay_invalidation(

@@ -13,8 +13,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from sclass.product.gate import GateOutput, GateState, require_bool_field, require_sequence_field
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary in S-Class execution."""
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 
 DEFAULT_POLICY_CAPS: Dict[str, Dict[str, int]] = {
     "MICRO": {"max_task_count": 8, "max_task_units": 4, "max_total_units": 16},

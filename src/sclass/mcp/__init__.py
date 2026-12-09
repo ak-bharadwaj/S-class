@@ -16,15 +16,17 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from sclass.client import SClassClient
+from sclass_runtime_v6_0_1 import SQLiteEventStore
+from sclass_semantics_v6_0_1 import ChainStatus
+from sclass.guidance.steppack import compile_step_pack_for_mcp
 from sclass.intelligence.compiler import IntentCompiler
 from sclass.intelligence.world_model import (
     ContextCompiler,
     EngineeringWorldModelBuilder,
 )
-from sclass.guidance.steppack import compile_step_pack_for_mcp
 from sclass.mcp.wire.handlers import MCPWireRouter
 from sclass.mcp.wire.schemas import WIRE_METHODS
+from sclass.product.registry import ProductReleaseVerdict
 from sclass.verification.engine import MultiEngineVerificationPlane
 
 
@@ -61,11 +63,11 @@ class SClassMCPServer:
         program = compiler.compile(intent, wm)
 
         # Retrieve canonical engineering state
-        client = SClassClient.connect(self.db_path)
+        store = SQLiteEventStore(self.db_path)
         try:
-            state = client.get_state(workspace_id)
+            state = store._load_canonical_state(workspace_id)
         finally:
-            client.close()
+            store.close()
 
         # Primary implementation work node
         root_node_id = program.work_graph._graph.nodes[0] if program.work_graph._graph.nodes else None
@@ -167,13 +169,14 @@ class SClassMCPServer:
 
     def sclass_get_status(self, workspace_id: str = "default") -> dict[str, Any]:
         """Query canonical engineering status, obligations, budget, and release readiness."""
-        client = SClassClient.connect(self.db_path)
+        store = SQLiteEventStore(self.db_path)
         try:
-            state = client.get_state(workspace_id)
-            chain = client.verify_chain(workspace_id)
-            release = client.evaluate_and_release(workspace_id)
+            state = store._load_canonical_state(workspace_id)
+            head = store.head(workspace_id)
+            chain = ChainStatus.VALID if head.sequence == 0 else store.verify_chain(workspace_id, 1, head.sequence)
+            release = ProductReleaseVerdict.BLOCKED
         finally:
-            client.close()
+            store.close()
 
         active_obligations: list[dict[str, Any]] = []
         if state.obligations and hasattr(state.obligations, "_obligations"):

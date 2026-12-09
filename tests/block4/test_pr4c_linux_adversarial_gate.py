@@ -23,6 +23,7 @@ from sclass_runtime_v6_0_1 import (  # noqa: E402
 )
 from sclass.product.gate import GateState  # noqa: E402
 from sclass.product.registry import evaluate  # noqa: E402
+from sclass.product.workspace_producers import evaluate_prevention_boundary_gate  # noqa: E402
 from sclass.workers.harness import SubprocessToolWorker  # noqa: E402
 from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
 from tests.helpers.test_boundary import check_delegated_cgroup_v2_available  # noqa: E402
@@ -56,7 +57,8 @@ def test_pd_ch8_008_real_launched_linux_boundary_positive_and_negatives(tmp_path
         assert worker._last_result.isolation is BoundaryIsolation.BUBBLEWRAP
 
         # 1. Positive: real launched bwrap+cgroup v2 boundary -> SATISFIED
-        att_pos = worker.attest_prevention_boundary(
+        att_pos = evaluate_prevention_boundary_gate(
+            worker,
             ctx,
             worker._last_result,
             prevention_claimed=True,
@@ -70,7 +72,8 @@ def test_pd_ch8_008_real_launched_linux_boundary_positive_and_negatives(tmp_path
         assert out_pos.must_id == "PD-CH8-008"
 
         # 2. Negative 1: prevention claimed OUTSIDE launched boundary -> MISSING + action_result: BLOCKED
-        att_out = worker.attest_prevention_boundary(
+        att_out = evaluate_prevention_boundary_gate(
+            worker,
             None,
             None,
             prevention_claimed=True,
@@ -96,7 +99,8 @@ def test_pd_ch8_008_real_launched_linux_boundary_positive_and_negatives(tmp_path
             Digest("sha256:" + "a" * 64),
             Digest("sha256:" + "b" * 64),
         )
-        att_deny = worker.attest_prevention_boundary(
+        att_deny = evaluate_prevention_boundary_gate(
+            worker,
             ctx,
             deny_res,
             prevention_claimed=True,
@@ -111,7 +115,8 @@ def test_pd_ch8_008_real_launched_linux_boundary_positive_and_negatives(tmp_path
         assert "Prevention claimed outside qualified enforcement boundary" in out_deny.detail
 
         # 3. Negative 2: native IDE activity even WITH authentic boundary -> MISSING + action_result: BLOCKED
-        att_ide = worker.attest_prevention_boundary(
+        att_ide = evaluate_prevention_boundary_gate(
+            worker,
             ctx,
             worker._last_result,
             prevention_claimed=True,

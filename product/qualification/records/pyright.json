@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "type checkers",
-    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
     "reasons": [
       "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE",
       "UNKNOWN_SPDX",
@@ -70,7 +70,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "BLOCKED",
-  "record_digest": "094ada174ac9e0603382de905bb6971cbfaba0aa7fa68207d59451c7a8ae9911",
+  "record_digest": "aa9643ebc11bcac5cec4ff85cad66f677bab2a87f18aadc0d6772fa7725cfd64",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

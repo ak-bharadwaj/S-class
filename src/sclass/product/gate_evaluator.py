@@ -15,14 +15,10 @@ import hashlib
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-from sclass import canonical_c1
+from sclass_semantics_v6_0_1 import AuthorizationState, canonical_c1
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.artifacts import freeze_to_c1_compatible
 from sclass.product.gate import GateOutput, GateState
-from sclass_semantics_v6_0_1 import AuthorizationState
-
-
-# Closed-set caller authority boundary constant
-QUALIFIED_EVALUATOR_BOUNDARY: str = "QUALIFIED_EVALUATOR"
 
 
 @dataclass(frozen=True)

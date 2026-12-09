@@ -59,6 +59,7 @@ from sclass.product.predicate_evaluator import (
     resolve_frozen_bindings,
 )
 from sclass.product.traceability import evaluate_f6_traceability
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.trust_model import (
     check_structured_conflict,
     evaluate_claim,
@@ -66,8 +67,6 @@ from sclass.product.trust_model import (
     evaluate_requirement_confirmation,
     verify_content_digest,
 )
-
-QUALIFIED_EVALUATOR_BOUNDARY = "sclass.product.registry_adapters"
 
 _GATE_CACHE_TUPLE_FIELDS = (
     "phase",

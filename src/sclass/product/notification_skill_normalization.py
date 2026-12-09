@@ -12,8 +12,7 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 
 from sclass.product.gate import GateOutput, GateState
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 7 Lane B evaluation."""
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",

@@ -15,8 +15,7 @@ from sclass.product.gate import (
     require_str_field,
 )
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 4 evaluation."""
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 
 REQUIRED_THREAT_MAPPING_FIELDS: FrozenSet[str] = frozenset({
     "detection",

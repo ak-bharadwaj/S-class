@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "contract testers",
-    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
     "reasons": [
       "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
     ],
@@ -75,7 +75,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "38e8646e454f6662c3f2229a38e2ec60ffca9034be52d52496b7efaad0374f84",
+  "record_digest": "df5af1bafddbda54d49b95e8840991b1e1981bb9ebd7453abd5ec3a3759448da",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

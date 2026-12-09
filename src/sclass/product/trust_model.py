@@ -34,7 +34,7 @@ import enum
 import hashlib
 from typing import Any, Dict, List, Optional, Protocol, Union, runtime_checkable
 
-from sclass import (
+from sclass_semantics_v6_0_1 import (
     ApprovalRecord,
     Authority,
     EventType,

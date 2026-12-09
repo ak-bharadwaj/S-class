@@ -18,12 +18,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, SUPPORTED_PROTOCOL_VERSIONS
 from sclass.product.gate import GateOutput, GateState, require_bool_field
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 7 Lane A evaluation."""
-
-SUPPORTED_PROTOCOL_VERSIONS: FrozenSet[str] = frozenset({"1.0", "v1", "1.0.0"})
 IDE_CAPABILITY_TIERS: FrozenSet[str] = frozenset({"E0", "E1", "E2"})
 
 REQUIRED_SESSION_BINDINGS: FrozenSet[str] = frozenset({

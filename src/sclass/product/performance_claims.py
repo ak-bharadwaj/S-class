@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple, Union
 from sclass.product.gate import GateOutput, GateState
 
 
-QUALIFIED_EVALUATOR_BOUNDARY: str = "QUALIFIED_EVALUATOR"
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 """Module-level authority constant for Lane B2-METRICS-B.
 
 The actual trust boundary is caller wiring, not the string label.

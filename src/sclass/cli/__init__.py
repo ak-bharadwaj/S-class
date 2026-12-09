@@ -11,7 +11,7 @@ import os
 import pathlib
 import sys
 
-from sclass import ChainStatus
+from sclass_semantics_v6_0_1 import ChainStatus
 from sclass.client import SClassClient
 
 

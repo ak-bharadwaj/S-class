@@ -15,7 +15,7 @@ for _p in (REPO_ROOT, REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME", RE
 import sclass_runtime_v6_0_1 as R  # noqa: E402
 from sclass.product.gate import GateState  # noqa: E402
 from sclass.product.registry import ProductReleaseVerdict, evaluate  # noqa: E402
-from sclass.workspace.mechanisms import (  # noqa: E402
+from sclass.product.workspace_producers import (  # noqa: E402
     BUDGET_UNITS_AND_DEFAULTS,
     AstRepositoryIntelligenceIndex,
     AuthoritativeBudgetGate,

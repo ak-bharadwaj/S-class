@@ -21,12 +21,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
-from sclass import canonical_c1
+from sclass_semantics_v6_0_1 import canonical_c1
+from sclass.config.canonical import AuthorityClass, QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.artifacts import freeze_to_c1_compatible
 from sclass.product.gate import GateOutput, GateState
-
-# Closed-set caller authority boundary constant
-QUALIFIED_EVALUATOR_BOUNDARY: str = "QUALIFIED_EVALUATOR"
 
 
 class MetricState(str, enum.Enum):
@@ -35,16 +33,6 @@ class MetricState(str, enum.Enum):
     AVAILABLE = "AVAILABLE"
     NOT_APPLICABLE = "NOT_APPLICABLE"
     UNAVAILABLE = "UNAVAILABLE"
-
-
-class AuthorityClass(str, enum.Enum):
-    """Allowed authority classes for MetricReport according to Appendix A schema."""
-
-    PROCESS_ARTIFACT = "PROCESS_ARTIFACT"
-    DOCUMENTATION = "DOCUMENTATION"
-    PROJECTION = "PROJECTION"
-    GUIDANCE = "GUIDANCE"
-    IMPLEMENTATION_METADATA = "IMPLEMENTATION_METADATA"
 
 
 @dataclass(frozen=True)

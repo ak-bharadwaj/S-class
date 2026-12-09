@@ -327,19 +327,19 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 64,
-      "authoritative_symbol": "client = SClassClient.connect(self.db_path)",
+      "authoritative_source_line": 66,
+      "authoritative_symbol": "store = SQLiteEventStore(self.db_path)",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer.sclass_guide_task, sclass_get_status, load_state_binding_provenance",
       "fail_closed_behaviour": "Empty/uninitialized DB loads genesis EngineeringState; load_state_binding_provenance returns BLOCKED",
       "field": "mcp_canonical_store_open_read",
-      "quoted_code": "client = SClassClient.connect(self.db_path)",
+      "quoted_code": "store = SQLiteEventStore(self.db_path)",
       "test_name": "tests/block5/test_c0_provenance.py::test_provenance_sourced_and_blocked_paths",
-      "who_may_write": "MCP opens existing SQLiteEventStore via SClassClient.connect for read-only projection; canonical writes go only through ControlPlane"
+      "who_may_write": "MCP opens existing SQLiteEventStore directly for read-only projection; canonical writes go only through ControlPlane"
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 47,
+      "authoritative_source_line": 49,
       "authoritative_symbol": "self.db_path =",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer tools and wire router",
