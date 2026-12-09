@@ -149,6 +149,12 @@ def sha256_hex_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def sha256_prefixed(data: Any) -> str:
+    """Return 'sha256:<64-hex>' digest of raw bytes or UTF-8 string."""
+    raw = data.encode("utf-8") if isinstance(data, str) else data
+    return f"sha256:{hashlib.sha256(raw).hexdigest()}"
+
+
 def compute_sha256_json(obj: Any, *, default_str: bool = False) -> str:
     """Return lowercase 64-hex SHA-256 digest of canonical UTF-8 JSON."""
     return hashlib.sha256(canonical_json_bytes(obj, default_str=default_str)).hexdigest()

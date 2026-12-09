@@ -70,14 +70,14 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Canonical SHA-256 hex validator rejects all-zero 64-hex strings when allow_zero=False.",
         quoted_code='if not allow_zero and cleaned == "0" * 64:',
-        file_sha256="487be4d6748afd28688499b227bc6dfa91171f1637bd9896dbbb4545c6fde2a0",
+        file_sha256="1d83f83b9c1a17aaf112357468069fdea0dbe0f25ffc8c77d7834172ad418a3b",
     ),
     AllowlistEntry(
         rel_path="src/sclass/config/canonical.py",
         classification="REJECTION-CHECK",
         justification="Canonical SHA-256 digest validator rejects all-zero 64-hex digests when allow_zero=False.",
         quoted_code='if not allow_zero and m.group(1) == "0" * 64:',
-        file_sha256="487be4d6748afd28688499b227bc6dfa91171f1637bd9896dbbb4545c6fde2a0",
+        file_sha256="1d83f83b9c1a17aaf112357468069fdea0dbe0f25ffc8c77d7834172ad418a3b",
     ),
     AllowlistEntry(
         rel_path="src/sclass/qualification/sandbox_runner.py",
