@@ -1,6 +1,19 @@
 """S-Class Guidance Plane (S3) package: provenance, StepPack compiler, developer actions, and producers."""
 from __future__ import annotations
 
+from sclass.guidance.developer_actions import (
+    CONSEQUENTIAL_ACTION_KINDS,
+    IDE_FALLBACK_MATRIX_SPEC,
+    DeveloperActionOutcome,
+    DeveloperActionService,
+    IDEFallbackMatrix,
+    IDEFallbackResolution,
+    IDEHostCapabilityDeclaration,
+    NotificationProjector,
+    PrincipalDirectory,
+    PrincipalRecord,
+)
+from sclass.guidance.producers import BLOCK5_MUST_IDS, BLOCK5_MUST_PRODUCERS, Block5ProducerBinding
 from sclass.guidance.provenance import (
     StateBindingProvenance,
     is_nonzero_canonical_digest,

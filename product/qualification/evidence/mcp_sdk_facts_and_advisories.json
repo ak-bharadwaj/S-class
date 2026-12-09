@@ -1,0 +1,319 @@
+{
+  "schema": "sclass/mcp-sdk-facts-advisories/v1",
+  "retrieved_at": "2026-12-09T03:11:38.632120+00:00",
+  "tool_id": "mcp_sdk",
+  "pypi_package": "mcp",
+  "pypi_url": "https://pypi.org/pypi/mcp/json",
+  "repo": "modelcontextprotocol/python-sdk",
+  "tag_or_commit": "v2.3.0@2118f14f8a19bc158d8a1cf90af58d85d187f849",
+  "version": "2.3.0",
+  "latest_version": "2.3.0",
+  "license_spdx": "MIT",
+  "requires_python": ">=3.10",
+  "archived": false,
+  "publisher": "modelcontextprotocol",
+  "first_release_version": "0.9.1",
+  "first_release_date": "2024-11-20",
+  "release_date": "2026-10-02",
+  "first_release_iso": "2024-11-20T11:37:34.333286Z",
+  "release_iso": "2026-10-02T22:06:56.091381Z",
+  "chosen_version_files": [
+    {
+      "filename": "mcp-2.3.0-py3-none-any.whl",
+      "packagetype": "bdist_wheel",
+      "sha256": "dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377",
+      "yanked": false,
+      "yanked_reason": null,
+      "url": "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl"
+    },
+    {
+      "filename": "mcp-2.3.0.tar.gz",
+      "packagetype": "sdist",
+      "sha256": "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8",
+      "yanked": false,
+      "yanked_reason": null,
+      "url": "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz"
+    }
+  ],
+  "chosen_version_any_yanked": false,
+  "historical_yanked_files_count": 0,
+  "advisory_count_total": 12,
+  "advisories_affecting_chosen_count": 0,
+  "unfixed_high_critical_affecting_chosen": [],
+  "advisories": [
+    {
+      "ghsa_id": "GHSA-3qhf-m339-9g5v",
+      "cve_id": "CVE-2025-53366",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "high",
+      "summary": "MCP SDK FastMCP Server Validation Error Leading to Denial of Service",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-3qhf-m339-9g5v",
+      "published_at": "2025-07-04T18:46:54Z",
+      "vulnerable_ranges": [
+        "< 1.9.4"
+      ],
+      "first_patched_versions": [
+        "1.9.4"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-5h93-6whr-6q8j",
+      "cve_id": "CVE-2026-116685",
+      "severity": "medium",
+      "repo_severity": "medium",
+      "global_severity": "medium",
+      "summary": "HTTP client transports followed cross-origin redirects carrying custom headers and bodies",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-5h93-6whr-6q8j",
+      "published_at": "2026-10-02T20:42:25Z",
+      "vulnerable_ranges": [
+        ">= 2.0.0, < 2.2.0",
+        ">= 1.8.0, < 1.30.0"
+      ],
+      "first_patched_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-84m7-p3x7-pcfv",
+      "cve_id": "CVE-2026-59951",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "medium",
+      "summary": "Streamable HTTP sessions were never reclaimed by default and kept their initialize payloads",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-84m7-p3x7-pcfv",
+      "published_at": "2026-09-30T20:53:30Z",
+      "vulnerable_ranges": [
+        ">= 1.8.0, < 1.30.0",
+        ">= 2.0.0, < 2.2.0"
+      ],
+      "first_patched_versions": [
+        "1.30.0",
+        "2.2.0"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-9h52-p55h-vw2f",
+      "cve_id": "CVE-2025-66416",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "high",
+      "summary": "DNS Rebinding Protection Disabled by Default in Model Context Protocol Python SDK for Servers Running on Localhost",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-9h52-p55h-vw2f",
+      "published_at": "2025-12-02T13:40:17Z",
+      "vulnerable_ranges": [
+        "<1.23.0",
+        "< 1.23.0"
+      ],
+      "first_patched_versions": [
+        "1.23.0"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-fmmv-w9g8-j3gc",
+      "cve_id": "CVE-2026-109527",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": null,
+      "summary": "HTTP server transports and OAuth endpoints read request bodies with no size limit",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-fmmv-w9g8-j3gc",
+      "published_at": "2026-09-30T20:53:39Z",
+      "vulnerable_ranges": [
+        "< 1.29.1",
+        ">= 2.0.0, < 2.1.0"
+      ],
+      "first_patched_versions": [],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-hvrp-rf83-w775",
+      "cve_id": "CVE-2026-52870",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "high",
+      "summary": "Experimental task handlers allow any client to access and cancel other clients' tasks",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-hvrp-rf83-w775",
+      "published_at": "2026-06-05T10:40:57Z",
+      "vulnerable_ranges": [
+        ">= 1.23.0, <= 1.27.1"
+      ],
+      "first_patched_versions": [
+        "1.27.2"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-j975-95f5-7wqh",
+      "cve_id": "CVE-2025-53365",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "high",
+      "summary": "Unhandled Exception in Streamable HTTP Transport Leading to Denial of Service",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-j975-95f5-7wqh",
+      "published_at": "2025-07-04T18:46:31Z",
+      "vulnerable_ranges": [
+        "< 1.10.0"
+      ],
+      "first_patched_versions": [
+        "1.10.0"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-jpw9-pfvf-9f58",
+      "cve_id": "CVE-2026-52869",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "high",
+      "summary": "HTTP transports serve session requests without verifying the authenticated principal",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-jpw9-pfvf-9f58",
+      "published_at": "2026-06-05T10:40:52Z",
+      "vulnerable_ranges": [
+        "<=1.27.1",
+        "<= 1.27.1"
+      ],
+      "first_patched_versions": [
+        "1.27.2"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-qx49-fqc8-xw99",
+      "cve_id": "CVE-2026-115563",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "high",
+      "summary": "OAuth client could send credentials to an authorization server chosen by the MCP server",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-qx49-fqc8-xw99",
+      "published_at": "2026-09-28T20:06:03Z",
+      "vulnerable_ranges": [
+        ">= 2.0.0a1, < 2.2.0",
+        ">= 1.9.1, < 1.30.0"
+      ],
+      "first_patched_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-rwrf-2pqf-9j8j",
+      "cve_id": "CVE-2026-116686",
+      "severity": "medium",
+      "repo_severity": "medium",
+      "global_severity": "medium",
+      "summary": "Client fetched server-chosen $ref URLs while validating tool results against output schemas",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-rwrf-2pqf-9j8j",
+      "published_at": "2026-09-28T13:14:01Z",
+      "vulnerable_ranges": [
+        ">= 2.0.0, < 2.2.0",
+        ">= 1.10.0, < 1.30.0"
+      ],
+      "first_patched_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-vj7q-gjh5-988w",
+      "cve_id": "CVE-2026-59950",
+      "severity": "high",
+      "repo_severity": "high",
+      "global_severity": "high",
+      "summary": "WebSocket server transport does not support Host/Origin validation",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-vj7q-gjh5-988w",
+      "published_at": "2026-07-07T10:32:29Z",
+      "vulnerable_ranges": [
+        "< 1.28.1"
+      ],
+      "first_patched_versions": [
+        "1.28.1"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-w4fh-qvv9-3v23",
+      "cve_id": "CVE-2026-116684",
+      "severity": "medium",
+      "repo_severity": "medium",
+      "global_severity": "medium",
+      "summary": "Server bearer-token authentication accepts tokens issued for a different resource server",
+      "html_url": "https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-w4fh-qvv9-3v23",
+      "published_at": "2026-10-05T16:00:39Z",
+      "vulnerable_ranges": [
+        ">= 2.0.0, < 2.2.0",
+        ">= 1.10.0, < 1.30.0"
+      ],
+      "first_patched_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "affects_chosen_version": false,
+      "chosen_version": "2.3.0",
+      "sources": [
+        "repo",
+        "global"
+      ]
+    }
+  ]
+}

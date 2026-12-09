@@ -1,0 +1,57 @@
+{
+  "_header": {
+    "as_of": "2026-12-09",
+    "candidate_lock": {
+      "file_path": "product/qualification/locks/mcp-sdk.lock",
+      "package_count": 28,
+      "referenced_in_ci_or_repo_locks": false,
+      "sha256": "a703b5fb39fb33b2428303c47a0ed334308458edb3497b9f8e155ab5b85480cd"
+    },
+    "category": "wire_transport_protocol_fallback",
+    "facts_evidence_ref": {
+      "file_path": "product/qualification/evidence/mcp_sdk_facts_and_advisories.json",
+      "sha256": "50686866d425700510de595e0658e6c03c778cda4949204fc96649fe4c12970a"
+    },
+    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "local_sandbox_and_conformance": {
+      "conformance_json_path": "product/qualification/evidence/mcp_sdk_conformance.json",
+      "conformance_json_sha256": "35e4faac895008144da0ed2b9ac4e45686ffa9665541b9603d3f510d29d53907",
+      "conformance_transcript_path": "product/qualification/transcripts/mcp_sdk_conformance_transcript.txt",
+      "conformance_transcript_sha256": "1d1b4e6e309307cde84fafe2359da310f2f6f643c88c779770c97a557e143230",
+      "install_digest": "d44a688881e02928eaee8c27dff6cc105639a7b0bc4282bdb6ad692b8bad4956",
+      "install_transcript_path": "product/qualification/transcripts/mcp_sdk_install_transcript.txt",
+      "install_transcript_sha256": "fdf31b22838edf4704dedab711d8aa0ae6c8efb27723c8ef8dbb0e923edd52b8"
+    },
+    "production_recommendation": {
+      "mcp_sdk_role": "ADOPT-FALLBACK (eligible for Block 3 factory; UNVERIFIED pending CI + CL decision)",
+      "recommended_production_path_block11": "kernel-owned stdlib JSON-RPC stdio server (SClassMCPServer + src/sclass/mcp/wire/)"
+    },
+    "reasons": [
+      "NO_CI_EVIDENCE_FOR_MCP_SDK_LOCK",
+      "PENDING_REVIEWER_REFERENCE",
+      "ADVISORIES_PRESENT"
+    ],
+    "reviewer_reference": "",
+    "t2_verdict": "UNVERIFIED",
+    "t3_transcript_sha256": "fdf31b22838edf4704dedab711d8aa0ae6c8efb27723c8ef8dbb0e923edd52b8",
+    "t3_verdict": "LOCAL_WSL2_SANDBOX_PASS_NO_CI",
+    "t4_verdict": "LOCAL_WSL2_CONFORMANCE_3_OF_17_NO_CI",
+    "tool_id": "mcp_sdk"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": "UNVERIFIED",
+  "fallback": "UNVERIFIED",
+  "immutable_ref": "UNVERIFIED",
+  "install_digest": "UNVERIFIED",
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": "UNVERIFIED",
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "4e4915161e86b8c6db83fb3581ac2280f70049144d2b97badce2f60e9fc1d547",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": "UNVERIFIED"
+}
