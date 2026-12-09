@@ -15,6 +15,7 @@ Validates that:
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -27,12 +28,26 @@ BASELINE_COMMIT = "5420797"
 # Pinned SHA256 hashes of canonical authority files at baseline 5420797 / accepted errata (normalized LF)
 BASELINE_HASHES = {
     "00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md": "53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1",
-    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592",
+    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84",
     "20-RUNTIME/sclass_runtime_v6_0_1.py": "629eae9d7c52be865dbc66a72f9359b5732bddfc90055464fa2ccfadabe6526a",
     "10-CONFORMANCE/sclass_kernel_v6_0_1.py": "d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c",
     "10-CONFORMANCE/c1-vectors.v6.0.1.json": "db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8",
-    "10-CONFORMANCE/state-machines.v6.0.1.json": "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad",
+    "10-CONFORMANCE/state-machines.v6.0.1.json": "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176",
 }
+
+PACKAGE_STATE_MACHINES_SHA256 = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
+E_SM_1_SOURCE_STATES = ("PENDING", "READY", "BLOCKED", "FAILED", "REPAIR_REQUIRED", "STALE")
+
+
+def strip_e_sm_1_erratum(sm_bytes: bytes) -> bytes:
+    """Remove only E-SM-1 WAIVED incoming edges from ObligationStatus and re-serialize deterministically."""
+    data = json.loads(sm_bytes.decode("utf-8"))
+    obl = data["machines"]["ObligationStatus"]
+    for src in E_SM_1_SOURCE_STATES:
+        targets = obl[src]
+        if targets and targets[-1] == "WAIVED":
+            obl[src] = targets[:-1]
+    return (json.dumps(data, indent=2) + "\n").encode("utf-8")
 
 # Update 20-RUNTIME baseline only via docs/KERNEL-CHANGES.md
 KERNEL_CHANGES_FILE = ROOT / "docs" / "KERNEL-CHANGES.md"
@@ -76,7 +91,6 @@ def main():
             "00-SPEC",
             "10-CONFORMANCE/c1-vectors.v6.0.1.json",
             "10-CONFORMANCE/sclass_kernel_v6_0_1.py",
-            "10-CONFORMANCE/state-machines.v6.0.1.json",
         ]
         res_diff = subprocess.run(cmd_diff, cwd=str(ROOT), capture_output=True, text=True)
         if res_diff.returncode != 0:
@@ -87,7 +101,20 @@ def main():
                 print(res_diff.stdout or res_diff.stderr)
                 failed += 1
         else:
-            print(f"1. Git diff against baseline {BASELINE_COMMIT}: 0 differences in frozen 00-SPEC, 10-CONFORMANCE.")
+            print(f"1. Git diff against baseline {BASELINE_COMMIT}: 0 differences in frozen 00-SPEC, c1-vectors, sclass_kernel.")
+
+        sm_stripped = strip_e_sm_1_erratum((ROOT / "10-CONFORMANCE/state-machines.v6.0.1.json").read_bytes())
+        sm_stripped_sha = hashlib.sha256(sm_stripped.replace(b"\r\n", b"\n")).hexdigest()
+        if sm_stripped_sha != PACKAGE_STATE_MACHINES_SHA256:
+            print(f"FAILED: E-SM-1 stripped state-machines.v6.0.1.json SHA mismatch: expected {PACKAGE_STATE_MACHINES_SHA256}, got {sm_stripped_sha}")
+            failed += 1
+        else:
+            res_show = subprocess.run(["git", "show", f"{BASELINE_COMMIT}:10-CONFORMANCE/state-machines.v6.0.1.json"], cwd=str(ROOT), capture_output=True)
+            if res_show.returncode == 0 and res_show.stdout.replace(b"\r\n", b"\n") != sm_stripped:
+                print(f"FAILED: E-SM-1 stripped state-machines.v6.0.1.json differs from {BASELINE_COMMIT} bytes.")
+                failed += 1
+            else:
+                print(f"   E-SM-1 erratum-stripped check on 10-CONFORMANCE/state-machines.v6.0.1.json vs {BASELINE_COMMIT}: OK")
     except (subprocess.SubprocessError, FileNotFoundError):
         pass
 

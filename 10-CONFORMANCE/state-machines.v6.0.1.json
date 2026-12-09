@@ -282,14 +282,16 @@
       "BLOCKED": [
         "READY",
         "CANCELLED",
-        "SUPERSEDED"
+        "SUPERSEDED",
+        "WAIVED"
       ],
       "CANCELLED": [],
       "FAILED": [
         "REPAIR_REQUIRED",
         "READY",
         "CANCELLED",
-        "SUPERSEDED"
+        "SUPERSEDED",
+        "WAIVED"
       ],
       "IN_PROGRESS": [
         "SATISFIED",
@@ -302,18 +304,21 @@
         "READY",
         "BLOCKED",
         "CANCELLED",
-        "SUPERSEDED"
+        "SUPERSEDED",
+        "WAIVED"
       ],
       "READY": [
         "IN_PROGRESS",
         "BLOCKED",
         "CANCELLED",
-        "SUPERSEDED"
+        "SUPERSEDED",
+        "WAIVED"
       ],
       "REPAIR_REQUIRED": [
         "READY",
         "CANCELLED",
-        "SUPERSEDED"
+        "SUPERSEDED",
+        "WAIVED"
       ],
       "SATISFIED": [
         "STALE",
@@ -323,7 +328,8 @@
         "READY",
         "IN_PROGRESS",
         "CANCELLED",
-        "SUPERSEDED"
+        "SUPERSEDED",
+        "WAIVED"
       ],
       "SUPERSEDED": [],
       "WAIVED": [

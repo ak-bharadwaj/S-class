@@ -18,10 +18,17 @@
   },
   "authorized_errata": {
     "10-CONFORMANCE/sclass_semantics_v6_0_1.py": {
-      "erratum_id": "E-SEM-1",
-      "description": "WorkProposal strict six-argument __init__",
+      "erratum_id": "E-SEM-2",
+      "description": "E-SEM-1 (WorkProposal.__init__) + E-SEM-2 (TD-22 decision object_fields, TD-23 declared_id_fields['waiver']='obligation_id' & validate_waiver)",
       "authorized_hashes": [
-        "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592"
+        "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
+      ]
+    },
+    "10-CONFORMANCE/state-machines.v6.0.1.json": {
+      "erratum_id": "E-SM-1",
+      "description": "E-SM-1 (TD-23 ObligationStatus transitions into WAIVED from PENDING/READY/BLOCKED/FAILED/REPAIR_REQUIRED/STALE)",
+      "authorized_hashes": [
+        "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
       ]
     },
     "10-CONFORMANCE/spec_integrity.py": {

@@ -299,9 +299,9 @@ def test_mutation_coordinated_json_and_code_change_caught_by_package_hash(tmp_pa
         source_override=coordinated_source,
     )
 
-    # 4. BUT the frozen-diff guard evaluates the package hash of 10-CONFORMANCE/state-machines.v6.0.1.json
+    # 4. BUT the frozen-diff guard evaluates the erratum/package hash of 10-CONFORMANCE/state-machines.v6.0.1.json
     # and strictly catches the tampering
     ok, violations = evaluate_frozen_diffs(tmp_path)
     assert not ok, "Frozen-diff guard must catch coordinated JSON tampering"
-    assert any("UNAUTHORIZED DIFF in '10-CONFORMANCE/state-machines.v6.0.1.json'" in v for v in violations)
+    assert any("UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/state-machines.v6.0.1.json'" in v for v in violations)
 
