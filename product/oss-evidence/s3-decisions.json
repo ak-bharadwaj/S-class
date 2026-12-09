@@ -1,0 +1,220 @@
+{
+  "schema": "sclass/s3-oss-decisions/v1",
+  "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+  "count": 11,
+  "qualified_count": 0,
+  "rows": [
+    {
+      "id": "R9-257",
+      "name": "LiteLLM",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/BerriAI/litellm",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub BerriAI/litellm: spdx=NOASSERTION, archived=False, pushed_at=2026-12-08; PyPI litellm==1.112.3 (lic=MIT). Not required by any Block 5 (Guidance/MCP/StepPack) or Block 6 requirement (S-Class defers multi-provider LLM router gateways).",
+      "live_facts": {
+        "github_repo": "BerriAI/litellm",
+        "github_url": "https://github.com/BerriAI/litellm",
+        "github_license_spdx": "NOASSERTION",
+        "archived": false,
+        "pushed_at": "2026-12-08T15:03:35Z",
+        "pypi_package": "litellm",
+        "pypi_url": "https://pypi.org/pypi/litellm/json",
+        "pypi_version": "1.112.3",
+        "pypi_license": "MIT"
+      }
+    },
+    {
+      "id": "R9-258",
+      "name": "any-llm",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/mozilla-ai/any-llm",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub mozilla-ai/any-llm: spdx=Apache-2.0, archived=False, pushed_at=2026-12-07; PyPI any-llm-sdk==1.57.0 (lic=Apache-2.0). Not required by any Block 5 or Block 6 requirement (provider-agnostic LLM SDK outside Block 5 scope).",
+      "live_facts": {
+        "github_repo": "mozilla-ai/any-llm",
+        "github_url": "https://github.com/mozilla-ai/any-llm",
+        "github_license_spdx": "Apache-2.0",
+        "archived": false,
+        "pushed_at": "2026-12-07T10:05:04Z",
+        "pypi_package": "any-llm-sdk",
+        "pypi_url": "https://pypi.org/pypi/any-llm-sdk/json",
+        "pypi_version": "1.57.0",
+        "pypi_license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "R9-259",
+      "name": "Instructor",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/567-labs/instructor",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub 567-labs/instructor: spdx=MIT, archived=False, pushed_at=2026-12-07; PyPI instructor==1.18.0 (lic=MIT). Not required by any Block 5 or Block 6 requirement (LLM structured-output wrapper unused by deterministic StepPack/Wire plane).",
+      "live_facts": {
+        "github_repo": "567-labs/instructor",
+        "github_url": "https://github.com/567-labs/instructor",
+        "github_license_spdx": "MIT",
+        "archived": false,
+        "pushed_at": "2026-12-07T21:57:05Z",
+        "pypi_package": "instructor",
+        "pypi_url": "https://pypi.org/pypi/instructor/json",
+        "pypi_version": "1.18.0",
+        "pypi_license": "MIT"
+      }
+    },
+    {
+      "id": "R9-260",
+      "name": "Outlines",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/dottxt-ai/outlines",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub dottxt-ai/outlines: spdx=Apache-2.0, archived=False, pushed_at=2026-12-01; PyPI outlines==1.3.3 (lic=Apache-2.0). Not required by any Block 5 or Block 6 requirement (token-level constrained decoding outside Block 5 scope).",
+      "live_facts": {
+        "github_repo": "dottxt-ai/outlines",
+        "github_url": "https://github.com/dottxt-ai/outlines",
+        "github_license_spdx": "Apache-2.0",
+        "archived": false,
+        "pushed_at": "2026-12-01T20:01:07Z",
+        "pypi_package": "outlines",
+        "pypi_url": "https://pypi.org/pypi/outlines/json",
+        "pypi_version": "1.3.3",
+        "pypi_license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "R9-261",
+      "name": "BAML",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/BoundaryML/baml",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub BoundaryML/baml: spdx=Apache-2.0, archived=False, pushed_at=2026-12-08; PyPI baml-py==0.226.3 (lic=UNVERIFIED). Not required by any Block 5 or Block 6 requirement (sub-1.0 version 0.226.3 DSL/runtime outside Block 5 scope).",
+      "live_facts": {
+        "github_repo": "BoundaryML/baml",
+        "github_url": "https://github.com/BoundaryML/baml",
+        "github_license_spdx": "Apache-2.0",
+        "archived": false,
+        "pushed_at": "2026-12-08T14:02:42Z",
+        "pypi_package": "baml-py",
+        "pypi_url": "https://pypi.org/pypi/baml-py/json",
+        "pypi_version": "0.226.3",
+        "pypi_license": "UNVERIFIED"
+      }
+    },
+    {
+      "id": "R9-262",
+      "name": "Pydantic AI",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/pydantic/pydantic-ai",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub pydantic/pydantic-ai: spdx=MIT, archived=False, pushed_at=2026-12-08; PyPI pydantic-ai==2.79.0 (lic=MIT). Not required by any Block 5 or Block 6 requirement (external agent framework; S-Class owns kernel worker & wire contracts).",
+      "live_facts": {
+        "github_repo": "pydantic/pydantic-ai",
+        "github_url": "https://github.com/pydantic/pydantic-ai",
+        "github_license_spdx": "MIT",
+        "archived": false,
+        "pushed_at": "2026-12-08T15:04:50Z",
+        "pypi_package": "pydantic-ai",
+        "pypi_url": "https://pypi.org/pypi/pydantic-ai/json",
+        "pypi_version": "2.79.0",
+        "pypi_license": "MIT"
+      }
+    },
+    {
+      "id": "R9-263",
+      "name": "A2A protocol",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/a2aproject/A2A",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub a2aproject/A2A: spdx=Apache-2.0, archived=False, pushed_at=2026-12-07. Not required by any Block 5 or Block 6 requirement (inter-agent protocol outside WI-121 MCP v1 scope).",
+      "live_facts": {
+        "github_repo": "a2aproject/A2A",
+        "github_url": "https://github.com/a2aproject/A2A",
+        "github_license_spdx": "Apache-2.0",
+        "archived": false,
+        "pushed_at": "2026-12-07T13:11:45Z"
+      }
+    },
+    {
+      "id": "R9-264",
+      "name": "AGENTS.md convention",
+      "decision": "CONTENT-ONLY",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/agentsmd/agents.md",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub agentsmd/agents.md: spdx=MIT, archived=False, pushed_at=2026-09-10. Relevant to Block 5 guidance projection/skills conventions only as untrusted advisory content (PD-CH7-008); zero kernel/gate authority.",
+      "live_facts": {
+        "github_repo": "agentsmd/agents.md",
+        "github_url": "https://github.com/agentsmd/agents.md",
+        "github_license_spdx": "MIT",
+        "archived": false,
+        "pushed_at": "2026-09-10T18:46:16Z"
+      }
+    },
+    {
+      "id": "R9-265",
+      "name": "Model Context Protocol",
+      "decision": "ADOPT-FALLBACK",
+      "f10_category": "none",
+      "qualification_status": "UNVERIFIED",
+      "source_url": "https://github.com/modelcontextprotocol/python-sdk",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub modelcontextprotocol/python-sdk: spdx=MIT, archived=False, pushed_at=2026-12-01; PyPI mcp==2.3.0 (lic=MIT). Relevant to Block 5 WI-121 / T6: candidate mcp==2.3.0 has MIT licence, 0 unfixed HIGH/CRITICAL advisories affecting 2.3.0 (12 historical fixed advisories reviewed), hash-complete candidate lock at product/qualification/locks/mcp-sdk.lock; eligible to enter Block 3 factory as fallback while kernel-owned stdlib stdio JSON-RPC server remains primary recommendation; qualification_status=UNVERIFIED (no CI evidence).",
+      "live_facts": {
+        "github_repo": "modelcontextprotocol/python-sdk",
+        "github_url": "https://github.com/modelcontextprotocol/python-sdk",
+        "github_license_spdx": "MIT",
+        "archived": false,
+        "pushed_at": "2026-12-01T16:52:41Z",
+        "pypi_package": "mcp",
+        "pypi_url": "https://pypi.org/pypi/mcp/json",
+        "pypi_version": "2.3.0",
+        "pypi_license": "MIT"
+      }
+    },
+    {
+      "id": "R9-266",
+      "name": "opencodex",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "UNVERIFIED",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "upstream_repo=UNVERIFIED. Upstream identity UNVERIFIED in repo ledger (GitHub search yields competing repositories with conflicting licences including MIT and AGPL-3.0); not required by any Block 5 or Block 6 requirement.",
+      "live_facts": {
+        "github_repo": "UNVERIFIED",
+        "note": "No unambiguous upstream repo pinned in repo ledger"
+      }
+    },
+    {
+      "id": "R9-267",
+      "name": "Plano",
+      "decision": "DEFER",
+      "f10_category": "none",
+      "qualification_status": "NOT_APPLICABLE",
+      "source_url": "https://github.com/katanemo/plano",
+      "retrieved_at": "2026-12-08T15:05:36.301555+00:00",
+      "objective_reason": "GitHub katanemo/plano: spdx=Apache-2.0, archived=False, pushed_at=2026-12-01. Not required by any Block 5 or Block 6 requirement (prompt/model proxy gateway outside Block 5 scope).",
+      "live_facts": {
+        "github_repo": "katanemo/plano",
+        "github_url": "https://github.com/katanemo/plano",
+        "github_license_spdx": "Apache-2.0",
+        "archived": false,
+        "pushed_at": "2026-12-01T21:38:19Z"
+      }
+    }
+  ]
+}

@@ -548,6 +548,25 @@ class GuidanceResourceRegistry:
             },
             authority=registry_authority,
         )
+        if verdict.state != GateState.SATISFIED:
+            if not subordinate:
+                verdict = GateOutput(
+                    state=verdict.state,
+                    must_id=verdict.must_id,
+                    detail=f"POLICY_SUBORDINATION_CONFLICT: resource '{res.resource_id}' conflicts with frozen policy ({verdict.detail})",
+                )
+            elif not versioned:
+                verdict = GateOutput(
+                    state=verdict.state,
+                    must_id=verdict.must_id,
+                    detail=f"UNVERSIONED_GUIDANCE_RESOURCE: resource '{res.resource_id}' must declare a non-empty version ({verdict.detail})",
+                )
+            elif not bounded:
+                verdict = GateOutput(
+                    state=verdict.state,
+                    must_id=verdict.must_id,
+                    detail=f"RESOURCE_BOUND_EXCEEDED: resource '{res.resource_id}' exceeds byte/ref cap ({verdict.detail})",
+                )
         if verdict.state == GateState.SATISFIED:
             self._resources[res.resource_id] = res
         return verdict

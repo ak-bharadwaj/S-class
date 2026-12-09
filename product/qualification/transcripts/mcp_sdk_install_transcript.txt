@@ -1,0 +1,48 @@
+Linux AK 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+[sclass-sandbox] isolation_mode=UNISOLATED
+[sclass-sandbox] cmd=/tmp/sclass_s2_venv_wgy6sm6d/venv/bin/python -m pip install --disable-pip-version-check --no-input --no-cache-dir --require-hashes --no-deps --no-index --find-links /tmp/sclass_mcp_wh_oij04woz -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock
+Looking in links: /tmp/sclass_mcp_wh_oij04woz
+Processing /tmp/sclass_mcp_wh_oij04woz/annotated_types-0.8.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 3))
+Processing /tmp/sclass_mcp_wh_oij04woz/anyio-4.16.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 4))
+Processing /tmp/sclass_mcp_wh_oij04woz/attrs-26.1.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 5))
+Processing /tmp/sclass_mcp_wh_oij04woz/cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 6))
+Processing /tmp/sclass_mcp_wh_oij04woz/click-8.5.1-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 7))
+Processing /tmp/sclass_mcp_wh_oij04woz/cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 8))
+Processing /tmp/sclass_mcp_wh_oij04woz/h11-0.16.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 9))
+Processing /tmp/sclass_mcp_wh_oij04woz/httpcore2-2.18.1-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 10))
+Processing /tmp/sclass_mcp_wh_oij04woz/httpx2-2.18.1-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 11))
+Processing /tmp/sclass_mcp_wh_oij04woz/idna-3.21-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 12))
+Processing /tmp/sclass_mcp_wh_oij04woz/jsonschema-4.26.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 13))
+Processing /tmp/sclass_mcp_wh_oij04woz/jsonschema_specifications-2025.9.1-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 14))
+Processing /tmp/sclass_mcp_wh_oij04woz/mcp-2.3.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 15))
+Processing /tmp/sclass_mcp_wh_oij04woz/mcp_types-2.3.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 16))
+Processing /tmp/sclass_mcp_wh_oij04woz/opentelemetry_api-1.46.1-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 17))
+Processing /tmp/sclass_mcp_wh_oij04woz/pycparser-3.12-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 18))
+Processing /tmp/sclass_mcp_wh_oij04woz/pydantic-2.14.4-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 19))
+Processing /tmp/sclass_mcp_wh_oij04woz/pydantic_core-2.50.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 20))
+Processing /tmp/sclass_mcp_wh_oij04woz/pyjwt-2.15.1-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 21))
+Processing /tmp/sclass_mcp_wh_oij04woz/python_multipart-0.0.34-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 22))
+Processing /tmp/sclass_mcp_wh_oij04woz/referencing-0.37.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 23))
+Processing /tmp/sclass_mcp_wh_oij04woz/rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 24))
+Processing /tmp/sclass_mcp_wh_oij04woz/sse_starlette-3.7.1-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 25))
+Processing /tmp/sclass_mcp_wh_oij04woz/starlette-1.10.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 26))
+Processing /tmp/sclass_mcp_wh_oij04woz/truststore-0.10.5-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 27))
+Processing /tmp/sclass_mcp_wh_oij04woz/typing_extensions-4.16.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 28))
+Processing /tmp/sclass_mcp_wh_oij04woz/typing_inspection-0.4.5-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 29))
+Processing /tmp/sclass_mcp_wh_oij04woz/uvicorn-0.56.0-py3-none-any.whl (from -r <REPO_ROOT>/product/qualification/locks/mcp-sdk.lock (line 30))
+Installing collected packages: uvicorn, typing-inspection, typing-extensions, truststore, starlette, sse-starlette, rpds-py, referencing, python-multipart, pyjwt, pydantic-core, pydantic, pycparser, opentelemetry-api, mcp-types, mcp, jsonschema-specifications, jsonschema, idna, httpx2, httpcore2, h11, cryptography, click, cffi, attrs, anyio, annotated-types
+
+Successfully installed annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 cffi-2.1.1 click-8.5.1 cryptography-51.0.1 h11-0.16.0 httpcore2-2.18.1 httpx2-2.18.1 idna-3.21 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mcp-2.3.0 mcp-types-2.3.0 opentelemetry-api-1.46.1 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pyjwt-2.15.1 python-multipart-0.0.34 referencing-0.37.0 rpds-py-2026.9.1 sse-starlette-3.7.1 starlette-1.10.0 truststore-0.10.5 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.56.0

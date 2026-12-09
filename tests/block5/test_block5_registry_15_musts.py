@@ -236,16 +236,21 @@ def _build_per_must_case(
         return (
             lambda: produce_pd_ch3_012(question_budget=5, non_blocking_count=5, registry_authority=reg_auth),
             (lambda: produce_pd_ch3_012(question_budget=5, non_blocking_count=6, blocking_question_ids=("Q-1",), registry_authority=reg_auth), GateState.BLOCKED_ON_HUMAN, "suppressed by turn/token budget cap"),
-            (lambda: produce_pd_ch3_012(question_budget=5, non_blocking_count=6, blocking_question_ids=(), registry_authority=reg_auth), GateState.BLOCKED_ON_HUMAN, "suppressed by turn/token budget cap"),
+            (lambda: produce_pd_ch3_012(question_budget=5, non_blocking_count=5, interruption_budget_attested=False, registry_authority=reg_auth), GateState.MISSING, "interruption_budget_exceeded must be explicitly False"),
             reg_auth,
             _cleanup,
         )
 
     if must_id == "PD-CH3-018":
+        dec_agent = S.replace(dec, created_by="agent-bot-1")
+        st_dec_agent = S.replace(
+            st_dec,
+            decisions=S.FrozenMap.from_items(((dec_agent.decision_id, dec_agent),)),
+        )
         return (
             lambda: produce_pd_ch3_018(state=st_dec, decision_id="dec-r1", clarification_id="clr-1", is_model_inference=False, is_silent=False, registry_authority=reg_auth),
             (lambda: produce_pd_ch3_018(state=st_dec, decision_id="dec-r1", clarification_id="clr-1", is_model_inference=True, is_silent=False, registry_authority=reg_auth), GateState.MISSING, "relies on model inference/silence"),
-            (lambda: produce_pd_ch3_018(state=st_dec, decision_id="dec-r1", clarification_id="clr-1", is_model_inference=False, is_silent=True, registry_authority=reg_auth), GateState.MISSING, "relies on model inference/silence"),
+            (lambda: produce_pd_ch3_018(state=st_dec_agent, decision_id="dec-r1", clarification_id="clr-1", is_model_inference=False, is_silent=False, registry_authority=reg_auth), GateState.MISSING, "recorded by an agent-reachable key rather than authorized human"),
             reg_auth,
             _cleanup,
         )
@@ -253,8 +258,8 @@ def _build_per_must_case(
     if must_id == "PD-CH4-007":
         return (
             lambda: produce_pd_ch4_007(phase="P5", task_ref="TASK-10", provenance=prov, pinned_skills=("SK-1",), context_budget_bytes=4096, spec_anchor_digest=str(prov.binding.target_snapshot_digest), pinned_guidance_digests=("SK-1",), registry_authority=reg_auth),
-            (lambda: produce_pd_ch4_007(phase="P5", task_ref="TASK-10", provenance=prov, pinned_skills=("SK-1",), context_budget_bytes=4096, spec_anchor_digest=str(prov.binding.target_snapshot_digest), transcript_only_authority=True, pinned_guidance_digests=("SK-1",), registry_authority=reg_auth), GateState.MISSING, "Invalid type or empty value for key 'step_pack_digest'"),
-            (lambda: produce_pd_ch4_007(phase="P5", task_ref="TASK-10", provenance=prov, pinned_skills=("SK-1",), context_budget_bytes=4096, spec_anchor_digest=str(prov.binding.target_snapshot_digest), pinned_guidance_digests=(), registry_authority=reg_auth), GateState.MISSING, "expected non-empty Sequence"),
+            (lambda: produce_pd_ch4_007(phase="P5", task_ref="TASK-10", provenance=prov, pinned_skills=("SK-1",), context_budget_bytes=4096, spec_anchor_digest=str(prov.binding.target_snapshot_digest), transcript_only_authority=True, pinned_guidance_digests=("SK-1",), registry_authority=reg_auth), GateState.MISSING, "TRANSCRIPT_ONLY_AUTHORITY_REJECTED"),
+            (lambda: produce_pd_ch4_007(phase="P5", task_ref="TASK-10", provenance=prov, pinned_skills=("SK-1",), context_budget_bytes=4096, spec_anchor_digest=str(prov.binding.target_snapshot_digest), pinned_guidance_digests=(), registry_authority=reg_auth), GateState.MISSING, "EMPTY_PINNED_GUIDANCE_DIGESTS"),
             reg_auth,
             _cleanup,
         )
@@ -262,8 +267,8 @@ def _build_per_must_case(
     if must_id == "PD-CH7-008":
         return (
             lambda: produce_pd_ch7_008(resource=GuidanceResource("gr-ok", "1.0", "ok", ("r1",), conflicts_with_policy=False), registry_authority=reg_auth),
-            (lambda: produce_pd_ch7_008(resource=GuidanceResource("gr-bad", "1.0", "bad", ("r1",), conflicts_with_policy=True), registry_authority=reg_auth), GateState.MISSING, "subordinate to policy and kernel authorization"),
-            (lambda: produce_pd_ch7_008(resource=GuidanceResource("gr-unver", "", "ok", ("r1",), conflicts_with_policy=False), registry_authority=reg_auth), GateState.MISSING, "versioned, bounded, and subordinate"),
+            (lambda: produce_pd_ch7_008(resource=GuidanceResource("gr-bad", "1.0", "bad", ("r1",), conflicts_with_policy=True), registry_authority=reg_auth), GateState.MISSING, "POLICY_SUBORDINATION_CONFLICT"),
+            (lambda: produce_pd_ch7_008(resource=GuidanceResource("gr-unver", "", "ok", ("r1",), conflicts_with_policy=False), registry_authority=reg_auth), GateState.MISSING, "UNVERSIONED_GUIDANCE_RESOURCE"),
             reg_auth,
             _cleanup,
         )
@@ -271,8 +276,8 @@ def _build_per_must_case(
     if must_id == "PD-CH7-011":
         return (
             lambda: produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("vscode", "1.95", "E1", True), registry_authority=reg_auth),
-            (lambda: produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("vscode", "1.95", "E1", False), registry_authority=reg_auth), GateState.MISSING, "host not qualified or invalid capability tier"),
-            (lambda: produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("vscode", "1.95", "E9", True), registry_authority=reg_auth), GateState.MISSING, "host not qualified or invalid capability tier"),
+            (lambda: produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("vscode", "1.95", "E1", False), registry_authority=reg_auth), GateState.MISSING, "HOST_NOT_QUALIFIED"),
+            (lambda: produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("vscode", "1.95", "E9", True), registry_authority=reg_auth), GateState.MISSING, "INVALID_CAPABILITY_TIER"),
             reg_auth,
             _cleanup,
         )
@@ -298,11 +303,15 @@ def _build_per_must_case(
             aggregate_id="dec-r1",
         )
         signed_cmd = S.replace(raw_cmd, actor_signature=S.SignatureBlock("ed25519", "key-r", "root-r", "c1", priv.sign(command_signature_message(raw_cmd))))
-        forged_cmd = S.replace(raw_cmd, actor_signature=S.SignatureBlock("ed25519", "key-r", "root-r", "c1", b"\x01" * 64))
+        forged_cmd = S.replace(
+            raw_cmd,
+            command_id="cmd-reg-esc-forged",
+            actor_signature=S.SignatureBlock("ed25519", "key-r", "root-r", "c1", b"\x01" * 64),
+        )
         return (
             lambda: produce_pd_ch7_013(service=svc, action="escalate", principal_id="human-r", command=signed_cmd, registry_authority=reg_auth),
-            (lambda: produce_pd_ch7_013(service=svc, action="escalate", principal_id="agent-1", command=signed_cmd, registry_authority=reg_auth), GateState.MISSING, "failed authorization/scope gate"),
-            (lambda: produce_pd_ch7_013(service=svc, action="escalate", principal_id="human-r", command=forged_cmd, registry_authority=reg_auth), GateState.MISSING, "failed authorization/scope gate"),
+            (lambda: produce_pd_ch7_013(service=svc, action="escalate", principal_id="agent-1", command=signed_cmd, registry_authority=reg_auth), GateState.MISSING, "NOT_AUTHORIZED"),
+            (lambda: produce_pd_ch7_013(service=svc, action="escalate", principal_id="human-r", command=forged_cmd, registry_authority=reg_auth), GateState.MISSING, "CONTROL_PLANE_DENIED"),
             reg_auth,
             _cleanup,
         )
@@ -333,6 +342,8 @@ def test_block5_must_pos_neg_twin_and_authority(must_id: str, tmp_path: pathlib.
         twin_out = twin_fn()
         assert twin_out.state == twin_state, f"{must_id} twin state mismatch: {twin_out}"
         assert twin_sub in twin_out.detail, f"{must_id} twin detail {twin_out.detail!r} missing {twin_sub!r}"
+        assert neg_sub != twin_sub, f"{must_id} negative and twin asserted reason substrings must differ: {neg_sub!r}"
+        assert neg_out.detail != twin_out.detail, f"{must_id} negative and twin details must differ: {neg_out.detail!r}"
 
         unauth_out = evaluate(must_id, {}, authority=object())
         assert unauth_out.state == GateState.MISSING
@@ -372,6 +383,7 @@ def collect_table_m_rows() -> List[Dict[str, str]]:
                 assert p.state == GateState.SATISFIED
                 assert n.state == neg_state and neg_sub in n.detail
                 assert t.state == twin_state and twin_sub in t.detail
+                assert neg_sub != twin_sub and n.detail != t.detail
                 assert u.state == GateState.MISSING and "missing_or_invalid_authority" in u.detail
             finally:
                 cleanup()

@@ -520,11 +520,13 @@ def test_wi123_ide_fallback_matrix_all_6_cells_plus_t6_blocked_record() -> None:
         assert u.can_intercept_writes is False
         assert u.claims_host_prevention is False
 
-    # T6 honest BLOCKED verification
+    # T6 / N6 honest UNVERIFIED advisory qualification verification
     t6_rec = json.loads((REPO_ROOT / "product/qualification/records/mcp_sdk.json").read_text(encoding="utf-8"))
-    assert t6_rec["_header"]["status"] == "BLOCKED"
     assert t6_rec["qualification_status"] == "UNVERIFIED"
-    assert t6_rec["conformance_passed"] is False
+    assert t6_rec["test_ci_evidence"] == "UNVERIFIED"
+    assert t6_rec["reviewer_reference"] == "UNVERIFIED"
+    assert t6_rec["_header"]["reviewer_reference"] == ""
+    assert t6_rec["_header"]["candidate_lock"]["referenced_in_ci_or_repo_locks"] is False
     assert load_qualified_adapters() == {}
 
 

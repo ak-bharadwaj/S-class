@@ -21,7 +21,12 @@ from sclass.guidance.producers import BLOCK5_MUST_IDS, BLOCK5_MUST_PRODUCERS  # 
 from sclass.guidance.zero_digest_guard import verify_zero_digest_guard  # noqa: E402
 from sclass.product.registry import list_musts  # noqa: E402
 from sclass.qualification.adapter_registry import load_qualified_adapters  # noqa: E402
+from sclass.qualification.record_generator import verify_qualification_record  # noqa: E402
+from sclass.qualification.sandbox_runner import validate_lock_file  # noqa: E402
 from verify_c0_provenance_map import verify_provenance_map  # noqa: E402
+from verify_egm_provenance import verify_provenance as verify_egm_provenance  # noqa: E402
+from verify_s3_oss_decisions import verify_s3_decisions_file  # noqa: E402
+from qualify_mcp_sdk import check_lock_not_referenced  # noqa: E402
 
 BASE_SHA = "0da34a84f8569acf938ad0cdeb972050d031c92a"
 EXPECTED_MASTER_SHA256 = "340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff"
@@ -143,17 +148,59 @@ def check_crlf_and_g7() -> Dict[str, Any]:
 
 def check_t6_and_registry() -> Dict[str, Any]:
     t6_path = REPO_ROOT / "product/qualification/records/mcp_sdk.json"
-    assert t6_path.is_file(), "Missing T6 record product/qualification/records/mcp_sdk.json"
+    assert t6_path.is_file(), "Missing T6/N6 record product/qualification/records/mcp_sdk.json"
     t6 = json.loads(t6_path.read_text(encoding="utf-8"))
+    ok_rec, msg_rec = verify_qualification_record(t6)
+    assert ok_rec, f"Invalid mcp_sdk.json: {msg_rec}"
     assert t6.get("qualification_status") == "UNVERIFIED"
-    assert t6.get("_header", {}).get("status") == "BLOCKED"
+    assert t6.get("test_ci_evidence") == "UNVERIFIED"
+    assert t6.get("reviewer_reference") == "UNVERIFIED"
+    assert t6.get("_header", {}).get("reviewer_reference") == ""
+
+    lock_path = REPO_ROOT / "product/qualification/locks/mcp-sdk.lock"
+    lval = validate_lock_file(lock_path)
+    assert lval.valid, f"Invalid candidate lock {lock_path}: {lval.reasons}"
+    assert check_lock_not_referenced() == [], "mcp-sdk.lock must stay isolated from CI/repo lockfiles"
     assert load_qualified_adapters() == {}
 
     needs_eng = {e.must_id for e in list_musts() if e.needs_engine}
     assert needs_eng == EXPECTED_NEEDS_ENGINE_11
     assert len(BLOCK5_MUST_IDS) == 15
     assert set(BLOCK5_MUST_PRODUCERS.keys()) == set(BLOCK5_MUST_IDS)
-    return {"t6_status": "BLOCKED", "qualified_adapters": {}, "needs_engine_count": len(needs_eng), "block5_musts": 15}
+    return {
+        "n6_status": t6["qualification_status"],
+        "lock_packages": len(lval.requirements),
+        "qualified_adapters": {},
+        "needs_engine_count": len(needs_eng),
+        "block5_musts": 15,
+    }
+
+
+def check_oss_n6_n7_n8() -> Dict[str, Any]:
+    n6_facts = json.loads((REPO_ROOT / "product/qualification/evidence/mcp_sdk_facts_and_advisories.json").read_text(encoding="utf-8"))
+    n6_conf = json.loads((REPO_ROOT / "product/qualification/evidence/mcp_sdk_conformance.json").read_text(encoding="utf-8"))
+    assert n6_facts["advisory_count_total"] == 12
+    assert n6_facts["unfixed_high_critical_affecting_chosen"] == []
+
+    s3_ok, s3_sum = verify_s3_decisions_file(REPO_ROOT / "product/oss-evidence/s3-decisions.json")
+    assert s3_ok and s3_sum["count"] == 11 and s3_sum["qualified_count"] == 0, s3_sum
+
+    egm_ok, egm_sum = verify_egm_provenance(
+        REPO_ROOT / "product/oss-evidence/egm-review-provenance.json",
+        repo_root=REPO_ROOT,
+        check_git_tree=True,
+    )
+    assert egm_ok and egm_sum["packs_egm_review_count"] == 10 and egm_sum["verified_files_count"] == 11, egm_sum
+
+    return {
+        "n6_mcp_version": n6_facts["version"],
+        "n6_advisories": n6_facts["advisory_count_total"],
+        "n6_affecting_chosen": n6_facts["advisories_affecting_chosen_count"],
+        "n6_sdk_parity": f"{n6_conf['cases_envelope_parity']}/{n6_conf['cases_total']}",
+        "n6_stdlib_golden": f"{n6_conf['cases_stdlib_golden_matched']}/{n6_conf['cases_total']}",
+        "n7_s3_decisions": f"{s3_sum['status']} ({s3_sum['count']} rows, qualified={s3_sum['qualified_count']})",
+        "n8_egm_provenance": f"{egm_sum['status']} (pack={egm_sum['packs_egm_review_count']}, pr23_verified={egm_sum['verified_files_count']}/11)",
+    }
 
 
 def check_block5_suites_and_c0() -> Dict[str, Any]:
@@ -288,6 +335,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "frozen_and_protected": check_frozen_and_protected(),
         "crlf_and_g7": check_crlf_and_g7(),
         "t6_and_registry": check_t6_and_registry(),
+        "oss_n6_n7_n8": check_oss_n6_n7_n8(),
         "block5_suites_and_c0": check_block5_suites_and_c0(),
         "detectors_and_gates": check_detectors_and_gates(),
     }

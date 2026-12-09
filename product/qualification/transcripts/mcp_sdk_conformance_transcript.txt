@@ -1,0 +1,41 @@
+Linux AK 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+[mcp-sdk-conformance] env=Linux_WSL2_sandbox_venv (NOT_CI)
+[mcp-sdk-conformance] installed_mcp_version=2.3.0
+[mcp-sdk-conformance] app_class=mcp.server.mcpserver.server.MCPServer
+[mcp-sdk-conformance] sdk_tools=['sclass_guide_task', 'sclass_validate_patch', 'sclass_get_status', 'session_open', 'next_step', 'artifact_submit', 'patch_validate', 'failure_report', 'developer_question', 'status']
+[mcp-sdk-conformance] stdlib_default_tools=['sclass_guide_task', 'sclass_validate_patch', 'sclass_get_status']
+[mcp-sdk-conformance] cases_envelope_parity=3/17
+  m1_session_open | method=session_open | sdk=SDK_EXCEPTION/str | stdlib=OK/None | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  m2_next_step | method=next_step | sdk=SDK_EXCEPTION/str | stdlib=OK/None | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  m3_artifact_submit | method=artifact_submit | sdk=SDK_EXCEPTION/str | stdlib=ACCEPTED/None | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  m4_patch_validate | method=patch_validate | sdk=SDK_EXCEPTION/str | stdlib=OK/None | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  m5_failure_report | method=failure_report | sdk=SDK_EXCEPTION/str | stdlib=ACCEPTED/None | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  m6_developer_question | method=developer_question | sdk=SDK_EXCEPTION/str | stdlib=PENDING/None | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  m7_status | method=status | sdk=SDK_EXCEPTION/str | stdlib=OK/None | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  err_invalid_request | method=next_step | sdk=REJECTED/INVALID_REQUEST | stdlib=REJECTED/INVALID_REQUEST | parity=True
+  err_unsupported_version | method=status | sdk=REJECTED/UNSUPPORTED_VERSION | stdlib=REJECTED/UNSUPPORTED_VERSION | parity=True
+  err_not_authorized | method=patch_validate | sdk=SDK_EXCEPTION/str | stdlib=REJECTED/NOT_AUTHORIZED | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  err_stale_binding | method=session_open | sdk=SDK_EXCEPTION/str | stdlib=BLOCKED/STALE_BINDING | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  err_duplicate_request | method=session_open | sdk=SDK_EXCEPTION/str | stdlib=REJECTED/DUPLICATE_REQUEST | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  err_resource_limit | method=next_step | sdk=REJECTED/RESOURCE_LIMIT | stdlib=REJECTED/RESOURCE_LIMIT | parity=True
+  err_not_found | method=failure_report | sdk=SDK_EXCEPTION/str | stdlib=NOT_FOUND/NOT_FOUND | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  err_adapter_unavailable | method=session_open | sdk=SDK_EXCEPTION/str | stdlib=BLOCKED/ADAPTER_UNAVAILABLE | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  err_blocked_on_human | method=developer_question | sdk=SDK_EXCEPTION/str | stdlib=BLOCKED/BLOCKED_ON_HUMAN | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  err_internal_error | method=next_step | sdk=SDK_EXCEPTION/str | stdlib=REJECTED/INTERNAL_ERROR | parity=False | exc=UnexpectedToolError -> ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 137016843761472 and this is thread id 137016781186752.
+  DIVERGENCE: Thread-affinity failure in SDK tool execution: mcp==2.3.0 MCPServer executes sync tool wrappers via anyio.to_thread.run_sync(), causing TransportIdempotencyStore sqlite3 calls to fail with sqlite3.ProgrammingError (UnexpectedToolError) on every request that passes schema/version validation and reaches SQLite lookup, whereas stdlib SClassMCPServer.handle_jsonrpc passes 17/17 golden conformance cases deterministically on a single thread.
+  DIVERGENCE: tools/list exposure: create_mcp_app exposes 10 tools unconditionally while SClassMCPServer default tools/list exposes 3 legacy tools (TD-24; include_v1=True needed for 10).
+  DIVERGENCE: Call framing: SDK v1 tools accept nested argument {'envelope': <MCPRequestEnvelope>} and return CallToolResult(content=[TextContent(text=canonical_json)], structured_content={'result': canonical_json}) whereas stdlib handle_jsonrpc returns outcome.envelope directly (or indented JSON under tools/call).
+  DIVERGENCE: Dependency footprint: mcp==2.3.0 installs 28 wheels (including starlette, uvicorn, sse-starlette, pydantic, cryptography, jsonschema) whereas stdlib SClassMCPServer requires zero extra MCP SDK dependencies.

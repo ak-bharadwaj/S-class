@@ -27,7 +27,7 @@ from sclass.mcp.wire.producers import (
     evaluate_wire_idempotency_must,
     evaluate_wire_session_bindings_must,
 )
-from sclass.product.gate import GateOutput
+from sclass.product.gate import GateOutput, GateState
 from sclass.product.registry import RegistryAuthority, evaluate
 
 __all__ = [
@@ -150,8 +150,19 @@ def produce_pd_ch3_012(
     question_budget: int,
     non_blocking_count: int,
     blocking_question_ids: Sequence[str] = (),
+    interruption_budget_attested: bool = True,
     registry_authority: RegistryAuthority,
 ) -> GateOutput:
+    if not interruption_budget_attested:
+        return evaluate(
+            "PD-CH3-012",
+            {
+                "human_decision_required": bool(blocking_question_ids),
+                "decision_suppressed_by_cap": False,
+                "interruption_budget_exceeded": None,
+            },
+            authority=registry_authority,
+        )
     tracker = QuestionBatchTracker(question_budget=question_budget)
     res = tracker.submit_batch(
         non_blocking_count=non_blocking_count,
@@ -183,7 +194,7 @@ def produce_pd_ch4_007(
     **resume_kwargs: Any,
 ) -> GateOutput:
     res, ok = resume_canonical_step_pack(**resume_kwargs)
-    return evaluate(
+    verdict = evaluate(
         "PD-CH4-007",
         {
             "canonical_anchors_present": bool(ok),
@@ -193,6 +204,20 @@ def produce_pd_ch4_007(
         },
         authority=registry_authority,
     )
+    if verdict.state != GateState.SATISFIED:
+        if not ok and res.reason_code:
+            return GateOutput(
+                state=verdict.state,
+                must_id=verdict.must_id,
+                detail=f"{res.reason_code}: {res.detail}",
+            )
+        if not pinned_guidance_digests:
+            return GateOutput(
+                state=verdict.state,
+                must_id=verdict.must_id,
+                detail=f"EMPTY_PINNED_GUIDANCE_DIGESTS: pinned_guidance_digests must be non-empty ({verdict.detail})",
+            )
+    return verdict
 
 
 def produce_pd_ch7_008(

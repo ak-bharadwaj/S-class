@@ -139,16 +139,19 @@ class DeveloperActionService:
         registry_authority: Optional[RegistryAuthority] = None,
     ) -> DeveloperActionOutcome:
         if action not in CONSEQUENTIAL_ACTION_KINDS or command.event_type is not expected_event_type:
+            err_detail = f"Action {action!r} expected event type {expected_event_type.name}, got {command.event_type.name}"
             g = (
                 evaluate("PD-CH7-013", {"authorization_scope_gate_passed": False, "admissible_observation_emitted": False}, authority=registry_authority)
                 if registry_authority is not None
                 else None
             )
+            if g is not None and g.state != GateState.SATISFIED:
+                g = GateOutput(state=g.state, must_id=g.must_id, detail=f"INVALID_ACTION_EVENT_TYPE: {err_detail} ({g.detail})")
             return DeveloperActionOutcome(
                 action=action,
                 authorized=False,
                 reason_code="INVALID_ACTION_EVENT_TYPE",
-                detail=f"Action {action!r} expected event type {expected_event_type.name}, got {command.event_type.name}",
+                detail=err_detail,
                 pd_ch7_013=g,
             )
 
@@ -163,6 +166,8 @@ class DeveloperActionService:
                 if registry_authority is not None
                 else None
             )
+            if g is not None and g.state != GateState.SATISFIED:
+                g = GateOutput(state=g.state, must_id=g.must_id, detail=f"NOT_AUTHORIZED: {principal_msg} ({g.detail})")
             return DeveloperActionOutcome(
                 action=action,
                 authorized=False,
@@ -181,6 +186,8 @@ class DeveloperActionService:
                 if registry_authority is not None
                 else None
             )
+            if g is not None and g.state != GateState.SATISFIED:
+                g = GateOutput(state=g.state, must_id=g.must_id, detail=f"FROZEN_REDUCER_REJECTED: {exc} ({g.detail})")
             return DeveloperActionOutcome(
                 action=action,
                 authorized=False,
@@ -192,15 +199,18 @@ class DeveloperActionService:
             )
         post_state = self._cp.store._load_canonical_state(command.workspace_id)
         if res.disposition not in (RuntimeDisposition.APPLIED, RuntimeDisposition.IDEMPOTENT_REPLAY):
+            disp_code = f"CONTROL_PLANE_{res.disposition.name}"
             g = (
                 evaluate("PD-CH7-013", {"authorization_scope_gate_passed": False, "admissible_observation_emitted": False}, authority=registry_authority)
                 if registry_authority is not None
                 else None
             )
+            if g is not None and g.state != GateState.SATISFIED:
+                g = GateOutput(state=g.state, must_id=g.must_id, detail=f"{disp_code}: {res.detail} ({g.detail})")
             return DeveloperActionOutcome(
                 action=action,
                 authorized=False,
-                reason_code=f"CONTROL_PLANE_{res.disposition.name}",
+                reason_code=disp_code,
                 detail=res.detail,
                 disposition=res.disposition.name,
                 event_head_sequence=post_state.event_sequence,
@@ -283,16 +293,19 @@ class DeveloperActionService:
     ) -> DeveloperActionOutcome:
         outcome_obj = command.payload.get("outcome") if hasattr(command.payload, "get") else None
         if not isinstance(outcome_obj, S.DecisionOutcome) or outcome_obj.outcome_status != "REJECTED":
+            rej_detail = "reject requires DecisionOutcome with outcome_status='REJECTED'"
             g = (
                 evaluate("PD-CH7-013", {"authorization_scope_gate_passed": False, "admissible_observation_emitted": False}, authority=registry_authority)
                 if registry_authority is not None
                 else None
             )
+            if g is not None and g.state != GateState.SATISFIED:
+                g = GateOutput(state=g.state, must_id=g.must_id, detail=f"INVALID_REJECTION_OUTCOME: {rej_detail} ({g.detail})")
             return DeveloperActionOutcome(
                 action="reject",
                 authorized=False,
                 reason_code="INVALID_REJECTION_OUTCOME",
-                detail="reject requires DecisionOutcome with outcome_status='REJECTED'",
+                detail=rej_detail,
                 pd_ch7_013=g,
             )
         return self._dispatch_command(
@@ -418,6 +431,18 @@ class IDEFallbackMatrix:
             authority=registry_authority,
         )
         if verdict.state != GateState.SATISFIED or decl.declared_tier not in IDE_CAPABILITY_TIERS:
+            if not decl.host_qualified:
+                verdict = GateOutput(
+                    state=verdict.state,
+                    must_id=verdict.must_id,
+                    detail=f"HOST_NOT_QUALIFIED: IDE host '{decl.host_id}' is not qualified ({verdict.detail})",
+                )
+            elif decl.declared_tier not in IDE_CAPABILITY_TIERS:
+                verdict = GateOutput(
+                    state=verdict.state,
+                    must_id=verdict.must_id,
+                    detail=f"INVALID_CAPABILITY_TIER: declared_tier={decl.declared_tier!r} must be E0, E1, or E2 ({verdict.detail})",
+                )
             e0 = IDE_FALLBACK_MATRIX_SPEC["E0"]
             return IDEFallbackResolution(
                 host_id=decl.host_id,
