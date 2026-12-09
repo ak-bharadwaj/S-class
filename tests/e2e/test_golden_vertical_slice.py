@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parents[2] / "src"))
 import sclass_semantics_v6_0_1 as sem
 
 from sclass.client import SClassClient, StateBindingRefusalError
+from tests.helpers.client_helpers import submit_signed_test_intent
 from tests.helpers.test_boundary import TestOnlyUnsandboxedBoundary
 
 
@@ -22,9 +23,11 @@ def test_golden_vertical_slice_end_to_end(tmp_path):
     client = SClassClient.connect(db_path)
     workspace = "default"
 
-    # Step 1: Compile intent and submit
+    # Step 1: Compile intent and submit (must fail without ApprovalRecord, succeed with signed authority)
     intent = "Implement a TokenBucketRateLimiter with tests and type annotations"
-    client.compile_and_submit_intent(intent, workspace)
+    with pytest.raises(PermissionError, match="ApprovalRecord"):
+        client.compile_and_submit_intent(intent, workspace)
+    submit_signed_test_intent(client, intent, workspace)
 
     # Step 2: Run autonomous cycle (execute implementation node)
     # Under Path 2 disposition (E-SEM-1 A6), callers must provide authentic StateBinding.
@@ -69,7 +72,7 @@ def test_golden_vertical_slice_arbitrary_component(tmp_path):
 
     # Step 1: Compile arbitrary intent and submit
     intent = "Implement an LRUCache with storage and eviction operations"
-    client.compile_and_submit_intent(intent, workspace)
+    submit_signed_test_intent(client, intent, workspace)
 
     # Step 2: Run autonomous cycle
     # Under Path 2 disposition (E-SEM-1 A6), autonomous execution must fail closed
@@ -112,7 +115,7 @@ def test_golden_vertical_slice_refuses_malformed_and_fabricated_attestation(tmp_
     workspace = "default"
 
     intent = "Implement a Cache with eviction operations"
-    client.compile_and_submit_intent(intent, workspace)
+    submit_signed_test_intent(client, intent, workspace)
 
     zero_dig = sem.Digest("sha256:" + "0" * 64)
     valid_sb = sem.StateBinding(

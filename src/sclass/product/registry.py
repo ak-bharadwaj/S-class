@@ -74,8 +74,6 @@ class RegistryAuthority:
     def __init__(
         self,
         attestation: RegistryAuthorityAttestation,
-        *,
-        trusted_keys_path: Optional[pathlib.Path | str] = None,
     ) -> None:
         if type(attestation) is not RegistryAuthorityAttestation:
             raise PermissionError("RegistryAuthority requires a RegistryAuthorityAttestation instance")
@@ -113,7 +111,6 @@ class RegistryAuthority:
         ok, reason = verify_ed25519_with_runtime(
             attestation.signature,
             msg,
-            trusted_keys_path=trusted_keys_path,
         )
         if not ok:
             raise PermissionError(f"RegistryAuthority Ed25519 verification failed: {reason}")

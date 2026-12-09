@@ -83,9 +83,10 @@ def test_missing_verifier_tool_emits_explicit_tool_unavailable_observation():
         VerificationStatus,
         VerificationStep,
     )
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from sclass.verification.engine import TestMultiEngineVerificationPlane
 
-    plane = TestMultiEngineVerificationPlane()
+    plane = TestMultiEngineVerificationPlane(private_key=Ed25519PrivateKey.generate())
     step = VerificationStep(
         "step-ruff", EvidenceKind.STATIC, "ruff", "0.1.0",
         Digest("sha256:" + "0" * 64), 5000,

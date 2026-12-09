@@ -49,6 +49,7 @@ from tests.helpers.qualification_helpers import (
     TEST_ONLY_TRUST_ROOT,
     _TEST_ONLY_PRIVATE_KEY,
     attach_test_adapter_ref,
+    make_test_registry_authority,
     test_only_registry_authority,
     test_only_trusted_keys,
     use_test_only_qualified_registry,
@@ -275,8 +276,13 @@ def test_td15_registry_authority_capability_rejects_strings_forgeries_and_empty_
         expires_at_ns=exp_ns,
         signature=SignatureBlock("ed25519", TEST_ONLY_KEY_ID, TEST_ONLY_TRUST_ROOT, "c1", rogue.sign(msg)),
     )
-    with pytest.raises(PermissionError, match="RUNTIME_VERIFY_INVALID"):
+    # Public constructor rejects trusted_keys_path and fails closed against empty prod keys
+    with pytest.raises(TypeError):
         RegistryAuthority(bad_att, trusted_keys_path=keys_file)
+    with pytest.raises(PermissionError, match="NO_TRUSTED_KEYS_CONFIGURED"):
+        RegistryAuthority(bad_att)
+    with pytest.raises(PermissionError, match="RUNTIME_VERIFY_INVALID"):
+        make_test_registry_authority(bad_att, trusted_keys_path=keys_file)
 
     # Valid TEST-ONLY key passes constructor & evaluate() checks domain (not authority error)
     good = test_only_registry_authority()

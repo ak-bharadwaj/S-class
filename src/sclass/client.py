@@ -20,8 +20,11 @@ from sclass_runtime_v6_0_1 import (
     CommandResult,
     LinuxExecutionBoundary,
     LocalWorkspaceSnapshotHandle,
+    RuntimeDisposition,
     SClassControlPlane,
     SQLiteEventStore,
+    _now,
+    _verify_signed_artifact,
 )
 
 
@@ -189,14 +192,14 @@ def test_{module_stem}_execution() -> None:
 class SClassClient:
     """Client SDK providing high-level typed access to SClassControlPlane."""
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str, *, pinned_keys: Any = None):
         self.db_path = db_path
         self.store = SQLiteEventStore(db_path)
-        self.control_plane = SClassControlPlane(self.store)
+        self.control_plane = SClassControlPlane(self.store, pinned_keys=pinned_keys)
 
     @classmethod
-    def connect(cls, db_path: str) -> SClassClient:
-        return cls(db_path)
+    def connect(cls, db_path: str, *, pinned_keys: Any = None) -> SClassClient:
+        return cls(db_path, pinned_keys=pinned_keys)
 
     def submit(self, command: Command) -> CommandResult:
         """Submit a command to the single authoritative control plane."""
@@ -222,33 +225,79 @@ class SClassClient:
     def close(self) -> None:
         self.store.close()
 
-    def compile_and_submit_intent(self, intent: str, workspace_id: str = "default") -> None:
-        """Compile user intent into an EngineeringProgram and record it in canonical state."""
+    def compile_and_submit_intent(
+        self,
+        intent: str,
+        workspace_id: str = "default",
+        *,
+        approval_record: S.ApprovalRecord | None = None,
+        actor: S.ActorIdentity | None = None,
+        signer: Callable[[Command], S.SignatureBlock] | None = None,
+        actor_signature: S.SignatureBlock | None = None,
+    ) -> CommandResult:
+        """Compile user intent into an EngineeringProgram and submit through public signed ingress.
+
+        Requires a verified signed ApprovalRecord and an authenticated non-SYSTEM actor signature.
+        TD-3 stays Block 9; no default or fallback signer is provided by src/.
+        """
         from sclass.intelligence.compiler import IntentCompiler
         from sclass.intelligence.world_model import EngineeringWorldModelBuilder
+
+        if not isinstance(approval_record, S.ApprovalRecord) or not isinstance(
+            approval_record.signature, S.SignatureBlock
+        ):
+            raise PermissionError(
+                "compile_and_submit_intent requires a signed ApprovalRecord (unsigned SYSTEM submission removed)"
+            )
+        if not _verify_signed_artifact(
+            self.control_plane.keys,
+            approval_record,
+            approval_record.signature,
+            "sclass/approval-signed-payload/v1",
+            _now(),
+        ):
+            raise PermissionError(
+                "compile_and_submit_intent rejected: ApprovalRecord signature not trusted by control plane"
+            )
+        if not isinstance(actor, S.ActorIdentity) or actor.kind in (
+            S.ActorKind.SYSTEM,
+            S.ActorKind.VERIFIER,
+        ):
+            raise PermissionError(
+                "compile_and_submit_intent requires an authenticated non-SYSTEM actor identity"
+            )
+        if actor_signature is None and signer is None:
+            raise PermissionError(
+                "compile_and_submit_intent requires an explicit signer or actor_signature (no default dev signer)"
+            )
 
         ws_path = Path(self.db_path).parent
         wm = EngineeringWorldModelBuilder.build(ws_path, workspace_id=workspace_id)
         compiler = IntentCompiler()
         program = compiler.compile(intent, wm)
 
-        self._current_program = program
-        self._current_wm = wm
-
-        # Commit objective to authoritative SQLiteEventStore
+        # Commit objective via public signed SClassControlPlane.submit() ingress
         head = self.store.head(workspace_id)
-        act = S.ActorIdentity("system", S.ActorKind.SYSTEM, None)
-        cmd = Command(
+        cmd_unsigned = Command(
             f"cmd-obj-{program.objective.objective_id}",
             workspace_id,
-            act,
+            actor,
             S.EventType.OBJECTIVE_CREATED,
             S.FrozenMap.from_items((("objective", program.objective),)),
             head.hash,
             None,
             program.objective.objective_id,
         )
-        self.control_plane._submit_internal(cmd)
+        sig = actor_signature if actor_signature is not None else signer(cmd_unsigned)
+        cmd = S.replace(cmd_unsigned, actor_signature=sig)
+        res = self.control_plane.submit(cmd)
+        if res.disposition is not RuntimeDisposition.APPLIED:
+            raise PermissionError(
+                f"control_plane.submit rejected OBJECTIVE_CREATED ({res.disposition.value}): {res.detail}"
+            )
+        self._current_program = program
+        self._current_wm = wm
+        return res
 
     def run_autonomous_cycle(
         self,
@@ -323,8 +372,7 @@ class SClassClient:
                 reason_code="INVALID_AUTHORIZED_WORK_REQUEST",
             )
 
-        from sclass_runtime_v6_0_1 import ExecutionGate
-
+        from sclass.reference_impl.gate import ReferenceExecutionGate
         from sclass.workers.harness import PatchAgentWorker
 
         ws_path = Path(workspace_dir).resolve()
@@ -338,12 +386,13 @@ class SClassClient:
             goal = program.objective.revisions[0].structured_intent.goal
             mutations = _synthesize_dynamic_patch(goal, target_paths)
 
-        # Execute mutations strictly through the canonical ExecutionGate and worker boundary
+        # Execute mutations strictly through ReferenceExecutionGate and worker boundary (F-05: capability stays inside ExecutionGate)
         if boundary is not None:
-            gate = ExecutionGate(boundary, self.control_plane)
+            gate = ReferenceExecutionGate(boundary, self.control_plane)
             worker = PatchAgentWorker(boundary=boundary)
         else:
-            gate = self.control_plane.execution_gate_factory(str(ws_path))
+            default_boundary = self.control_plane.execution_gate_factory(str(ws_path)).boundary
+            gate = ReferenceExecutionGate(default_boundary, self.control_plane)
             worker = PatchAgentWorker(boundary=gate.boundary)
 
         for rel_file, content in mutations.items():
@@ -354,12 +403,12 @@ class SClassClient:
         handle = LocalWorkspaceSnapshotHandle(ws_path, workspace_id, "snap-1", 100)
         boundary_ctx = S.BoundaryContext("boundary-1", S.IsolationLevel.PROCESS, handle.handle_id, 100)
 
-        # Worker enforces fail-closed scope, path validation, and authentic OS execution
-        worker.execute(
+        # Gate passes its internal capability inside ExecutionGate; caller never accesses internal gate capability
+        gate.execute_worker_with_gate(
+            worker,
             req,
             boundary_ctx,
             handle,
-            _gate_capability=gate._gate_capability,
             write_paths=all_paths,
             filesystem_accesses=req.requested_effect.filesystem,
         )

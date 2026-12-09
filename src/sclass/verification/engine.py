@@ -413,7 +413,7 @@ class MultiEngineVerificationPlane:
 
 
 class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
-    """Test-only subclass permitting ephemeral key generation for isolated test environments."""
+    """Test-only subclass requiring explicit injected signing key (no auto-generation)."""
 
     __test__ = False
 
@@ -423,8 +423,12 @@ class TestMultiEngineVerificationPlane(MultiEngineVerificationPlane):
         key_id: str = "test-verifier-plane-key",
         trust_root: str = "sclass-test-root",
     ):
-        generated_key = private_key or Ed25519PrivateKey.generate()
-        super().__init__(private_key=generated_key, key_id=key_id, trust_root=trust_root)
+        if private_key is None:
+            raise ValueError(
+                "TestMultiEngineVerificationPlane requires an explicit private_key; "
+                "ephemeral key generation is prohibited."
+            )
+        super().__init__(private_key=private_key, key_id=key_id, trust_root=trust_root)
 
     def register_engine(self, engine: VerifierEngine) -> None:
         """Register or override a verification engine."""

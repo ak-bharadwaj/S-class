@@ -13,6 +13,7 @@ for _p in (REPO_ROOT, REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from tests.helpers.client_helpers import submit_signed_test_intent
 from tests.helpers.qualification_helpers import test_only_registry_authority
 
 import sclass_semantics_v6_0_1 as sem
@@ -55,7 +56,7 @@ def test_td18_collect_and_export_all_six_real_producers(tmp_path: pathlib.Path) 
     try:
         wm = EngineeringWorldModelBuilder.build(ws_dir, workspace_id="ws-td18")
         program = IntentCompiler().compile("Add integer addition helper with unit test", wm)
-        client.compile_and_submit_intent("Add integer addition helper with unit test", workspace_id="ws-td18")
+        submit_signed_test_intent(client, "Add integer addition helper with unit test", workspace_id="ws-td18")
 
         decision = sem.Decision(
             decision_id="DEC-TD18-1",
