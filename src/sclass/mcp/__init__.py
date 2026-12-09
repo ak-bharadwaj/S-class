@@ -22,6 +22,7 @@ from sclass.intelligence.world_model import (
     ContextCompiler,
     EngineeringWorldModelBuilder,
 )
+from sclass.guidance.steppack import compile_step_pack_for_mcp
 from sclass.mcp.wire.handlers import MCPWireRouter
 from sclass.mcp.wire.schemas import WIRE_METHODS
 from sclass.verification.engine import MultiEngineVerificationPlane
@@ -47,7 +48,7 @@ class SClassMCPServer:
         self._verification_plane = verification_plane
         self.boundary = boundary
         self.expose_v1_tools = expose_v1_tools
-        self.wire_router = MCPWireRouter(db_path=self.db_path)
+        self.wire_router = MCPWireRouter(db_path=self.db_path, step_pack_compiler=compile_step_pack_for_mcp)
 
     # -------------------------------------------------------------------------
     # Core Tools

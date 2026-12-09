@@ -7,6 +7,19 @@ from sclass.guidance.provenance import (
     load_state_binding_provenance,
     resolve_state_binding_provenance,
 )
+from sclass.guidance.steppack import (
+    CompiledStepPackResult,
+    GuidanceResource,
+    GuidanceResourceRegistry,
+    QuestionBatchTracker,
+    compile_canonical_step_pack,
+    compile_step_pack_for_mcp,
+    evaluate_clarification_authorized_outcome_from_state,
+    evaluate_clarification_scope_from_state,
+    evaluate_work_type_projection_from_state,
+    project_proportional_ceremony,
+    resume_canonical_step_pack,
+)
 from sclass.guidance.zero_digest_guard import (
     ZERO_DIGEST_ALLOWLIST,
     ZeroDigestFinding,

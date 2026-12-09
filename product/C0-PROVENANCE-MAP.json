@@ -327,7 +327,7 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 63,
+      "authoritative_source_line": 64,
       "authoritative_symbol": "client = SClassClient.connect(self.db_path)",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer.sclass_guide_task, sclass_get_status, load_state_binding_provenance",
@@ -339,7 +339,7 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 46,
+      "authoritative_source_line": 47,
       "authoritative_symbol": "self.db_path =",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer tools and wire router",
