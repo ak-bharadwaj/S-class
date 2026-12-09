@@ -305,7 +305,7 @@ def test_wi123_all_four_developer_actions_via_control_plane_and_agent_rejected(t
         assert out_ok_app.event_head_sequence == st_cur.event_sequence + 1
         assert out_ok_app.pd_ch7_013.state == GateState.SATISFIED
 
-        # 2. waive (WAIVE BLOCKED (TD-23)) - routed to ControlPlane; agent rejected, human hits frozen ObligationStatus transition gap
+        # 2. waive (TD-23 resolved via E-SM-1 + E-SEM-2) - agent rejected, human commits PENDING->WAIVED
         st_cur = store._load_canonical_state(ws_id)
         waiver_unsigned = S.AcceptedRiskWaiver(
             "waiver-1",
@@ -373,11 +373,11 @@ def test_wi123_all_four_developer_actions_via_control_plane_and_agent_rejected(t
             trust_root="root-human",
         )
         out_waive = svc.waive(principal_id="human-approver-1", command=cmd_ok_waive, registry_authority=reg_auth)
-        assert out_waive.authorized is False
-        assert out_waive.reason_code == "FROZEN_REDUCER_REJECTED"
-        assert "illegal ObligationStatus transition PENDING->WAIVED" in out_waive.detail
-        assert store._load_canonical_state(ws_id).event_sequence == st_cur.event_sequence
-        assert out_waive.pd_ch7_013.state == GateState.MISSING
+        assert out_waive.authorized is True
+        assert out_waive.replay_verified is True
+        assert store._load_canonical_state(ws_id).event_sequence == st_cur.event_sequence + 1
+        assert store._load_canonical_state(ws_id).obligations._obligations["obl-1"].status is S.ObligationStatus.WAIVED
+        assert out_waive.pd_ch7_013.state == GateState.SATISFIED
 
         # 3. escalate (DECISION_CREATED)
         st_cur = store._load_canonical_state(ws_id)
@@ -599,19 +599,24 @@ def test_td22_reducer_does_not_materialize_decisions(tmp_path: pathlib.Path) -> 
         assert events[1].event_type is S.EventType.DECISION_OUTCOME_RECORDED
 
         replayed = store.replay(ws_id)
-        # TD-22 assertion to FLIP in Block 6 erratum: currently reducer leaves decisions & decision_outcomes empty
-        assert len(replayed.decisions) == 0
-        assert len(replayed.decision_outcomes) == 0
+        # TD-22 resolved via E-SEM-2: reducer now materializes decisions & decision_outcomes
+        assert len(replayed.decisions) == 1
+        assert len(replayed.decision_outcomes) == 1
+        assert replayed.decisions["dec-td22-1"] == dec
+        assert replayed.decision_outcomes["dec-td22-1"] == out
     finally:
         store.close()
 
 
 def test_td23_waived_transition_missing(tmp_path: pathlib.Path) -> None:
-    """Gap guard (TD-23): frozen ObligationStatus machine omits 'WAIVED' from all outgoing transitions."""
-    # TD-23 frozen state-machine defect (10-CONFORMANCE/state-machines.v6.0.1.json:181-183,329):
-    # Block 6 owner-merged erratum must add ->WAIVED transition and flip this assertion.
+    """Gap verification (TD-23 resolved via E-SM-1/E-SEM-2): ObligationStatus permits WAIVED from the 6 allowed states."""
     obl_machine = S.STATE_MACHINE_SOURCE["machines"]["ObligationStatus"]
-    assert all("WAIVED" not in targets for targets in obl_machine.values())
+    allowed_sources = {"PENDING", "READY", "BLOCKED", "FAILED", "REPAIR_REQUIRED", "STALE"}
+    excluded_sources = {"IN_PROGRESS", "SATISFIED", "CANCELLED", "SUPERSEDED", "WAIVED"}
+    for src in allowed_sources:
+        assert "WAIVED" in obl_machine[src]
+    for src in excluded_sources:
+        assert "WAIVED" not in obl_machine[src]
 
     ws_id = "ws-td23"
     store = SQLiteEventStore(str(tmp_path / "td23.sqlite"))
@@ -666,9 +671,10 @@ def test_td23_waived_transition_missing(tmp_path: pathlib.Path) -> None:
             trust_root="root-td23",
         )
         out = svc.waive(principal_id="human-td23", command=cmd)
-        assert out.authorized is False
-        assert out.reason_code == "FROZEN_REDUCER_REJECTED"
-        assert "illegal ObligationStatus transition PENDING->WAIVED" in out.detail
-        assert store._load_canonical_state(ws_id).event_sequence == st_cur.event_sequence
+        assert out.authorized is True
+        assert out.replay_verified is True
+        reloaded = store._load_canonical_state(ws_id)
+        assert reloaded.event_sequence == st_cur.event_sequence + 1
+        assert reloaded.obligations._obligations["obl-1"].status is S.ObligationStatus.WAIVED
     finally:
         store.close()

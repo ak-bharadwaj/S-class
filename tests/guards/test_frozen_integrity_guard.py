@@ -23,7 +23,12 @@ BASELINE_REPORT = ROOT / "governance" / "BASELINE-HASHES.txt"
 FROZEN_MANIFEST = ROOT / "governance" / "FROZEN-MANIFEST.sha256"
 
 PACKAGE_SEMANTICS_HASH = "66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76"
-ACCEPTED_ERRATA_SEMANTICS_HASH = "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592"
+E_SEM_1_SEMANTICS_HASH = "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592"
+ACCEPTED_ERRATA_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
+
+PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
+ACCEPTED_ERRATA_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
+E_SM_1_SOURCE_STATES = ("PENDING", "READY", "BLOCKED", "FAILED", "REPAIR_REQUIRED", "STALE")
 
 PACKAGE_SPEC_INTEGRITY_HASH = "86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5"
 ACCEPTED_ERRATA_SPEC_INTEGRITY_HASH = "c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932"
@@ -39,7 +44,6 @@ FROZEN_PACKAGE_HASHES = {
     "00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md": "53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1",
     "10-CONFORMANCE/sclass_kernel_v6_0_1.py": "d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c",
     "10-CONFORMANCE/c1-vectors.v6.0.1.json": "db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8",
-    "10-CONFORMANCE/state-machines.v6.0.1.json": "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad",
     "10-CONFORMANCE/test_sclass_v6_0_1_conformance.py": "ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158",
 }
 
@@ -73,6 +77,23 @@ E_SEM_1_HUNK = """\n
         self.requested_effect = requested_effect"""
 
 
+E_SEM_2_OBJECT_FIELDS_HUNK = '\n            EventType.DECISION_CREATED:"decision", EventType.DECISION_OUTCOME_RECORDED:"outcome",'
+
+E_SEM_2_VALIDATE_WAIVER_RATIONALE_HUNK = """
+    if not isinstance(waiver.rationale, str) or not waiver.rationale.strip():
+        return False"""
+
+E_SEM_2_VALIDATE_WAIVER_STATUS_HUNK = """
+    if obligation.status not in (
+        ObligationStatus.PENDING,
+        ObligationStatus.READY,
+        ObligationStatus.BLOCKED,
+        ObligationStatus.FAILED,
+        ObligationStatus.REPAIR_REQUIRED,
+        ObligationStatus.STALE,
+    ):
+        return False"""
+
 def sha256_lf(path: Path) -> str:
     raw = path.read_bytes()
     return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
@@ -91,7 +112,7 @@ def test_frozen_file_sha256_exact(rel_path: str, expected_hash: str):
 
 
 def test_semantics_file_errata_integrity():
-    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1."""
+    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1 and E-SEM-2."""
     sem_path = ROOT / "10-CONFORMANCE" / "sclass_semantics_v6_0_1.py"
     assert sem_path.exists(), "Semantics file is missing"
 
@@ -103,17 +124,58 @@ def test_semantics_file_errata_integrity():
         f"Actual:                {actual_hash}"
     )
 
-    # 2. Difference from original package is exactly the authorized E-SEM-1 hunk
+    # 2. Stripping E-SEM-2 hunks reproduces E-SEM-1 hash; stripping E-SEM-1 reproduces original package hash
     raw = sem_path.read_text(encoding="utf-8").replace("\r\n", "\n")
     assert E_SEM_1_HUNK in raw, "Authorized E-SEM-1 hunk missing from sclass_semantics_v6_0_1.py"
+    assert E_SEM_2_OBJECT_FIELDS_HUNK in raw, "Authorized E-SEM-2 object_fields hunk missing"
+    assert E_SEM_2_VALIDATE_WAIVER_RATIONALE_HUNK in raw, "Authorized E-SEM-2 validate_waiver rationale hunk missing"
+    assert E_SEM_2_VALIDATE_WAIVER_STATUS_HUNK in raw, "Authorized E-SEM-2 validate_waiver status hunk missing"
 
-    # 3. No additional semantics-file changes exist (reverting E-SEM-1 yields original package hash)
-    reverted = raw.replace(E_SEM_1_HUNK, "", 1)
+    without_sem2 = raw.replace(E_SEM_2_OBJECT_FIELDS_HUNK, "", 1)
+    assert '"waiver":"obligation_id"' in without_sem2, "Authorized E-SEM-2 waiver id hunk missing"
+    without_sem2 = without_sem2.replace('"waiver":"obligation_id"', '"waiver":"waiver_id"', 1)
+    without_sem2 = without_sem2.replace(E_SEM_2_VALIDATE_WAIVER_RATIONALE_HUNK, "", 1)
+    without_sem2 = without_sem2.replace(E_SEM_2_VALIDATE_WAIVER_STATUS_HUNK, "", 1)
+    without_sem2_hash = hashlib.sha256(without_sem2.encode("utf-8")).hexdigest()
+    assert without_sem2_hash == E_SEM_1_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-1/E-SEM-2.\n"
+        f"Expected E-SEM-1 hash: {E_SEM_1_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem2_hash}"
+    )
+
+    reverted = without_sem2.replace(E_SEM_1_HUNK, "", 1)
     reverted_hash = hashlib.sha256(reverted.encode("utf-8")).hexdigest()
     assert reverted_hash == PACKAGE_SEMANTICS_HASH, (
-        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-1.\n"
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-1 + E-SEM-2.\n"
         f"Expected package hash: {PACKAGE_SEMANTICS_HASH}\n"
         f"Actual reverted hash: {reverted_hash}"
+    )
+
+
+def test_state_machines_file_errata_integrity():
+    """Verify state-machines.v6.0.1.json matches E-SM-1 hash and stripping E-SM-1 edges reproduces package bytes."""
+    sm_path = ROOT / "10-CONFORMANCE" / "state-machines.v6.0.1.json"
+    assert sm_path.exists(), "state-machines.v6.0.1.json is missing"
+
+    actual_hash = sha256_lf(sm_path)
+    assert actual_hash == ACCEPTED_ERRATA_STATE_MACHINES_HASH, (
+        f"INTEGRITY VIOLATION: SHA-256 mismatch for state-machines.v6.0.1.json.\n"
+        f"Expected errata hash: {ACCEPTED_ERRATA_STATE_MACHINES_HASH}\n"
+        f"Actual:                {actual_hash}"
+    )
+
+    data = json.loads(sm_path.read_text(encoding="utf-8"))
+    obl = data["machines"]["ObligationStatus"]
+    for src in E_SM_1_SOURCE_STATES:
+        targets = obl[src]
+        assert targets and targets[-1] == "WAIVED", f"Expected E-SM-1 WAIVED target on {src}"
+        obl[src] = targets[:-1]
+    reverted_bytes = (json.dumps(data, indent=2) + "\n").encode("utf-8")
+    reverted_hash = hashlib.sha256(reverted_bytes).hexdigest()
+    assert reverted_hash == PACKAGE_STATE_MACHINES_HASH, (
+        f"INTEGRITY VIOLATION: state-machines.v6.0.1.json contains changes outside authorized E-SM-1.\n"
+        f"Expected package hash: {PACKAGE_STATE_MACHINES_HASH}\n"
+        f"Actual reverted hash:  {reverted_hash}"
     )
 
 
@@ -320,6 +382,16 @@ def test_accepted_errata_sets_single_entry_and_match_trust_anchors():
         assert len(hashes) == 1, (
             f"TRUST-ANCHORS.json authorized_hashes for '{rel_path}' must contain exactly 1 hash, got {len(hashes)}"
         )
+
+    sem_auth = set(auth_errata.get("10-CONFORMANCE/sclass_semantics_v6_0_1.py", {}).get("authorized_hashes", []))
+    assert {ACCEPTED_ERRATA_SEMANTICS_HASH} == sem_auth, (
+        f"Semantics hash mismatch: guard={ACCEPTED_ERRATA_SEMANTICS_HASH} vs trust_anchors={sem_auth}"
+    )
+
+    sm_auth = set(auth_errata.get("10-CONFORMANCE/state-machines.v6.0.1.json", {}).get("authorized_hashes", []))
+    assert {ACCEPTED_ERRATA_STATE_MACHINES_HASH} == sm_auth, (
+        f"State-machines hash mismatch: guard={ACCEPTED_ERRATA_STATE_MACHINES_HASH} vs trust_anchors={sm_auth}"
+    )
 
     rt_auth = set(auth_errata.get("20-RUNTIME/sclass_runtime_v6_0_1.py", {}).get("authorized_hashes", []))
     assert ACCEPTED_ERRATA_RUNTIME_HASHES == rt_auth, (

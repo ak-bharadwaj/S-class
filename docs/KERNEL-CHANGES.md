@@ -9,10 +9,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | Component | Normalized LF SHA-256 | Status |
 |:---|:---|:---|
 | `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` | `53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1` | Unchanged (Byte-identical) |
-| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592` | Accepted Erratum E-SEM-1 (WorkProposal.__init__) |
+| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84` | Accepted Errata E-SEM-1 + E-SEM-2 (WorkProposal.__init__, TD-22 decision object_fields, TD-23 waiver id/validation) |
 | `10-CONFORMANCE/sclass_kernel_v6_0_1.py` | `d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/c1-vectors.v6.0.1.json` | `db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8` | Unchanged (Byte-identical) |
-| `10-CONFORMANCE/state-machines.v6.0.1.json` | `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad` | Unchanged (Byte-identical) |
+| `10-CONFORMANCE/state-machines.v6.0.1.json` | `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176` | Accepted Erratum E-SM-1 (TD-23 ObligationStatus -> WAIVED edges) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
 | `20-RUNTIME/sclass_runtime_v6_0_1.py` | `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4` | Declared Block 4 Runtime Errata E-RT-8..E-RT-16 Baseline |
@@ -35,8 +35,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
 
 ## 2. Declared Changes to `20-RUNTIME/sclass_runtime_v6_0_1.py`
 
-### Hunk 1: Definition of `BoundaryUnavailable` (lines 1371–1374)
-- **Lines**: 1371–1374
+### Hunk 1: Definition of `BoundaryUnavailable` (lines 1644–1646)
+- **Lines**: 1644–1646 (regenerated from 1371–1374)
 - **Reason**: Implement fail-closed boundary exception when required OS isolation primitives (bubblewrap or cgroup v2) are missing or inoperative.
 - **Spec Section**: §2.2, §18 (Zero-Bypass Execution Invariant)
 - **Change**:
@@ -46,8 +46,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
       pass
   ```
 
-### Hunk 2: Cgroup v2 Hardening in `_assert_cgroup_v2` (lines 1478–1484)
-- **Lines**: 1478–1484
+### Hunk 2: Cgroup v2 Hardening in `_assert_cgroup_v2` (lines 1785–1792)
+- **Lines**: 1785–1792 (regenerated from 1478–1484)
 - **Reason**: Require cgroup v2 controllers and hierarchy writability; raise `BoundaryUnavailable` fail-closed instead of generic `PermissionError`.
 - **Spec Section**: §18, ERR-004
 - **Change**:
@@ -61,8 +61,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
           raise BoundaryUnavailable("cgroup v2 hierarchy is not writable by execution runtime")
   ```
 
-### Hunk 3: Elimination of `SCLASS_TEST_MODE` in `_command` (lines 1515–1520)
-- **Lines**: 1515–1520 (previously line 1511)
+### Hunk 3: Elimination of `SCLASS_TEST_MODE` in `_command` (lines 1877–1885)
+- **Lines**: 1877–1885 (regenerated from 1515–1520)
 - **Reason**: Delete ambient environment switch `SCLASS_TEST_MODE` in `LinuxExecutionBoundary._command`. Enforce that bubblewrap and cgroup v2 are non-negotiable prerequisites. If unavailable, fail closed with `BoundaryUnavailable` before spawning any subprocess.
 - **Spec Section**: §2.2, §18
 - **Change**:
@@ -91,8 +91,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
       self._assert_cgroup_v2()
   ```
 
-### Hunk 5: Deletion of `run_for_test` from `LinuxExecutionBoundary` (lines 1762–1768)
-- **Lines**: 1762–1768 (deleted)
+### Hunk 5: Deletion of `run_for_test` from `LinuxExecutionBoundary` (lines 2499–2514)
+- **Lines**: 2499–2514 (`enter`/`exit`; `run_for_test` deleted, regenerated from 1762–1768)
 - **Reason**: Test authority must never equal canonical authority. Completely remove `run_for_test` from the shipped LinuxExecutionBoundary. Test-only boundaries (`TestOnlyUnsandboxedBoundary`) maintain their own test methods under `tests/helpers/`.
 - **Spec Section**: §18 (Zero-Bypass Execution Invariant)
 - **Change**:
@@ -103,8 +103,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
       return self._run_from_gate(self._gate_capability, argv, **kwargs)
   ```
 
-### Hunk 6: Decoupling of Attestor Authority and Meaningful `is_provisioned` (lines 1867–1908)
-- **Lines**: 1867–1908
+### Hunk 6: Decoupling of Attestor Authority and Meaningful `is_provisioned` (lines 2626–2635)
+- **Lines**: 2626–2635 (regenerated from 1867–1908)
 - **Reason**: Attestor authority must be injected rather than self-registered. Removed self-registration from `LocalQuiescenceAttestor.__init__` so constructing an attestor leaves the key directory unchanged. Implemented meaningful `is_provisioned` property that checks whether the attestor's signing key is registered and active in the key directory, eliminating dead code in `attest()`. `is_production_provisioned()` ensures test attestors (`_test_only=True`) and unprovisioned keys are rejected.
 - **Spec Section**: §2.2, §13, §18
 - **Change**:
@@ -173,8 +173,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
           raise PermissionError("quiescence attestor key is not in pinned key set")
   ```
 
-### Hunk 9: Implementation of `SQLiteKeyDirectory.roots()` (lines 582–585)
-- **Lines**: 582–585
+### Hunk 9: Implementation of `SQLiteKeyDirectory.roots()` (lines 653–655)
+- **Lines**: 653–655 (regenerated from 582–585)
 - **Reason**: Implement `roots()` method on `SQLiteKeyDirectory` returning active trust root IDs from `runtime_trust_roots`. Prevents `AttributeError` when `ExecutionGate._preflight` checks active trust roots.
 - **Spec Section**: §2.2, §18
 - **Change**:
@@ -184,8 +184,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
       return {r[0] for r in rows}
   ```
 
-### Hunk 10: Removal of Environment Variable Fallbacks in `SClassControlPlane.__init__` (lines 1000–1035)
-- **Lines**: 1000–1035
+### Hunk 10: Removal of Environment Variable Fallbacks in `SClassControlPlane.__init__` (lines 1080–1100)
+- **Lines**: 1080–1100 (regenerated from 1000–1035)
 - **Reason**: Remove all `os.environ` reads (`SCLASS_PINNED_TRUST_ROOTS`, `SCLASS_BOUNDARY_TRUST_ROOT`) and eliminate attestor auto-registration from the control-plane constructor. Pins come exclusively from explicit constructor argument `pinned_keys`. Eliminates circular self-provisioning.
 - **Spec Section**: §2.2, §18
 - **Change**:
@@ -229,8 +229,8 @@ BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd48184
       self.boundary_attestor = boundary_attestor or UnprovisionedQuiescenceAuthority()
   ```
 
-### Hunk 11: PinnedKey Dataclass and Pin Enforcement in `SQLiteKeyDirectory.register` (lines 477–589)
-- **Lines**: 477–589
+### Hunk 11: PinnedKey Dataclass and Pin Enforcement in `SQLiteKeyDirectory.register` (lines 512–665)
+- **Lines**: 512–665 (`PinnedKey` at 512, `SQLiteKeyDirectory.register` at 657; regenerated from 477–589)
 - **Reason**: Implement `PinnedKey` dataclass and `_normalize_pinned_keys` parser. Ensure `SQLiteKeyDirectory.register` strictly refuses any `(trust_root, public_key)` pair not in the pinned set with `PermissionError`. Bare root-id strings are rejected. Supports protected pin file path (mode <= 0600) for H1b compatibility.
 - **Spec Section**: §2.2, §18
 - **Change**:
@@ -727,3 +727,27 @@ The following authoritative inventory classifies every swallowed exception, reco
 
 ### Section 11.1 TD-21 Debt Record
 - **TD-21 (New)**: Transient `/proc/<pid>/exe` `PermissionError` (`EACCES`) race during fast `bwrap`/forked-child exit in `LinuxExecutionBoundary._snapshot_tree`. Fixed via bounded 5×5ms retry and vanished-PID accounting (`last_snapshot_vanished_eacces_count` / `last_snapshot_vanished_eacces_notes`); still-running unreadable PIDs fail closed with `BoundaryUnavailable`.
+
+---
+
+## 12. Block 5R Frozen-Semantics Errata E-SEM-2 & E-SM-1 (PR R1, TD-22 & TD-23)
+
+Under CL Ruling `NEON-BLOCK5R-R1-RULINGS` (2026-12-09), `20-RUNTIME/sclass_runtime_v6_0_1.py` stays byte-identical (`cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4`), while `TD-22` and `TD-23` are fixed in `10-CONFORMANCE/`.
+
+### Hunk 26 (E-SEM-2 / TD-22 + TD-23 guard): `10-CONFORMANCE/sclass_semantics_v6_0_1.py`
+- **Lines**: `3395` (`object_fields`), `3415` (`declared_id_fields["waiver"]`), and `4906–4919` (`validate_waiver`)
+- **Superseded Hash (E-SEM-1)**: `7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592`
+- **Original Package Hash**: `66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76`
+- **New Accepted Hash (E-SEM-2)**: `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84`
+- **Changes**:
+  1. (`L3395`, TD-22) Added `EventType.DECISION_CREATED:"decision", EventType.DECISION_OUTCOME_RECORDED:"outcome"` to `object_fields` matching `EVENT_PAYLOAD_SCHEMA` (`L3120–3121`) so `ReferenceReducer.reduce` materializes `state.decisions` and `state.decision_outcomes` via lines `3585–3592`.
+  2. (`L3415`, TD-23) Updated `declared_id_fields["waiver"]` from `"waiver_id"` to `"obligation_id"` so `WAIVER_GRANTED` (whose `aggregate_id` transitions `ObligationStatus`) checks `event.aggregate_id == waiver.obligation_id` instead of raising `"aggregate identity mismatch for WaiverGranted"` against `waiver.waiver_id`.
+  3. (`L4906–4919`, TD-23) Hardened `validate_waiver` to reject non-str or empty-stripped `waiver.rationale` and to reject obligations whose current status is not in `{PENDING, READY, BLOCKED, FAILED, REPAIR_REQUIRED, STALE}` (blocking transitions from `IN_PROGRESS`, `SATISFIED`, `CANCELLED`, `SUPERSEDED`, and preventing `WAIVED -> WAIVED`).
+- **Diff Invariant**: Stripping `E_SEM_2_*` hunks (and reverting `declared_id_fields["waiver"]`) reproduces `7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592`, and further stripping `E_SEM_1_HUNK` reproduces `66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76` (`test_frozen_integrity_guard.py::test_semantics_file_errata_integrity`).
+
+### Hunk 27 (E-SM-1 / TD-23): `10-CONFORMANCE/state-machines.v6.0.1.json`
+- **Lines**: `281–339` (`machines.ObligationStatus`)
+- **Superseded Original Hash**: `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad`
+- **New Accepted Hash (E-SM-1)**: `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`
+- **Changes**: Added `"WAIVED"` target to `ObligationStatus` outgoing transitions for `PENDING`, `READY`, `BLOCKED`, `FAILED`, `REPAIR_REQUIRED`, and `STALE` (`IN_PROGRESS`, `SATISFIED`, `CANCELLED`, `SUPERSEDED`, and `WAIVED -> READY|STALE|SUPERSEDED` unchanged; recorded divergence from `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md:3834`).
+- **Diff Invariant**: Stripping `"WAIVED"` from those six source lists reproduces exact package bytes `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad` (`test_frozen_integrity_guard.py::test_state_machines_file_errata_integrity` and `tools/gates/gate_kernel_bytes.py`).

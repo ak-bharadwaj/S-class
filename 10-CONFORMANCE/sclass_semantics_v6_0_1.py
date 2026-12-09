@@ -3392,6 +3392,7 @@ class ReferenceReducer:
         object_fields={
             EventType.OBJECTIVE_CREATED:"objective", EventType.OBJECTIVE_REVISED:"objective",
             EventType.REQUIREMENT_DISCOVERED:"requirement",
+            EventType.DECISION_CREATED:"decision", EventType.DECISION_OUTCOME_RECORDED:"outcome",
             EventType.OBLIGATION_CREATED:"obligation", EventType.ACCEPTANCE_CONTRACT_REVISED:"acceptance_contract",
             EventType.VERIFICATION_PLAN_REVISED:"verification_plan", EventType.WORKGRAPH_REVISED:"work_graph",
             EventType.POLICY_ACTIVATED:"policy",
@@ -3411,7 +3412,7 @@ class ReferenceReducer:
             "objective":"objective_id", "requirement":"requirement_id", "obligation":"obligation_id",
             "acceptance_contract":"contract_id", "verification_plan":"plan_id", "work_graph":"revision_id",
             "policy":"policy_id", "lease":"lease_id", "reservation":"reservation_id", "repair_plan":"plan_id",
-            "waiver":"waiver_id", "closure":"evidence_id", "assessment":"assessment_id", "release":"release_id",
+            "waiver":"obligation_id", "closure":"evidence_id", "assessment":"assessment_id", "release":"release_id",
             "verified_delta":"delta_id", "approval_record":"approval_id",
             "retry_budget":"budget_id", "in_doubt":"node_id", "checkpoint":"checkpoint_id", "receipt":"effect_id",
         }
@@ -4902,8 +4903,19 @@ def waiver_scope_digest(waiver: AcceptedRiskWaiver, state: EngineeringState, pol
 def validate_waiver(waiver: AcceptedRiskWaiver, state: EngineeringState, policy: Policy, evaluated_at: UtcInstant, signature_record: Optional[SignatureVerificationRecord] = None) -> bool:
     if waiver.workspace_id != state.workspace_id or waiver.policy_version != policy.policy_version:
         return False
+    if not isinstance(waiver.rationale, str) or not waiver.rationale.strip():
+        return False
     obligation = state.obligations._obligations.get(waiver.obligation_id)
     if obligation is None or waiver.objective_revision != state.objective.revisions[-1].revision_id:
+        return False
+    if obligation.status not in (
+        ObligationStatus.PENDING,
+        ObligationStatus.READY,
+        ObligationStatus.BLOCKED,
+        ObligationStatus.FAILED,
+        ObligationStatus.REPAIR_REQUIRED,
+        ObligationStatus.STALE,
+    ):
         return False
     contract = state.acceptance_contracts.get(obligation.acceptance_contract_id)
     if contract is None:

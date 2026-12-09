@@ -51,12 +51,21 @@ PACKAGE_ORIGINAL_HASHES: Dict[str, str] = {
 # Authorized Errata Table
 AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
     "10-CONFORMANCE/sclass_semantics_v6_0_1.py": {
-        "erratum_id": "E-SEM-1",
-        "description": "WorkProposal strict six-argument __init__ (no defaults, no None, type-checked, mutable)",
+        "erratum_id": "E-SEM-2",
+        "description": "WorkProposal.__init__ (E-SEM-1) + TD-22 decision object_fields & TD-23 validate_waiver (E-SEM-2)",
         "authorized_hashes": {
-            "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592",  # Integration baseline (PR 26 / A6)
+            "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84",  # R1 E-SEM-2 erratum baseline
+            "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592",  # Superseded E-SEM-1 baseline (PR 26 / Block 5)
             "ed2faf251863e1411fe2f33f2848f87e8fa9d4904b7bb1e032a472874e839922",  # Historical ref baseline (h1a, h1b)
             "66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76",  # Package original
+        },
+    },
+    "10-CONFORMANCE/state-machines.v6.0.1.json": {
+        "erratum_id": "E-SM-1",
+        "description": "TD-23 ObligationStatus transitions into WAIVED from PENDING/READY/BLOCKED/FAILED/REPAIR_REQUIRED/STALE",
+        "authorized_hashes": {
+            "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176",  # R1 E-SM-1 erratum baseline
+            "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad",  # Package original
         },
     },
     "10-CONFORMANCE/spec_integrity.py": {

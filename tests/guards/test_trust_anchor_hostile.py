@@ -716,7 +716,7 @@ def test_hostile_real_repo_consistent_code_and_json_edit_rejected_on_spec_hash_m
         assert res.returncode != 0, f"Expected non-zero exit code, got {res.returncode}. Output:\n{res.stdout}"
         assert "10-CONFORMANCE/sclass_kernel_v6_0_1.py" in res.stdout, "Gate output must name implementation file"
         assert "10-CONFORMANCE/state-machines.v6.0.1.json" in res.stdout, "Gate output must name spec JSON file"
-        assert "UNAUTHORIZED MODIFICATION in '10-CONFORMANCE/state-machines.v6.0.1.json'" in res.stdout
+        assert "UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/state-machines.v6.0.1.json'" in res.stdout
         assert "UNAUTHORIZED MODIFICATION in '10-CONFORMANCE/sclass_kernel_v6_0_1.py'" in res.stdout
         assert "TRUST ANCHOR GATE: REJECTED" in res.stdout
     finally:
