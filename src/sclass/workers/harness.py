@@ -45,6 +45,7 @@ from sclass_semantics_v6_0_1 import (
     LeaseState,
     ResourceBudget,
     RetryBudget,
+    StateBinding,
     WorkerClaimStatus,
     WorkerContract,
     WorkerHealth,
@@ -54,8 +55,10 @@ from sclass_semantics_v6_0_1 import (
     WorkProposal,
     WorkResult,
     WorkspaceSnapshotHandle,
+    _is_digest_value,
     digest,
     replace as sem_replace,
+    state_binding_digest,
 )
 
 from sclass.intelligence.world_model import ContextPackage
@@ -734,6 +737,15 @@ class PatchAgentWorker(WorkerHarness):
         # 4. Construct canonical WorkResult
         state_binding = getattr(request.proposal, "state_binding", None)
         workgraph_rev = getattr(state_binding, "workgraph_revision", "wg-1")
+        sb_digest = getattr(request, "state_binding_digest", None) or getattr(
+            request.proposal, "state_binding_digest", None
+        )
+        if sb_digest is None and isinstance(state_binding, StateBinding):
+            sb_digest = state_binding_digest(state_binding)
+        if not isinstance(sb_digest, str) or not _is_digest_value(sb_digest) or not any(
+            ch != "0" for ch in sb_digest.split(":", 1)[-1]
+        ):
+            raise PermissionError("Missing authentic state_binding_digest on AuthorizedWorkRequest")
 
         return WorkResult(
             result_id=_stable_id("result", (request.request_id, pid)),
@@ -743,9 +755,7 @@ class PatchAgentWorker(WorkerHarness):
             execution_generation=request.execution_generation,
             execution_attempt_id=request.execution_attempt_id,
             target_snapshot_digest=request.execution_lease.target_snapshot_digest,
-            state_binding_digest=getattr(request, "state_binding_digest", None)
-            or getattr(request.proposal, "state_binding_digest", None)
-            or Digest("sha256:" + "0" * 64),
+            state_binding_digest=sb_digest,
             governing_budget_lineage_id=request.governing_budget_lineage_id,
             objective_revision=getattr(request.execution_lease, "objective_revision", "rev-1"),
             workgraph_revision=workgraph_rev,
