@@ -22,6 +22,8 @@ from sclass.intelligence.world_model import (
     ContextCompiler,
     EngineeringWorldModelBuilder,
 )
+from sclass.mcp.wire.handlers import MCPWireRouter
+from sclass.mcp.wire.schemas import WIRE_METHODS
 from sclass.verification.engine import MultiEngineVerificationPlane
 
 
@@ -38,11 +40,14 @@ class SClassMCPServer:
         db_path: str = "sclass.sqlite",
         boundary: Any | None = None,
         verification_plane: MultiEngineVerificationPlane | None = None,
+        expose_v1_tools: bool = False,
     ):
         self.workspace_root = Path(workspace_root).resolve()
         self.db_path = str(self.workspace_root / db_path) if not Path(db_path).is_absolute() else db_path
         self._verification_plane = verification_plane
         self.boundary = boundary
+        self.expose_v1_tools = expose_v1_tools
+        self.wire_router = MCPWireRouter(db_path=self.db_path)
 
     # -------------------------------------------------------------------------
     # Core Tools
@@ -240,6 +245,19 @@ class SClassMCPServer:
             },
         ]
 
+    def get_v1_tool_definitions(self) -> list[dict[str, Any]]:
+        """Return MCP v1 wire contract tool definitions (Appendix D 7 methods)."""
+        from sclass.mcp.wire.schemas import MCP_REQUEST_ENVELOPE_SCHEMA
+
+        return [
+            {
+                "name": method_name,
+                "description": f"Qualified S-Class v1 MCP wire method '{method_name}' (MCPRequestEnvelope closed schema).",
+                "inputSchema": MCP_REQUEST_ENVELOPE_SCHEMA,
+            }
+            for method_name in WIRE_METHODS
+        ]
+
     def handle_jsonrpc(self, request: dict[str, Any]) -> dict[str, Any] | None:
         """Handle incoming MCP JSON-RPC 2.0 request."""
         method = request.get("method")
@@ -267,12 +285,23 @@ class SClassMCPServer:
             return {"jsonrpc": "2.0", "id": req_id, "result": {}}
 
         if method == "tools/list":
+            tools = list(self.get_tool_definitions())
+            if self.expose_v1_tools or params.get("include_v1") is True:
+                tools.extend(self.get_v1_tool_definitions())
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "tools": self.get_tool_definitions(),
+                    "tools": tools,
                 },
+            }
+
+        if method in WIRE_METHODS:
+            outcome = self.wire_router.handle_request(params)
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": outcome.envelope,
             }
 
         if method == "tools/call":
@@ -296,6 +325,9 @@ class SClassMCPServer:
                     res = self.sclass_get_status(
                         workspace_id=tool_args.get("workspace_id", "default"),
                     )
+                elif tool_name in WIRE_METHODS:
+                    outcome = self.wire_router.handle_request(tool_args)
+                    res = outcome.envelope
                 else:
                     return {
                         "jsonrpc": "2.0",
@@ -393,6 +425,17 @@ def create_mcp_app(server: SClassMCPServer | None = None):
             """Query canonical status, obligations, budget, and release readiness."""
             res = srv.sclass_get_status(workspace_id=workspace_id)
             return json.dumps(res, indent=2)
+
+        for _method_name in WIRE_METHODS:
+            def _make_wire_tool(mname: str):
+                def _wire_fn(envelope: dict[str, Any]) -> str:
+                    outcome = srv.wire_router.handle_request(envelope)
+                    return outcome.canonical_bytes.decode("utf-8")
+                _wire_fn.__name__ = mname
+                _wire_fn.__doc__ = f"Qualified MCP v1 wire method {mname}."
+                return _wire_fn
+
+            app.tool()(_make_wire_tool(_method_name))
 
         return app
     except ImportError:

@@ -1,0 +1,566 @@
+"""Tests for WI-121 Qualified MCP Wire Contract (PR 5b)."""
+from __future__ import annotations
+
+import json
+import pathlib
+import random
+import subprocess
+import sys
+from typing import Any, Dict, Mapping
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+for _p in (REPO_ROOT, REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import sclass_semantics_v6_0_1 as S  # noqa: E402
+from sclass_runtime_v6_0_1 import SClassControlPlane, SQLiteEventStore  # noqa: E402
+from sclass.mcp import SClassMCPServer, create_mcp_app  # noqa: E402
+from sclass.mcp.wire import (  # noqa: E402
+    DEFAULT_PAGE_SIZE,
+    MAX_PAGE_SIZE,
+    MAX_REQUEST_BYTES,
+    MCPWireRouter,
+    WIRE_METHODS,
+    WireErrorCode,
+    canonical_json_bytes,
+    compute_payload_digest,
+    detect_transport_authority_claim,
+    evaluate_wire_envelope_must,
+    evaluate_wire_idempotency_must,
+    evaluate_wire_session_bindings_must,
+    validate_wire_request,
+    validate_wire_response,
+)
+from sclass.product.gate import GateState  # noqa: E402
+from tests.block5.test_c0_provenance import _make_canonical_state  # noqa: E402
+from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
+
+CONFORMANCE_JSONL = REPO_ROOT / "tests" / "block5" / "conformance" / "mcp_v1_conformance.jsonl"
+
+
+def _make_envelope(
+    method: str,
+    payload: Dict[str, Any],
+    *,
+    protocol_version: str = "1.0",
+    request_id: str = "req-1",
+    principal_ref: str = "human-dev-1",
+    task_ref: str | None = "TASK-10",
+    session_binding_ref: str = "sb-session-canonical-1",
+    idempotency_key: str | None = "idem-1",
+    authority_class: str = "GUIDANCE",
+) -> Dict[str, Any]:
+    return {
+        "protocol_version": protocol_version,
+        "method": method,
+        "request_id": request_id,
+        "principal_ref": principal_ref,
+        "task_ref": task_ref,
+        "session_binding_ref": session_binding_ref,
+        "idempotency_key": idempotency_key,
+        "request_digest": compute_payload_digest(method, payload),
+        "payload": payload,
+        "authority_class": authority_class,
+    }
+
+
+def _seed_store_with_retry_budget(db_path: pathlib.Path, ws_id: str = "ws-c0") -> str:
+    store = SQLiteEventStore(str(db_path))
+    try:
+        st = store._load_canonical_state(ws_id)
+        d1 = S.digest("sclass/wire-test/v1", "retry-seed")
+        rb = S.RetryBudget("rb-task-10", "TASK-10", 2, 0, 0, None, 1)
+        ev = S.CanonicalEvent.create(
+            "evt-rb-1",
+            "commit-rb-1",
+            ws_id,
+            1,
+            S.EventType.RETRY_CONSUMED,
+            S.EVENT_SCHEMA_VERSION,
+            "rb-task-10",
+            S.ActorIdentity("system", S.ActorKind.SYSTEM, None),
+            "test-causation",
+            "test-correlation",
+            S.FrozenMap.from_items((("retry_budget", rb), ("budget_id", "rb-task-10"))),
+            st.event_head_hash,
+            st.policy_version,
+            S.REDUCER_VERSION,
+            S.UtcInstant(5),
+        )
+        derived = S.REFERENCE_REDUCER.reduce(st, ev)
+        from sclass_runtime_v6_0_1 import _commit_for_events
+
+        commit = _commit_for_events((ev,), st, derived, "commit-rb-1", S.UtcInstant(5))
+        store.append_batch_in_transaction((ev,), commit, st.event_head_hash)
+    finally:
+        store.close()
+    return str(db_path)
+
+
+def _make_deterministic_conformance_state(ws_id: str = "ws-c0") -> tuple[S.EngineeringState, S.GoverningBudgetLineage]:
+    """Build host-, path-, and Python-version-independent canonical EngineeringState for conformance replay."""
+    st0 = S.genesis_engineering_state(ws_id)
+    d1 = S.digest("sclass/conformance-fixed/v1", "seed")
+    snap_id = "snap-ws-c0-fixed-1"
+    dep_map = S.FrozenMap.from_items((("python", S.Digest("sha256:" + "5" * 64)),))
+    target_snap = S.TargetSnapshot(
+        snapshot_id=snap_id,
+        workspace_id=ws_id,
+        repository_identity_digest=S.digest("sclass/conformance-fixed/v1", "repo"),
+        workspace_state_digest=S.digest("sclass/conformance-fixed/v1", "ws"),
+        dependency_lock_digest=None,
+        generated_state_digest=None,
+        untracked_manifest_digest=S.digest("sclass/conformance-fixed/v1", "untracked"),
+        environment_digest=S.digest("sclass/conformance-fixed/v1", "env"),
+        toolchain_digest=S.digest("sclass/conformance-fixed/v1", "toolchain"),
+        external_state_reference_digests=(),
+        dependency_digests=dep_map,
+        target_policy_version="6.0.1",
+        created_at=S.UtcInstant(1000),
+    )
+    z_budget = S.ResourceBudget(10, 1024, 1000, 60000, 100000, 64, 100, 1000, 10, 1000, 10)
+    indep = S.IndependenceProfile(
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+    )
+    ctrl_prof = S.ControlProfile(S.AuthorizationMode.AUTO, S.IsolationLevel.PROCESS, (), indep, 3, True)
+    profiles = S.FrozenMap.from_items(((t, ctrl_prof) for t in S.RiskTier))
+    pol = S.Policy(
+        "pol-c0",
+        "6.0.1",
+        S.RiskMapping("rm-1", (), profiles),
+        S.AuthorizationRules(60000, 60000, ("worker",), False, ()),
+        S.EvidenceRules((), False, 1024),
+        S.RetryRules(3, 1),
+        S.BudgetRules(z_budget, 5000),
+        S.ProviderEgressPolicy((), S.DataClassification.SECRET, (), False, True),
+        S.ReleaseRules(("test",), (), True, 1000),
+        S.WaiverRules(("sec",), 1000, False),
+        S.DependencyRules(False, True),
+        S.DataClassificationPolicy(S.DataClassification.PUBLIC, ()),
+        S.RedactionPolicy((), "[R]", False),
+        S.RetentionPolicy(1, 1, 1),
+        S.TelemetryPrivacyPolicy((), True, True),
+        1,
+        "floor-1",
+        S.Digest("sha256:" + "f" * 64),
+    )
+    pol_dig = S.digest("sclass/policy/v1", pol)
+    es = S.EngineeringSnapshot(
+        "es-fixed-1",
+        1,
+        target_snap.workspace_state_digest,
+        S.ContentManifestState(target_snap.workspace_state_digest, 1),
+        "wm-fixed-1",
+        "6.0.1",
+        "sclass-classifier-v1",
+        "6.0.1",
+        "python-fixed",
+        S.digest("sclass/conformance-fixed/v1", "pf"),
+    )
+    si = S.StructuredIntent(1, "build fixed sample module", ("mod.py",), ("none",), ("mod.py",), ("pass",))
+    obj_rev = S.ObjectiveRevision("rev-fixed-1", 1, si, (), (), (), es, None)
+    obj = S.CanonicalObjective("obj-fixed-1", ws_id, (obj_rev,))
+    req_eff = S.RequestedEffect((), (), (), S.FrozenMap.from_items(), (), (), z_budget, None)
+    scope = S.EffectScope((), (), (), S.FrozenMap.from_items(), ".", (), (), z_budget)
+    lineage_id = "lineage-c0-node-1"
+    node = S.WorkNode(
+        "node-1",
+        "obl-1",
+        frozenset({"obl-1"}),
+        "implement",
+        S.ActionType.CODE_EDIT,
+        req_eff,
+        scope,
+        100,
+        1000,
+        S.WorkNodeStatus.READY,
+        S.Idempotency.IDEMPOTENT,
+        "worker-1",
+        "rb-task-10",
+        S.RiskTier.LOW,
+        1,
+        lineage_id,
+    )
+    wg = S.WorkGraph(
+        "wg-rev-1",
+        "rev-fixed-1",
+        "og-rev-1",
+        "6.0.1",
+        "wm-fixed-1",
+        S.SemanticGraph(("node-1",), ()),
+        S.FrozenMap.from_items((("node-1", node),)),
+    )
+    lineage = S.GoverningBudgetLineage(
+        lineage_id=lineage_id,
+        workspace_id=ws_id,
+        objective_budget_id="obj-b-1",
+        consumed_digest=d1,
+        reserved_digest=d1,
+        retry_budget_ids=(),
+        recovery_reservation_ids=(),
+        verification_reservation_ids=(),
+        model_spend_reservation_ids=(),
+        revision=1,
+    )
+    dec = S.AuthorizationDecision(
+        "dec-auth-1",
+        "prop-1",
+        S.digest("sclass/req/v1", "fixed"),
+        d1,
+        S.AuthorizationState.ALLOW,
+        S.Authority.USER,
+        "principal-human-1",
+        ("RULE-C0",),
+        "canonical authorized decision",
+        S.UtcInstant(10),
+        S.UtcInstant(10**12),
+        "rev-fixed-1",
+        "worker-1",
+        S.digest("sclass/cap/v1", "cap"),
+        "6.0.1",
+        scope,
+        snap_id,
+        S.RiskTier.LOW,
+    )
+    st1 = S.replace(
+        st0,
+        objective=obj,
+        work_graph=wg,
+        target_snapshot=target_snap,
+        workspace_snapshot_id=snap_id,
+        active_policy=pol,
+        policy_version="6.0.1",
+        policy_digest=pol_dig,
+        event_sequence=5,
+        event_head_hash=S.digest("sclass/event-head/v1", "evt-5"),
+        governing_budget_lineages=S.FrozenMap.from_items(((lineage_id, lineage),)),
+    )
+    frontier = S.canonical_causal_frontier(st1, dec, lineage, S.RiskTier.LOW)
+    return S.replace(st1, causal_frontier=frontier), lineage
+
+
+def test_wire_conformance_transcript_byte_identical_replay(tmp_path: pathlib.Path) -> None:
+    """Replay every golden method & error pair from mcp_v1_conformance.jsonl across two separate tmp dirs."""
+    state, lineage = _make_deterministic_conformance_state(ws_id="ws-c0")
+    lines = [ln for ln in CONFORMANCE_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(lines) >= len(WIRE_METHODS) + len(WireErrorCode)
+
+    per_dir_bytes: list[list[bytes]] = []
+    for sub_name in ("replay_a", "replay_b"):
+        sub_dir = tmp_path / sub_name
+        sub_dir.mkdir()
+        db_file = _seed_store_with_retry_budget(sub_dir / "wire_conf.sqlite", ws_id="ws-c0")
+        empty_db = sub_dir / "empty_conf.sqlite"
+        est = SQLiteEventStore(str(empty_db))
+        est.close()
+
+        router = MCPWireRouter(db_path=db_file, workspace_id="ws-c0")
+        empty_router = MCPWireRouter(db_path=empty_db, workspace_id="ws-c0")
+        captured: list[bytes] = []
+        try:
+            seen_methods = set()
+            seen_errors = set()
+            for raw_line in lines:
+                entry = json.loads(raw_line)
+                req = entry["request"]
+                exp_resp_bytes = canonical_json_bytes(entry["response"])
+                active_router = empty_router if entry.get("use_empty_state") else router
+                if entry.get("case_id") == "err_internal_error":
+                    active_router.set_step_pack_compiler(lambda **kw: (_ for _ in ()).throw(RuntimeError("simulated compiler fault")))
+                else:
+                    active_router.set_step_pack_compiler(None)
+                outcome = active_router.handle_request(
+                    req,
+                    canonical_state=None if entry.get("use_empty_state") else state,
+                    governing_budget_lineage_id=None if entry.get("use_empty_state") else lineage.lineage_id,
+                )
+                assert outcome.canonical_bytes == exp_resp_bytes, f"Mismatch on {entry['case_id']}"
+                captured.append(outcome.canonical_bytes)
+                ok_resp, msg = validate_wire_response(outcome.envelope)
+                assert ok_resp, msg
+                if isinstance(req, Mapping) and req.get("method") in WIRE_METHODS and outcome.envelope["error"] is None:
+                    seen_methods.add(req["method"])
+                if outcome.envelope["error"] is not None:
+                    seen_errors.add(outcome.envelope["error"]["code"])
+            assert seen_methods == set(WIRE_METHODS)
+            assert seen_errors == {e.value for e in WireErrorCode}
+        finally:
+            router.close()
+            empty_router.close()
+        per_dir_bytes.append(captured)
+
+    assert per_dir_bytes[0] == per_dir_bytes[1]
+
+
+def test_wire_stdio_subprocess_roundtrip(tmp_path: pathlib.Path) -> None:
+    """Real subprocess stdio JSON-RPC round-trip covering v1 wire tool and legacy ping."""
+    db_path = tmp_path / "stdio_wire.sqlite"
+    store = SQLiteEventStore(str(db_path))
+    store.close()
+
+    req_art = _make_envelope(
+        "artifact_submit",
+        {
+            "artifact_type": "Plan",
+            "artifact_digest": "sha256:" + "a" * 64,
+            "task_ref": "TASK-10",
+            "authority_class": "PROCESS_ARTIFACT",
+        },
+        request_id="stdio-req-1",
+        idempotency_key="stdio-idem-1",
+    )
+    rpc_lines = [
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
+        json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "artifact_submit", "arguments": req_art}}),
+    ]
+    proc = subprocess.run(
+        [sys.executable, "-m", "sclass.mcp", "--workspace", str(tmp_path), "--db", str(db_path)],
+        input="\n".join(rpc_lines) + "\n",
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+    out_lines = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+    assert len(out_lines) == 2
+    assert out_lines[0] == {"jsonrpc": "2.0", "id": 1, "result": {}}
+    tool_env = json.loads(out_lines[1]["result"]["content"][0]["text"])
+    assert tool_env["result"] == "ACCEPTED"
+    assert tool_env["gate_output"]["state"] == "SATISFIED"
+
+
+def test_wire_idempotency_and_drop_non_authoritative_db_independence(tmp_path: pathlib.Path) -> None:
+    """Same identity+digest replays identical bytes; changed payload raises DUPLICATE_REQUEST; dropping DB alters zero verdicts."""
+    (tmp_path / "mod.py").write_text("def x(): return 1\n", encoding="utf-8")
+    state, lineage = _make_canonical_state(tmp_path, ws_id="ws-c0")
+    db_path = tmp_path / "canon.sqlite"
+    store = SQLiteEventStore(str(db_path))
+    store.close()
+    transport_db = tmp_path / "transport_idem.sqlite"
+
+    router = MCPWireRouter(db_path=db_path, workspace_id="ws-c0", transport_db_path=transport_db)
+    try:
+        req1 = _make_envelope(
+            "patch_validate",
+            {
+                "delta_ref": "mod.py",
+                "target_snapshot_ref": state.workspace_snapshot_id,
+                "scope_digest": "sha256:" + "b" * 64,
+                "test_input_set_digest": "sha256:" + "c" * 64,
+            },
+            request_id="req-p1",
+            idempotency_key="idem-same",
+        )
+        out1 = router.handle_request(req1, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        assert out1.idempotent_replay is False
+        assert out1.envelope["gate_output"]["state"] == "SATISFIED"
+
+        # Retry with exact same identity & payload -> byte-identical replay
+        out2 = router.handle_request(req1, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        assert out2.idempotent_replay is True
+        assert out2.canonical_bytes == out1.canonical_bytes
+
+        # Same identity + different payload -> VERSION_CONFLICT (DUPLICATE_REQUEST), never re-executes
+        req_conflict = _make_envelope(
+            "patch_validate",
+            {
+                "delta_ref": "other.py",
+                "target_snapshot_ref": state.workspace_snapshot_id,
+                "scope_digest": "sha256:" + "b" * 64,
+                "test_input_set_digest": "sha256:" + "c" * 64,
+            },
+            request_id="req-p1",
+            idempotency_key="idem-same",
+        )
+        out_conf = router.handle_request(req_conflict, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        assert out_conf.version_conflict is True
+        assert out_conf.envelope["error"]["code"] == WireErrorCode.DUPLICATE_REQUEST.value
+        assert "VERSION_CONFLICT" in out_conf.envelope["error"]["message"]
+        assert out_conf.envelope["gate_output"]["state"] == "MISSING"
+    finally:
+        router.close()
+
+    # Drop the non-authoritative transport SQLite DB completely -> gate verdict unchanged!
+    assert transport_db.exists()
+    transport_db.unlink()
+    router2 = MCPWireRouter(db_path=db_path, workspace_id="ws-c0", transport_db_path=transport_db)
+    try:
+        out_after_drop = router2.handle_request(req1, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        assert out_after_drop.envelope["gate_output"]["state"] == out1.envelope["gate_output"]["state"]
+        assert out_after_drop.envelope["result"] == out1.envelope["result"]
+    finally:
+        router2.close()
+
+
+def test_wire_500_seeded_fuzz_zero_satisfied_on_violations(tmp_path: pathlib.Path) -> None:
+    """500 mutated envelopes (drop key, wrong type, extra key, oversize, unsupported version, conflict) => 0 SATISFIED."""
+    (tmp_path / "mod.py").write_text("def x(): return 1\n", encoding="utf-8")
+    state, lineage = _make_canonical_state(tmp_path, ws_id="ws-c0")
+    router = MCPWireRouter(db_path=tmp_path / "fuzz.sqlite", workspace_id="ws-c0")
+    rng = random.Random(20261208)
+
+    base_payload = {
+        "task_ref": "TASK-10",
+        "phase": "P5",
+        "last_gate_digest": "sha256:" + "d" * 64,
+    }
+    try:
+        for idx in range(500):
+            base = _make_envelope("next_step", dict(base_payload), request_id=f"fuzz-{idx}", idempotency_key=f"k-{idx}")
+            kind = idx % 6
+            mutated: Any
+            if kind == 0:
+                # Drop a required top-level or payload key
+                mutated = dict(base)
+                drop_k = rng.choice(["protocol_version", "request_id", "principal_ref", "session_binding_ref", "payload"])
+                mutated.pop(drop_k)
+            elif kind == 1:
+                # Wrong type
+                mutated = dict(base)
+                mutated["payload"] = dict(base["payload"], phase=rng.choice([123, None, ["P5"], {"phase": "P5"}]))
+                mutated["request_digest"] = compute_payload_digest("next_step", mutated["payload"])
+            elif kind == 2:
+                # Extra unknown key on envelope or closed payload
+                mutated = dict(base)
+                if idx % 2 == 0:
+                    mutated[f"extra_field_{idx}"] = "rogue"
+                else:
+                    mutated["payload"] = dict(base["payload"], extra_param="rogue")
+                    mutated["request_digest"] = compute_payload_digest("next_step", mutated["payload"])
+            elif kind == 3:
+                # Unsupported protocol version
+                mutated = dict(base)
+                mutated["protocol_version"] = rng.choice(["0.1", "2.0", "99.0"])
+            elif kind == 4:
+                # Oversize > 1 MiB
+                mutated = dict(base)
+                mutated["payload"] = dict(base["payload"], task_ref="T" * (MAX_REQUEST_BYTES + 100))
+                mutated["request_digest"] = compute_payload_digest("next_step", mutated["payload"])
+            else:
+                # Request digest mismatch
+                mutated = dict(base)
+                mutated["request_digest"] = "sha256:" + "e" * 64
+
+            out = router.handle_request(mutated, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+            assert out.envelope["gate_output"]["state"] != "SATISFIED", f"Fuzz case {idx} (kind={kind}) unexpectedly SATISFIED"
+            assert out.envelope["error"] is not None
+    finally:
+        router.close()
+
+
+def test_wi121_three_musts_producers_positive_negative_and_twins(tmp_path: pathlib.Path) -> None:
+    """Producers for PD-CH7-016, PD-CH7-009, PD-CH7-012 wired to real router inputs + registry.evaluate."""
+    (tmp_path / "mod.py").write_text("def x(): return 1\n", encoding="utf-8")
+    state, lineage = _make_canonical_state(tmp_path, ws_id="ws-c0")
+    reg_auth = test_only_registry_authority()
+    router = MCPWireRouter(db_path=tmp_path / "m.sqlite", workspace_id="ws-c0")
+    try:
+        # --- PD-CH7-016 ---
+        req_ok = _make_envelope(
+            "session_open",
+            {
+                "task_ref": "TASK-10",
+                "principal_ref": "human-dev-1",
+                "target_snapshot_ref": state.workspace_snapshot_id,
+                "requested_capabilities": ["guidance.read"],
+            },
+            request_id="must-16",
+            idempotency_key="idem-16",
+        )
+        out_ok = router.handle_request(req_ok, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        v16_pos = evaluate_wire_envelope_must(raw_request=req_ok, response_envelope=out_ok.envelope, registry_authority=reg_auth)
+        assert v16_pos.state == GateState.SATISFIED
+
+        req_bad_ver = dict(req_ok, protocol_version="9.9")
+        out_bad_ver = router.handle_request(req_bad_ver, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        assert out_bad_ver.envelope["error"]["code"] == "UNSUPPORTED_VERSION"
+        v16_neg = evaluate_wire_envelope_must(raw_request=req_bad_ver, response_envelope=out_bad_ver.envelope, registry_authority=reg_auth)
+        assert v16_neg.state == GateState.MISSING
+        assert "Unsupported wire protocol version" in v16_neg.detail
+
+        # Twin (omit session_binding_ref)
+        req_twin = dict(req_ok)
+        req_twin.pop("session_binding_ref")
+        v16_twin = evaluate_wire_envelope_must(raw_request=req_twin, response_envelope=out_bad_ver.envelope, registry_authority=reg_auth)
+        assert v16_twin.state == GateState.MISSING
+
+        # --- PD-CH7-009 ---
+        out_replay = router.handle_request(req_ok, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        req_conf = _make_envelope(
+            "session_open",
+            {
+                "task_ref": "TASK-99",
+                "principal_ref": "human-dev-1",
+                "target_snapshot_ref": state.workspace_snapshot_id,
+                "requested_capabilities": ["guidance.read"],
+            },
+            request_id="must-16",
+            idempotency_key="idem-16",
+        )
+        out_conf = router.handle_request(req_conf, canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        v09_pos = evaluate_wire_idempotency_must(
+            idempotent_replay_bytes_equal=(out_replay.canonical_bytes == out_ok.canonical_bytes),
+            conflict_detected=out_conf.version_conflict,
+            version_conflict_typed_error=(out_conf.envelope["error"]["code"] == "DUPLICATE_REQUEST"),
+            registry_authority=reg_auth,
+        )
+        assert v09_pos.state == GateState.SATISFIED
+
+        v09_neg = evaluate_wire_idempotency_must(
+            idempotent_replay_bytes_equal=False,
+            conflict_detected=True,
+            version_conflict_typed_error=False,
+            registry_authority=reg_auth,
+        )
+        assert v09_neg.state == GateState.MISSING
+        assert "not idempotent" in v09_neg.detail
+
+        v09_twin = evaluate_wire_idempotency_must(
+            idempotent_replay_bytes_equal=True,
+            conflict_detected=True,
+            version_conflict_typed_error=False,
+            registry_authority=reg_auth,
+        )
+        assert v09_twin.state == GateState.MISSING
+
+        # --- PD-CH7-012 ---
+        assert out_ok.session_record is not None
+        v12_pos = evaluate_wire_session_bindings_must(
+            session_bindings=out_ok.session_record.to_bindings_dict(),
+            transport_claims_canonical_authority=(detect_transport_authority_claim(req_ok) is not None),
+            registry_authority=reg_auth,
+        )
+        assert v12_pos.state == GateState.SATISFIED
+
+        req_usurp = dict(req_ok, payload=dict(req_ok["payload"]))
+        out_usurp = router.handle_request(
+            req_usurp,
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+            transport_metadata={"phase_status": "COMPLETED"},
+        )
+        assert out_usurp.transport_claim_rejected is True
+        v12_neg = evaluate_wire_session_bindings_must(
+            session_bindings=out_ok.session_record.to_bindings_dict(),
+            transport_claims_canonical_authority=True,
+            registry_authority=reg_auth,
+        )
+        assert v12_neg.state == GateState.MISSING
+        assert "transport_claims_canonical_authority" in v12_neg.detail
+
+        v12_twin = evaluate_wire_session_bindings_must(
+            session_bindings={"task_id": "TASK-10"},  # missing target_snapshot/canonical_revision/pins
+            transport_claims_canonical_authority=False,
+            registry_authority=reg_auth,
+        )
+        assert v12_twin.state == GateState.MISSING
+    finally:
+        router.close()
