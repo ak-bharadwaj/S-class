@@ -1,0 +1,23 @@
+ATTR | src/sclass/client.py:362 | _gate_capability | _gate_capability=gate._gate_capability,
+CALL | src/sclass/diagnostics/doctor.py:90 | generate | priv = ed25519.Ed25519PrivateKey.generate()
+CALL | src/sclass/qualification/f10_validation.py:201 | ApprovalSet | aset = ApprovalSet(
+CALL | src/sclass/qualification/f10_validation.py:179 | SignatureBlock | sig_blk = SignatureBlock(
+CALL | src/sclass/qualification/f10_validation.py:187 | ApprovalRecord | ApprovalRecord(
+CALL | src/sclass/qualification/trust_keys.py:133 | SignatureBlock | block = SignatureBlock(
+CALL | src/sclass/verification/engine.py:475 | SignedEvidencePayload | payload = SignedEvidencePayload(
+CALL | src/sclass/verification/engine.py:502 | SignatureBlock | signature = SignatureBlock("ed25519", self.key_id, self.trust_root, "c1", sig_bytes)
+CALL | src/sclass/verification/engine.py:426 | generate | generated_key = private_key or Ed25519PrivateKey.generate()
+CALL | src/sclass/workers/kill_matrix.py:158 | generate | priv = Ed25519PrivateKey.generate()
+CALL | src/sclass/workers/kill_matrix.py:162 | LocalQuiescenceAttestor | return R.LocalQuiescenceAttestor(key_dir, root, "km-attestor", priv, _provisioning_token=R._BOUNDARY_TEST_TOKEN)
+CALL | src/sclass/workers/kill_matrix.py:169 | generate | priv = Ed25519PrivateKey.generate()
+CALL | src/sclass/workers/kill_matrix.py:241 | ApprovalRecord | raw_apr = S.ApprovalRecord(
+CALL | src/sclass/workers/kill_matrix.py:329 | AuthorizedWorkRequest | req = S.AuthorizedWorkRequest(
+CALL | src/sclass/workers/kill_matrix.py:459 | LeaseRecord | lr = S.LeaseRecord(ex_lease, S.LeaseState.ACTIVE)
+CALL | src/sclass/workers/kill_matrix.py:252 | SignatureBlock | S.SignatureBlock("ed25519", "k1", "root", "c1", b"\x00" * 64),
+CALL | src/sclass/workers/kill_matrix.py:317 | SignatureBlock | al = S.AuthorizationLease(ac, S.SignatureBlock("ed25519", "k1", "root", "c1", b"sig"))
+ATTR | src/sclass/workers/kill_matrix.py:532 | _gate_capability | rres = b._run_from_gate(b._gate_capability, [sys.executable, "-c", "print('km-stage-ok')"], budget=amt)
+CALL | src/sclass/workers/kill_matrix.py:255 | SignatureBlock | apr = S.replace(raw_apr, signature=S.SignatureBlock("ed25519", "k1", "root", "c1", priv.sign(apr_msg)))
+ATTR | src/sclass/workers/kill_matrix.py:529 | _gate_capability | b._run_from_gate(b._gate_capability, [sys.executable, "-c", "import time; time.sleep(5)"], budget=amt, timeout_ms=5000)
+CALL | src/sclass/workers/kill_matrix.py:191 | SignatureBlock | cmd = S.replace(cmd, actor_signature=S.SignatureBlock("ed25519", "k1", "root", "c1", sig))
+ATTR | src/sclass/workspace/mechanisms.py:136 | _gate_capability | boundary._gate_capability,
+ATTR | src/sclass/workspace/mechanisms.py:150 | _gate_capability | boundary._gate_capability,

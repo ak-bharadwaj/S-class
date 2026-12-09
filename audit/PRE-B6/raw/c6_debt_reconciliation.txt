@@ -1,0 +1,99 @@
+=== DEBT RECONCILIATION RAW EVIDENCE (repo + GitHub PRs #35-#65) ===
+
+--- TD-3 ---
+  REPO_HITS=22 | PR_HITS=0
+  REPO: 20-RUNTIME/sclass_runtime_v6_0_1.py:2739:    """Independent verifier that verifies observations (code-path separation only; process isolation deferred to Block 4 (TD-3))."""
+  REPO: 20-RUNTIME/sclass_runtime_v6_0_1.py:2801:            raise AttributeError(f"{type(self).__name__} private signing key is inaccessible as an instance attribute (code-path separation
+  REPO: 20-RUNTIME/sclass_runtime_v6_0_1.py:2827:    """Independent assessor that independently calculates verdict (code-path separation only; process isolation deferred to Block 4 (TD-3))
+  REPO: 20-RUNTIME/sclass_runtime_v6_0_1.py:2925:            raise AttributeError(f"{type(self).__name__} private signing key is inaccessible as an instance attribute (code-path separation
+  REPO: docs/KERNEL-CHANGES.md:623:| `test_platform_supports_proc_self_fd_descriptor_inspection` | E-RT-4: Execution uses the resolved file descriptor (`/proc/self/fd/<fd>`) | Asserts that
+  REPO: docs/KERNEL-CHANGES.md:624:| `test_boundary_unavailable_exception_class_defined` | E-RT-4: If platform cannot execute via descriptor, return `BoundaryUnavailable` | Asserts `issubc
+  REPO: docs/KERNEL-CHANGES.md:625:| `test_revocation_lease_record_data_structure_state` | E-RT-4: Re-check revocation under lock before handshake release | Asserts `LeaseRecord(..., state
+  REPO: docs/KERNEL-CHANGES.md:626:| `test_test_store_fault_hook_invokes_injector_and_raises` | E-RT-4 / H32: Process crash between lifecycle commits preserves consistency | Asserts `TestS
+
+--- TD-9 ---
+  REPO_HITS=1 | PR_HITS=1
+  REPO: tests/block4/test_pr4b_governed_reclass_and_debt.py:1:"""PR 4b tests: T2 reclassification (11 Y), ANY_DECLARED/EXTENSION, TD-15, TD-20, client ReleaseVerdict, TD-2, TD-9."""
+  PR:   PR#58(closed,merged=True): Block 4 (4b): Governed 53-MUST Reclassification + TD-15/TD-20/TD-9/TD-2 + Client ReleaseVerdict
+
+--- TD-19 ---
+  REPO_HITS=3 | PR_HITS=0
+  REPO: tools/run_hand_mutants_r6.py:368:            owner = "Block 2 (FIX NOW)" if m.is_block2_file else "TD-19 (Block 6)"
+  REPO: tools/run_hand_mutants_r6.py:385:        f"Survived={len(survivors)} (Block2={len(b2_surv)}, TD-19={len(td19_surv)}) | "
+  REPO: tools/verify_block5_final.py:248:    assert "Summary: Total=14 | Killed=10 | Survived=4 (Block2=0, TD-19=4) | Invalid=0 | InvalidBaseline=0" in r6.stdout, r6.stdout
+
+--- TD-22 ---
+  REPO_HITS=10 | PR_HITS=0
+  REPO: tests/block5/test_block5_registry_15_musts.py:68:# Decision-based StepPack projections read canonical state that frozen reducer omits (TD-22);
+  REPO: tests/block5/test_block5_registry_15_musts.py:71:    "PD-CH3-003": "PRODUCER READY; INPUT FROM HAND-BUILT CANONICAL STATE (TD-22)",
+  REPO: tests/block5/test_block5_registry_15_musts.py:72:    "PD-CH3-007": "PRODUCER READY; INPUT FROM HAND-BUILT CANONICAL STATE (TD-22)",
+  REPO: tests/block5/test_block5_registry_15_musts.py:73:    "PD-CH3-018": "PRODUCER READY; INPUT FROM HAND-BUILT CANONICAL STATE (TD-22)",
+  REPO: tests/block5/test_block5_registry_15_musts.py:83:    "PD-CH3-003": "Hand-built canonical Decision in EngineeringState (TD-22)",
+  REPO: tests/block5/test_block5_registry_15_musts.py:84:    "PD-CH3-007": "Hand-built canonical Decision+Outcome in EngineeringState (TD-22)",
+  REPO: tests/block5/test_block5_registry_15_musts.py:87:    "PD-CH3-018": "Hand-built canonical DecisionOutcome digest + created_by (TD-22)",
+  REPO: tests/block5/test_developer_actions_and_ide.py:534:    """Gap guard (TD-22): DECISION_CREATED/OUTCOME commit to store & replay cleanly, but state.decisions stays empty."""
+
+--- TD-23 ---
+  REPO_HITS=7 | PR_HITS=0
+  REPO: tests/block5/test_block5_registry_15_musts.py:69:# DeveloperActionService commits approve/reject/escalate while waive stays blocked (TD-23).
+  REPO: tests/block5/test_block5_registry_15_musts.py:74:    "PD-CH7-013": "APPROVE/REJECT/ESCALATE COMMITTED; WAIVE BLOCKED (TD-23)",
+  REPO: tests/block5/test_block5_registry_15_musts.py:91:    "PD-CH7-013": "ControlPlane.submit (approve/reject/escalate) + replay (waive TD-23)",
+  REPO: tests/block5/test_developer_actions_and_ide.py:308:        # 2. waive (WAIVE BLOCKED (TD-23)) - routed to ControlPlane; agent rejected, human hits frozen ObligationStatus transitio
+  REPO: tests/block5/test_developer_actions_and_ide.py:610:    """Gap guard (TD-23): frozen ObligationStatus machine omits 'WAIVED' from all outgoing transitions."""
+  REPO: tests/block5/test_developer_actions_and_ide.py:611:    # TD-23 frozen state-machine defect (10-CONFORMANCE/state-machines.v6.0.1.json:181-183,329):
+  REPO: tests/block5/test_developer_actions_and_ide.py:638:            "TD-23 gap guard",
+
+--- TD-24 ---
+  REPO_HITS=7 | PR_HITS=0
+  REPO: docs/design-notes/MCP-WIRE-CONTRACT-V1.md:26:- **TD-24 (Block 11)**: v1 methods are hidden from default `tools/list` (opt-in via `include_v1=True` / `expose_v1_tools=True`) solely 
+  REPO: docs/design-notes/T6-MCP-SDK-QUALIFICATION-BLOCKED.md:52:2. `tools/list exposure: create_mcp_app exposes 10 tools unconditionally while SClassMCPServer default tools/list exposes 3
+  REPO: docs/design-notes/T6-MCP-SDK-QUALIFICATION-BLOCKED.md:58:- **Recommended Block 11 production path**: Keep the **kernel-owned stdlib stdio JSON-RPC server** (`SClassMCPServer` + `sr
+  REPO: product/qualification/evidence/mcp_sdk_conformance.json:249:    "tools/list exposure: create_mcp_app exposes 10 tools unconditionally while SClassMCPServer default tools/list expos
+  REPO: product/qualification/transcripts/mcp_sdk_conformance_transcript.txt:39:  DIVERGENCE: tools/list exposure: create_mcp_app exposes 10 tools unconditionally while SClassMCPServer def
+  REPO: tools/qualify_mcp_sdk.py:546:            "tools/list exposure: create_mcp_app exposes 10 tools unconditionally while SClassMCPServer default tools/list exposes 3 legacy tools (TD-2
+  REPO: tools/qualify_mcp_sdk.py:753:- **Recommended Block 11 production path**: Keep the **kernel-owned stdlib stdio JSON-RPC server** (`SClassMCPServer` + `src/sclass/mcp/wire/`) as the 
+
+--- TD-25 ---
+  REPO_HITS=0 | PR_HITS=0
+
+--- TD-26 ---
+  REPO_HITS=0 | PR_HITS=0
+
+--- OWNER-DECISION I ---
+  REPO_HITS=4 | PR_HITS=1
+  REPO: src/sclass/qualification/adapter_registry.py:205:        raise PermissionError("No trusted registry signing keys configured (OWNER-DECISION I)")
+  REPO: src/sclass/qualification/trust_keys.py:3:OWNER-DECISION I: The tracked production key list (`governance/REGISTRY-TRUSTED-KEYS.json`)
+  REPO: tests/block4/test_pr4b_governed_reclass_and_debt.py:235:    # Production key file is EMPTY -> issuing authority MUST fail closed (OWNER-DECISION I)
+  REPO: tools/verify_block4_final.py:139:    assert raw_keys.get("trusted_keys") == [], f"Expected empty OWNER-DECISION I key list, got {raw_keys}"
+  PR:   PR#58(closed,merged=True): - governance/REGISTRY-TRUSTED-KEYS.json: empty list per OWNER-DECISION I
+
+--- item H ---
+  REPO_HITS=5 | PR_HITS=1
+  REPO: product/MUST-ALLOCATION-V3.csv:137:PD-CH9-007,"9.3 (MUST-ALLOCATION-ROWS.md:143, master:L4402)",E,"S6 (`S-CLASS-ROADMAP-FINAL.md:53,98` Assurance WI-310..313)",`B17` (`r29-companio
+  REPO: src/sclass/product/adapter_qualification_contract.py:78:# Category 7 extension from WI-014 (Master amendment pending owner Item H).
+  REPO: src/sclass/product/adapter_qualification_contract.py:141:            detail=f"Extension category '{category}' is not accepted as an F10 category pending Master amendment (Item H)",
+  REPO: src/sclass/product/adapter_qualification_contract.py:157:                detail=f"Adapter record declares extension category '{rec_cat}', not accepted pending Master amendment (Ite
+  REPO: tests/block4/test_pr4b_governed_reclass_and_debt.py:215:        # EXTENSION kind (PD-CH9-007) NEVER qualifies until Item H even with qualified adapters
+  PR:   PR#53(closed,merged=True): - T1: Verified 195 active MUSTs, 9 Block 3 MUSTs, 67 needs_engine MUSTs, and 16 §6.8 fields; reconciled DECLARED_ADAPTER_CATEGORIES to the 6
+
+--- OI-047 ---
+  REPO_HITS=0 | PR_HITS=0
+
+--- jsonschema ApprovalRecord ---
+  REPO_HITS=13 | PR_HITS=1
+  REPO: product/qualification/evidence/factory_summary.json:19:        "PENDING_REVIEWER_REFERENCE"
+  REPO: product/qualification/evidence/factory_summary.json:22:      "record_path": "product/qualification/records/jsonschema.json",
+  REPO: product/qualification/records/jsonschema.json:7:      "PENDING_REVIEWER_REFERENCE"
+  REPO: product/qualification/records/mcp_sdk.json:31:      "PENDING_REVIEWER_REFERENCE",
+  REPO: src/sclass/qualification/adapter_registry.py:261:    header["reasons"] = [r for r in (header.get("reasons") or []) if r != "PENDING_REVIEWER_REFERENCE"]
+  REPO: src/sclass/qualification/record_generator.py:222:                reasons.append("PENDING_REVIEWER_REFERENCE")
+  REPO: tests/block3/test_jsonschema_qualification.py:260:    assert "PENDING_REVIEWER_REFERENCE" in rec["_header"]["reasons"]
+  REPO: tests/block3/test_jsonschema_qualification.py:280:            qualification_record_ref="records/jsonschema.json",
+  PR:   PR#56(closed,merged=True): - `src/sclass/qualification/record_generator.py`: never emits `qualification_status = "QUALIFIED"` while any non-status/non-digest field is 
+
+--- jsonschema.json EXACT STATUS ---
+  qualification_status=UNVERIFIED | reviewer_reference=UNVERIFIED | _header={'as_of': '2026-11-26', 'category': 'schema validators', 'generator_sha256': '3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6', 'reasons': ['PENDING_REVIEWER_REFERENCE'], 't2_verdict': 'VERIFIED', 't3_transcript_sha256': '2baface745144034d8650144eb2fee72bf6f9d4909d885c608afda83eab1875d', 't3_verdict': 'VERIFIED', 't4_verdict': 'QUALIFIED', 'tool_id': 'jsonschema'}
+  qualified_adapters.json={'adapters': {}, 'registry_digest': 'ed737db1296880960a9bf72cbf8a2ce4c90c5c9014aa2f47954a1cb3f378775a', 'schema_version': '1.0'}
+  REGISTRY-TRUSTED-KEYS.json={'schema_version': '1.0', 'trusted_keys': []}
+
+--- MASTER OI-xxx RANGE: count=12, first=['OI-003', 'OI-005', 'OI-006'], last=['OI-011', 'OI-012', 'OI-013', 'OI-022', 'OI-031'] ---

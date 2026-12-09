@@ -1,0 +1,92 @@
+SRC_SCLASS_PY_FILES=122 TOTAL_LOC=36251 PACKAGES_WITH_INIT=17 TOP_LEVEL_PKGS=17
+TOP_LEVEL_PKGS: <root>, adapters, cli, config, diagnostics, guidance, integrations, intelligence, mcp, plugins, product, qualification, reference_impl, security, verification, workers, workspace
+
+=== INTER-PACKAGE EDGES (count) ===
+<root> -> intelligence: total=2 (IMPORT-TIME=0, CALL-TIME=2, TYPE_CHECKING=0)
+<root> -> product: total=1 (IMPORT-TIME=0, CALL-TIME=1, TYPE_CHECKING=0)
+<root> -> reference_impl: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+<root> -> verification: total=1 (IMPORT-TIME=0, CALL-TIME=1, TYPE_CHECKING=0)
+<root> -> workers: total=1 (IMPORT-TIME=0, CALL-TIME=1, TYPE_CHECKING=0)
+cli -> <root>: total=2 (IMPORT-TIME=2, CALL-TIME=0, TYPE_CHECKING=0)
+cli -> product: total=4 (IMPORT-TIME=0, CALL-TIME=4, TYPE_CHECKING=0)
+diagnostics -> <root>: total=2 (IMPORT-TIME=2, CALL-TIME=0, TYPE_CHECKING=0)
+diagnostics -> workspace: total=2 (IMPORT-TIME=2, CALL-TIME=0, TYPE_CHECKING=0)
+guidance -> <root>: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+guidance -> mcp: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+guidance -> product: total=9 (IMPORT-TIME=9, CALL-TIME=0, TYPE_CHECKING=0)
+mcp -> <root>: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+mcp -> guidance: total=3 (IMPORT-TIME=3, CALL-TIME=0, TYPE_CHECKING=0)
+mcp -> intelligence: total=2 (IMPORT-TIME=2, CALL-TIME=0, TYPE_CHECKING=0)
+mcp -> product: total=3 (IMPORT-TIME=3, CALL-TIME=0, TYPE_CHECKING=0)
+mcp -> verification: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+product -> <root>: total=4 (IMPORT-TIME=4, CALL-TIME=0, TYPE_CHECKING=0)
+product -> qualification: total=8 (IMPORT-TIME=1, CALL-TIME=7, TYPE_CHECKING=0)
+qualification -> product: total=4 (IMPORT-TIME=4, CALL-TIME=0, TYPE_CHECKING=0)
+verification -> workspace: total=6 (IMPORT-TIME=6, CALL-TIME=0, TYPE_CHECKING=0)
+workers -> intelligence: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+workers -> product: total=1 (IMPORT-TIME=0, CALL-TIME=1, TYPE_CHECKING=0)
+workers -> workspace: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+workspace -> product: total=2 (IMPORT-TIME=2, CALL-TIME=0, TYPE_CHECKING=0)
+workspace -> qualification: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+workspace -> workers: total=1 (IMPORT-TIME=1, CALL-TIME=0, TYPE_CHECKING=0)
+
+=== PACKAGE CYCLES (SCC size > 1): 2 ===
+
+CYCLE: <root> <-> product <-> qualification <-> verification <-> workers <-> workspace
+  -- <root> -> product (1 edges) --
+    src/sclass/client.py:420 | CALL-TIME | from sclass.product.registry import ProductReleaseVerdict, release_verdict [target=sclass.product.registry]
+  -- <root> -> verification (1 edges) --
+    src/sclass/client.py:374 | CALL-TIME | from sclass.verification.engine import MultiEngineVerificationPlane [target=sclass.verification.engine]
+  -- <root> -> workers (1 edges) --
+    src/sclass/client.py:328 | CALL-TIME | from sclass.workers.harness import PatchAgentWorker [target=sclass.workers.harness]
+  -- product -> <root> (4 edges) --
+    src/sclass/product/artifacts.py:26 | IMPORT-TIME | from sclass import FrozenMap, canonical_c1 [target=sclass]
+    src/sclass/product/gate_evaluator.py:18 | IMPORT-TIME | from sclass import canonical_c1 [target=sclass]
+    src/sclass/product/metrics.py:24 | IMPORT-TIME | from sclass import canonical_c1 [target=sclass]
+    src/sclass/product/trust_model.py:37 | IMPORT-TIME | from sclass import ApprovalRecord, Authority, EventType, canonical_c1 [target=sclass]
+  -- product -> qualification (8 edges) --
+    src/sclass/product/adapter_diff_spec_anchors.py:78 | CALL-TIME | from sclass.qualification.f10_validation import canonical_json [target=sclass.qualification.f10_validation]
+    src/sclass/product/adapter_qualification_contract.py:332 | CALL-TIME | from sclass.qualification.f10_validation import verify_non_agent_approval_set [target=sclass.qualification.f10_validation]
+    src/sclass/product/adapter_qualification_contract.py:389 | CALL-TIME | from sclass.qualification.f10_validation import validate_resource_limits [target=sclass.qualification.f10_validation]
+    src/sclass/product/adapter_qualification_contract.py:475 | CALL-TIME | from sclass.qualification.f10_validation import compute_sha256_json [target=sclass.qualification.f10_validation]
+    src/sclass/product/lifecycle_p5.py:201 | CALL-TIME | from sclass.qualification.adapter_registry import is_adapter_qualified [target=sclass.qualification.adapter_registry]
+    src/sclass/product/lifecycle_p7.py:90 | CALL-TIME | from sclass.qualification.adapter_registry import is_adapter_qualified [target=sclass.qualification.adapter_registry]
+    src/sclass/product/registry.py:27 | IMPORT-TIME | from sclass.qualification.trust_keys import SignatureBlock, signature_preimage_bytes, verify_ed25519_with_runtime [target=sclass.qualification.trust_keys]
+    src/sclass/product/registry.py:221 | CALL-TIME | from sclass.qualification.adapter_registry import has_qualified_adapter_for_must [target=sclass.qualification.adapter_registry]
+  -- qualification -> product (4 edges) --
+    src/sclass/qualification/adapter_registry.py:11 | IMPORT-TIME | from sclass.product.adapter_qualification_contract import DECLARED_ADAPTER_CATEGORIES, EXTENSION_CATEGORIES [target=sclass.product.adapter_qualification_contract]
+    src/sclass/qualification/conformance_runner.py:15 | IMPORT-TIME | from sclass.product.adapter_qualification_contract import ADDITIONAL_PRODUCT_TESTS, DECLARED_ADAPTER_CATEGORIES, EXTENSION_CATEGORIES, FROZEN_ADAPTER_TESTS [target=sclass.product.adapter_qualification_contract]
+    src/sclass/qualification/record_generator.py:9 | IMPORT-TIME | from sclass.product.adapter_qualification_contract import ADDITIONAL_PRODUCT_TESTS, DECLARED_ADAPTER_CATEGORIES, FROZEN_ADAPTER_TESTS [target=sclass.product.adapter_qualification_contract]
+    src/sclass/qualification/record_generator.py:14 | IMPORT-TIME | from sclass.product.oss_qualification_playbook import OSS_QUALIFICATION_FIELDS [target=sclass.product.oss_qualification_playbook]
+  -- verification -> workspace (6 edges) --
+    src/sclass/verification/adapters/cosmic_ray_adapter.py:19 | IMPORT-TIME | from sclass.workspace.environment import make_minimal_environment [target=sclass.workspace.environment]
+    src/sclass/verification/adapters/locust_adapter.py:19 | IMPORT-TIME | from sclass.workspace.environment import make_minimal_environment [target=sclass.workspace.environment]
+    src/sclass/verification/adapters/playwright_adapter.py:19 | IMPORT-TIME | from sclass.workspace.environment import make_minimal_environment [target=sclass.workspace.environment]
+    src/sclass/verification/adapters/schemathesis_adapter.py:20 | IMPORT-TIME | from sclass.workspace.environment import make_minimal_environment [target=sclass.workspace.environment]
+    src/sclass/verification/adapters/testcontainers_adapter.py:20 | IMPORT-TIME | from sclass.workspace.environment import make_minimal_environment [target=sclass.workspace.environment]
+    src/sclass/verification/engine.py:20 | IMPORT-TIME | from sclass.workspace.environment import make_minimal_environment [target=sclass.workspace.environment]
+  -- workers -> product (1 edges) --
+    src/sclass/workers/harness.py:468 | CALL-TIME | from sclass.product.registry import evaluate [target=sclass.product.registry]
+  -- workers -> workspace (1 edges) --
+    src/sclass/workers/harness.py:65 | IMPORT-TIME | from sclass.workspace.environment import make_minimal_environment [target=sclass.workspace.environment]
+  -- workspace -> product (2 edges) --
+    src/sclass/workspace/mechanisms.py:33 | IMPORT-TIME | from sclass.product.gate import GateOutput, GateState [target=sclass.product.gate]
+    src/sclass/workspace/mechanisms.py:34 | IMPORT-TIME | from sclass.product.registry import ProductReleaseVerdict, evaluate [target=sclass.product.registry]
+  -- workspace -> qualification (1 edges) --
+    src/sclass/workspace/mechanisms.py:35 | IMPORT-TIME | from sclass.qualification.adapter_registry import load_qualified_adapters [target=sclass.qualification.adapter_registry]
+  -- workspace -> workers (1 edges) --
+    src/sclass/workspace/mechanisms.py:36 | IMPORT-TIME | from sclass.workers.harness import WorkerHarness [target=sclass.workers.harness]
+
+CYCLE: guidance <-> mcp
+  -- guidance -> mcp (1 edges) --
+    src/sclass/guidance/producers.py:25 | IMPORT-TIME | from sclass.mcp.wire.producers import evaluate_wire_envelope_must, evaluate_wire_idempotency_must, evaluate_wire_session_bindings_must [target=sclass.mcp.wire.producers]
+  -- mcp -> guidance (3 edges) --
+    src/sclass/mcp/__init__.py:25 | IMPORT-TIME | from sclass.guidance.steppack import compile_step_pack_for_mcp [target=sclass.guidance.steppack]
+    src/sclass/mcp/wire/handlers.py:12 | IMPORT-TIME | from sclass.guidance.provenance import StateBindingProvenance, is_nonzero_canonical_digest, resolve_state_binding_provenance [target=sclass.guidance.provenance]
+    src/sclass/mcp/wire/session.py:8 | IMPORT-TIME | from sclass.guidance.provenance import StateBindingProvenance [target=sclass.guidance.provenance]
+
+=== PAIRWISE 2-CYCLES ===
+<root> <-> product: 1 / 4 edges
+guidance <-> mcp: 1 / 3 edges
+product <-> qualification: 8 / 4 edges
+workers <-> workspace: 1 / 1 edges

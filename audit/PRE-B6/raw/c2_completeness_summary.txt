@@ -1,0 +1,111 @@
+TOTAL_ROWS=196
+COUNTS_BY_BLOCK={'Block 12': 1, 'Block 2': 88, 'Block 3': 9, 'Block 4': 8, 'Block 5': 15, 'Block 6': 40, 'Block 7': 12, 'Block 8': 20, 'Block 9': 2, 'RETIRED': 1}
+REGISTRY_PRESENT_Y=195
+PRODUCER_PRESENT_Y_ALL=24
+  Block 2: total=88 | reg=Y:88 | prod=Y:0 | master_happy:48 | master_gaming:74 | strict_YYYY:0
+  Block 3: total=9 | reg=Y:9 | prod=Y:1 | master_happy:1 | master_gaming:9 | strict_YYYY:0
+  Block 4: total=8 | reg=Y:8 | prod=Y:8 | master_happy:8 | master_gaming:8 | strict_YYYY:8
+  Block 5: total=15 | reg=Y:15 | prod=Y:15 | master_happy:11 | master_gaming:15 | strict_YYYY:11
+
+BLOCK_2_5_EXCEPTIONS_COUNT=101
+  PD-CH1-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH1-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH1-004 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH1-005 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH1-006 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH1-007 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH10-007 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-CH10-009 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH10-010 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH10-011 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH10-012 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH10-013 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH2-001 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-003 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-005 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-006 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-007 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-008 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-009 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-010 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-011 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-012 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH2-055 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH2-058 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH2-062 | Block 3 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH2-064 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH3-001 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH3-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH3-003 | Block 5 | reg=Y prod=Y happy_master=False gaming_master=True | NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH3-007 | Block 5 | reg=Y prod=Y happy_master=False gaming_master=True | NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH3-009 | Block 5 | reg=Y prod=Y happy_master=False gaming_master=True | NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH3-011 | Block 3 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH3-012 | Block 5 | reg=Y prod=Y happy_master=False gaming_master=True | NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH3-015 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH3-016 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH3-017 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH3-020 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH4-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-CH4-005 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH4-006 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH4-009 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH4-012 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH4-016 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH5-003 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-CH5-006 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-CH5-007 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH5-008 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-CH5-009 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F1-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F1-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F1-003 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F1-004 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F1-005 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F10-001 | Block 3 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F10-002 | Block 3 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F10-003 | Block 3 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F10-004 | Block 3 | reg=Y prod=Y happy_master=False gaming_master=True | NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F10-005 | Block 3 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F10-006 | Block 3 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F10-007 | Block 3 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F2-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F2-002 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F2-003 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F2-004 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F2-005 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F2-006 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(SYNTHETIC_IN_UNCOVERED_76)
+  PD-F2-007 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F3-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F3-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F3-003 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F3-004 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F3-005 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F3-006 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F4-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F4-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F4-003 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F4-004 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F4-005 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F4-006 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F5-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F5-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F5-003 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F5-004 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F5-005 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F6-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F6-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F6-003 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F6-004 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F6-005 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F6-006 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F7-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F7-002 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F7-003 | Block 2 | reg=Y prod=N happy_master=False gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_HAPPY_FIXTURE(NOT FOUND (no happy fixture in Appendix F))
+  PD-F7-004 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F7-005 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F7-006 | Block 2 | reg=Y prod=N happy_master=True gaming_master=True | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR
+  PD-F8-001 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F8-002 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F8-003 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))
+  PD-F8-004 | Block 2 | reg=Y prod=N happy_master=True gaming_master=False | NO_RUNTIME_PRODUCER_ONLY_STANDALONE_EVALUATOR; NO_MASTER_GAMING_FIXTURE(NOT FOUND (no gaming fixture in Appendix F))

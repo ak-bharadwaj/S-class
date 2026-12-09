@@ -1,0 +1,56 @@
+=== HEAD: 5126414f623ea9821de0c80633ce7b33babf70d7 ===
+--- 13 FROZEN FILES SHA-256 CHECK (LF-normalized & raw vs TRUST-ANCHORS.json) ---
+OK | 00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md | lf=53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1 | raw=53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1 | expected=53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1 | basis=PACKAGE_ORIGINAL
+OK | 10-CONFORMANCE/c1-vectors.v6.0.1.json | lf=db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8 | raw=db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8 | expected=db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8 | basis=PACKAGE_ORIGINAL
+OK | 10-CONFORMANCE/c1_independent.js | lf=3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec | raw=3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec | expected=3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec | basis=PACKAGE_ORIGINAL
+OK | 10-CONFORMANCE/coverage-map.v6.0.1.json | lf=722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20 | raw=722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20 | expected=722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20 | basis=PACKAGE_ORIGINAL
+OK | 10-CONFORMANCE/sclass_kernel_v6_0_1.py | lf=d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c | raw=d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c | expected=d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c | basis=PACKAGE_ORIGINAL
+OK | 10-CONFORMANCE/sclass_semantics_v6_0_1.py | lf=7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592 | raw=7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592 | expected=7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592 | basis=E-SEM-1
+OK | 10-CONFORMANCE/spec_integrity.py | lf=c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932 | raw=c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932 | expected=c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932 | basis=E-SPEC-1
+OK | 10-CONFORMANCE/state-machines.v6.0.1.json | lf=24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad | raw=24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad | expected=24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad | basis=PACKAGE_ORIGINAL
+OK | 10-CONFORMANCE/test_sclass_v6_0_1_conformance.py | lf=ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158 | raw=ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158 | expected=ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158 | basis=PACKAGE_ORIGINAL
+OK | 20-RUNTIME/README.md | lf=254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f | raw=254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f | expected=254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f | basis=PACKAGE_ORIGINAL
+OK | 20-RUNTIME/requirements.txt | lf=ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15 | raw=ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15 | expected=ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15 | basis=PACKAGE_ORIGINAL
+OK | 20-RUNTIME/sclass_runtime_v6_0_1.py | lf=cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4 | raw=cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4 | expected=cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4 | basis=E-RT-BASELINE
+OK | 20-RUNTIME/test_sclass_runtime_v6_0_1.py | lf=53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455 | raw=53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455 | expected=53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455 | basis=E-RT-TEST-BASELINE
+FROZEN_13_TOTAL=13 MISMATCHES=0
+RUNTIME_LF_SHA256=cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4 MATCH=True
+MASTER_RAW_SHA256=340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff MASTER_LF_SHA256=340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff MATCH=True
+
+--- tools/gates/gate_frozen_diff.py ---
+=== Frozen-Diff CI Guard (00-SPEC, 10-CONFORMANCE, 20-RUNTIME) ===
+Scanned all files in 00-SPEC/, 10-CONFORMANCE/, and 20-RUNTIME/.
+All files match package hashes or authorized errata rows (E-SEM-1, E-SPEC-1, Runtime Baseline).
+Zero unauthorized diffs. Zero unauthorized files.
+=== Frozen-Diff CI Guard Result: PASS ===
+RC=0
+
+--- tools/gates/gate_kernel_bytes.py ---
+=== Gate 3: Kernel and Spec Byte Integrity Gate ===
+1. Git diff against baseline 5420797: 0 differences in frozen 00-SPEC, 10-CONFORMANCE.
+2. Verifying SHA256 of canonical authority files against declared baselines...
+   00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md: OK (53c02b13085dc3e1...)
+   10-CONFORMANCE/sclass_semantics_v6_0_1.py: OK (7ecc935246b057a3...)
+   20-RUNTIME/sclass_runtime_v6_0_1.py: OK (cf8199ca836d547b...)
+   10-CONFORMANCE/sclass_kernel_v6_0_1.py: OK (d0f8f124dd55aab5...)
+   10-CONFORMANCE/c1-vectors.v6.0.1.json: OK (db58744d9829f7ca...)
+   10-CONFORMANCE/state-machines.v6.0.1.json: OK (24f159e6f72179ea...)
+3. Verifying wheel package invariants and byte identity...
+   Wheel sclass/kernel/sclass_semantics_v6_0_1.py == source 10-CONFORMANCE/sclass_semantics_v6_0_1.py: 100% byte identical.
+   Wheel sclass/kernel/sclass_kernel_v6_0_1.py == source 10-CONFORMANCE/sclass_kernel_v6_0_1.py: 100% byte identical.
+   Wheel sclass/kernel/sclass_runtime_v6_0_1.py == source 20-RUNTIME/sclass_runtime_v6_0_1.py: 100% byte identical.
+   Kernel module sclass_semantics_v6_0_1.py: exactly 1 copy (sclass/kernel/sclass_semantics_v6_0_1.py).
+   Kernel module sclass_kernel_v6_0_1.py: exactly 1 copy (sclass/kernel/sclass_kernel_v6_0_1.py).
+   Kernel module sclass_runtime_v6_0_1.py: exactly 1 copy (sclass/kernel/sclass_runtime_v6_0_1.py).
+   Wheel contains 0 test files (test_*.py): OK.
+   Wheel contains 0 hyphenated directories: OK.
+=== Gate 3 Result: PASS ===
+RC=0
+
+--- tools/baseline_hashes.py --check ---
+PASS: /home/runner/audit-pre-b6-work/repo/governance/BASELINE-HASHES.txt is up to date and verified.
+RC=0
+
+--- tools/gates/gate_vuln_ledger.py --check ---
+[+] PASS: Validated 0 authoritative vulnerability ignore entries in VULN-LEDGER.json (all valid, unexpired, and strictly <= 90 days window).
+RC=0

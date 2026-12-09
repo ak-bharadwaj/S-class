@@ -1,0 +1,30 @@
+=== APPENDIX D METHODS ===
+session_open | PRESENT | missing_fields=[] | schema=['src/sclass/mcp/wire/schemas.py:20', 'src/sclass/mcp/wire/schemas.py:161'] | handler=['src/sclass/mcp/wire/handlers.py:390', 'src/sclass/mcp/wire/handlers.py:487'] | tests=['tests/block5/test_mcp_wire_contract.py']
+next_step | PRESENT | missing_fields=[] | schema=['src/sclass/mcp/wire/schemas.py:21', 'src/sclass/mcp/wire/schemas.py:174'] | handler=['src/sclass/mcp/wire/handlers.py:400', 'src/sclass/mcp/wire/handlers.py:587'] | tests=['tests/block5/test_mcp_wire_contract.py']
+artifact_submit | PRESENT | missing_fields=[] | schema=['src/sclass/mcp/wire/schemas.py:22', 'src/sclass/mcp/wire/schemas.py:185'] | handler=['src/sclass/mcp/wire/handlers.py:408', 'src/sclass/mcp/wire/handlers.py:680'] | tests=['tests/block5/test_mcp_wire_contract.py']
+patch_validate | PRESENT | missing_fields=[] | schema=['src/sclass/mcp/wire/schemas.py:23', 'src/sclass/mcp/wire/schemas.py:198'] | handler=['src/sclass/mcp/wire/handlers.py:414', 'src/sclass/mcp/wire/handlers.py:729'] | tests=['tests/block5/test_mcp_wire_contract.py', 'tests/interfaces/test_mcp_server.py']
+failure_report | PRESENT | missing_fields=[] | schema=['src/sclass/mcp/wire/schemas.py:24', 'src/sclass/mcp/wire/schemas.py:217'] | handler=['src/sclass/mcp/wire/handlers.py:422', 'src/sclass/mcp/wire/handlers.py:809'] | tests=[]
+developer_question | PRESENT | missing_fields=[] | schema=['src/sclass/mcp/wire/schemas.py:25', 'src/sclass/mcp/wire/schemas.py:230'] | handler=['src/sclass/mcp/wire/handlers.py:429', 'src/sclass/mcp/wire/handlers.py:891'] | tests=[]
+status | PRESENT | missing_fields=[] | schema=['src/sclass/mcp/wire/schemas.py:26', 'src/sclass/mcp/wire/schemas.py:243'] | handler=['src/sclass/mcp/__init__.py:113', 'src/sclass/mcp/__init__.py:120', 'src/sclass/mcp/__init__.py:155', 'src/sclass/mcp/__init__.py:184'] | tests=['tests/block5/test_mcp_wire_contract.py', 'tests/interfaces/test_mcp_server.py']
+
+=== CHAPTER 7 §7.2 ERROR CODES ===
+INVALID_REQUEST | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:35', 'src/sclass/mcp/wire/schemas.py:359'] | emitters=['src/sclass/mcp/wire/handlers.py:455', 'src/sclass/mcp/wire/handlers.py:700', 'src/sclass/mcp/wire/handlers.py:981', 'src/sclass/mcp/wire/handlers.py:1005'] (total=4) | tests=[]
+UNSUPPORTED_VERSION | DEFINED_ONLY_NO_EMITTER | enum=['src/sclass/mcp/wire/schemas.py:36', 'src/sclass/mcp/wire/schemas.py:386'] | emitters=[] (total=0) | tests=['tests/block5/test_mcp_wire_contract.py']
+NOT_AUTHORIZED | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:37'] | emitters=['src/sclass/mcp/wire/handlers.py:261', 'src/sclass/mcp/wire/handlers.py:761', 'src/sclass/mcp/wire/handlers.py:930'] (total=3) | tests=[]
+STALE_BINDING | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:38'] | emitters=['src/sclass/mcp/wire/handlers.py:480', 'src/sclass/mcp/wire/handlers.py:541', 'src/sclass/mcp/wire/handlers.py:543', 'src/sclass/mcp/wire/handlers.py:617'] (total=6) | tests=[]
+DUPLICATE_REQUEST | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:39'] | emitters=['src/sclass/mcp/wire/handlers.py:310'] (total=1) | tests=['tests/block5/test_mcp_wire_contract.py']
+RESOURCE_LIMIT | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:40', 'src/sclass/mcp/wire/schemas.py:369'] | emitters=['src/sclass/mcp/wire/handlers.py:189', 'src/sclass/mcp/wire/handlers.py:617', 'src/sclass/mcp/wire/handlers.py:860'] (total=3) | tests=[]
+NOT_FOUND | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:41', 'src/sclass/mcp/wire/schemas.py:277'] | emitters=['src/sclass/mcp/wire/handlers.py:835', 'src/sclass/mcp/wire/handlers.py:839', 'src/sclass/mcp/wire/handlers.py:841'] (total=3) | tests=[]
+ADAPTER_UNAVAILABLE | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:42'] | emitters=['src/sclass/mcp/wire/handlers.py:519', 'src/sclass/mcp/wire/handlers.py:521'] (total=2) | tests=[]
+BLOCKED_ON_HUMAN | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:29', 'src/sclass/mcp/wire/schemas.py:43'] | emitters=['src/sclass/mcp/__init__.py:139', 'src/sclass/mcp/__init__.py:155', 'src/sclass/mcp/wire/handlers.py:857', 'src/sclass/mcp/wire/handlers.py:910'] (total=5) | tests=['tests/interfaces/test_mcp_server.py']
+INTERNAL_ERROR | PRESENT | enum=['src/sclass/mcp/wire/schemas.py:44'] | emitters=['src/sclass/mcp/wire/handlers.py:189', 'src/sclass/mcp/wire/handlers.py:338', 'src/sclass/mcp/wire/handlers.py:341', 'src/sclass/mcp/wire/handlers.py:343'] (total=4) | tests=[]
+
+=== OTHER ERROR CODES IN src/sclass ===
+  src/sclass/client.py:28 | class StateBindingRefusalError(PermissionError):
+  src/sclass/mcp/__init__.py:337 | "code": -32601,
+  src/sclass/mcp/__init__.py:373 | "code": -32601,
+  src/sclass/mcp/__init__.py:390 | "error": {"code": -32700, "message": f"Parse error: {exc}"},
+  src/sclass/mcp/wire/schemas.py:32 | class WireErrorCode(str, Enum):
+  src/sclass/product/artifacts.py:173 | class ValidationError(Exception):
+  src/sclass/product/audit_export.py:19 | class AuditBundleTamperError(ValueError):
+  src/sclass/product/audit_export.py:23 | class AuditBundleReconstructionError(ValueError):

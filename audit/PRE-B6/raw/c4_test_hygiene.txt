@@ -1,0 +1,238 @@
+TESTS_IMPORTING_PRIVATE_NAMES_COUNT=21
+TESTS_PATCHING_CALLS_COUNT=211
+
+--- PRIVATE IMPORTS IN TESTS (from sclass*/kernel/runtime/semantics import _*) ---
+tests/block5/test_developer_actions_and_ide.py:19 | from sclass_runtime_v6_0_1 import _commit_for_events
+tests/block5/test_developer_actions_and_ide.py:19 | from sclass_runtime_v6_0_1 import _object_without_signature
+tests/block5/test_mcp_wire_contract.py:95 | from sclass_runtime_v6_0_1 import _commit_for_events
+tests/errata/test_errata_regression.py:21 | from sclass_runtime_v6_0_1 import _budget_add
+tests/errata/test_errata_regression.py:21 | from sclass_runtime_v6_0_1 import _budget_sub
+tests/errata/test_errata_regression.py:22 | from sclass_semantics_v6_0_1 import _canonical_rel
+tests/errata/test_errata_regression.py:490 | from sclass_kernel_v6_0_1 import _validate_scope_rules
+tests/helpers/test_boundary.py:271 | from sclass_runtime_v6_0_1 import _BOUNDARY_TEST_TOKEN
+tests/helpers/test_boundary.py:249 | from sclass_runtime_v6_0_1 import _stable_id
+tests/product/test_r1_cl_findings.py:97 | from sclass_runtime_v6_0_1 import _now
+tests/security/test_boundary_hardening.py:259 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/security/test_boundary_hardening.py:314 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/security/test_boundary_hardening.py:380 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/security/test_boundary_hardening.py:380 | from sclass_runtime_v6_0_1 import _BOUNDARY_TEST_TOKEN
+tests/security/test_boundary_hardening.py:419 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/security/test_boundary_hardening.py:419 | from sclass_runtime_v6_0_1 import _BOUNDARY_TEST_TOKEN
+tests/security/test_boundary_hardening.py:499 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/security/test_boundary_hardening.py:549 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/security/test_boundary_hardening.py:610 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/security/test_boundary_hardening.py:779 | from sclass_runtime_v6_0_1 import _BOUNDARY_PROVISIONING_TOKEN
+tests/stage_exit/test_s2_exit.py:10 | from sclass_runtime_v6_0_1 import _verify_quiescence_attestation
+
+--- MONKEYPATCH / MOCK.PATCH CALLS IN TESTS ---
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:559 | monkeypatch.setattr(rt.sys, "platform", "darwin")
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:561 | monkeypatch.setattr(b, "_is_bwrap_functional", staticmethod(lambda _p: (_ for _ in ()).throw(BoundaryUnavailable("darwin has no Linux user namespaces"))))
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:565 | monkeypatch.setattr(pathlib.Path, "exists", lambda self: False if str(self) == "/sys/fs/cgroup/cgroup.controllers" else orig_exists(self))
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:576 | monkeypatch.setattr(rt.sys, "platform", "win32")
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:601 | monkeypatch.setattr(pathlib.Path, "exists", lambda self: False if str(self) == "/sys/fs/cgroup/cgroup.controllers" else orig_exists(self))
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:610 | monkeypatch.setattr(LinuxExecutionBoundary, "_is_bwrap_functional", staticmethod(lambda _p: False))
+tests/block3/test_sandbox_runner.py:146 | monkeypatch.setattr("shutil.which", lambda _name: None)
+tests/block4/test_pr4b_governed_reclass_and_debt.py:443 | monkeypatch.setattr(SClassControlPlane, "_submit_internal", slow_submit)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:69 | monkeypatch.setattr(R.os, "kill", lambda pid, sig: killed.append((pid, sig)))
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:82 | monkeypatch.setattr(R.time, "sleep", fake_sleep)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:101 | monkeypatch.setattr(R.os, "kill", lambda pid, sig: None)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:113 | monkeypatch.setattr(R.time, "monotonic", fake_monotonic)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:114 | monkeypatch.setattr(R.time, "sleep", fake_sleep)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:133 | monkeypatch.setattr(R.os, "kill", deny_kill)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:170 | monkeypatch.setattr(R, "validate_execution_lease", lambda s, l: True)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:171 | monkeypatch.setattr(R, "canonical_current_state_binding", lambda s, g, b: SimpleNamespace())
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:172 | monkeypatch.setattr(R, "state_binding_digest", lambda b: R.Digest("sha256:" + "2" * 64))
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:184 | monkeypatch.setattr(R, "LocalObservationCollector", DummyCollector)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:220 | monkeypatch.setattr(R.sys, "platform", "win32")
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:326 | monkeypatch.setattr(R, "validate_execution_lease", lambda s, l: True)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:327 | monkeypatch.setattr(R, "canonical_current_state_binding", lambda s, g, b: SimpleNamespace())
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:328 | monkeypatch.setattr(R, "state_binding_digest", lambda b: R.Digest("sha256:" + "2" * 64))
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:340 | monkeypatch.setattr(R, "LocalObservationCollector", DummyCollector)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:430 | monkeypatch.setattr(boundary, "_proc_start_time_ns", lambda pid: 123456)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:447 | monkeypatch.setattr(R.os, "readlink", fake_readlink_vanish)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:455 | monkeypatch.setattr(R.os, "kill", lambda pid, sig: None)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:464 | monkeypatch.setattr(R.os, "readlink", fake_readlink_alive)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:71 | monkeypatch.setattr(R.os, "killpg", lambda pgid, sig: killed.append((pgid, sig)))
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:103 | monkeypatch.setattr(R.os, "killpg", lambda pgid, sig: None)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:195 | monkeypatch.setattr(R.os, "killpg", lambda pid, sig: None)
+tests/block4/test_runtime_erratum_e_rt_8_to_12.py:352 | monkeypatch.setattr(R.os, "killpg", lambda pid, sig: None)
+tests/e2e/test_golden_vertical_slice.py:34 | patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
+tests/e2e/test_golden_vertical_slice.py:35 | patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
+tests/e2e/test_golden_vertical_slice.py:36 | patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
+tests/e2e/test_golden_vertical_slice.py:37 | patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
+tests/e2e/test_golden_vertical_slice.py:78 | patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
+tests/e2e/test_golden_vertical_slice.py:79 | patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
+tests/e2e/test_golden_vertical_slice.py:80 | patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
+tests/e2e/test_golden_vertical_slice.py:81 | patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
+tests/e2e/test_golden_vertical_slice.py:132 | patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
+tests/e2e/test_golden_vertical_slice.py:133 | patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
+tests/e2e/test_golden_vertical_slice.py:134 | patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
+tests/e2e/test_golden_vertical_slice.py:135 | patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
+tests/e2e/test_golden_vertical_slice.py:156 | patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
+tests/e2e/test_golden_vertical_slice.py:173 | patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
+tests/guards/test_baseline_hashes_guard.py:109 | monkeypatch.setattr(bh, "BASELINE_HASHES_FILE", tampered_file)
+tests/guards/test_baseline_hashes_guard.py:110 | monkeypatch.setattr(sys, "argv", ["baseline_hashes.py", "--check"])
+tests/guards/test_baseline_hashes_guard.py:197 | monkeypatch.setattr(bh, "CLASSIFICATION_EVIDENCE_FILE", tampered_evidence)
+tests/guards/test_baseline_hashes_guard.py:198 | monkeypatch.setattr(sys, "argv", ["baseline_hashes.py", "--check"])
+tests/guards/test_baseline_hashes_guard.py:302 | monkeypatch.setattr(bh, "RAW_EVIDENCE_DIR", raw_copy)
+tests/guards/test_baseline_hashes_guard.py:303 | monkeypatch.setattr(sys, "argv", ["baseline_hashes.py", "--check"])
+tests/guards/test_frozen_diff_guard.py:191 | monkeypatch.setattr(os, "lstat", mock_lstat)
+tests/guards/test_frozen_diff_guard.py:192 | monkeypatch.setattr(Path, "is_symlink", lambda self: self.resolve() == symlink_path.resolve())
+tests/guards/test_full_suite_classifier.py:259 | monkeypatch.setattr(sys, "argv", test_args)
+tests/guards/test_kernel_enum_guard.py:784 | monkeypatch.setattr(sem.AcceptanceContract, "_FakeNested", FakeNested, raising=False)
+tests/guards/test_trust_anchor_hostile.py:67 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_diff_raw", lambda *a, **kw: fake_diff)
+tests/guards/test_trust_anchor_hostile.py:69 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: b"BASE_CONTENT" if "base" in ref or "origin" in ref else b"FORGED_PR_CONTENT")
+tests/guards/test_trust_anchor_hostile.py:84 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", fake_git_show)
+tests/guards/test_trust_anchor_hostile.py:98 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_diff_raw", lambda *a, **kw: fake_diff)
+tests/guards/test_trust_anchor_hostile.py:99 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: b"TAMPERED_SPEC_CONTENT\n")
+tests/guards/test_trust_anchor_hostile.py:108 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_diff_raw", lambda *a, **kw: fake_diff)
+tests/guards/test_trust_anchor_hostile.py:109 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: b"UNAUTHORIZED_SEMANTICS_CODE\n")
+tests/guards/test_trust_anchor_hostile.py:118 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_diff_raw", lambda *a, **kw: fake_diff)
+tests/guards/test_trust_anchor_hostile.py:152 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_diff_raw", lambda *a, **kw: fake_diff)
+tests/guards/test_trust_anchor_hostile.py:153 | monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: bad_gate_code)
+tests/guards/test_trust_anchor_hostile.py:344 | monkeypatch.setattr("builtins.__import__", tracking_import)
+tests/guards/test_trust_anchor_hostile.py:639 | monkeypatch.setattr(Path, "exists", fake_exists)
+tests/helpers/qualification_helpers.py:131 | with patch.object(trust_keys, "DEFAULT_TRUSTED_KEYS_PATH", keys_file):
+tests/helpers/qualification_helpers.py:236 | patch.object(trust_keys, "DEFAULT_TRUSTED_KEYS_PATH", tmp_keys),
+tests/helpers/qualification_helpers.py:237 | patch.object(adapter_registry, "DEFAULT_REGISTRY_PATH", tmp_store),
+tests/helpers/qualification_helpers.py:238 | patch.object(adapter_registry, "_extract_f10_category_for_must", _test_category_resolver),
+tests/helpers/qualification_helpers.py:239 | patch.object(adapter_registry, "_is_extension_must", lambda mid: False),
+tests/interfaces/test_mcp_server.py:176 | patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
+tests/interfaces/test_mcp_server.py:177 | patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
+tests/interfaces/test_mcp_server.py:178 | patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
+tests/interfaces/test_mcp_server.py:179 | patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
+tests/interfaces/test_mcp_server.py:241 | patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
+tests/interfaces/test_mcp_server.py:242 | patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
+tests/interfaces/test_mcp_server.py:243 | patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
+tests/interfaces/test_mcp_server.py:244 | patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
+tests/product/test_a6_r_findings_guards.py:95 | monkeypatch.setattr(os, "kill", mock_killpg)
+tests/product/test_a6_r_findings_guards.py:132 | monkeypatch.setattr(os, "kill", mock_killpg)
+tests/product/test_a6_r_findings_guards.py:242 | monkeypatch.setattr(os, "kill", mock_killpg)
+tests/product/test_a6_r_findings_guards.py:94 | monkeypatch.setattr(os, "killpg", mock_killpg)
+tests/product/test_a6_r_findings_guards.py:131 | monkeypatch.setattr(os, "killpg", mock_killpg)
+tests/product/test_a6_r_findings_guards.py:241 | monkeypatch.setattr(os, "killpg", mock_killpg)
+tests/runtime/test_r2_runtime_hardening.py:140 | monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", lambda pid: 2000)
+tests/runtime/test_r2_runtime_hardening.py:156 | monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmethod(lambda pid: None))
+tests/runtime/test_r2_runtime_hardening.py:636 | monkeypatch.setattr(os, "kill", mock_kill)
+tests/runtime/test_r2_runtime_hardening.py:694 | monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmethod(lambda pid: None))
+tests/runtime/test_r2_runtime_hardening.py:702 | monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmethod(mock_proc_perm))
+tests/runtime/test_r2_runtime_hardening.py:715 | monkeypatch.setattr(Path, "read_text", mock_read_not_found)
+tests/runtime/test_r2_runtime_hardening.py:721 | monkeypatch.setattr(Path, "read_text", mock_read_eperm)
+tests/runtime/test_r2_runtime_hardening.py:728 | monkeypatch.setattr(Path, "read_text", mock_read_corrupt)
+tests/runtime/test_r2_runtime_hardening.py:1040 | monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmethod(lambda pid: None))
+tests/runtime/test_r2_runtime_hardening.py:1076 | monkeypatch.setattr(os, "kill", mock_kill_eperm)
+tests/runtime/test_r2_runtime_hardening.py:1099 | monkeypatch.setattr(boundary, "_create_cgroup", lambda budget: cg_dir)
+tests/runtime/test_r2_runtime_hardening.py:1108 | monkeypatch.setattr(Path, "read_text", failing_read_text)
+tests/runtime/test_r2_runtime_hardening.py:1132 | monkeypatch.setattr(subprocess, "Popen", tracking_popen)
+tests/runtime/test_r2_runtime_hardening.py:1165 | monkeypatch.setattr(subprocess, "Popen", tracking_popen)
+tests/runtime/test_r2_runtime_hardening.py:1180 | monkeypatch.setattr(boundary, "_file_digest", mock_digest)
+tests/runtime/test_r2_runtime_hardening.py:1695 | monkeypatch.setattr(cp, "_submit_internal", mock_submit_internal)
+tests/runtime/test_r2_runtime_hardening.py:1696 | monkeypatch.setattr(R, "validate_execution_lease", lambda s, l: True)
+tests/runtime/test_r2_runtime_hardening.py:1697 | monkeypatch.setattr(R, "apply_delta_observation_matches", lambda d, o: R.DeltaMatchVerdict.MATCH)
+tests/runtime/test_r2_runtime_hardening.py:1698 | monkeypatch.setattr(R, "canonical_current_state_binding", lambda s, g, b: types.SimpleNamespace())
+tests/runtime/test_r2_runtime_hardening.py:1699 | monkeypatch.setattr(R, "state_binding_digest", lambda b: R.Digest("sha256:" + "2" * 64))
+tests/runtime/test_r2_runtime_hardening.py:1700 | monkeypatch.setattr(R, "digest", lambda domain, obj: R.Digest("sha256:" + "5" * 64))
+tests/runtime/test_r2_runtime_hardening.py:1705 | monkeypatch.setattr(os, "kill", _mock_dead_proc)
+tests/runtime/test_r2_runtime_hardening.py:1711 | monkeypatch.setattr(R, "LocalObservationCollector", DummyCollector)
+tests/runtime/test_r2_runtime_hardening.py:1769 | monkeypatch.setattr(cp, "_submit_internal", mock_submit_internal)
+tests/runtime/test_r2_runtime_hardening.py:1770 | monkeypatch.setattr(R, "validate_execution_lease", lambda s, l: True)
+tests/runtime/test_r2_runtime_hardening.py:1771 | monkeypatch.setattr(R, "apply_delta_observation_matches", lambda d, o: R.DeltaMatchVerdict.MATCH)
+tests/runtime/test_r2_runtime_hardening.py:1772 | monkeypatch.setattr(R, "canonical_current_state_binding", lambda s, g, b: types.SimpleNamespace())
+tests/runtime/test_r2_runtime_hardening.py:1773 | monkeypatch.setattr(R, "state_binding_digest", lambda b: R.Digest("sha256:" + "2" * 64))
+tests/runtime/test_r2_runtime_hardening.py:1774 | monkeypatch.setattr(R, "digest", lambda domain, obj: R.Digest("sha256:" + "5" * 64))
+tests/runtime/test_r2_runtime_hardening.py:1779 | monkeypatch.setattr(os, "kill", _mock_dead_proc)
+tests/runtime/test_r2_runtime_hardening.py:1785 | monkeypatch.setattr(R, "LocalObservationCollector", DummyCollector)
+tests/runtime/test_r2_runtime_hardening.py:1812 | monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmethod(lambda pid: 2000))
+tests/runtime/test_r2_runtime_hardening.py:1829 | monkeypatch.setattr(os, "kill", mock_kill_eperm)
+tests/runtime/test_r2_runtime_hardening.py:1845 | monkeypatch.setattr(Path, "read_text", failing_read_stat)
+tests/runtime/test_r2_runtime_hardening.py:1866 | monkeypatch.setattr(boundary, "_create_cgroup", lambda budget: cg_dir)
+tests/runtime/test_r2_runtime_hardening.py:1874 | monkeypatch.setattr(Path, "write_text", failing_write_text)
+tests/runtime/test_r2_runtime_hardening.py:1893 | monkeypatch.setattr(boundary, "_create_cgroup", lambda budget: cg_dir)
+tests/runtime/test_r2_runtime_hardening.py:1894 | monkeypatch.setattr(boundary, "_remove_cgroup", lambda cg: None)
+tests/runtime/test_r2_runtime_hardening.py:1902 | monkeypatch.setattr(Path, "read_text", failing_read)
+tests/runtime/test_r2_runtime_hardening.py:1939 | monkeypatch.setattr(subprocess, "Popen", mock_popen)
+tests/runtime/test_r2_runtime_hardening.py:1955 | monkeypatch.setattr(boundary, "_create_cgroup", lambda budget: cg_dir)
+tests/runtime/test_r2_runtime_hardening.py:1960 | monkeypatch.setattr(boundary, "_remove_cgroup", failing_remove_cgroup)
+tests/runtime/test_r2_runtime_hardening.py:1976 | monkeypatch.setattr(boundary, "_create_cgroup", lambda budget: cg_dir)
+tests/runtime/test_r2_runtime_hardening.py:1981 | monkeypatch.setattr(boundary, "_remove_cgroup", failing_remove_cgroup)
+tests/runtime/test_r2_runtime_hardening.py:2006 | monkeypatch.setattr(boundary, "_command", mock_command)
+tests/runtime/test_r2_runtime_hardening.py:2007 | monkeypatch.setattr(os, "close", mock_close)
+tests/runtime/test_r2_runtime_hardening.py:2030 | monkeypatch.setattr(boundary, "_proc_start_time_ns", mock_proc_start)
+tests/runtime/test_r2_runtime_hardening.py:638 | monkeypatch.setattr(os, "killpg", mock_kill)
+tests/runtime/test_r2_runtime_hardening.py:1075 | monkeypatch.setattr(os, "killpg", mock_kill_eperm)
+tests/runtime/test_r2_runtime_hardening.py:1704 | monkeypatch.setattr(os, "killpg", _mock_dead_proc)
+tests/runtime/test_r2_runtime_hardening.py:1778 | monkeypatch.setattr(os, "killpg", _mock_dead_proc)
+tests/runtime/test_r2_runtime_hardening.py:1828 | monkeypatch.setattr(os, "killpg", mock_kill_eperm)
+tests/security/test_boundary_hardening.py:1252 | monkeypatch.setattr(subprocess, "run", spy_git_run)
+tests/security/test_boundary_hardening.py:1485 | monkeypatch.setattr(subprocess, "run", spy_run)
+tests/security/test_boundary_hardening.py:1486 | monkeypatch.setattr(subprocess, "Popen", spy_popen)
+tests/security/test_boundary_hardening.py:1605 | monkeypatch.setattr(b3, "_assert_cgroup_v2", _fail_cg)
+tests/security/test_boundary_hardening.py:1796 | monkeypatch.setattr(Path, "mkdir", mock_mkdir)
+tests/security/test_boundary_hardening.py:1834 | monkeypatch.setattr(Path, "mkdir", mock_mkdir)
+tests/security/test_boundary_hardening.py:1840 | monkeypatch.setattr(Path, "write_text", mock_write)
+tests/security/test_boundary_hardening.py:1878 | monkeypatch.setattr(Path, "mkdir", mock_mkdir)
+tests/security/test_boundary_hardening.py:1885 | monkeypatch.setattr(Path, "write_text", mock_write)
+tests/security/test_boundary_hardening.py:1917 | monkeypatch.setattr(resource, "setrlimit", mock_setrlimit)
+tests/security/test_boundary_hardening.py:979 | monkeypatch.setattr("sclass_runtime_v6_0_1.sys.platform", "linux")
+tests/security/test_boundary_hardening.py:980 | monkeypatch.setattr("sclass_runtime_v6_0_1.os.getuid", lambda: 1000, raising=False)
+tests/security/test_boundary_hardening.py:981 | monkeypatch.setattr("os.getuid", lambda: 1000, raising=False)
+tests/security/test_boundary_hardening.py:1001 | monkeypatch.setattr(os, "fstat", fake_fstat)
+tests/security/test_boundary_hardening.py:1002 | monkeypatch.setattr("sclass_runtime_v6_0_1.os.fstat", fake_fstat)
+tests/security/test_boundary_hardening.py:1014 | monkeypatch.setattr(os, "lstat", fake_lstat)
+tests/security/test_boundary_hardening.py:1015 | monkeypatch.setattr("sclass_runtime_v6_0_1.os.lstat", fake_lstat)
+tests/security/test_boundary_hardening.py:1592 | monkeypatch.setattr(b2, "_is_bwrap_functional", lambda *args, **kwargs: False)
+tests/security/test_boundary_hardening.py:1137 | monkeypatch.setattr(os, "lstat", fake_symlink_lstat)
+tests/security/test_boundary_hardening.py:1138 | monkeypatch.setattr(Path, "is_symlink", lambda self: str(self) == str(symlink_file))
+tests/security/test_boundary_hardening.py:1059 | monkeypatch.setattr(os, "lstat", fake_lstat)
+tests/security/test_boundary_hardening.py:1060 | monkeypatch.setattr("sclass_runtime_v6_0_1.os.lstat", fake_lstat)
+tests/security/test_boundary_hardening.py:1072 | monkeypatch.setattr(os, "stat", fake_stat)
+tests/security/test_boundary_hardening.py:1073 | monkeypatch.setattr("sclass_runtime_v6_0_1.os.stat", fake_stat)
+tests/security/test_boundary_hardening.py:1083 | monkeypatch.setattr(os, "fstat", fake_fstat)
+tests/security/test_boundary_hardening.py:1084 | monkeypatch.setattr("sclass_runtime_v6_0_1.os.fstat", fake_fstat)
+tests/security/test_boundary_hardening.py:1037 | monkeypatch.setattr(os, "lstat", fake_symlink_lstat)
+tests/security/test_boundary_hardening.py:1038 | monkeypatch.setattr("sclass_runtime_v6_0_1.os.lstat", fake_symlink_lstat)
+tests/security/test_boundary_hardening.py:1039 | monkeypatch.setattr(Path, "is_symlink", lambda self: str(self) == str(symlink_file))
+tests/stage_exit/test_release_exit.py:17 | monkeypatch.setattr(
+tests/stage_exit/test_release_exit.py:23 | monkeypatch.setattr(
+tests/stage_exit/test_release_exit.py:33 | monkeypatch.setattr(
+tests/stage_exit/test_release_exit.py:65 | monkeypatch.setattr(
+tests/stage_exit/test_release_exit.py:80 | monkeypatch.setattr(
+tests/test_iteration1_pre_fix.py:131 | with patch("subprocess.run", side_effect=FileNotFoundError(f"No such file or directory: '{name}'")):
+tests/test_iteration1_pre_fix.py:153 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:175 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:193 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:210 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:227 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:244 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:261 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:278 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:295 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:334 | with patch("subprocess.run", return_value=mock_res):
+tests/test_iteration1_pre_fix.py:317 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:76 | with patch("subprocess.run", side_effect=FileNotFoundError(f"{adapter.verifier_id} not found")):
+tests/verification/test_adapter_integrity.py:91 | with patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd=["test"], timeout=1.0)):
+tests/verification/test_adapter_integrity.py:112 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:136 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:162 | with patch("subprocess.run", side_effect=FileNotFoundError("binary not found")):
+tests/verification/test_adapter_integrity.py:185 | with patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd=["test"], timeout=1.0)):
+tests/verification/test_adapter_integrity.py:211 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:237 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:268 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:477 | with patch("subprocess.run", return_value=mock_bad_stderr):
+tests/verification/test_adapter_integrity.py:603 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:669 | with patch("subprocess.run", return_value=mock_json):
+tests/verification/test_adapter_integrity.py:683 | with patch("subprocess.run", return_value=mock_text):
+tests/verification/test_adapter_integrity.py:698 | with patch("subprocess.run", return_value=mock_list):
+tests/verification/test_adapter_integrity.py:306 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:335 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:364 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:398 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:438 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:466 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:501 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:525 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:549 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_adapter_integrity.py:571 | with patch("subprocess.run", return_value=mock_res):
+tests/verification/test_verification_engine.py:38 | with patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd=["pytest"], timeout=1.0)):
+tests/verification/test_verification_engine.py:51 | with patch("subprocess.run", side_effect=FileNotFoundError("ruff not found")):
+tests/verification/test_verification_engine.py:107 | with patch("subprocess.run", side_effect=FileNotFoundError("ruff missing")):

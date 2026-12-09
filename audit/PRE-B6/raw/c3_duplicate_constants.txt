@@ -1,0 +1,178 @@
+=== DUPLICATE ENUM CLASS NAMES ===
+ENUM AuthorityClass (2 defs):
+  src/sclass/product/artifacts.py:53 | members=('PROCESS_ARTIFACT', 'DOCUMENTATION', 'PROJECTION', 'GUIDANCE', 'IMPLEMENTATION_METADATA') (total=5)
+  src/sclass/product/metrics.py:40 | members=('PROCESS_ARTIFACT', 'DOCUMENTATION', 'PROJECTION', 'GUIDANCE', 'IMPLEMENTATION_METADATA') (total=5)
+
+=== ALL STATUS / ERROR / EVENT / PHASE ENUMS ACROSS CODEBASE ===
+  ArtifactClass @ src/sclass/product/artifacts.py:73 | ('DATA', 'INTERFACE', 'INVARIANT', 'STATE_CONCURRENCY', 'APPLICABLE')
+  AssessmentVerdict @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2902 | ('ACCEPT', 'REJECT', 'NEEDS_MORE_EVIDENCE')
+  AuthorityClass @ src/sclass/product/artifacts.py:53 | ('PROCESS_ARTIFACT', 'DOCUMENTATION', 'PROJECTION', 'GUIDANCE', 'IMPLEMENTATION_METADATA')
+  AuthorityClass @ src/sclass/product/metrics.py:40 | ('PROCESS_ARTIFACT', 'DOCUMENTATION', 'PROJECTION', 'GUIDANCE', 'IMPLEMENTATION_METADATA')
+  AuthorizationMode @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:750 | ('AUTO', 'HUMAN_APPROVAL', 'DUAL_APPROVAL')
+  AuthorizationState @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2021 | ('ALLOW', 'DENY')
+  BudgetLevel @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1480 | ('OBJECTIVE', 'WORK_NODE', 'ATTEMPT', 'LLM_CALL', 'VERIFICATION')
+  BudgetReservationState @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1487 | ('RESERVED', 'RELEASED', 'SETTLED', 'EXPIRED')
+  ChainStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:3959 | ('VALID', 'BROKEN_HASH', 'GAP', 'UNREADABLE')
+  Classification @ src/sclass/product/predicate_evaluator.py:62 | ('TAUTOLOGY', 'CONTRADICTORY', 'EQUIVALENT', 'TIGHTENING', 'WEAKENING', 'UNCLASSIFIED')
+  ClosureVerdict @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2867 | ('SATISFIED', 'UNSATISFIED', 'INCONCLUSIVE')
+  CommitState @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:54 | ('PROPOSED', 'PREPARED', 'RECOVERABLE', 'COMMITTED', 'ABORTED')
+  CompositionMode @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1289 | ('ALL_OF', 'ANY_OF', 'K_OF_N')
+  ConformanceVerdict @ src/sclass/qualification/conformance_runner.py:36 | ('QUALIFIED', 'UNQUALIFIED')
+  DataClassification @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:830 | ('PUBLIC', 'INTERNAL', 'CONFIDENTIAL', 'SECRET')
+  DeltaMatchVerdict @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:919 | ('MATCH', 'MISMATCH')
+  DepthLevel @ src/sclass/product/f4_lane_selection.py:83 | ('D0', 'D1', 'D2', 'D3', 'D4', 'D5')
+  EnforcementPhase @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:602 | ('PLANNING', 'AUTHORIZATION', 'EXECUTION', 'VERIFICATION', 'RELEASE')
+  EventType @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2995 | ('OBJECTIVE_CREATED', 'OBJECTIVE_REVISED', 'REQUIREMENT_DISCOVERED', 'REQUIREMENT_CONFIRMED', 'REQUIREMENT_SUPERSEDED', 'REQUIREMENT_CANCELLED', 'DECISION_CREATED', 'DECISION_OUTCOME_RECORDED', 'OBLIGATION_CREATED', 'ACCEPTANCE_CONTRACT_REVISED', 'VERIFICATION_PLAN_REVISED', 'WORKGRAPH_REVISED', 'POLICY_ACTIVATED', 'APPROVAL_RECORDED', 'WORK_ASSIGNED', 'AUTHORIZATION_GRANTED', 'AUTHORIZATION_DENIED', 'LEASE_ISSUED', 'LEASE_EXPIRED', 'LEASE_REVOKED', 'BUDGET_RESERVED', 'BUDGET_RELEASED', 'BUDGET_SETTLED', 'BUDGET_RESERVATION_EXPIRED', 'EXECUTION_INTENT', 'EXECUTION_STARTED', 'EXECUTION_COMPLETED', 'EXECUTION_CANCELLED', 'BOUNDARY_VIOLATION_DETECTED', 'MUTATION_OBSERVED', 'QUIESCENCE_PROVEN', 'VERIFIED_WORKSPACE_DELTA_RECORDED', 'VERIFICATION_STARTED', 'VERIFICATION_COMPLETED', 'EVIDENCE_ACCEPTED', 'EVIDENCE_INVALIDATED', 'ACCEPTANCE_SNAPSHOT_RECORDED', 'ASSESSMENT_CREATED', 'OBLIGATION_SATISFIED', 'WAIVER_GRANTED', 'WORK_FAILED', 'WORK_CANCELLED', 'RETRY_CONSUMED', 'BREAK_GLASS_CONSUMED', 'EXTERNAL_EFFECT_RECONCILED', 'REPAIR_PLANNED', 'ROLLBACK_STARTED', 'ROLLBACK_COMPLETED', 'ROLLBACK_FAILED', 'IN_DOUBT_DECLARED', 'IN_DOUBT_RESOLVED', 'RELEASE_EVALUATED', 'SHUTDOWN_REQUESTED', 'STATE_CHECKPOINTED', 'WORKSPACE_ROLLED_BACK', 'RETENTION_PURGED')
+  ExecutionGenerationStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:229 | ('ACTIVE', 'SUPERSEDED', 'RECONCILED')
+  FactsVerdict @ src/sclass/qualification/facts.py:77 | ('VERIFIED', 'UNVERIFIED', 'BLOCKED')
+  FailureClass @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4184 | ('VERIFICATION_FAILED', 'EXECUTION_ERROR', 'BOUNDARY_VIOLATION', 'TIMEOUT', 'LEASE_LOST', 'OBSERVATION_FAILED')
+  FreshnessState @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2769 | ('FRESH', 'STALE', 'UNKNOWN')
+  FsMode @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1705 | ('READ', 'CREATE', 'WRITE', 'DELETE', 'RENAME', 'LINK', 'METADATA', 'EXEC')
+  GateState @ src/sclass/product/gate.py:13 | ('SATISFIED', 'MISSING', 'BLOCKED_ON_HUMAN')
+  IndependenceLevel @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1239 | ('NONE', 'WEAK', 'MODERATE', 'STRONG')
+  IsolationLevel @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:755 | ('PROCESS', 'CONTAINER', 'VM')
+  KeyStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:555 | ('ACTIVE', 'ROTATED_OUT', 'REVOKED', 'EXPIRED', 'UNKNOWN')
+  LeaseState @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2127 | ('ACTIVE', 'EXPIRED', 'REVOKED', 'CONSUMED', 'CANCELLED', 'ORPHANED')
+  MetricState @ src/sclass/product/metrics.py:32 | ('AVAILABLE', 'NOT_APPLICABLE', 'UNAVAILABLE')
+  ModelCallStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4304 | ('OK', 'TIMEOUT', 'CANCELLED', 'PROVIDER_ERROR', 'SCHEMA_INVALID', 'REFUSED_POLICY', 'BUDGET_DENIED')
+  ObligationStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1132 | ('PENDING', 'READY', 'IN_PROGRESS', 'SATISFIED', 'STALE', 'INVALIDATED', 'FAILED', 'REPAIR_REQUIRED', 'BLOCKED', 'SUPERSEDED', 'WAIVED', 'CANCELLED')
+  Phase @ src/sclass/product/artifacts.py:38 | ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+  PolicyFloorVerdict @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:914 | ('MEETS', 'VIOLATES', 'NOT_EVALUABLE')
+  ProductReleaseVerdict @ src/sclass/product/registry.py:38 | ('READY', 'PARTIAL', 'BLOCKED', 'BLOCKED_ON_HUMAN')
+  ProviderErrorClass @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4313 | ('NONE', 'RATE_LIMITED', 'OVERLOADED', 'INVALID_REQUEST', 'AUTH', 'CONTENT_FILTER', 'NETWORK', 'UNKNOWN')
+  ReleaseVerdict @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4468 | ('READY', 'BLOCKED', 'NOT_EVALUABLE')
+  RequirementStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1121 | ('PROPOSED', 'CONFIRMED', 'SUPERSEDED', 'CANCELLED')
+  RestoreStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4162 | ('RESTORED_FULL', 'RESTORED_PARTIAL', 'FAILED')
+  SandboxVerdict @ src/sclass/qualification/sandbox_runner.py:29 | ('VERIFIED', 'UNVERIFIED', 'BLOCKED')
+  SideEffectStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2591 | ('OBSERVED', 'NOT_OBSERVED', 'PARTIALLY_OBSERVED', 'UNKNOWN', 'COMPENSATED', 'COMPENSATION_FAILED')
+  StateLoadStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4149 | ('FOUND', 'NOT_FOUND', 'CORRUPT', 'IO_ERROR', 'UNSUPPORTED_SCHEMA')
+  TrustLevel @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4278 | ('TRUSTED', 'UNTRUSTED')
+  ValidationVerdict @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:909 | ('PASS', 'FAIL', 'NOT_EVALUABLE')
+  VerificationStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2690 | ('PASS', 'FAIL', 'INCONCLUSIVE', 'ERROR', 'TIMEOUT', 'CANCELLED')
+  WireErrorCode @ src/sclass/mcp/wire/schemas.py:32 | ('INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'NOT_AUTHORIZED', 'STALE_BINDING', 'DUPLICATE_REQUEST', 'RESOURCE_LIMIT', 'NOT_FOUND', 'ADAPTER_UNAVAILABLE', 'BLOCKED_ON_HUMAN', 'INTERNAL_ERROR')
+  WorkNodeStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:1563 | ('PENDING', 'READY', 'BLOCKED', 'ASSIGNED', 'AUTHORIZED', 'EXECUTING', 'OBSERVING', 'VERIFYING', 'COMPLETED', 'FAILED', 'IN_DOUBT', 'CANCELLED')
+  WorkerClaimStatus @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2336 | ('CLAIMED_COMPLETE', 'CLAIMED_PARTIAL', 'CLAIMED_FAILED', 'CANCELLED', 'NO_CLAIM')
+  WorkerLifecycleState @ src/sclass/workers/harness.py:68 | ('ADMITTED', 'RUNNING', 'HEARTBEAT_OK', 'TIMED_OUT', 'CANCELLED', 'FAILED', 'RECOVERED', 'COMPLETED')
+  WorkspaceMode @ 10-CONFORMANCE/sclass_semantics_v6_0_1.py:2279 | ('READ_ONLY', 'WRITE_OVERLAY')
+
+=== DUPLICATE CONSTANT NAMES (>1 file) ===
+CONST DEFAULT_QUESTION_BATCH_CAP (2 defs across 2 files):
+  src/sclass/guidance/steppack.py:54 = 5
+  src/sclass/product/lifecycle_p11.py:31 = 5
+CONST PROTOCOL_VERSION (2 defs across 2 files):
+  src/sclass/qualification/adapters/jsonschema_adapter_v1.py:19 = '1.0'
+  src/sclass/qualification/conformance_runner.py:32 = '1.0'
+CONST QUALIFIED_EVALUATOR_BOUNDARY (36 defs across 36 files):
+  src/sclass/product/adapter_diff_spec_anchors.py:27 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/adapter_qualification_contract.py:18 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/architecture_governance.py:20 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/artifacts.py:31 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/check_registry.py:24 = 'sclass.product.check_registry'
+  src/sclass/product/context_resume_threats.py:18 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/enforcement_workspace_gate.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/erratum_issue_registry.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/execution_flow_testinput.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/f4_lane_selection.py:23 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/f8_step_pack.py:20 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/gate_cache.py:19 = 'sclass.product.gate_cache'
+  src/sclass/product/gate_evaluator.py:25 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/isolation_claims.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/knowledge_package_quarantine.py:23 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p0a.py:18 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p0b.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p11.py:19 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p1_p4.py:16 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p3a.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p3b.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p3c_p8_p10.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p5.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p6.py:16 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_p7.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/lifecycle_phase_admission.py:17 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/metrics.py:29 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/notification_skill_normalization.py:15 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/oss_qualification_playbook.py:20 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/performance_claims.py:19 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/predicate_evaluator.py:80 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/registry_adapters.py:70 = 'sclass.product.registry_adapters'
+  src/sclass/product/replay.py:14 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/stratum_sampling_compatibility.py:22 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/threat_eval_regression_gate.py:22 = 'QUALIFIED_EVALUATOR'
+  src/sclass/product/wire_session_consequential_gate.py:23 = 'QUALIFIED_EVALUATOR'
+CONST REGISTERED_WORK_TYPES (2 defs across 2 files):
+  src/sclass/product/lifecycle_p0a.py:39 = {'FEATURE', 'BUG_FIX', 'REFACTOR', 'MIGRATION_UPGRADE', 'SPIKE_RESEARCH', 'INCIDENT_HOTFIX', 'MAINTENANCE'}
+  src/sclass/product/lifecycle_p11.py:26 = {'FEATURE', 'BUG_FIX', 'REFACTOR', 'MIGRATION_UPGRADE', 'SPIKE_RESEARCH', 'INCIDENT_HOTFIX', 'MAINTENANCE'}
+CONST REPO_ROOT (3 defs across 3 files):
+  src/sclass/guidance/zero_digest_guard.py:10 = pathlib.Path(__file__).resolve().parents[3]
+  src/sclass/qualification/adapter_registry.py:27 = pathlib.Path(__file__).resolve().parents[3]
+  src/sclass/workers/kill_matrix.py:26 = pathlib.Path(__file__).resolve().parents[3]
+CONST STANDARD_LIFECYCLE_PHASES (2 defs across 2 files):
+  src/sclass/product/adapter_diff_spec_anchors.py:30 = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+  src/sclass/product/lifecycle_p0b.py:20 = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+CONST SUPPORTED_PROTOCOL_VERSIONS (2 defs across 2 files):
+  src/sclass/mcp/wire/schemas.py:11 = frozenset({'1.0', 'v1', '1.0.0'})
+  src/sclass/product/wire_session_consequential_gate.py:26 = frozenset({'1.0', 'v1', '1.0.0'})
+CONST _SHA256_HEX_RE (2 defs across 2 files):
+  src/sclass/qualification/adapter_registry.py:31 = re.compile('^[0-9a-fA-F]{64}$')
+  src/sclass/qualification/record_generator.py:24 = re.compile('^[0-9a-fA-F]{64}$')
+
+=== PHASE ID DEFINITIONS ===
+  src/sclass/guidance/steppack.py:38 | ALL_PHASES_ORDERED = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+  src/sclass/product/adapter_diff_spec_anchors.py:30 | STANDARD_LIFECYCLE_PHASES = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+  src/sclass/product/check_registry.py:61 | _RAW_PHASE_SUBCHECKS = [{'section': '§2.6', 'name': 'Profile completeness', 'class': 'M', 'proc': 'required dimension/field presence + type/sch
+  src/sclass/product/lifecycle_p0a.py:21 | STANDARD_PHASES = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+  src/sclass/product/lifecycle_p0b.py:20 | STANDARD_LIFECYCLE_PHASES = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+  src/sclass/product/lifecycle_p11.py:22 | ALL_PHASES = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+  src/sclass/product/oss_qualification_playbook.py:42 | REQUIRED_PLAYBOOK_PHASES = frozenset({'P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11'})
+  src/sclass/product/replay.py:24 | PHASE_ORDER = ('P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11')
+
+=== DIGEST / ZERO-DIGEST CONSTANTS & HELPERS ===
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:450 | def canonical_c1 
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:458 | def canonical_c1_pack 
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:486 | def canonical_c1_unpack 
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:3096 | def _is_digest_value 
+  src/sclass/guidance/provenance.py:44 | def is_nonzero_canonical_digest 
+  src/sclass/guidance/zero_digest_guard.py:46 | ZERO_DIGEST_ALLOWLIST = (AllowlistEntry(rel_path='src/sclass/reference_impl/worker.py', classification='REJECTION-CHECK', justification='Rejects
+  src/sclass/guidance/zero_digest_guard.py:117 | def _lf_sha256 
+  src/sclass/guidance/zero_digest_guard.py:121 | def scan_zero_digests 
+  src/sclass/guidance/zero_digest_guard.py:204 | def verify_zero_digest_guard 
+  src/sclass/mcp/wire/schemas.py:341 | def canonical_json_bytes 
+  src/sclass/product/audit_export.py:27 | def _canonical_json 
+  src/sclass/product/audit_export.py:31 | def _compute_bundle_sha256 
+  src/sclass/product/registry_adapters.py:106 | def _guidance_sha256 
+  src/sclass/product/registry_table.py:13 | V3_CSV_SHA256 = '11311b886c2751e6c8182bc2356167b31161720cd9d23a82fbd14c54c3f61270'
+  src/sclass/product/registry_table.py:14 | GENERATOR_SHA256 = '59c966156274eb1c3b549ba618da8bb3009d5db90928d85ca6d355722246743d'
+  src/sclass/qualification/adapter_registry.py:31 | _SHA256_HEX_RE = re.compile('^[0-9a-fA-F]{64}$')
+  src/sclass/qualification/adapter_registry.py:86 | def _is_valid_digest 
+  src/sclass/qualification/f10_validation.py:49 | def canonical_json 
+  src/sclass/qualification/f10_validation.py:53 | def compute_sha256_json 
+  src/sclass/qualification/facts.py:71 | _SHA256_RE = re.compile('^(?:sha256:)?([0-9a-fA-F]{64})$')
+  src/sclass/qualification/facts.py:73 | _COMMIT_SHA256_RE = re.compile('sha256:([0-9a-fA-F]{64})(?:$|[^0-9a-fA-F])')
+  src/sclass/qualification/facts.py:183 | def _is_valid_sha256 
+  src/sclass/qualification/record_generator.py:24 | _SHA256_HEX_RE = re.compile('^[0-9a-fA-F]{64}$')
+  src/sclass/qualification/record_generator.py:46 | def compute_record_generator_sha256 
+  src/sclass/qualification/record_generator.py:52 | def _is_valid_sha256_hex 
+  src/sclass/qualification/sandbox_runner.py:26 | _VALID_SHA256_RE = re.compile('^[0-9a-fA-F]{64}$')
+  src/sclass/verification/engine.py:67 | def compute_sha256 
+  src/sclass/workspace/mechanisms.py:55 | def _sha256_bytes 
+
+=== ERROR CODE DEFINITIONS ===
+
+=== SCHEMA / PROTOCOL VERSION DEFINITIONS ===
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:3054 | EVENT_SCHEMA_VERSION = 1
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:3055 | STATE_SCHEMA_VERSION = 1
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:3056 | POLICY_SCHEMA_VERSION = 1
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:3057 | COMMIT_SCHEMA_VERSION = 2
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:3058 | REDUCER_VERSION = '6.0.1'
+  10-CONFORMANCE/sclass_semantics_v6_0_1.py:3063 | SCHEMA_VERSIONS = {'event': EVENT_SCHEMA_VERSION, 'state': STATE_SCHEMA_VERSION, 'policy': POLICY_SCHEMA_VERSION, 'commit': COMMIT_SCHEMA_
+  src/sclass/mcp/wire/schemas.py:11 | SUPPORTED_PROTOCOL_VERSIONS = frozenset({'1.0', 'v1', '1.0.0'})
+  src/sclass/mcp/wire/schemas.py:12 | DEFAULT_PROTOCOL_VERSION = '1.0'
+  src/sclass/product/f8_step_pack.py:23 | DEFAULT_COMPILER_VERSION = 'C1'
+  src/sclass/product/wire_session_consequential_gate.py:26 | SUPPORTED_PROTOCOL_VERSIONS = frozenset({'1.0', 'v1', '1.0.0'})
+  src/sclass/qualification/adapters/jsonschema_adapter_v1.py:19 | PROTOCOL_VERSION = '1.0'
+  src/sclass/qualification/conformance_runner.py:32 | PROTOCOL_VERSION = '1.0'
+  src/sclass/qualification/facts.py:74 | _VERSION_RE = re.compile('^v?(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:[a-zA-Z0-9._+-]*)?$')
+  src/sclass/version.py:14 | PRODUCT_VERSION = '6.0.2'
+  src/sclass/version.py:15 | KERNEL_BASELINE_VERSION = '6.0.1'
+  src/sclass/version.py:18 | VERSION = PRODUCT_VERSION
+  src/sclass/version.py:20 | AUTHORITATIVE_VERSION_CONTRACT = {'product_version': PRODUCT_VERSION, 'kernel_baseline_version': KERNEL_BASELINE_VERSION, 'package_name': 'sclass', 'plug

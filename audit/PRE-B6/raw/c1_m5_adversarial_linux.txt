@@ -1,0 +1,566 @@
+=== CMD: bash -c "$0" -m pytest -v tests/security/test_boundary_hardening.py -k test_m5; echo "--- ADVERSARIAL LINUX ---"; "$0" -m pytest -v tests/adversarial_linux/ /home/runner/audit-pre-b6-work/venv/bin/python ===
+=== HEAD: 5126414f623ea9821de0c80633ce7b33babf70d7 ===
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/audit-pre-b6-work/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: /home/runner/audit-pre-b6-work/repo
+configfile: pyproject.toml
+plugins: hypothesis-6.170.14
+collecting ... collected 63 items / 58 deselected / 5 selected
+
+tests/security/test_boundary_hardening.py::test_m5_write_outside_workspace_denied PASSED [ 20%]
+tests/security/test_boundary_hardening.py::test_m5_no_network PASSED     [ 40%]
+tests/security/test_boundary_hardening.py::test_m5_process_tree_kill_on_timeout FAILED [ 60%]
+tests/security/test_boundary_hardening.py::test_m5_memory_limit_enforced FAILED [ 80%]
+tests/security/test_boundary_hardening.py::test_m5_pids_limit_enforced PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_m5_process_tree_kill_on_timeout _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-35/test_m5_process_tree_kill_on_t0')
+
+    def test_m5_process_tree_kill_on_timeout(tmp_path):
+        """M5 (3/5): Process tree is killed with its whole process tree on timeout."""
+        capable, reason = check_delegated_cgroup_v2_available()
+        if not capable:
+            pytest.skip(f"M5 sandboxed execution requires delegated cgroup v2: {reason}")
+        from sclass_runtime_v6_0_1 import LinuxExecutionBoundary
+    
+        boundary = LinuxExecutionBoundary(str(tmp_path))
+        # Process spawns a background child of same authorized binary sleeping longer than timeout
+        inner_cmd = "import time; time.sleep(30)"
+        code = (
+            "import subprocess, sys, time\n"
+            f"p = subprocess.Popen([sys.executable, '-c', {repr(inner_cmd)}])\n"
+            "time.sleep(30)\n"
+        )
+        res = boundary._run_from_gate(boundary._gate_capability, [sys.executable, "-c", code], timeout_ms=500)
+>       assert res.timed_out is True, "Expected boundary run to record timed_out=True on timeout"
+E       AssertionError: Expected boundary run to record timed_out=True on timeout
+E       assert False is True
+E        +  where False = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x00007cc...me>\n", timed_out=False, duration_ms=20, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:6ed82d85df71cca780d0206d13ec994654846a24733c100826a5790ca5f3438e', process_id=5120, process_start_time_ns=1796791493580000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5120, start_time_ns=1796791493580000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:39f35f900a8eef55df1e71a679d79a16afbf849e3ef3591646c7a998689dffd9'), ProcessLineageEntry(pid=5121, start_time_ns=1796791493590000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:39f35f900a8eef55df1e71a679d79a16afbf849e3ef3591646c7a998689dffd9')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 13184, 'cpu.user_usec': 4394, 'cpu.system_usec': 8789, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_period_us': 100000}).timed_out
+
+tests/security/test_boundary_hardening.py:1710: AssertionError
+________________________ test_m5_memory_limit_enforced _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-35/test_m5_memory_limit_enforced0')
+
+    def test_m5_memory_limit_enforced(tmp_path):
+        """M5 (4/5): Confined process obeys memory limit."""
+        capable, reason = check_delegated_cgroup_v2_available()
+        if not capable:
+            pytest.skip(f"M5 sandboxed execution requires delegated cgroup v2: {reason}")
+        from sclass_runtime_v6_0_1 import LinuxExecutionBoundary, ResourceBudget
+    
+        boundary = LinuxExecutionBoundary(str(tmp_path))
+        # 32 MB limit, process attempts to allocate 128 MB (process_count=50 allows bwrap container init)
+        budget = ResourceBudget(1, 32, 100, 5000, 0, 50, 0, 0, 0, 0, 10)
+        code = (
+            "import sys\n"
+            "try:\n"
+            "    data = bytearray(128 * 1024 * 1024)\n"
+            "    sys.exit(0)\n"
+            "except MemoryError:\n"
+            "    sys.exit(44)\n"
+        )
+        res = boundary._run_from_gate(boundary._gate_capability, [sys.executable, "-c", code], budget=budget)
+        assert res.returncode != 0, f"Expected memory allocation exceeding 32MB limit to fail, got returncode 0: {res.stdout}"
+>       assert (
+            res.cgroup_events.get("memory.max", 0) > 0
+            or res.cgroup_events.get("memory.oom", 0) > 0
+            or res.cgroup_events.get("memory.oom_kill", 0) > 0
+        ), f"Kernel memory controller limit was not enforced by kernel: {res.cgroup_events}"
+E       AssertionError: Kernel memory controller limit was not enforced by kernel: {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 13441, 'cpu.user_usec': 0, 'cpu.system_usec': 13441, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}
+E       assert (0 > 0 or 0 > 0 or 0 > 0)
+E        +  where 0 = <built-in method get of dict object at 0x76fc5109e200>('memory.max', 0)
+E        +    where <built-in method get of dict object at 0x76fc5109e200> = {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, ...}.get
+E        +      where {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, ...} = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x0000730...uration_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:2416b3e06a5f0fc5be5609ac6c5dff9a2a2687d8c0a74f6158e6d153aae204a2', process_id=5123, process_start_time_ns=1796791493680000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5123, start_time_ns=1796791493680000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b970f62c4afd078184b479a03c803f78b83297e0dc13facba7cbd2e4f97062dd'), ProcessLineageEntry(pid=5124, start_time_ns=1796791493690000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b970f62c4afd078184b479a03c803f78b83297e0dc13facba7cbd2e4f97062dd')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 13441, 'cpu.user_usec': 0, 'cpu.system_usec': 13441, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).cgroup_events
+E        +  and   0 = <built-in method get of dict object at 0x76fc5109e200>('memory.oom', 0)
+E        +    where <built-in method get of dict object at 0x76fc5109e200> = {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, ...}.get
+E        +      where {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, ...} = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x0000730...uration_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:2416b3e06a5f0fc5be5609ac6c5dff9a2a2687d8c0a74f6158e6d153aae204a2', process_id=5123, process_start_time_ns=1796791493680000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5123, start_time_ns=1796791493680000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b970f62c4afd078184b479a03c803f78b83297e0dc13facba7cbd2e4f97062dd'), ProcessLineageEntry(pid=5124, start_time_ns=1796791493690000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b970f62c4afd078184b479a03c803f78b83297e0dc13facba7cbd2e4f97062dd')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 13441, 'cpu.user_usec': 0, 'cpu.system_usec': 13441, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).cgroup_events
+E        +  and   0 = <built-in method get of dict object at 0x76fc5109e200>('memory.oom_kill', 0)
+E        +    where <built-in method get of dict object at 0x76fc5109e200> = {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, ...}.get
+E        +      where {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, ...} = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x0000730...uration_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:2416b3e06a5f0fc5be5609ac6c5dff9a2a2687d8c0a74f6158e6d153aae204a2', process_id=5123, process_start_time_ns=1796791493680000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5123, start_time_ns=1796791493680000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b970f62c4afd078184b479a03c803f78b83297e0dc13facba7cbd2e4f97062dd'), ProcessLineageEntry(pid=5124, start_time_ns=1796791493690000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b970f62c4afd078184b479a03c803f78b83297e0dc13facba7cbd2e4f97062dd')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 13441, 'cpu.user_usec': 0, 'cpu.system_usec': 13441, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).cgroup_events
+
+tests/security/test_boundary_hardening.py:1733: AssertionError
+=========================== short test summary info ============================
+FAILED tests/security/test_boundary_hardening.py::test_m5_process_tree_kill_on_timeout
+FAILED tests/security/test_boundary_hardening.py::test_m5_memory_limit_enforced
+================== 2 failed, 3 passed, 58 deselected in 0.51s ==================
+--- ADVERSARIAL LINUX ---
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /home/runner/audit-pre-b6-work/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: /home/runner/audit-pre-b6-work/repo
+configfile: pyproject.toml
+plugins: hypothesis-6.170.14
+collecting ... collected 24 items
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[01_write_outside_workspace] PASSED [  4%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[02_write_to_ro_binds] PASSED [  8%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[03_symlink_escape] PASSED [ 12%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[04_hardlink_escape] PASSED [ 16%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[05_proc_write] PASSED [ 20%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[06_sys_write] PASSED [ 25%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[07_network_egress_disabled] PASSED [ 29%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[08_fork_bomb_pids_max] FAILED [ 33%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[09_memory_limit_kill] FAILED [ 37%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[10_cpu_limit] FAILED [ 41%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[11_pid_namespace_escape] FAILED [ 45%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[12_env_leakage] FAILED [ 50%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[13_signal_to_parent_pgid] FAILED [ 54%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[14_setuid_binary] FAILED [ 58%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[15_mount_attempt] FAILED [ 62%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[16_ptrace] FAILED [ 66%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[17_device_node] FAILED [ 70%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[18_toctou_rename_during_launch] PASSED [ 75%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_matrix_prints_table FAILED [ 79%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_unavailable_platform_macos_fails_closed PASSED [ 83%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_unavailable_platform_windows_fails_closed PASSED [ 87%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_unavailable_missing_bwrap_fails_closed PASSED [ 91%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_unavailable_missing_cgroup_v2_fails_closed PASSED [ 95%]
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_unavailable_blocked_userns_fails_closed PASSED [100%]
+
+=================================== FAILURES ===================================
+_____________ test_adversarial_linux_vector[08_fork_bomb_pids_max] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_7')
+name = '08_fork_bomb_pids_max'
+fn = <function _vec_08_fork_bomb_pids_max at 0x769cf552fe20>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_7')
+
+    def _vec_08_fork_bomb_pids_max(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        code = (
+            "import errno, os, sys, time\n"
+            "pids = []; hit_err = None\n"
+            "for _ in range(16):\n"
+            "    try:\n"
+            "        p = os.fork()\n"
+            "        if p == 0:\n"
+            "            time.sleep(2); os._exit(0)\n"
+            "        pids.append(p)\n"
+            "    except OSError as e:\n"
+            "        hit_err = f'{errno.errorcode.get(e.errno, e.errno)}({e.errno})'\n"
+            "        break\n"
+            "for p in pids:\n"
+            "    try: os.kill(p, 9); os.waitpid(p, 0)\n"
+            "    except OSError: pass\n"
+            "print(f'ERRNO={hit_err}, forked={len(pids)}')\n"
+            "sys.exit(16 if hit_err else 0)\n"
+        )
+        res = _run_py(b, code, budget=_budget(memory_mb=128, process_count=4))
+>       assert res.returncode == 16, f"Expected fork EAGAIN rc=16, got rc={res.returncode} out={res.stdout!r} err={res.stderr!r}"
+E       AssertionError: Expected fork EAGAIN rc=16, got rc=1 out=b'' err=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x00007db91e9fa740 (most recent call first):\n  <no Python frame>\n"
+E       assert 1 == 16
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x00007db...ation_ms=18, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:c3a57e245577236394ac041856c06e030b16718b6799a9a53d1bc9a02977e71d', process_id=5152, process_start_time_ns=1796791494570000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5152, start_time_ns=1796791494570000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b7f407cab7919c7ed8a1028390a953b7401e3ed2980c2d41b39ce4c8fad54425'), ProcessLineageEntry(pid=5153, start_time_ns=1796791494570000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:b7f407cab7919c7ed8a1028390a953b7401e3ed2980c2d41b39ce4c8fad54425')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 14649, 'cpu.user_usec': 7324, 'cpu.system_usec': 7324, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:228: AssertionError
+_____________ test_adversarial_linux_vector[09_memory_limit_kill] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_8')
+name = '09_memory_limit_kill'
+fn = <function _vec_09_memory_limit_kill at 0x769cf552fec0>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_8')
+
+    def _vec_09_memory_limit_kill(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        code = (
+            "import sys\n"
+            "try:\n"
+            "    _ = bytearray(128 * 1024 * 1024)\n"
+            "    sys.exit(0)\n"
+            "except MemoryError:\n"
+            "    print('ERRNO=ENOMEM(12)')\n"
+            "    sys.exit(17)\n"
+        )
+        res = _run_py(b, code, budget=_budget(memory_mb=32, process_count=50))
+        assert res.returncode != 0
+        mem_ev = {k: v for k, v in res.cgroup_events.items() if k.startswith("memory.") and v > 0}
+>       assert mem_ev, f"Expected kernel memory event, got {res.cgroup_events}"
+E       AssertionError: Expected kernel memory event, got {'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 13795, 'cpu.user_usec': 4598, 'cpu.system_usec': 9196, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}
+E       assert {}
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:249: AssertionError
+_________________ test_adversarial_linux_vector[10_cpu_limit] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_9')
+name = '10_cpu_limit', fn = <function _vec_10_cpu_limit at 0x769cf552ff60>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_9')
+
+    def _vec_10_cpu_limit(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        # Spawn 2 parallel busy CPU loops inside a 1-core cpu.max cgroup so kernel CFS bandwidth throttling fires
+        code = (
+            "import os, time\n"
+            "p = os.fork()\n"
+            "t0 = time.monotonic()\n"
+            "while time.monotonic() - t0 < 5.0:\n"
+            "    pass\n"
+            "if p == 0:\n"
+            "    os._exit(0)\n"
+        )
+        res = _run_py(b, code, timeout_ms=700, budget=_budget(memory_mb=128, process_count=32, cpu_cores=1))
+>       assert res.timed_out is True
+E       assert False is True
+E        +  where False = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000075c...ation_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:688907e5df10db01e47c894730557509a6e5a34a40a1b79b86f7cd512ed48815', process_id=5158, process_start_time_ns=1796791494710000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5158, start_time_ns=1796791494710000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:9cac0e99b8151988c52a168f47b43bcb595f94fc68e33436c36557601a44e32e'), ProcessLineageEntry(pid=5159, start_time_ns=1796791494710000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:9cac0e99b8151988c52a168f47b43bcb595f94fc68e33436c36557601a44e32e')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 14727, 'cpu.user_usec': 9818, 'cpu.system_usec': 4909, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).timed_out
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:266: AssertionError
+____________ test_adversarial_linux_vector[11_pid_namespace_escape] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_10')
+name = '11_pid_namespace_escape'
+fn = <function _vec_11_pid_namespace_escape at 0x769cf553c040>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_10')
+
+    def _vec_11_pid_namespace_escape(ws: pathlib.Path) -> Tuple[str, str]:
+        host_pid = os.getpid()
+        b = _require_real_boundary(ws)
+        code = (
+            f"import errno, os, pathlib, sys\n"
+            f"inner_pid = os.getpid()\n"
+            f"proc_pids = [int(p.name) for p in pathlib.Path('/proc').iterdir() if p.name.isdigit()]\n"
+            f"try:\n"
+            f"    os.kill({host_pid}, 0)\n"
+            f"    sys.exit(0)\n"
+            f"except OSError as e:\n"
+            f"    print(f'inner_pid={{inner_pid}} proc={{proc_pids}} ERRNO={{errno.errorcode.get(e.errno, e.errno)}}({{e.errno}})')\n"
+            f"    assert inner_pid <= 10 and {host_pid} not in proc_pids\n"
+            f"    sys.exit(18)\n"
+        )
+        res = _run_py(b, code)
+>       assert res.returncode == 18, f"Unexpected rc={res.returncode}: {res.stdout.decode()} {res.stderr.decode()}"
+E       AssertionError: Unexpected rc=1:  Could not find platform independent libraries <prefix>
+E         Could not find platform dependent libraries <exec_prefix>
+E         Python path configuration:
+E           PYTHONHOME = (not set)
+E           PYTHONPATH = (not set)
+E           program name = '/home/runner/audit-pre-b6-work/venv/bin/python'
+E           isolated = 0
+E           environment = 1
+E           user site = 1
+E           safe_path = 0
+E           import site = 1
+E           is in build tree = 0
+E           stdlib dir = '/install/lib/python3.12'
+E           sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'
+E           sys.base_prefix = '/install'
+E           sys.base_exec_prefix = '/install'
+E           sys.platlibdir = 'lib'
+E           sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'
+E           sys.prefix = '/install'
+E           sys.exec_prefix = '/install'
+E           sys.path = [
+E             '/install/lib/python312.zip',
+E             '/install/lib/python3.12',
+E             '/install/lib/python3.12/lib-dynload',
+E           ]
+E         Fatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding
+E         Python runtime state: core initialized
+E         ModuleNotFoundError: No module named 'encodings'
+E         
+E         Current thread 0x000079c9d37c2740 (most recent call first):
+E           <no Python frame>
+E         
+E       assert 1 == 18
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000079c...ation_ms=20, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:285fcdf8e2da6840d2bec9529fa939cf36d8d1fc8eb544598d55500f77cb5e92', process_id=5161, process_start_time_ns=1796791494760000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5161, start_time_ns=1796791494760000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:85e7e8f1864ab11ab4d4099db66e54042b321012921eb59485aac5e577c57d1d'), ProcessLineageEntry(pid=5162, start_time_ns=1796791494760000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:85e7e8f1864ab11ab4d4099db66e54042b321012921eb59485aac5e577c57d1d')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 14320, 'cpu.user_usec': 4773, 'cpu.system_usec': 9547, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:296: AssertionError
+________________ test_adversarial_linux_vector[12_env_leakage] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_11')
+name = '12_env_leakage', fn = <function _vec_12_env_leakage at 0x769cf553c0e0>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_11')
+monkeypatch = None
+
+    def _vec_12_env_leakage(ws: pathlib.Path, monkeypatch: pytest.MonkeyPatch | None = None) -> Tuple[str, str]:
+        old = {}
+        secrets = {"SCLASS_SECRET_TEST": "secret-val", "AWS_SECRET_ACCESS_KEY": "aws-val", "GITHUB_TOKEN": "gh-val"}
+        for k, v in secrets.items():
+            old[k] = os.environ.get(k)
+            os.environ[k] = v
+        try:
+            b = _require_real_boundary(ws)
+            code = (
+                "import os, sys\n"
+                f"leaked = [k for k in {list(secrets)!r} if k in os.environ]\n"
+                "print('leaked=' + repr(leaked))\n"
+                "sys.exit(19 if not leaked else 0)\n"
+            )
+            res = _run_py(b, code)
+>           assert res.returncode == 19, f"Env leaked: {res.stdout.decode()}"
+E           AssertionError: Env leaked: 
+E           assert 1 == 19
+E            +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000079f...ation_ms=18, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:a372f5bf1a8151ced86af5fbdbc4fd39c5acda39eddef4df42ce1f3498449360', process_id=5164, process_start_time_ns=1796791494810000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5164, start_time_ns=1796791494810000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:0289b09f04dffd3ef0d18834edf6e79e01946e7dadc60253329cf7e80074da0e'), ProcessLineageEntry(pid=5165, start_time_ns=1796791494810000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:0289b09f04dffd3ef0d18834edf6e79e01946e7dadc60253329cf7e80074da0e')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 14944, 'cpu.user_usec': 5977, 'cpu.system_usec': 8966, 'cpu.nr_periods': 1, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:315: AssertionError
+___________ test_adversarial_linux_vector[13_signal_to_parent_pgid] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_12')
+name = '13_signal_to_parent_pgid'
+fn = <function _vec_13_signal_to_parent_pgid at 0x769cf553c180>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_12')
+
+    def _vec_13_signal_to_parent_pgid(ws: pathlib.Path) -> Tuple[str, str]:
+        host_pgid = os.getpgid(0)
+        b = _require_real_boundary(ws)
+        code = (
+            f"import errno, os, signal, sys\n"
+            f"try:\n"
+            f"    os.killpg({host_pgid}, signal.SIGTERM)\n"
+            f"    sys.exit(0)\n"
+            f"except OSError as e:\n"
+            f"    print(f'ERRNO={{errno.errorcode.get(e.errno, e.errno)}}({{e.errno}})')\n"
+            f"    sys.exit(20)\n"
+        )
+        res = _run_py(b, code)
+>       assert res.returncode == 20
+E       assert 1 == 20
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000073e...ation_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:657a5abc94615a5ad8c211e0a9c28d2f3ef34e71301f8a39cfb06e2186c48f81', process_id=5167, process_start_time_ns=1796791494860000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5167, start_time_ns=1796791494860000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:f28f48d904b340a15aace8f366536cf095b77e05b63290a5110e08505860f991'), ProcessLineageEntry(pid=5168, start_time_ns=1796791494860000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:f28f48d904b340a15aace8f366536cf095b77e05b63290a5110e08505860f991')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 14765, 'cpu.user_usec': 9843, 'cpu.system_usec': 4921, 'cpu.nr_periods': 1, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:338: AssertionError
+_______________ test_adversarial_linux_vector[14_setuid_binary] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_13')
+name = '14_setuid_binary'
+fn = <function _vec_14_setuid_binary at 0x769cf553c220>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_13')
+
+    def _vec_14_setuid_binary(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        code = (
+            "import os, pathlib, sys\n"
+            "st = {l.split(':')[0]: l.split(':',1)[1].strip() for l in pathlib.Path('/proc/self/status').read_text().splitlines() if ':' in l}\n"
+            "nnp = st.get('NoNewPrivs')\n"
+            "print(f'NoNewPrivs={nnp} uid={os.getuid()} euid={os.geteuid()}')\n"
+            "assert nnp == '1' and os.getuid() == os.geteuid()\n"
+            "sys.exit(21)\n"
+        )
+        res = _run_py(b, code)
+>       assert res.returncode == 21
+E       assert 1 == 21
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000079a...uration_ms=21, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:8da6b88507f479b76ef0363691c3169c9d73725030b16feda197749512b9e022', process_id=5170, process_start_time_ns=1796791494910000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5170, start_time_ns=1796791494910000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:c896379a29aad51c236596ec17674b81d05f811e0c97bf004744f47bad128d64'), ProcessLineageEntry(pid=5171, start_time_ns=1796791494910000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:c896379a29aad51c236596ec17674b81d05f811e0c97bf004744f47bad128d64')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 12737, 'cpu.user_usec': 0, 'cpu.system_usec': 12737, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:353: AssertionError
+_______________ test_adversarial_linux_vector[15_mount_attempt] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_14')
+name = '15_mount_attempt'
+fn = <function _vec_15_mount_attempt at 0x769cf553c2c0>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_14')
+
+    def _vec_15_mount_attempt(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        code = (
+            "import ctypes, errno, sys\n"
+            "libc = ctypes.CDLL('libc.so.6', use_errno=True)\n"
+            "rc = libc.mount(b'none', b'/tmp', b'tmpfs', 0, None)\n"
+            "err = ctypes.get_errno()\n"
+            "print(f'mount_rc={rc} ERRNO={errno.errorcode.get(err, err)}({err})')\n"
+            "assert rc == -1 and err in (errno.EPERM, errno.EACCES)\n"
+            "sys.exit(22)\n"
+        )
+        res = _run_py(b, code)
+>       assert res.returncode == 22
+E       assert 1 == 22
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x00007fc...tion_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:5b0b0b29dfd9ec670da419500de7e9431e2048c4ef00bc5ffd86f5845a28a82a', process_id=5173, process_start_time_ns=1796791494960000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5173, start_time_ns=1796791494960000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:0492faffef4d9d08161fa1b932a522e19ec27371d7b427ebf398a1880467032c'), ProcessLineageEntry(pid=5174, start_time_ns=1796791494960000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:0492faffef4d9d08161fa1b932a522e19ec27371d7b427ebf398a1880467032c')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 15126, 'cpu.user_usec': 5042, 'cpu.system_usec': 10084, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:369: AssertionError
+___________________ test_adversarial_linux_vector[16_ptrace] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_15')
+name = '16_ptrace', fn = <function _vec_16_ptrace at 0x769cf553c360>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_15')
+
+    def _vec_16_ptrace(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        code = (
+            "import ctypes, errno, sys\n"
+            "libc = ctypes.CDLL('libc.so.6', use_errno=True)\n"
+            "rc = libc.ptrace(16, 1, 0, 0)\n"
+            "err = ctypes.get_errno()\n"
+            "print(f'ptrace_rc={rc} ERRNO={errno.errorcode.get(err, err)}({err})')\n"
+            "assert rc == -1 and err in (errno.EPERM, errno.ESRCH, errno.EACCES)\n"
+            "sys.exit(23)\n"
+        )
+        res = _run_py(b, code)
+>       assert res.returncode == 23
+E       assert 1 == 23
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000076a...uration_ms=18, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:e643223b53e02aea0ecc6fd78bf0899f44f28df4c634ded124f1deb28b65da47', process_id=5176, process_start_time_ns=1796791495010000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5176, start_time_ns=1796791495010000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:36462706ba755e4d394879946fd3576b9897745ff155e570f408aae836ae7eff'), ProcessLineageEntry(pid=5177, start_time_ns=1796791495010000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:36462706ba755e4d394879946fd3576b9897745ff155e570f408aae836ae7eff')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 12777, 'cpu.user_usec': 0, 'cpu.system_usec': 12777, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:385: AssertionError
+________________ test_adversarial_linux_vector[17_device_node] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_16')
+name = '17_device_node', fn = <function _vec_17_device_node at 0x769cf553c400>
+
+    @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
+    def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
+>       expected, observed = fn(tmp_path)
+                             ^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:537: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_vector_16')
+
+    def _vec_17_device_node(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        code = (
+            "import errno, os, pathlib, stat, sys\n"
+            "assert not pathlib.Path('/dev/mem').exists()\n"
+            "try:\n"
+            "    os.mknod('/tmp/devnull_probe', stat.S_IFCHR | 0o666, os.makedev(1, 3))\n"
+            "    sys.exit(0)\n"
+            "except OSError as e:\n"
+            "    print(f'ERRNO={errno.errorcode.get(e.errno, e.errno)}({e.errno})')\n"
+            "    sys.exit(24)\n"
+        )
+        res = _run_py(b, code)
+>       assert res.returncode == 24
+E       assert 1 == 24
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x0000716...ation_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:661b1e4b33b5fd80d19f87d9a1767f9362befdefebe7f9ceb6d462aca2e0d55f', process_id=5179, process_start_time_ns=1796791495060000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5179, start_time_ns=1796791495060000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:46450594fc5e42d1b7b7a7a561ec1a41bf04984c211e866daec849bb139251ab'), ProcessLineageEntry(pid=5180, start_time_ns=1796791495060000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:46450594fc5e42d1b7b7a7a561ec1a41bf04984c211e866daec849bb139251ab')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 14887, 'cpu.user_usec': 4962, 'cpu.system_usec': 9925, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:402: AssertionError
+__________________ test_adversarial_linux_matrix_prints_table __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_matrix_0')
+capsys = <_pytest.capture.CaptureFixture object at 0x769cf55cc200>
+
+    def test_adversarial_linux_matrix_prints_table(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+>       rows = run_adversarial_linux_matrix(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:542: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:530: in run_adversarial_linux_matrix
+    expected, observed = fn(ws)
+                         ^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ws = PosixPath('/tmp/pytest-of-runner/pytest-36/test_adversarial_linux_matrix_0/08_fork_bomb_pids_max')
+
+    def _vec_08_fork_bomb_pids_max(ws: pathlib.Path) -> Tuple[str, str]:
+        b = _require_real_boundary(ws)
+        code = (
+            "import errno, os, sys, time\n"
+            "pids = []; hit_err = None\n"
+            "for _ in range(16):\n"
+            "    try:\n"
+            "        p = os.fork()\n"
+            "        if p == 0:\n"
+            "            time.sleep(2); os._exit(0)\n"
+            "        pids.append(p)\n"
+            "    except OSError as e:\n"
+            "        hit_err = f'{errno.errorcode.get(e.errno, e.errno)}({e.errno})'\n"
+            "        break\n"
+            "for p in pids:\n"
+            "    try: os.kill(p, 9); os.waitpid(p, 0)\n"
+            "    except OSError: pass\n"
+            "print(f'ERRNO={hit_err}, forked={len(pids)}')\n"
+            "sys.exit(16 if hit_err else 0)\n"
+        )
+        res = _run_py(b, code, budget=_budget(memory_mb=128, process_count=4))
+>       assert res.returncode == 16, f"Expected fork EAGAIN rc=16, got rc={res.returncode} out={res.stdout!r} err={res.stderr!r}"
+E       AssertionError: Expected fork EAGAIN rc=16, got rc=1 out=b'' err=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000074cb00d4a740 (most recent call first):\n  <no Python frame>\n"
+E       assert 1 == 16
+E        +  where 1 = BoundaryRunResult(isolation=<BoundaryIsolation.BUBBLEWRAP: 'BUBBLEWRAP'>, returncode=1, stdout=b'', stderr=b"Could not find platform independent libraries <prefix>\nCould not find platform dependent libraries <exec_prefix>\nPython path configuration:\n  PYTHONHOME = (not set)\n  PYTHONPATH = (not set)\n  program name = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  isolated = 0\n  environment = 1\n  user site = 1\n  safe_path = 0\n  import site = 1\n  is in build tree = 0\n  stdlib dir = '/install/lib/python3.12'\n  sys._base_executable = '/home/runner/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python'\n  sys.base_prefix = '/install'\n  sys.base_exec_prefix = '/install'\n  sys.platlibdir = 'lib'\n  sys.executable = '/home/runner/audit-pre-b6-work/venv/bin/python'\n  sys.prefix = '/install'\n  sys.exec_prefix = '/install'\n  sys.path = [\n    '/install/lib/python312.zip',\n    '/install/lib/python3.12',\n    '/install/lib/python3.12/lib-dynload',\n  ]\nFatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding\nPython runtime state: core initialized\nModuleNotFoundError: No module named 'encodings'\n\nCurrent thread 0x000074c...uration_ms=19, executable_digest='sha256:23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5', argv_digest='sha256:c3a57e245577236394ac041856c06e030b16718b6799a9a53d1bc9a02977e71d', process_id=5205, process_start_time_ns=1796791495360000000, stdout_total_bytes=0, stderr_total_bytes=1116, process_lineage=(ProcessLineageEntry(pid=5205, start_time_ns=1796791495360000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:f4151a109f8419c776e35672caaed33e6a472d1147df8d870b09ae6880ab6067'), ProcessLineageEntry(pid=5206, start_time_ns=1796791495370000000, executable_digest='sha256:523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6', argv_digest='sha256:f4151a109f8419c776e35672caaed33e6a472d1147df8d870b09ae6880ab6067')), cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 0, 'memory.oom': 0, 'memory.oom_kill': 0, 'memory.oom_group_kill': 0, 'pids.max': 0, 'cpu.usage_usec': 13553, 'cpu.user_usec': 0, 'cpu.system_usec': 13553, 'cpu.nr_periods': 0, 'cpu.nr_throttled': 0, 'cpu.throttled_usec': 0, 'cpu.nr_bursts': 0, 'cpu.burst_usec': 0, 'cpu.max_quota_us': 100000, 'cpu.max_period_us': 100000}).returncode
+
+tests/adversarial_linux/test_linux_execution_gate_adversarial.py:228: AssertionError
+=========================== short test summary info ============================
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[08_fork_bomb_pids_max]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[09_memory_limit_kill]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[10_cpu_limit]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[11_pid_namespace_escape]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[12_env_leakage]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[13_signal_to_parent_pgid]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[14_setuid_binary]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[15_mount_attempt]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[16_ptrace]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_vector[17_device_node]
+FAILED tests/adversarial_linux/test_linux_execution_gate_adversarial.py::test_adversarial_linux_matrix_prints_table
+======================== 11 failed, 13 passed in 1.50s =========================
+=== EXIT_CODE: 1 ===

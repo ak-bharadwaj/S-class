@@ -1,0 +1,42 @@
+=== CMD: bash -c "$0" tools/verify_c0_provenance_map.py; echo "---"; "$0" tools/verify_egm_provenance.py; echo "---"; "$0" tools/verify_s3_oss_decisions.py; echo "---"; "$0" -c "import pathlib; from sclass.guidance.zero_digest_guard import verify_zero_digest_guard; ok, findings = verify_zero_digest_guard(pathlib.Path(\"src/sclass\"), repo_root=pathlib.Path(\".\")); print(\"ZERO_DIGEST_OK=\", ok, \"TOTAL=\", len(findings), \"VIOLATIONS=\", [f for f in findings if f.status != \"ALLOWLISTED\"])" /home/runner/audit-pre-b6-work/venv/bin/python ===
+=== HEAD: 5126414f623ea9821de0c80633ce7b33babf70d7 ===
+OK   [01] StateBinding     | workspace_id                       | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4734 (state.workspace_id)
+OK   [02] StateBinding     | objective_revision                 | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4735 (state.objective.revisions[-1].revision_id)
+OK   [03] StateBinding     | workgraph_revision                 | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4736 (state.work_graph.revision_id)
+OK   [04] StateBinding     | policy_version                     | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4737 (state.policy_version)
+OK   [05] StateBinding     | workspace_snapshot_id              | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4738 (state.workspace_snapshot_id)
+OK   [06] StateBinding     | target_snapshot_digest             | src/sclass/intelligence/world_model.py:196 (target_snapshot = TargetSnapshot()
+OK   [07] StateBinding     | causal_frontier_digest             | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4740 (digest("sclass/causal-frontier/v1",state.causal_frontier))
+OK   [08] StateBinding     | governing_budget_lineage_id        | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4741 (governing_budget_lineage_id)
+OK   [09] StateBinding     | execution_generation               | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4742 (execution_generation)
+OK   [10] StateBinding     | authorization_epoch                | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4743 (state.causal_frontier.authorization_epoch)
+OK   [11] StateBinding     | event_head_hash                    | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4744 (state.event_head_hash)
+OK   [12] CausalFrontier   | frontier_id                        | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4717 (frontier_id=str(digest()
+OK   [13] CausalFrontier   | profile_id                         | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4721 (profile_id=str(digest()
+OK   [14] CausalFrontier   | profile_version                    | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4722 (state.policy_version)
+OK   [15] CausalFrontier   | objective_revision                 | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4722 (objective.revision_id)
+OK   [16] CausalFrontier   | obligation_graph_revision          | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4723 (state.work_graph.obligation_graph_revision)
+OK   [17] CausalFrontier   | workgraph_revision                 | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4723 (state.work_graph.revision_id)
+OK   [18] CausalFrontier   | policy_digest                      | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4723 (state.policy_digest)
+OK   [19] CausalFrontier   | target_snapshot_digest             | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4724 (target_snapshot_digest(state.target_snapshot))
+OK   [20] CausalFrontier   | authorization_epoch                | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4718 (authorization_epoch=str(digest()
+OK   [21] CausalFrontier   | capability_digest                  | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4724 (decision.capability_attestation_digest)
+OK   [22] CausalFrontier   | budget_lineage_digest              | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4725 (digest("sclass/budget-lineage/v1",lineage))
+OK   [23] CausalFrontier   | dependency_digests                 | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4719 (deps=tuple(sorted(state.target_snapshot.dependency_digests.values())))
+OK   [24] CausalFrontier   | inclusion_reasons                  | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:4720 (reasons=tuple(sorted(("AUTHORIZATION_DECISION",)
+OK   [25] EventLineage     | event_creation                     | 10-CONFORMANCE/sclass_semantics_v6_0_1.py:3201 (def create(cls, event_id: str, commit_id: str, workspace_id: str, event_sequence: int,)
+OK   [26] EventLineage     | commit_record_and_atomic_append    | 20-RUNTIME/sclass_runtime_v6_0_1.py:199 (def _commit_for_events()
+OK   [27] EventLineage     | event_head_hash_chain_verification | 20-RUNTIME/sclass_runtime_v6_0_1.py:110 (def verify_chain()
+OK   [28] MCPSQLiteLineage | mcp_canonical_store_open_read      | src/sclass/mcp/__init__.py:64 (client = SClassClient.connect(self.db_path))
+OK   [29] MCPSQLiteLineage | mcp_ephemeral_vs_durable_db_lifecycle | src/sclass/mcp/__init__.py:47 (self.db_path =)
+OK   [30] MCPSQLiteLineage | mcp_non_authoritative_idempotency_store | src/sclass/mcp/wire/idempotency.py:31 (class TransportIdempotencyStore:)
+Summary: rows=30 counts={'StateBinding': 11, 'CausalFrontier': 13, 'EventLineage': 3, 'MCPSQLiteLineage': 3} failures=0
+---
+=== EGM PACK PROVENANCE VERIFIER (N8) ===
+status=PASS | packs/egm-review=10 | pr23_wi014_total=11 | verified=11/11
+upstream=https://github.com/google/elephant-goldfish-model@0997679a1cc3cfe09206160a85f9379f47101053 | spdx=Apache-2.0 | pr=#23
+---
+S3_OSS_DECISIONS: PASS | rows=11 | qualified_count=0
+---
+ZERO_DIGEST_OK= True TOTAL= 11 VIOLATIONS= []
+=== EXIT_CODE: 0 ===

@@ -1,0 +1,38 @@
+
+=== DOC PATH & CLAIM AUDIT: README.md ===
+  COUNT_CLAIM:README.md:139 | ### 1. Run Automated Test Suite (252 Tests)
+  MISSING_PATHS=0
+
+=== DOC PATH & CLAIM AUDIT: PRODUCT-STRUCTURE.md ===
+  COUNT_CLAIM:PRODUCT-STRUCTURE.md:75 | │   └── test_sclass_v6_0_1_conformance.py       # Conformance test suite (81 tests)
+  COUNT_CLAIM:PRODUCT-STRUCTURE.md:80 | │   └── test_sclass_runtime_v6_0_1.py           # Core runtime unit tests (41 tests)
+  COUNT_CLAIM:PRODUCT-STRUCTURE.md:156 | ├── tests/                                      # Test Suites (245 Passing Tests)
+  COUNT_CLAIM:PRODUCT-STRUCTURE.md:163 | │   │   └── test_product_boundaries.py          # 23 tests proving all scaffolded boundaries
+  MISSING_PATHS=0
+
+=== DOC PATH & CLAIM AUDIT: docs/design-notes/C0-PROVENANCE-MAP.md ===
+  MISSING_PATHS=0
+
+=== DOC PATH & CLAIM AUDIT: docs/design-notes/MCP-WIRE-CONTRACT-V1.md ===
+  MISSING_PATH:docs/design-notes/MCP-WIRE-CONTRACT-V1.md:26 | tools/list
+
+=== DOC PATH & CLAIM AUDIT: docs/design-notes/S3-OSS-DECISION-MEMO.md ===
+  MISSING_PATHS=0
+
+=== DOC PATH & CLAIM AUDIT: docs/design-notes/T6-MCP-SDK-QUALIFICATION-BLOCKED.md ===
+  MISSING_PATHS=0
+
+=== PRODUCT-STRUCTURE.md TREE vs REPO ===
+
+=== MODULE DOCSTRINGS vs DEFINED SYMBOLS / FILES ===
+DOCSTRING_MARKER_PLACEHOLDER | src/sclass/guidance/provenance.py | - No zero-digest or synthetic placeholder is ever constructed when canonical state is absent.
+DOCSTRING_MARKER_PLACEHOLDER | src/sclass/guidance/zero_digest_guard.py | Repo-wide zero-digest / zero-signature placeholder guard for src/sclass (WI-120).
+DOCSTRING_MARKER_UNVERIFIED | src/sclass/product/claim_ledger.py | kernel evidence references MUST remain unverified and MUST NOT satisfy a gate. Reference
+DOCSTRING_MARKER_UNVERIFIED | src/sclass/product/knowledge_package_quarantine.py | - PD-CH6-011 (Line 3765): Unclear license/provenance MUST remain UNVERIFIED and block promotion;
+DOCSTRING_MARKER_PLACEHOLDER | src/sclass/product/lifecycle_phase_admission.py | - PD-CH3-002 (Line 3180): Normative requirements MUST have testable acceptance links, explicit non-goals, and no unresol
+DOCSTRING_MARKER_UNVERIFIED | src/sclass/product/oss_qualification_playbook.py | must remain UNVERIFIED until independently supported by evidence; incomplete records cannot
+DOCSTRING_MARKER_UNVERIFIED | src/sclass/product/predicate_evaluator.py | - Explicit detection of unknown, missing, malformed, or unsupported inputs producing UNVERIFIED.
+DOCSTRING_MARKER_UNVERIFIED | src/sclass/product/stratum_sampling_compatibility.py | and evidence-backed or UNVERIFIED.
+DOCSTRING_MARKER_UNVERIFIED | src/sclass/qualification/record_generator.py | WI-113 Qualification Record Generator (16 Master §6.8 fields; UNVERIFIED unless evidenced).
+DOCSTRING_MARKER_UNVERIFIED | src/sclass/qualification/sandbox_runner.py | NEVER exceeds `UNVERIFIED`.
+TOTAL_DOCSTRING_FLAGS=10

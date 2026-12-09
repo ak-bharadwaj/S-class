@@ -1,0 +1,6 @@
+=== CMD: /home/runner/audit-pre-b6-work/venv/bin/python tools/mutate_registry.py ===
+=== HEAD: 5126414f623ea9821de0c80633ce7b33babf70d7 ===
+always_satisfied: generated=195 killed=195 survived=0
+always_missing: generated=195 killed=195 survived=0
+swallow_exception_satisfied: generated=195 killed=195 survived=0
+=== EXIT_CODE: 0 ===

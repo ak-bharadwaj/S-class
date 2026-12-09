@@ -1,0 +1,21 @@
+TOTAL_SRC_MODULES=122
+ORPHANS_NO_SRC_OR_TEST_IMPORTER_ALL=14
+ORPHANS_NO_SRC_OR_TEST_IMPORTER_NON_INIT=5
+
+--- NON-__init__ MODULES WITH NO src/ OR tests/ IMPORTER ---
+sclass.cli.__main__ | src/sclass/cli/__main__.py | tools_importers=0 []
+sclass.diagnostics.__main__ | src/sclass/diagnostics/__main__.py | tools_importers=0 []
+sclass.mcp.__main__ | src/sclass/mcp/__main__.py | tools_importers=0 []
+sclass.runtime | src/sclass/runtime.py | tools_importers=0 []
+sclass.semantics | src/sclass/semantics.py | tools_importers=0 []
+
+--- __init__ PACKAGES WITH NO DIRECT IMPORTER (implicit via child imports) ---
+sclass.adapters | src/sclass/adapters/__init__.py | child_imported=True | tools_importers=0
+sclass.config | src/sclass/config/__init__.py | child_imported=True | tools_importers=0
+sclass.diagnostics | src/sclass/diagnostics/__init__.py | child_imported=True | tools_importers=0
+sclass.guidance | src/sclass/guidance/__init__.py | child_imported=True | tools_importers=0
+sclass.integrations | src/sclass/integrations/__init__.py | child_imported=True | tools_importers=0
+sclass.plugins | src/sclass/plugins/__init__.py | child_imported=True | tools_importers=0
+sclass.security | src/sclass/security/__init__.py | child_imported=True | tools_importers=0
+sclass.verification.adapters | src/sclass/verification/adapters/__init__.py | child_imported=True | tools_importers=0
+sclass.workspace | src/sclass/workspace/__init__.py | child_imported=True | tools_importers=0

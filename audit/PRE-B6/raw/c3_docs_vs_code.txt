@@ -1,0 +1,71 @@
+=== ROADMAP §1 CHECK ===
+ROADMAP_IN_REPO=False | EXTERNAL_COPY_EXISTS=True (C:\Users\dorni\Downloads\S-CLASS-ROADMAP-FINAL.md)
+RM:L11 | WI=WI-B1 BLOCK 1 baseline audit from scratch | STATUS=**CLOSED 2026-11-20 (CL); B00/B00b closed.** Final integration head 4e1ab92f37fd0666703db80994428a43f0f24feb (= fc7a6516 + evidence-only #40), CI 12/12, evidence 2495 tests bound to fc7a6516; code tree 091b9296 accepted; merged #29,#30,#35,#28,#27; protection set (13 checks, code-owner review, no force-push/delete, admin bypass); canaries #37-#39 failed the gate as required (closed, branches kept). Debt TD-1..TD-5 | SHAS=['4e1ab92f37fd0666703db80994428a43f0f24feb:commit', 'fc7a6516:commit', 'fc7a6516:commit', '091b9296:tree']
+RM:L12 | WI=WI-001 PR #25 baseline | STATUS=MERGED by Ak 2026-11-14 15:19Z (integration 7ba3374a, 10 CI jobs green); CL spot-check done; GPT post-merge audit still required | SHAS=['7ba3374a:commit']
+RM:L13 | WI=WI-002 A6 B02 restoration, PR #26 | STATUS=ACTIVE (AG iterating, head d790c7b4) | SHAS=['d790c7b4:commit']
+RM:L14 | WI=WI-003 F1 evaluator fail-open recheck | STATUS=READY | SHAS=[]
+RM:L15 | WI=WI-010 MUST allocation table | STATUS=READY | SHAS=[]
+RM:L16 | WI=WI-011 Engine-need matrix | STATUS=READY | SHAS=[]
+RM:L17 | WI=WI-012 Hostile roadmap review | STATUS=READY | SHAS=[]
+RM:L18 | WI=WI-013 PASS 1 engine facts | STATUS=READY | SHAS=[]
+RM:L19 | WI=WI-014 Engine decision memo | STATUS=BLOCKED(WI-011, 013) | SHAS=[]
+RM:L20 | WI=WI-015 Owner decisions | STATUS=DECIDED 2026-11-21 (Ak: go with CL recommendations; see 9h) | SHAS=[]
+RM:L21 | WI=WI-100 S1 unified registry (Part B) + fixture runner | STATUS=BLOCKED(WI-002) | SHAS=[]
+RM:L22 | WI=all others | STATUS=LATER | SHAS=[]
+
+=== docs/KERNEL-CHANGES.md CHECK ===
+KERNEL_CHANGES_LINES=729
+KC_HASH:L11 | 00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md | MATCH=True | doc=53c02b13085d actual=53c02b13085d | note=Unchanged (Byte-identical)
+KC_HASH:L12 | 10-CONFORMANCE/sclass_semantics_v6_0_1.py | MATCH=True | doc=7ecc935246b0 actual=7ecc935246b0 | note=Accepted Erratum E-SEM-1 (WorkProposal.__init__)
+KC_HASH:L13 | 10-CONFORMANCE/sclass_kernel_v6_0_1.py | MATCH=True | doc=d0f8f124dd55 actual=d0f8f124dd55 | note=Unchanged (Byte-identical)
+KC_HASH:L14 | 10-CONFORMANCE/c1-vectors.v6.0.1.json | MATCH=True | doc=db58744d9829 actual=db58744d9829 | note=Unchanged (Byte-identical)
+KC_HASH:L15 | 10-CONFORMANCE/state-machines.v6.0.1.json | MATCH=True | doc=24f159e6f721 actual=24f159e6f721 | note=Unchanged (Byte-identical)
+KC_HASH:L16 | 10-CONFORMANCE/test_sclass_v6_0_1_conformance.py | MATCH=True | doc=ca4dafd9ab75 actual=ca4dafd9ab75 | note=Unchanged (Byte-identical)
+KC_HASH:L17 | 10-CONFORMANCE/spec_integrity.py | MATCH=True | doc=c3c68772e2b4 actual=c3c68772e2b4 | note=Accepted Erratum E-SPEC-1 (seven utf-8 edits)
+KC_HASH:L18 | 20-RUNTIME/sclass_runtime_v6_0_1.py | MATCH=True | doc=cf8199ca836d actual=cf8199ca836d | note=Declared Block 4 Runtime Errata E-RT-8..E-RT-16 Baseline
+KC_HASH:L19 | 20-RUNTIME/test_sclass_runtime_v6_0_1.py | MATCH=True | doc=53d20129e700 actual=53d20129e700 | note=Declared H1b X1-X3 Test Baseline with E-RT-TEST-1
+KC_VAR:L21 | BASELINE_20_RUNTIME_SHA256 | MATCH=True | doc=cf8199ca836d actual=cf8199ca836d
+KC_VAR:L22 | BASELINE_20_RUNTIME_TEST_SHA256 | MATCH=True | doc=53d20129e700 actual=53d20129e700
+
+RUNTIME_TOTAL_LINES=4079
+KC_SECTION:L29 | ### Erratum E-RT-TEST-1: Frozen Test Suite Hardening & Key Independence
+KC_HUNK:L38 | ### Hunk 1: Definition of `BoundaryUnavailable` (lines 1371–1374) | range=1371-1374 | sym_in_range=False | actual_sym_lines=[67, 1644, 1713]
+KC_HUNK:L49 | ### Hunk 2: Cgroup v2 Hardening in `_assert_cgroup_v2` (lines 1478–1484) | range=1478-1484 | sym_in_range=False | actual_sym_lines=[1785, 1795, 1885]
+KC_HUNK:L64 | ### Hunk 3: Elimination of `SCLASS_TEST_MODE` in `_command` (lines 1515–1520) | range=1515-1520 | sym_in_range=False | actual_sym_lines=[]
+KC_HUNK:L82 | ### Hunk 4: Cgroup v2 Assertion on Boundary Entry (lines 1735–1740) | range=1735-1740 | sym_in_range=True | actual_sym_lines=[]
+KC_HUNK:L94 | ### Hunk 5: Deletion of `run_for_test` from `LinuxExecutionBoundary` (lines 1762–1768) | range=1762-1768 | sym_in_range=False | actual_sym_lines=[]
+KC_HUNK:L106 | ### Hunk 6: Decoupling of Attestor Authority and Meaningful `is_provisioned` (lines 1867–1908) | range=1867-1908 | sym_in_range=False | actual_sym_lines=[2627, 2630, 2646]
+KC_SECTION:L125 | ### Hunk 7: Inversion of MagicMock Allowlist into Explicit Fail-Closed Rejection Guards in `WorkerContract.execute` (lines 2241, 2243, 2251)
+KC_HUNK:L142 | ### Hunk 8: Fail-Closed Real LinuxExecutionBoundary Preflight Attestor and Pinned Key Enforcement (lines 2259–2285) | range=2259-2285 | sym_in_range=True | actual_sym_lines=[]
+KC_HUNK:L176 | ### Hunk 9: Implementation of `SQLiteKeyDirectory.roots()` (lines 582–585) | range=582-585 | sym_in_range=False | actual_sym_lines=[]
+KC_HUNK:L187 | ### Hunk 10: Removal of Environment Variable Fallbacks in `SClassControlPlane.__init__` (lines 1000–1035) | range=1000-1035 | sym_in_range=False | actual_sym_lines=[]
+KC_HUNK:L232 | ### Hunk 11: PinnedKey Dataclass and Pin Enforcement in `SQLiteKeyDirectory.register` (lines 477–589) | range=477-589 | sym_in_range=False | actual_sym_lines=[]
+KC_SECTION:L253 | ### Hunk 12: Protected Pin File Ownership, Non-Symlink, and Mode Invariants in `_normalize_pinned_keys` (M3, F2, F3)
+KC_SECTION:L304 | ### Hunk 13: Removal of `LocalQuiescenceAttestor.from_environment` (M2)
+KC_SECTION:L315 | ### Hunk 14: Attestor Private Key Validation in `ExecutionGate._preflight` (M1)
+KC_SECTION:L335 | ### Hunk 15: Bubblewrap User Namespace Probe and Delegated Cgroup v2 Hardening (M5, M6, M7)
+KC_SECTION:L364 | ### Hunk 16: Fail-Closed Cgroup Controller Limits, Attach, and Child RLIMIT Enforcement (X1, X2, X3)
+KC_SECTION:L453 | ## 5. Errata on Accepted Undeclared Hunks (B02 Inventory)
+KC_SECTION:L457 | ### 5.1 Conformance Undeclared Hunks (`SEM-H01` through `SEM-H11`)
+KC_SECTION:L473 | ### 5.2 Accepted Runtime Undeclared Hunks (15 Hunks)
+KC_SECTION:L494 | ## 6. Accepted Semantics Errata (E-SEM-1)
+KC_SECTION:L530 | ## 8. Accepted Specification Integrity Errata (E-SPEC-1)
+KC_SECTION:L550 | ## 10. Block 1 Work Order R2 Runtime Hardening (E-RT-1 through E-RT-7)
+KC_SECTION:L554 | ### 10.1 E-RT-1: TypeError Retry Elimination (Location: H31, line 2750)
+KC_SECTION:L559 | ### 10.2 E-RT-2: Process Identity & Quiescence Hardening (Location: lines 1893, 1897, 2048, 2223, 2238, 2770)
+KC_SECTION:L567 | ### 10.3 E-RT-3: Explicit Worker Contract Enforcement (Location: H31, lines 2200, 2643)
+KC_SECTION:L575 | ### 10.4 E-RT-4: Launch Handshake & Lifecycle Hardening (Location: H32, lines 2785, 2918)
+KC_SECTION:L583 | ### 10.5 E-RT-5: SQLiteKeyDirectory Bootstrap Key Capability Boundary (Location: H05, line 632)
+KC_SECTION:L588 | ### 10.6 E-RT-6: Standard SQLiteEventStore Fault Injection Elimination (Location: line 59)
+KC_SECTION:L593 | ### 10.7 E-RT-7: Swallowed Exception & Risky Operation Inventory
+KC_SECTION:L672 | ### 10.11 Accepted Undeclared Post-B02 Hunks (TD-10)
+KC_SECTION:L681 | ## 11. Block 4 Runtime Errata E-RT-8 .. E-RT-16 & TD-2 / TD-21 Declarations (PR 4a)
+KC_SECTION:L683 | ### Hunk 17 (E-RT-8 / TD-14): Cgroup Teardown Poll & Liveness Classification in `LinuxExecutionBoundary._snapshot_tree`
+KC_SECTION:L688 | ### Hunk 18 (E-RT-9 / TD-5): Fail-Closed `PermissionError` Handling in Liveness Probe
+KC_SECTION:L693 | ### Hunk 19 (E-RT-10 / TD-7): Preserve Reservation & Record Kill Error in `ExecutionGate.execute_lifecycle`
+KC_SECTION:L698 | ### Hunk 20 (E-RT-11 / TD-10): Reject Silent `win32` `file:` URI Downgrade in `SQLiteEventStore.__init__`
+KC_SECTION:L703 | ### Hunk 21 (E-RT-12 / TD-1): Remove `MagicMock` Name Branching in `WorkerContract.execute`
+KC_SECTION:L708 | ### Hunk 22 (E-RT-13 / CL F1): Observable Canonical Recording & Typed Error on `boundary.exit(ctx)` Failure
+KC_SECTION:L713 | ### Hunk 23 (E-RT-14 / CL F4): Canonical Retry Budget Enforcement & Frozen Semantics `fmap_insert_immutable` Compensation
+KC_SECTION:L718 | ### Hunk 24 (E-RT-15 / TD-21 + CPU Stats): Tolerant Retry & Vanished-PID Accounting on `/proc/<pid>/exe` `EACCES` + `cpu.stat`/`cpu.max` Capture
+KC_SECTION:L723 | ### Hunk 25 (E-RT-16 / CL F8 / TD-2): Remove Transient Zero-Digest & Zero-Signature Placeholders (`20-RUNTIME/sclass_runtime_v6_0_1.py`)
