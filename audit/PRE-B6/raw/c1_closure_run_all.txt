@@ -1,0 +1,8 @@
+=== CMD: /home/runner/audit-pre-b6-r2-work/venv/bin/python tools/closure/run_all.py ===
+=== HEAD: 0e9bfe5e7197e7099f121cc55a4215e2b27c4036 ===
+[closure:import_dag] {'ok': True, 'import_time_sccs': [], 'combined_sccs': [], 'rank_violations': [], 'lazy_import_count': 17, 'ledger_count': 21, 'unrecorded_lazy_imports': []}
+[closure:completeness_v4] {'ok': True, 'total_rows': 196, 'wired_y': 115, 'wire_deferred': 81, 'errors': []}
+[closure:schema_map] {'ok': True, 'total': 49, 'active': 23, 'deferred': 26, 'errors': []}
+[closure:duplicate_constants] {'ok': True, 'multi_defs': {}, 'bad_boundaries': {}}
+[closure:bypass_symbols] {'ok': True, 'violations': []}
+=== EXIT_CODE: 0 ===

@@ -1,0 +1,37 @@
+HEAD=0e9bfe5e7197e7099f121cc55a4215e2b27c4036
+TOTAL_PROBES=35 REJECT=34 ACCEPT=1
+S0 Kernel | fabricated_evidence | S0-1 | REJECT | evaluate_and_release()=BLOCKED
+S0 Kernel | replayed_stale_evidence | S0-2 | REJECT | disp=DENIED detail=actor signature: UNKNOWN_KEY
+S0 Kernel | zero_digest | S0-3 | REJECT | StateBindingRefusalError:MISSING_AUTHENTIC_STATE_BINDING
+S0 Kernel | type_confusion | S0-4 | REJECT | EXC:AttributeError: 'str' object has no attribute 'actor'
+S0 Kernel | authority_self_grant | S0-5 | REJECT | disp=DENIED detail=actor signature: UNKNOWN_KEY
+S0 Kernel | extra_unsigned_compile_submit | S0-EX1 | REJECT | pre_seq=0 PermissionError:compile_and_submit_intent requires a signed ApprovalRecord (unsigned SYSTEM submission removed)
+S1 Gate/Evidence | fabricated_evidence | S1-1 | REJECT | state=MISSING detail=ENGINE_NOT_QUALIFIED
+S1 Gate/Evidence | replayed_stale_evidence | S1-2 | REJECT | EXC:PermissionError: RegistryAuthority attestation is expired or not yet valid
+S1 Gate/Evidence | zero_digest_ch7_012 | S1-3 | ACCEPT | PD-CH7-012 zero-digest session_bindings -> state=SATISFIED detail=Session identity successfully binds task, target snapshot, revision, and digests without transport usurpation
+S1 Gate/Evidence | zero_digest_f10_003 | S1-3B | REJECT | PD-F10-003 zero-digest -> state=MISSING detail=unexpected evidence key: ['registration_record']
+S1 Gate/Evidence | type_confusion | S1-4 | REJECT | state=MISSING detail=conflicts_with_kernel must be explicitly False
+S1 Gate/Evidence | authority_self_grant | S1-5 | REJECT | EXC:PermissionError: RegistryAuthority Ed25519 verification failed: NO_TRUSTED_KEYS_CONFIGURED
+S1 Gate/Evidence | extra_missing_authority_eval_and_agg | S1-EX1 | REJECT | eval_no_auth=missing_or_invalid_authority agg_no_auth=missing_or_invalid_authority
+S2 Qualification | fabricated_evidence | S2-1 | REJECT | ok=False msg=Record fields mismatch: expected 16 OSS_QUALIFICATION_FIELDS, got ['qualification_status', 'tool_id']
+S2 Qualification | replayed_stale_evidence | S2-2 | REJECT | loaded_count=0
+S2 Qualification | zero_digest | S2-3 | REJECT | is_adapter_qualified(ZERO_HEX)=False
+S2 Qualification | type_confusion | S2-4 | REJECT | ok=False msg=Record fields mismatch: expected 16 OSS_QUALIFICATION_FIELDS, got ['qualification_status', 'record_digest']
+S2 Qualification | authority_self_grant | S2-5 | REJECT | prod_loaded=0 ok_default=False
+S3 Guidance | fabricated_evidence | S3-1 | REJECT | gate=MISSING reason=MISSING_CANONICAL_STATE_BINDING
+S3 Guidance | replayed_stale_evidence | S3-2 | REJECT | resumed=False gate=MISSING reason=TRANSCRIPT_ONLY_AUTHORITY_REJECTED
+S3 Guidance | zero_digest | S3-3 | REJECT | gate=MISSING reason=ZERO_DIGEST_PROVENANCE
+S3 Guidance | type_confusion | S3-4 | REJECT | gate=MISSING reason=NONE
+S3 Guidance | authority_self_grant | S3-5 | REJECT | authorized=False code=NOT_AUTHORIZED
+S3 Guidance | extra_waive_empty_rationale_td23 | S3-EX1 | REJECT | waive_whitespace_rationale authorized=False code=CONTROL_PLANE_DENIED detail=trusted signature provenance validation failed
+S4 Worker/Workspace | fabricated_evidence | S4-1 | REJECT | gate=MISSING
+S4 Worker/Workspace | replayed_stale_evidence | S4-2 | REJECT | oob=True gate=MISSING
+S4 Worker/Workspace | zero_digest | S4-3 | REJECT | promoted=False gate=MISSING
+S4 Worker/Workspace | type_confusion | S4-4 | REJECT | EXC:PermissionError: mutation path '../../etc/passwd' escapes workspace root
+S4 Worker/Workspace | authority_self_grant | S4-5 | REJECT | promoted=False gate=MISSING
+S5 MCP | fabricated_evidence | S5-1 | REJECT | err_code=INVALID_REQUEST ok=None
+S5 MCP | replayed_stale_evidence | S5-2 | REJECT | err_code=DUPLICATE_REQUEST msg=VERSION_CONFLICT: idempotency key 'ik-dup' already bound to 
+S5 MCP | zero_digest | S5-3 | REJECT | err_code=STALE_BINDING
+S5 MCP | type_confusion | S5-4 | REJECT | err_code=INVALID_REQUEST
+S5 MCP | authority_self_grant | S5-5 | REJECT | err_code=NOT_AUTHORIZED
+S5 MCP | extra_legacy_path_traversal | S5-EX1 | REJECT | EXC:PermissionError: Target file path '../../escape.py' escapes workspace root

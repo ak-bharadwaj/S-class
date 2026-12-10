@@ -1,0 +1,25 @@
+HEAD=0e9bfe5e7197e7099f121cc55a4215e2b27c4036
+=== docs/KERNEL-CHANGES.md Table 1 Hashes vs Actual 0e9bfe5e Files ===
+  MATCH | 00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md | doc=53c02b13085dc3e1 actual=53c02b13085dc3e1 | Unchanged (Byte-identical)
+  MATCH | 10-CONFORMANCE/sclass_semantics_v6_0_1.py | doc=c47c012eedf496bc actual=c47c012eedf496bc | Accepted Errata E-SEM-1 + E-SEM-2 (WorkProposal.__init__, TD-22 decision object_fields, TD-23 waiver id/validation)
+  MATCH | 10-CONFORMANCE/sclass_kernel_v6_0_1.py | doc=d0f8f124dd55aab5 actual=d0f8f124dd55aab5 | Unchanged (Byte-identical)
+  MATCH | 10-CONFORMANCE/c1-vectors.v6.0.1.json | doc=db58744d9829f7ca actual=db58744d9829f7ca | Unchanged (Byte-identical)
+  MATCH | 10-CONFORMANCE/state-machines.v6.0.1.json | doc=0ae2a05cfdaf67af actual=0ae2a05cfdaf67af | Accepted Erratum E-SM-1 (TD-23 ObligationStatus -> WAIVED edges)
+  MATCH | 10-CONFORMANCE/test_sclass_v6_0_1_conformance.py | doc=ca4dafd9ab75096e actual=ca4dafd9ab75096e | Unchanged (Byte-identical)
+  MATCH | 10-CONFORMANCE/spec_integrity.py | doc=c3c68772e2b4ae2a actual=c3c68772e2b4ae2a | Accepted Erratum E-SPEC-1 (seven utf-8 edits)
+  MATCH | 20-RUNTIME/sclass_runtime_v6_0_1.py | doc=cf8199ca836d547b actual=cf8199ca836d547b | Declared Block 4 Runtime Errata E-RT-8..E-RT-16 Baseline
+  MATCH | 20-RUNTIME/test_sclass_runtime_v6_0_1.py | doc=53d20129e7003c7b actual=53d20129e7003c7b | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1
+
+=== Roadmap WI-B1 / WI-0xx..WI-13x Mapping Check ===
+=== Roadmap §1 Status Ledger Rows ===
+  WI-B1 BLOCK 1 baseline audit from scratch | **CLOSED 2026-11-20 (CL); B00/B00b closed.** Final inte | CL verified on GitHub/git; GPT T3 not run (no Linux host)
+  WI-001 PR #25 baseline                 | MERGED by Ak 2026-11-14 15:19Z (integration 7ba3374a, 1 | merge preceded CL authorization (2nd time): wait for CL before merging
+  WI-002 A6 B02 restoration, PR #26      | ACTIVE (AG iterating, head d790c7b4)                    | CL rulings: package-bytes restore, E-SEM-1, E-SPEC-1 (spec_integrity u
+  WI-003 F1 evaluator fail-open recheck  | READY                                                   | R-type
+  WI-010 MUST allocation table           | READY                                                   | R-type, big
+  WI-011 Engine-need matrix              | READY                                                   | R-type
+  WI-012 Hostile roadmap review          | READY                                                   | R-type
+  WI-013 PASS 1 engine facts             | READY                                                   | R-type
+  WI-014 Engine decision memo            | BLOCKED(WI-011, 013)                                    | CL
+  WI-015 Owner decisions                 | DECIDED 2026-11-21 (Ak: go with CL recommendations; see | licence, first host, preview cells, launch-bar numbers, OI-015, main h
+  WI-100 S1 unified registry (Part B) + fixture runner | BLOCKED(WI-002)                                         | AG prompt: READY (AG-M1-PROMPT Part B)

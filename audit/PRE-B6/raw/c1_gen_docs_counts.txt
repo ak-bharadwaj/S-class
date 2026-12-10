@@ -1,0 +1,4 @@
+=== CMD: /home/runner/audit-pre-b6-r2-work/venv/bin/python tools/gen_docs_counts.py --check ===
+=== HEAD: 0e9bfe5e7197e7099f121cc55a4215e2b27c4036 ===
+DOCS_COUNTS_OK: modules=132 subpkgs=16 tests=2375 files=154 musts=115/196
+=== EXIT_CODE: 0 ===

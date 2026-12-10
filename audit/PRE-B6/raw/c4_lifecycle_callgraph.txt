@@ -1,0 +1,76 @@
+LIFECYCLE_P_FILES=11 EVALUATE_FUNCS=74
+UNREACHABLE | src/sclass/product/lifecycle_p0a.py:386 evaluate_p0a_gate
+REACHABLE | src/sclass/product/lifecycle_p0a.py:52 evaluate_pd_ch2_001_single_lifecycle | must=PD-CH2-001 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0a.py:112 evaluate_pd_ch2_002_eleven_dimensions | must=PD-CH2-002 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0a.py:173 evaluate_pd_ch2_003_earlier_phase_validity | must=PD-CH2-003 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0a.py:217 evaluate_pd_ch2_005_skipped_phase_applicability | must=PD-CH2-005 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0a.py:280 evaluate_pd_ch2_006_earliest_defect_routing | must=PD-CH2-006 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0a.py:324 evaluate_pd_ch2_055_downstream_invalidation | must=PD-CH2-055 | block=Block 2 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p0b.py:270 evaluate_p0b_gate
+REACHABLE | src/sclass/product/lifecycle_p0b.py:31 evaluate_pd_ch2_007_p8_retry_budget | must=PD-CH2-007 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0b.py:81 evaluate_pd_ch2_008_p11_non_terminal_reentry | must=PD-CH2-008 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0b.py:124 evaluate_pd_ch2_009_done_claim_evidence_closure | must=PD-CH2-009 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0b.py:166 evaluate_pd_ch2_010_green_external_run_evidence | must=PD-CH2-010 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0b.py:206 evaluate_pd_ch2_011_stack_pack_phase_topology | must=PD-CH2-011 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p0b.py:235 evaluate_pd_ch2_012_mandatory_floor_human_waiver | must=PD-CH2-012 | block=Block 2 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p11.py:400 evaluate_p11_gate
+REACHABLE | src/sclass/product/lifecycle_p11.py:40 evaluate_pd_ch2_054_signal | must=PD-CH2-054 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p11.py:83 evaluate_pd_ch2_058_applicability | must=PD-CH2-058 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p11.py:164 evaluate_pd_ch2_060_flow_order | must=PD-CH2-060 | block=Block 5 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p11.py:227 evaluate_pd_ch2_061_delivery_flow | must=PD-CH2-061 | block=Block 9 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p11.py:277 evaluate_pd_ch2_062_project_class | must=PD-CH2-062 | block=Block 3 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p11.py:320 evaluate_pd_ch2_063_question_budget | must=PD-CH2-063 | block=Block 5 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p1_p4.py:292 evaluate_p1_p4_gate
+REACHABLE | src/sclass/product/lifecycle_p1_p4.py:137 evaluate_pd_ch2_029_task_caps | must=PD-CH2-029 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p1_p4.py:192 evaluate_pd_ch2_031_work_graph_acyclic | must=PD-CH2-031 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p1_p4.py:238 evaluate_pd_ch2_032_write_set_overlap | must=PD-CH2-032 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p1_p4.py:36 evaluate_pd_ch2_056_discovery_completeness | must=PD-CH2-056 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p1_p4.py:93 evaluate_pd_ch2_057_skill_depth_precedence | must=PD-CH2-057 | block=Block 6 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p3a.py:251 evaluate_p3a_gate
+REACHABLE | src/sclass/product/lifecycle_p3a.py:31 evaluate_pd_ch2_013_requirement_coverage | must=PD-CH2-013 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3a.py:64 evaluate_pd_ch2_014_domain_invariants | must=PD-CH2-014 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3a.py:96 evaluate_pd_ch2_015_architecture_provenance | must=PD-CH2-015 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3a.py:138 evaluate_pd_ch2_016_dependency_relationships | must=PD-CH2-016 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3a.py:172 evaluate_pd_ch2_017_domain_model_substance | must=PD-CH2-017 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3a.py:212 evaluate_pd_ch2_018_architecture_record_substance | must=PD-CH2-018 | block=Block 6 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p3b.py:247 evaluate_p3b_gate
+REACHABLE | src/sclass/product/lifecycle_p3b.py:37 evaluate_pd_ch2_020_decidable_invariants | must=PD-CH2-020 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3b.py:73 evaluate_pd_ch2_021_cross_entity_constraints | must=PD-CH2-021 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3b.py:106 evaluate_pd_ch2_022_change_surface_boundary_closure | must=PD-CH2-022 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3b.py:142 evaluate_pd_ch2_023_boundary_data_flow_contracts | must=PD-CH2-023 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3b.py:178 evaluate_pd_ch2_024_interface_signatures_typed_contracts | must=PD-CH2-024 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3b.py:213 evaluate_pd_ch2_025_unknown_contradiction_handling | must=PD-CH2-025 | block=Block 6 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p3c_p8_p10.py:243 evaluate_p3c_p8_p10_gate
+REACHABLE | src/sclass/product/lifecycle_p3c_p8_p10.py:46 evaluate_pd_ch2_026_adr_design_digest_binding | must=PD-CH2-026 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3c_p8_p10.py:81 evaluate_pd_ch2_028_unique_must_ids | must=PD-CH2-028 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3c_p8_p10.py:117 evaluate_pd_ch2_051_p8_retry_budget_exhaustion | must=PD-CH2-051 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p3c_p8_p10.py:152 evaluate_pd_ch2_052_p9_task_aggregation_findings_closure | must=PD-CH2-052 | block=Block 6 | callable=True
+REACHABLE_2HOP | src/sclass/product/lifecycle_p3c_p8_p10.py:203 evaluate_pd_ch2_053_p10_kernel_release_evaluation | via=registry_adapters.py
+UNREACHABLE | src/sclass/product/lifecycle_p5.py:286 evaluate_p5_gate
+REACHABLE | src/sclass/product/lifecycle_p5.py:31 evaluate_pd_ch2_033_delta_sequence | must=PD-CH2-033 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p5.py:58 evaluate_pd_ch2_034_red_run_validity | must=PD-CH2-034 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p5.py:136 evaluate_pd_ch2_035_executable_spec_constraints | must=PD-CH2-035 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p5.py:177 evaluate_pd_ch2_036_adapter_qualification | must=PD-CH2-036 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p5.py:221 evaluate_pd_ch2_046_test_input_set_binding | must=PD-CH2-046 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p5.py:248 evaluate_pd_ch2_047_red_classification_source | must=PD-CH2-047 | block=Block 6 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p6.py:230 evaluate_p6_gate
+REACHABLE | src/sclass/product/lifecycle_p6.py:29 evaluate_pd_ch2_037_execution_gate_authorization | must=PD-CH2-037 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p6.py:70 evaluate_pd_ch2_038_scope_growth_stop | must=PD-CH2-038 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p6.py:116 evaluate_pd_ch2_039_implementation_claims | must=PD-CH2-039 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p6.py:147 evaluate_pd_ch2_040_canonical_delta_kernel_receipt | must=PD-CH2-040 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p6.py:189 evaluate_pd_ch2_048_test_input_set_exclusion_check | must=PD-CH2-048 | block=Block 6 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_p7.py:254 evaluate_p7_gate
+REACHABLE | src/sclass/product/lifecycle_p7.py:31 evaluate_pd_ch2_041_evidence_binding | must=PD-CH2-041 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p7.py:66 evaluate_pd_ch2_042_adapter_qualification | must=PD-CH2-042 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p7.py:110 evaluate_pd_ch2_043_independence_floor | must=PD-CH2-043 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p7.py:144 evaluate_pd_ch2_044_freshness_predicate | must=PD-CH2-044 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p7.py:183 evaluate_pd_ch2_045_closure_ownership | must=PD-CH2-045 | block=Block 6 | callable=True
+REACHABLE | src/sclass/product/lifecycle_p7.py:217 evaluate_pd_ch2_050_deterministic_rerun | must=PD-CH2-050 | block=Block 6 | callable=True
+UNREACHABLE | src/sclass/product/lifecycle_phase_admission.py:335 evaluate_b4_c_gate
+REACHABLE | src/sclass/product/lifecycle_phase_admission.py:49 evaluate_pd_ch3_001_phase_artifact_anchors | must=PD-CH3-001 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_phase_admission.py:105 evaluate_pd_ch3_002_normative_requirements_completeness | must=PD-CH3-002 | block=Block 2 | callable=True
+REACHABLE | src/sclass/product/lifecycle_phase_admission.py:155 evaluate_pd_ch3_003_clarification_scope_entry | must=PD-CH3-003 | block=Block 5 | callable=True
+REACHABLE | src/sclass/product/lifecycle_phase_admission.py:204 evaluate_pd_ch3_006_external_tool_candidate_trust | must=PD-CH3-006 | block=Block 7 | callable=True
+REACHABLE | src/sclass/product/lifecycle_phase_admission.py:246 evaluate_pd_ch3_007_work_type_decision_projection | must=PD-CH3-007 | block=Block 5 | callable=True
+REACHABLE | src/sclass/product/lifecycle_phase_admission.py:288 evaluate_pd_ch3_009_flow_gates_and_lane_computation | must=PD-CH3-009 | block=Block 5 | callable=True
+TOTAL=74 REACHABLE=63 UNREACHABLE=11

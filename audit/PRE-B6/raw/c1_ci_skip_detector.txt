@@ -1,0 +1,132 @@
+{
+  "checked": true,
+  "status": "PASS",
+  "run_id": 48436003753,
+  "head_sha": "0e9bfe5e7197e7099f121cc55a4215e2b27c4036",
+  "all_zero_skips": true,
+  "m5_executed_total": 29,
+  "local_adversarial_count": 24,
+  "m5_count_ok": true,
+  "jobs": [
+    {
+      "name": "M5 Delegated cgroup v2 Sandbox Qualification (Ubuntu 24.04)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 29,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "M6 BoundaryUnavailable on Ubuntu 24.04 (No AppArmor Profile)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 1,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 0
+    },
+    {
+      "name": "Verification (ubuntu-24.04 - Py3.12)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "Verification (ubuntu-22.04 - Py3.10)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "Verification (ubuntu-22.04 - Py3.13)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "Verification (ubuntu-24.04 - Py3.10)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "Verification (ubuntu-24.04 - Py3.13)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "Verification (ubuntu-22.04 - Py3.11)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "Verification (ubuntu-22.04 - Py3.12)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    },
+    {
+      "name": "Verification (ubuntu-24.04 - Py3.11)",
+      "conclusion": "success",
+      "verdict": "PASS",
+      "counts": {
+        "passed": 3534,
+        "skipped": 0,
+        "failed": 0,
+        "xfailed": 0
+      },
+      "boundary_hits": 29
+    }
+  ]
+}

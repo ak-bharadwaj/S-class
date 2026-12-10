@@ -1,0 +1,104 @@
+HEAD=0e9bfe5e7197e7099f121cc55a4215e2b27c4036
+closure_audit_duplicate_constants: {'ok': True, 'multi_defs': {}, 'bad_boundaries': {}}
+
+=== TOP-LEVEL ENUM CLASSES (all in src/sclass) ===
+  [SINGLE] ArtifactClass @ src/sclass/product/artifacts.py:47 (5 members: ['DATA', 'INTERFACE', 'INVARIANT', 'STATE_CONCURRENCY', 'APPLICABLE'])
+  [SINGLE] ArtifactType @ src/sclass/product/artifacts.py:56 (20 members: ['IntakeRecord', 'EngineeringProfile', 'QuestionBatch', 'DiscoveryRecord', 'AssumptionRecord', 'ChangeSurfaceAnalysis', 'RequirementSet', 'ClarificationRecord'])
+  [SINGLE] AuthorityClass @ src/sclass/config/canonical.py:38 (5 members: ['PROCESS_ARTIFACT', 'DOCUMENTATION', 'PROJECTION', 'GUIDANCE', 'IMPLEMENTATION_METADATA'])
+  [SINGLE] BaseResult @ src/sclass/product/predicate_evaluator.py:55 (3 members: ['SAT', 'UNSAT', 'INCONCLUSIVE'])
+  [SINGLE] ClaimType @ src/sclass/product/claim_ledger.py:63 (3 members: ['REFERENCE', 'BEHAVIORAL', 'COMPLETION'])
+  [SINGLE] Classification @ src/sclass/product/predicate_evaluator.py:62 (6 members: ['TAUTOLOGY', 'CONTRADICTORY', 'EQUIVALENT', 'TIGHTENING', 'WEAKENING', 'UNCLASSIFIED'])
+  [SINGLE] ConformanceVerdict @ src/sclass/qualification/conformance_runner.py:36 (2 members: ['QUALIFIED', 'UNQUALIFIED'])
+  [SINGLE] CostSource @ src/sclass/product/workspace_producers.py:432 (3 members: ['AUTHORITATIVE', 'HOST_ATTESTED', 'MODEL_REPORTED'])
+  [SINGLE] DepthLevel @ src/sclass/product/f4_lane_selection.py:82 (6 members: ['D0', 'D1', 'D2', 'D3', 'D4', 'D5'])
+  [SINGLE] EvaluationOutcome @ src/sclass/product/predicate_evaluator.py:72 (2 members: ['VERIFIED', 'UNVERIFIED'])
+  [SINGLE] EvaluatorResolution @ src/sclass/product/claim_ledger.py:84 (2 members: ['RESOLVED', 'MISSING'])
+  [SINGLE] FactsVerdict @ src/sclass/qualification/facts.py:79 (3 members: ['VERIFIED', 'UNVERIFIED', 'BLOCKED'])
+  [SINGLE] GateState @ src/sclass/product/gate.py:13 (3 members: ['SATISFIED', 'MISSING', 'BLOCKED_ON_HUMAN'])
+  [SINGLE] Lane @ src/sclass/product/f4_lane_selection.py:42 (3 members: ['MICRO', 'STANDARD', 'CRITICAL'])
+  [SINGLE] LinkType @ src/sclass/product/traceability.py:55 (5 members: ['REQUIREMENT_TO_ACCEPTANCE', 'ACCEPTANCE_TO_VERIFICATION', 'VERIFICATION_TO_TEST', 'TEST_TO_EVIDENCE', 'EVIDENCE_TO_OBLIGATION'])
+  [SINGLE] MetricState @ src/sclass/product/metrics.py:30 (3 members: ['AVAILABLE', 'NOT_APPLICABLE', 'UNAVAILABLE'])
+  [SINGLE] NodeKind @ src/sclass/product/traceability.py:64 (6 members: ['REQUIREMENT', 'ACCEPTANCE_CRITERION', 'VERIFICATION_STEP', 'TEST', 'EVIDENCE', 'OBLIGATION'])
+  [SINGLE] Phase @ src/sclass/config/canonical.py:52 (12 members: ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'])
+  [SINGLE] ProductReleaseVerdict @ src/sclass/product/registry.py:38 (4 members: ['READY', 'PARTIAL', 'BLOCKED', 'BLOCKED_ON_HUMAN'])
+  [SINGLE] ReferenceKind @ src/sclass/product/claim_ledger.py:73 (4 members: ['SYMBOL', 'IMPORT', 'PACKAGE', 'API'])
+  [SINGLE] SandboxVerdict @ src/sclass/qualification/sandbox_runner.py:30 (3 members: ['VERIFIED', 'UNVERIFIED', 'BLOCKED'])
+  [SINGLE] TokenType @ src/sclass/product/predicate_evaluator.py:524 (27 members: ['IDENT', 'INTEGER', 'QUOTED_STRING', 'TRUE', 'FALSE', 'AND', 'OR', 'NOT'])
+  [SINGLE] WireErrorCode @ src/sclass/mcp/wire/schemas.py:37 (10 members: ['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'NOT_AUTHORIZED', 'STALE_BINDING', 'DUPLICATE_REQUEST', 'RESOURCE_LIMIT', 'NOT_FOUND', 'ADAPTER_UNAVAILABLE'])
+  [SINGLE] WorkType @ src/sclass/product/artifacts.py:36 (7 members: ['FEATURE', 'BUG_FIX', 'REFACTOR', 'MIGRATION_UPGRADE', 'SPIKE_RESEARCH', 'INCIDENT_HOTFIX', 'MAINTENANCE'])
+  [SINGLE] WorkerLifecycleState @ src/sclass/workers/harness.py:70 (8 members: ['ADMITTED', 'RUNNING', 'HEARTBEAT_OK', 'TIMED_OUT', 'CANCELLED', 'FAILED', 'RECOVERED', 'COMPLETED'])
+
+=== ENUM MEMBER-SET OVERLAPS (>=50% overlap between two Enums) ===
+  EvaluationOutcome (src/sclass/product/predicate_evaluator.py:72) vs FactsVerdict (src/sclass/qualification/facts.py:79) | shared=['UNVERIFIED', 'VERIFIED']
+  EvaluationOutcome (src/sclass/product/predicate_evaluator.py:72) vs SandboxVerdict (src/sclass/qualification/sandbox_runner.py:30) | shared=['UNVERIFIED', 'VERIFIED']
+  FactsVerdict (src/sclass/qualification/facts.py:79) vs SandboxVerdict (src/sclass/qualification/sandbox_runner.py:30) | shared=['BLOCKED', 'UNVERIFIED', 'VERIFIED']
+
+=== DUPLICATE TOP-LEVEL UPPERCASE CONSTANTS (>1 file) ===
+  CONST PROTOCOL_VERSION (2 defs across 2 files):
+    - src/sclass/config/canonical.py:85 = '1.0'
+    - src/sclass/qualification/adapters/jsonschema_adapter_v1.py:19 = '1.0'
+  CONST REPO_ROOT (2 defs across 2 files):
+    - src/sclass/guidance/zero_digest_guard.py:10 = pathlib.Path(__file__).resolve().parents[3]
+    - src/sclass/qualification/adapter_registry.py:28 = pathlib.Path(__file__).resolve().parents[3]
+  CONST _SHA256_HEX_RE (2 defs across 2 files):
+    - src/sclass/qualification/adapter_registry.py:32 = SHA256_HEX_RE
+    - src/sclass/qualification/record_generator.py:25 = SHA256_HEX_RE
+
+=== DUPLICATE HELPER FUNCTION NAMES ===
+  FUNC compute_sha256_json (2 defs):
+    - src/sclass/config/canonical.py:158
+    - src/sclass/qualification/f10_validation.py:58
+
+=== EXPLICIT ZERO-DIGEST / HEX-REGEX / PROTOCOL-VERSION / SCHEMA-VERSION LITERALS IN SRC ===
+  src/sclass/config/canonical.py:23: "PROTOCOL_VERSION",
+  src/sclass/config/canonical.py:24: "SUPPORTED_PROTOCOL_VERSIONS",
+  src/sclass/config/canonical.py:25: "DEFAULT_PROTOCOL_VERSION",
+  src/sclass/config/canonical.py:85: PROTOCOL_VERSION: str = "1.0"
+  src/sclass/config/canonical.py:86: DEFAULT_PROTOCOL_VERSION: str = PROTOCOL_VERSION
+  src/sclass/config/canonical.py:87: SUPPORTED_PROTOCOL_VERSIONS: FrozenSet[str] = frozenset({"1.0", "v1", "1.0.0"})
+  src/sclass/config/canonical.py:100: if not allow_zero and cleaned == "0" * 64:
+  src/sclass/config/canonical.py:123: if not allow_zero and m.group(1) == "0" * 64:
+  src/sclass/guidance/zero_digest_guard.py:51: quoted_code='if not req_content_digest or req_content_digest == Digest("sha256:" + "0" * 64):',
+  src/sclass/guidance/zero_digest_guard.py:58: quoted_code='if not target_digest or target_digest == Digest("sha256:" + "0" * 64):',
+  src/sclass/guidance/zero_digest_guard.py:72: quoted_code='if not allow_zero and cleaned == "0" * 64:',
+  src/sclass/guidance/zero_digest_guard.py:79: quoted_code='if not allow_zero and m.group(1) == "0" * 64:',
+  src/sclass/guidance/zero_digest_guard.py:86: quoted_code='== "0" * 64',
+  src/sclass/guidance/zero_digest_guard.py:93: quoted_code='return bool(_SHA256_HEX_RE.match(cleaned)) and cleaned != "0" * 64',
+  src/sclass/guidance/zero_digest_guard.py:100: quoted_code='if cand64 != "0" * 64:',
+  src/sclass/guidance/zero_digest_guard.py:107: quoted_code='ident.strip() == "0" * 64',
+  src/sclass/mcp/__init__.py:36: PROTOCOL_VERSION = "2024-11-05"
+  src/sclass/mcp/__init__.py:276: "protocolVersion": self.PROTOCOL_VERSION,
+  src/sclass/mcp/wire/__init__.py:20: SUPPORTED_PROTOCOL_VERSIONS,
+  src/sclass/mcp/wire/__init__.py:41: "SUPPORTED_PROTOCOL_VERSIONS",
+  src/sclass/mcp/wire/handlers.py:22: SUPPORTED_PROTOCOL_VERSIONS,
+  src/sclass/mcp/wire/handlers.py:225: resp_proto = raw_proto if raw_proto in SUPPORTED_PROTOCOL_VERSIONS else "1.0"
+  src/sclass/mcp/wire/handlers.py:570: "supported_protocol_versions": sorted(SUPPORTED_PROTOCOL_VERSIONS),
+  src/sclass/mcp/wire/schemas.py:12: DEFAULT_PROTOCOL_VERSION,
+  src/sclass/mcp/wire/schemas.py:13: SUPPORTED_PROTOCOL_VERSIONS,
+  src/sclass/mcp/wire/schemas.py:383: if proto not in SUPPORTED_PROTOCOL_VERSIONS:
+  src/sclass/mcp/wire/schemas.py:387: f"Unsupported protocol_version {proto!r}; supported={sorted(SUPPORTED_PROTOCOL_VERSIONS)}",
+  src/sclass/product/adapter_qualification_contract.py:198: if type(ident) is not str or not ident.strip() or ident.strip() == "0" * 64:
+  src/sclass/product/wire_session_consequential_gate.py:21: from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, SUPPORTED_PROTOCOL_VERSIONS
+  src/sclass/product/wire_session_consequential_gate.py:36: "SUPPORTED_PROTOCOL_VERSIONS",
+  src/sclass/product/wire_session_consequential_gate.py:71: if proto_ver not in SUPPORTED_PROTOCOL_VERSIONS:
+  src/sclass/qualification/adapter_registry.py:91: return bool(_SHA256_HEX_RE.match(cleaned)) and cleaned != "0" * 64
+  src/sclass/qualification/adapters/jsonschema_adapter_v1.py:19: PROTOCOL_VERSION = "1.0"
+  src/sclass/qualification/adapters/jsonschema_adapter_v1.py:49: "protocol_version": PROTOCOL_VERSION,
+  src/sclass/qualification/adapters/jsonschema_adapter_v1.py:108: if req.get("protocol_version") != PROTOCOL_VERSION:
+  src/sclass/qualification/adapters/jsonschema_adapter_v1.py:117: "error": f"UNSUPPORTED_PROTOCOL_VERSION:{req.get('protocol_version')!r}",
+  src/sclass/qualification/conformance_runner.py:15: from sclass.config.canonical import PROTOCOL_VERSION
+  src/sclass/qualification/conformance_runner.py:81: "protocol_version": PROTOCOL_VERSION,
+  src/sclass/qualification/conformance_runner.py:321: def _next_req(test_name: str, payload: Mapping[str, Any], proto: str = PROTOCOL_VERSION) -> Dict[str, Any]:
+  src/sclass/qualification/conformance_runner.py:538: "protocol_version": PROTOCOL_VERSION,
+  src/sclass/qualification/facts.py:180: if cand64 != "0" * 64:
+  src/sclass/qualification/sandbox_runner.py:132: if hex_digest == "0" * 64:
+  src/sclass/qualification/sandbox_runner.py:160: if expected_sha256.lower() == "0" * 64:
+  src/sclass/qualification/sandbox_runner.py:462: if not _VALID_SHA256_RE.match(hex_sha) or hex_sha == "0" * 64:
+  src/sclass/qualification/trust_keys.py:35: _HEX_64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+  src/sclass/qualification/trust_keys.py:94: or not _HEX_64_RE.match(pub_hex.strip())
+  src/sclass/reference_impl/store.py:34: STORE_SCHEMA_VERSION = 3
+  src/sclass/reference_impl/store.py:71: (str(self.STORE_SCHEMA_VERSION),),
+  src/sclass/reference_impl/store.py:78: if ver > self.STORE_SCHEMA_VERSION or ver <= 0:
+  src/sclass/reference_impl/store.py:196: if not isinstance(target_schema_version, int) or target_schema_version > self.STORE_SCHEMA_VERSION or target_schema_version <= 0:
+  src/sclass/reference_impl/worker.py:140: if not req_content_digest or req_content_digest == Digest("sha256:" + "0" * 64):
+  src/sclass/reference_impl/worker.py:150: if not target_digest or target_digest == Digest("sha256:" + "0" * 64):

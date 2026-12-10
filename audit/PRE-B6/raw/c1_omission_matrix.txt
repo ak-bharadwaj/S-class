@@ -1,0 +1,22 @@
+=== CMD: /home/runner/audit-pre-b6-r2-work/venv/bin/python tools/omission_matrix.py ===
+=== HEAD: 0e9bfe5e7197e7099f121cc55a4215e2b27c4036 ===
+=== W18 OMISSION MATRIX RESULTS ===
+Keys tested: 572
+Decision-bearing: 510
+Omission fail-opens found: 71
+Fixed: 71
+Exempt (with quotes): 0
+  (None: 0 exempt keys; all 71 decision-bearing fail-opens fixed to fail-closed)
+Inert (candidate dead keys): 62
+Unexpected fail-opens remaining: 0
+
+=== W22 TYPE-CONFUSION MATRIX RESULTS ===
+Scenarios: 341
+Keys: 957
+Substitutions: 5742
+Fail-opens found: 119
+Fixed: 119
+Remaining: 0
+
+SUCCESS: All decision-bearing keys fail closed on omission and type confusion (0 remaining).
+=== EXIT_CODE: 0 ===

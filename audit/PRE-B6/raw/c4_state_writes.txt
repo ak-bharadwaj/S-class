@@ -1,0 +1,51 @@
+EVENT_STORE_REF | src/sclass/client.py:25 | SQLiteEventStore,
+EVENT_STORE_REF | src/sclass/client.py:197 | self.store = SQLiteEventStore(db_path)
+SQL | src/sclass/diagnostics/doctor.py:66 | conn = sqlite3.connect(self.db_path)
+EVENT_STORE_REF | src/sclass/diagnostics/doctor.py:112 | store = SQLiteEventStore(self.db_path)
+EVENT_STORE_REF | src/sclass/guidance/provenance.py:7 | authoritative SQLiteEventStore / control plane and assembled exclusively by frozen
+EVENT_STORE_REF | src/sclass/guidance/provenance.py:173 | """Load canonical EngineeringState from SQLiteEventStore and resolve StateBinding provenance."""
+EVENT_STORE_REF | src/sclass/guidance/provenance.py:175 | store = SQLiteEventStore(db_path)
+EVENT_STORE_REF | src/sclass/guidance/provenance.py:182 | detail=f"Failed to open authoritative SQLiteEventStore: {exc}",
+SQL | src/sclass/integrations/sqlglot_analyzer.py:46 | """Parses CREATE TABLE statements from SQL text."""
+EVENT_STORE_REF | src/sclass/mcp/__init__.py:66 | store = SQLiteEventStore(self.db_path)
+EVENT_STORE_REF | src/sclass/mcp/__init__.py:172 | store = SQLiteEventStore(self.db_path)
+EVENT_STORE_REF | src/sclass/mcp/wire/handlers.py:156 | store = SQLiteEventStore(self.db_path)
+EVENT_STORE_REF | src/sclass/mcp/wire/handlers.py:820 | store = SQLiteEventStore(self.db_path)
+EVENT_STORE_REF | src/sclass/mcp/wire/idempotency.py:4 | canonical SQLiteEventStore. Dropping this file cannot change any canonical state or gate verdict.
+SQL | src/sclass/mcp/wire/idempotency.py:35 | CREATE TABLE IF NOT EXISTS mcp_transport_idempotency (
+SQL | src/sclass/mcp/wire/idempotency.py:49 | self._conn = sqlite3.connect(self.db_path)
+SQL | src/sclass/mcp/wire/idempotency.py:143 | INSERT INTO mcp_transport_idempotency (
+EVENT_STORE_REF | src/sclass/product/audit_export.py:164 | - EventStore (SQLiteEventStore / canonical events)
+EVENT_STORE_REF | src/sclass/product/audit_export.py:240 | "type": "SQLiteEventStore",
+OBJ_SETATTR | src/sclass/product/claim_ledger.py:132 | object.__setattr__(self, "evidence_refs", tuple(self.evidence_refs))
+OBJ_SETATTR | src/sclass/product/claim_ledger.py:142 | object.__setattr__(self, "content_digest", computed)
+OBJ_SETATTR | src/sclass/product/traceability.py:163 | object.__setattr__(self, "link_id", computed_id)
+SQL | src/sclass/qualification/trust_keys.py:167 | conn = sqlite3.connect(":memory:")
+EVENT_STORE_REF | src/sclass/reference_impl/store.py:19 | SQLiteEventStore as _BaseSQLiteEventStore,
+EVENT_STORE_REF | src/sclass/reference_impl/store.py:27 | class ReferenceSQLiteStore(_BaseSQLiteEventStore):
+SQL | src/sclass/reference_impl/store.py:46 | self._db = sqlite3.connect(path, uri=use_uri, isolation_level=None, check_same_thread=False, timeout=30.0)
+SQL | src/sclass/reference_impl/store.py:60 | self._db.execute("""CREATE TABLE IF NOT EXISTS store_meta (
+SQL | src/sclass/reference_impl/store.py:70 | "INSERT INTO store_meta(key,value) VALUES('schema_version',?)",
+EVENT_STORE_REF | src/sclass/reference_impl/store.py:79 | raise ValueError(f"unsupported SQLiteEventStore schema version: {row[0]}")
+SQL | src/sclass/reference_impl/store.py:81 | self._db.execute("""CREATE TABLE IF NOT EXISTS canonical_commits (
+SQL | src/sclass/reference_impl/store.py:92 | self._db.execute("""CREATE TABLE IF NOT EXISTS canonical_events (
+SQL | src/sclass/reference_impl/store.py:103 | self._db.execute("""CREATE TABLE IF NOT EXISTS canonical_projection (
+SQL | src/sclass/reference_impl/store.py:113 | self._db.execute("""CREATE TABLE IF NOT EXISTS checkpoints (
+SQL | src/sclass/reference_impl/store.py:221 | "UPDATE store_meta SET value=? WHERE key='schema_version'",
+SUBMIT_INTERNAL | tools/closure/audit_bypass_symbols.py:21 | if "_submit_internal" in txt:
+SUBMIT_INTERNAL | tools/closure/audit_bypass_symbols.py:22 | violations.append(f"{rel}: _submit_internal")
+EVENT_STORE_REF | tools/kill_matrix.py:167 | store = R.SQLiteEventStore(str(db_path))
+SUBMIT_INTERNAL | tools/kill_matrix.py:194 | res = cp._submit_internal(cmd)
+EVENT_STORE_REF | tools/kill_matrix.py:624 | def _run_post_kill_recovery(store: R.SQLiteEventStore, budgets: R.SQLiteBudgetAllocator, ws_dir: pathlib.Path, stage: str) -> str:
+EVENT_STORE_REF | tools/kill_matrix.py:690 | store = R.SQLiteEventStore(str(db_path))
+EVENT_STORE_REF | tools/qualify_mcp_sdk.py:455 | store = SQLiteEventStore(str(p))
+EVENT_STORE_REF | tools/qualify_mcp_sdk.py:472 | s = SQLiteEventStore(str(ep))
+EVENT_STORE_REF | tools/replay_genesis_digest.py:5 | and via SQLiteEventStore persistence replay, asserts deterministic digest equality,
+EVENT_STORE_REF | tools/replay_genesis_digest.py:103 | """Appends event history to fresh SQLiteEventStore and replays from genesis.
+EVENT_STORE_REF | tools/replay_genesis_digest.py:109 | store = SQLiteEventStore(str(db_path))
+SQL | tools/run_all_s0_partitions.py:50 | conn = sqlite3.connect(DB_PATH)
+SQL | tools/run_all_s0_partitions.py:68 | conn = sqlite3.connect(DB_PATH)
+SQL | tools/run_all_s0_partitions.py:72 | CREATE TABLE IF NOT EXISTS work_results (
+SQL | tools/run_all_s0_partitions.py:276 | c.execute("INSERT OR REPLACE INTO work_results VALUES (?, ?, ?, ?, ?)",
+SQL | tools/run_all_s0_partitions.py:280 | c.execute("INSERT OR REPLACE INTO work_results VALUES (?, ?, ?, ?, ?)",
+SQL | tools/run_all_s0_partitions.py:286 | c.execute("INSERT OR REPLACE INTO work_results VALUES (?, ?, ?, ?, ?)",

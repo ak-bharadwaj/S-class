@@ -1,0 +1,16 @@
+TOTAL_SRC_MODULES=132
+ORPHANS_NON_INIT=5 ORPHANS_INIT=9
+NON_INIT | sclass.cli.__main__ | src/sclass/cli/__main__.py | tools_importers=0 []
+NON_INIT | sclass.diagnostics.__main__ | src/sclass/diagnostics/__main__.py | tools_importers=0 []
+NON_INIT | sclass.mcp.__main__ | src/sclass/mcp/__main__.py | tools_importers=0 []
+NON_INIT | sclass.runtime | src/sclass/runtime.py | tools_importers=0 []
+NON_INIT | sclass.semantics | src/sclass/semantics.py | tools_importers=0 []
+INIT | sclass.adapters | src/sclass/adapters/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.config | src/sclass/config/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.diagnostics | src/sclass/diagnostics/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.guidance | src/sclass/guidance/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.integrations | src/sclass/integrations/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.plugins | src/sclass/plugins/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.security | src/sclass/security/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.verification.adapters | src/sclass/verification/adapters/__init__.py | child_imported=True | tools_importers=0
+INIT | sclass.workspace | src/sclass/workspace/__init__.py | child_imported=True | tools_importers=0

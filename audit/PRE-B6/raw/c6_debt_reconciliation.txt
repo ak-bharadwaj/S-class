@@ -1,0 +1,8 @@
+HEAD=0e9bfe5e7197e7099f121cc55a4215e2b27c4036
+GOVERNANCE_TRUSTED_KEYS_COUNT=0
+OBLIGATION_WAIVED_ALLOWED_FROM=['BLOCKED', 'FAILED', 'PENDING', 'READY', 'REPAIR_REQUIRED', 'STALE']
+KEYWORD 'ITEM H': files=[] (total=0)
+KEYWORD 'Item H': files=['src/sclass/product/adapter_qualification_contract.py'] (total=1)
+KEYWORD 'OI-047': files=[] (total=0)
+KEYWORD 'ApprovalRecord': files=['docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md', 'docs/design-notes/C0-PROVENANCE-MAP.md', 'product/C0-PROVENANCE-MAP.json', 'src/sclass/client.py', 'src/sclass/product/adapter_qualification_contract.py', 'src/sclass/product/trust_model.py', 'src/sclass/qualification/f10_validation.py', 'tools/kill_matrix.py', '10-CONFORMANCE/sclass_semantics_v6_0_1.py', '10-CONFORMANCE/test_sclass_v6_0_1_conformance.py'] (total=10)
+KEYWORD 'approval_record': files=['src/sclass/client.py', 'src/sclass/guidance/steppack.py', 'src/sclass/product/trust_model.py', 'src/sclass/qualification/adapter_registry.py', '10-CONFORMANCE/sclass_semantics_v6_0_1.py', '10-CONFORMANCE/test_sclass_v6_0_1_conformance.py', '20-RUNTIME/sclass_runtime_v6_0_1.py'] (total=7)

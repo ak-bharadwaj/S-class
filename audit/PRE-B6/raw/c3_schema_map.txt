@@ -1,0 +1,54 @@
+HEAD=0e9bfe5e7197e7099f121cc55a4215e2b27c4036
+product/schemas exists: False
+src/**/schemas/*.json count=49 ledger count=49
+missing_from_ledger=[]
+extra_in_ledger=[]
+  src/sclass/product/schemas/architecture_record.json          | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/lifecycle_p3a.py', 'src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/audit_export_manifest.json        | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/producers/b2_ch1_ch10.py'] | actual_refs=['src/sclass/product/producers/b2_ch1_ch10.py'] | in_w7=True
+  src/sclass/product/schemas/budget_observation.json           | DEFERRED:WI-134 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/change_spec.json                  | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/change_surface_analysis.json      | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/claim_record.json                 | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/claim_ledger.py', 'src/sclass/product/producers/b2_f4_f8.py'] | actual_refs=['src/sclass/product/claim_ledger.py', 'src/sclass/product/producers/b2_f4_f8.py'] | in_w7=True
+  src/sclass/product/schemas/clarification_record.json         | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/common_phase_artifact.json        | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/config/canonical.py', 'src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/compatibility_record.json         | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/producers/b2_ch1_ch10.py'] | actual_refs=['src/sclass/product/producers/b2_ch1_ch10.py'] | in_w7=True
+  src/sclass/product/schemas/continuous_signal_record.json     | DEFERRED:WI-310 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/cursor_binding.json               | DEFERRED:WI-121 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/delivery_record.json              | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/diagnosis_record.json             | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/domain_model.json                 | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/lifecycle_p3a.py', 'src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/evaluation_run_record.json        | DEFERRED:WI-350 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/executable_spec_ref.json          | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/finding_disposition.json          | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/gate_output.json                  | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/gate.py', 'src/sclass/product/gate_evaluator.py', 'src/sclass/mcp/wire/schemas.py'] | actual_refs=['src/sclass/product/gate.py', 'src/sclass/product/gate_evaluator.py', 'src/sclass/product/trust_model.py'] | in_w7=True
+  src/sclass/product/schemas/ide_capability_record.json        | DEFERRED:WI-123 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/implementation_record.json        | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/kernel_erratum_candidate.json     | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/producers/b2_ch1_ch10.py'] | actual_refs=['src/sclass/product/producers/b2_ch1_ch10.py'] | in_w7=True
+  src/sclass/product/schemas/knowledge_pack_manifest.json      | DEFERRED:WI-300 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/mcp_request_envelope.json         | ACTIVE         | claimed_ok=True claimed=['src/sclass/mcp/wire/schemas.py'] | actual_refs=['src/sclass/mcp/__init__.py', 'src/sclass/mcp/wire/__init__.py', 'src/sclass/mcp/wire/schemas.py'] | in_w7=True
+  src/sclass/product/schemas/mcp_response_envelope.json        | ACTIVE         | claimed_ok=True claimed=['src/sclass/mcp/wire/schemas.py'] | actual_refs=['src/sclass/mcp/wire/__init__.py', 'src/sclass/mcp/wire/schemas.py'] | in_w7=True
+  src/sclass/product/schemas/metric_report.json                | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/threat_eval_regression_gate.py'] | actual_refs=['src/sclass/config/canonical.py'] | in_w7=True
+  src/sclass/product/schemas/open_issue_record.json            | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/producers/b2_ch1_ch10.py'] | actual_refs=['src/sclass/product/producers/b2_ch1_ch10.py'] | in_w7=True
+  src/sclass/product/schemas/parallel_merge_record.json        | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/plan.json                         | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/reality_map_entry.json            | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/red_run_record.json               | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/reentry_proposal.json             | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/release_summary.json              | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/repair_proposal.json              | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/repository_index_manifest.json    | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/retention_action_record.json      | DEFERRED:WI-350 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/review_record.json                | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/scope_growth_record.json          | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/spec_anchor.json                  | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py', 'src/sclass/product/producers/b2_ch3_ch4.py'] | actual_refs=['src/sclass/product/producers/b2_ch3_ch4.py'] | in_w7=True
+  src/sclass/product/schemas/task_gate_result.json             | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/producers/b2_ch2.py'] | actual_refs=['src/sclass/product/producers/b2_ch2.py'] | in_w7=True
+  src/sclass/product/schemas/test_design_record.json           | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py'] | actual_refs=['src/sclass/product/artifacts.py'] | in_w7=True
+  src/sclass/product/schemas/test_input_set.json               | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/execution_flow_testinput.py', 'src/sclass/product/producers/b2_ch3_ch4.py'] | actual_refs=['src/sclass/product/producers/b2_ch3_ch4.py'] | in_w7=True
+  src/sclass/product/schemas/test_match_result.json            | DEFERRED:WI-220 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/threat_coverage_record.json       | DEFERRED:WI-400 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/verification_evidence_set.json    | ACTIVE         | claimed_ok=True claimed=['src/sclass/product/artifacts.py', 'src/sclass/product/producers/b2_ch3_ch4.py'] | actual_refs=['src/sclass/product/artifacts.py', 'src/sclass/product/producers/b2_ch3_ch4.py'] | in_w7=True
+  src/sclass/product/schemas/verification_plan_binding.json    | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/work_graph_binding.json           | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/workspace_binding.json            | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/product/schemas/workspace_delta_observation.json  | DEFERRED:WI-210 | claimed_ok=True claimed=[] | actual_refs=[] | in_w7=True
+  src/sclass/qualification/schemas/adapter_protocol_v1.json    | ACTIVE         | claimed_ok=True claimed=['src/sclass/qualification/conformance_runner.py'] | actual_refs=['src/sclass/qualification/conformance_runner.py'] | in_w7=True

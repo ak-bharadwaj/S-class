@@ -1,0 +1,21 @@
+=== CMD: /home/runner/audit-pre-b6-r2-work/venv/bin/python tools/run_block5_mutants.py ===
+=== HEAD: 0e9bfe5e7197e7099f121cc55a4215e2b27c4036 ===
+=== BLOCK 5 PRODUCER MUTANTS (15 MUSTs, SOUND BASELINE + RC==1 KILL RULE) ===
+  B5-M01 | PD-CH7-009 | src/sclass/guidance/wire_producers.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force idempotent_under_request_identity=True in wire producer
+  B5-M02 | PD-CH7-012 | src/sclass/guidance/wire_producers.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Suppress transport_claims_canonical_authority=False in wire producer
+  B5-M03 | PD-CH7-016 | src/sclass/guidance/wire_producers.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Hardcode supported protocol_version='1.0' in wire envelope producer
+  B5-M04 | PD-CH2-060 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Alias replay_start_phase to defect_origin_phase in proportional ceremony
+  B5-M05 | PD-CH2-063 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Mask treated_as_complete=False in QuestionBatchTracker
+  B5-M06 | PD-CH3-003 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force canonical_decision_recorded=True in scope projection
+  B5-M07 | PD-CH3-007 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Suppress agent_override_attempted=False in work type projection
+  B5-M08 | PD-CH3-009 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force contract_tests_present=True in flow gate producer
+  B5-M09 | PD-CH3-012 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Hide interruption_budget_exceeded=False in QuestionBatchTracker
+  B5-M10 | PD-CH3-018 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Suppress is_model_inference=False in clarification outcome projection
+  B5-M11 | PD-CH4-007 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Bypass transcript_only_authority rejection in resume_canonical_step_pack
+  B5-M12 | PD-CH7-008 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force subordinate=True ignoring conflicts_with_policy
+  B5-M13 | PD-CH7-011 | src/sclass/guidance/developer_actions.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Upgrade host_qualified=True unconditionally in IDEFallbackMatrix
+  B5-M14 | PD-CH7-013 | src/sclass/guidance/developer_actions.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Bypass non-agent PrincipalDirectory gate in DeveloperActionService
+  B5-M15 | PD-CH7-014 | src/sclass/guidance/developer_actions.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Mask implies_approval_on_model_message=False in NotificationProjector
+
+Summary: Total=15 | Killed=15 | Survived=0 | Invalid=0 | InvalidBaseline=0
+=== EXIT_CODE: 0 ===

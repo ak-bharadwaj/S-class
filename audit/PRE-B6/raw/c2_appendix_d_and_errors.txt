@@ -1,0 +1,35 @@
+HEAD=0e9bfe5e7197e7099f121cc55a4215e2b27c4036
+=== APPENDIX D WIRE METHODS (7) ===
+  session_open         -> src/sclass/mcp/wire/handlers.py:487 (SClassMCPServer + create_mcp_app)
+  next_step            -> src/sclass/mcp/wire/handlers.py:587 (SClassMCPServer + create_mcp_app)
+  artifact_submit      -> src/sclass/mcp/wire/handlers.py:680 (SClassMCPServer + create_mcp_app)
+  patch_validate       -> src/sclass/mcp/wire/handlers.py:729 (SClassMCPServer + create_mcp_app)
+  failure_report       -> src/sclass/mcp/wire/handlers.py:809 (SClassMCPServer + create_mcp_app)
+  developer_question   -> src/sclass/mcp/wire/handlers.py:891 (SClassMCPServer + create_mcp_app)
+  status               -> src/sclass/mcp/wire/handlers.py:958 (SClassMCPServer + create_mcp_app)
+=== LEGACY MCP TOOLS (3) ===
+  sclass_guide_task    -> src/sclass/mcp/__init__.py:59
+  sclass_validate_patch -> src/sclass/mcp/__init__.py:130
+  sclass_get_status    -> src/sclass/mcp/__init__.py:170
+=== CHAPTER 7.2 WIRE ERROR CODES (10) ===
+  INVALID_REQUEST      | def=schemas.py:40 | uses=['handlers.py:455', 'handlers.py:700', 'handlers.py:981', 'handlers.py:1005', 'schemas.py:359', 'schemas.py:364', 'schemas.py:376', 'schemas.py:382', 'schemas.py:394', 'schemas.py:402']
+  UNSUPPORTED_VERSION  | def=schemas.py:41 | uses=['schemas.py:386']
+  NOT_AUTHORIZED       | def=schemas.py:42 | uses=['handlers.py:261', 'handlers.py:761', 'handlers.py:930']
+  STALE_BINDING        | def=schemas.py:43 | uses=['handlers.py:480', 'handlers.py:543', 'handlers.py:617', 'handlers.py:778']
+  DUPLICATE_REQUEST    | def=schemas.py:44 | uses=['handlers.py:310']
+  RESOURCE_LIMIT       | def=schemas.py:45 | uses=['handlers.py:189', 'handlers.py:617', 'handlers.py:860', 'schemas.py:369']
+  NOT_FOUND            | def=schemas.py:46 | uses=['handlers.py:841']
+  ADAPTER_UNAVAILABLE  | def=schemas.py:47 | uses=['handlers.py:521']
+  BLOCKED_ON_HUMAN     | def=schemas.py:48 | uses=['handlers.py:913']
+  INTERNAL_ERROR       | def=schemas.py:49 | uses=['handlers.py:189', 'handlers.py:343']
+=== ERRATA / KERNEL DEFECT REGRESSION IDS (ERR-001..ERR-010) ===
+  ERR-001 -> tests/errata/test_errata_regression.py
+  ERR-002 -> tests/errata/test_errata_regression.py
+  ERR-003 -> tests/errata/test_errata_regression.py
+  ERR-004 -> tests/errata/test_errata_regression.py
+  ERR-005 -> tests/errata/test_errata_regression.py
+  ERR-006 -> tests/errata/test_errata_regression.py
+  ERR-007 -> tests/errata/test_errata_regression.py
+  ERR-008 -> tests/errata/test_errata_regression.py
+  ERR-009 -> tests/errata/test_errata_regression.py
+  ERR-010 -> tests/errata/test_errata_regression.py

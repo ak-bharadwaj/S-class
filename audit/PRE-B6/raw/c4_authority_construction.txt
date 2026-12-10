@@ -1,0 +1,8 @@
+CALL | src/sclass/diagnostics/doctor.py:91 | from_private_bytes | priv = ed25519.Ed25519PrivateKey.from_private_bytes(
+CALL | src/sclass/qualification/f10_validation.py:206 | ApprovalSet | aset = ApprovalSet(
+CALL | src/sclass/qualification/f10_validation.py:184 | SignatureBlock | sig_blk = SignatureBlock(
+CALL | src/sclass/qualification/f10_validation.py:192 | ApprovalRecord | ApprovalRecord(
+CALL | src/sclass/qualification/trust_keys.py:133 | SignatureBlock | block = SignatureBlock(
+ATTR | src/sclass/reference_impl/gate.py:193 | _gate_capability | _gate_capability=self._gate_capability,
+CALL | src/sclass/verification/engine.py:480 | SignedEvidencePayload | payload = SignedEvidencePayload(
+CALL | src/sclass/verification/engine.py:507 | SignatureBlock | signature = SignatureBlock("ed25519", self.key_id, self.trust_root, "c1", sig_bytes)

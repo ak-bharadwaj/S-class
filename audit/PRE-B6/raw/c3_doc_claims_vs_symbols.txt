@@ -1,0 +1,55 @@
+HEAD=0e9bfe5e7197e7099f121cc55a4215e2b27c4036
+=== PATH REFS IN README.md ===
+=== PATH REFS IN PRODUCT-STRUCTURE.md ===
+=== PATH REFS IN docs/design-notes/TD-27-28-29.md ===
+=== PATH REFS IN S0_CLOSURE_REPORT.md ===
+
+=== MODULE / SYMBOL MARKERS IN src/sclass (TODO/FIXME/XXX/UNVERIFIED/STUB/PLACEHOLDER/NotImplementedError) ===
+  src/sclass/guidance/developer_actions.py:408: verification_status: str  # "VERIFIED" | "UNVERIFIED"
+  src/sclass/guidance/developer_actions.py:452: verification_status="UNVERIFIED",
+  src/sclass/product/knowledge_package_quarantine.py:12: - PD-CH6-011 (Line 3765): Unclear license/provenance MUST remain UNVERIFIED and block promotion;
+  src/sclass/product/knowledge_package_quarantine.py:218: """PD-CH6-011 (Line 3765): Unclear license/provenance MUST remain UNVERIFIED and block promotion."""
+  src/sclass/product/lifecycle_phase_admission.py:141: if any(ph in text.upper() for ph in ("TODO", "TBD", "PLACEHOLDER", "UNRESOLVED")):
+  src/sclass/product/oss_qualification_playbook.py:7: must remain UNVERIFIED until independently supported by evidence; incomplete records cannot
+  src/sclass/product/oss_qualification_playbook.py:88: """PD-CH6-014 (Line 3835): OSS qualification record must contain all 16 fields and each must remain UNVERIFIED until evi
+  src/sclass/product/oss_qualification_playbook.py:119: # Incomplete records cannot promote dependency; must remain UNVERIFIED until independently supported
+  src/sclass/product/predicate_evaluator.py:11: - Explicit detection of unknown, missing, malformed, or unsupported inputs producing UNVERIFIED.
+  src/sclass/product/predicate_evaluator.py:75: UNVERIFIED = "UNVERIFIED"
+  src/sclass/product/predicate_evaluator.py:292: raise NotImplementedError
+  src/sclass/product/predicate_evaluator.py:295: raise NotImplementedError
+  src/sclass/product/predicate_evaluator.py:298: raise NotImplementedError
+  src/sclass/product/predicate_evaluator.py:808: raise NotImplementedError("Temporal predicates are out of the v1 decidable fragment")
+  src/sclass/product/predicate_evaluator.py:1263: # High-Level Evaluation Entry Point with UNVERIFIED Protection
+  src/sclass/product/predicate_evaluator.py:1272: Strictly preserves UNVERIFIED outcome on unknown, missing, malformed, or
+  src/sclass/product/predicate_evaluator.py:1277: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/predicate_evaluator.py:1291: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/predicate_evaluator.py:1302: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/predicate_evaluator.py:1326: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/predicate_evaluator.py:1333: except NotImplementedError as e:
+  src/sclass/product/predicate_evaluator.py:1335: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/predicate_evaluator.py:1342: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/predicate_evaluator.py:1353: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/predicate_evaluator.py:1368: outcome=EvaluationOutcome.UNVERIFIED,
+  src/sclass/product/stratum_sampling_compatibility.py:14: and evidence-backed or UNVERIFIED.
+  src/sclass/product/stratum_sampling_compatibility.py:281: """PD-CH10-011 (Line 4519): Implementation facts classified as keep/replace/retire/qualify and evidence-backed or UNVERI
+  src/sclass/product/stratum_sampling_compatibility.py:310: detail=f"Fact {fact.get('id', 'unknown')} neither evidence-backed nor explicitly UNVERIFIED",
+  src/sclass/product/stratum_sampling_compatibility.py:316: detail="All implementation facts properly classified and evidence-backed or UNVERIFIED",
+  src/sclass/product/workspace_producers.py:483: raise NotImplementedError("budget helper does not run workers directly")
+  src/sclass/qualification/facts.py:81: UNVERIFIED = "UNVERIFIED"
+  src/sclass/qualification/facts.py:433: verdict=FactsVerdict.UNVERIFIED,
+  src/sclass/qualification/record_generator.py:1: """WI-113 Qualification Record Generator (16 Master §6.8 fields; UNVERIFIED unless evidenced)."""
+  src/sclass/qualification/record_generator.py:102: """Build a canonical 16-field qualification record (UNVERIFIED unless evidenced)."""
+  src/sclass/qualification/record_generator.py:163: # Materialize all 14 non-status/non-digest fields first so status cannot hide UNVERIFIED fields
+  src/sclass/qualification/record_generator.py:178: rec_fields[field] = "UNVERIFIED"
+  src/sclass/qualification/record_generator.py:183: if field not in ("qualification_status", "record_digest") and rec_fields[field] == "UNVERIFIED"
+  src/sclass/qualification/record_generator.py:218: qual_status = "UNVERIFIED"
+  src/sclass/qualification/record_generator.py:229: qual_status = "UNVERIFIED"
+  src/sclass/qualification/record_generator.py:282: if val == "UNVERIFIED":
+  src/sclass/qualification/record_generator.py:286: return False, f"Field {field} is neither UNVERIFIED nor supported by valid evidence_ref"
+  src/sclass/qualification/record_generator.py:303: if field not in ("qualification_status", "record_digest") and record.get(field) == "UNVERIFIED"
+  src/sclass/qualification/record_generator.py:306: return False, f"QUALIFIED record cannot contain UNVERIFIED fields: {unverified}"
+  src/sclass/qualification/sandbox_runner.py:6: NEVER exceeds `UNVERIFIED`.
+  src/sclass/qualification/sandbox_runner.py:32: UNVERIFIED = "UNVERIFIED"
+  src/sclass/qualification/sandbox_runner.py:400: verdict=SandboxVerdict.UNVERIFIED,
+  src/sclass/qualification/sandbox_runner.py:619: verdict=SandboxVerdict.UNVERIFIED,
+TOTAL_MARKERS_IN_SRC=47

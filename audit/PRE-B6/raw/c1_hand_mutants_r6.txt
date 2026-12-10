@@ -1,0 +1,20 @@
+=== CMD: /home/runner/audit-pre-b6-r2-work/venv/bin/python tools/run_hand_mutants_r6.py ===
+=== HEAD: 0e9bfe5e7197e7099f121cc55a4215e2b27c4036 ===
+=== W24 SCRATCH-COPY HAND MUTANTS (seed=20261125) ===
+  M03     | src/sclass/product/architecture_governance.py        | KILLED           | rc=1 (45p/1f) base=0(46p/0f) | Block 2 (FIX NOW) | Drop asserts_authority_over_target check in PD-CH1-006
+  M05     | src/sclass/product/f4_lane_selection.py              | KILLED           | rc=1 (41p/1f) base=0(42p/0f) | Block 2 (FIX NOW) | Invert p_val > max_dim_val -> p_val < max_dim_val in compute_lane
+  R6-M01  | src/sclass/product/trust_model.py                    | KILLED           | rc=1 (86p/2f) base=0(88p/0f) | Block 2 (FIX NOW) | Bypass check_record_source callable check in evaluate_claim
+  R6-M02  | src/sclass/product/adapter_diff_spec_anchors.py      | SURVIVED         | rc=0 (41p/0f) base=0(41p/0f) | TD-19 (Block 6) | Bypass VALID_THRESHOLD_UNITS check in PD-CH3-017
+  R6-M03  | src/sclass/product/lifecycle_p0a.py                  | KILLED           | rc=1 (40p/1f) base=0(41p/0f) | Block 2 (FIX NOW) | Bypass downstream_invalidated check in evaluate_pd_ch2_055
+  R6-M04  | src/sclass/product/performance_claims.py             | SURVIVED         | rc=0 (26p/0f) base=0(26p/0f) | TD-19 (Block 6) | Bypass min_samples_p99 < 1 validation in PerformancePolicy.__post_init__
+  R6-M05  | src/sclass/product/architecture_governance.py        | KILLED           | rc=1 (45p/1f) base=0(46p/0f) | Block 2 (FIX NOW) | Bypass owns_ide_semantics check in PD-CH1-001
+  R6-M06  | src/sclass/product/lifecycle_p3b.py                  | KILLED           | rc=1 (36p/1f) base=0(37p/0f) | TD-19 (Block 6) | Bypass data flow contract field check in evaluate_pd_ch2_023
+  R6-M07  | src/sclass/product/lifecycle_phase_admission.py      | SURVIVED         | rc=0 (41p/0f) base=0(41p/0f) | TD-19 (Block 6) | Bypass expected_objective_revision mismatch check in PD-CH3-001
+  R6-M08  | src/sclass/product/stratum_sampling_compatibility.py | KILLED           | rc=1 (49p/1f) base=0(50p/0f) | TD-19 (Block 6) | Bypass missing evidence/unverified check in PD-CH10-008
+  R6-M09  | src/sclass/product/claim_ledger.py                   | KILLED           | rc=1 (120p/1f) base=0(121p/0f) | TD-19 (Block 6) | Bypass empty evidence_refs check in evaluate_pd_f7_002 (BEHAVIORAL)
+  R6-M10  | src/sclass/product/architecture_governance.py        | KILLED           | rc=1 (45p/1f) base=0(46p/0f) | Block 2 (FIX NOW) | Bypass cross_namespace_redefinition check in PD-CH1-006
+  R6-M11  | src/sclass/product/trust_model.py                    | KILLED           | rc=1 (87p/1f) base=0(88p/0f) | Block 2 (FIX NOW) | Bypass approval_forwarding_tool_available check in confirmation spec
+  R6-M12  | src/sclass/product/wire_session_consequential_gate.py | SURVIVED         | rc=0 (51p/0f) base=0(51p/0f) | TD-19 (Block 6) | Bypass empty session_bindings check in PD-CH7-012
+
+Summary: Total=14 | Killed=10 | Survived=4 (Block2=0, TD-19=4) | Invalid=0 | InvalidBaseline=0
+=== EXIT_CODE: 0 ===

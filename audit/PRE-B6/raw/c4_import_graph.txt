@@ -1,0 +1,51 @@
+SRC_SCLASS_PY_FILES=132 TOTAL_LOC=38470 PACKAGES_WITH_INIT=18 TOP_LEVEL_PKGS=17
+TOP_LEVEL_PKGS: <root>, adapters, cli, config, diagnostics, guidance, integrations, intelligence, mcp, plugins, product, qualification, reference_impl, security, verification, workers, workspace
+
+=== INTER-PACKAGE EDGES (count) ===
+<root> -> intelligence: total=2 (IMPORT-TIME=0, CALL-TIME=2)
+<root> -> product: total=1 (IMPORT-TIME=0, CALL-TIME=1)
+<root> -> reference_impl: total=2 (IMPORT-TIME=1, CALL-TIME=1)
+<root> -> verification: total=1 (IMPORT-TIME=0, CALL-TIME=1)
+<root> -> workers: total=1 (IMPORT-TIME=0, CALL-TIME=1)
+cli -> <root>: total=1 (IMPORT-TIME=1, CALL-TIME=0)
+cli -> product: total=4 (IMPORT-TIME=0, CALL-TIME=4)
+diagnostics -> workspace: total=2 (IMPORT-TIME=2, CALL-TIME=0)
+guidance -> config: total=2 (IMPORT-TIME=2, CALL-TIME=0)
+guidance -> product: total=11 (IMPORT-TIME=11, CALL-TIME=0)
+mcp -> config: total=1 (IMPORT-TIME=1, CALL-TIME=0)
+mcp -> guidance: total=4 (IMPORT-TIME=4, CALL-TIME=0)
+mcp -> intelligence: total=2 (IMPORT-TIME=2, CALL-TIME=0)
+mcp -> product: total=2 (IMPORT-TIME=2, CALL-TIME=0)
+mcp -> verification: total=1 (IMPORT-TIME=1, CALL-TIME=0)
+product -> config: total=43 (IMPORT-TIME=43, CALL-TIME=0)
+product -> qualification: total=12 (IMPORT-TIME=5, CALL-TIME=7)
+product -> workers: total=1 (IMPORT-TIME=1, CALL-TIME=0)
+product -> workspace: total=2 (IMPORT-TIME=2, CALL-TIME=0)
+qualification -> config: total=6 (IMPORT-TIME=6, CALL-TIME=0)
+verification -> config: total=1 (IMPORT-TIME=1, CALL-TIME=0)
+verification -> workspace: total=6 (IMPORT-TIME=6, CALL-TIME=0)
+workers -> workspace: total=1 (IMPORT-TIME=1, CALL-TIME=0)
+workspace -> config: total=1 (IMPORT-TIME=1, CALL-TIME=0)
+
+=== IMPORT-TIME PACKAGE CYCLES: 0 ===
+
+=== COMBINED PACKAGE CYCLES: 0 ===
+
+=== CALL-TIME (LAZY) INTER-PACKAGE EDGES ===
+  <root> -> intelligence | src/sclass/client.py:243 | from sclass.intelligence.compiler import IntentCompiler
+  <root> -> intelligence | src/sclass/client.py:244 | from sclass.intelligence.world_model import EngineeringWorldModelBuilder
+  <root> -> product | src/sclass/client.py:469 | from sclass.product.registry import ProductReleaseVerdict, release_verdict
+  <root> -> reference_impl | src/sclass/client.py:375 | from sclass.reference_impl.gate import ReferenceExecutionGate
+  <root> -> verification | src/sclass/client.py:423 | from sclass.verification.engine import MultiEngineVerificationPlane
+  <root> -> workers | src/sclass/client.py:376 | from sclass.workers.harness import PatchAgentWorker
+  cli -> product | src/sclass/cli/__init__.py:52 | from sclass.product.audit_export import export_audit_bundle, write_audit_bundle
+  cli -> product | src/sclass/cli/__init__.py:53 | from sclass.product.registry import evaluate, list_musts
+  cli -> product | src/sclass/cli/__init__.py:71 | from sclass.product.audit_export import open_bundle_readonly
+  cli -> product | src/sclass/cli/__init__.py:101 | from sclass.product.registry import ProductReleaseVerdict
+  product -> qualification | src/sclass/product/adapter_diff_spec_anchors.py:75 | from sclass.qualification.f10_validation import canonical_json
+  product -> qualification | src/sclass/product/adapter_qualification_contract.py:290 | from sclass.qualification.f10_validation import verify_non_agent_approval_set
+  product -> qualification | src/sclass/product/adapter_qualification_contract.py:347 | from sclass.qualification.f10_validation import validate_resource_limits
+  product -> qualification | src/sclass/product/adapter_qualification_contract.py:433 | from sclass.qualification.f10_validation import compute_sha256_json
+  product -> qualification | src/sclass/product/lifecycle_p5.py:200 | from sclass.qualification.adapter_registry import is_adapter_qualified
+  product -> qualification | src/sclass/product/lifecycle_p7.py:89 | from sclass.qualification.adapter_registry import is_adapter_qualified
+  product -> qualification | src/sclass/product/registry.py:218 | from sclass.qualification.adapter_registry import has_qualified_adapter_for_must

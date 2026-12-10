@@ -1,0 +1,73 @@
+=== CMD: /home/runner/audit-pre-b6-r2-work/venv/bin/python tools/audit_inert_keys.py ===
+=== HEAD: 0e9bfe5e7197e7099f121cc55a4215e2b27c4036 ===
+=== W26: INERT KEYS AUDIT ===
+| # | MUST | Key | Reads Key (grep)? | Master Line Text | Classification |
+|---|---|---|---|---|---|
+| 1 | `PD-CH1-001` | `component_role` | YES (architecture_governance.py) | L1082: S-Class MUST be specified as a control plane rather than an IDE, model, agent loop, workflow engine, r... | inert-and-correct |
+| 2 | `PD-CH1-006` | `source_namespace` | YES (architecture_governance.py) | L1242: No namespace is permitted to define authority over another namespace. | inert-and-correct |
+| 3 | `PD-CH1-006` | `target_namespace` | YES (architecture_governance.py) | L1242: No namespace is permitted to define authority over another namespace. | inert-and-correct |
+| 4 | `PD-CH2-003` | `current_phase` | NO (unread) | L1323: A later phase MUST NOT make an invalid earlier phase valid. | inert-and-correct |
+| 5 | `PD-CH2-006` | `defect_found_in` | YES (lifecycle_p0a.py) | L1325: A discovered defect MUST route to the earliest affected phase. | inert-and-correct |
+| 6 | `PD-CH2-054` | `digest_binding` | NO (unread) | L2413: P11 MUST ground signals in canonical facts and route new objective work through P0 without autonomous ... | inert-and-correct |
+| 7 | `PD-CH2-054` | `terminal_state` | NO (unread) | L2413: P11 MUST ground signals in canonical facts and route new objective work through P0 without autonomous ... | inert-and-correct |
+| 8 | `PD-CH2-058` | `must_id` | YES (lifecycle_p11.py) | L2473: A work type MUST resolve to exactly one declared applicability record for each P0–P11 phase, including... | inert-and-correct |
+| 9 | `PD-CH2-058` | `skip_reason` | YES (lifecycle_p11.py) | L2473: A work type MUST resolve to exactly one declared applicability record for each P0–P11 phase, including... | inert-and-correct |
+| 10 | `PD-CH2-060` | `flow_definition_digest` | NO (unread) | L2568: Every default user-facing flow MUST preserve P0–P11 order and route upstream defects to the earliest a... | inert-and-correct |
+| 11 | `PD-CH2-060` | `must_id` | YES (lifecycle_p11.py) | L2568: Every default user-facing flow MUST preserve P0–P11 order and route upstream defects to the earliest a... | inert-and-correct |
+| 12 | `PD-CH2-061` | `must_id` | YES (lifecycle_p11.py) | L2630: Every operations/delivery flow MUST bind its entry predicate, required gate outputs and rollback/stop ... | inert-and-correct |
+| 13 | `PD-CH2-062` | `must_id` | YES (lifecycle_p11.py) | L2694: Project-class qualification MUST require explicit fit evidence and must not infer qualification from r... | inert-and-correct |
+| 14 | `PD-CH2-062` | `project_class` | YES (lifecycle_p11.py) | L2694: Project-class qualification MUST require explicit fit evidence and must not infer qualification from r... | inert-and-correct |
+| 15 | `PD-CH2-063` | `must_id` | YES (lifecycle_p11.py) | L2761: The question budget MUST be enforced as an integer count with a declared per-batch default and unresol... | inert-and-correct |
+| 16 | `PD-CH2-063` | `open_blockers_digest` | YES (lifecycle_p11.py) | L2761: The question budget MUST be enforced as an integer count with a declared per-batch default and unresol... | inert-and-correct |
+| 17 | `PD-CH2-064` | `must_id` | YES (replay.py) | L2808: Invalidation is owned by `PD-CH2-055`; this MUST adds only that replay restarts from the earliest affe... | inert-and-correct |
+| 18 | `PD-CH3-009` | `flow_identity` | YES (lifecycle_phase_admission.py) | L3184: Each default user-facing flow MUST preserve its required gates/evidence and compute lane from canonica... | inert-and-correct |
+| 19 | `PD-CH5-005` | `numerator` | YES (call chain -> metrics) | L3641: Product outcome metrics MUST derive from canonical events/projections and mark zero denominators NOT_A... | inert-and-correct |
+| 20 | `PD-CH5-008` | `additive_evidence_digest` | YES (call chain -> gate_cache) | L3516: Invalidation is owned by `PD-CH2-055`; this MUST adds only that additive evidence alone cannot bypass ... | inert-and-correct |
+| 21 | `PD-CH5-010` | `elapsed_ms` | YES (call chain -> gate_cache) | L3564: A test timeout, flaky disagreement or pending adapter result MUST NOT count as a green verification re... | inert-and-correct |
+| 22 | `PD-CH5-012` | `event_refs` | NO (unread) | L3612: Outcome metrics MUST derive from canonical records and disclose denominators, observation window and u... | inert-and-correct |
+| 23 | `PD-CH5-012` | `metric_name` | NO (unread) | L3612: Outcome metrics MUST derive from canonical records and disclose denominators, observation window and u... | inert-and-correct |
+| 24 | `PD-CH5-012` | `numerator` | YES (call chain -> metrics) | L3612: Outcome metrics MUST derive from canonical records and disclose denominators, observation window and u... | inert-and-correct |
+| 25 | `PD-CH5-012` | `telemetry_disclosure` | YES (call chain -> metrics) | L3612: Outcome metrics MUST derive from canonical records and disclose denominators, observation window and u... | inert-and-correct |
+| 26 | `PD-CH5-012` | `telemetry_status` | YES (call chain -> metrics) | L3612: Outcome metrics MUST derive from canonical records and disclose denominators, observation window and u... | inert-and-correct |
+| 27 | `PD-CH5-012` | `unknown_telemetry_status` | NO (unread) | L3612: Outcome metrics MUST derive from canonical records and disclose denominators, observation window and u... | inert-and-correct |
+| 28 | `PD-F1-005` | `confirmed_artifact` | YES (call chain -> artifacts) | L211: Changes to confirmed executable constraints MUST be treated as potentially weakening when no structura... | inert-and-correct |
+| 29 | `PD-F3-003` | `prose` | YES (call chain -> trust_model) | L445: Conflicting structured representations MUST be detected without using explanatory prose as a mechanica... | inert-and-correct |
+| 30 | `PD-F4-001` | `profile_derived_depth` | YES (call chain -> f4_lane_selection) | L583: Lane selection MUST be a deterministic function of canonical depth dimensions, derived change flags, c... | inert-and-correct |
+| 31 | `PD-F4-001` | `policy_floor` | YES (call chain -> f4_lane_selection) | L583: Lane selection MUST be a deterministic function of canonical depth dimensions, derived change flags, c... | inert-and-correct |
+| 32 | `PD-F4-002` | `profile_derived_depth` | YES (call chain -> f4_lane_selection) | L584: `CRITICAL` MUST apply at D4/D5 or on a critical flag; `MICRO` MUST require every dimension <= D1 plus ... | inert-and-correct |
+| 33 | `PD-F4-002` | `policy_floor` | YES (call chain -> f4_lane_selection) | L584: `CRITICAL` MUST apply at D4/D5 or on a critical flag; `MICRO` MUST require every dimension <= D1 plus ... | inert-and-correct |
+| 34 | `PD-F4-003` | `profile_derived_depth` | YES (call chain -> f4_lane_selection) | L585: Lane selection MUST NEVER reduce the required depth floor or an applicable F1 representation obligation. | inert-and-correct |
+| 35 | `PD-F4-003` | `policy_floor` | YES (call chain -> f4_lane_selection) | L585: Lane selection MUST NEVER reduce the required depth floor or an applicable F1 representation obligation. | inert-and-correct |
+| 36 | `PD-F4-004` | `profile_derived_depth` | YES (call chain -> f4_lane_selection) | L586: Every depth level MUST use its declared assignment budget, adapter resource class and interruption def... | inert-and-correct |
+| 37 | `PD-F4-004` | `policy_floor` | YES (call chain -> f4_lane_selection) | L586: Every depth level MUST use its declared assignment budget, adapter resource class and interruption def... | inert-and-correct |
+| 38 | `PD-F4-005` | `profile_derived_depth` | YES (call chain -> f4_lane_selection) | L587: A lane escalation MUST be stored as a canonical profile revision or authorized Decision so replay can ... | inert-and-correct |
+| 39 | `PD-F4-005` | `policy_floor` | YES (call chain -> f4_lane_selection) | L587: A lane escalation MUST be stored as a canonical profile revision or authorized Decision so replay can ... | inert-and-correct |
+| 40 | `PD-F6-001` | `mode` | YES (call chain -> traceability) | L729: Trace links MUST be typed and derived only from resolved kernel objects reached through `source_refs`. | inert-and-correct |
+| 41 | `PD-F6-002` | `mode` | YES (call chain -> traceability) | L730: Coverage MUST be computed from valid links and MUST detect orphan nodes rather than accepting asserted... | inert-and-correct |
+| 42 | `PD-F6-003` | `mode` | YES (call chain -> traceability) | L731: Link identity MUST be stable across revisions when source/destination stable IDs and link type remain ... | inert-and-correct |
+| 43 | `PD-F6-004` | `mode` | YES (call chain -> traceability) | L732: Agent assertions about coverage MUST NOT substitute for evaluator-computed coverage. | inert-and-correct |
+| 44 | `PD-F6-005` | `mode` | YES (call chain -> traceability) | L733: Both endpoints of a trace link MUST be current under the frozen freshness predicate before the link co... | inert-and-correct |
+| 45 | `PD-F6-006` | `mode` | YES (call chain -> traceability) | L734: Planned coverage MUST be computed through VerificationStep without requiring realized evidence; realiz... | inert-and-correct |
+| 46 | `PD-F7-001` | `repo_index` | YES (call chain -> claim_ledger) | L794: Every agent claim MUST be a structured record with `claim_id`, `type`, `subject` and optional `evidenc... | inert-and-correct |
+| 47 | `PD-F7-001` | `dependency_resolver` | YES (call chain -> claim_ledger) | L794: Every agent claim MUST be a structured record with `claim_id`, `type`, `subject` and optional `evidenc... | inert-and-correct |
+| 48 | `PD-F7-001` | `obligation_resolver` | YES (call chain -> claim_ledger) | L794: Every agent claim MUST be a structured record with `claim_id`, `type`, `subject` and optional `evidenc... | inert-and-correct |
+| 49 | `PD-F7-002` | `repo_index` | YES (call chain -> claim_ledger) | L795: Behavioral and completion claims without resolvable evidence references MUST remain unverified and MUS... | inert-and-correct |
+| 50 | `PD-F7-002` | `dependency_resolver` | YES (call chain -> claim_ledger) | L795: Behavioral and completion claims without resolvable evidence references MUST remain unverified and MUS... | inert-and-correct |
+| 51 | `PD-F7-002` | `obligation_resolver` | YES (call chain -> claim_ledger) | L795: Behavioral and completion claims without resolvable evidence references MUST remain unverified and MUS... | inert-and-correct |
+| 52 | `PD-F7-003` | `repo_index` | YES (call chain -> claim_ledger) | L796: Proposed symbols, imports, packages and APIs MUST resolve against the TargetSnapshot and the canonical... | inert-and-correct |
+| 53 | `PD-F7-003` | `dependency_resolver` | YES (call chain -> claim_ledger) | L796: Proposed symbols, imports, packages and APIs MUST resolve against the TargetSnapshot and the canonical... | inert-and-correct |
+| 54 | `PD-F7-003` | `obligation_resolver` | YES (call chain -> claim_ledger) | L796: Proposed symbols, imports, packages and APIs MUST resolve against the TargetSnapshot and the canonical... | inert-and-correct |
+| 55 | `PD-F7-004` | `repo_index` | YES (call chain -> claim_ledger) | L797: A pre-existing symbol/import/package/API reference (`created_by_delta=false`) absent from the pre-delt... | inert-and-correct |
+| 56 | `PD-F7-004` | `dependency_resolver` | YES (call chain -> claim_ledger) | L797: A pre-existing symbol/import/package/API reference (`created_by_delta=false`) absent from the pre-delt... | inert-and-correct |
+| 57 | `PD-F7-004` | `obligation_resolver` | YES (call chain -> claim_ledger) | L797: A pre-existing symbol/import/package/API reference (`created_by_delta=false`) absent from the pre-delt... | inert-and-correct |
+| 58 | `PD-F7-005` | `repo_index` | YES (call chain -> claim_ledger) | L798: Claim types MUST use the closed v1 registry and each type MUST use its declared evidence rule. | inert-and-correct |
+| 59 | `PD-F7-005` | `dependency_resolver` | YES (call chain -> claim_ledger) | L798: Claim types MUST use the closed v1 registry and each type MUST use its declared evidence rule. | inert-and-correct |
+| 60 | `PD-F7-005` | `obligation_resolver` | YES (call chain -> claim_ledger) | L798: Claim types MUST use the closed v1 registry and each type MUST use its declared evidence rule. | inert-and-correct |
+| 61 | `PD-F9-004` | `agent_reported_cost` | YES (call chain -> metrics) | L925: Agent/operator self-reported metrics MUST NOT contribute to canonical metric results. | inert-and-correct |
+| 62 | `PD-F9-004` | `agent_reported_time_seconds` | YES (call chain -> metrics) | L925: Agent/operator self-reported metrics MUST NOT contribute to canonical metric results. | inert-and-correct |
+
+=== W26 SUMMARY ===
+Total inert keys audited: 62
+inert-and-correct: 62
+normative-but-unread: 0
+=== EXIT_CODE: 0 ===
