@@ -22,7 +22,7 @@ from sclass.guidance.steppack import (
     project_proportional_ceremony,
     resume_canonical_step_pack,
 )
-from sclass.mcp.wire.producers import (
+from sclass.guidance.wire_producers import (
     evaluate_wire_envelope_must,
     evaluate_wire_idempotency_must,
     evaluate_wire_session_bindings_must,

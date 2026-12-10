@@ -19,11 +19,12 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from sclass.config.canonical import SHA256_HEX_RE
 from sclass.qualification.facts import parse_spdx_expression
 
 _PINNED_REQ_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*==\s*([A-Za-z0-9.+!_-]+)$")
 _HASH_OPT_RE = re.compile(r"^--hash=sha256:([0-9a-fA-F]{64})$")
-_VALID_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+_VALID_SHA256_RE = SHA256_HEX_RE
 
 
 class SandboxVerdict(str, Enum):

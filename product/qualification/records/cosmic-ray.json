@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "mutation adapters",
-    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
     "reasons": [
       "SET_B_FACTS_ONLY_NO_INSTALL_NO_CONFORMANCE"
     ],
@@ -68,7 +68,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "26835bd7eac5fcd9a535829874c66c7ece7ba6cbe12db2777d84965410f6c5d9",
+  "record_digest": "a5a4527857a201959503aca7993138b575d69dacdced06e2eae00b29a05083a5",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",

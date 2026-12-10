@@ -320,3 +320,37 @@ def release_verdict(
         blocked_musts=tuple(blocked),
         satisfied_musts=tuple(satisfied),
     )
+
+
+PHASE_AGGREGATE_GATE_MAP: Mapping[str, Tuple[str, str]] = MappingProxyType({
+    "P0A": ("sclass.product.lifecycle_p0a", "evaluate_p0a_gate"),
+    "P0B": ("sclass.product.lifecycle_p0b", "evaluate_p0b_gate"),
+    "P1_P4": ("sclass.product.lifecycle_p1_p4", "evaluate_p1_p4_gate"),
+    "P3A": ("sclass.product.lifecycle_p3a", "evaluate_p3a_gate"),
+    "P3B": ("sclass.product.lifecycle_p3b", "evaluate_p3b_gate"),
+    "P3C_P8_P10": ("sclass.product.lifecycle_p3c_p8_p10", "evaluate_p3c_p8_p10_gate"),
+    "P5": ("sclass.product.lifecycle_p5", "evaluate_p5_gate"),
+    "P6": ("sclass.product.lifecycle_p6", "evaluate_p6_gate"),
+    "P7": ("sclass.product.lifecycle_p7", "evaluate_p7_gate"),
+    "P11": ("sclass.product.lifecycle_p11", "evaluate_p11_gate"),
+    "B4_C": ("sclass.product.lifecycle_phase_admission", "evaluate_b4_c_gate"),
+})
+
+
+def evaluate_phase_aggregate_gate(
+    phase_group: str,
+    payload: Mapping[str, Any],
+    *,
+    authority: object | None = None,
+) -> Any:
+    """Authorized entrypoint wiring all 11 lifecycle aggregate gate wrappers through RegistryAuthority."""
+    if not isinstance(phase_group, str) or phase_group not in PHASE_AGGREGATE_GATE_MAP:
+        return _missing(phase_group if isinstance(phase_group, str) else None, "unknown_phase_aggregate")
+    if type(authority) is not RegistryAuthority or not authority._is_verified():
+        return _missing(phase_group, "missing_or_invalid_authority")
+    if not isinstance(payload, Mapping):
+        return _missing(phase_group, "payload_not_mapping")
+    mod_name, fn_name = PHASE_AGGREGATE_GATE_MAP[phase_group]
+    mod = importlib.import_module(mod_name)
+    fn = getattr(mod, fn_name)
+    return fn(payload, authority=getattr(mod, "QUALIFIED_EVALUATOR_BOUNDARY", None))

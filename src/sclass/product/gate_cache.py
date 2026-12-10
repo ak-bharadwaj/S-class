@@ -13,11 +13,9 @@ import hashlib
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.artifacts import canonical_c1, freeze_to_c1_compatible
 from sclass.product.gate import GateOutput, GateState
-
-QUALIFIED_EVALUATOR_BOUNDARY = "sclass.product.gate_cache"
-"""Enforces caller authority. The real boundary is caller wiring in S-Class execution."""
 
 
 def compute_gate_cache_key(

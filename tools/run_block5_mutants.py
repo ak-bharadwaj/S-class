@@ -40,7 +40,7 @@ BLOCK5_PRODUCER_MUTANTS: Tuple[Block5ProducerMutant, ...] = (
     Block5ProducerMutant(
         "B5-M01",
         "PD-CH7-009",
-        "src/sclass/mcp/wire/producers.py",
+        "src/sclass/guidance/wire_producers.py",
         '"idempotent_under_request_identity": idempotent_replay_bytes_equal,',
         '"idempotent_under_request_identity": True,',
         ("tests/block5/test_block5_registry_15_musts.py::test_block5_must_pos_neg_twin_and_authority[PD-CH7-009]",),
@@ -49,7 +49,7 @@ BLOCK5_PRODUCER_MUTANTS: Tuple[Block5ProducerMutant, ...] = (
     Block5ProducerMutant(
         "B5-M02",
         "PD-CH7-012",
-        "src/sclass/mcp/wire/producers.py",
+        "src/sclass/guidance/wire_producers.py",
         '"transport_claims_canonical_authority": transport_claims_canonical_authority,',
         '"transport_claims_canonical_authority": False,',
         ("tests/block5/test_block5_registry_15_musts.py::test_block5_must_pos_neg_twin_and_authority[PD-CH7-012]",),
@@ -58,7 +58,7 @@ BLOCK5_PRODUCER_MUTANTS: Tuple[Block5ProducerMutant, ...] = (
     Block5ProducerMutant(
         "B5-M03",
         "PD-CH7-016",
-        "src/sclass/mcp/wire/producers.py",
+        "src/sclass/guidance/wire_producers.py",
         '"protocol_version": raw_request.get("protocol_version") if isinstance(raw_request, Mapping) else None,',
         '"protocol_version": "1.0",',
         ("tests/block5/test_block5_registry_15_musts.py::test_block5_must_pos_neg_twin_and_authority[PD-CH7-016]",),

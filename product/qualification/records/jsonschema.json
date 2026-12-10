@@ -2,7 +2,7 @@
   "_header": {
     "as_of": "2026-11-26",
     "category": "schema validators",
-    "generator_sha256": "3dca6155acfba00e222e26af2501bf821b806acff8a622559ace21fe3379d4f6",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
     "reasons": [
       "PENDING_REVIEWER_REFERENCE"
     ],
@@ -117,7 +117,7 @@
     "value": "Linux / Python 3.13"
   },
   "qualification_status": "UNVERIFIED",
-  "record_digest": "2ee47aa7011fb8014a6230d540f31fc6514aacd10eb7108eca1c38d6e1e20cea",
+  "record_digest": "b7f31440a7ab016a12c7f788bf2ff7d96a3b8525764558d858b5217fe4704ac2",
   "replacement_candidate": {
     "evidence_ref": {
       "file_path": "product/qualification/evidence/jsonschema_conformance.json",

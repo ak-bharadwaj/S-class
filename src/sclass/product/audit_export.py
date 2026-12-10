@@ -12,6 +12,7 @@ import os
 import pathlib
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+from sclass.config.canonical import canonical_json_str, compute_sha256_json
 from sclass.product.gate import GateOutput
 from sclass.product.registry import RegistryAuthority, evaluate, list_musts
 
@@ -25,17 +26,16 @@ class AuditBundleReconstructionError(ValueError):
 
 
 def _canonical_json(obj: Any) -> str:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
+    return canonical_json_str(obj, default_str=True)
 
 
 def _compute_bundle_sha256(bundle_without_hash: Mapping[str, Any]) -> str:
-    return hashlib.sha256(_canonical_json(bundle_without_hash).encode("utf-8")).hexdigest()
+    return compute_sha256_json(bundle_without_hash, default_str=True)
 
 
 def _digest_producer_object(obj: Any) -> str:
     """Compute canonical sha256:<hex> digest for any producer dataclass/mapping."""
-    raw = json.dumps(obj, sort_keys=True, default=str, separators=(",", ":"))
-    return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return "sha256:" + compute_sha256_json(obj, default_str=True)
 
 
 def collect_audit_sources(

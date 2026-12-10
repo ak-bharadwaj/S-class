@@ -16,7 +16,9 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Optional, Tuple
 
 import sclass_semantics_v6_0_1 as S
-from sclass.client import SClassClient
+from sclass_runtime_v6_0_1 import SQLiteEventStore
+
+from sclass.config.canonical import is_nonzero_canonical_digest
 
 __all__ = [
     "StateBindingProvenance",
@@ -39,14 +41,6 @@ class StateBindingProvenance:
     reason_code: str = ""
     missing_fields: Tuple[str, ...] = ()
     detail: str = ""
-
-
-def is_nonzero_canonical_digest(value: Any) -> bool:
-    """Return True iff value is a valid canonical digest and not all-zero."""
-    if not isinstance(value, str) or not S._is_digest_value(value):
-        return False
-    hex_part = value.split(":", 1)[1] if ":" in value else value
-    return any(ch != "0" for ch in hex_part)
 
 
 def _resolve_budget_lineage_id(
@@ -178,7 +172,7 @@ def load_state_binding_provenance(
 ) -> StateBindingProvenance:
     """Load canonical EngineeringState from SQLiteEventStore and resolve StateBinding provenance."""
     try:
-        client = SClassClient.connect(db_path)
+        store = SQLiteEventStore(db_path)
     except Exception as exc:
         return StateBindingProvenance(
             status="BLOCKED",
@@ -188,9 +182,9 @@ def load_state_binding_provenance(
             detail=f"Failed to open authoritative SQLiteEventStore: {exc}",
         )
     try:
-        state = client.get_state(workspace_id)
+        state = store._load_canonical_state(workspace_id)
     finally:
-        client.close()
+        store.close()
 
     return resolve_state_binding_provenance(
         state,

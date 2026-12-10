@@ -15,33 +15,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, REQUIRED_PLAYBOOK_PHASES
 from sclass.product.gate import GateOutput, GateState
-
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 6 Lane B evaluation."""
-
-OSS_QUALIFICATION_FIELDS: FrozenSet[str] = frozenset({
-    "upstream_repository",
-    "immutable_ref",
-    "license_obligations",
-    "dependency_summary",
-    "security_review",
-    "test_ci_evidence",
-    "install_digest",
-    "os_runtime_assumptions",
-    "consumed_api",
-    "adapter_contract_version",
-    "replacement_candidate",
-    "fallback",
-    "known_failure_modes",
-    "qualification_status",
-    "reviewer_reference",
-    "record_digest",
-})
-
-REQUIRED_PLAYBOOK_PHASES: FrozenSet[str] = frozenset({
-    "P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11"
-})
+from sclass.qualification.contract_constants import OSS_QUALIFICATION_FIELDS
 
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",

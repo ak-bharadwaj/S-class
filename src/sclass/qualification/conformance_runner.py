@@ -12,7 +12,8 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 import jsonschema
 
-from sclass.product.adapter_qualification_contract import (
+from sclass.config.canonical import PROTOCOL_VERSION
+from sclass.qualification.contract_constants import (
     ADDITIONAL_PRODUCT_TESTS,
     DECLARED_ADAPTER_CATEGORIES,
     EXTENSION_CATEGORIES,
@@ -29,7 +30,6 @@ from sclass.qualification.f10_validation import (
     verify_non_agent_approval_set,
 )
 
-PROTOCOL_VERSION = "1.0"
 SCHEMA_PATH = pathlib.Path(__file__).resolve().parent / "schemas/adapter_protocol_v1.json"
 
 

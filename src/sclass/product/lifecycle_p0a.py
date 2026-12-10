@@ -13,14 +13,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
-from sclass.product.gate import GateOutput, GateState
-
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority. The real boundary is caller wiring in S-Class execution."""
-
-STANDARD_PHASES: Tuple[str, ...] = (
-    "P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11"
+from sclass.config.canonical import (
+    QUALIFIED_EVALUATOR_BOUNDARY,
+    REGISTERED_WORK_TYPES,
+    STANDARD_LIFECYCLE_PHASES as STANDARD_PHASES,
 )
+from sclass.product.gate import GateOutput, GateState
 
 ELEVEN_DIMENSIONS: Tuple[str, ...] = (
     "Purpose",
@@ -35,11 +33,6 @@ ELEVEN_DIMENSIONS: Tuple[str, ...] = (
     "Failure Routes",
     "Applicability",
 )
-
-REGISTERED_WORK_TYPES: Set[str] = {
-    "FEATURE", "BUG_FIX", "REFACTOR", "MIGRATION_UPGRADE",
-    "SPIKE_RESEARCH", "INCIDENT_HOTFIX", "MAINTENANCE"
-}
 
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",

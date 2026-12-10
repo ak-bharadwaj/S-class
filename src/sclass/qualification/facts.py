@@ -9,6 +9,8 @@ from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Any, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
+from sclass.config.canonical import SHA256_PREFIXED_RE, is_valid_sha256_digest
+
 REQUIRED_FACTS_FIELDS: FrozenSet[str] = frozenset({
     "source_url",
     "retrieved_at",
@@ -68,7 +70,7 @@ STRONG_COPYLEFT_SPDX_IDS: FrozenSet[str] = frozenset({
     "AGPL-3.0-or-later",
 })
 
-_SHA256_RE = re.compile(r"^(?:sha256:)?([0-9a-fA-F]{64})$")
+_SHA256_RE = SHA256_PREFIXED_RE
 _COMMIT_SHA40_RE = re.compile(r"(?:^|[@:/\s])([0-9a-fA-F]{40})(?:$|[^0-9a-fA-F])")
 _COMMIT_SHA256_RE = re.compile(r"sha256:([0-9a-fA-F]{64})(?:$|[^0-9a-fA-F])")
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)(?:\.(\d+))?(?:[a-zA-Z0-9._+-]*)?$")
@@ -181,13 +183,7 @@ def _extract_immutable_commit(tag_or_commit: str) -> Optional[str]:
 
 
 def _is_valid_sha256(val: Any) -> bool:
-    if type(val) is not str:
-        return False
-    m = _SHA256_RE.match(val.strip())
-    if not m:
-        return False
-    hex_part = m.group(1).lower()
-    return hex_part != "0" * 64
+    return is_valid_sha256_digest(val, require_prefix=False, allow_zero=False)
 
 
 def verify_facts_row(

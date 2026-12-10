@@ -35,9 +35,13 @@ __all__ = [
     "resume_canonical_step_pack",
 ]
 
-ALL_PHASES_ORDERED: Tuple[str, ...] = (
-    "P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11"
+from sclass.config.canonical import (
+    DEFAULT_QUESTION_BATCH_CAP,
+    STANDARD_LIFECYCLE_PHASES,
+    canonical_json_bytes as _canonical_utf8,
 )
+
+ALL_PHASES_ORDERED: Tuple[str, ...] = STANDARD_LIFECYCLE_PHASES
 
 LANE_STEPS: Mapping[Lane, Tuple[str, ...]] = {
     Lane.MICRO: ("P0", "P2", "P5", "P7", "P11"),
@@ -51,14 +55,9 @@ LANE_TO_CANONICAL_LANE_NAME: Mapping[Lane, str] = {
     Lane.CRITICAL: "CRITICAL_LANE",
 }
 
-DEFAULT_QUESTION_BATCH_CAP = 5
 MAX_OPEN_BLOCKERS = 64
 MAX_GUIDANCE_RESOURCE_BYTES = 2 * 1024 * 1024
 MAX_GUIDANCE_RESOURCE_REFS = 10_000
-
-
-def _canonical_utf8(obj: Any) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 @dataclass(frozen=True)

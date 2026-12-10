@@ -1,0 +1,22 @@
+file,function,target_module,reason
+src/sclass/cli/__init__.py,cmd_audit_export,sclass.product.audit_export,Defer audit export module load until CLI audit-export subcommand runs
+src/sclass/cli/__init__.py,cmd_audit_export,sclass.product.registry,Defer registry load until CLI audit-export subcommand runs
+src/sclass/cli/__init__.py,cmd_audit_view,sclass.product.audit_export,Defer audit viewer module load until CLI audit-view subcommand runs
+src/sclass/cli/__init__.py,cmd_release,sclass.product.registry,Defer registry load until CLI release subcommand runs
+src/sclass/client.py,compile_and_submit_intent,sclass.intelligence.compiler,Defer compiler load until intent compilation is invoked
+src/sclass/client.py,compile_and_submit_intent,sclass.intelligence.world_model,Defer world-model scanner until intent compilation is invoked
+src/sclass/client.py,run_autonomous_cycle,sclass.reference_impl.gate,Defer execution gate import until autonomous cycle execution
+src/sclass/client.py,run_autonomous_cycle,sclass.workers.harness,Defer worker harness import until autonomous cycle execution
+src/sclass/client.py,verify_obligations,sclass.verification.engine,Defer verification engine import until verify_obligations runs
+src/sclass/client.py,evaluate_and_release,sclass.product.registry,Defer registry import until release evaluation is requested
+src/sclass/mcp/__init__.py,get_v1_tool_definitions,sclass.mcp.wire.schemas,Defer v1 JSON schema table load unless v1 tool definitions requested
+src/sclass/product/adapter_diff_spec_anchors.py,evaluate_pd_f10_007_differential_detection,sclass.qualification.f10_validation,Defer jsonschema/semver dependency until evaluator executes
+src/sclass/product/adapter_qualification_contract.py,evaluate_pd_f10_003_adapter_registration_authority,sclass.qualification.f10_validation,Defer runtime signature validation helpers until registration check runs
+src/sclass/product/adapter_qualification_contract.py,evaluate_pd_f10_004_execution_gate_enforcement,sclass.qualification.f10_validation,Defer resource-limit validator until execution gate check runs
+src/sclass/product/adapter_qualification_contract.py,evaluate_pd_f10_005_qualification_matrix,sclass.qualification.f10_validation,Defer digest helper until qualification matrix check runs
+src/sclass/product/lifecycle_p5.py,evaluate_pd_ch2_036_adapter_qualification,sclass.qualification.adapter_registry,Defer qualified adapter store disk load until P5 adapter check runs
+src/sclass/product/lifecycle_p7.py,evaluate_pd_ch2_042_adapter_qualification,sclass.qualification.adapter_registry,Defer qualified adapter store disk load until P7 adapter check runs
+src/sclass/product/registry.py,evaluate,sclass.qualification.adapter_registry,Defer qualified adapter store disk load until needs_engine MUST evaluated
+src/sclass/product/registry_adapters.py,evaluate_pd_ch2_053,sclass.product.lifecycle_p3c_p8_p10,Defer sibling lifecycle_p3c_p8_p10 import until PD-CH2-053 adapter evaluates
+src/sclass/workspace/preflight.py,scan,sclass.workspace.environment,Defer environment probe helper until preflight scan executes
+src/sclass/workspace/worktrees.py,__init__,sclass.workspace.environment,Defer environment probe helper until WorktreeManager instantiates

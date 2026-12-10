@@ -14,8 +14,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from sclass.product.gate import GateOutput, GateState, require_sequence_field
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary in S-Class execution."""
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",

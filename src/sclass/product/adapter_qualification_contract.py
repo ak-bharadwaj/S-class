@@ -13,51 +13,15 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.gate import GateOutput, GateState
-
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 4 evaluation."""
-
-FROZEN_EVIDENCE_BINDING_FIELDS: FrozenSet[str] = frozenset({
-    "obligation_id",
-    "target_snapshot",
-    "verification_step",
-    "environment_identity",
-    "raw_result_digest",
-})
-
-FROZEN_ADAPTER_TESTS: FrozenSet[str] = frozenset({
-    "capability_discovery",
-    "identity_version_mismatch",
-    "malformed_request",
-    "malformed_response",
-    "timeout",
-    "crash",
-    "partial_output",
-    "duplicate_output",
-    "unavailable_dependency",
-    "unexpected_protocol_message",
-    "resource_exhaustion",
-    "security_boundary_failure",
-    "recovery",
-    "replacement",
-})
-
-ADDITIONAL_PRODUCT_TESTS: FrozenSet[str] = frozenset({
-    "A1_reference_fixture_conformance",
-    "A2_differential_result_detection",
-    "A3_stale_evidence_invalidation_after_adapter_change",
-})
-
-# Normative six F10 adapter categories from Master F10 L973.
-DECLARED_ADAPTER_CATEGORIES: FrozenSet[str] = frozenset({
-    "schema validators",
-    "contract testers",
-    "type checkers",
-    "property-test adapters",
-    "mutation adapters",
-    "repository-intelligence / symbol resolution",
-})
+from sclass.qualification.contract_constants import (
+    ADDITIONAL_PRODUCT_TESTS,
+    DECLARED_ADAPTER_CATEGORIES,
+    EXTENSION_CATEGORIES,
+    FROZEN_ADAPTER_TESTS,
+    FROZEN_EVIDENCE_BINDING_FIELDS,
+)
 
 UNMAPPED_IN_MASTER = "UNMAPPED_IN_MASTER"
 
@@ -73,12 +37,6 @@ CAPABILITY_FAMILY_TO_CATEGORY: Mapping[str, str] = MappingProxyType({
     "syntax-validator": UNMAPPED_IN_MASTER,
     "linter": UNMAPPED_IN_MASTER,
     "UNSPECIFIED_IN_MASTER": UNMAPPED_IN_MASTER,
-})
-
-# Category 7 extension from WI-014 (Master amendment pending owner Item H).
-# NOT accepted as an F10 category by F10 evaluators until approved.
-EXTENSION_CATEGORIES: FrozenSet[str] = frozenset({
-    "security/supply-chain",
 })
 
 __all__ = [

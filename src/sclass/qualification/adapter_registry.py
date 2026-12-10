@@ -8,7 +8,8 @@ import pathlib
 import re
 from typing import Any, Dict, Mapping, Optional, Tuple
 
-from sclass.product.adapter_qualification_contract import (
+from sclass.config.canonical import SHA256_HEX_RE, is_valid_sha256_hex
+from sclass.qualification.contract_constants import (
     DECLARED_ADAPTER_CATEGORIES,
     EXTENSION_CATEGORIES,
 )
@@ -28,7 +29,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 DEFAULT_REGISTRY_PATH = REPO_ROOT / "product/qualification/qualified_adapters.json"
 ADAPTER_ENTRY_SIGNING_DOMAIN = "sclass/qualified-adapter-entry/v1"
 
-_SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+_SHA256_HEX_RE = SHA256_HEX_RE
 
 _MUST_NEEDS_ENGINE_RAW_CACHE: Optional[Dict[str, str]] = None
 

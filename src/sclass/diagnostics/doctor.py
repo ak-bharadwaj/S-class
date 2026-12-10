@@ -19,8 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from sclass import ChainStatus
-from sclass.client import SClassClient
+from sclass_runtime_v6_0_1 import SQLiteEventStore
+from sclass_semantics_v6_0_1 import ChainStatus
 from sclass.workspace.environment import make_minimal_environment
 from sclass.workspace.preflight import WorkspacePreflightScanner
 
@@ -109,9 +109,12 @@ class SClassDoctor:
     def _check_event_store_chain(self) -> CheckResult:
         try:
             if Path(self.db_path).exists():
-                client = SClassClient.connect(self.db_path)
-                status = client.verify_chain("default")
-                client.close()
+                store = SQLiteEventStore(self.db_path)
+                try:
+                    head = store.head("default")
+                    status = ChainStatus.VALID if head.sequence == 0 else store.verify_chain("default", 1, head.sequence)
+                finally:
+                    store.close()
                 passed = status is ChainStatus.VALID
                 return CheckResult(
                     name="event_store_hash_chain",

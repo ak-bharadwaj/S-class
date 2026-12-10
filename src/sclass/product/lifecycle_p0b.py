@@ -12,14 +12,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, STANDARD_LIFECYCLE_PHASES
 from sclass.product.gate import GateOutput, GateState, require_bool_field
-
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary in S-Class execution."""
-
-STANDARD_LIFECYCLE_PHASES: Tuple[str, ...] = (
-    "P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11"
-)
 
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",

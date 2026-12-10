@@ -12,6 +12,10 @@ from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
+from sclass.config.canonical import (
+    QUALIFIED_EVALUATOR_BOUNDARY,
+    STANDARD_LIFECYCLE_PHASES,
+)
 from sclass.product.gate import (
     GateOutput,
     GateState,
@@ -23,13 +27,6 @@ from sclass.product.gate import (
 VALID_THRESHOLD_UNITS: FrozenSet[str] = frozenset({
     "percentage", "ratio", "bool", "count", "bytes", "ms", "seconds", "bp", "fraction"
 })
-
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 4 evaluation."""
-
-STANDARD_LIFECYCLE_PHASES: Tuple[str, ...] = (
-    "P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11"
-)
 
 REQUIRED_ARTIFACT_FIELDS: FrozenSet[str] = frozenset({
     "objective_revision",

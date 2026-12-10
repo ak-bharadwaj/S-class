@@ -19,8 +19,7 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 
 from sclass.product.gate import GateOutput, GateState
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 9 Lane A evaluation."""
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 
 REQUIRED_THREAT_FIELDS: FrozenSet[str] = frozenset({
     "attack",

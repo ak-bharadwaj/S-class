@@ -35,6 +35,11 @@ except ImportError:
         validate_approval_set,
     )
 
+from sclass.config.canonical import (
+    canonical_json_str,
+    compute_sha256_json as _canonical_compute_sha256_json,
+)
+
 # Master F10 L992 default adapter resource limits
 DEFAULT_RESOURCE_LIMITS: Mapping[str, Any] = MappingProxyType({
     "latency_soft_s": 60.0,
@@ -47,11 +52,11 @@ DEFAULT_RESOURCE_LIMITS: Mapping[str, Any] = MappingProxyType({
 
 
 def canonical_json(obj: Any) -> str:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
+    return canonical_json_str(obj, default_str=True)
 
 
 def compute_sha256_json(obj: Any) -> str:
-    return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()
+    return _canonical_compute_sha256_json(obj, default_str=True)
 
 
 def validate_resource_limits(

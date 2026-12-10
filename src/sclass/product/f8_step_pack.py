@@ -17,8 +17,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from sclass.product.gate import GateOutput, GateState
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority. The real boundary is caller wiring in S-Class execution."""
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 
 DEFAULT_COMPILER_VERSION = "C1"
 

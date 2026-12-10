@@ -19,8 +19,7 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 
 from sclass.product.gate import GateOutput, GateState
 
-QUALIFIED_EVALUATOR_BOUNDARY = "QUALIFIED_EVALUATOR"
-"""Enforces caller authority boundary across Block 9 Lane B evaluation."""
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 
 VALID_ROADMAP_HORIZONS: FrozenSet[str] = frozenset({
     "H0", "H1", "H2", "H3", "H4", "H5", "H6", "H7"

@@ -6,13 +6,14 @@ import pathlib
 import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from sclass.product.adapter_qualification_contract import (
+from sclass.config.canonical import SHA256_HEX_RE, is_valid_sha256_hex
+from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
+from sclass.qualification.contract_constants import (
     ADDITIONAL_PRODUCT_TESTS,
     DECLARED_ADAPTER_CATEGORIES,
     FROZEN_ADAPTER_TESTS,
+    OSS_QUALIFICATION_FIELDS,
 )
-from sclass.product.oss_qualification_playbook import OSS_QUALIFICATION_FIELDS
-from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
 from sclass.qualification.f10_validation import canonical_json, compute_sha256_json
 from sclass.qualification.facts import FactsVerdict, FactsVerificationResult
 from sclass.qualification.sandbox_runner import (
@@ -21,7 +22,7 @@ from sclass.qualification.sandbox_runner import (
     SandboxVerdict,
 )
 
-_SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+_SHA256_HEX_RE = SHA256_HEX_RE
 
 ORDERED_16_FIELDS: Tuple[str, ...] = (
     "upstream_repository",
@@ -50,10 +51,7 @@ def compute_record_generator_sha256() -> str:
 
 
 def _is_valid_sha256_hex(val: Any) -> bool:
-    if type(val) is not str:
-        return False
-    cleaned = val.strip().lower()
-    return bool(_SHA256_HEX_RE.match(cleaned)) and cleaned != "0" * 64
+    return is_valid_sha256_hex(val)
 
 
 def is_valid_evidence_ref(ref: Any) -> bool:

@@ -68,7 +68,7 @@ from sclass.qualification.record_generator import (  # noqa: E402
 )
 from sclass.qualification.sandbox_runner import SandboxInstallResult, SandboxVerdict  # noqa: E402
 from sclass.workers.harness import PatchAgentWorker  # noqa: E402
-from sclass.workspace.mechanisms import (  # noqa: E402
+from sclass.product.workspace_producers import (  # noqa: E402
     AuthoritativeBudgetGate,
     CostSource,
     OutOfBandSnapshotGuard,
