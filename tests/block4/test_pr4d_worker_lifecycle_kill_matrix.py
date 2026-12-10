@@ -21,7 +21,7 @@ from sclass.workers.harness import (  # noqa: E402
     WorkerHarness,
     WorkerLifecycleState,
 )
-from sclass.workers.kill_matrix import (  # noqa: E402
+from tools.kill_matrix import (  # noqa: E402
     KILL_MATRIX_STAGES,
     format_table_k,
     run_kill_matrix,

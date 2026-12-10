@@ -26,8 +26,8 @@ from sclass.workspace.mechanisms import (  # noqa: E402
     WorkspacePromotionManager,
     capture_workspace_manifest,
     observe_git_snapshot_delta_and_check_scope,
-    run_bwrap_ro_test_input_isolation,
 )
+from tools.workspace_isolation import run_bwrap_ro_test_input_isolation  # noqa: E402
 from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
 from tests.helpers.test_boundary import check_delegated_cgroup_v2_available  # noqa: E402
 

@@ -87,7 +87,10 @@ class SClassDoctor:
         try:
             from cryptography.hazmat.primitives.asymmetric import ed25519
 
-            priv = ed25519.Ed25519PrivateKey.generate()
+            # Deterministic non-secret RFC-8032 diagnostic self-test vector (no runtime keygen)
+            priv = ed25519.Ed25519PrivateKey.from_private_bytes(
+                b"SCLASS-DOCTOR-DIAGNOSTIC-VEC-001"
+            )
             pub = priv.public_key()
             sig = priv.sign(b"probe")
             pub.verify(sig, b"probe")

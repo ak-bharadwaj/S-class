@@ -93,6 +93,16 @@ def _sign_entry_dict(entry: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def make_test_registry_authority(
+    attestation: RegistryAuthorityAttestation,
+    *,
+    trusted_keys_path: pathlib.Path | str,
+) -> RegistryAuthority:
+    """Test-only seam to instantiate RegistryAuthority with a test trusted-keys file."""
+    with patch.object(trust_keys, "DEFAULT_TRUSTED_KEYS_PATH", pathlib.Path(trusted_keys_path)):
+        return RegistryAuthority(attestation)
+
+
 def test_only_registry_authority() -> RegistryAuthority:
     """Issue a verified RegistryAuthority backed by TEST-ONLY keys (never production custody)."""
     global _CACHED_TEST_AUTHORITY
@@ -118,7 +128,7 @@ def test_only_registry_authority() -> RegistryAuthority:
     )
     with tempfile.TemporaryDirectory() as td:
         keys_file = write_test_only_trusted_keys_file(pathlib.Path(td) / "test_only_trusted_keys.json")
-        auth = RegistryAuthority(att, trusted_keys_path=keys_file)
+        auth = make_test_registry_authority(att, trusted_keys_path=keys_file)
     _CACHED_TEST_AUTHORITY = auth
     return auth
 

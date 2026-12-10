@@ -658,15 +658,20 @@ def test_process_kill_failure_does_not_claim_quiescence(monkeypatch):
 
 
 def test_ephemeral_key_generation_disabled_in_production():
-    """E-RT-7: MultiEngineVerificationPlane rejects construction without private_key."""
+    """E-RT-7 + F-06: MultiEngineVerificationPlane and TestMultiEngineVerificationPlane both require explicit private_key."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from sclass.verification.engine import MultiEngineVerificationPlane, TestMultiEngineVerificationPlane
     with pytest.raises(ValueError) as exc_info:
         MultiEngineVerificationPlane()
     assert "explicit private_key" in str(exc_info.value) or "ephemeral" in str(exc_info.value)
 
-    # Test-only subclass allows ephemeral generation
-    t_plane = TestMultiEngineVerificationPlane()
-    assert t_plane.private_key is not None
+    with pytest.raises(ValueError) as exc_test:
+        TestMultiEngineVerificationPlane()
+    assert "explicit private_key" in str(exc_test.value)
+
+    priv = Ed25519PrivateKey.generate()
+    t_plane = TestMultiEngineVerificationPlane(private_key=priv)
+    assert t_plane.private_key is priv
 
 
 def test_client_verify_obligations_requires_explicit_plane():

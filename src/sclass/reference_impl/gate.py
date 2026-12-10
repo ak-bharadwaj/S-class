@@ -175,3 +175,21 @@ class ReferenceExecutionGate(ExecutionGate):
             return worker_instance.execute(request, ctx, handle, **kwargs)
         else:
             return worker_instance.execute(request, ctx, handle)
+
+    def execute_worker_with_gate(
+        self,
+        worker_instance: Any,
+        request: AuthorizedWorkRequest,
+        ctx: Any,
+        handle: Any,
+        **kwargs: Any,
+    ) -> Any:
+        """Invoke worker inside ExecutionGate, passing internal capability without exposing it to SDK/workers."""
+        return self.execute_worker_without_retry(
+            worker_instance,
+            request,
+            ctx,
+            handle,
+            _gate_capability=self._gate_capability,
+            **kwargs,
+        )

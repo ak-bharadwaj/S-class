@@ -66,7 +66,7 @@ BLOCK4_MUSTS_8 = (
 
 HYGIENE_SCAN_FILES = (
     "src/sclass/workers/harness.py",
-    "src/sclass/workers/kill_matrix.py",
+    "tools/kill_matrix.py",
     "src/sclass/workspace/mechanisms.py",
     "src/sclass/qualification/trust_keys.py",
     "src/sclass/qualification/adapter_registry.py",

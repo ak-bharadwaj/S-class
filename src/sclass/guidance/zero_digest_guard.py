@@ -63,7 +63,7 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Path-2 non-zero digest gate rejects any canonical digest composed exclusively of '0'.",
         quoted_code='return any(ch != "0" for ch in hex_part)',
-        file_sha256="456c604c057d1256ed8943b3793db523890d5cb34236cf3c44ce2d16538bfb21",
+        file_sha256="8579875d4553de21e614e268ed3c0f58a7d480098869b02e6319adc9f4533276",
     ),
     AllowlistEntry(
         rel_path="src/sclass/qualification/record_generator.py",
@@ -99,17 +99,6 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         justification="Contract validator rejects all-zero 64-hex adapter digest identifiers.",
         quoted_code='ident.strip() == "0" * 64',
         file_sha256="67a017caca20a7efddcbffcc9ed038e040fdd365ed4be0eac160bf3b8ec95bc4",
-    ),
-    AllowlistEntry(
-        rel_path="src/sclass/workers/kill_matrix.py",
-        classification="JUSTIFIED-WITH-QUOTE",
-        justification=(
-            "Pre-image scaffolding inside test harness seed: constructs raw_apr solely to strip "
-            "with S._object_without_signature(raw_apr) and immediately signs via priv.sign(apr_msg) "
-            "at line 255 before submitting POLICY_ACTIVATED."
-        ),
-        quoted_code='S.SignatureBlock("ed25519", "k1", "root", "c1", b"\\x00" * 64),',
-        file_sha256="7cf72e687ce827b817c597225193cadd6e09c4f7f0e8c148e0b2f03066168e6d",
     ),
 )
 
