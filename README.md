@@ -2,7 +2,7 @@
 
 <!-- BEGIN_GENERATED_HEADER -->
 > **Version**: Kernel v6.0.1 / Product Design v6.0.2  
-> **Status**: IMPLEMENTED (Blocks 1-5 + R1-R5 verified; Block 6 pending) — S0 through S5 + K1–K12 + IDE MCP Wire v1  
+> **Status**: IMPLEMENTED (UNVERIFIED) — S0 through S5 + K1–K12 + IDE MCP Wire v1  
 > **Normative Contract**: `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` & `docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md`  
 <!-- END_GENERATED_HEADER -->
 
