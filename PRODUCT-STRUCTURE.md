@@ -77,62 +77,9 @@ S-CLASS/
 ├── 20-RUNTIME/
 │   ├── sclass_runtime_v6_0_1.py                # EventStore, ExecutionGate, KeyDirectory,
 │   │                                           # Boundary, RecoveryEngine, ControlPlane
-│   └── test_sclass_runtime_v6_0_1.py           # Core runtime unit tests (41 tests)
+│   └── test_sclass_runtime_v6_0_1.py           # Core runtime unit tests
 │
-├── src/sclass/                                 # Standard Python Package
-│   ├── __init__.py                             # Package exports and version metadata
-│   ├── client.py                               # SClassClient (High-Level SDK API)
-│   ├── runtime.py                              # Facade delegating to 20-RUNTIME
-│   ├── semantics.py                            # Facade delegating to 10-CONFORMANCE
-│   │
-│   ├── adapters/                               # IDE & Editor Hook Adapters
-│   │   ├── __init__.py                         # Adapter exports
-│   │   ├── claude_code.py                      # Claude Code CLI settings adapter
-│   │   ├── cursor.py                           # Cursor IDE hooks.json adapter
-│   │   ├── vscode.py                           # VS Code settings and MCP registration
-│   │   └── windsurf.py                         # Windsurf / Cascade rules adapter
-│   │
-│   ├── config/                                 # Configuration & Policy Engine
-│   │   ├── __init__.py                         # Config exports
-│   │   └── policy_loader.py                    # Hierarchical policy loader (§14.6)
-│   │
-│   ├── integrations/                           # Open-Source (OSS) Adapters (Zone B)
-│   │   ├── __init__.py                         # Integrations exports
-│   │   ├── acp_bridge.py                       # Agent Client Protocol JSON-RPC
-│   │   ├── opentelemetry_bridge.py             # Diagnostic telemetry (secret-redacted)
-│   │   ├── scip_indexer.py                     # Source Code Intelligence Protocol indexer
-│   │   └── sqlglot_analyzer.py                 # SQLGlot AST schema extraction
-│   │
-│   ├── intelligence/                           # Engineering Intelligence (D8)
-│   │   ├── compiler.py                         # IntentCompiler (Natural language -> S-Class)
-│   │   └── world_model.py                      # WorldModelBuilder & ContextCompiler
-│   │
-│   ├── plugins/                                # Extension & Plugin Model
-│   │   ├── __init__.py                         # Plugin exports
-│   │   └── manifest.py                         # PluginManifest and PluginRegistry
-│   │
-│   ├── security/                               # Security & Secret Scanning
-│   │   ├── __init__.py                         # Security exports
-│   │   └── secret_scanner.py                   # Pre-execution regex secret scanner
-│   │
-│   ├── verification/                           # Verification & Evidence Plane (D4)
-│   │   ├── __init__.py                         # Verification exports
-│   │   ├── engine.py                           # MultiEngineVerificationPlane
-│   │   └── adapters/                           # Domain Verification Adapters
-│   │       ├── __init__.py                     # Adapter exports
-│   │       ├── cosmic_ray_adapter.py           # Cosmic Ray mutation testing adapter
-│   │       ├── locust_adapter.py               # Locust performance/load testing adapter
-│   │       ├── playwright_adapter.py           # Playwright UI / browser testing adapter
-│   │       ├── schemathesis_adapter.py         # Schemathesis OpenAPI testing adapter
-│   │       └── testcontainers_adapter.py       # Testcontainers docker integration adapter
-│   │
-│   ├── workers/                                # Worker Harness & Sandbox (D7)
-│   │   └── harness.py                          # WorkerHarness, PatchAgentWorker, Subprocess
-│   │
-│   └── workspace/                              # Project & Workspace Management
-│       ├── __init__.py                         # Workspace exports
-│       ├── preflight.py                        # WorkspacePreflightScanner
-│       └── worktrees.py                        # Git WorktreeManager with fallback
+├── src/sclass/                                 # Core Python package (detailed in §2.1 below)
 │
 ├── editors/                                    # Editor Extension Artifacts
 │   └── vscode/                                 # VS Code Extension
@@ -153,7 +100,7 @@ S-CLASS/
 │   ├── run_all_s0_partitions.py                # S0 conformance partition runner
 │   └── run_cr.py                               # Cosmic Ray mutation runner
 │
-├── tests/                                      # Test Suites (245 Passing Tests)
+├── tests/                                      # Test Suites (generated inventory in §2.2 below)
 │   ├── adversarial/                            # Property-based Zero-Violation Tests
 │   │   ├── test_zv1_to_zv5.py                  # ZV1–ZV5 security properties
 │   │   └── test_zv6_to_zv10.py                 # ZV6–ZV10 lifecycle properties
@@ -190,6 +137,41 @@ S-CLASS/
 ├── sclass.config.json                          # Workspace configuration
 └── README.md                                   # Root documentation & branch taxonomy
 ```
+
+### 2.1 Generated `src/sclass/` Package Layout
+
+<!-- BEGIN_GENERATED_PACKAGES -->
+```text
+src/sclass/ (16 subpackages + root facade; generated by tools/gen_docs_counts.py)
+├── __init__.py / client.py / runtime.py / semantics.py
+├── adapters/          # IDE & Editor Hook Adapters (Claude Code, Cursor, VS Code, Windsurf)
+├── cli/               # Package CLI entrypoint (`python -m sclass.cli`)
+├── config/            # Hierarchical policy loader & canonical single definitions (`canonical.py`)
+├── diagnostics/       # System health checks & `SClassDoctor` diagnostic probe
+├── guidance/          # S3 StepPack compiler, provenance map, developer actions, zero-digest guard
+├── integrations/      # Open-Source Bridges (ACP, OpenTelemetry, SCIP, SQLGlot)
+├── intelligence/      # IntentCompiler & EngineeringWorldModelBuilder
+├── mcp/               # SClassMCPServer & Appendix D JSON-RPC / FastMCP wire contract
+├── plugins/           # Extension plugin manifest & registry
+├── product/           # Gate evaluators (195 MUSTs), Draft 2020-12 schemas, & Block 2-3 producers
+├── qualification/     # F10 adapter qualification factory, sandbox runner, & trust keys
+├── reference_impl/    # Reference EventStore, ExecutionGate, ControlPlane, & Worker
+├── security/          # Pre-execution regex secret scanner
+├── verification/      # MultiEngineVerificationPlane (pytest, hypothesis, ruff) & evidence signing
+├── workers/           # WorkerHarness, SubprocessToolWorker, PatchAgentWorker
+└── workspace/         # Git WorktreeManager, preflight scanner, & workspace containment
+```
+<!-- END_GENERATED_PACKAGES -->
+
+### 2.2 Generated Automated Inventory Counts
+
+<!-- BEGIN_GENERATED_COUNTS -->
+### Automated Suite & Blueprint Inventory (2375 Test Functions / 132 Modules)
+- **Source Python Modules (`src/sclass`)**: `132` modules across `16` subpackages (`17` package nodes incl. `<root>`)
+- **MUST Allocation (`product/MUST-ALLOCATION-V4.csv`)**: `196` rows (`115` wired producers, `81` `WIRE-DEFERRED`)
+- **JSON Schemas**: `49` (`48` Appendix A product + `1` qualification)
+- **Test Inventory (AST)**: `2375` test functions across `154` test files (`10-CONFORMANCE`: `57`, `20-RUNTIME`: `35`)
+<!-- END_GENERATED_COUNTS -->
 
 ---
 
