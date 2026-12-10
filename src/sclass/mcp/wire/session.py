@@ -5,6 +5,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any, Dict, Mapping, Optional, Tuple
 
+from sclass.config.canonical import is_nonzero_canonical_digest, is_zero_digest
 from sclass.guidance.provenance import StateBindingProvenance
 from sclass.mcp.wire.schemas import canonical_json_bytes
 
@@ -95,6 +96,11 @@ class SessionRegistry:
             raise ValueError(f"Cannot bind session when StateBinding provenance is BLOCKED: {provenance.reason_code}")
         if not pinned_skill_digests or not pinned_pack_digests:
             raise ValueError("pinned_skill_digests and pinned_pack_digests must be non-empty")
+        if is_zero_digest(target_snapshot_ref):
+            raise ValueError("target_snapshot_ref must not be a zero digest")
+        for d in tuple(pinned_skill_digests) + tuple(pinned_pack_digests):
+            if not is_nonzero_canonical_digest(d):
+                raise ValueError(f"Pinned digest must be canonical non-zero lowercase sha256: {d!r}")
 
         canonical_rev = f"{provenance.binding.objective_revision}@{provenance.binding.workgraph_revision}"
         seed = canonical_json_bytes(

@@ -59,7 +59,12 @@ from sclass.product.predicate_evaluator import (
     resolve_frozen_bindings,
 )
 from sclass.product.traceability import evaluate_f6_traceability
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+from sclass.config.canonical import (
+    QUALIFIED_EVALUATOR_BOUNDARY,
+    SHA256_HEX_RE,
+    is_nonzero_sha256_digest_any,
+    is_zero_digest,
+)
 from sclass.product.trust_model import (
     check_structured_conflict,
     evaluate_claim,
@@ -141,6 +146,34 @@ def _with_explain_detail(out: GateOutput) -> GateOutput:
     return out
 
 
+def _validate_cache_tuple_digests(must_id: str, entry: Mapping[str, Any]) -> Optional[GateOutput]:
+    if "spec_anchor_digest" in entry and not is_nonzero_sha256_digest_any(
+        entry.get("spec_anchor_digest"), lowercase_only=True
+    ):
+        return _missing_gate(must_id, "spec_anchor_digest must be a valid non-zero lowercase sha256 digest")
+    if "input_digests" in entry:
+        in_digs = entry.get("input_digests")
+        if not isinstance(in_digs, Sequence) or isinstance(in_digs, (str, bytes)) or not in_digs:
+            return _missing_gate(must_id, "input_digests must be a non-empty digest sequence")
+        for idx, item in enumerate(in_digs):
+            if not is_nonzero_sha256_digest_any(item, lowercase_only=True):
+                return _missing_gate(
+                    must_id,
+                    f"input_digests[{idx}] must be a valid non-zero lowercase sha256 digest",
+                )
+    if "pinned_guidance" in entry:
+        pg = entry.get("pinned_guidance")
+        if type(pg) is not str or not pg.strip():
+            return _missing_gate(must_id, "pinned_guidance must be a non-empty string")
+        pg_s = pg.strip()
+        if is_zero_digest(pg_s) or (
+            (pg_s.lower().startswith("sha256:") or bool(SHA256_HEX_RE.match(pg_s)))
+            and not is_nonzero_sha256_digest_any(pg, lowercase_only=True)
+        ):
+            return _missing_gate(must_id, "pinned_guidance must not be a zero or malformed digest")
+    return None
+
+
 def _eval_cache_lookup_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
@@ -152,6 +185,8 @@ def _eval_cache_lookup_must(
         if isinstance(evidence.get("evaluation_tuple"), Mapping)
         else {k: evidence[k] for k in _GATE_CACHE_TUPLE_FIELDS if k in evidence}
     )
+    if err := _validate_cache_tuple_digests(must_id, eval_tuple):
+        return err
 
     cache = GateCache()
     cached_entry = evidence.get("cached_entry")
@@ -159,6 +194,8 @@ def _eval_cache_lookup_must(
     current_guidance_digest = evidence.get("current_guidance_digest")
 
     if isinstance(cached_entry, Mapping):
+        if err := _validate_cache_tuple_digests(must_id, cached_entry):
+            return err
         cached_key = _try_cache_key(cached_entry)
         if cached_key is not None:
             cache.put(
@@ -237,13 +274,17 @@ def evaluate_pd_ch5_008(
         return err
     binding_digest = evidence.get("binding_digest")
     blocker_ids = evidence.get("blocker_ids")
+    additive_digest = evidence.get("additive_evidence_digest")
     if (
-        not isinstance(binding_digest, str)
-        or not binding_digest.strip()
+        not is_nonzero_sha256_digest_any(binding_digest, lowercase_only=True)
+        or not is_nonzero_sha256_digest_any(additive_digest, lowercase_only=True)
         or not isinstance(blocker_ids, Sequence)
         or isinstance(blocker_ids, (str, bytes))
     ):
-        return _missing_gate("PD-CH5-008", "binding_digest and blocker_ids list required")
+        return _missing_gate(
+            "PD-CH5-008",
+            "binding_digest, additive_evidence_digest (non-zero lowercase sha256) and blocker_ids list required",
+        )
     auth_inv = evidence.get("authoritative_invalidation", False)
     if type(auth_inv) is not bool:
         return _missing_gate("PD-CH5-008", "authoritative_invalidation must be exact bool")
@@ -251,7 +292,7 @@ def evaluate_pd_ch5_008(
         GateCache().evaluate_blocker_invalidation(
             binding_digest,
             list(blocker_ids),
-            additive_evidence_digest=evidence.get("additive_evidence_digest"),
+            additive_evidence_digest=additive_digest,
             authoritative_invalidation=auth_inv,
             caller_authority=GATE_CACHE_AUTH,
         )
@@ -266,24 +307,30 @@ def evaluate_pd_ch5_009(
     declared = evidence.get("declared_key_digests")
     lookup = evidence.get("lookup_digests")
     comp = evidence.get("dependency_index_completeness")
+    cached_res_dig = evidence.get("cached_result_digest")
     if (
         not isinstance(declared, Sequence)
         or isinstance(declared, (str, bytes))
+        or not declared
+        or any(not is_nonzero_sha256_digest_any(d, lowercase_only=True) for d in declared)
         or not isinstance(lookup, Sequence)
         or isinstance(lookup, (str, bytes))
+        or not lookup
+        or any(not is_nonzero_sha256_digest_any(d, lowercase_only=True) for d in lookup)
         or not isinstance(comp, str)
         or not comp.strip()
+        or not is_nonzero_sha256_digest_any(cached_res_dig, lowercase_only=True)
     ):
         return _missing_gate(
             "PD-CH5-009",
-            "declared_key_digests, lookup_digests, and dependency_index_completeness required",
+            "declared_key_digests, lookup_digests, cached_result_digest (non-zero lowercase sha256), and dependency_index_completeness required",
         )
     return _with_explain_detail(
         GateCache().evaluate_key_digests_and_dependency(
             list(declared),
             list(lookup),
             comp,
-            cached_result_digest=evidence.get("cached_result_digest"),
+            cached_result_digest=cached_res_dig,
             evaluator_record_ref=evidence.get("evaluator_record_ref"),
             caller_authority=GATE_CACHE_AUTH,
         )
@@ -302,13 +349,16 @@ def evaluate_pd_ch5_010(
         return _missing_gate("PD-CH5-010", "retry_count int required")
     if "flaky_disagreement" not in evidence or evidence.get("flaky_disagreement") is not False:
         return _missing_gate("PD-CH5-010", "flaky_disagreement must be explicitly False")
+    ad_dig = evidence.get("adapter_result_digest")
+    if not is_nonzero_sha256_digest_any(ad_dig, lowercase_only=True):
+        return _missing_gate("PD-CH5-010", "adapter_result_digest must be a valid non-zero lowercase sha256 digest")
     retry_count = evidence["retry_count"]
     flaky = evidence["flaky_disagreement"]
     return _with_explain_detail(
         GateCache().evaluate_adapter_outcome(
             status,
             retry_count=retry_count,
-            adapter_result_digest=evidence.get("adapter_result_digest"),
+            adapter_result_digest=ad_dig,
             flaky_disagreement=flaky,
             elapsed_ms=evidence.get("elapsed_ms"),
             caller_authority=GATE_CACHE_AUTH,

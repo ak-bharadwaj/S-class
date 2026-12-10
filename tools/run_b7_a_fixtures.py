@@ -51,7 +51,13 @@ def run_b7_a_fixtures(master_path: Path) -> List[B7AFixtureExecution]:
     verify_master_sha256(master_path)
     results: List[B7AFixtureExecution] = []
 
-    valid_bindings = {f: f"bound_{f}" for f in REQUIRED_SESSION_BINDINGS}
+    valid_bindings = {
+        "task_id": "bound_task_id",
+        "target_snapshot": "bound_target_snapshot",
+        "canonical_revision": "bound_canonical_revision",
+        "pinned_skill_digests": ["sha256:" + "1" * 64],
+        "pinned_pack_digests": ["sha256:" + "2" * 64],
+    }
 
     cases: List[Tuple[str, str, Callable[[], GateOutput], str, int]] = [
         # CH7-T24 -> PD-CH7-016

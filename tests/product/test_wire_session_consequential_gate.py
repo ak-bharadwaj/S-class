@@ -129,13 +129,23 @@ class TestPDCH7011IDEModeCapabilities:
         assert res.state == GateState.SATISFIED
 
 
+def _valid_session_bindings():
+    return {
+        "task_id": "val_task_id",
+        "target_snapshot": "val_target_snapshot",
+        "canonical_revision": "val_canonical_revision",
+        "pinned_skill_digests": ["sha256:" + "1" * 64],
+        "pinned_pack_digests": ["sha256:" + "2" * 64],
+    }
+
+
 class TestPDCH7012SessionIdentityBindings:
     def test_authority_enforced(self):
         res = evaluate_pd_ch7_012_session_identity_bindings({}, authority=None)
         assert res.state == GateState.MISSING
 
     def test_transport_claims_authority_rejected(self):
-        bindings = {f: f"val_{f}" for f in REQUIRED_SESSION_BINDINGS}
+        bindings = _valid_session_bindings()
         res = evaluate_pd_ch7_012_session_identity_bindings(
             bindings, transport_claims_canonical_authority=True, authority=AUTH
         )
@@ -144,14 +154,14 @@ class TestPDCH7012SessionIdentityBindings:
 
     @pytest.mark.parametrize("missing_field", list(REQUIRED_SESSION_BINDINGS))
     def test_missing_session_bindings(self, missing_field):
-        bindings = {f: f"val_{f}" for f in REQUIRED_SESSION_BINDINGS}
+        bindings = _valid_session_bindings()
         del bindings[missing_field]
         res = evaluate_pd_ch7_012_session_identity_bindings(bindings, authority=AUTH)
         assert res.state == GateState.MISSING
         assert res.must_id == "PD-CH7-012"
 
     def test_session_bindings_satisfied(self):
-        bindings = {f: f"val_{f}" for f in REQUIRED_SESSION_BINDINGS}
+        bindings = _valid_session_bindings()
         res = evaluate_pd_ch7_012_session_identity_bindings(
             bindings, transport_claims_canonical_authority=False, authority=AUTH
         )
@@ -191,7 +201,7 @@ class TestAggregateB7AGate:
             "conflict_detected": False,
             "host_qualified": True,
             "declared_tier": "E1",
-            "session_bindings": {f: f"val_{f}" for f in REQUIRED_SESSION_BINDINGS},
+            "session_bindings": _valid_session_bindings(),
             "transport_claims_canonical_authority": False,
             "authorization_scope_gate_passed": True,
             "admissible_observation_emitted": True,

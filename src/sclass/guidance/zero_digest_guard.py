@@ -70,14 +70,21 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Canonical SHA-256 hex validator rejects all-zero 64-hex strings when allow_zero=False.",
         quoted_code='if not allow_zero and cleaned == "0" * 64:',
-        file_sha256="1d83f83b9c1a17aaf112357468069fdea0dbe0f25ffc8c77d7834172ad418a3b",
+        file_sha256="b6b7731c0b1aa0a2bdf5d51a8cec91606d1a47ad9fc1376eb37de14cbc748722",
     ),
     AllowlistEntry(
         rel_path="src/sclass/config/canonical.py",
         classification="REJECTION-CHECK",
         justification="Canonical SHA-256 digest validator rejects all-zero 64-hex digests when allow_zero=False.",
         quoted_code='if not allow_zero and m.group(1) == "0" * 64:',
-        file_sha256="1d83f83b9c1a17aaf112357468069fdea0dbe0f25ffc8c77d7834172ad418a3b",
+        file_sha256="b6b7731c0b1aa0a2bdf5d51a8cec91606d1a47ad9fc1376eb37de14cbc748722",
+    ),
+    AllowlistEntry(
+        rel_path="src/sclass/config/canonical.py",
+        classification="REJECTION-CHECK",
+        justification="Canonical zero-digest detector identifies 64-zero placeholders for rejection checks.",
+        quoted_code='return cleaned == "0" * 64 or cleaned == "sha256:" + "0" * 64',
+        file_sha256="b6b7731c0b1aa0a2bdf5d51a8cec91606d1a47ad9fc1376eb37de14cbc748722",
     ),
     AllowlistEntry(
         rel_path="src/sclass/qualification/sandbox_runner.py",

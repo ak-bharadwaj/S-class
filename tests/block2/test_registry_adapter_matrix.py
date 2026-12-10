@@ -1,6 +1,7 @@
 """W1 / W2 tests: comprehensive matrix over all 54 registry_adapters wrappers and 195 MUSTs."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import pathlib
 import sys
@@ -266,8 +267,8 @@ _F8_STEP_PACK_ARGS: Dict[str, Any] = {
 
 HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-CH5-003": {
-        "cached_entry": dict(_CH5_CACHE_ENTRY),
-        "evaluation_tuple": dict(_CH5_CACHE_ENTRY),
+        "cached_entry": copy.deepcopy(_CH5_CACHE_ENTRY),
+        "evaluation_tuple": copy.deepcopy(_CH5_CACHE_ENTRY),
     },
     "PD-CH5-004": {
         "claim": "p95 latency <= 50ms",
@@ -282,8 +283,8 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-CH5-005": {"numerator": 5, "denominator": 0},
     "PD-CH5-006": {"check_id": next(iter(get_registry().keys()))},
     "PD-CH5-007": {
-        "cached_entry": dict(_CH5_CACHE_ENTRY),
-        "evaluation_tuple": dict(_CH5_CACHE_ENTRY),
+        "cached_entry": copy.deepcopy(_CH5_CACHE_ENTRY),
+        "evaluation_tuple": copy.deepcopy(_CH5_CACHE_ENTRY),
     },
     "PD-CH5-008": {
         "binding_digest": _sha256_hex("binding-10"),

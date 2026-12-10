@@ -620,3 +620,40 @@ def test_adapter_protocol_v1_valid_and_invalid_instances() -> None:
     bad_req = dict(valid_req)
     bad_req.pop("input_digest")
     assert len(list(validator.iter_errors(bad_req))) > 0
+
+
+def test_gate_output_runtime_validation_and_strict_audit_rejects_frozenset(tmp_path: pathlib.Path) -> None:
+    """M4: gate_evaluator invokes urn:sclass:v6.0.2:gate-output, and audit_schema_map rejects non-.validate callers."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+    from sclass.product.gate_evaluator import evaluate_f5_gate, validate_gate_output_payload
+    from tools.closure.audit_schema_map import audit_schema_map
+
+    res = evaluate_f5_gate(
+        phase="P2",
+        canonical_state_binding="SB-1",
+        pinned_guidance="G-1",
+        policy_version="P-1",
+        evaluator_version="EV-1",
+        evaluation_instant="2026-12-10T00:00:00Z",
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert validate_gate_output_payload(res.to_f5_dict()).is_valid
+    bad = res.to_f5_dict()
+    bad["state"] = "BOGUS"
+    assert not validate_gate_output_payload(bad).is_valid
+
+    # Seed a fake ACTIVE row pointing to a frozenset-only module -> audit_schema_map must reject
+    fake_ledger = tmp_path / "SCHEMA-LEDGER.csv"
+    rows = list(csv.DictReader(LEDGER_PATH.open(encoding="utf-8", newline="")))
+    for r in rows:
+        if r["schema_path"] == "src/sclass/product/schemas/metric_report.json":
+            r["status"] = "ACTIVE"
+            r["deferred_to_wi"] = "NONE"
+            r["src_callers"] = "src/sclass/product/threat_eval_regression_gate.py"
+    with fake_ledger.open("w", encoding="utf-8", newline="\n") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    res_bad = audit_schema_map(ledger_path=fake_ledger)
+    assert res_bad["ok"] is False
+    assert any("threat_eval_regression_gate.py" in e for e in res_bad["errors"])

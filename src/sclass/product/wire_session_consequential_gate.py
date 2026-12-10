@@ -18,7 +18,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, SUPPORTED_PROTOCOL_VERSIONS
+from sclass.config.canonical import (
+    QUALIFIED_EVALUATOR_BOUNDARY,
+    SHA256_HEX_RE,
+    SUPPORTED_PROTOCOL_VERSIONS,
+    is_nonzero_canonical_digest,
+    is_nonzero_sha256_digest_any,
+    is_zero_digest,
+)
 from sclass.product.gate import GateOutput, GateState, require_bool_field
 
 IDE_CAPABILITY_TIERS: FrozenSet[str] = frozenset({"E0", "E1", "E2"})
@@ -235,14 +242,60 @@ def evaluate_pd_ch7_012_session_identity_bindings(
             detail="Session identity bindings missing entirely",
         )
 
-    for field in REQUIRED_SESSION_BINDINGS:
+    if not isinstance(session_bindings, Mapping):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH7-012",
+            detail="Session identity bindings must be a Mapping",
+        )
+
+    for field in ("task_id", "target_snapshot", "canonical_revision"):
         val = session_bindings.get(field)
-        if val is None or (isinstance(val, (str, list, dict, set)) and len(val) == 0):
+        if val is None:
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH7-012",
                 detail=f"Session identity missing required binding: {field}",
             )
+        if type(val) is not str or not val.strip():
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH7-012",
+                detail=f"Session identity missing required string binding: {field}",
+            )
+        if field == "target_snapshot":
+            stripped = val.strip()
+            if is_zero_digest(stripped) or (
+                (stripped.lower().startswith("sha256:") or bool(SHA256_HEX_RE.match(stripped)))
+                and not is_nonzero_sha256_digest_any(val, lowercase_only=True)
+            ):
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-CH7-012",
+                    detail="Session identity target_snapshot must not be a zero or malformed digest",
+                )
+
+    for field in ("pinned_skill_digests", "pinned_pack_digests"):
+        val = session_bindings.get(field)
+        if val is None:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH7-012",
+                detail=f"Session identity missing required binding: {field}",
+            )
+        if not isinstance(val, (list, tuple, set, frozenset)) or len(val) == 0:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH7-012",
+                detail=f"Session identity {field} must be a non-empty digest collection",
+            )
+        for idx, elem in enumerate(val):
+            if not is_nonzero_canonical_digest(elem):
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-CH7-012",
+                    detail=f"Session identity {field}[{idx}] must be a non-zero lowercase canonical sha256 digest",
+                )
 
     return GateOutput(
         state=GateState.SATISFIED,
