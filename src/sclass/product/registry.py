@@ -14,14 +14,17 @@ Gate vocabulary reconciliation (T2):
 """
 from __future__ import annotations
 
+import csv
 import importlib
 import pathlib
+import re
 import time
 from dataclasses import dataclass
 from enum import Enum
 from types import MappingProxyType
 from typing import Any, Callable, Dict, Iterable, Mapping, Optional, Tuple
 
+from sclass.config.canonical import is_zero_digest
 from sclass.product.gate import GateOutput, GateState
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.qualification.trust_keys import (
@@ -181,6 +184,76 @@ def list_musts() -> Tuple[MustEntry, ...]:
     return _MUST_ENTRIES
 
 
+_DEFAULT_ZERO_DIGEST_EXEMPTIONS_PATH = (
+    pathlib.Path(__file__).resolve().parents[3] / "product" / "ZERO-DIGEST-EXEMPTIONS.csv"
+)
+_EXEMPTIONS_CACHE: Dict[pathlib.Path, Tuple[Optional[Tuple[int, int]], frozenset[Tuple[str, str]]]] = {}
+
+
+def load_zero_digest_exemptions_set(
+    exemptions_path: pathlib.Path = _DEFAULT_ZERO_DIGEST_EXEMPTIONS_PATH,
+) -> frozenset[Tuple[str, str]]:
+    """Load committed non-decision-bearing (must_id, path) exemptions from CSV."""
+    if not exemptions_path.is_file():
+        return frozenset()
+    st = exemptions_path.stat()
+    sig = (st.st_mtime_ns, st.st_size)
+    cached = _EXEMPTIONS_CACHE.get(exemptions_path)
+    if cached is not None and cached[0] == sig:
+        return cached[1]
+    out: set[Tuple[str, str]] = set()
+    with exemptions_path.open(encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            mid = (row.get("must_id") or "").strip()
+            path = (row.get("path") or "").strip()
+            if mid and path:
+                out.add((mid, path))
+    frozen = frozenset(out)
+    _EXEMPTIONS_CACHE[exemptions_path] = (sig, frozen)
+    return frozen
+
+
+def find_zero_digest_evidence_path(
+    obj: object,
+    *,
+    must_id: str = "",
+    exemptions: frozenset[Tuple[str, str]] = frozenset(),
+    path: str = "",
+) -> Optional[str]:
+    """Recursively return the dotted/indexed path of the first unexempted zero digest string."""
+    if type(obj) is str and is_zero_digest(obj):
+        dot_alias = re.sub(r"\[(\d+)\]", r".\1", path)
+        if (must_id, path) in exemptions or (must_id, dot_alias) in exemptions:
+            return None
+        return path or "<root>"
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            key_str = str(k)
+            sub = f"{path}.{key_str}" if path else key_str
+            hit = find_zero_digest_evidence_path(
+                v, must_id=must_id, exemptions=exemptions, path=sub
+            )
+            if hit is not None:
+                return hit
+    elif isinstance(obj, (list, tuple)):
+        for idx, item in enumerate(obj):
+            sub = f"{path}[{idx}]" if path else f"[{idx}]"
+            hit = find_zero_digest_evidence_path(
+                item, must_id=must_id, exemptions=exemptions, path=sub
+            )
+            if hit is not None:
+                return hit
+    elif isinstance(obj, (set, frozenset)):
+        for idx, item in enumerate(sorted(obj, key=repr)):
+            sub = f"{path}[{idx}]" if path else f"[{idx}]"
+            hit = find_zero_digest_evidence_path(
+                item, must_id=must_id, exemptions=exemptions, path=sub
+            )
+            if hit is not None:
+                return hit
+    return None
+
+
 def _missing(must_id: Optional[str], detail: str) -> GateOutput:
     return GateOutput(
         state=GateState.MISSING,
@@ -213,6 +286,14 @@ def evaluate(
     for k in evidence.keys():
         if not isinstance(k, str):
             return _missing(must_id, "non_string_evidence_key")
+
+    zero_hit = find_zero_digest_evidence_path(
+        evidence,
+        must_id=must_id,
+        exemptions=load_zero_digest_exemptions_set(),
+    )
+    if zero_hit is not None:
+        return _missing(must_id, f"ZERO_DIGEST_EVIDENCE:{zero_hit}")
 
     if row["needs_engine"]:
         from sclass.qualification.adapter_registry import has_qualified_adapter_for_must
@@ -350,6 +431,13 @@ def evaluate_phase_aggregate_gate(
         return _missing(phase_group, "missing_or_invalid_authority")
     if not isinstance(payload, Mapping):
         return _missing(phase_group, "payload_not_mapping")
+    zero_hit = find_zero_digest_evidence_path(
+        payload,
+        must_id=phase_group,
+        exemptions=load_zero_digest_exemptions_set(),
+    )
+    if zero_hit is not None:
+        return _missing(phase_group, f"ZERO_DIGEST_EVIDENCE:{zero_hit}")
     mod_name, fn_name = PHASE_AGGREGATE_GATE_MAP[phase_group]
     mod = importlib.import_module(mod_name)
     fn = getattr(mod, fn_name)

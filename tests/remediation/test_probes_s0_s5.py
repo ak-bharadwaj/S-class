@@ -460,7 +460,12 @@ def test_probe_s1_2_replayed_stale_expired_attestation(tmp_path: pathlib.Path) -
 
 
 def test_probe_s1_3_zero_digest_session_binding() -> None:
-    """F2-01 / M1 regression guard: PD-CH7-012 rejects all-zero digests in target_snapshot and pinned lists."""
+    """F2-01 / M1 / N1 regression guard: PD-CH7-012 rejects all-zero and malformed digests in target_snapshot and pinned lists."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+    from sclass.product.wire_session_consequential_gate import (
+        evaluate_pd_ch7_012_session_identity_bindings,
+    )
+
     auth = test_only_registry_authority()
     bad_snap = {
         "session_bindings": {
@@ -474,7 +479,16 @@ def test_probe_s1_3_zero_digest_session_binding() -> None:
     }
     out_snap = evaluate("PD-CH7-012", bad_snap, authority=auth)
     assert out_snap.state is GateState.MISSING
-    assert "zero or malformed digest" in (out_snap.detail or "")
+    assert out_snap.detail == "ZERO_DIGEST_EVIDENCE:session_bindings.target_snapshot"
+
+    # Per-evaluator M1/F2-01 check also rejects direct call & malformed non-zero digests
+    direct_out = evaluate_pd_ch7_012_session_identity_bindings(
+        bad_snap["session_bindings"],
+        transport_claims_canonical_authority=False,
+        authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert direct_out.state is GateState.MISSING
+    assert "zero or malformed digest" in (direct_out.detail or "")
 
     bad_pin = {
         "session_bindings": {
@@ -488,9 +502,23 @@ def test_probe_s1_3_zero_digest_session_binding() -> None:
     }
     out_pin = evaluate("PD-CH7-012", bad_pin, authority=auth)
     assert out_pin.state is GateState.MISSING
-    assert "non-zero lowercase canonical sha256 digest" in (out_pin.detail or "")
+    assert out_pin.detail == "ZERO_DIGEST_EVIDENCE:session_bindings.pinned_skill_digests[0]"
 
-    # Positive control: correcting only the zero digest yields SATISFIED
+    bad_malformed_pin = {
+        "session_bindings": {
+            "task_id": "task-1",
+            "target_snapshot": "snap-1",
+            "canonical_revision": "1",
+            "pinned_skill_digests": ["sha256:" + "A" * 64],
+            "pinned_pack_digests": [GOOD_DIG_2],
+        },
+        "transport_claims_canonical_authority": False,
+    }
+    out_malformed = evaluate("PD-CH7-012", bad_malformed_pin, authority=auth)
+    assert out_malformed.state is GateState.MISSING
+    assert "non-zero lowercase canonical sha256 digest" in (out_malformed.detail or "")
+
+    # Positive control: correcting only the zero/malformed digest yields SATISFIED
     good = {
         "session_bindings": {
             "task_id": "task-1",

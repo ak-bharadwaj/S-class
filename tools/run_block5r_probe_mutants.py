@@ -160,6 +160,26 @@ PROBE_REVERT_MUTANTS: Tuple[ProbeRevertMutant, ...] = (
         ),
         description="Revert M1 zero-digest check on PD-CH7-012 target_snapshot",
     ),
+    ProbeRevertMutant(
+        finding_id="N1/TD-2-CENTRAL",
+        probe_id="N1-CENTRAL-ZERO-DIGEST",
+        rel_path="src/sclass/product/registry.py",
+        action="replace",
+        old_text=(
+            "    zero_hit = find_zero_digest_evidence_path(\n"
+            "        evidence,\n"
+            "        must_id=must_id,\n"
+            "        exemptions=load_zero_digest_exemptions_set(),\n"
+            "    )\n"
+            "    if zero_hit is not None:\n"
+            '        return _missing(must_id, f"ZERO_DIGEST_EVIDENCE:{zero_hit}")'
+        ),
+        new_text="    zero_hit = None  # N1 revert: disable central zero-digest guard in registry.evaluate",
+        test_targets=(
+            "tests/remediation/test_central_zero_digest_guard.py",
+        ),
+        description="Disable central find_zero_digest_evidence_path guard in registry.evaluate",
+    ),
 )
 
 
