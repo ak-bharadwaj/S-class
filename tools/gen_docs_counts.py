@@ -83,6 +83,18 @@ def compute_repo_counts() -> Dict[str, object]:
     }
 
 
+def _render_readme_header() -> str:
+    return "\n".join(
+        [
+            "<!-- BEGIN_GENERATED_HEADER -->",
+            "> **Version**: Kernel v6.0.1 / Product Design v6.0.2  ",
+            "> **Status**: IMPLEMENTED (UNVERIFIED) — S0 through S5 + K1–K12 + IDE MCP Wire v1  ",
+            "> **Normative Contract**: `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` & `docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md`  ",
+            "<!-- END_GENERATED_HEADER -->",
+        ]
+    )
+
+
 def _render_packages_tree(subpkgs: List[str]) -> str:
     lines = [
         "<!-- BEGIN_GENERATED_PACKAGES -->",
@@ -133,10 +145,15 @@ def generate_updated_docs(counts: Dict[str, object]) -> Tuple[str, str]:
         f"Automated Suite & Blueprint Inventory ({counts['test_functions']} Test Functions / {counts['src_modules']} Modules)",
     )
 
+    readme = _replace_marker(readme, "<!-- BEGIN_GENERATED_HEADER -->", "<!-- END_GENERATED_HEADER -->", _render_readme_header())
     readme = _replace_marker(readme, "<!-- BEGIN_GENERATED_PACKAGES -->", "<!-- END_GENERATED_PACKAGES -->", pkg_block)
     readme = _replace_marker(readme, "<!-- BEGIN_GENERATED_COUNTS -->", "<!-- END_GENERATED_COUNTS -->", readme_counts)
     prod = _replace_marker(prod, "<!-- BEGIN_GENERATED_PACKAGES -->", "<!-- END_GENERATED_PACKAGES -->", pkg_block)
     prod = _replace_marker(prod, "<!-- BEGIN_GENERATED_COUNTS -->", "<!-- END_GENERATED_COUNTS -->", prod_counts)
+    conf_pattern = re.compile(r"(test_sclass_v6_0_1_conformance\.py\s+# Conformance test suite \()\d+( tests\))")
+    if not conf_pattern.search(prod):
+        raise ValueError("Missing Conformance test suite count line in PRODUCT-STRUCTURE.md")
+    prod = conf_pattern.sub(rf"\g<1>{counts['conformance_test_functions']}\g<2>", prod, count=1)
     return readme, prod
 
 

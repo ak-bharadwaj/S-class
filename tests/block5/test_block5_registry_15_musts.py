@@ -64,15 +64,9 @@ EXPECTED_NEEDS_ENGINE_11 = frozenset({
     "PD-F7-006",
 })
 
-# Explicit Table M producer classification per N3/N5:
-# Decision-based StepPack projections read canonical state that frozen reducer omits (TD-22);
-# DeveloperActionService commits approve/reject/escalate while waive stays blocked (TD-23).
-TABLE_M_STATUS_OVERRIDES: Dict[str, str] = {
-    "PD-CH3-003": "PRODUCER READY; INPUT FROM HAND-BUILT CANONICAL STATE (TD-22)",
-    "PD-CH3-007": "PRODUCER READY; INPUT FROM HAND-BUILT CANONICAL STATE (TD-22)",
-    "PD-CH3-018": "PRODUCER READY; INPUT FROM HAND-BUILT CANONICAL STATE (TD-22)",
-    "PD-CH7-013": "APPROVE/REJECT/ESCALATE COMMITTED; WAIVE BLOCKED (TD-23)",
-}
+# Decision-based StepPack projections read canonical EngineeringState materialized by E-SEM-2;
+# DeveloperActionService commits approve/reject/waive/escalate via E-SM-1 and E-SEM-2.
+TABLE_M_STATUS_OVERRIDES: Dict[str, str] = {}
 
 TABLE_M_INPUT_SOURCES: Dict[str, str] = {
     "PD-CH7-009": "TransportIdempotencyStore replay/conflict outcomes",
@@ -80,15 +74,15 @@ TABLE_M_INPUT_SOURCES: Dict[str, str] = {
     "PD-CH7-016": "MCPRequestEnvelope / MCPResponseEnvelope pair",
     "PD-CH2-060": "F4 compute_lane P0..P11 ceremony schedule",
     "PD-CH2-063": "QuestionBatchTracker counter + open blockers digest",
-    "PD-CH3-003": "Hand-built canonical Decision in EngineeringState (TD-22)",
-    "PD-CH3-007": "Hand-built canonical Decision+Outcome in EngineeringState (TD-22)",
+    "PD-CH3-003": "Canonical Decision in EngineeringState (materialized by E-SEM-2)",
+    "PD-CH3-007": "Canonical Decision+Outcome in EngineeringState (materialized by E-SEM-2)",
     "PD-CH3-009": "F4 compute_lane ignoring agent_selected_lane",
     "PD-CH3-012": "QuestionBatchTracker interruption budget state",
-    "PD-CH3-018": "Hand-built canonical DecisionOutcome digest + created_by (TD-22)",
+    "PD-CH3-018": "Canonical DecisionOutcome digest + created_by in EngineeringState (E-SEM-2)",
     "PD-CH4-007": "Canonical StateBindingProvenance after deleted transcript",
     "PD-CH7-008": "GuidanceResourceRegistry bounded/versioned resource",
     "PD-CH7-011": "IDEHostCapabilityDeclaration E0/E1/E2 matrix",
-    "PD-CH7-013": "ControlPlane.submit (approve/reject/escalate) + replay (waive TD-23)",
+    "PD-CH7-013": "ControlPlane.submit (approve/reject/waive/escalate via E-SM-1) + replay",
     "PD-CH7-014": "NotificationProjector canonical GateOutput projections",
 }
 

@@ -59,24 +59,29 @@ BLOCK4_PRODUCERS: Dict[str, Tuple[str, str]] = {
     ),
 }
 
-ENGINE_BOUND_BLOCK2_MISSING_INPUTS: Dict[str, Tuple[str, str]] = {
+ENGINE_BOUND_BLOCK2_MISSING_INPUTS: Dict[str, Tuple[str, str, str]] = {
     "PD-CH4-002": (
+        "WI-220",
         "REQUIRES_QUALIFIED_ADAPTER_EXECUTION_SUBSTRATE_LOGS",
         "Qualified execution adapter returning structured raw_result_digest and claim output (needs_engine=Y; OWNER-DECISION I).",
     ),
     "PD-F1-004": (
+        "WI-200",
         "REQUIRES_QUALIFIED_CONTRACT_TESTER_AND_VERIFIER_ADAPTER",
         "Qualified independent contract tester adapter for positive/negative adequacy runs (needs_engine=Y; OWNER-DECISION I).",
     ),
     "PD-F7-003": (
+        "WI-200",
         "REQUIRES_QUALIFIED_REPO_INTEL_SYMBOL_RESOLVER_ADAPTER",
         "Qualified repository-intelligence symbol resolution engine (Block 6/SCIP adapter; needs_engine=Y).",
     ),
     "PD-F7-004": (
+        "WI-200",
         "REQUIRES_QUALIFIED_REPO_INTEL_DELTA_RESOLVER_ADAPTER",
         "Qualified post-delta repository-intelligence symbol resolver engine (needs_engine=Y).",
     ),
     "PD-F7-006": (
+        "WI-200",
         "REQUIRES_QUALIFIED_REPO_INTEL_POST_DELTA_DIFF_ENGINE",
         "Qualified AST/SCIP symbol diff adapter computing post-delta symbol closure (needs_engine=Y).",
     ),
@@ -137,11 +142,11 @@ def build_v4_rows() -> tuple[list[str], list[dict[str, str]]]:
                 f"verified by tests/block5/test_block5_registry_15_musts.py::test_block5_must_pos_neg_twin_and_authority[{mid}]"
             )
         elif block == "Block 2" and row["needs_engine"].startswith("Y"):
-            code, desc = ENGINE_BOUND_BLOCK2_MISSING_INPUTS[mid]
+            def_wi, code, desc = ENGINE_BOUND_BLOCK2_MISSING_INPUTS[mid]
             out["producer_present"] = "N"
             out["producer_ref"] = "NONE"
-            out["wire_status"] = f"WIRE-DEFERRED:{wi}:{code}"
-            out["deferred_to_wi"] = wi
+            out["wire_status"] = f"WIRE-DEFERRED:{def_wi}:{code}"
+            out["deferred_to_wi"] = def_wi
             out["reason"] = desc
         elif block == "RETIRED":
             out["producer_present"] = "N"

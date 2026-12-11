@@ -22,6 +22,7 @@ for _p in (_REPO_ROOT / "10-CONFORMANCE", _REPO_ROOT / "20-RUNTIME"):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from sclass.config.canonical import is_valid_sha256_hex
 from sclass_runtime_v6_0_1 import (  # noqa: E402
     PinnedKey,
     SQLiteKeyDirectory,
@@ -32,7 +33,6 @@ from sclass_runtime_v6_0_1 import (  # noqa: E402
 )
 
 DEFAULT_TRUSTED_KEYS_PATH = _REPO_ROOT / "governance" / "REGISTRY-TRUSTED-KEYS.json"
-_HEX_64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _HEX_128_RE = re.compile(r"^[0-9a-fA-F]{128}$")
 
 
@@ -91,7 +91,7 @@ def load_trusted_registry_keys(
             or type(principal) is not str
             or not principal.strip()
             or type(pub_hex) is not str
-            or not _HEX_64_RE.match(pub_hex.strip())
+            or not is_valid_sha256_hex(pub_hex, allow_zero=True)
             or status != "ACTIVE"
         ):
             return ()

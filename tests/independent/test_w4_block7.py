@@ -100,7 +100,13 @@ def test_w4_scenario_pd_ch7_011():
 
 def test_w4_scenario_pd_ch7_012():
     """W4 Scenario for PD-CH7-012: Session identity bindings."""
-    bindings = {f: f"val_{f}" for f in REQUIRED_SESSION_BINDINGS}
+    bindings = {
+        "task_id": "val_task_id",
+        "target_snapshot": "val_target_snapshot",
+        "canonical_revision": "val_canonical_revision",
+        "pinned_skill_digests": ["sha256:" + "1" * 64],
+        "pinned_pack_digests": ["sha256:" + "2" * 64],
+    }
 
     # 1. Unauthenticated caller fails closed
     unauth = evaluate_pd_ch7_012_session_identity_bindings(bindings, authority=None)

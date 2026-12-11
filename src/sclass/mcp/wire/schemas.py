@@ -14,6 +14,7 @@ from sclass.config.canonical import (
     canonical_json_bytes,
     sha256_hex_bytes,
 )
+from sclass.product.artifacts import get_registry
 
 MAX_REQUEST_BYTES = 1_048_576  # 1 MiB (Master §7.1 / Appendix D)
 MAX_RESPONSE_BYTES = 1_048_576  # 1 MiB (Master §7.1 / Appendix D)
@@ -387,11 +388,14 @@ def validate_wire_request(
             f"Unsupported protocol_version {proto!r}; supported={sorted(SUPPORTED_PROTOCOL_VERSIONS)}",
         )
 
-    errors = sorted(_REQUEST_VALIDATOR.iter_errors(raw_request), key=lambda e: list(e.path))
-    if errors:
-        first = errors[0]
-        path = ".".join(str(p) for p in first.path) or "<root>"
-        return False, WireErrorCode.INVALID_REQUEST, f"MCPRequestEnvelope violation at {path}: {first.message}"
+    reg_res = get_registry().validate(dict(raw_request), "urn:sclass:v6.0.2:mcprequestenvelope")
+    if not reg_res.is_valid:
+        errors = sorted(_REQUEST_VALIDATOR.iter_errors(raw_request), key=lambda e: list(e.path))
+        if errors:
+            first = errors[0]
+            path = ".".join(str(p) for p in first.path) or "<root>"
+            return False, WireErrorCode.INVALID_REQUEST, f"MCPRequestEnvelope violation at {path}: {first.message}"
+        return False, WireErrorCode.INVALID_REQUEST, f"MCPRequestEnvelope violation: {reg_res.errors[0]}"
 
     # Verify request_digest matches canonical payload digest when sha256:-prefixed
     req_dig = raw_request["request_digest"]
@@ -418,9 +422,12 @@ def validate_wire_response(
         return False, f"Response not serializable: {exc}"
     if len(encoded) > max_response_bytes:
         return False, f"Response {len(encoded)} bytes exceeds cap of {max_response_bytes} bytes"
-    errors = sorted(_RESPONSE_VALIDATOR.iter_errors(response), key=lambda e: list(e.path))
-    if errors:
-        first = errors[0]
-        path = ".".join(str(p) for p in first.path) or "<root>"
-        return False, f"MCPResponseEnvelope violation at {path}: {first.message}"
+    reg_res = get_registry().validate(dict(response), "urn:sclass:v6.0.2:mcpresponseenvelope")
+    if not reg_res.is_valid:
+        errors = sorted(_RESPONSE_VALIDATOR.iter_errors(response), key=lambda e: list(e.path))
+        if errors:
+            first = errors[0]
+            path = ".".join(str(p) for p in first.path) or "<root>"
+            return False, f"MCPResponseEnvelope violation at {path}: {first.message}"
+        return False, f"MCPResponseEnvelope violation: {reg_res.errors[0]}"
     return True, ""

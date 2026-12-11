@@ -28,6 +28,8 @@ __all__ = [
     "is_valid_sha256_hex",
     "is_valid_sha256_digest",
     "is_nonzero_canonical_digest",
+    "is_nonzero_sha256_digest_any",
+    "is_zero_digest",
     "canonical_json_bytes",
     "canonical_json_str",
     "sha256_hex_bytes",
@@ -90,12 +92,20 @@ SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 SHA256_PREFIXED_RE = re.compile(r"^(?:sha256:)?([0-9a-fA-F]{64})$")
 
 
-def is_valid_sha256_hex(value: Any, *, allow_zero: bool = False) -> bool:
+def is_valid_sha256_hex(
+    value: Any,
+    *,
+    allow_zero: bool = False,
+    lowercase_only: bool = False,
+    strict_whitespace: bool = False,
+) -> bool:
     """Validate a raw 64-hex SHA-256 digest string (strict str check)."""
     if type(value) is not str:
         return False
-    cleaned = value.strip()
+    cleaned = value if strict_whitespace else value.strip()
     if not SHA256_HEX_RE.match(cleaned):
+        return False
+    if lowercase_only and cleaned != cleaned.lower():
         return False
     if not allow_zero and cleaned == "0" * 64:
         return False
@@ -107,18 +117,27 @@ def is_valid_sha256_digest(
     *,
     require_prefix: bool = False,
     allow_zero: bool = False,
+    lowercase_only: bool = False,
+    strict_whitespace: bool = False,
 ) -> bool:
     """Validate a 'sha256:<64-hex>' or optional raw 64-hex SHA-256 digest string."""
     if type(value) is not str:
         return False
-    cleaned = value.strip()
+    cleaned = value if strict_whitespace else value.strip()
     if require_prefix:
         if not cleaned.startswith("sha256:"):
             return False
         hex_part = cleaned[7:]
-        return is_valid_sha256_hex(hex_part, allow_zero=allow_zero)
+        return is_valid_sha256_hex(
+            hex_part,
+            allow_zero=allow_zero,
+            lowercase_only=lowercase_only,
+            strict_whitespace=strict_whitespace,
+        )
     m = SHA256_PREFIXED_RE.match(cleaned)
     if not m:
+        return False
+    if lowercase_only and cleaned != cleaned.lower():
         return False
     if not allow_zero and m.group(1) == "0" * 64:
         return False
@@ -126,10 +145,37 @@ def is_valid_sha256_digest(
 
 
 def is_nonzero_canonical_digest(value: Any) -> bool:
-    """Return True iff value is a valid non-zero canonical 'sha256:<64-hex>' digest."""
+    """Return True iff value is a valid non-zero canonical lowercase 'sha256:<64-hex>' digest."""
     if type(value) is not str:
         return False
-    return is_valid_sha256_digest(value, require_prefix=True, allow_zero=False)
+    return is_valid_sha256_digest(
+        value,
+        require_prefix=True,
+        allow_zero=False,
+        lowercase_only=True,
+        strict_whitespace=True,
+    )
+
+
+def is_nonzero_sha256_digest_any(value: Any, *, lowercase_only: bool = True) -> bool:
+    """Return True iff value is a non-zero 64-hex SHA-256 digest (prefixed 'sha256:' or bare)."""
+    if type(value) is not str:
+        return False
+    return is_valid_sha256_digest(
+        value,
+        require_prefix=False,
+        allow_zero=False,
+        lowercase_only=lowercase_only,
+        strict_whitespace=True,
+    )
+
+
+def is_zero_digest(value: Any) -> bool:
+    """Return True iff value is a 64-zero SHA-256 placeholder (with or without 'sha256:' prefix)."""
+    if type(value) is not str:
+        return False
+    cleaned = value.strip().lower()
+    return cleaned == "0" * 64 or cleaned == "sha256:" + "0" * 64
 
 
 def canonical_json_str(obj: Any, *, default_str: bool = False) -> str:

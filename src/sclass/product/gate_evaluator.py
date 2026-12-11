@@ -13,11 +13,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import hashlib
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from sclass_semantics_v6_0_1 import AuthorizationState, canonical_c1
 from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
-from sclass.product.artifacts import freeze_to_c1_compatible
+from sclass.product.artifacts import ValidationResult, freeze_to_c1_compatible, get_registry
 from sclass.product.gate import GateOutput, GateState
 
 
@@ -132,7 +132,56 @@ def compute_f5_cache_key(
     return hashlib.sha256(c1_bytes).hexdigest()
 
 
+def validate_gate_output_payload(payload: Mapping[str, Any]) -> ValidationResult:
+    """Validate serialized GateOutput dict against Draft 2020-12 urn:sclass:v6.0.2:gate-output schema."""
+    return get_registry().validate(dict(payload), "urn:sclass:v6.0.2:gate-output")
+
+
 def evaluate_f5_gate(
+    *,
+    phase: str,
+    canonical_state_binding: Any,
+    pinned_guidance: Any,
+    policy_version: str,
+    evaluator_version: str,
+    evaluation_instant: Optional[str],
+    checks: Optional[Sequence[Dict[str, Any]]] = None,
+    relevant_input_digests: Optional[Sequence[str]] = None,
+    pinned_evaluator_version: Optional[str] = None,
+    timeout_ms: Optional[int] = None,
+    elapsed_ms: Optional[int] = None,
+    budget_exhausted: bool = False,
+    kernel_decision: Optional[Any] = None,
+    kernel_execution_gate: Optional[str] = None,
+    skill_added_checks: Optional[Sequence[Dict[str, Any]]] = None,
+    caller_authority: Optional[str] = None,
+) -> F5Result:
+    """Pure deterministic F5 gate evaluation projection function."""
+    res = _evaluate_f5_gate_impl(
+        phase=phase,
+        canonical_state_binding=canonical_state_binding,
+        pinned_guidance=pinned_guidance,
+        policy_version=policy_version,
+        evaluator_version=evaluator_version,
+        evaluation_instant=evaluation_instant,
+        checks=checks,
+        relevant_input_digests=relevant_input_digests,
+        pinned_evaluator_version=pinned_evaluator_version,
+        timeout_ms=timeout_ms,
+        elapsed_ms=elapsed_ms,
+        budget_exhausted=budget_exhausted,
+        kernel_decision=kernel_decision,
+        kernel_execution_gate=kernel_execution_gate,
+        skill_added_checks=skill_added_checks,
+        caller_authority=caller_authority,
+    )
+    vres = validate_gate_output_payload(res.to_f5_dict())
+    if not vres.is_valid:
+        raise ValueError(f"F5Result failed gate_output schema validation: {vres.errors}")
+    return res
+
+
+def _evaluate_f5_gate_impl(
     *,
     phase: str,
     canonical_state_binding: Any,
