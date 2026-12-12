@@ -306,3 +306,10 @@ def test_performance_claim_dataclass_evaluation() -> None:
     }
     res_conf = evaluate_performance_claim(conforming, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert res_conf.state == GateState.SATISFIED
+
+
+def test_performance_policy_rejects_nonpositive_min_samples_p99() -> None:
+    """TD-19 / R6-M04: PerformancePolicy.__post_init__ rejects min_samples_p99 < 1."""
+    for bad in (0, -5):
+        with pytest.raises(ValueError, match="min_samples_p99 must be positive"):
+            PerformancePolicy(min_samples_p99=bad)
