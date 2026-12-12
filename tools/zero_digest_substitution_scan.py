@@ -41,12 +41,21 @@ ZERO_PREFIXED = "sha256:" + "0" * 64
 ZERO_BARE = "0" * 64
 EXEMPTIONS_PATH = REPO_ROOT / "product" / "ZERO-DIGEST-EXEMPTIONS.csv"
 
+class _ZeroStrSubclass(str):
+    """str subclass used to verify isinstance(..., str) zero-digest checks."""
+
+
 TYPE_CONFUSED_VARIANTS: Tuple[Tuple[str, Any], ...] = (
     ("int_0", 0),
     ("bytes_empty", b""),
     ("none", None),
     ("sha256_63hex", "sha256:" + "a" * 63),
     ("uppercase_hex", "sha256:" + "A" * 64),
+    ("bytes_zero32", b"\x00" * 32),
+    ("bytearray_zero32", bytearray(32)),
+    ("bytes_ascii_zero64", b"0" * 64),
+    ("bytes_sha256_zero64", b"sha256:" + b"0" * 64),
+    ("str_subclass_zero", _ZeroStrSubclass(ZERO_PREFIXED)),
 )
 
 

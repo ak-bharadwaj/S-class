@@ -167,6 +167,14 @@ class TestPDCH7012SessionIdentityBindings:
         )
         assert res.state == GateState.SATISFIED
 
+    def test_empty_session_bindings_rejected_with_exact_reason(self):
+        res = evaluate_pd_ch7_012_session_identity_bindings(
+            {}, transport_claims_canonical_authority=False, authority=AUTH
+        )
+        assert res.state == GateState.MISSING
+        assert res.must_id == "PD-CH7-012"
+        assert res.detail == "Session identity bindings missing entirely"
+
 
 class TestPDCH7013ConsequentialDeveloperActions:
     def test_authority_enforced(self):
