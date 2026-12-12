@@ -1,0 +1,312 @@
+# C5 TD-26 Raw pip-audit Evidence for product/qualification/locks/mcp-sdk.lock
+tool_version: pip-audit 2.10.1
+lock_file: product/qualification/locks/mcp-sdk.lock
+total_packages: 28 (mcp==2.3.0 + 27 transitive)
+
+## 1. Native pip_audit -r product/qualification/locks/mcp-sdk.lock --require-hashes (Python 3.14)
+ERROR:pip_audit._virtual_env:internal pip failure: ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered with them.
+    cffi==2.1.1 from https://files.pythonhosted.org/packages/e9/02/4e7d553a7ac4b4238b38b3c1b80d486e9d4436f8d2acbf87a0997fe3f402/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r product/qualification/locks/mcp-sdk.lock (line 6)):
+        Expected sha256 a931079504ecc49efed7744c476a5c343a92fabf66dec2db95edb1b2fdc770e2
+             Got        b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96
+
+
+ERROR:pip_audit._cli:Failed to install packages: ['/tmp/tmp5dn8e5r4/bin/python3.14', '-m', 'pip', 'install', '--no-input', '--keyring-provider=subprocess', '--dry-run', '--report', '/tmp/tmpcjljh7a5/tmpqyzd3vou', '--require-hashes', '-r', 'product/qualification/locks/mcp-sdk.lock']
+
+## 2. Nearest equivalent: pip_audit --disable-pip --require-hashes -r product/qualification/locks/mcp-sdk.lock --aliases on
+exit_code: 0
+(stdout empty: No known vulnerabilities found)
+{
+  "dependencies": [
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "vulns": []
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "vulns": []
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "vulns": []
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "vulns": []
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "vulns": []
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "vulns": []
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "vulns": []
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "vulns": []
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.1",
+      "vulns": []
+    },
+    {
+      "name": "idna",
+      "version": "3.21",
+      "vulns": []
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "vulns": []
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "vulns": []
+    },
+    {
+      "name": "mcp",
+      "version": "2.3.0",
+      "vulns": []
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.3.0",
+      "vulns": []
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.1",
+      "vulns": []
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "vulns": []
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "vulns": []
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "vulns": []
+    },
+    {
+      "name": "pyjwt",
+      "version": "2.15.1",
+      "vulns": []
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "vulns": []
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "vulns": []
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "vulns": []
+    },
+    {
+      "name": "sse-starlette",
+      "version": "3.7.1",
+      "vulns": []
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "vulns": []
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "vulns": []
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "vulns": []
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "vulns": []
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.56.0",
+      "vulns": []
+    }
+  ],
+  "fixes": []
+}
+
+## 3. OSV cross-check: pip_audit --disable-pip --require-hashes -s osv -r product/qualification/locks/mcp-sdk.lock --aliases on
+exit_code: 0
+(stdout empty: No known vulnerabilities found)
+{
+  "dependencies": [
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "vulns": []
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "vulns": []
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "vulns": []
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "vulns": []
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "vulns": []
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "vulns": []
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "vulns": []
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "vulns": []
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.1",
+      "vulns": []
+    },
+    {
+      "name": "idna",
+      "version": "3.21",
+      "vulns": []
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "vulns": []
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "vulns": []
+    },
+    {
+      "name": "mcp",
+      "version": "2.3.0",
+      "vulns": []
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.3.0",
+      "vulns": []
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.1",
+      "vulns": []
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "vulns": []
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "vulns": []
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.5",
+      "vulns": []
+    },
+    {
+      "name": "pyjwt",
+      "version": "2.15.1",
+      "vulns": []
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "vulns": []
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "vulns": []
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "vulns": []
+    },
+    {
+      "name": "sse-starlette",
+      "version": "3.7.1",
+      "vulns": []
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "vulns": []
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "vulns": []
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "vulns": []
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "vulns": []
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.56.0",
+      "vulns": []
+    }
+  ],
+  "fixes": []
+}
+

@@ -27,7 +27,7 @@ if str(_ROOT / "tools") not in sys.path:
 import sclass_semantics_v6_0_1 as sem
 from sclass_runtime_v6_0_1 import SQLiteEventStore
 
-from tools.mcp.sclass_mcp_server import SClassMCPServer, create_mcp_app
+from tools.mcp.sclass_mcp_server import SClassMCPServer
 
 
 def test_mcp_server_initialization():
@@ -400,8 +400,37 @@ def test_mcp_server_stdio_roundtrip(tmp_path):
     assert len(lines[1]["result"]["tools"]) == 3
 
 
-def test_create_mcp_app_factory():
-    """Verify create_mcp_app creates an MCPServer app with registered tools."""
-    app = create_mcp_app()
-    if app is not None:
-        assert app.name == "sclass-mcp-server"
+def test_create_mcp_app_retired_and_zero_mcp_sdk_imports():
+    """TD-25: create_mcp_app is retired and no src module imports the external mcp SDK."""
+    import ast
+    import sclass.mcp as sclass_mcp
+    import tools.mcp.sclass_mcp_server as mcp_facade
+
+    assert not hasattr(sclass_mcp, "create_mcp_app")
+    assert not hasattr(mcp_facade, "create_mcp_app")
+
+    src_root = _ROOT / "src" / "sclass"
+    sdk_imports: list[str] = []
+    for py_file in sorted(src_root.rglob("*.py")):
+        tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == "mcp" or alias.name.startswith("mcp."):
+                        sdk_imports.append(f"{py_file.relative_to(_ROOT)}:{node.lineno}:{alias.name}")
+            elif isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                if mod == "mcp" or mod.startswith("mcp."):
+                    sdk_imports.append(f"{py_file.relative_to(_ROOT)}:{node.lineno}:{mod}")
+            elif isinstance(node, ast.Call):
+                fn = node.func
+                is_dyn_import = (
+                    (isinstance(fn, ast.Attribute) and fn.attr == "import_module")
+                    or (isinstance(fn, ast.Name) and fn.id == "__import__")
+                )
+                if is_dyn_import and node.args:
+                    arg0 = node.args[0]
+                    if isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
+                        if arg0.value == "mcp" or arg0.value.startswith("mcp."):
+                            sdk_imports.append(f"{py_file.relative_to(_ROOT)}:{node.lineno}:{arg0.value}")
+    assert sdk_imports == [], f"Unexpected external mcp SDK imports in src/: {sdk_imports}"
