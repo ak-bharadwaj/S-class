@@ -19,10 +19,24 @@ def test_zero_digest_substitution_scan_accepts_zero() -> None:
     res = run_zero_digest_substitution_scan()
     assert res["musts_total_happy"] == 195
     assert res["musts_scanned_with_digests"] >= 20
+    assert res["keyname_musts_scanned"] == 51
+    assert res["keyname_fields_scanned"] == 78
+    assert res["union_musts_scanned"] == 52
+    assert res["union_fields_scanned"] >= res["keyname_fields_scanned"]
     assert res["accepted_count"] == 0, f"Zero-digest accepted: {res['accepted']}"
+    assert res["union_zero_accepted_count"] == 0, (
+        f"Union key-name/shape zero-digest accepted: {res['union_zero_accepted']}"
+    )
+    assert res["zero_in_list_accepted_count"] == 0, (
+        f"Zero-in-list accepted: {res['zero_in_list_accepted']}"
+    )
     assert res["type_confused_accepted_count"] == 0, (
         f"Type-confused digest accepted: {res['type_confused_accepted']}"
     )
+    assert res["unjustified_empty_or_none_accepted_count"] == 0, (
+        f"Non-inert empty/None accepted: {res['unjustified_empty_or_none_accepted']}"
+    )
+    assert all(row["inert"] is True for row in res["empty_or_none_accepted"])
     assert res["ok"] is True
 
 
