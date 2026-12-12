@@ -22,5 +22,5 @@ Status: IMPLEMENTED (UNVERIFIED)
 
 ## Legacy Tools (Unchanged)
 
-- `sclass_guide_task`, `sclass_validate_patch`, `sclass_get_status` remain preserved verbatim on `SClassMCPServer` and `create_mcp_app`.
+- `sclass_guide_task`, `sclass_validate_patch`, `sclass_get_status` remain preserved verbatim on `SClassMCPServer` (TD-25 retired `create_mcp_app` and all `mcp` SDK paths in `src/`, leaving the kernel-owned stdlib JSON-RPC stdio server under `SClassMCPServer` and `src/sclass/mcp/wire/` as the sole transport path).
 - **TD-24 (Block 11)**: v1 methods are hidden from default `tools/list` (opt-in via `include_v1=True` / `expose_v1_tools=True`) solely because one legacy test (`tests/interfaces/test_mcp_server.py:80`) asserts the exact 3-tool set; default exposure for the VS Code host and updating that legacy test are scheduled for Block 11.

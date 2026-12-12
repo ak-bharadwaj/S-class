@@ -428,26 +428,28 @@ def test_t2ef_client_release_verdict_partial_cli_exit_and_td2_no_zero_dig(tmp_pa
     cli.close()
 
 
-def test_td9_calibrated_perf_contract_still_fails_on_10x_slowdown(tmp_path, monkeypatch):
+def test_td9_calibrated_perf_contract_still_fails_on_10x_slowdown(tmp_path):
     import tests.benchmarks.test_perf_contracts as tpc
+    from sclass_semantics_v6_0_1 import digest
 
-    # Fast unthrottled run passes
+    # Baseline deterministic complexity contract passes cleanly
     ok_dir = tmp_path / "ok"
     ok_dir.mkdir(parents=True, exist_ok=True)
-    tpc.test_perf_event_append_and_commit_latency_contract(ok_dir)
+    tpc.test_perf_event_append_and_commit_complexity_contract(ok_dir)
 
-    # Inject 10x slowdown ONLY on SClassControlPlane._submit_internal after baseline calibration
-    orig_submit = SClassControlPlane._submit_internal
+    # Inject O(k^2) per-commit quadratic work regression (making batch O(N^3))
+    class QuadraticSlowSubmitControlPlane(SClassControlPlane):
+        def _submit_internal(self, cmd):
+            res = super()._submit_internal(cmd)
+            if res.new_head is not None:
+                seq = res.new_head.sequence
+                for i in range(seq * seq * 250):
+                    digest("sclass/td9-regression/v1", i)
+            return res
 
-    def slow_submit(self, cmd):
-        t0 = time.perf_counter()
-        res = orig_submit(self, cmd)
-        dt = time.perf_counter() - t0
-        time.sleep(min(0.95, max(0.120, dt * 9.0)))
-        return res
-
-    monkeypatch.setattr(SClassControlPlane, "_submit_internal", slow_submit)
     slow_dir = tmp_path / "slow"
     slow_dir.mkdir(parents=True, exist_ok=True)
-    with pytest.raises(AssertionError, match="exceeded calibrated threshold"):
-        tpc.test_perf_event_append_and_commit_latency_contract(slow_dir)
+    with pytest.raises(AssertionError, match="exceeded complexity contract"):
+        tpc.test_perf_event_append_and_commit_complexity_contract(
+            slow_dir, plane_cls=QuadraticSlowSubmitControlPlane
+        )

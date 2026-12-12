@@ -609,13 +609,28 @@ def _observe_liveness(stage_dir: pathlib.Path, replayed_state: S.EngineeringStat
     pid_file = stage_dir / "worker_pid.txt"
     if pid_file.exists():
         pid = int(pid_file.read_text(encoding="utf-8").strip())
-        try:
-            os.kill(pid, 0)
-            return f"SPAWNED_STILL_ALIVE({pid})"
-        except ProcessLookupError:
-            return "SPAWNED_KILLED_ESRCH"
-        except OSError as exc:
-            return "SPAWNED_KILLED_ESRCH" if exc.errno == errno.ESRCH else f"SPAWNED_ERR({exc.errno})"
+        deadline = time.monotonic() + 1.0
+        while True:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return "SPAWNED_KILLED_ESRCH"
+            except OSError as exc:
+                return "SPAWNED_KILLED_ESRCH" if exc.errno == errno.ESRCH else f"SPAWNED_ERR({exc.errno})"
+            # Bounded wait for kernel --die-with-parent teardown / PID-1 zombie reap
+            # (an unkilled K4 worker sleeps 5000ms).
+            proc_stat = pathlib.Path(f"/proc/{pid}/stat")
+            if proc_stat.exists():
+                try:
+                    stat_text = proc_stat.read_text(encoding="utf-8", errors="replace")
+                    rparen = stat_text.rfind(")")
+                    if rparen != -1 and stat_text[rparen + 2 : rparen + 3] in ("Z", "X", "x"):
+                        return "SPAWNED_KILLED_ESRCH"
+                except OSError:
+                    return "SPAWNED_KILLED_ESRCH"
+            if time.monotonic() >= deadline:
+                return f"SPAWNED_STILL_ALIVE({pid})"
+            time.sleep(0.01)
     if (stage_dir / "boundary_ctx.json").exists():
         return "BOUNDARY_ENTERED_NO_PID"
     return "NOT_SPAWNED"
