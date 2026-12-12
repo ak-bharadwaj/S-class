@@ -24,6 +24,11 @@ from tests.helpers.qualification_helpers import test_only_registry_authority
 
 ZERO_PREFIXED = "sha256:" + "0" * 64
 ZERO_BARE = "0" * 64
+ZERO_BYTES_32 = b"\x00" * 32
+ZERO_BYTES_32_REPR = repr(ZERO_BYTES_32)
+ZERO_BYTES_64_REPR = repr(b"0" * 64)
+ZERO_BYTES_PREFIXED_REPR = repr(b"sha256:" + b"0" * 64)
+ZERO_TUPLE_REPR = repr((ZERO_PREFIXED, "tag"))
 
 
 class _ZeroStrSubclass(str):
@@ -112,10 +117,10 @@ def test_c1a_non_zero_str_subclass_allowed() -> None:
         (ZERO_PREFIXED, f"{ZERO_PREFIXED}#key"),
         (_ZeroStrSubclass(ZERO_PREFIXED), f"{ZERO_PREFIXED}#key"),
         (_SpoofedStrSubclass(ZERO_BARE), f"{ZERO_BARE}#key"),
-        (b"\x00" * 32, f"{repr(b'\x00' * 32)}#key"),
-        (b"0" * 64, f"{repr(b'0' * 64)}#key"),
-        (b"sha256:" + b"0" * 64, f"{repr(b'sha256:' + b'0' * 64)}#key"),
-        ((ZERO_PREFIXED, "tag"), f"{repr((ZERO_PREFIXED, 'tag'))}#key[0]"),
+        (ZERO_BYTES_32, f"{ZERO_BYTES_32_REPR}#key"),
+        (b"0" * 64, f"{ZERO_BYTES_64_REPR}#key"),
+        (b"sha256:" + b"0" * 64, f"{ZERO_BYTES_PREFIXED_REPR}#key"),
+        ((ZERO_PREFIXED, "tag"), f"{ZERO_TUPLE_REPR}#key[0]"),
     ],
 )
 def test_c1b_mapping_keys_rejected_by_guard_and_evaluate(
@@ -232,12 +237,12 @@ def test_c1d_phase_aggregate_gate_positive_and_all_c1_variants() -> None:
     assert out_key.detail == f"ZERO_DIGEST_EVIDENCE:{ZERO_BARE}#key"
 
     p_bkey = copy.deepcopy(base)
-    p_bkey["PD-CH2-055"]["meta"] = {b"\x00" * 32: "v"}
+    p_bkey["PD-CH2-055"]["meta"] = {ZERO_BYTES_32: "v"}
     out_bkey = evaluate_phase_aggregate_gate("P0A", p_bkey, authority=auth)
     assert isinstance(out_bkey, GateOutput)
     assert out_bkey.state is GateState.MISSING
     assert out_bkey.must_id == "P0A"
-    assert out_bkey.detail == f"ZERO_DIGEST_EVIDENCE:PD-CH2-055.meta.{repr(b'\x00' * 32)}#key"
+    assert out_bkey.detail == f"ZERO_DIGEST_EVIDENCE:PD-CH2-055.meta.{ZERO_BYTES_32_REPR}#key"
 
     # (c) bytes and bytearray values inside aggregate payload
     for variant in (
