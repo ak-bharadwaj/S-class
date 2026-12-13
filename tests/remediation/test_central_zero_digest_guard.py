@@ -26,7 +26,6 @@ for _p in (REPO_ROOT, REPO_ROOT / "src", REPO_ROOT / "tools", REPO_ROOT / "tests
 from omission_matrix import load_all_happy_inputs, run_omission_matrix  # noqa: E402
 from sclass.product.gate import GateState  # noqa: E402
 from sclass.product.registry import (  # noqa: E402
-    _DEFAULT_ZERO_DIGEST_EXEMPTIONS_PATH,
     evaluate,
     find_zero_digest_evidence_path,
 )
@@ -195,7 +194,8 @@ def test_n3d_nested_depth5_tuple_list_of_dict_bare_uppercase_and_near_zero() -> 
 
 
 def test_n3d_zero_digest_exemptions_csv_empty_and_helper_respects_exemption() -> None:
-    with _DEFAULT_ZERO_DIGEST_EXEMPTIONS_PATH.open(encoding="utf-8", newline="") as fh:
+    exemptions_csv = REPO_ROOT / "product" / "ZERO-DIGEST-EXEMPTIONS.csv"
+    with exemptions_csv.open(encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     assert rows == [], f"Expected 0 committed zero-digest exemptions, found {rows}"
 

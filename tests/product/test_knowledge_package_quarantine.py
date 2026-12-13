@@ -46,6 +46,7 @@ class TestPDCH6007PackageMetadata:
     @pytest.mark.parametrize("missing_field", list(REQUIRED_PACKAGE_METADATA_FIELDS))
     def test_missing_individual_fields(self, missing_field):
         meta = {f: "valid" for f in REQUIRED_PACKAGE_METADATA_FIELDS}
+        meta["content_digest"] = "sha256:" + "6" * 64
         del meta[missing_field]
         res = evaluate_pd_ch6_007_package_metadata(meta, authority=AUTH)
         assert res.state == GateState.MISSING
@@ -53,8 +54,17 @@ class TestPDCH6007PackageMetadata:
 
     def test_metadata_satisfied(self):
         meta = {f: "valid_val" for f in REQUIRED_PACKAGE_METADATA_FIELDS}
+        meta["content_digest"] = "sha256:" + "6" * 64
         res = evaluate_pd_ch6_007_package_metadata(meta, authority=AUTH)
         assert res.state == GateState.SATISFIED
+
+    def test_rejects_non_canonical_content_digest(self):
+        for bad in ("valid_val", "sha256:abc", "sha256:" + "A" * 64, "sha256:" + "0" * 64):
+            meta = {f: "valid_val" for f in REQUIRED_PACKAGE_METADATA_FIELDS}
+            meta["content_digest"] = bad
+            res = evaluate_pd_ch6_007_package_metadata(meta, authority=AUTH)
+            assert res.state == GateState.MISSING
+            assert res.must_id == "PD-CH6-007"
 
 
 class TestPDCH6008PrecedenceAndConflicts:
@@ -227,8 +237,10 @@ class TestPDCH6012StepPackDigestPinning:
 
 class TestAggregateB6AGate:
     def test_aggregate_satisfied(self):
+        pkg_meta = {f: "val" for f in REQUIRED_PACKAGE_METADATA_FIELDS}
+        pkg_meta["content_digest"] = "sha256:" + "6" * 64
         payload = {
-            "package_metadata": {f: "val" for f in REQUIRED_PACKAGE_METADATA_FIELDS},
+            "package_metadata": pkg_meta,
             "precedence_deterministic": True,
             "lower_tier_removes_mandatory": False,
             "is_evidence_projection": True,

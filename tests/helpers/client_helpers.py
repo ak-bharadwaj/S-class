@@ -6,6 +6,7 @@ use these explicit TEST-ONLY signing helpers.
 """
 from __future__ import annotations
 
+import dataclasses
 import uuid
 
 import sclass_semantics_v6_0_1 as S
@@ -61,7 +62,7 @@ def provision_test_client_authority(
         TEST_CLIENT_KEY_ID,
         TEST_CLIENT_TRUST_ROOT,
         "sclass/approval-signed-payload/v1",
-        S._object_without_signature(apr_unsigned),
+        tuple(getattr(apr_unsigned, f.name) for f in dataclasses.fields(type(apr_unsigned)) if f.name != "signature"),
     )
     apr = S.replace(apr_unsigned, signature=sig)
     return priv, actor, apr

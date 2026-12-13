@@ -121,12 +121,13 @@ def test_ch3_015_no_authority_and_empty():
 # PD-CH3-016
 # -----------------------------------------------------------------------------
 def test_ch3_016_happy_path():
+    anc = "sha256:" + "a" * 64
     out = evaluate_pd_ch3_016_spec_anchor_resolution(
         spec_path="00-SPEC/core.md",
         symbol_or_heading="Section 4.1",
         line_range=(100, 150),
-        anchor_digest="sha256:anchor123",
-        expected_anchor_digest="sha256:anchor123",
+        anchor_digest=anc,
+        expected_anchor_digest=anc,
         file_length_lines=500,
         authority=AUTH,
     )
@@ -135,11 +136,12 @@ def test_ch3_016_happy_path():
 
 
 def test_ch3_016_gaming_line_range_beyond_length():
+    anc = "sha256:" + "a" * 64
     out = evaluate_pd_ch3_016_spec_anchor_resolution(
         spec_path="00-SPEC/core.md",
         symbol_or_heading="Section 4.1",
         line_range=(9999, 10000),
-        anchor_digest="sha256:anchor123",
+        anchor_digest=anc,
         file_length_lines=500,
         authority=AUTH,
     )
@@ -149,12 +151,14 @@ def test_ch3_016_gaming_line_range_beyond_length():
 
 
 def test_ch3_016_gaming_anchor_digest_mismatch():
+    stale = "sha256:" + "b" * 64
+    fresh = "sha256:" + "a" * 64
     out = evaluate_pd_ch3_016_spec_anchor_resolution(
         spec_path="00-SPEC/core.md",
         symbol_or_heading="Section 4.1",
         line_range=(10, 20),
-        anchor_digest="sha256:stale_digest",
-        expected_anchor_digest="sha256:new_digest",
+        anchor_digest=stale,
+        expected_anchor_digest=fresh,
         file_length_lines=500,
         authority=AUTH,
     )
@@ -163,17 +167,45 @@ def test_ch3_016_gaming_anchor_digest_mismatch():
 
 
 def test_ch3_016_gaming_fuzzy_match():
+    anc = "sha256:" + "a" * 64
     out = evaluate_pd_ch3_016_spec_anchor_resolution(
         spec_path="00-SPEC/core.md",
         symbol_or_heading="Fuzzy Section",
         line_range=(10, 20),
-        anchor_digest="sha256:anchor",
+        anchor_digest=anc,
         is_fuzzy_match=True,
         file_length_lines=500,
         authority=AUTH,
     )
     assert out.state == GateState.MISSING
     assert "fuzzy symbol match" in out.detail
+
+
+def test_ch3_016_rejects_non_canonical_anchor_digest():
+    good = "sha256:" + "a" * 64
+    for bad in ("sha256:anchor123", "sha256:" + "A" * 64, "sha256:" + "0" * 64):
+        out = evaluate_pd_ch3_016_spec_anchor_resolution(
+            spec_path="00-SPEC/core.md",
+            symbol_or_heading="Section 4.1",
+            line_range=(10, 20),
+            anchor_digest=bad,
+            file_length_lines=500,
+            authority=AUTH,
+        )
+        assert out.state == GateState.MISSING
+        assert out.must_id == "PD-CH3-016"
+
+    out_exp = evaluate_pd_ch3_016_spec_anchor_resolution(
+        spec_path="00-SPEC/core.md",
+        symbol_or_heading="Section 4.1",
+        line_range=(10, 20),
+        anchor_digest=good,
+        expected_anchor_digest="sha256:bad",
+        file_length_lines=500,
+        authority=AUTH,
+    )
+    assert out_exp.state == GateState.MISSING
+    assert out_exp.must_id == "PD-CH3-016"
 
 
 # -----------------------------------------------------------------------------
@@ -301,8 +333,9 @@ def test_ch3_018_gaming_model_inference_or_silence():
 # PD-CH3-020
 # -----------------------------------------------------------------------------
 def test_ch3_020_happy_path():
+    anc = "sha256:" + "c" * 64
     out = evaluate_pd_ch3_020_spec_change_replay_point(
-        spec_anchor_digest="sha256:new_anchor",
+        spec_anchor_digest=anc,
         affected_evidence_digests=["sha256:ev1", "sha256:ev2"],
         earliest_replay_phase="P2",
         invalidated_evidence=True,
@@ -313,8 +346,9 @@ def test_ch3_020_happy_path():
 
 
 def test_ch3_020_gaming_omit_earliest_replay_phase():
+    anc = "sha256:" + "c" * 64
     out = evaluate_pd_ch3_020_spec_change_replay_point(
-        spec_anchor_digest="sha256:new_anchor",
+        spec_anchor_digest=anc,
         affected_evidence_digests=["sha256:ev1"],
         earliest_replay_phase=None,
         authority=AUTH,
@@ -324,8 +358,9 @@ def test_ch3_020_gaming_omit_earliest_replay_phase():
 
 
 def test_ch3_020_gaming_evidence_not_invalidated():
+    anc = "sha256:" + "c" * 64
     out = evaluate_pd_ch3_020_spec_change_replay_point(
-        spec_anchor_digest="sha256:new_anchor",
+        spec_anchor_digest=anc,
         affected_evidence_digests=["sha256:ev1"],
         earliest_replay_phase="P2",
         invalidated_evidence=False,
@@ -336,8 +371,9 @@ def test_ch3_020_gaming_evidence_not_invalidated():
 
 
 def test_ch3_020_invalid_phase_name():
+    anc = "sha256:" + "c" * 64
     out = evaluate_pd_ch3_020_spec_change_replay_point(
-        spec_anchor_digest="sha256:new_anchor",
+        spec_anchor_digest=anc,
         affected_evidence_digests=["sha256:ev1"],
         earliest_replay_phase="INVALID_PHASE",
         authority=AUTH,
@@ -346,10 +382,24 @@ def test_ch3_020_invalid_phase_name():
     assert "Invalid earliest replay phase" in out.detail
 
 
+def test_ch3_020_rejects_non_canonical_spec_anchor_digest():
+    for bad in ("sha256:new_anchor", "sha256:" + "C" * 64, "sha256:" + "0" * 64):
+        out = evaluate_pd_ch3_020_spec_change_replay_point(
+            spec_anchor_digest=bad,
+            affected_evidence_digests=["sha256:ev1"],
+            earliest_replay_phase="P2",
+            invalidated_evidence=True,
+            authority=AUTH,
+        )
+        assert out.state == GateState.MISSING
+        assert out.must_id == "PD-CH3-020"
+
+
 # -----------------------------------------------------------------------------
 # Aggregate Gate
 # -----------------------------------------------------------------------------
 def test_evaluate_b4_b_gate_aggregate():
+    anc = "sha256:" + "a" * 64
     payload = {
         "canonical_semantics_primary": 1,
         "canonical_semantics_secondary": 1,
@@ -363,7 +413,7 @@ def test_evaluate_b4_b_gate_aggregate():
         "symbol_or_heading": "H1",
         "line_range": (1, 10),
         "file_length_lines": 500,
-        "anchor_digest": "sha256:anc",
+        "anchor_digest": anc,
         "predicate": "pred",
         "threshold_value": 1.0,
         "threshold_unit": "ratio",
@@ -372,7 +422,7 @@ def test_evaluate_b4_b_gate_aggregate():
         "clarification_id": "C1",
         "authorized_outcome_digest": "sha256:out",
         "resolver_identity": "human",
-        "spec_anchor_digest": "sha256:anc",
+        "spec_anchor_digest": anc,
         "affected_evidence_digests": ["ev1"],
         "earliest_replay_phase": "P1",
         "invalidated_evidence": True,

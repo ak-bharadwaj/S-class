@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sqlite3
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -21,6 +20,7 @@ from typing import Any
 
 from sclass_runtime_v6_0_1 import SQLiteEventStore
 from sclass_semantics_v6_0_1 import ChainStatus
+from sclass.reference_impl.sqlite_helpers import SQLiteError, inspect_sqlite_pragmas
 from sclass.workspace.environment import make_minimal_environment
 from sclass.workspace.preflight import WorkspacePreflightScanner
 
@@ -63,20 +63,13 @@ class SClassDoctor:
 
     def _check_sqlite_pragmas(self) -> CheckResult:
         try:
-            conn = sqlite3.connect(self.db_path)
-            cur = conn.cursor()
-            cur.execute("PRAGMA journal_mode;")
-            journal_mode = str(cur.fetchone()[0]).lower()
-            cur.execute("PRAGMA foreign_keys;")
-            fk = cur.fetchone()[0]
-            conn.close()
-
+            journal_mode, fk = inspect_sqlite_pragmas(self.db_path)
             return CheckResult(
                 name="sqlite_pragmas",
                 passed=True,
                 details=f"Journal mode: {journal_mode}, Foreign keys: {fk}",
             )
-        except (sqlite3.Error, OSError) as exc:
+        except (SQLiteError, OSError) as exc:
             return CheckResult(
                 name="sqlite_pragmas",
                 passed=False,
@@ -126,7 +119,7 @@ class SClassDoctor:
                 passed=True,
                 details="Event store DB uninitialized (clean state)",
             )
-        except (sqlite3.Error, OSError, ValueError) as exc:
+        except (SQLiteError, OSError, ValueError) as exc:
             return CheckResult(
                 name="event_store_hash_chain",
                 passed=False,

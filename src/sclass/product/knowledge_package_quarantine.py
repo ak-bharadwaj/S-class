@@ -20,7 +20,10 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 
 from sclass.product.gate import GateOutput, GateState
 
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+from sclass.config.canonical import (
+    QUALIFIED_EVALUATOR_BOUNDARY,
+    is_nonzero_sha256_digest_any,
+)
 
 REQUIRED_PACKAGE_METADATA_FIELDS: FrozenSet[str] = frozenset({
     "closed_schema",
@@ -72,6 +75,14 @@ def evaluate_pd_ch6_007_package_metadata(
                 must_id="PD-CH6-007",
                 detail=f"Knowledge package missing required metadata field: {req_field}",
             )
+
+    content_digest = package_metadata.get("content_digest")
+    if not is_nonzero_sha256_digest_any(content_digest, lowercase_only=True):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH6-007",
+            detail="Knowledge package content_digest must be a non-zero lowercase 64-hex SHA-256 digest",
+        )
 
     return GateOutput(
         state=GateState.SATISFIED,

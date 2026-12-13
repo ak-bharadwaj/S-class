@@ -101,7 +101,6 @@ from sclass_runtime_v6_0_1 import (
     authorized_work_request_envelope_digest,
     KeyStatus,
     SignatureVerificationResult,
-    _now,
 )
 
 

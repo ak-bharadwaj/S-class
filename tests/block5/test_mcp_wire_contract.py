@@ -93,9 +93,26 @@ def _seed_store_with_retry_budget(db_path: pathlib.Path, ws_id: str = "ws-c0") -
             S.UtcInstant(5),
         )
         derived = S.REFERENCE_REDUCER.reduce(st, ev)
-        from sclass_runtime_v6_0_1 import _commit_for_events
-
-        commit = _commit_for_events((ev,), st, derived, "commit-rb-1", S.UtcInstant(5))
+        sd = S.engineering_state_digest(derived)
+        provisional = S.CommitRecord(
+            "commit-rb-1",
+            ws_id,
+            (ev.event_id, f"state:{ws_id}"),
+            (ev.event_hash, sd),
+            ("event", "state"),
+            st.event_head_hash,
+            ev.event_hash,
+            derived.state_revision,
+            ev.event_sequence,
+            ev.event_sequence,
+            S.COMMIT_SCHEMA_VERSION,
+            S.Digest("sha256:" + "0" * 64),
+            S.CommitState.COMMITTED,
+            5,
+            5,
+            sd,
+        )
+        commit = S.replace(provisional, commit_digest=S.commit_record_digest(provisional))
         store.append_batch_in_transaction((ev,), commit, st.event_head_hash)
     finally:
         store.close()

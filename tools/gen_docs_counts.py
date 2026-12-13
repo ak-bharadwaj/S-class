@@ -131,9 +131,14 @@ def _replace_marker(text: str, begin: str, end: str, replacement: str) -> str:
     return pattern.sub(replacement, text, count=1)
 
 
-def generate_updated_docs(counts: Dict[str, object]) -> Tuple[str, str]:
-    readme = README_PATH.read_text(encoding="utf-8")
-    prod = PROD_STRUCT_PATH.read_text(encoding="utf-8")
+def generate_updated_docs(
+    counts: Dict[str, object],
+    *,
+    readme_path: pathlib.Path = README_PATH,
+    prod_struct_path: pathlib.Path = PROD_STRUCT_PATH,
+) -> Tuple[str, str]:
+    readme = pathlib.Path(readme_path).read_text(encoding="utf-8")
+    prod = pathlib.Path(prod_struct_path).read_text(encoding="utf-8")
 
     pkg_block = _render_packages_tree(list(counts["subpackages"]))  # type: ignore[arg-type]
     readme_counts = _render_counts_block(
@@ -157,25 +162,39 @@ def generate_updated_docs(counts: Dict[str, object]) -> Tuple[str, str]:
     return readme, prod
 
 
-def main(argv: List[str] | None = None) -> int:
+def main(
+    argv: List[str] | None = None,
+    *,
+    readme_path: pathlib.Path = README_PATH,
+    prod_struct_path: pathlib.Path = PROD_STRUCT_PATH,
+) -> int:
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="Write generated counts into README.md and PRODUCT-STRUCTURE.md")
     mode.add_argument("--check", action="store_true", help="Verify README.md and PRODUCT-STRUCTURE.md match generated output")
+    parser.add_argument("--readme-path", type=pathlib.Path, default=None, help=argparse.SUPPRESS)
+    parser.add_argument("--prod-struct-path", type=pathlib.Path, default=None, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
+    target_readme = pathlib.Path(args.readme_path) if args.readme_path is not None else pathlib.Path(readme_path)
+    target_prod = pathlib.Path(args.prod_struct_path) if args.prod_struct_path is not None else pathlib.Path(prod_struct_path)
+
     counts = compute_repo_counts()
-    new_readme, new_prod = generate_updated_docs(counts)
+    new_readme, new_prod = generate_updated_docs(
+        counts,
+        readme_path=target_readme,
+        prod_struct_path=target_prod,
+    )
 
     if args.write:
-        README_PATH.write_text(new_readme, encoding="utf-8", newline="\n")
-        PROD_STRUCT_PATH.write_text(new_prod, encoding="utf-8", newline="\n")
+        target_readme.write_text(new_readme, encoding="utf-8", newline="\n")
+        target_prod.write_text(new_prod, encoding="utf-8", newline="\n")
         print(f"DOCS_COUNTS_WRITTEN: modules={counts['src_modules']} subpkgs={counts['subpackage_count']} "
               f"tests={counts['test_functions']} files={counts['test_files']} musts={counts['wired_producers']}/{counts['must_rows']}")
         return 0
 
-    cur_readme = README_PATH.read_text(encoding="utf-8")
-    cur_prod = PROD_STRUCT_PATH.read_text(encoding="utf-8")
+    cur_readme = target_readme.read_text(encoding="utf-8")
+    cur_prod = target_prod.read_text(encoding="utf-8")
     drift = []
     if cur_readme != new_readme:
         drift.append("README.md")

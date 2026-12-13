@@ -52,6 +52,7 @@ def run_b6_a_fixtures(master_path: Path) -> List[B6AFixtureExecution]:
     results: List[B6AFixtureExecution] = []
 
     valid_meta = {f: "valid_val" for f in REQUIRED_PACKAGE_METADATA_FIELDS}
+    valid_meta["content_digest"] = "sha256:" + "6" * 64
 
     cases: List[Tuple[str, str, Callable[[], GateOutput], str, int]] = [
         # CH6-T7 -> PD-CH6-007

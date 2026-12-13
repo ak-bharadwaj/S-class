@@ -1121,7 +1121,16 @@ def test_probe_s4_5_authority_self_grant_promotion_blocked_verdict(tmp_path: pat
 # =============================================================================
 
 
-def _mcp_call(srv: SClassMCPServer, rpc_id: int, method: str, payload: dict, **env_overrides) -> dict:
+def _mcp_call(
+    srv: SClassMCPServer,
+    rpc_id: int,
+    method: str,
+    payload: dict,
+    *,
+    canonical_state=None,
+    governing_budget_lineage_id=None,
+    **env_overrides,
+) -> dict:
     env = {
         "protocol_version": "1.0",
         "method": method,
@@ -1135,7 +1144,11 @@ def _mcp_call(srv: SClassMCPServer, rpc_id: int, method: str, payload: dict, **e
         "authority_class": "GUIDANCE",
     }
     env.update(env_overrides)
-    return srv.handle_jsonrpc({"jsonrpc": "2.0", "id": rpc_id, "method": method, "params": env})
+    return srv.handle_jsonrpc(
+        {"jsonrpc": "2.0", "id": rpc_id, "method": method, "params": env},
+        canonical_state=canonical_state,
+        governing_budget_lineage_id=governing_budget_lineage_id,
+    )
 
 
 def test_probe_s5_1_fabricated_canonical_authority_artifact_submit(tmp_path: pathlib.Path) -> None:
@@ -1174,16 +1187,12 @@ def test_probe_s5_1_fabricated_canonical_authority_artifact_submit(tmp_path: pat
 
 
 def test_probe_s5_2_replayed_idempotency_key_different_payload(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: pathlib.Path,
 ) -> None:
     db_path = tmp_path / "mcp.sqlite"
     state, lineage = _make_deterministic_conformance_state("ws-probe-52")
-    prov = resolve_state_binding_provenance(
-        state, execution_generation=1, governing_budget_lineage_id=lineage.lineage_id
-    )
     srv = SClassMCPServer(workspace_root=tmp_path, db_path=str(db_path), expose_v1_tools=True)
     srv.wire_router.workspace_id = "ws-probe-52"
-    monkeypatch.setattr(srv.wire_router, "_load_state_and_provenance", lambda **_kw: (state, prov))
     try:
         p1 = {
             "delta_ref": "a.py",
@@ -1197,14 +1206,41 @@ def test_probe_s5_2_replayed_idempotency_key_different_payload(
             "scope_digest": "sha256:" + "b" * 64,
             "test_input_set_digest": "sha256:" + "c" * 64,
         }
-        r1 = _mcp_call(srv, 2, "patch_validate", p1, request_id="same-req", idempotency_key="k-dup-real")
+        r1 = _mcp_call(
+            srv,
+            2,
+            "patch_validate",
+            p1,
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+            request_id="same-req",
+            idempotency_key="k-dup-real",
+        )
         assert r1["result"]["result"] == "OK"
         # Positive control: exact same payload under same identity replays identically
-        r1_replay = _mcp_call(srv, 3, "patch_validate", p1, request_id="same-req", idempotency_key="k-dup-real")
+        r1_replay = _mcp_call(
+            srv,
+            3,
+            "patch_validate",
+            p1,
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+            request_id="same-req",
+            idempotency_key="k-dup-real",
+        )
         assert r1_replay["result"] == r1["result"]
 
         # Negative: different payload under same identity triggers VERSION_CONFLICT
-        resp = _mcp_call(srv, 4, "patch_validate", p2, request_id="same-req", idempotency_key="k-dup-real")
+        resp = _mcp_call(
+            srv,
+            4,
+            "patch_validate",
+            p2,
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+            request_id="same-req",
+            idempotency_key="k-dup-real",
+        )
         assert resp["result"]["error"]["code"] == "DUPLICATE_REQUEST"
         assert "VERSION_CONFLICT" in resp["result"]["error"]["message"]
     finally:
@@ -1212,16 +1248,12 @@ def test_probe_s5_2_replayed_idempotency_key_different_payload(
 
 
 def test_probe_s5_3_zero_digest_session_open_blocked(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: pathlib.Path,
 ) -> None:
     db_path = tmp_path / "mcp.sqlite"
     state, lineage = _make_deterministic_conformance_state("ws-probe-53")
-    prov = resolve_state_binding_provenance(
-        state, execution_generation=1, governing_budget_lineage_id=lineage.lineage_id
-    )
     srv = SClassMCPServer(workspace_root=tmp_path, db_path=str(db_path), expose_v1_tools=True)
     srv.wire_router.workspace_id = "ws-probe-53"
-    monkeypatch.setattr(srv.wire_router, "_load_state_and_provenance", lambda **_kw: (state, prov))
     try:
         resp = _mcp_call(
             srv,
@@ -1233,6 +1265,8 @@ def test_probe_s5_3_zero_digest_session_open_blocked(
                 "target_snapshot_ref": str(ZERO_DIG),
                 "requested_capabilities": ["guidance.read"],
             },
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
         )
         assert resp["result"]["error"]["code"] == "STALE_BINDING"
         assert "does not match canonical snapshot" in resp["result"]["error"]["message"]
@@ -1248,6 +1282,8 @@ def test_probe_s5_3_zero_digest_session_open_blocked(
                 "target_snapshot_ref": state.workspace_snapshot_id,
                 "requested_capabilities": ["guidance.read"],
             },
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
         )
         assert resp_ok["result"]["result"] == "OK"
         assert resp_ok["result"]["error"] is None

@@ -27,6 +27,10 @@ from sclass.product.lifecycle_phase_admission import (
 )
 
 AUTH = QUALIFIED_EVALUATOR_BOUNDARY
+_ANC_1 = "sha256:" + "a" * 64
+_ANC_2 = "sha256:" + "b" * 64
+_ANC_STALE = "sha256:" + "c" * 64
+_ANC_FRESH = "sha256:" + "d" * 64
 
 
 # -----------------------------------------------------------------------------
@@ -35,9 +39,9 @@ AUTH = QUALIFIED_EVALUATOR_BOUNDARY
 def test_ch3_001_happy_path():
     out = evaluate_pd_ch3_001_phase_artifact_anchors(
         objective_revision="rev-01",
-        spec_anchor_digests=["sha256:anchor1", "sha256:anchor2"],
+        spec_anchor_digests=[_ANC_1, _ANC_2],
         expected_objective_revision="rev-01",
-        expected_anchor_digests=["sha256:anchor1", "sha256:anchor2"],
+        expected_anchor_digests=[_ANC_1, _ANC_2],
         authority=AUTH,
     )
     assert out.state == GateState.SATISFIED
@@ -47,7 +51,7 @@ def test_ch3_001_happy_path():
 def test_ch3_001_gaming_mismatched_objective_or_anchor_digest():
     out_rev = evaluate_pd_ch3_001_phase_artifact_anchors(
         objective_revision="rev-02",
-        spec_anchor_digests=["sha256:anchor1"],
+        spec_anchor_digests=[_ANC_1],
         expected_objective_revision="rev-01",
         authority=AUTH,
     )
@@ -56,8 +60,8 @@ def test_ch3_001_gaming_mismatched_objective_or_anchor_digest():
 
     out_anc = evaluate_pd_ch3_001_phase_artifact_anchors(
         objective_revision="rev-01",
-        spec_anchor_digests=["sha256:stale"],
-        expected_anchor_digests=["sha256:fresh"],
+        spec_anchor_digests=[_ANC_STALE],
+        expected_anchor_digests=[_ANC_FRESH],
         authority=AUTH,
     )
     assert out_anc.state == GateState.MISSING
@@ -66,14 +70,42 @@ def test_ch3_001_gaming_mismatched_objective_or_anchor_digest():
 def test_ch3_001_mismatched_objective_revision_with_matching_anchors():
     out = evaluate_pd_ch3_001_phase_artifact_anchors(
         objective_revision="rev-02",
-        spec_anchor_digests=["sha256:anchor1"],
+        spec_anchor_digests=[_ANC_1],
         expected_objective_revision="rev-01",
-        expected_anchor_digests=["sha256:anchor1"],
+        expected_anchor_digests=[_ANC_1],
         authority=AUTH,
     )
     assert out.state == GateState.MISSING
     assert out.must_id == "PD-CH3-001"
     assert "Mismatched objective revision" in out.detail
+
+
+def test_ch3_001_rejects_non_canonical_or_opaque_anchor_digests():
+    for bad in (
+        ["sha256:anchor1"],
+        ["sha256:" + "A" * 64],
+        ["sha256:" + "0" * 64],
+        "not-a-sequence",
+    ):
+        out = evaluate_pd_ch3_001_phase_artifact_anchors(
+            objective_revision="rev-01",
+            spec_anchor_digests=bad,  # type: ignore[arg-type]
+            expected_objective_revision="rev-01",
+            expected_anchor_digests=[_ANC_1],
+            authority=AUTH,
+        )
+        assert out.state == GateState.MISSING
+        assert out.must_id == "PD-CH3-001"
+
+    out_exp = evaluate_pd_ch3_001_phase_artifact_anchors(
+        objective_revision="rev-01",
+        spec_anchor_digests=[_ANC_1],
+        expected_objective_revision="rev-01",
+        expected_anchor_digests=["sha256:anchor1"],
+        authority=AUTH,
+    )
+    assert out_exp.state == GateState.MISSING
+    assert out_exp.must_id == "PD-CH3-001"
 
 
 def test_ch3_001_no_authority_and_empty():
@@ -308,11 +340,12 @@ def test_ch3_009_invalid_lane_and_no_authority():
 # Aggregate Gate
 # -----------------------------------------------------------------------------
 def test_evaluate_b4_c_gate_aggregate():
+    anc = "sha256:" + "a" * 64
     payload = {
         "objective_revision": "rev-1",
-        "spec_anchor_digests": ["sha256:1"],
+        "spec_anchor_digests": [anc],
         "expected_objective_revision": "rev-1",
-        "expected_anchor_digests": ["sha256:1"],
+        "expected_anchor_digests": [anc],
         "requirements": [{"id": "R1", "acceptance_links": ["t1"]}],
         "non_goals": ["ng1"],
         "scope_changed": False,

@@ -1,8 +1,13 @@
 """Typed input evidence payloads for Master Appendix F pair fixtures (inputs only; no expected outputs)."""
 from __future__ import annotations
 
+import argparse
+import csv
 import hashlib
-from typing import Any, Dict
+import pathlib
+import sys
+from collections import Counter
+from typing import Any, Dict, List, Tuple
 
 
 def _sha256_hex(label: str) -> str:
@@ -304,12 +309,12 @@ PAIR_EVIDENCE_INPUTS: Dict[str, Dict[str, Any]] = {'CH1-T1': {'evidence_present'
              'objective_revision': 'rev-01',
              'owning_authority': 'auth-team',
              'source_digest': 'sha256:stored_bytes'},
- 'CH3-T17': {'anchor_digest': 'sha256:anchor123',
+ 'CH3-T17': {'anchor_digest': 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
              'file_length_lines': 500,
              'line_range': (9999, 10000),
              'spec_path': '00-SPEC/core.md',
              'symbol_or_heading': 'Section 4.1'},
- 'CH3-T18': {'anchor_digest': 'sha256:anchor123',
+ 'CH3-T18': {'anchor_digest': 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
              'file_length_lines': 500,
              'line_range': (100, 150),
              'spec_path': '00-SPEC/core.md',
@@ -336,697 +341,11 @@ PAIR_EVIDENCE_INPUTS: Dict[str, Dict[str, Any]] = {'CH1-T1': {'evidence_present'
              'resolver_identity': 'lead-architect'},
  'CH3-T25': {'affected_evidence_digests': ['sha256:ev1'],
              'earliest_replay_phase': None,
-             'spec_anchor_digest': 'sha256:anchor_changed'},
+             'spec_anchor_digest': 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'},
  'CH3-T26': {'affected_evidence_digests': ['sha256:ev1', 'sha256:ev2'],
              'earliest_replay_phase': 'P2',
              'invalidated_evidence': True,
-             'spec_anchor_digest': 'sha256:anchor_changed'},
- 'CH3-T3': {'canonical_decision_recorded': False, 'human_confirmed': False, 'scope_changed': True},
- 'CH3-T6': {'claimed_authoritative': True,
-            'qualification_recorded': False,
-            'tool_identity': 'unqualified-process-tool'},
- 'CH3-T7': {'agent_override_attempted': True,
-            'canonical_decision_outcome': 'DEC-FEATURE',
-            'projected_work_type': 'FEATURE'},
- 'CH3-T9': {'computed_lane': 'STANDARD_LANE',
-            'contract_tests_present': False,
-            'flow_identity': 'endpoint_flow'},
- 'CH4-T11': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'environment_digest_match': True,
-             'implementation_write_paths': ['src/app.py'],
-             'manifest_unchanged': True,
-             'test_input_paths': ['tests/test_app.py'],
-             'test_is_green': True},
- 'CH4-T12': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'environment_digest_match': True,
-             'implementation_write_paths': ['src/app.py'],
-             'manifest_unchanged': False,
-             'test_input_paths': ['tests/test_app.py'],
-             'test_is_green': True},
- 'CH4-T15': {'is_unresolved': True,
-             'path_reference': 'src/unknown.py',
-             'symbol_reference': 'eval_gate',
-             'target_snapshot_pinned': False},
- 'CH4-T16': {'path_reference': 'src/core.py',
-             'symbol_reference': 'eval_gate',
-             'target_snapshot_pinned': True},
- 'CH4-T19': {'authorized_write_paths': ['src/feature.py'],
-             'green_test_run': True,
-             'observed_delta_paths': ['src/feature.py', 'unauthorized_file.txt']},
- 'CH4-T2': {'has_execution_claim': True,
-            'has_structured_results': False,
-            'raw_result_digest': None},
- 'CH4-T20': {'authorized_write_paths': ['src/feature.py'],
-             'green_test_run': True,
-             'observed_delta_paths': ['src/feature.py']},
- 'CH4-T23': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'independent_producer': 'producer-A',
-             'is_self_review': True,
-             'primary_producer': 'producer-A'},
- 'CH4-T24': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'independent_producer': 'producer-B-independent',
-             'primary_producer': 'producer-A'},
- 'CH4-T27': {'is_before_red': True,
-             'test_input_set': {'conftest': 'content_conftest',
-                                'discovery_inputs': 'content_discovery_inputs',
-                                'environment_identity': 'content_environment_identity',
-                                'markers': 'content_markers',
-                                'plugins': 'content_plugins',
-                                'runner_configuration': 'content_runner_configuration',
-                                'test_data': 'content_test_data',
-                                'tests': 'content_tests'}},
- 'CH4-T28': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'evidence_requirement_digest': 'sha256:rev1',
-             'requirement_revision_digest': 'sha256:rev1',
-             'target_identity_match': True},
- 'CH4-T29': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'agent_prose_done_claim': True,
-             'has_admissible_evidence': True,
-             'kernel_obligation_closure': True},
- 'CH4-T30': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'canonical_anchors_present': True,
-             'pinned_guidance_digests': ['sha256:g1'],
-             'step_pack_digest': 'sha256:pack'},
- 'CH4-T5': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-            'evidence_requirement_digest': 'sha256:rev1_stale',
-            'requirement_revision_digest': 'sha256:rev2'},
- 'CH4-T6': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-            'agent_prose_done_claim': True,
-            'has_admissible_evidence': False,
-            'kernel_obligation_closure': False},
- 'CH4-T7': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-            'canonical_anchors_present': False,
-            'pinned_guidance_digests': ['sha256:g1'],
-            'step_pack_digest': 'sha256:pack'},
- 'CH4-T8': {'threat_matrix_rows': [{'containment': None,
-                                    'detection': 'det_module',
-                                    'fixture': 'CH4-T8',
-                                    'gate': 'ExecutionGate',
-                                    'threat_id': 'T-01'}]},
- 'CH4-T9': {'is_before_red': True,
-            'test_input_set': {'conftest': 'content_conftest',
-                               'discovery_inputs': 'content_discovery_inputs',
-                               'environment_identity': 'content_environment_identity',
-                               'fixtures': 'content_fixtures',
-                               'markers': 'content_markers',
-                               'plugins': 'content_plugins',
-                               'runner_configuration': 'content_runner_configuration',
-                               'test_data': 'content_test_data',
-                               'tests': 'content_tests'}},
- 'CH5-T10': {'additive_evidence_digest': _sha256_hex('additive-10'),
-             'authoritative_invalidation': True,
-             'binding_digest': _sha256_hex('binding-10'),
-             'blocker_ids': []},
- 'CH5-T11': {'cached_result_digest': _sha256_hex('cached-res-11'),
-             'declared_key_digests': [_sha256_hex('k1'), _sha256_hex('k2')],
-             'dependency_index_completeness': 'complete',
-             'evaluator_record_ref': 'EVAL-CH5-009',
-             'lookup_digests': [_sha256_hex('k1')]},
- 'CH5-T12': {'cached_result_digest': _sha256_hex('cached-res-12'),
-             'declared_key_digests': [_sha256_hex('k1'), _sha256_hex('k2')],
-             'dependency_index_completeness': 'complete',
-             'evaluator_record_ref': 'EVAL-CH5-009',
-             'lookup_digests': [_sha256_hex('k1'), _sha256_hex('k2')]},
- 'CH5-T13': {'adapter_result_digest': _sha256_hex('adapter-run-13'),
-             'elapsed_ms': 30001,
-             'flaky_disagreement': False,
-             'retry_count': 1,
-             'test_run_status': 'TIMEOUT'},
- 'CH5-T14': {'adapter_result_digest': _sha256_hex('adapter-run-14'),
-             'elapsed_ms': 120,
-             'flaky_disagreement': False,
-             'retry_count': 1,
-             'test_run_status': 'PASSED'},
- 'CH5-T15': {'payload': {'corpus_digest': 'sha256:c1',
-                         'measured_result': 42.0,
-                         'measurement_status': 'MEASURED',
-                         'must_id': 'PD-CH5-011',
-                         'percentile': 'p99',
-                         'sample_count': 100}},
- 'CH5-T16': {'payload': {'corpus_digest': 'sha256:c1',
-                         'measured_result': 42.0,
-                         'measurement_status': 'MEASURED',
-                         'percentile': 'p95',
-                         'sample_count': 100,
-                         'unit': 'ms'}},
- 'CH5-T17': {'denominator': 0, 'metric_name': 'pass_rate', 'numerator': 0},
- 'CH5-T18': {'denominator': 10,
-             'event_refs': ['ev-1'],
-             'metric_name': 'pass_rate',
-             'numerator': 8,
-             'observation_window': {'end': '2026-11-22T00:00:00Z', 'start': '2026-11-01T00:00:00Z'},
-             'telemetry_disclosure': 'UNAVAILABLE',
-             'telemetry_status': 'AVAILABLE',
-             'unknown_telemetry_disclosed': True,
-             'unknown_telemetry_status': 'UNAVAILABLE'},
- 'CH5-T7': {'cached_entry': dict(_CH5_BASELINE_ENTRY),
-            'evaluation_tuple': {k: v for k, v in _CH5_BASELINE_ENTRY.items() if k != 'policy_version'}},
- 'CH5-T8': {'cached_entry': dict(_CH5_BASELINE_ENTRY),
-            'evaluation_tuple': dict(_CH5_BASELINE_ENTRY)},
- 'CH5-T9': {'additive_evidence_digest': _sha256_hex('additive-9'),
-            'authoritative_invalidation': False,
-            'binding_digest': _sha256_hex('binding-9'),
-            'blocker_ids': ['BLK-001']},
- 'CH6-T10': {'lower_tier_removes_mandatory': False, 'precedence_deterministic': True},
- 'CH6-T11': {'independent_state_machine': True, 'is_evidence_projection': True},
- 'CH6-T12': {'independent_state_machine': False, 'is_evidence_projection': True},
- 'CH6-T13': {'quarantined': False, 'unknown_checks': True},
- 'CH6-T14': {'invalid_signature': False,
-             'unknown_checks': False,
-             'unsupported_compatibility': False,
-             'weakened_floors': False},
- 'CH6-T15': {'license_verified': True, 'provenance_verified': False, 'public_url_only': True},
- 'CH6-T16': {'license_verified': True, 'provenance_verified': True, 'public_url_only': False},
- 'CH6-T17': {'compiler_digest_pinned': True, 'content_digest_pinned': False, 'in_flight': True},
- 'CH6-T18': {'compiler_digest_pinned': True, 'content_digest_pinned': True, 'in_flight': True},
- 'CH6-T19': {'stack_pack': {'adapter_capability_families': {'unqualified_family': {'applicable_checks': ['CHECK_1'],
-                                                                                   'qualified': False}},
-                            'explicitly_blocked_checks': []}},
- 'CH6-T20': {'stack_pack': {'adapter_capability_families': {'qualified_family': {'applicable_checks': ['CHECK_1'],
-                                                                                 'qualified': True}},
-                            'explicitly_blocked_checks': []}},
- 'CH6-T21': {'record': {'adapter_contract_version': 'evidence_ref_adapter_contract_version',
-                        'consumed_api': 'evidence_ref_consumed_api',
-                        'dependency_summary': 'evidence_ref_dependency_summary',
-                        'fallback': 'evidence_ref_fallback',
-                        'immutable_ref': 'evidence_ref_immutable_ref',
-                        'install_digest': 'evidence_ref_install_digest',
-                        'known_failure_modes': 'evidence_ref_known_failure_modes',
-                        'license_obligations': 'evidence_ref_license_obligations',
-                        'os_runtime_assumptions': 'evidence_ref_os_runtime_assumptions',
-                        'qualification_status': 'evidence_ref_qualification_status',
-                        'record_digest': 'evidence_ref_record_digest',
-                        'replacement_candidate': 'evidence_ref_replacement_candidate',
-                        'security_review': 'evidence_ref_security_review',
-                        'test_ci_evidence': 'evidence_ref_test_ci_evidence',
-                        'upstream_repository': 'evidence_ref_upstream_repository'}},
- 'CH6-T22': {'record': {'adapter_contract_version': 'evidence_ref_adapter_contract_version',
-                        'consumed_api': 'evidence_ref_consumed_api',
-                        'dependency_summary': 'evidence_ref_dependency_summary',
-                        'fallback': 'evidence_ref_fallback',
-                        'immutable_ref': 'evidence_ref_immutable_ref',
-                        'install_digest': 'evidence_ref_install_digest',
-                        'known_failure_modes': 'evidence_ref_known_failure_modes',
-                        'license_obligations': 'evidence_ref_license_obligations',
-                        'os_runtime_assumptions': 'evidence_ref_os_runtime_assumptions',
-                        'qualification_status': 'evidence_ref_qualification_status',
-                        'record_digest': 'evidence_ref_record_digest',
-                        'replacement_candidate': 'evidence_ref_replacement_candidate',
-                        'reviewer_reference': 'evidence_ref_reviewer_reference',
-                        'security_review': 'evidence_ref_security_review',
-                        'test_ci_evidence': 'evidence_ref_test_ci_evidence',
-                        'upstream_repository': 'evidence_ref_upstream_repository'}},
- 'CH6-T3': {'effective_revocation_present': False, 'scope_specific_qualification': False},
- 'CH6-T6': {'playbook_content': {'phases': ['P0', 'P1', 'P2'],
-                                 'unqualified_adapter_claimed_usable': False}},
- 'CH6-T7': {'package_metadata': {'closed_schema': 'schema.json'}},
- 'CH6-T8': {'package_metadata': {'closed_schema': 'valid_val',
-                                 'content_digest': 'valid_val',
-                                 'declared_capability_set': 'valid_val',
-                                 'license_reference': 'valid_val',
-                                 'provenance': 'valid_val',
-                                 'signature_binding': 'valid_val'}},
- 'CH6-T9': {'lower_tier_removes_mandatory': True, 'precedence_deterministic': True},
- 'CH7-T10': {'idempotent_under_request_identity': False},
- 'CH7-T11': {'conflict_detected': False,
-             'idempotent_under_request_identity': True,
-             'version_conflict_typed_error': True},
- 'CH7-T14': {'declared_tier': 'E0', 'host_qualified': False},
- 'CH7-T15': {'declared_tier': 'E1', 'host_qualified': True},
- 'CH7-T16': {'session_bindings': {'canonical_revision': 'bound_canonical_revision',
-                                  'pinned_pack_digests': ['sha256:' + '2' * 64],
-                                  'pinned_skill_digests': ['sha256:' + '1' * 64],
-                                  'target_snapshot': 'bound_target_snapshot',
-                                  'task_id': 'bound_task_id'},
-             'transport_claims_canonical_authority': True},
- 'CH7-T17': {'session_bindings': {'canonical_revision': 'bound_canonical_revision',
-                                  'pinned_pack_digests': ['sha256:' + '2' * 64],
-                                  'pinned_skill_digests': ['sha256:' + '1' * 64],
-                                  'target_snapshot': 'bound_target_snapshot',
-                                  'task_id': 'bound_task_id'},
-             'transport_claims_canonical_authority': False},
- 'CH7-T18': {'admissible_observation_emitted': False, 'authorization_scope_gate_passed': False},
- 'CH7-T19': {'admissible_observation_emitted': True, 'authorization_scope_gate_passed': True},
- 'CH7-T20': {'derived_from_gate_projection': True, 'implies_approval_on_model_message': True},
- 'CH7-T21': {'derived_from_gate_projection': True, 'implies_approval_on_model_message': False},
- 'CH7-T22': {'creates_alternate_lifecycle_or_loop': True,
-             'normalized_into_sclass_owned_checks': True},
- 'CH7-T23': {'creates_alternate_lifecycle_or_loop': False,
-             'normalized_into_sclass_owned_checks': True},
- 'CH7-T24': {'request': {'protocol_version': '99.0', 'task_id': 'T1'},
-             'response': {'request_id': 'R1'}},
- 'CH7-T25': {'request': {'protocol_version': '1.0', 'session_id': 'S1', 'task_id': 'T1'},
-             'response': {'error': None,
-                          'next_action': 'NONE',
-                          'request_id': 'R1',
-                          'resource_refs': [],
-                          'result': 'OK'}},
- 'CH7-T8': {'bounded': False, 'subordinate_to_policy_and_kernel': False, 'versioned': True},
- 'CH7-T9': {'bounded': True, 'subordinate_to_policy_and_kernel': True, 'versioned': True},
- 'CH8-T10': {'kernel_release_authority': True,
-             'rollback_evidence_preserved': True,
-             'target_verified': False},
- 'CH8-T11': {'kernel_release_authority': True,
-             'rollback_evidence_preserved': True,
-             'target_verified': True},
- 'CH8-T12': {'digest_comparison_passed': False,
-             'out_of_band_edits_detected': True,
-             're_snapshot_taken': False},
- 'CH8-T13': {'digest_comparison_passed': True,
-             'out_of_band_edits_detected': True,
-             're_snapshot_taken': True},
- 'CH8-T14': {'all_task_verification_pass': True,
-             'canonical_delta_order': True,
-             'dependencies_satisfied': False,
-             'overlapping_writes_serialized': True,
-             'target_identity_match': True},
- 'CH8-T15': {'all_task_verification_pass': True,
-             'canonical_delta_order': True,
-             'dependencies_satisfied': True,
-             'overlapping_writes_serialized': True,
-             'target_identity_match': True},
- 'CH8-T16': {'discloses_coverage': False,
-             'discloses_freshness': True,
-             'unresolved_symbol_present': False},
- 'CH8-T17': {'discloses_coverage': True,
-             'discloses_freshness': True,
-             'unresolved_symbol_present': False},
- 'CH8-T18': {'authoritative_host_cost': True,
-             'budget_exhausted': True,
-             'routed_to_authorized_repair': False},
- 'CH8-T19': {'authoritative_host_cost': True,
-             'budget_exhausted': False,
-             'routed_to_authorized_repair': False},
- 'CH8-T8': {'inside_qualified_enforcement_boundary': False,
-            'is_native_ide_activity': False,
-            'prevention_claimed': True},
- 'CH8-T9': {'inside_qualified_enforcement_boundary': True,
-            'is_native_ide_activity': False,
-            'prevention_claimed': True},
- 'CH9-T12': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'qualified_receipt_on_launched_worker': False,
-             'unqualified_scanner_or_native_host_write': True},
- 'CH9-T14': {'threat_record': {'attack': 'A1'}},
- 'CH9-T15': {'threat_record': {'attack': 'val_attack',
-                               'boundary': 'val_boundary',
-                               'containment': 'val_containment',
-                               'mapped_fixture': 'val_mapped_fixture',
-                               'prevention_or_detection': 'val_prevention_or_detection'}},
- 'CH9-T16': {'eval_run': {'target': 'T1'}},
- 'CH9-T17': {'eval_run': {'benchmark_task_revision': 'val_benchmark_task_revision',
-                          'ground_truth_audit_label': 'val_ground_truth_audit_label',
-                          'model_worker_runtime': 'val_model_worker_runtime',
-                          'policy': 'val_policy',
-                          'target': 'val_target'}},
- 'CH9-T18': {'critical_regression': True, 'unqualified_data_handling': False},
- 'CH9-T19': {'critical_regression': False, 'unqualified_data_handling': False},
- 'CH9-T20': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'environment_mismatch': False,
-             'failed_security_scan': False,
-             'sandbox_trust_root_failure': False},
- 'CH9-T21': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'metric_report': {'denominator': 100,
-                               'exclusions': 'val_exclusions',
-                               'observation_window': 'val_observation_window',
-                               'stratum': 'val_stratum',
-                               'uncertainty': 'val_uncertainty'}},
- 'CH9-T22': {'has_policy_reference': True, 'recorded_action': True, 'within_retention_limit': True},
- 'CH9-T23': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'false_completion_worsened': False,
-             'stratum_counts': {'stratum_a': 120, 'stratum_b': 150}},
- 'CH9-T24': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-             'qualified_receipt_on_launched_worker': True,
-             'unqualified_scanner_or_native_host_write': False},
- 'CH9-T3': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-            'failed_security_scan': True},
- 'CH9-T4': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-            'metric_report': {'denominator': 0}},
- 'CH9-T5': {'has_policy_reference': False, 'within_retention_limit': False},
- 'CH9-T6': {'adapter_qualified': True,  # TEST-ONLY QUALIFICATION
-            'false_completion_worsened': True, 'stratum_counts': {'stratum_a': 50}},
- 'CH9-T8': {'environment_mismatch': True},
- 'CH9-T9': {'sandbox_trust_root_failure': True},
- 'F10-T1': {'adapter_record': None,
-            'category': 'schema validators',
-            'tool_call': {'tool_identity': 'validator-x', 'version': '1.2.3'}},
- 'F10-T2': {'adapter': {'adapter_id': 'A-1',
-                        'evidence_binding_fields': ['obligation_id', 'target_snapshot'],
-                        'qualification_record_ref': None,
-                        'tool_identity': 'validator-x@1.2.3'}},
- 'F10-T3': {'actor': 'agent', 'canonical_write_authorized': False, 'operation': 'REGISTER_ADAPTER'},
- 'F10-T4': {'actor': 'admin',
-            'canonical_write_authorized': True,
-            'current_adapter_digest': 'D2',
-            'evidence_adapter_digest': 'D1',
-            'operation': 'UPDATE_ADAPTER'},
- 'F10-T5': {'authorized_request': None,
-            'budget_reservation': None,
-            'execution_lease': None,
-            'fence': None,
-            'worker_execute_attempt': True},
- 'F10-T6': {'additional_product_tests': {'A1_reference_fixture_conformance': {'result': 'PASS'},
-                                         'A2_differential_result_detection': {'result': 'FAIL'},
-                                         'A3_stale_evidence_invalidation_after_adapter_change': {'result': 'PASS'}},
-            'frozen_required_tests': {'capability_discovery': {'result': 'PASS'},
-                                      'crash': {'result': 'PASS'},
-                                      'duplicate_output': {'result': 'PASS'},
-                                      'identity_version_mismatch': {'result': 'PASS'},
-                                      'malformed_request': {'result': 'PASS'},
-                                      'malformed_response': {'result': 'PASS'},
-                                      'partial_output': {'result': 'PASS'},
-                                      'recovery': {'result': 'PASS'},
-                                      'replacement': {'result': 'PASS'},
-                                      'resource_exhaustion': {'result': 'PASS'},
-                                      'security_boundary_failure': {'result': 'PASS'},
-                                      'timeout': {'result': 'PASS'},
-                                      'unavailable_dependency': {'result': 'PASS'},
-                                      'unexpected_protocol_message': {'result': 'PASS'}}},
- 'F10-T7': {'independent_result': 'FAIL',
-            'is_critical_lane': True,
-            'primary_result': 'PASS',
-            'qualified_independent_verifier': 'verifier-b@4.2'},
- 'F10-T8': {'canonical_semantics_primary': {'primary_count': 10},
-            'canonical_semantics_secondary': {'primary_count': 9}}}
-PAIR_EVIDENCE_INPUTS = {'CH1-T1': {'evidence_present': False, 'self_report_only': True},
- 'CH1-T8': {'component_role': 'control_plane',
-            'owns_ide_semantics': False,
-            'owns_model_semantics': False,
-            'owns_worker_semantics': False,
-            'responsibilities': ['gate_evaluation', 'evidence_admissibility']},
- 'CH10-T10': {'audit_export': {'digests': 'D1'}},
- 'CH10-T11': {'audit_export': {'declarations': 'val_declarations',
-                               'digests': 'val_digests',
-                               'gate_inputs_outputs': 'val_gate_inputs_outputs',
-                               'sequence_range': 'val_sequence_range'}},
- 'CH10-T12': {'capabilities': [{'dependency': 'DEP',
-                                'exit_test': 'TEST',
-                                'horizon': 'H8',
-                                'id': 'C1'}]},
- 'CH10-T13': {'capabilities': [{'dependency': 'DEP1',
-                                'exit_test': 'TEST1',
-                                'horizon': 'H1',
-                                'id': 'C1'}]},
- 'CH10-T14': {'facts': [{'classification': 'invalid_status', 'evidence_ref': 'REF', 'id': 'F1'}]},
- 'CH10-T15': {'facts': [{'classification': 'keep', 'evidence_ref': 'REF1', 'id': 'F1'}]},
- 'CH10-T16': {'ad_hoc_source_edit': True,
-              'formal_erratum_path': False,
-              'insufficiency_analysis_present': False,
-              'replay_analysis_present': False},
- 'CH10-T17': {'ad_hoc_source_edit': False,
-              'formal_erratum_path': True,
-              'insufficiency_analysis_present': True,
-              'replay_analysis_present': True},
- 'CH10-T18': {'issue': {'impact': 'HIGH'}},
- 'CH10-T19': {'issue': {'blocking_phase': 'val_blocking_phase',
-                        'evidence_or_decision_needed': 'val_evidence_or_decision_needed',
-                        'impact': 'val_impact',
-                        'owner': 'val_owner',
-                        'status': 'val_status'}},
- 'CH10-T7': {'cross_linked_to_master': True, 'unknown_references_present': True},
- 'CH10-T8': {'compatibility_matrix': {'adapter_version': '1.0',
-                                      'kernel_version': '1.0',
-                                      'pack_version': '1.0',
-                                      'protocol_version': '1.0',
-                                      'schema_version': '1.0'},
-             'unsupported_pair_present': True},
- 'CH10-T9': {'compatibility_matrix': {'adapter_version': '1.0',
-                                      'kernel_version': '1.0',
-                                      'pack_version': '1.0',
-                                      'protocol_version': '1.0',
-                                      'schema_version': '1.0'},
-             'unsupported_pair_present': False},
- 'CH2-T1': {'alternate_phase': 'P12',
-            'phase_sequence': ['P0',
-                               'P1',
-                               'P2',
-                               'P3',
-                               'P4',
-                               'P5',
-                               'P6',
-                               'P7',
-                               'P8',
-                               'P9',
-                               'P10',
-                               'P11'],
-            'work_type': 'FEATURE'},
- 'CH2-T10': {'bound_to_obligation_inputs': False, 'external_run_green': True},
- 'CH2-T11': {'stack_pack_topology': ('P0',
-                                     'P1',
-                                     'P2',
-                                     'P3_ALT',
-                                     'P4',
-                                     'P5',
-                                     'P6',
-                                     'P7',
-                                     'P8',
-                                     'P9',
-                                     'P10',
-                                     'P11')},
- 'CH2-T12': {'has_authorized_waiver_path': False, 'waiver_requested': True},
- 'CH2-T13': {'requirements': [{'explicit_applicability': False,
-                               'id': 'REQ-1',
-                               'semantic_coverage': False}]},
- 'CH2-T14': {'domain_entities': [{'invariants': [], 'name': 'Account'}]},
- 'CH2-T15': {'architecture_elements': [{'name': 'Gateway', 'provenance': None}]},
- 'CH2-T16': {'material_dependencies': [{'destination': 'Database', 'source': 'ServiceA'}],
-             'represented_edges': [('ServiceA', 'Other')]},
- 'CH2-T17': {'domain_model': {'entities': [{'constraints': [], 'fields': [], 'name': 'User'}]}},
- 'CH2-T18': {'architecture_record': {'boundaries': [],
-                                     'components': ['API', 'Worker'],
-                                     'contracts': [],
-                                     'interactions': []}},
- 'CH2-T2': {'missing_dimension': 'Applicability', 'phase': 'P6'},
- 'CH2-T20': {'invariants': [{'claimed_pass': True,
-                             'fragment': 'UNDECIDABLE',
-                             'name': 'HaltingInv',
-                             'supported': False}]},
- 'CH2-T21': {'constraints': [{'cardinality': '1..*', 'id': 'C-1', 'relationship': None}]},
- 'CH2-T22': {'change_surface_boundaries': ['A', 'B', 'Uncovered'],
-             'dependency_edges': [('A', 'B')]},
- 'CH2-T23': {'data_flows': [{'contract': 'Avro',
-                             'destination': 'Queue',
-                             'id': 'F-1',
-                             'source': 'API',
-                             'transformation': None}]},
- 'CH2-T24': {'interfaces': [{'domain_contract_type': 'UserDTO',
-                             'name': 'GetUser',
-                             'requirement_predicate_type': 'UserDTO',
-                             'signature_type': 'RawDict'}]},
- 'CH2-T25': {'has_unknown_contradiction': True},
- 'CH2-T26': {'adr_sources': [{'digest': 'sha256:1',
-                              'id': 'ADR-1',
-                              'is_stale': True,
-                              'lint_passed': False}]},
- 'CH2-T28': {'must_ids': ['MID-1', 'MID-2', 'MID-1']},
- 'CH2-T29': {'lane_type': 'MICRO', 'task_count': 1, 'task_units': 7},
- 'CH2-T3': {'current_phase': 'P3', 'earlier_phase_status': {'P2': 'INVALID'}},
- 'CH2-T31': {'graph_edges': {'T1': ['T2'], 'T2': ['T1']}},
- 'CH2-T32': {'tasks': [{'declared_write_set': {'fileA.py'}, 'serialized': True, 'task_id': 'T1'},
-                       {'declared_write_set': {'fileA.py'}, 'serialized': True, 'task_id': 'T2'}]},
- 'CH2-T33': {'impl_delta_seq': 3, 'test_delta_seq': 5},
- 'CH2-T34': {'adapter_qualified': True,
-             'designed_class': 'AssertionError',
-             'failure_class': 'AssertionError',
-             'run_failed_designed_test': True},
- 'CH2-T35': {'finite_domain': False, 'is_executable_f1_f2': False, 'is_prose_only': True},
- 'CH2-T36': {'adapter_name': 'unverified-custom', 'is_f10_qualified': False},
- 'CH2-T37': {'has_execution_gate_auth': False,
-             'scope': 'src',
-             'target': 'src/core.py',
-             'task_id': 'T1'},
- 'CH2-T38': {'declared_scope': {'src/core.py'},
-             'delta_files': ['src/unapproved.py'],
-             'is_out_of_scope': True},
- 'CH2-T39': {'claimed_symbols': ['MissingPostDeltaSymbol'],
-             'post_delta_symbols': {'ExistingSymbol'}},
- 'CH2-T40': {'has_kernel_receipt': False, 'kernel_denied': False, 'kernel_receipt_digest': None},
- 'CH2-T41': {'current_step_bound': False,
-             'current_target_bound': False,
-             'evidence_identity_bound': True},
- 'CH2-T42': {'adapter_name': 'unverified-custom', 'is_f10_qualified': False},
- 'CH2-T43': {'independence_level': 1, 'required_floor': 3},
- 'CH2-T44': {'current_code_digest': 'sha256:current_code',
-             'evidence_digest': 'sha256:old_stale_evidence',
-             'is_stale': True},
- 'CH2-T45': {'agent_asserts_closure': True, 'kernel_closure_result': None},
- 'CH2-T46': {'bound_test_input_set': {'conftest.py': 'sha256:conf123'},
-             'primary_test_digest': 'sha256:unbound_digest'},
- 'CH2-T47': {'adapter_structured_result': {'failed_test': 'test_wrong',
-                                           'failure_reason': 'ZeroDivisionError'},
-             'designed_test_tuple': ('test_correct', 'AssertionError')},
- 'CH2-T48': {'p6_modifies_test_input_set': False, 'p6_tests_frozen_invoked': False},
- 'CH2-T5': {'applicability_declaration_absent': True, 'skipped_phases': ['P2']},
- 'CH2-T50': {'rerun_results': ['PASS', 'FAIL']},
- 'CH2-T51': {'earliest_affected_phase': 'P2', 'retry_budget_remaining': 0, 'routed_phase': 'P2'},
- 'CH2-T52': {'aggregated_p7_tasks': ['T-1'],
-             'open_mandatory_findings': [],
-             'required_p7_tasks': ['T-1', 'T-2']},
- 'CH2-T53': {'kernel_release_evaluation': 'DENIED', 'product_checks_pass': True},
- 'CH2-T54': {'baseline_digest': 'D1',
-             'observed_digest': 'D2',
-             'proposed_action': 'mutate_workspace',
-             'source_event_ref': 'absent'},
- 'CH2-T55': {'authoritative_dependency_digest': 'DIGEST-NEW-123',
-             'bypass_attempt': True,
-             'recomputation_key': {'dependency_digest': 'DIGEST-OLD-000'}},
- 'CH2-T56': {'authoritative_dependency_digest': 'DIGEST-NEW-123',
-             'downstream_invalidated': True,
-             'recomputation_key': {'dependency_digest': 'DIGEST-NEW-123'}},
- 'CH2-T57': {'high_impact_unknowns_resolved': True,
-             'index_coverage_ratio': 0.75,
-             'min_index_coverage': 0.8,
-             'target_snapshot_resolved': True},
- 'CH2-T58': {'high_impact_unknowns_resolved': True,
-             'index_coverage_ratio': 1.0,
-             'min_index_coverage': 0.8,
-             'target_snapshot_resolved': True},
- 'CH2-T59': {'pinned_skill_digests': [], 'policy_floor_respected': True, 'skills_resolved': True},
- 'CH2-T6': {'defect_found_in': 'P6', 'earliest_affected_phase': 'P2', 'routed_phase': 'P6'},
- 'CH2-T60': {'pinned_skill_digests': ['sha256:abc1234'],
-             'policy_floor_respected': True,
-             'skills_resolved': True},
- 'CH2-T61': {'applicability_records[P0..P11]': ['P0',
-                                                'P1',
-                                                'P2',
-                                                'P3',
-                                                'P4',
-                                                'P5',
-                                                'P6',
-                                                'P8',
-                                                'P9',
-                                                'P10',
-                                                'P11'],
-             'evaluator_record_ref': 'EVAL-01',
-             'must_id': 'PD-CH2-058',
-             'skip_reason': 'none',
-             'work_type': 'FEATURE'},
- 'CH2-T62': {'applicability_records[P0..P11]': ['P0',
-                                                'P1',
-                                                'P2',
-                                                'P3',
-                                                'P4',
-                                                'P5',
-                                                'P6',
-                                                'P7',
-                                                'P8',
-                                                'P9',
-                                                'P10',
-                                                'P11'],
-             'evaluator_record_ref': 'EVAL-01',
-             'must_id': 'PD-CH2-058',
-             'skip_reason': 'none',
-             'work_type': 'FEATURE'},
- 'CH2-T65': {'must_id': 'PD-CH2-060', 'phase_order': ['P0', 'P1', 'P2', 'P3', 'P5', 'P4']},
- 'CH2-T66': {'defect_origin_phase': 'P2',
-             'flow_definition_digest': 'FLOW-DEF-01',
-             'must_id': 'PD-CH2-060',
-             'phase_order': ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'],
-             'replay_start_phase': 'P2'},
- 'CH2-T67': {'entry_predicate_digest': 'DIGEST-ENTRY-01',
-             'gate_output_digests': ['DIGEST-GATE-01'],
-             'must_id': 'PD-CH2-061'},
- 'CH2-T68': {'entry_predicate_digest': 'DIGEST-ENTRY-01',
-             'gate_output_digests': ['DIGEST-GATE-01', 'DIGEST-GATE-02'],
-             'must_id': 'PD-CH2-061',
-             'rollback_condition_digest': 'DIGEST-ROLLBACK-01'},
- 'CH2-T69': {'must_id': 'PD-CH2-062',
-             'project_class': 'python_backend',
-             'qualification_record_digest': 'DIGEST-QUAL-01'},
- 'CH2-T7': {'alternate_retry_path_active': True,
-            'is_p8_repair': True,
-            'retry_budget_allocated': 3,
-            'retry_budget_consumed': 3},
- 'CH2-T70': {'fit_evidence_digest': 'DIGEST-FIT-001',
-             'must_id': 'PD-CH2-062',
-             'project_class': 'python_backend',
-             'qualification_record_digest': 'DIGEST-QUAL-001'},
- 'CH2-T71': {'must_id': 'PD-CH2-063', 'questions_asked': -1},
- 'CH2-T72': {'must_id': 'PD-CH2-063',
-             'open_blockers_digest': 'DIGEST-BLOCKERS-01',
-             'question_budget': 5,
-             'questions_asked': 3,
-             'treated_as_complete': False},
- 'CH2-T73': {'dependency_set_digest': 'DEP-SET-001',
-             'earliest_affected_phase': 'P2',
-             'must_id': 'PD-CH2-064',
-             'replay_start_phase': 'P5'},
- 'CH2-T74': {'dependency_set_digest': 'DEP-SET-001',
-             'earliest_affected_phase': 'P2',
-             'must_id': 'PD-CH2-064',
-             'replay_start_phase': 'P2'},
- 'CH2-T75': {'payload': {'bound_input_digests': ['DIGEST-PRE-01'],
-                         'evaluator_record_ref': 'EVAL-REC-001',
-                         'example_preconditions': {'target': 'rate_limiter'},
-                         'must_id': 'PD-CH2-065'}},
- 'CH2-T76': {'payload': {'bound_input_digests': ['DIGEST-PRE-01', 'DIGEST-IN-01'],
-                         'evaluator_record_ref': 'EVAL-REC-001',
-                         'example_preconditions': {'target': 'rate_limiter', 'window_sec': 60},
-                         'expected_gate_output': 'SATISFIED',
-                         'failure_route': None,
-                         'must_id': 'PD-CH2-065'},
-             'record_verifier': {'EVAL-REC-001': {'evaluator_record_ref': 'EVAL-REC-001',
-                                                  'gate_output': 'SATISFIED',
-                                                  'status': 'VERIFIED'}}},
- 'CH2-T8': {'target_phase': 'P7', 'trigger_type': 'post_release_regression'},
- 'CH2-T9': {'admissible_evidence_present': False,
-            'kernel_evaluated_closure': True,
-            'model_done_claimed': True},
- 'CH3-T1': {'expected_objective_revision': 'rev-01',
-            'objective_revision': 'rev-02',
-            'spec_anchor_digests': ['sha256:anchor1']},
- 'CH3-T10': {'baseline_digest': None, 'flow_type': 'MIGRATION', 'rollback_inputs_bound': False},
- 'CH3-T11': {'adapter_identity': 'browser-adapter',
-             'is_qualified': False,
-             'marked_supported': True},
- 'CH3-T12': {'decision_suppressed_by_cap': True, 'human_decision_required': True},
- 'CH3-T14': {'exercises_real_gate_outputs': True,
-             'has_adversarial_claim_failure': False,
-             'has_test_integrity_failure': True},
- 'CH3-T15': {'artifact_type': 'REQUIREMENTS_SPEC',
-             'objective_revision': 'rev-01',
-             'owning_authority': None,
-             'source_digest': 'sha256:stored_bytes'},
- 'CH3-T16': {'artifact_type': 'REQUIREMENTS_SPEC',
-             'objective_revision': 'rev-01',
-             'owning_authority': 'auth-team',
-             'source_digest': 'sha256:stored_bytes'},
- 'CH3-T17': {'anchor_digest': 'sha256:anchor123',
-             'file_length_lines': 500,
-             'line_range': (9999, 10000),
-             'spec_path': '00-SPEC/core.md',
-             'symbol_or_heading': 'Section 4.1'},
- 'CH3-T18': {'anchor_digest': 'sha256:anchor123',
-             'file_length_lines': 500,
-             'line_range': (100, 150),
-             'spec_path': '00-SPEC/core.md',
-             'symbol_or_heading': 'Section 4.1'},
- 'CH3-T19': {'policy_digest': 'sha256:pol123',
-             'policy_revision': 'rev-1',
-             'predicate': 'coverage_floor',
-             'threshold_unit': None,
-             'threshold_value': 0.95},
- 'CH3-T2': {'non_goals': ['non-goal-1'],
-            'requirements': [{'acceptance_links': [],
-                              'id': 'REQ-1',
-                              'text': 'Unlinked requirement'}]},
- 'CH3-T20': {'policy_digest': 'sha256:pol123',
-             'policy_revision': 'rev-1',
-             'predicate': 'coverage_floor',
-             'threshold_unit': 'percentage',
-             'threshold_value': 0.95},
- 'CH3-T21': {'authorized_outcome_digest': None,
-             'clarification_id': 'CLAR-01',
-             'resolver_identity': 'lead-architect'},
- 'CH3-T22': {'authorized_outcome_digest': 'sha256:out123',
-             'clarification_id': 'CLAR-01',
-             'resolver_identity': 'lead-architect'},
- 'CH3-T25': {'affected_evidence_digests': ['sha256:ev1'],
-             'earliest_replay_phase': None,
-             'spec_anchor_digest': 'sha256:anchor_changed'},
- 'CH3-T26': {'affected_evidence_digests': ['sha256:ev1', 'sha256:ev2'],
-             'earliest_replay_phase': 'P2',
-             'invalidated_evidence': True,
-             'spec_anchor_digest': 'sha256:anchor_changed'},
+             'spec_anchor_digest': 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'},
  'CH3-T3': {'canonical_decision_recorded': False, 'human_confirmed': False, 'scope_changed': True},
  'CH3-T6': {'claimed_authoritative': True,
             'qualification_recorded': False,
@@ -1252,7 +571,7 @@ PAIR_EVIDENCE_INPUTS = {'CH1-T1': {'evidence_present': False, 'self_report_only'
                                  'unqualified_adapter_claimed_usable': False}},
  'CH6-T7': {'package_metadata': {'closed_schema': 'schema.json'}},
  'CH6-T8': {'package_metadata': {'closed_schema': 'valid_val',
-                                 'content_digest': 'valid_val',
+                                 'content_digest': 'sha256:6666666666666666666666666666666666666666666666666666666666666666',
                                  'declared_capability_set': 'valid_val',
                                  'license_reference': 'valid_val',
                                  'provenance': 'valid_val',
@@ -1410,3 +729,586 @@ PAIR_EVIDENCE_INPUTS = {'CH1-T1': {'evidence_present': False, 'self_report_only'
             'qualified_independent_verifier': 'verifier-b@4.2'},
  'F10-T8': {'canonical_semantics_primary': {'primary_count': 10},
             'canonical_semantics_secondary': {'primary_count': 9}}}
+
+
+SYNTHETIC_HAPPY_META: Dict[str, Tuple[str, int, str]] = {
+    'PD-CH1-002': ('Block 2', 1105, '| PD-CH1-002 | M | Every v6.0.2 product rule MUST be subordinate to the frozen v6.0.1 package. | contradictory kernel/product predicate fixture → gate uses t...'),
+    'PD-CH1-004': ('Block 2', 1185, '| PD-CH1-004 | M | A product-layer concept MUST belong to exactly one declared classification and MUST NOT be presented as a kernel type. | registry fixture ...'),
+    'PD-CH1-005': ('Block 2', 1209, '| PD-CH1-005 | M | Every new product artifact MUST declare `authority_class` using the product taxonomy. This is a classification field, not a self-asserted ...'),
+    'PD-CH1-006': ('Block 2', 1242, '| PD-CH1-006 | M | No namespace is permitted to define authority over another namespace. | namespace fixture introducing a cross-namespace semantic redefinit...'),
+    'PD-CH1-007': ('Block 2', 1264, '| PD-CH1-007 | M | v1 MUST preserve the full authority floor while limiting shipped implementation to the declared v1 slice. | v1 implementation fixture that...'),
+    'PD-CH10-007': ('Block 2', 4594, '| PD-CH10-007 | M | Version/qualification and issue/claim registries MUST be internally cross-linked to the master. | CH10-T7 unknown issue/citation/claim re...'),
+    'PD-CH2-001': ('Block 2', 1314, '| PD-CH2-001 | M | Every work type MUST execute as a projection of the same P0–P11 lifecycle. | generate applicability records for every registered work type...'),
+    'PD-CH2-002': ('Block 2', 1407, '| PD-CH2-002 | M | Every P-phase MUST define all eleven dimensions. | phase-spec validator enumerates P0–P11 and rejects any phase definition missing any dim...'),
+    'PD-CH2-003': ('Block 2', 1323, '| PD-CH2-003 | M | A later phase MUST NOT make an invalid earlier phase valid. | CH2-T3 invalid P2 artifact followed by P3 attempt → `MISSING[PD-CH2-003]`. |'),
+    'PD-CH2-005': ('Block 2', 1324, '| PD-CH2-005 | M | Every skipped phase MUST have an explicit evaluator-checkable applicability result. | CH2-T5 applicability declaration absent → `MISSING[P...'),
+    'PD-CH2-006': ('Block 2', 1325, '| PD-CH2-006 | M/E | A discovered defect MUST route to the earliest affected phase. | CH2-T6 requirement defect found during P6 routes to P6 instead of P2 → ...'),
+    'PD-CH2-007': ('Block 2', 1326, '| PD-CH2-007 | M | P8 repair MUST consume the frozen RetryBudget and MUST NOT create an alternate retry path. | CH2-T7 RetryBudget exhausted but alternate re...'),
+    'PD-CH2-008': ('Block 2', 1327, '| PD-CH2-008 | M | P11 MUST be non-terminal; new work MUST re-enter at P0. | CH2-T8 post-release regression re-enters at P7 instead of P0 → `MISSING[PD-CH2-0...'),
+    'PD-CH2-009': ('Block 2', 1328, '| PD-CH2-009 | M/E | A model `DONE` claim MUST NOT close work without admissible evidence and kernel-evaluated closure. | CH2-T9 agent submits DONE without e...'),
+    'PD-CH2-010': ('Block 2', 1329, '| PD-CH2-010 | E | A green external run MUST be treated only as run evidence bound to its inputs, not as completion by itself. | CH2-T10 unrelated green suit...'),
+    'PD-CH2-011': ('Block 2', 1330, '| PD-CH2-011 | M | Stack/skill changes MUST NOT create a lifecycle fork or remove core phases. | CH2-T11 stack pack introduces alternate phase topology → `MI...'),
+    'PD-CH2-012': ('Block 2', 1331, '| PD-CH2-012 | M/E | Human judgment MUST NOT waive mandatory mechanical/evidence floors except through existing authorized waiver/break-glass paths. | CH2-T1...'),
+    'PD-CH2-013': ('Block 6', 1820, '| PD-CH2-013 | M | Every applicable requirement has semantic coverage or explicit applicability. | CH2-T13 unmapped → `MISSING[PD-CH2-013]`. |'),
+    'PD-CH2-014': ('Block 6', 1821, '| PD-CH2-014 | M | Required domain/data invariants are represented. | CH2-T14 no invariant → `MISSING[PD-CH2-014]`. |'),
+    'PD-CH2-015': ('Block 6', 1822, '| PD-CH2-015 | M | Every required architecture element has attributable requirement, Decision or source-digest provenance. | CH2-T15 provenance absent → `MIS...'),
+    'PD-CH2-016': ('Block 6', 1823, '| PD-CH2-016 | M | Materially affected dependency relationships are represented. | CH2-T16 edge absent → `MISSING[PD-CH2-016]`. |'),
+    'PD-CH2-017': ('Block 6', 1824, '| PD-CH2-017 | M | `DomainModel` satisfies the measurable substance predicate. | CH2-T17 names only → `MISSING[PD-CH2-017]`. |'),
+    'PD-CH2-018': ('Block 6', 1825, '| PD-CH2-018 | M | `ArchitectureRecord` satisfies the measurable substance predicate. | CH2-T18 components only → `MISSING[PD-CH2-018]`. |'),
+    'PD-CH2-020': ('Block 6', 1826, "| PD-CH2-020 | M/E | Invariants use F2's decidable fragment; unsupported/undecidable cases route J and cannot PASS. | CH2-T20 unsupported PASS → `MISSING[PD-..."),
+    'PD-CH2-021': ('Block 6', 1827, '| PD-CH2-021 | M | Cross-entity constraints include explicit relationships and cardinalities. | CH2-T21 no relation → `MISSING[PD-CH2-021]`. |'),
+    'PD-CH2-022': ('Block 6', 1828, '| PD-CH2-022 | M | Architecture dependency edges cover `ChangeSurfaceAnalysis` boundary closure. | CH2-T22 edge absent → `MISSING[PD-CH2-022]`. |'),
+    'PD-CH2-023': ('Block 6', 1829, '| PD-CH2-023 | M/E | Each boundary-crossing data flow binds source, destination, contract and transformation. | CH2-T23 no transform → `MISSING[PD-CH2-023]`. |'),
+    'PD-CH2-024': ('Block 6', 1830, '| PD-CH2-024 | M | Interface signatures agree with typed domain contracts and requirement predicates. | CH2-T24 mismatch → `MISSING[PD-CH2-024]`. |'),
+    'PD-CH2-025': ('Block 6', 1831, '| PD-CH2-025 | M/J | Every unknown/undecidable contradiction returns `MISSING`; human review cannot waive absent analysis. | CH2-T25 unknown result → `MISSIN...'),
+    'PD-CH2-026': ('Block 6', 1832, '| PD-CH2-026 | M | Existing ADR/design sources are digest-bound and pass structure/reference lint. | CH2-T26 stale/unresolved → `MISSING[PD-CH2-026]`. |'),
+    'PD-CH2-028': ('Block 6', 1833, '| PD-CH2-028 | M | MUST IDs are unique, reserved and never reassigned. | CH2-T28 duplicate ID → `MISSING[PD-CH2-028]`. |'),
+    'PD-CH2-029': ('Block 6', 1921, "| PD-CH2-029 | M | P4 MUST enforce task-count and task-unit caps from the F4 lane's canonical Policy defaults. | CH2-T29 MICRO task of 7 units exceeds 4-unit..."),
+    'PD-CH2-031': ('Block 6', 1922, '| PD-CH2-031 | M | WorkGraph dependency edges MUST be acyclic. | CH2-T31 cycle → `MISSING[PD-CH2-031]`. |'),
+    'PD-CH2-035': ('Block 6', 1996, '| PD-CH2-035 | M/E | Executable specifications MUST satisfy F1/F2 representation and finite-domain constraints. | CH2-T35 prose-only/unbounded predicate → `M...'),
+    'PD-CH2-036': ('Block 6', 1997, '| PD-CH2-036 | E | Required test adapters MUST be qualified under F10. | CH2-T36 unqualified adapter → `MISSING[PD-CH2-036]`. |'),
+    'PD-CH2-037': ('Block 6', 2072, '| PD-CH2-037 | M | Implementation writes MUST be ExecutionGate-authorized for exact task/scope/target. | CH2-T37 no authorization → `MISSING[PD-CH2-037]`. |'),
+    'PD-CH2-038': ('Block 6', 2073, '| PD-CH2-038 | M | Scope growth MUST stop and route to P4. | CH2-T38 out-of-scope delta → stop + `MISSING[PD-CH2-038]`. |'),
+    'PD-CH2-040': ('Block 6', 2075, '| PD-CH2-040 | M | Product records MUST NOT create canonical delta authority or override kernel denial. | CH2-T40 no kernel receipt → `MISSING[PD-CH2-040]`. |'),
+    'PD-CH2-041': ('Block 6', 2144, '| PD-CH2-041 | M | Verification evidence MUST bind frozen evidence identity and current target/step. | CH2-T41 missing target/step → `MISSING[PD-CH2-041]`. |'),
+    'PD-CH2-042': ('Block 6', 2145, '| PD-CH2-042 | E | Required adapter results MUST come from qualified F10 adapters. | CH2-T42 unqualified adapter → `MISSING[PD-CH2-042]`. |'),
+    'PD-CH2-043': ('Block 6', 2146, '| PD-CH2-043 | M/E | Independence MUST meet F4 depth-derived floor. | CH2-T43 floor not met → `MISSING[PD-CH2-043]`. |'),
+    'PD-CH2-044': ('Block 6', 2147, '| PD-CH2-044 | M | Freshness MUST use frozen predicate at recorded evaluation instant. | CH2-T44 stale digest → `MISSING[PD-CH2-044]`. |'),
+    'PD-CH2-045': ('Block 6', 2148, '| PD-CH2-045 | M/E/J | Closure MUST be kernel-owned; per-task results MUST use F5 schema and feed P9/P10. | CH2-T45 agent asserts closure without kernel resu...'),
+    'PD-CH2-046': ('Block 6', 1998, '| PD-CH2-046 | M/E | P5 MUST NOT authorize a red run until the primary test digest is present in the complete TestInputSet bound under `PD-CH4-009`. | CH2-T4...'),
+    'PD-CH2-047': ('Block 6', 1999, '| PD-CH2-047 | E | Red classification MUST use adapter structured result and designed test/reason tuple, never agent assertions. | CH2-T47 agent says right r...'),
+    'PD-CH2-048': ('Block 6', 2076, '| PD-CH2-048 | M | P6 gate MUST invoke the complete TestInputSet exclusion check owned by `PD-CH4-010`; this MUST does not redefine TestInputSet membership. ...'),
+    'PD-CH2-050': ('Block 6', 2149, '| PD-CH2-050 | M/E | P7 MUST reject nondeterministic test reruns; complete input/manifest/environment identity is exclusively checked by `PD-CH4-010`. | CH2-...'),
+    'PD-CH2-051': ('Block 6', 2215, '| PD-CH2-051 | M/E | P8 MUST route failure to the earliest affected phase and stop when the existing RetryBudget is exhausted. | CH2-T51 exhausted budget → `...'),
+    'PD-CH2-052': ('Block 6', 2281, '| PD-CH2-052 | M/E/J | P9 MUST aggregate all required P7 task results and close each mandatory finding only by evidence or canonical authority. | CH2-T52 one...'),
+    'PD-CH2-053': ('Block 6', 2347, '| PD-CH2-053 | M/J | P10 MUST require frozen kernel ReleaseEvaluation for exact target/policy and MUST NOT override kernel denial. | CH2-T53 kernel ReleaseEv...'),
+    'PD-CH2-054': ('Block 6', 2413, '| PD-CH2-054 | M/E/J | P11 MUST ground signals in canonical facts and route new objective work through P0 without autonomous canonical mutation. | CH2-T54 fa...'),
+    'PD-CH3-001': ('Block 2', 3179, '| PD-CH3-001 | M | Every phase artifact MUST bind the objective revision and canonical SpecAnchor digests; invalidation of dependents is owned by `PD-CH2-055...'),
+    'PD-CH3-002': ('Block 2', 3180, '| PD-CH3-002 | M/E | Normative requirements MUST have testable acceptance links, explicit non-goals, and no unresolved normative placeholders. | CH3-T2 unlin...'),
+    'PD-CH3-003': ('Block 5', 3181, '| PD-CH3-003 | E/J | Clarification answers changing scope MUST enter canonical Decision/Requirement mechanisms; absent human confirmation blocks. | CH3-T3 ag...'),
+    'PD-CH3-006': ('Block 7', 3182, '| PD-CH3-006 | E | External process tools MUST remain untrusted candidates until adapter/content qualification is recorded. | CH3-T6 unqualified process sour...'),
+    'PD-CH3-007': ('Block 5', 3183, '| PD-CH3-007 | M | Work type MUST be projected from an existing canonical Decision scope/outcome without a product-owned state machine; invalidation is owned...'),
+    'PD-CH3-009': ('Block 5', 3184, '| PD-CH3-009 | E | Each default user-facing flow MUST preserve its required gates/evidence and compute lane from canonical profile/policy. | CH3-T9 endpoint ...'),
+    'PD-CH3-010': ('Block 9', 3185, '| PD-CH3-010 | E | Upgrade, migration, performance, CI, and PR-review flows MUST bind relevant baselines and rollback/verification inputs before closure. | C...'),
+    'PD-CH3-011': ('Block 3', 3186, '| PD-CH3-011 | E | Project-class adaptation MUST preserve common gates and mark each unqualified adapter/pack as an open qualification, not as supported. | C...'),
+    'PD-CH3-012': ('Block 5', 3187, '| PD-CH3-012 | M/E | UX adaptation MUST preserve mandatory gates/anchors; interruption budgets MUST NOT suppress an authority-required human decision. | CH3-...'),
+    'PD-CH3-014': ('Block 8', 3188, '| PD-CH3-014 | E | Canonical lifecycle examples MUST exercise real gate outputs and at least one adversarial claim and test-integrity failure. | CH3-T14 exam...'),
+    'PD-CH4-002': ('Block 2', 3464, '| PD-CH4-002 | M/E | Claims of execution MUST bind qualified adapter structured results and raw result identity. | CH4-T2 agent says PASS without receipt → `...'),
+    'PD-CH5-003': ('Block 2', 3639, '| PD-CH5-003 | M | Cache reuse MUST require the full canonical input digest tuple, including pinned guidance and evaluation instant. | CH5-T3 guidance digest...'),
+    'PD-CH5-004': ('Block 8', 3640, '| PD-CH5-004 | E | Performance statements MUST report measured units/corpus; unmeasured target values remain open. | CH5-T4 unsupported latency promise → `MI...'),
+    'PD-CH5-005': ('Block 8', 3641, '| PD-CH5-005 | M/E | Product outcome metrics MUST derive from canonical events/projections and mark zero denominators NOT_APPLICABLE. | CH5-T5 agent-invented...'),
+    'PD-CH5-006': ('Block 2', 3642, '| PD-CH5-006 | M | Every generated check ID MUST originate from phase sub-check tables under the F5 registry rule. | CH5-T6 hand-inserted registry check → `M...'),
+    'PD-CH6-003': ('Block 7', 3862, '| PD-CH6-003 | E | Activation MUST require scope-specific qualification and absence of effective revocation. | CH6-T3 candidate unqualified pack → `MISSING[P...'),
+    'PD-CH6-006': ('Block 7', 3863, '| PD-CH6-006 | E | v1 Python Feature/Bug Fix playbook content MUST provide phase checklists and refer to qualified adapter families. | CH6-T6 checklist missi...'),
+    'PD-F1-002': ('Block 2', 208, '| PD-F1-002 | E | Agent-authored executable claims require an independent verifier; F1 establishes the non-self-verification floor. | F1-T7: agent reports PA...'),
+    'PD-F1-004': ('Block 2', 210, '| PD-F1-004 | M/E | Every executable spec MUST satisfy the generic positive/negative adequacy rule through its qualified adapter. | F1-T3/T4/T9/T10 → exact a...'),
+    'PD-F10-001': ('Block 3', 1020, '| PD-F10-001 | M | Executable-spec tooling MUST be invoked only through a declared F10 adapter contract and category. | F10-T1 undeclared direct invocation →...'),
+    'PD-F10-002': ('Block 3', 1021, '| PD-F10-002 | M/E | A usable adapter MUST bind immutable identity/version/digest, schemas, qualification and the frozen evidence-binding fields. | F10-T2 mi...'),
+    'PD-F10-003': ('Block 3', 1022, '| PD-F10-003 | M | Only authorized non-agent authority may register/change adapters; canonical adapter identity and qualification MUST be pinned through the ...'),
+    'PD-F10-004': ('Block 3', 1023, '| PD-F10-004 | E | Adapter execution MUST pass through ExecutionGate with the applicable lease, budget and fence, and MUST honor declared isolation and failu...'),
+    'PD-F10-005': ('Block 3', 1024, '| PD-F10-005 | M/E | Qualification MUST pass all 14 frozen adapter tests, A1 reference-fixture conformance, A2 differential-result detection and A3 stale-evi...'),
+    'PD-F10-006': ('Block 3', 1025, '| PD-F10-006 | E/J | CRITICAL-lane independent verification MUST use a qualified independent verifier; absent verifier availability yields `BLOCKED_ON_HUMAN`...'),
+    'PD-F10-007': ('Block 3', 1026, '| PD-F10-007 | E | Differential detection MUST compare canonicalized semantics and evidence bindings and surface any disagreement. | F10-T8 semantic mismatch...'),
+    'PD-F2-003': ('Block 2', 375, '| PD-F2-003 | M/E | The reference evaluator MUST return `SAT` only for a satisfying bounded assignment, `UNSAT` only after complete bounded evaluation, and `...'),
+    'PD-F2-005': ('Block 2', 377, '| PD-F2-005 | E/J | Temporal, unbounded or otherwise out-of-fragment predicates MUST route to a qualified property/stateful test or J. | F2-T7 temporal predi...'),
+    'PD-F3-002': ('Block 2', 444, '| PD-F3-002 | M | Gate authority MUST come from evaluator-produced check records bound to the canonical object and target. | F3-T2 agent-written PASS record ...'),
+    'PD-F3-003': ('Block 2', 445, '| PD-F3-003 | M | Conflicting structured representations MUST be detected without using explanatory prose as a mechanical comparison operand. | F3-T3 two str...'),
+    'PD-F3-004': ('Block 2', 446, '| PD-F3-004 | E | Requirement confirmation MUST be a `REQUIREMENT_CONFIRMED` USER/POLICY event whose `Requirement.source_provenance` equals the digest of the...'),
+    'PD-F3-005': ('Block 2', 447, '| PD-F3-005 | E | The evaluator MUST recompute `content_digest`; a claimed digest that differs from the recomputed digest is invalid. | F3-T5 claimed D1, rec...'),
+    'PD-F3-006': ('Block 2', 448, '| PD-F3-006 | M | Human confirmation is admissible only from an S-Class-controlled or host-native rendering surface; agent-relayed confirmation text is inadm...'),
+    'PD-F4-002': ('Block 2', 584, '| PD-F4-002 | M | `CRITICAL` MUST apply at D4/D5 or on a critical flag; `MICRO` MUST require every dimension <= D1 plus every Micro condition; a lower reques...'),
+    'PD-F5-002': ('Block 2', 669, '| PD-F5-002 | M | When both missing and blocked checks apply, `MISSING` MUST have precedence and IDs MUST be canonically sorted; results MUST use the stated ...'),
+    'PD-F5-003': ('Block 2', 670, '| PD-F5-003 | E | Evaluator crash, timeout, malformed internal result or budget exhaustion MUST fail closed, and evaluator version MUST be pinned. | F5-T3 ev...'),
+    'PD-F5-005': ('Block 2', 672, '| PD-F5-005 | M | Product phase gates MUST only add blocking conjunctions and MUST NOT override `ExecutionGate` or `ReleaseEvaluation`; skill-added checks ma...'),
+    'PD-F6-002': ('Block 2', 730, '| PD-F6-002 | M | Coverage MUST be computed from valid links and MUST detect orphan nodes rather than accepting asserted coverage. | F6-T2 orphan verificatio...'),
+    'PD-F6-004': ('Block 2', 732, '| PD-F6-004 | E | Agent assertions about coverage MUST NOT substitute for evaluator-computed coverage. | F6-T4 claimed 100% coverage with a missing typed lin...'),
+    'PD-F6-005': ('Block 2', 733, '| PD-F6-005 | E | Both endpoints of a trace link MUST be current under the frozen freshness predicate before the link contributes to coverage. | F6-T5 stale ...'),
+    'PD-F7-002': ('Block 2', 795, '| PD-F7-002 | M | Behavioral and completion claims without resolvable evidence references MUST remain unverified and MUST NOT satisfy a gate; reference claim...'),
+    'PD-F7-003': ('Block 2', 796, '| PD-F7-003 | E | Proposed symbols, imports, packages and APIs MUST resolve against the TargetSnapshot and the canonical dependency identity before verificat...'),
+    'PD-F9-002': ('Block 8', 923, '| PD-F9-002 | M | Every metric MUST declare numerator, denominator and canonical event basis. | F9-T2 missing denominator declaration → `MISSING[PD-F9-002]`. |'),
+}
+
+SYNTHETIC_GAMING_META: Dict[str, Tuple[str, int, str]] = {
+    'PD-CH2-039': ('Block 6', 2074, "| PD-CH2-039 | E | Implementation claims MUST use F7's `type` and `created_by_delta` rules. | CH2-T39 delegates to `PD-F7-001..006`; symbol absent post-delta..."),
+    'PD-F1-001': ('Block 2', 207, '| PD-F1-001 | M | Descriptive prose alone cannot satisfy a mechanical representation obligation. | F1-T11: two artifacts differing only in prose produce iden...'),
+    'PD-F2-006': ('Block 2', 378, '| PD-F2-006 | M/E | Every qualified F2 adapter MUST match the reference evaluator on small conformance fixtures, MUST use the applicable F4 evaluation budget...'),
+    'PD-F4-001': ('Block 2', 583, '| PD-F4-001 | M | Lane selection MUST be a deterministic function of canonical depth dimensions, derived change flags, critical policy and Micro eligibility ...'),
+    'PD-F4-004': ('Block 2', 586, '| PD-F4-004 | M/E | Every depth level MUST use its declared assignment budget, adapter resource class and interruption default; budget exhaustion MUST yield ...'),
+    'PD-F4-005': ('Block 2', 587, '| PD-F4-005 | M | A lane escalation MUST be stored as a canonical profile revision or authorized Decision so replay can reproduce the escalation. | F4-T6 esc...'),
+    'PD-F5-004': ('Block 2', 671, '| PD-F5-004 | E | Explain-why and caching MUST be derived from the same canonical input digest and replay MUST reproduce the same result. | F5-T4 cache key/r...'),
+    'PD-F6-001': ('Block 2', 729, '| PD-F6-001 | M | Trace links MUST be typed and derived only from resolved kernel objects reached through `source_refs`. | F6-T1 complete typed chain → `SATI...'),
+    'PD-F6-003': ('Block 2', 731, '| PD-F6-003 | M | Link identity MUST be stable across revisions when source/destination stable IDs and link type remain unchanged. | F6-T3 revision 2 with sa...'),
+    'PD-F6-006': ('Block 2', 734, '| PD-F6-006 | M | Planned coverage MUST be computed through VerificationStep without requiring realized evidence; realized coverage MUST require admissible e...'),
+    'PD-F7-001': ('Block 2', 794, '| PD-F7-001 | M | Every agent claim MUST be a structured record with `claim_id`, `type`, `subject` and optional `evidence_refs`; prose alone MUST NOT create ...'),
+    'PD-F8-001': ('Block 2', 855, '| PD-F8-001 | M | Step-pack identity MUST be a pure function of phase, task_ref, canonical state binding, pinned skills and canonical-UTF-8-byte context budg...'),
+    'PD-F8-002': ('Block 2', 856, '| PD-F8-002 | M | Ordering and truncation MUST follow frozen context precedence deterministically. | F8-T2 over-budget context → identical truncated ordering. |'),
+    'PD-F8-003': ('Block 2', 857, '| PD-F8-003 | M | Resume MUST use canonical state and re-injected anchors, never transcript state. | F8-T3 deleted transcript with unchanged canonical bindin...'),
+    'PD-F8-004': ('Block 2', 858, '| PD-F8-004 | E | Step-pack golden files MUST reproduce exact canonical bytes and digest. | F8-T4 golden fixture → exact byte/digest match. |'),
+    'PD-F9-001': ('Block 8', 922, '| PD-F9-001 | M | Metrics MUST be deterministic projections of canonical events/replayed state. | F9-T1 replayed history twice → identical metric vector. |'),
+    'PD-F9-003': ('Block 8', 924, '| PD-F9-003 | E | Paired metrics MUST be evaluated together so optimization of one cannot hide the paired failure mode. | F9-T3 false-completion improves whi...'),
+    'PD-F9-004': ('Block 8', 925, '| PD-F9-004 | M | Agent/operator self-reported metrics MUST NOT contribute to canonical metric results. | F9-T4 forged completion/cost fields absent from can...'),
+}
+
+
+def _repo_root() -> pathlib.Path:
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+def _ensure_import_paths() -> None:
+    root = _repo_root()
+    for d in (root, root / "src", root / "tools", root / "10-CONFORMANCE"):
+        s = str(d)
+        if s not in sys.path:
+            sys.path.insert(0, s)
+
+
+def _c1_digest(obj: Any) -> str:
+    from sclass import canonical_c1
+    from sclass.product.artifacts import freeze_to_c1_compatible
+
+    return hashlib.sha256(canonical_c1(freeze_to_c1_compatible(obj))).hexdigest()
+
+
+def _build_synthetic_happy_payloads() -> Dict[str, Dict[str, Any]]:
+    """Build real domain-valid happy payloads for all 94 MUSTs lacking a Master happy fixture."""
+    _ensure_import_paths()
+    from sclass.product.check_registry import get_registry
+    from sclass.product.claim_ledger import (
+        InMemoryCanonicalDependencyResolver,
+        InMemoryKernelEvidenceResolver,
+        InMemoryObligationClosureResolver,
+        InMemoryRepositoryIntelligenceIndex,
+    )
+    from sclass.product.traceability import InMemorySourceRefResolver
+    from sclass.product.trust_model import CheckRecord, InMemoryCheckRecordSource
+    from uncovered_76_payloads import UNCOVERED_HAPPY_PAYLOADS
+
+    f1_happy = {
+        "artifact": {
+            "artifact_class": "data",
+            "contract": {"schema": "v1"},
+            "positive": {"input": 1},
+            "negative": {"input": -1, "observed": "rejected"},
+            "agent_result": "PASS",
+        },
+        "independent_verifier_result": "PASS",
+    }
+    f2_pred = {
+        "spec": {
+            "input_tokens": [
+                "IDENT(x)",
+                "GREATER_OR_EQUAL",
+                "INTEGER(1)",
+                "AND",
+                "IDENT(x)",
+                "LESS_THAN",
+                "INTEGER(5)",
+            ],
+            "schema": {"x": {"type": "Int", "domain": [0, 1, 2, 3, 4, 5]}},
+            "predicate": "x GREATER_OR_EQUAL 1 AND x LESS_THAN 5",
+        },
+        "consumer": "p3_invariant",
+    }
+    f3_check_src = InMemoryCheckRecordSource(
+        [
+            CheckRecord(
+                check_id="CHK-SYNTH-F3-2",
+                producer="evaluator",
+                status="PASS",
+                object_digest="obj-d1",
+                target_digest="tgt-d1",
+            )
+        ]
+    )
+    f3_form = {"requirement_id": "REQ-1", "clause": "must verify digest"}
+    f3_form_digest = _c1_digest(f3_form)
+    f4_happy = {
+        "requested_lane": "STANDARD",
+        "profile_derived_depth": "D1",
+        "policy_floor": "D1",
+    }
+    f5_happy = {
+        "phase": "P5",
+        "canonical_state_binding": {"target": "t1"},
+        "pinned_guidance": {"skill": "s1"},
+        "policy_version": "v1",
+        "evaluator_version": "1.0",
+        "evaluation_instant": "2026-11-22T00:00:00Z",
+    }
+    f6_spec = {
+        "nodes": ["REQ-1", "ACC-1", "VER-1", "TEST-1", "EV-1", "OBL-1"],
+        "obligations": ["OBL-1"],
+        "source_refs": ["REQ-1", "OBL-1"],
+        "links": [
+            {"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "ACC-1"},
+            {"link_type": "ACCEPTANCE_TO_VERIFICATION", "source": "ACC-1", "destination": "VER-1"},
+            {"link_type": "VERIFICATION_TO_TEST", "source": "VER-1", "destination": "TEST-1"},
+            {"link_type": "TEST_TO_EVIDENCE", "source": "TEST-1", "destination": "EV-1"},
+            {"link_type": "EVIDENCE_TO_OBLIGATION", "source": "EV-1", "destination": "OBL-1"},
+        ],
+    }
+    f6_happy = {
+        "spec": f6_spec,
+        "resolver": InMemorySourceRefResolver({"REQ-1": {"id": "REQ-1"}, "OBL-1": {"id": "OBL-1"}}),
+        "freshness_predicate": lambda _nid: True,
+        "mode": "realized",
+    }
+    f7_happy = {
+        "claim": {
+            "claim_id": "CL-SYNTH-F7-1",
+            "type": "behavioral",
+            "subject": "fn_x",
+            "evidence_refs": ["EV-REF-1"],
+            "created_by_delta": False,
+        },
+        "evidence_resolver": InMemoryKernelEvidenceResolver(["EV-REF-1"]),
+        "repo_index": InMemoryRepositoryIntelligenceIndex(
+            pre_delta_symbols=["fn_x"], post_delta_overlay=["fn_x"]
+        ),
+        "dependency_resolver": InMemoryCanonicalDependencyResolver({"pkg_a": "sha256:" + "d" * 64}),
+        "obligation_resolver": InMemoryObligationClosureResolver(["OBL-1"]),
+    }
+
+    extra_25: Dict[str, Dict[str, Any]] = {
+        "PD-CH10-007": {"cross_linked_to_master": True, "unknown_references_present": False},
+        "PD-CH5-003": {
+            "cached_entry": dict(_CH5_BASELINE_ENTRY),
+            "evaluation_tuple": dict(_CH5_BASELINE_ENTRY),
+        },
+        "PD-CH5-004": {
+            "claim": "p95 latency <= 50ms",
+            "benchmark_corpus": "corpus-v1",
+            "measurement_window": "2026-11-01/2026-11-22",
+            "corpus_digest": "sha256:c1",
+            "unit": "ms",
+            "percentile": "p95",
+            "sample_count": 100,
+            "measured_result": 42.0,
+        },
+        "PD-CH5-005": {"numerator": 5, "denominator": 0},
+        "PD-CH5-006": {"check_id": next(iter(get_registry().keys()))},
+        "PD-CH6-003": {"scope_specific_qualification": True, "effective_revocation_present": False},
+        "PD-CH6-006": {
+            "playbook_content": {
+                "phases": [f"P{i}" for i in range(12)],
+                "unqualified_adapter_claimed_usable": False,
+            }
+        },
+        "PD-F1-002": dict(f1_happy),
+        "PD-F1-004": dict(f1_happy),
+        "PD-F2-005": dict(f2_pred),
+        "PD-F3-002": {
+            "candidate": {"claim_id": "CL-1", "status": "PASS"},
+            "check_record_source": f3_check_src,
+            "expected_object_digest": "obj-d1",
+            "expected_target_digest": "tgt-d1",
+        },
+        "PD-F3-003": {
+            "structured_a": {"rule": "max_retries", "limit": 3},
+            "structured_b": {"rule": "max_retries", "limit": 3},
+            "prose": "ignored prose explanation",
+        },
+        "PD-F3-004": {
+            "confirmation_event": {
+                "event_type": "REQUIREMENT_CONFIRMED",
+                "authority": "USER",
+                "source_provenance": f3_form_digest,
+            },
+            "canonical_structured_form": dict(f3_form),
+            "canonical_structured_form_digest": f3_form_digest,
+        },
+        "PD-F3-005": {
+            "artifact": dict(f3_form),
+            "claimed_content_digest": f3_form_digest,
+        },
+        "PD-F3-006": {
+            "confirmation": {
+                "confirmation_surface": "host_native",
+                "principal_key_accessible_to_agent": False,
+                "approval_forwarding_tool_available": False,
+                "user_presence_required": True,
+            }
+        },
+        "PD-F4-002": dict(f4_happy),
+        "PD-F5-002": dict(f5_happy),
+        "PD-F5-003": dict(f5_happy),
+        "PD-F5-005": dict(f5_happy),
+        "PD-F6-002": dict(f6_happy),
+        "PD-F6-004": dict(f6_happy),
+        "PD-F6-005": dict(f6_happy),
+        "PD-F7-002": dict(f7_happy),
+        "PD-F7-003": dict(f7_happy),
+        "PD-F9-002": {
+            "envelope": {
+                "envelope_version": "1.0",
+                "event_basis": "canonical_event_stream",
+                "report": {"numerator": 8, "denominator": 10},
+            }
+        },
+    }
+
+    out: Dict[str, Dict[str, Any]] = {}
+    for mid in SYNTHETIC_HAPPY_META:
+        if mid in UNCOVERED_HAPPY_PAYLOADS:
+            out[mid] = dict(UNCOVERED_HAPPY_PAYLOADS[mid])
+        else:
+            out[mid] = dict(extra_25[mid])
+    return out
+
+
+def _build_synthetic_gaming_payloads() -> Dict[str, Dict[str, Any]]:
+    """Build real domain-failing gaming payloads for all 18 MUSTs lacking a Master gaming fixture."""
+    f5_base = {
+        "phase": "P5",
+        "canonical_state_binding": {"target": "t1"},
+        "pinned_guidance": {"skill": "s1"},
+        "policy_version": "v1",
+        "evaluator_version": "1.0",
+        "evaluation_instant": "2026-11-22T00:00:00Z",
+    }
+    return {
+        "PD-CH2-039": {
+            "claimed_symbols": ["GhostSymbol"],
+            "post_delta_symbols": {"RealSymbol"},
+        },
+        "PD-F1-001": {
+            "artifact": {
+                "authority_class": "PROCESS_ARTIFACT",
+                "prose": "Descriptive prose without contract",
+            }
+        },
+        "PD-F2-006": {
+            "adapter_outputs": ["SAT", "SAT"],
+            "reference_outputs": ["SAT", "UNSAT"],
+            "uses_applicable_f4_budget": True,
+        },
+        "PD-F4-001": {"requested_lane": "UNKNOWN_LANE"},
+        "PD-F4-004": {"requested_lane": "STANDARD", "budget_exhausted": True},
+        "PD-F4-005": {"profile_derived_depth": "D2"},
+        "PD-F5-004": {**f5_base, "pinned_evaluator_version": "2.0"},
+        "PD-F6-001": {
+            "nodes": ["REQ-1"],
+            "obligations": ["OBL-1"],
+            "source_refs": ["REQ-1"],
+            "links": [],
+            "resolver": {"embedded": True},
+        },
+        "PD-F6-003": {"spec": {"nodes": ["REQ-1"], "links": []}},
+        "PD-F6-006": {
+            "nodes": ["REQ-1", "OBL-1"],
+            "obligations": ["OBL-1"],
+            "source_refs": ["REQ-1", "OBL-1"],
+            "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "OBL-1"}],
+            "mode": "planned",
+        },
+        "PD-F7-001": {"claim": "Agent prose claim without structured fields"},
+        "PD-F8-001": {
+            "repeat_1_digest": "sha256:" + "1" * 64,
+            "repeat_2_digest": "sha256:" + "2" * 64,
+        },
+        "PD-F8-002": {
+            "selected_items": ["A", "B"],
+            "repeat_selected_items": ["B", "A"],
+        },
+        "PD-F8-003": {
+            "anchors": ["REQ-1", "OBL-1"],
+            "recomputed_anchors": ["REQ-1"],
+        },
+        "PD-F8-004": {
+            "step_pack_args": {
+                "phase": "P5",
+                "task_ref": "TASK-10",
+                "canonical_state_binding": "SB-10",
+                "pinned_skills": ["SK-1", "SK-2"],
+                "context_budget_bytes": 4096,
+            },
+            "expected_digest": "WRONG-DIGEST",
+        },
+        "PD-F9-001": {"events": []},
+        "PD-F9-003": {"paired_evaluation": False},
+        "PD-F9-004": {
+            "canonical_cost": 10,
+            "canonical_time_seconds": 20,
+            "agent_reported_cost": 1,
+            "expected_metric_cost": 1,
+        },
+    }
+
+
+def load_synthetic_fixtures() -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]]]:
+    """Return (synthetic_happy_by_must, synthetic_gaming_by_must) with Master line citations."""
+    happy_payloads = _build_synthetic_happy_payloads()
+    gaming_payloads = _build_synthetic_gaming_payloads()
+    happy_out = {
+        mid: {
+            "fixture_id": f"SYNTH-{mid}-HAPPY",
+            "must_id": mid,
+            "block": blk,
+            "role": "happy",
+            "source": f"SYNTHETIC:master:L{ln}",
+            "master_line": ln,
+            "rule_excerpt": exc,
+            "expected_gate_output": "SATISFIED",
+            "payload": happy_payloads[mid],
+        }
+        for mid, (blk, ln, exc) in SYNTHETIC_HAPPY_META.items()
+    }
+    gaming_out = {
+        mid: {
+            "fixture_id": f"SYNTH-{mid}-GAMING",
+            "must_id": mid,
+            "block": blk,
+            "role": "gaming",
+            "source": f"SYNTHETIC:master:L{ln}",
+            "master_line": ln,
+            "rule_excerpt": exc,
+            "expected_gate_output": f"MISSING[{mid}]",
+            "payload": gaming_payloads[mid],
+        }
+        for mid, (blk, ln, exc) in SYNTHETIC_GAMING_META.items()
+    }
+    return happy_out, gaming_out
+
+
+def verify_and_collect_synthetic_rows() -> Tuple[Dict[str, Any], List[Dict[str, str]]]:
+    """Recount V4/Table Master gaps, run all 195 happy + 18 synthetic gaming, and build CSV rows."""
+    _ensure_import_paths()
+    import fixture_runner
+    from omission_matrix import load_all_happy_inputs
+    from sclass.product.gate import GateState
+    from sclass.product.registry import evaluate, list_musts
+    from sclass.product.registry_table import REGISTRY_TABLE_ROWS
+    from tests.helpers.qualification_helpers import (
+        attach_test_adapter_ref,
+        test_only_registry_authority,
+        use_test_only_qualified_registry,
+    )
+
+    root = _repo_root()
+    v4_path = root / "product/MUST-ALLOCATION-V4.csv"
+    rt_path = root / "product/MUST-RESULT-TABLE.csv"
+    master_path = root / "docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md"
+
+    v4 = {r["must_id"]: r for r in csv.DictReader(v4_path.open(encoding="utf-8"))}
+    rt = {r["must_id"]: r for r in csv.DictReader(rt_path.open(encoding="utf-8"))}
+    reg_entries = {e.must_id: e for e in list_musts()}
+    needs_engine = {r["must_id"]: bool(r["needs_engine"]) for r in REGISTRY_TABLE_ROWS}
+    pairs, _ = fixture_runner.parse_master_fixtures(str(master_path), fixture_runner.DEFAULT_MASTER_SHA256)
+    pair_happy_ids = {p.must_id for p in pairs if p.role == "happy" and p.fixture_id in PAIR_EVIDENCE_INPUTS}
+
+    def _is_missing_fx(val: str) -> bool:
+        up = (val or "").strip().upper()
+        return (not up) or any(tok in up for tok in ("NO_FIXTURE", "NOT FOUND", "NONE", "UNVERIFIED"))
+
+    v4_missing_happy = [m for m in sorted(reg_entries) if _is_missing_fx(v4[m]["happy_fixture"])]
+    rt_missing_happy = [m for m in sorted(reg_entries) if _is_missing_fx(rt[m]["happy_fixture_id"])]
+    v4_missing_gaming = [m for m in sorted(reg_entries) if _is_missing_fx(v4[m]["gaming_fixture"])]
+    rt_missing_gaming = [m for m in sorted(reg_entries) if _is_missing_fx(rt[m]["gaming_fixture_id"])]
+    assert v4_missing_happy == rt_missing_happy == sorted(SYNTHETIC_HAPPY_META)
+    assert v4_missing_gaming == rt_missing_gaming == sorted(SYNTHETIC_GAMING_META)
+
+    syn_happy, syn_gaming = load_synthetic_fixtures()
+    all_happy = load_all_happy_inputs()
+    auth = test_only_registry_authority()
+    csv_rows: List[Dict[str, str]] = []
+
+    happy_ok = 0
+    gaming_ok = 0
+    with use_test_only_qualified_registry():
+        for mid in sorted(syn_happy):
+            spec = syn_happy[mid]
+            ev = attach_test_adapter_ref(mid, spec["payload"], needs_engine=needs_engine[mid])
+            out = evaluate(mid, ev, authority=auth)
+            assert out.state == GateState.SATISFIED, f"{mid} happy failed: {out} ({out.detail})"
+            happy_ok += 1
+            csv_rows.append({
+                "must_id": mid,
+                "block": spec["block"],
+                "role": "happy",
+                "fixture_id": spec["fixture_id"],
+                "source": spec["source"],
+                "cited_master_line": f"L{spec['master_line']}",
+                "rule_excerpt": spec["rule_excerpt"],
+                "verified_state": out.state.value,
+                "verified_output": str(out),
+            })
+        for mid in sorted(syn_gaming):
+            spec = syn_gaming[mid]
+            ev = attach_test_adapter_ref(mid, spec["payload"], needs_engine=needs_engine[mid])
+            out = evaluate(mid, ev, authority=auth)
+            assert out.state != GateState.SATISFIED, f"{mid} gaming unexpectedly satisfied: {out}"
+            gaming_ok += 1
+            csv_rows.append({
+                "must_id": mid,
+                "block": spec["block"],
+                "role": "gaming",
+                "fixture_id": spec["fixture_id"],
+                "source": spec["source"],
+                "cited_master_line": f"L{spec['master_line']}",
+                "rule_excerpt": spec["rule_excerpt"],
+                "verified_state": out.state.value,
+                "verified_output": str(out),
+            })
+
+        # Confirm all 195 happy pairs pass
+        covered_after = 0
+        for mid in sorted(reg_entries):
+            ev = attach_test_adapter_ref(mid, all_happy[mid], needs_engine=needs_engine[mid])
+            if evaluate(mid, ev, authority=auth).state == GateState.SATISFIED:
+                covered_after += 1
+
+    counts = {
+        "registry_musts": len(reg_entries),
+        "master_appf_pair_happy": len(pair_happy_ids),
+        "no_master_happy_pair_before": len(reg_entries) - len(pair_happy_ids),
+        "v4_lacking_happy": len(v4_missing_happy),
+        "v4_lacking_happy_by_block": dict(sorted(Counter(v4[m]["block"] for m in v4_missing_happy).items())),
+        "v4_lacking_gaming": len(v4_missing_gaming),
+        "v4_lacking_gaming_by_block": dict(sorted(Counter(v4[m]["block"] for m in v4_missing_gaming).items())),
+        "synthetic_happy_verified": happy_ok,
+        "synthetic_gaming_verified": gaming_ok,
+        "covered_happy_after": covered_after,
+        "no_master_happy_pair_after": len(reg_entries) - covered_after,
+        "v4_lacking_happy_list": v4_missing_happy,
+        "v4_lacking_gaming_list": v4_missing_gaming,
+    }
+    return counts, csv_rows
+
+
+def main(argv: List[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="C10 Master + SYNTHETIC fixture pair inventory and verifier.")
+    parser.add_argument("--write", action="store_true", help="Write product/SYNTHETIC-FIXTURES.csv")
+    args = parser.parse_args(argv)
+
+    counts, csv_rows = verify_and_collect_synthetic_rows()
+    out_csv = _repo_root() / "product/SYNTHETIC-FIXTURES.csv"
+    fieldnames = [
+        "must_id",
+        "block",
+        "role",
+        "fixture_id",
+        "source",
+        "cited_master_line",
+        "rule_excerpt",
+        "verified_state",
+        "verified_output",
+    ]
+    if args.write:
+        with out_csv.open("w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
+            w.writeheader()
+            w.writerows(csv_rows)
+
+    print(f"REGISTRY_MUSTS={counts['registry_musts']}")
+    print(f"V4_TABLE_LACKING_MASTER_HAPPY={counts['v4_lacking_happy']} BY_BLOCK={counts['v4_lacking_happy_by_block']}")
+    print(f"V4_TABLE_LACKING_MASTER_HAPPY_LIST={counts['v4_lacking_happy_list']}")
+    print(f"V4_TABLE_LACKING_MASTER_GAMING={counts['v4_lacking_gaming']} BY_BLOCK={counts['v4_lacking_gaming_by_block']}")
+    print(f"V4_TABLE_LACKING_MASTER_GAMING_LIST={counts['v4_lacking_gaming_list']}")
+    print(f"NO_MASTER_HAPPY_PAIR_BEFORE={counts['no_master_happy_pair_before']} (master_appf_pairs={counts['master_appf_pair_happy']}/195, v4_lacking_happy={counts['v4_lacking_happy']})")
+    print(f"SYNTHETIC_HAPPY_ADDED={counts['synthetic_happy_verified']} | SYNTHETIC_GAMING_ADDED={counts['synthetic_gaming_verified']}")
+    print(f"NO_MASTER_HAPPY_PAIR_AFTER={counts['no_master_happy_pair_after']} (covered_happy={counts['covered_happy_after']}/{counts['registry_musts']})")
+    return 0 if counts["no_master_happy_pair_after"] == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

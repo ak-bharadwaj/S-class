@@ -10,7 +10,6 @@ import json
 import os
 import pathlib
 import re
-import sqlite3
 import stat
 import sys
 import time
@@ -23,6 +22,7 @@ for _p in (_REPO_ROOT / "10-CONFORMANCE", _REPO_ROOT / "20-RUNTIME"):
         sys.path.insert(0, str(_p))
 
 from sclass.config.canonical import is_valid_sha256_hex
+from sclass.reference_impl.sqlite_helpers import open_in_memory_sqlite
 from sclass_runtime_v6_0_1 import (  # noqa: E402
     PinnedKey,
     SQLiteKeyDirectory,
@@ -164,7 +164,7 @@ def verify_ed25519_with_runtime(
     if principal_id is not None and matched_key.principal_id != principal_id:
         return False, "PRINCIPAL_KEY_MISMATCH"
 
-    conn = sqlite3.connect(":memory:")
+    conn = open_in_memory_sqlite()
     try:
         pinned = {PinnedKey(k.trust_root, k.public_key_bytes) for k in keys}
         norm_pins = {(pk.trust_root, pk.public_key) for pk in pinned}

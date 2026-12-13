@@ -14,7 +14,10 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 
 from sclass.product.gate import GateOutput, GateState, require_bool_field, require_str_field
 
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+from sclass.config.canonical import (
+    QUALIFIED_EVALUATOR_BOUNDARY,
+    is_nonzero_sha256_digest_any,
+)
 
 VALID_WORK_TYPES: FrozenSet[str] = frozenset({
     "FEATURE",
@@ -69,6 +72,17 @@ def evaluate_pd_ch3_001_phase_artifact_anchors(
             detail="Missing objective revision or canonical spec anchor digests",
         )
 
+    if (
+        not isinstance(spec_anchor_digests, Sequence)
+        or isinstance(spec_anchor_digests, (str, bytes))
+        or any(not is_nonzero_sha256_digest_any(d, lowercase_only=True) for d in spec_anchor_digests)
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH3-001",
+            detail="spec_anchor_digests entries must be non-zero lowercase 64-hex SHA-256 digests",
+        )
+
     if expected_objective_revision is None:
         return GateOutput(
             state=GateState.MISSING,
@@ -87,6 +101,16 @@ def evaluate_pd_ch3_001_phase_artifact_anchors(
             state=GateState.MISSING,
             must_id="PD-CH3-001",
             detail="expected_anchor_digests must be provided",
+        )
+    if (
+        not isinstance(expected_anchor_digests, Sequence)
+        or isinstance(expected_anchor_digests, (str, bytes))
+        or any(not is_nonzero_sha256_digest_any(d, lowercase_only=True) for d in expected_anchor_digests)
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH3-001",
+            detail="expected_anchor_digests entries must be non-zero lowercase 64-hex SHA-256 digests",
         )
     if set(spec_anchor_digests) != set(expected_anchor_digests):
         return GateOutput(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import pathlib
 import sys
 import time
@@ -16,7 +17,7 @@ for p in (str(REPO_ROOT / "10-CONFORMANCE"), str(REPO_ROOT / "20-RUNTIME")):
         sys.path.insert(0, p)
 
 import sclass_semantics_v6_0_1 as S
-from sclass_runtime_v6_0_1 import SClassControlPlane, SQLiteEventStore, _object_without_signature, command_signature_message
+from sclass_runtime_v6_0_1 import SClassControlPlane, SQLiteEventStore, command_signature_message
 
 
 ALLOWED_WAIVER_SOURCES = (
@@ -39,7 +40,8 @@ EXCLUDED_WAIVER_SOURCES = (
 
 
 def _sign_artifact(obj, domain: str, priv: Ed25519PrivateKey, *, key_id: str, trust_root: str) -> S.SignatureBlock:
-    sig_raw = priv.sign(S.signature_preimage(domain, _object_without_signature(obj)))
+    fields_without_sig = tuple(getattr(obj, f.name) for f in dataclasses.fields(type(obj)) if f.name != "signature")
+    sig_raw = priv.sign(S.signature_preimage(domain, fields_without_sig))
     return S.SignatureBlock("ed25519", key_id, trust_root, "c1", sig_raw)
 
 

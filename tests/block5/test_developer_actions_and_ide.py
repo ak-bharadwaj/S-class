@@ -1,6 +1,7 @@
 """Tests for WI-123 Developer Actions (ControlPlane), Notifications, IDE Fallback Matrix & T6 BLOCKED."""
 from __future__ import annotations
 
+import dataclasses
 import json
 import pathlib
 import sys
@@ -19,8 +20,6 @@ import sclass_semantics_v6_0_1 as S  # noqa: E402
 from sclass_runtime_v6_0_1 import (  # noqa: E402
     SClassControlPlane,
     SQLiteEventStore,
-    _commit_for_events,
-    _object_without_signature,
     command_signature_message,
 )
 from sclass.guidance.developer_actions import (  # noqa: E402
@@ -50,8 +49,38 @@ def _sign_cmd(cmd: S.Command, priv: Ed25519PrivateKey, *, key_id: str, trust_roo
     return S.replace(cmd, actor_signature=sig)
 
 
+def _commit_for_event(
+    ev: S.CanonicalEvent,
+    previous: S.EngineeringState,
+    derived: S.EngineeringState,
+    commit_id: str,
+    now: S.UtcInstant,
+) -> S.CommitRecord:
+    sd = S.engineering_state_digest(derived)
+    provisional = S.CommitRecord(
+        commit_id,
+        previous.workspace_id,
+        (ev.event_id, f"state:{previous.workspace_id}"),
+        (ev.event_hash, sd),
+        ("event", "state"),
+        previous.event_head_hash,
+        ev.event_hash,
+        derived.state_revision,
+        ev.event_sequence,
+        ev.event_sequence,
+        S.COMMIT_SCHEMA_VERSION,
+        S.Digest("sha256:" + "0" * 64),
+        S.CommitState.COMMITTED,
+        now.epoch_ns,
+        now.epoch_ns,
+        sd,
+    )
+    return S.replace(provisional, commit_digest=S.commit_record_digest(provisional))
+
+
 def _sign_artifact(obj: object, domain: str, priv: Ed25519PrivateKey, *, key_id: str, trust_root: str) -> S.SignatureBlock:
-    msg = S.signature_preimage(domain, _object_without_signature(obj))
+    fields_without_sig = tuple(getattr(obj, f.name) for f in dataclasses.fields(type(obj)) if f.name != "signature")
+    msg = S.signature_preimage(domain, fields_without_sig)
     return S.SignatureBlock("ed25519", key_id, trust_root, "c1", priv.sign(msg))
 
 
@@ -174,7 +203,7 @@ def _append_genesis_seed(store: SQLiteEventStore, ws_id: str, *, approver_id: st
             ts_issue,
         )
         derived = S.REFERENCE_REDUCER.reduce(st, ev)
-        commit = _commit_for_events((ev,), st, derived, f"commit-seed-{idx}", ts_issue)
+        commit = _commit_for_event(ev, st, derived, f"commit-seed-{idx}", ts_issue)
         store.append_batch_in_transaction((ev,), commit, st.event_head_hash)
         st = derived
     return ts_issue

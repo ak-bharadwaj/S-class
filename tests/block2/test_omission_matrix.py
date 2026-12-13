@@ -109,7 +109,7 @@ def test_targeted_omit_table_b1_fixed_fail_opens():
 
     # 9. adapter_diff_spec_anchors: invalidated_evidence omitted -> MISSING
     r9 = evaluate_pd_ch3_020_spec_change_replay_point(
-        "sha256:anc", ["sha256:ev1"], "P1", authority=auth
+        "sha256:" + "a" * 64, ["sha256:ev1"], "P1", authority=auth
     )
     assert r9.state == GateState.MISSING
 

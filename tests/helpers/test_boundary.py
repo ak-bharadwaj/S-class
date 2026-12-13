@@ -246,9 +246,9 @@ class TestOnlyUnsandboxedBoundary:
             raise PermissionError("workspace snapshot binding mismatch")
         if handle.verify_identity() is not IdentityCheckResult.MATCH:
             raise PermissionError("workspace handle identity is not stable")
-        from sclass_runtime_v6_0_1 import _stable_id
+        boundary_dig = str(digest("sclass/runtime-id/v1", (request.execution_lease.lease_id, handle.handle_id))).split(":", 1)[1]
         return BoundaryContext(
-            _stable_id("boundary", (request.execution_lease.lease_id, handle.handle_id)),
+            f"boundary-{boundary_dig[:40]}",
             IsolationLevel.PROCESS,
             handle.handle_id,
             request.execution_lease.fencing_token,

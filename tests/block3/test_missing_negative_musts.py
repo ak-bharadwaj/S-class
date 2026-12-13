@@ -322,12 +322,13 @@ def test_negative_pd_ch10_007() -> None:
 # ---- 7..15: PD-CH3 ----
 
 def test_negative_pd_ch3_001() -> None:
+    anc = "sha256:" + "a" * 64
     neg, twin = _twin_pair(
         {
             "objective_revision": "rev-1",
-            "spec_anchor_digests": ["a"],
+            "spec_anchor_digests": [anc],
             "expected_objective_revision": "rev-2",
-            "expected_anchor_digests": ["a"],
+            "expected_anchor_digests": [anc],
         },
         "expected_objective_revision",
         "rev-1",

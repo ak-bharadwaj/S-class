@@ -121,6 +121,7 @@ class TestBlock4To9CrossBlockIntegration:
 
         # B6: Knowledge package verification
         valid_meta = {f: f"val_{f}" for f in REQUIRED_PACKAGE_METADATA_FIELDS}
+        valid_meta["content_digest"] = "sha256:" + "6" * 64
         r_b6 = evaluate_pd_ch6_007_package_metadata(valid_meta, authority=AUTH)
         assert r_b6.state == GateState.SATISFIED
 

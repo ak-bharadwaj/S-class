@@ -78,6 +78,7 @@ def test_w4_scenario_pd_ch6_007():
     """W4 Scenario for PD-CH6-007: Package metadata closed schema."""
     # 1. Unauthenticated caller fails closed
     meta = {f: "valid_val" for f in REQUIRED_PACKAGE_METADATA_FIELDS}
+    meta["content_digest"] = "sha256:" + "6" * 64
     unauth = evaluate_pd_ch6_007_package_metadata(meta, authority=None)
     assert isinstance(unauth, GateOutput)
     assert unauth.state == GateState.MISSING

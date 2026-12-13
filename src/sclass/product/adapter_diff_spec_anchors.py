@@ -15,6 +15,7 @@ from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set,
 from sclass.config.canonical import (
     QUALIFIED_EVALUATOR_BOUNDARY,
     STANDARD_LIFECYCLE_PHASES,
+    is_nonzero_sha256_digest_any,
 )
 from sclass.product.gate import (
     GateOutput,
@@ -181,6 +182,13 @@ def evaluate_pd_ch3_016_spec_anchor_resolution(
     ):
         return err
 
+    if not is_nonzero_sha256_digest_any(anchor_digest, lowercase_only=True):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH3-016",
+            detail="anchor_digest must be a non-zero lowercase 64-hex SHA-256 digest",
+        )
+
     if type(file_length_lines) is not int:
         return GateOutput(
             state=GateState.MISSING,
@@ -209,12 +217,19 @@ def evaluate_pd_ch3_016_spec_anchor_resolution(
             detail=f"Line range {line_range} beyond file length or invalid",
         )
 
-    if expected_anchor_digest is not None and anchor_digest != expected_anchor_digest:
-        return GateOutput(
-            state=GateState.MISSING,
-            must_id="PD-CH3-016",
-            detail="Anchor digest mismatch; dependent artifacts invalidated",
-        )
+    if expected_anchor_digest is not None:
+        if not is_nonzero_sha256_digest_any(expected_anchor_digest, lowercase_only=True):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH3-016",
+                detail="expected_anchor_digest must be a non-zero lowercase 64-hex SHA-256 digest",
+            )
+        if anchor_digest != expected_anchor_digest:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH3-016",
+                detail="Anchor digest mismatch; dependent artifacts invalidated",
+            )
 
     return GateOutput(
         state=GateState.SATISFIED,
@@ -362,6 +377,13 @@ def evaluate_pd_ch3_020_spec_change_replay_point(
         or require_str_field("PD-CH3-020", "earliest_replay_phase", earliest_replay_phase)
     ):
         return err
+
+    if not is_nonzero_sha256_digest_any(spec_anchor_digest, lowercase_only=True):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH3-020",
+            detail="spec_anchor_digest must be a non-zero lowercase 64-hex SHA-256 digest",
+        )
 
     if (
         not isinstance(affected_evidence_digests, Sequence)

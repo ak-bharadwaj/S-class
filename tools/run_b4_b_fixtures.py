@@ -92,7 +92,7 @@ def run_b4_b_fixtures(master_path: Path) -> List[B4BFixtureExecution]:
                 spec_path="00-SPEC/core.md",
                 symbol_or_heading="Section 4.1",
                 line_range=(9999, 10000),
-                anchor_digest="sha256:anchor123",
+                anchor_digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 file_length_lines=500,
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),
@@ -105,7 +105,7 @@ def run_b4_b_fixtures(master_path: Path) -> List[B4BFixtureExecution]:
                 spec_path="00-SPEC/core.md",
                 symbol_or_heading="Section 4.1",
                 line_range=(100, 150),
-                anchor_digest="sha256:anchor123",
+                anchor_digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 file_length_lines=500,
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),
@@ -163,7 +163,7 @@ def run_b4_b_fixtures(master_path: Path) -> List[B4BFixtureExecution]:
         (
             "CH3-T25", "PD-CH3-020",
             lambda: evaluate_pd_ch3_020_spec_change_replay_point(
-                spec_anchor_digest="sha256:anchor_changed",
+                spec_anchor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
                 affected_evidence_digests=["sha256:ev1"],
                 earliest_replay_phase=None,
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
@@ -174,7 +174,7 @@ def run_b4_b_fixtures(master_path: Path) -> List[B4BFixtureExecution]:
         (
             "CH3-T26", "PD-CH3-020",
             lambda: evaluate_pd_ch3_020_spec_change_replay_point(
-                spec_anchor_digest="sha256:anchor_changed",
+                spec_anchor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
                 affected_evidence_digests=["sha256:ev1", "sha256:ev2"],
                 earliest_replay_phase="P2",
                 invalidated_evidence=True,

@@ -56,7 +56,7 @@ def run_b4_c_fixtures(master_path: Path) -> List[B4CFixtureExecution]:
             "CH3-T1", "PD-CH3-001",
             lambda: evaluate_pd_ch3_001_phase_artifact_anchors(
                 objective_revision="rev-02",
-                spec_anchor_digests=["sha256:anchor1"],
+                spec_anchor_digests=["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
                 expected_objective_revision="rev-01",
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),

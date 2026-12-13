@@ -6,13 +6,12 @@ canonical SQLiteEventStore. Dropping this file cannot change any canonical state
 from __future__ import annotations
 
 import hashlib
-import json
 import pathlib
-import sqlite3
 from dataclasses import dataclass
 from typing import Any, Optional
 
 from sclass.mcp.wire.schemas import canonical_json_bytes
+from sclass.reference_impl.sqlite_helpers import SQLiteTransportIdempotencyLedger
 
 __all__ = ["IdempotencyLookup", "TransportIdempotencyStore"]
 
@@ -28,30 +27,16 @@ class IdempotencyLookup:
     stored_request_digest: Optional[str] = None
 
 
+# Delegated storage helper keeps raw SQLite calls confined to reference_impl (TD-28).
 class TransportIdempotencyStore:
     """Dedicated non-authoritative SQLite cache for idempotent MCP v1 protocol retries."""
 
-    SCHEMA_SQL = """
-    CREATE TABLE IF NOT EXISTS mcp_transport_idempotency (
-        identity_digest TEXT PRIMARY KEY,
-        principal_ref TEXT NOT NULL,
-        method TEXT NOT NULL,
-        task_ref TEXT NOT NULL,
-        session_binding_ref TEXT NOT NULL,
-        idempotency_key TEXT NOT NULL,
-        request_digest TEXT NOT NULL,
-        response_bytes BLOB NOT NULL
-    );
-    """
-
     def __init__(self, transport_db_path: str | pathlib.Path) -> None:
         self.db_path = str(transport_db_path)
-        self._conn = sqlite3.connect(self.db_path)
-        self._conn.execute(self.SCHEMA_SQL)
-        self._conn.commit()
+        self._ledger = SQLiteTransportIdempotencyLedger(self.db_path)
 
     def close(self) -> None:
-        self._conn.close()
+        self._ledger.close()
 
     @staticmethod
     def compute_identity_digest(
@@ -92,10 +77,7 @@ class TransportIdempotencyStore:
             session_binding_ref=session_binding_ref,
             idempotency_key=idempotency_key,
         )
-        row = self._conn.execute(
-            "SELECT request_digest, response_bytes FROM mcp_transport_idempotency WHERE identity_digest = ?",
-            (identity_dig,),
-        ).fetchone()
+        row = self._ledger.lookup_row(identity_dig)
         if row is None:
             return IdempotencyLookup(
                 status="MISS",
@@ -138,27 +120,17 @@ class TransportIdempotencyStore:
             idempotency_key=idempotency_key,
         )
         resp_bytes = response if isinstance(response, bytes) else canonical_json_bytes(response)
-        self._conn.execute(
-            """
-            INSERT INTO mcp_transport_idempotency (
-                identity_digest, principal_ref, method, task_ref,
-                session_binding_ref, idempotency_key, request_digest, response_bytes
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                identity_dig,
-                principal_ref,
-                method,
-                task_ref or "",
-                session_binding_ref,
-                idempotency_key,
-                request_digest,
-                resp_bytes,
-            ),
+        self._ledger.insert_row(
+            identity_digest=identity_dig,
+            principal_ref=principal_ref,
+            method=method,
+            task_ref=task_ref or "",
+            session_binding_ref=session_binding_ref,
+            idempotency_key=idempotency_key,
+            request_digest=request_digest,
+            response_bytes=resp_bytes,
         )
-        self._conn.commit()
         return resp_bytes
 
     def count(self) -> int:
-        row = self._conn.execute("SELECT COUNT(*) FROM mcp_transport_idempotency").fetchone()
-        return int(row[0]) if row else 0
+        return self._ledger.count_rows()

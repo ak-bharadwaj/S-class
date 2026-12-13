@@ -2,7 +2,6 @@
 
 import sys
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -33,13 +32,9 @@ def test_golden_vertical_slice_end_to_end(tmp_path):
     # Under Path 2 disposition (E-SEM-1 A6), callers must provide authentic StateBinding.
     # Without authentic attestation, run_autonomous_cycle must fail closed before creating
     # any WorkProposal, execution lease, authorization claim, digest, or synthetic evidence object.
-    with (
-        patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
-        patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
-        patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
-        patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
-        pytest.raises(PermissionError) as exc_info,
-    ):
+    seq_before = client.store.head(workspace).sequence
+    state_before = client.get_state(workspace)
+    with pytest.raises(PermissionError) as exc_info:
         client.run_autonomous_cycle(workspace, str(tmp_path), boundary=TestOnlyUnsandboxedBoundary(tmp_path))
 
     # Assert exact structured refusal attributes
@@ -52,11 +47,13 @@ def test_golden_vertical_slice_end_to_end(tmp_path):
         "context_digest",
     ]
 
-    # Verify no WorkProposal, lease, or authorization claim object was created before refusal
-    assert mock_wp.call_count == 0
-    assert mock_el.call_count == 0
-    assert mock_al.call_count == 0
-    assert mock_alc.call_count == 0
+    # Verify no proposal, lease, or execution state was mutated before refusal
+    state_after = client.get_state(workspace)
+    assert client.store.head(workspace).sequence == seq_before
+    assert state_after.leases == state_before.leases
+    assert state_after.execution_intents == state_before.execution_intents
+    assert state_after.execution_outcomes == state_before.execution_outcomes
+    assert state_after.assessments == state_before.assessments
 
     # Verify no uncommitted mutations were staged or executed to workspace
     assert not (tmp_path / "src").exists()
@@ -77,13 +74,9 @@ def test_golden_vertical_slice_arbitrary_component(tmp_path):
     # Step 2: Run autonomous cycle
     # Under Path 2 disposition (E-SEM-1 A6), autonomous execution must fail closed
     # without authentic StateBinding attestation.
-    with (
-        patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
-        patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
-        patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
-        patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
-        pytest.raises(PermissionError) as exc_info,
-    ):
+    seq_before = client.store.head(workspace).sequence
+    state_before = client.get_state(workspace)
+    with pytest.raises(PermissionError) as exc_info:
         client.run_autonomous_cycle(workspace, str(tmp_path), boundary=TestOnlyUnsandboxedBoundary(tmp_path))
 
     # Assert exact structured refusal attributes
@@ -96,11 +89,13 @@ def test_golden_vertical_slice_arbitrary_component(tmp_path):
         "context_digest",
     ]
 
-    # Verify no WorkProposal, lease, or authorization claim object was created before refusal
-    assert mock_wp.call_count == 0
-    assert mock_el.call_count == 0
-    assert mock_al.call_count == 0
-    assert mock_alc.call_count == 0
+    # Verify no proposal, lease, or execution state was mutated before refusal
+    state_after = client.get_state(workspace)
+    assert client.store.head(workspace).sequence == seq_before
+    assert state_after.leases == state_before.leases
+    assert state_after.execution_intents == state_before.execution_intents
+    assert state_after.execution_outcomes == state_before.execution_outcomes
+    assert state_after.assessments == state_before.assessments
 
     # Verify no uncommitted mutations were staged or executed to workspace
     assert not (tmp_path / "src").exists()
@@ -130,14 +125,11 @@ def test_golden_vertical_slice_refuses_malformed_and_fabricated_attestation(tmp_
         zero_dig, zero_dig, "b1", 1, "ep1", zero_dig,
     )
 
+    seq_before = client.store.head(workspace).sequence
+    state_before = client.get_state(workspace)
+
     # Case 1: Malformed / non-digest string
-    with (
-        patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
-        patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
-        patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
-        patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
-        pytest.raises(PermissionError) as exc_info,
-    ):
+    with pytest.raises(PermissionError) as exc_info:
         client.run_autonomous_cycle(
             workspace, str(tmp_path),
             boundary=TestOnlyUnsandboxedBoundary(tmp_path),
@@ -149,16 +141,11 @@ def test_golden_vertical_slice_refuses_malformed_and_fabricated_attestation(tmp_
     assert exc_info.value.reason_code == "MISSING_AUTHENTIC_STATE_BINDING"
     assert "request_content_digest" in exc_info.value.missing_items
     assert "context_digest" in exc_info.value.missing_items
-    assert mock_wp.call_count == 0
-    assert mock_el.call_count == 0
-    assert mock_al.call_count == 0
-    assert mock_alc.call_count == 0
+    assert client.store.head(workspace).sequence == seq_before
+    assert client.get_state(workspace).leases == state_before.leases
 
     # Case 2: Fabricated zero_dig in digests
-    with (
-        patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
-        pytest.raises(PermissionError) as exc_info,
-    ):
+    with pytest.raises(PermissionError) as exc_info:
         client.run_autonomous_cycle(
             workspace, str(tmp_path),
             boundary=TestOnlyUnsandboxedBoundary(tmp_path),
@@ -169,13 +156,11 @@ def test_golden_vertical_slice_refuses_malformed_and_fabricated_attestation(tmp_
     assert isinstance(exc_info.value, StateBindingRefusalError)
     assert "request_content_digest" in exc_info.value.missing_items
     assert "context_digest" in exc_info.value.missing_items
-    assert mock_wp.call_count == 0
+    assert client.store.head(workspace).sequence == seq_before
+    assert client.get_state(workspace).leases == state_before.leases
 
     # Case 3: Fabricated StateBinding containing zero_dig
-    with (
-        patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
-        pytest.raises(PermissionError) as exc_info,
-    ):
+    with pytest.raises(PermissionError) as exc_info:
         client.run_autonomous_cycle(
             workspace, str(tmp_path),
             boundary=TestOnlyUnsandboxedBoundary(tmp_path),
@@ -185,7 +170,8 @@ def test_golden_vertical_slice_refuses_malformed_and_fabricated_attestation(tmp_
         )
     assert isinstance(exc_info.value, StateBindingRefusalError)
     assert "state_binding" in exc_info.value.missing_items
-    assert mock_wp.call_count == 0
+    assert client.store.head(workspace).sequence == seq_before
+    assert client.get_state(workspace).leases == state_before.leases
 
     client.close()
 

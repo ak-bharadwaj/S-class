@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import pathlib
 
-import tools.gen_docs_counts as gen_docs_counts
 from tools.closure.audit_bypass_symbols import audit_bypass_symbols
 from tools.closure.audit_completeness_v4 import audit_completeness_v4
 from tools.closure.audit_duplicate_constants import audit_duplicate_constants
@@ -55,7 +54,7 @@ def test_closure_docs_counts_no_drift_and_all_packages_listed() -> None:
     assert len(list(SRC_SCLASS_DIR.iterdir())) >= 16
 
 
-def test_closure_docs_counts_rejects_drifted_docs(tmp_path: pathlib.Path, monkeypatch) -> None:
+def test_closure_docs_counts_rejects_drifted_docs(tmp_path: pathlib.Path) -> None:
     orig_readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     orig_prod = (REPO_ROOT / "PRODUCT-STRUCTURE.md").read_text(encoding="utf-8")
 
@@ -65,18 +64,16 @@ def test_closure_docs_counts_rejects_drifted_docs(tmp_path: pathlib.Path, monkey
     drifted_readme.write_text(orig_readme.replace(str(counts["test_functions"]), "999999", 1), encoding="utf-8")
     drifted_prod = tmp_path / "PRODUCT-STRUCTURE.md"
     drifted_prod.write_text(orig_prod, encoding="utf-8")
-    monkeypatch.setattr(gen_docs_counts, "README_PATH", drifted_readme)
-    monkeypatch.setattr(gen_docs_counts, "PROD_STRUCT_PATH", drifted_prod)
-    assert gen_docs_main(["--check"]) == 1
+    assert gen_docs_main(["--check"], readme_path=drifted_readme, prod_struct_path=drifted_prod) == 1
 
     # 2. Drifted header version in README.md -> fail
     drifted_readme.write_text(
         orig_readme.replace("Kernel v6.0.1 / Product Design v6.0.2", "v6.0.1 Canonical", 1),
         encoding="utf-8",
     )
-    assert gen_docs_main(["--check"]) == 1
+    assert gen_docs_main(["--check"], readme_path=drifted_readme, prod_struct_path=drifted_prod) == 1
 
     # 3. Drifted conformance test count in PRODUCT-STRUCTURE.md -> fail
     drifted_readme.write_text(orig_readme, encoding="utf-8")
     drifted_prod.write_text(orig_prod.replace("(57 tests)", "(81 tests)", 1), encoding="utf-8")
-    assert gen_docs_main(["--check"]) == 1
+    assert gen_docs_main(["--check"], readme_path=drifted_readme, prod_struct_path=drifted_prod) == 1

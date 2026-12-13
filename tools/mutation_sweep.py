@@ -39,6 +39,7 @@ import csv
 import hashlib
 import json
 import pathlib
+import shutil
 import statistics
 import subprocess
 import sys
@@ -53,10 +54,36 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from tools.run_hand_mutants_r6 import (  # noqa: E402
-    _make_scratch_repo,
     _parse_pytest_counts,
     _scratch_env,
     classify_mutated_run,
+)
+
+SWEEP_SCRATCH_DIRS: Tuple[str, ...] = (
+    "src",
+    "tests",
+    "tools",
+    "00-SPEC",
+    "10-CONFORMANCE",
+    "20-RUNTIME",
+    "product",
+    "docs",
+    "governance",
+    "packs",
+    "ci",
+    "delivery-1-03",
+    "delivery-evidence",
+)
+SWEEP_SCRATCH_FILES: Tuple[str, ...] = (
+    "pyproject.toml",
+    "conftest.py",
+    "sitecustomize.py",
+    "README.md",
+    "PRODUCT-STRUCTURE.md",
+    "HASHES.txt",
+    "FROZEN-HASHES-388c0b54.txt",
+    "constraints.txt",
+    "S-CLASS-RULES-FOR-BUILDERS.md",
 )
 
 EXCLUDED_PRODUCT_FILES: Set[str] = {
@@ -116,6 +143,8 @@ class AstMutant:
     operator: str
     description: str
     mutated_source: str
+    span_start: int = 0
+    span_end: int = 0
 
 
 @dataclass(frozen=True)
@@ -366,7 +395,72 @@ def generate_mutants_for_file(
     counter = 0
     skip_counter = 0
 
-    def _emit_current(line: int, op: str, desc: str) -> None:
+    def _compute_span(
+        node: ast.AST,
+        parent_map: Dict[int, Optional[ast.AST]],
+        cur_fn: Optional[ast.FunctionDef | ast.AsyncFunctionDef],
+    ) -> Tuple[int, int]:
+        ln = getattr(node, "lineno", 0)
+        end_ln = getattr(node, "end_lineno", ln) or ln
+        if isinstance(node, ast.If):
+            t_ln = getattr(node.test, "lineno", ln)
+            t_end = getattr(node.test, "end_lineno", t_ln) or t_ln
+            return min(ln, t_ln), max(ln, t_end)
+        if cur_fn is not None:
+            sig_defaults = [d for d in (list(cur_fn.args.defaults) + [k for k in cur_fn.args.kw_defaults if k is not None])]
+            for d in sig_defaults:
+                for sub in ast.walk(d):
+                    if sub is node:
+                        fn_ln = getattr(cur_fn, "lineno", ln)
+                        return min(fn_ln, ln), max(end_ln, ln)
+        # Walk up non-short-circuiting single-statement expressions (e.g. return GateOutput(...))
+        cur: ast.AST = node
+        best = node
+        while True:
+            par = parent_map.get(id(cur))
+            if par is None:
+                break
+            if isinstance(par, (ast.IfExp, ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+                break
+            if isinstance(par, ast.BoolOp) and par.values and cur is not par.values[0]:
+                break
+            if isinstance(
+                par,
+                (
+                    ast.keyword,
+                    ast.Call,
+                    ast.Tuple,
+                    ast.List,
+                    ast.Set,
+                    ast.Dict,
+                    ast.UnaryOp,
+                    ast.BinOp,
+                    ast.Compare,
+                    ast.Subscript,
+                    ast.Attribute,
+                    ast.Return,
+                    ast.Raise,
+                    ast.Assign,
+                    ast.AnnAssign,
+                    ast.AugAssign,
+                ),
+            ):
+                best = par
+                cur = par
+                if isinstance(par, (ast.Return, ast.Raise, ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                    break
+            else:
+                break
+        b_ln = getattr(best, "lineno", ln)
+        b_end = getattr(best, "end_lineno", b_ln) or b_ln
+        return min(ln, b_ln), max(end_ln, b_end)
+
+    parent_map: Dict[int, Optional[ast.AST]] = {id(tree): None}
+    for _par in ast.walk(tree):
+        for _child in ast.iter_child_nodes(_par):
+            parent_map[id(_child)] = _par
+
+    def _emit_current(line: int, op: str, desc: str, *, span: Optional[Tuple[int, int]] = None) -> None:
         nonlocal counter
         try:
             ast.fix_missing_locations(tree)
@@ -377,6 +471,7 @@ def generate_mutants_for_file(
             return
         seen_sources.add(mutated_src)
         counter += 1
+        s0, s1 = span if span is not None else (line, line)
         mutants.append(
             AstMutant(
                 mutant_id=f"{slug}-M{counter:04d}",
@@ -385,6 +480,8 @@ def generate_mutants_for_file(
                 operator=op,
                 description=desc,
                 mutated_source=mutated_src,
+                span_start=s0,
+                span_end=s1,
             )
         )
 
@@ -458,6 +555,7 @@ def generate_mutants_for_file(
 
     for parent, field_name, idx, node, cur_fn, inside_if in node_entries:
         line = getattr(node, "lineno", 0)
+        node_span = _compute_span(node, parent_map, cur_fn)
 
         if isinstance(node, ast.Compare):
             for op_idx, orig_op in enumerate(list(node.ops)):
@@ -467,7 +565,7 @@ def generate_mutants_for_file(
                     node.ops[op_idx] = new_op_cls()
                     op_name = "in_swap" if type(orig_op) in (ast.In, ast.NotIn) else "cmp_flip"
                     try:
-                        _emit_current(line, op_name, label)
+                        _emit_current(line, op_name, label, span=node_span)
                     finally:
                         node.ops[op_idx] = orig_op
 
@@ -480,7 +578,7 @@ def generate_mutants_for_file(
                         right=ast.Constant(value=1),
                     )
                     try:
-                        _emit_current(line, "len_off_by_one", f"len() {dlabel}")
+                        _emit_current(line, "len_off_by_one", f"len() {dlabel}", span=node_span)
                     finally:
                         node.left = orig_left
             for c_idx, comp in enumerate(list(node.comparators)):
@@ -493,7 +591,7 @@ def generate_mutants_for_file(
                             right=ast.Constant(value=1),
                         )
                         try:
-                            _emit_current(line, "len_off_by_one", f"len() {dlabel}")
+                            _emit_current(line, "len_off_by_one", f"len() {dlabel}", span=node_span)
                         finally:
                             node.comparators[c_idx] = orig_comp
 
@@ -502,14 +600,14 @@ def generate_mutants_for_file(
             node.op = ast.Or() if isinstance(orig_op, ast.And) else ast.And()
             label = "and -> or" if isinstance(orig_op, ast.And) else "or -> and"
             try:
-                _emit_current(line, "bool_op_swap", label)
+                _emit_current(line, "bool_op_swap", label, span=node_span)
             finally:
                 node.op = orig_op
 
         elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not) and parent is not None:
             _replace_child(parent, field_name, idx, node.operand)
             try:
-                _emit_current(line, "not_drop", "drop not")
+                _emit_current(line, "not_drop", "drop not", span=node_span)
             finally:
                 _replace_child(parent, field_name, idx, node)
 
@@ -522,13 +620,13 @@ def generate_mutants_for_file(
             if type(val) is bool and id(node) not in handled_bool_ids:
                 node.value = not val
                 try:
-                    _emit_current(line, "bool_const_flip", f"{val} -> {not val}")
+                    _emit_current(line, "bool_const_flip", f"{val} -> {not val}", span=node_span)
                 finally:
                     node.value = val
             elif type(val) is int:
                 node.value = val + 1
                 try:
-                    _emit_current(line, "int_inc", f"{val} -> {val + 1}")
+                    _emit_current(line, "int_inc", f"{val} -> {val + 1}", span=node_span)
                 finally:
                     node.value = val
             elif type(val) is str and val != "":
@@ -538,7 +636,7 @@ def generate_mutants_for_file(
                     continue
                 node.value = ""
                 try:
-                    _emit_current(line, "str_empty", "non-empty str -> ''")
+                    _emit_current(line, "str_empty", "non-empty str -> ''", span=node_span)
                 finally:
                     node.value = val
 
@@ -548,14 +646,14 @@ def generate_mutants_for_file(
                 orig_val = rv.value
                 rv.value = not orig_val
                 try:
-                    _emit_current(line, "bool_return_flip", f"return {orig_val} -> {not orig_val}")
+                    _emit_current(line, "bool_return_flip", f"return {orig_val} -> {not orig_val}", span=node_span)
                 finally:
                     rv.value = orig_val
             elif cur_fn is not None and _is_bool_returning_fn(cur_fn):
                 orig_rv = rv
                 node.value = ast.UnaryOp(op=ast.Not(), operand=orig_rv)
                 try:
-                    _emit_current(line, "bool_return_flip", "return expr -> return not expr")
+                    _emit_current(line, "bool_return_flip", "return expr -> return not expr", span=node_span)
                 finally:
                     node.value = orig_rv
 
@@ -564,7 +662,7 @@ def generate_mutants_for_file(
             for bval in (True, False):
                 node.test = ast.Constant(value=bval)
                 try:
-                    _emit_current(line, "branch_true_false", f"if cond -> if {bval}")
+                    _emit_current(line, "branch_true_false", f"if cond -> if {bval}", span=node_span)
                 finally:
                     node.test = orig_test
 
@@ -574,17 +672,97 @@ def generate_mutants_for_file(
                 pass_node = ast.Pass(lineno=node.lineno, col_offset=node.col_offset)
                 _replace_child(parent, field_name, idx, pass_node)
                 try:
-                    _emit_current(line, "early_return_remove", "remove early return")
+                    _emit_current(line, "early_return_remove", "remove early return", span=node_span)
                 finally:
                     _replace_child(parent, field_name, idx, node)
 
     return mutants, skipped
 
 
+def _make_sweep_scratch_repo(tmp_dir: pathlib.Path) -> pathlib.Path:
+    """Copy minimal runnable repo tree (including packs/00-SPEC/delivery-evidence) to scratch."""
+    scratch = tmp_dir / "repo"
+    scratch.mkdir(parents=True, exist_ok=True)
+    for sub in SWEEP_SCRATCH_DIRS:
+        src_sub = REPO_ROOT / sub
+        if src_sub.exists():
+            shutil.copytree(src_sub, scratch / sub, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    for fname in SWEEP_SCRATCH_FILES:
+        fsrc = REPO_ROOT / fname
+        if fsrc.exists():
+            shutil.copy2(fsrc, scratch / fname)
+    return scratch
+
+
+def _collect_pytest_context_lookup(repo_root: pathlib.Path = REPO_ROOT) -> Dict[str, List[str]]:
+    """Map coverage dynamic_context dotted qualnames -> exact pytest nodeids (stripped of [...])."""
+    proc = subprocess.run(
+        [sys.executable, "-B", "-m", "pytest", "tests", "--collect-only", "-q", "-p", "no:randomly", "-p", "no:cacheprovider"],
+        cwd=str(repo_root),
+        env=_scratch_env(repo_root),
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode not in (0, 5):
+        raise RuntimeError(f"pytest --collect-only failed rc={proc.returncode}: {proc.stderr[-300:]}")
+    raw_lookup: Dict[str, Set[str]] = {}
+    for line in proc.stdout.splitlines():
+        nid = line.strip()
+        if "::" not in nid:
+            continue
+        base_nid = nid.split("[", 1)[0]
+        file_part, *rest_parts = base_nid.split("::")
+        rel_no_py = file_part[:-3] if file_part.endswith(".py") else file_part
+        parts = rel_no_py.split("/")
+        for k in (
+            ".".join(parts + rest_parts),
+            ".".join(parts[1:] + rest_parts),
+            ".".join([parts[-1]] + rest_parts),
+        ):
+            raw_lookup.setdefault(k, set()).add(base_nid)
+    return {k: sorted(v) for k, v in raw_lookup.items()}
+
+
+def _resolve_cov_map(
+    cov_map: Dict[str, Dict[str, Any]],
+    repo_root: pathlib.Path = REPO_ROOT,
+) -> Dict[str, Dict[str, Any]]:
+    """Ensure coverage map values use valid pytest nodeids (converting dotted qualnames if present)."""
+    needs_lookup = any(
+        "::" not in item
+        for lines in cov_map.values()
+        for k, vals in lines.items()
+        if k != "__import_lines__"
+        for item in vals
+    )
+    if not needs_lookup:
+        return cov_map
+    lookup = _collect_pytest_context_lookup(repo_root)
+    resolved: Dict[str, Dict[str, Any]] = {}
+    for mod, lines in cov_map.items():
+        mod_out: Dict[str, Any] = {}
+        for k, vals in lines.items():
+            if k == "__import_lines__":
+                mod_out[k] = vals
+                continue
+            out_nids: Set[str] = set()
+            for item in vals:
+                if "::" in item:
+                    out_nids.add(item)
+                else:
+                    for nid in lookup.get(item, ()):
+                        out_nids.add(nid)
+            if out_nids:
+                mod_out[k] = sorted(out_nids)
+        resolved[mod] = mod_out
+    return resolved
+
+
 def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib.Path]) -> int:
-    """Run pytest with coverage.py dynamic contexts and write line -> test nodeid map."""
+    """Run pytest with coverage.py dynamic contexts and write line -> pytest nodeid map."""
     import coverage  # lazy import: venv/dev tool only
 
+    lookup = _collect_pytest_context_lookup(REPO_ROOT)
     with tempfile.TemporaryDirectory(prefix="sclass_covmap_") as td:
         cov_file = pathlib.Path(td) / ".coverage"
         rc_file = pathlib.Path(td) / ".coveragerc"
@@ -621,22 +799,37 @@ def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib
         cov = coverage.Coverage(data_file=str(cov_file))
         cov.load()
         data = cov.get_data()
-        result: Dict[str, Dict[str, List[str]]] = {}
+        result: Dict[str, Dict[str, Any]] = {}
+        unresolved: Set[str] = set()
         for mod in modules:
             rel = mod.relative_to(REPO_ROOT).as_posix()
             abs_p = str(mod.resolve())
             contexts_by_line = data.contexts_by_lineno(abs_p) or {}
-            line_map: Dict[str, List[str]] = {}
+            line_map: Dict[str, Any] = {}
+            import_lines: List[int] = []
             for lineno, ctxs in sorted(contexts_by_line.items()):
-                tests = sorted(
-                    {c.split("|", 1)[0] for c in ctxs if c and c != ""}
-                )
-                if tests:
-                    line_map[str(lineno)] = tests
+                nids: Set[str] = set()
+                has_empty_ctx = False
+                for raw_c in ctxs:
+                    if not raw_c or raw_c == "":
+                        has_empty_ctx = True
+                        continue
+                    key = raw_c.split("|", 1)[0]
+                    mapped = lookup.get(key)
+                    if mapped:
+                        nids.update(mapped)
+                    else:
+                        unresolved.add(key)
+                if nids:
+                    line_map[str(lineno)] = sorted(nids)
+                elif has_empty_ctx:
+                    import_lines.append(int(lineno))
+            if import_lines:
+                line_map["__import_lines__"] = sorted(import_lines)
             result[rel] = line_map
         cov_map_out.parent.mkdir(parents=True, exist_ok=True)
         cov_map_out.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
-        print(f"WROTE_COV_MAP={cov_map_out} modules={len(result)}")
+        print(f"WROTE_COV_MAP={cov_map_out} modules={len(result)} unresolved_ctx={len(unresolved)}")
     return 0
 
 
@@ -686,7 +879,7 @@ def _worker_run_chunk(
     rel_path, chunk, timeout_s = args
     results: List[Tuple[AstMutant, str, int, int, int, int, str]] = []
     with tempfile.TemporaryDirectory(prefix="sclass_msweep_") as td:
-        scratch = _make_scratch_repo(pathlib.Path(td))
+        scratch = _make_sweep_scratch_repo(pathlib.Path(td))
         fpath = scratch / rel_path
         orig = fpath.read_text(encoding="utf-8")
         try:
@@ -730,7 +923,7 @@ def estimate_sweep(
     print("-" * 106)
 
     scratch_ctx = tempfile.TemporaryDirectory(prefix="sclass_mest_") if run_baselines else None
-    scratch = _make_scratch_repo(pathlib.Path(scratch_ctx.name)) if scratch_ctx else REPO_ROOT
+    scratch = _make_sweep_scratch_repo(pathlib.Path(scratch_ctx.name)) if scratch_ctx else REPO_ROOT
     try:
         for mod_path in modules:
             rel = mod_path.relative_to(REPO_ROOT).as_posix()
@@ -815,7 +1008,43 @@ def run_module_sweep(
     muts, skipped = generate_mutants_for_file(rel, mod_path.read_text(encoding="utf-8"), skip_prose=skip_prose)
     fallback_tests = tuple(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
 
-    if not fallback_tests and not (cov_map and cov_map.get(rel)):
+    mod_cov = cov_map.get(rel) if cov_map else None
+    mod_stem = mod_path.stem
+    ordered_fallback = tuple(
+        sorted(fallback_tests, key=lambda t: (0 if mod_stem in t else 1, t))
+    )
+    work_items: List[Tuple[AstMutant, Tuple[str, ...]]] = []
+    if mod_cov is not None:
+        import_lines: Set[int] = set(int(x) for x in mod_cov.get("__import_lines__", ()))
+        node_freq: Dict[str, int] = {}
+        for k, vals in mod_cov.items():
+            if k == "__import_lines__":
+                continue
+            for nid in vals:
+                node_freq[nid] = node_freq.get(nid, 0) + 1
+        for m in muts:
+            s0 = m.span_start or m.line
+            s1 = max(s0, m.span_end or m.line)
+            line_tests: Set[str] = set()
+            for ln in range(s0, s1 + 1):
+                for nid in mod_cov.get(str(ln), ()):
+                    line_tests.add(nid)
+            if line_tests:
+                ordered = tuple(
+                    sorted(line_tests, key=lambda t: (0 if mod_stem in t else 1, node_freq.get(t, 0), t))
+                )
+                work_items.append((m, ordered))
+            elif any(ln in import_lines for ln in range(s0, s1 + 1)) and ordered_fallback:
+                work_items.append((m, ordered_fallback))
+            else:
+                work_items.append((m, ()))
+        baseline_tests = tuple(sorted({t for _, ts in work_items for t in ts})) or ordered_fallback
+    else:
+        for m in muts:
+            work_items.append((m, ordered_fallback))
+        baseline_tests = ordered_fallback
+
+    if not baseline_tests:
         return {
             "module": rel,
             "tests": 0,
@@ -828,21 +1057,21 @@ def run_module_sweep(
             "baseline_rc": -2,
         }, [], skipped
 
-    # Verify baseline once for module fallback tests
-    if baseline_cache is not None and fallback_tests in baseline_cache:
-        base_ok, b_rc, b_tail = baseline_cache[fallback_tests]
+    # Verify baseline once for the module's active tests
+    if baseline_cache is not None and baseline_tests in baseline_cache:
+        base_ok, b_rc, b_tail = baseline_cache[baseline_tests]
     else:
         with tempfile.TemporaryDirectory(prefix="sclass_mbase_") as td:
-            scratch = _make_scratch_repo(pathlib.Path(td))
-            b_rc, b_p, b_f, b_e, b_tail = _run_pytest_with_timeout(scratch, fallback_tests, timeout_s * 2, fail_fast=False)
+            scratch = _make_sweep_scratch_repo(pathlib.Path(td))
+            b_rc, b_p, b_f, b_e, b_tail = _run_pytest_with_timeout(scratch, baseline_tests, timeout_s * 2, fail_fast=False)
             base_ok = b_rc == 0 and b_p > 0 and b_f == 0 and b_e == 0
         if baseline_cache is not None:
-            baseline_cache[fallback_tests] = (base_ok, b_rc, b_tail)
+            baseline_cache[baseline_tests] = (base_ok, b_rc, b_tail)
 
     if not base_ok:
         return {
             "module": rel,
-            "tests": len(fallback_tests),
+            "tests": len(baseline_tests),
             "total": len(muts),
             "killed": 0,
             "survived": 0,
@@ -852,15 +1081,6 @@ def run_module_sweep(
             "baseline_rc": b_rc,
             "baseline_detail": b_tail,
         }, [], skipped
-
-    mod_cov = cov_map.get(rel) if cov_map else None
-    work_items: List[Tuple[AstMutant, Tuple[str, ...]]] = []
-    for m in muts:
-        if mod_cov is not None:
-            line_tests = tuple(mod_cov.get(str(m.line), ()))
-            work_items.append((m, line_tests))
-        else:
-            work_items.append((m, fallback_tests))
 
     killed = survived = uncovered = timeouts = invalid = 0
     survivor_rows: List[Dict[str, Any]] = []
@@ -956,9 +1176,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             skipped_csv=args.skipped_csv,
         )
 
-    cov_map: Optional[Dict[str, Dict[str, List[str]]]] = None
+    cov_map: Optional[Dict[str, Dict[str, Any]]] = None
     if args.cov_map:
-        cov_map = json.loads(pathlib.Path(args.cov_map).read_text(encoding="utf-8"))
+        cov_map = _resolve_cov_map(json.loads(pathlib.Path(args.cov_map).read_text(encoding="utf-8")), REPO_ROOT)
 
     tool_sha = hashlib.sha256(pathlib.Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     cmd_str = " ".join(sys.argv)

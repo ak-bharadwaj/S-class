@@ -1,5 +1,6 @@
 """Test suite for Worker Execution Harness (03-RUNTIME / 01-ARCHITECTURE)."""
 
+import hashlib
 import os
 import sys
 import tempfile
@@ -51,7 +52,7 @@ def _make_sample_authorized_request(
     sb_dig = S.state_binding_digest(sb)
     proposal = S.WorkProposal("prop-1", "node-1", sample_dig, sb, sample_dig, req_eff)
     exe_path = Path(sys.executable)
-    exe_dig = LinuxExecutionBoundary._file_digest(exe_path)
+    exe_dig = S.Digest(f"sha256:{hashlib.sha256(exe_path.read_bytes()).hexdigest()}")
     ex_id = S.ExecutionIdentity(
         str(exe_path), str(exe_path), exe_dig, "1.0", "python",
         exe_dig, exe_dig, 1000, ()

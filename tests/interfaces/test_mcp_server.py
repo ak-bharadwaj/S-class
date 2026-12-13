@@ -10,7 +10,6 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -24,75 +23,83 @@ if str(_ROOT / "src") not in sys.path:
 if str(_ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(_ROOT / "tools"))
 
-import sclass_semantics_v6_0_1 as sem
 from sclass_runtime_v6_0_1 import SQLiteEventStore
 
 from tools.mcp.sclass_mcp_server import SClassMCPServer
 
 
-def test_mcp_server_initialization():
+def test_mcp_server_initialization(tmp_path):
     """Verify MCP JSON-RPC 2.0 initialization returns correct server capabilities."""
-    server = SClassMCPServer(workspace_root=".", db_path="test_sclass.sqlite")
-    req = {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "initialize",
-        "params": {
-            "protocolVersion": "2024-11-05",
-            "capabilities": {},
-            "clientInfo": {"name": "test-client", "version": "1.0"},
-        },
-    }
-    resp = server.handle_jsonrpc(req)
-    assert resp is not None
-    assert resp["jsonrpc"] == "2.0"
-    assert resp["id"] == 1
-    assert resp["result"]["protocolVersion"] == "2024-11-05"
-    assert resp["result"]["serverInfo"]["name"] == "sclass-mcp-server"
-    assert resp["result"]["serverInfo"]["version"] == "6.0.1"
-    assert "tools" in resp["result"]["capabilities"]
+    server = SClassMCPServer(workspace_root=tmp_path, db_path=str(tmp_path / "init.sqlite"))
+    try:
+        req = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {},
+                "clientInfo": {"name": "test-client", "version": "1.0"},
+            },
+        }
+        resp = server.handle_jsonrpc(req)
+        assert resp is not None
+        assert resp["jsonrpc"] == "2.0"
+        assert resp["id"] == 1
+        assert resp["result"]["protocolVersion"] == "2024-11-05"
+        assert resp["result"]["serverInfo"]["name"] == "sclass-mcp-server"
+        assert resp["result"]["serverInfo"]["version"] == "6.0.1"
+        assert "tools" in resp["result"]["capabilities"]
+    finally:
+        server.wire_router.close()
 
 
-def test_mcp_server_initialized_notification_and_ping():
+def test_mcp_server_initialized_notification_and_ping(tmp_path):
     """Verify initialized notification produces no response and ping returns empty result."""
-    server = SClassMCPServer(workspace_root=".", db_path="test_sclass.sqlite")
-    notif = {
-        "jsonrpc": "2.0",
-        "method": "notifications/initialized",
-    }
-    assert server.handle_jsonrpc(notif) is None
+    server = SClassMCPServer(workspace_root=tmp_path, db_path=str(tmp_path / "ping.sqlite"))
+    try:
+        notif = {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized",
+        }
+        assert server.handle_jsonrpc(notif) is None
 
-    ping = {"jsonrpc": "2.0", "id": 42, "method": "ping"}
-    resp = server.handle_jsonrpc(ping)
-    assert resp == {"jsonrpc": "2.0", "id": 42, "result": {}}
+        ping = {"jsonrpc": "2.0", "id": 42, "method": "ping"}
+        resp = server.handle_jsonrpc(ping)
+        assert resp == {"jsonrpc": "2.0", "id": 42, "result": {}}
+    finally:
+        server.wire_router.close()
 
 
-def test_mcp_server_tools_listing():
+def test_mcp_server_tools_listing(tmp_path):
     """Verify tools/list exposes all 3 required governance tools with valid schemas."""
-    server = SClassMCPServer(workspace_root=".", db_path="test_sclass.sqlite")
-    req = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
-    resp = server.handle_jsonrpc(req)
+    server = SClassMCPServer(workspace_root=tmp_path, db_path=str(tmp_path / "tools.sqlite"))
+    try:
+        req = {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+        resp = server.handle_jsonrpc(req)
 
-    assert resp is not None
-    assert resp["id"] == 2
-    tools = resp["result"]["tools"]
-    tool_names = {t["name"] for t in tools}
-    assert tool_names == {"sclass_guide_task", "sclass_validate_patch", "sclass_get_status"}
+        assert resp is not None
+        assert resp["id"] == 2
+        tools = resp["result"]["tools"]
+        tool_names = {t["name"] for t in tools}
+        assert tool_names == {"sclass_guide_task", "sclass_validate_patch", "sclass_get_status"}
 
-    # Verify guide_task schema
-    guide = next(t for t in tools if t["name"] == "sclass_guide_task")
-    assert "intent" in guide["inputSchema"]["properties"]
-    assert "intent" in guide["inputSchema"]["required"]
+        # Verify guide_task schema
+        guide = next(t for t in tools if t["name"] == "sclass_guide_task")
+        assert "intent" in guide["inputSchema"]["properties"]
+        assert "intent" in guide["inputSchema"]["required"]
 
-    # Verify validate_patch schema
-    val = next(t for t in tools if t["name"] == "sclass_validate_patch")
-    assert "patch" in val["inputSchema"]["properties"]
-    assert "target_file" in val["inputSchema"]["properties"]
-    assert set(val["inputSchema"]["required"]) == {"patch", "target_file"}
+        # Verify validate_patch schema
+        val = next(t for t in tools if t["name"] == "sclass_validate_patch")
+        assert "patch" in val["inputSchema"]["properties"]
+        assert "target_file" in val["inputSchema"]["properties"]
+        assert set(val["inputSchema"]["required"]) == {"patch", "target_file"}
 
-    # Verify get_status schema
-    status = next(t for t in tools if t["name"] == "sclass_get_status")
-    assert "workspace_id" in status["inputSchema"]["properties"]
+        # Verify get_status schema
+        status = next(t for t in tools if t["name"] == "sclass_get_status")
+        assert "workspace_id" in status["inputSchema"]["properties"]
+    finally:
+        server.wire_router.close()
 
 
 def test_mcp_server_dispatch_guide_task(tmp_path):
@@ -103,18 +110,21 @@ def test_mcp_server_dispatch_guide_task(tmp_path):
     store.close()
 
     server = SClassMCPServer(workspace_root=_ROOT, db_path=db)
-    req = {
-        "jsonrpc": "2.0",
-        "id": 10,
-        "method": "tools/call",
-        "params": {
-            "name": "sclass_guide_task",
-            "arguments": {
-                "intent": "Implement token bucket rate limiter with sliding window",
+    try:
+        req = {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+                "name": "sclass_guide_task",
+                "arguments": {
+                    "intent": "Implement token bucket rate limiter with sliding window",
+                },
             },
-        },
-    }
-    resp = server.handle_jsonrpc(req)
+        }
+        resp = server.handle_jsonrpc(req)
+    finally:
+        server.wire_router.close()
     assert resp is not None
     assert resp["id"] == 10
     assert "error" not in resp
@@ -172,13 +182,10 @@ class TokenBucketLimiter:
             },
         },
     }
-    with (
-        patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
-        patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
-        patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
-        patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
-    ):
+    try:
         resp = server.handle_jsonrpc(req)
+    finally:
+        server.wire_router.close()
 
     assert resp is not None
     assert resp["id"] == 20
@@ -200,11 +207,12 @@ class TokenBucketLimiter:
     }
     assert set(payload["missing_items"]) == expected_missing
 
-    # Verify no proposal, lease, or authorization claim object was created
-    assert mock_wp.call_count == 0
-    assert mock_el.call_count == 0
-    assert mock_al.call_count == 0
-    assert mock_alc.call_count == 0
+    # Verify no proposal, lease, or authorization events were persisted
+    check_store = SQLiteEventStore(db)
+    try:
+        assert check_store.head("default").sequence == 0
+    finally:
+        check_store.close()
 
     # Verify target file was never created on disk
     assert not (ws_dir / "src/token_bucket.py").exists()
@@ -237,13 +245,10 @@ def test_mcp_server_dispatch_validate_patch_syntax_error(tmp_path):
             },
         },
     }
-    with (
-        patch.object(sem, "WorkProposal", wraps=sem.WorkProposal) as mock_wp,
-        patch.object(sem, "ExecutionLease", wraps=sem.ExecutionLease) as mock_el,
-        patch.object(sem, "AuthorizationLease", wraps=sem.AuthorizationLease) as mock_al,
-        patch.object(sem, "AuthorizationLeaseClaims", wraps=sem.AuthorizationLeaseClaims) as mock_alc,
-    ):
+    try:
         resp = server.handle_jsonrpc(req)
+    finally:
+        server.wire_router.close()
 
     assert resp is not None
     assert resp["id"] == 21
@@ -265,11 +270,12 @@ def test_mcp_server_dispatch_validate_patch_syntax_error(tmp_path):
     }
     assert set(payload["missing_items"]) == expected_missing
 
-    # Verify no proposal, lease, or authorization claim object was created
-    assert mock_wp.call_count == 0
-    assert mock_el.call_count == 0
-    assert mock_al.call_count == 0
-    assert mock_alc.call_count == 0
+    # Verify no proposal, lease, or authorization events were persisted
+    check_store = SQLiteEventStore(db)
+    try:
+        assert check_store.head("default").sequence == 0
+    finally:
+        check_store.close()
 
     # Verify target file was never created on disk
     assert not (ws_dir / "src/broken.py").exists()
@@ -285,32 +291,34 @@ def test_mcp_server_dispatch_validate_patch_escapes_workspace_root(tmp_path):
     ws_dir.mkdir()
 
     server = SClassMCPServer(workspace_root=ws_dir, db_path=db)
+    try:
+        # 1. Direct call with absolute path raises PermissionError
+        with pytest.raises(PermissionError, match="escapes workspace root"):
+            server.sclass_validate_patch(patch="x = 1", target_file="/etc/passwd")
 
-    # 1. Direct call with absolute path raises PermissionError
-    with pytest.raises(PermissionError, match="escapes workspace root"):
-        server.sclass_validate_patch(patch="x = 1", target_file="/etc/passwd")
+        # 2. Direct call with parent path traversal raises PermissionError
+        with pytest.raises(PermissionError, match="escapes workspace root"):
+            server.sclass_validate_patch(patch="x = 1", target_file="../outside.py")
 
-    # 2. Direct call with parent path traversal raises PermissionError
-    with pytest.raises(PermissionError, match="escapes workspace root"):
-        server.sclass_validate_patch(patch="x = 1", target_file="../outside.py")
-
-    # 3. JSON-RPC dispatch returns error payload
-    req = {
-        "jsonrpc": "2.0",
-        "id": 99,
-        "method": "tools/call",
-        "params": {
-            "name": "sclass_validate_patch",
-            "arguments": {
-                "patch": "x = 1",
-                "target_file": "/etc/shadow",
+        # 3. JSON-RPC dispatch returns error payload
+        req = {
+            "jsonrpc": "2.0",
+            "id": 99,
+            "method": "tools/call",
+            "params": {
+                "name": "sclass_validate_patch",
+                "arguments": {
+                    "patch": "x = 1",
+                    "target_file": "/etc/shadow",
+                },
             },
-        },
-    }
-    resp = server.handle_jsonrpc(req)
-    assert resp is not None
-    assert resp["result"]["isError"] is True
-    assert "escapes workspace root" in resp["result"]["content"][0]["text"]
+        }
+        resp = server.handle_jsonrpc(req)
+        assert resp is not None
+        assert resp["result"]["isError"] is True
+        assert "escapes workspace root" in resp["result"]["content"][0]["text"]
+    finally:
+        server.wire_router.close()
 
 
 def test_mcp_server_dispatch_get_status(tmp_path):
@@ -320,55 +328,60 @@ def test_mcp_server_dispatch_get_status(tmp_path):
     store.close()
 
     server = SClassMCPServer(workspace_root=tmp_path, db_path=db)
-    req = {
-        "jsonrpc": "2.0",
-        "id": 30,
-        "method": "tools/call",
-        "params": {
-            "name": "sclass_get_status",
-            "arguments": {
-                "workspace_id": "default",
+    try:
+        req = {
+            "jsonrpc": "2.0",
+            "id": 30,
+            "method": "tools/call",
+            "params": {
+                "name": "sclass_get_status",
+                "arguments": {
+                    "workspace_id": "default",
+                },
             },
-        },
-    }
-    resp = server.handle_jsonrpc(req)
-    assert resp is not None
-    assert resp["id"] == 30
+        }
+        resp = server.handle_jsonrpc(req)
+        assert resp is not None
+        assert resp["id"] == 30
 
-    payload = json.loads(resp["result"]["content"][0]["text"])
-    assert payload["workspace_id"] == "default"
-    assert payload["event_sequence"] == 0
-    assert payload["chain_status"] == "VALID"
-    assert payload["release_verdict"] in ("READY", "BLOCKED")
-    assert isinstance(payload["active_obligations"], list)
-    assert "reservations_count" in payload["budget_usage"]
+        payload = json.loads(resp["result"]["content"][0]["text"])
+        assert payload["workspace_id"] == "default"
+        assert payload["event_sequence"] == 0
+        assert payload["chain_status"] == "VALID"
+        assert payload["release_verdict"] in ("READY", "BLOCKED")
+        assert isinstance(payload["active_obligations"], list)
+        assert "reservations_count" in payload["budget_usage"]
+    finally:
+        server.wire_router.close()
 
 
-def test_mcp_server_error_handling():
+def test_mcp_server_error_handling(tmp_path):
     """Verify error responses for unknown tools and methods."""
-    server = SClassMCPServer(workspace_root=".", db_path="test_sclass.sqlite")
+    server = SClassMCPServer(workspace_root=tmp_path, db_path=str(tmp_path / "err.sqlite"))
+    try:
+        # Unknown tool
+        req_tool = {
+            "jsonrpc": "2.0",
+            "id": 99,
+            "method": "tools/call",
+            "params": {"name": "nonexistent_tool", "arguments": {}},
+        }
+        resp_tool = server.handle_jsonrpc(req_tool)
+        assert resp_tool["error"]["code"] == -32601
+        assert "Unknown tool" in resp_tool["error"]["message"]
 
-    # Unknown tool
-    req_tool = {
-        "jsonrpc": "2.0",
-        "id": 99,
-        "method": "tools/call",
-        "params": {"name": "nonexistent_tool", "arguments": {}},
-    }
-    resp_tool = server.handle_jsonrpc(req_tool)
-    assert resp_tool["error"]["code"] == -32601
-    assert "Unknown tool" in resp_tool["error"]["message"]
-
-    # Unknown method
-    req_method = {
-        "jsonrpc": "2.0",
-        "id": 100,
-        "method": "unknown/method",
-        "params": {},
-    }
-    resp_method = server.handle_jsonrpc(req_method)
-    assert resp_method["error"]["code"] == -32601
-    assert "Method not found" in resp_method["error"]["message"]
+        # Unknown method
+        req_method = {
+            "jsonrpc": "2.0",
+            "id": 100,
+            "method": "unknown/method",
+            "params": {},
+        }
+        resp_method = server.handle_jsonrpc(req_method)
+        assert resp_method["error"]["code"] == -32601
+        assert "Method not found" in resp_method["error"]["message"]
+    finally:
+        server.wire_router.close()
 
 
 def test_mcp_server_stdio_roundtrip(tmp_path):

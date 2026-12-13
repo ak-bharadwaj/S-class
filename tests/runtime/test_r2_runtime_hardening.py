@@ -11,6 +11,7 @@ Covers:
 - E-RT-7: Swallowed Exception Inventory & Ephemeral Key Protection
 """
 
+import dataclasses
 import errno
 import inspect
 import os
@@ -825,7 +826,10 @@ def test_evaluate_verification_verdict_matrix(tmp_path):
         created_at=now,
         signature=None,
     )
-    ass_preimage = S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(assessment_without_sig))
+    ass_preimage = S.signature_preimage(
+        "sclass/assessment-signed-payload/v1",
+        tuple(getattr(assessment_without_sig, f.name) for f in dataclasses.fields(type(assessment_without_sig)) if f.name != "signature"),
+    )
     ass_sig = S.SignatureBlock("ed25519", "ass-key", "root-1", "c1", priv_ass.sign(ass_preimage))
     assessment = S.replace(assessment_without_sig, signature=ass_sig)
 
@@ -1010,7 +1014,10 @@ def test_f_a_evaluate_verification_verdict_key_directory_none_rejects(tmp_path):
         created_at=now,
         signature=None,
     )
-    ass_preimage = S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(assessment_without_sig))
+    ass_preimage = S.signature_preimage(
+        "sclass/assessment-signed-payload/v1",
+        tuple(getattr(assessment_without_sig, f.name) for f in dataclasses.fields(type(assessment_without_sig)) if f.name != "signature"),
+    )
     ass_sig = S.SignatureBlock("ed25519", "ass-key", "root-1", "c1", priv_a.sign(ass_preimage))
     assessment = S.replace(assessment_without_sig, signature=ass_sig)
 
@@ -1280,7 +1287,8 @@ def _make_f1_test_artifacts(cp, priv_ver, priv_ass, key_ver="ver-key", key_ass="
 
     assessor_id = S.ActorIdentity(key_ass, S.ActorKind.SYSTEM, None)
     profile = S.IndependenceProfile(f"{key_ass}-profile", S.IndependenceLevel.STRONG, "local", ("os",), assessor_id.actor_id)
-    closure_id = R._stable_id("closure", ("rec-1",))
+    closure_dig = str(S.digest("sclass/runtime-id/v1", ("rec-1",))).split(":", 1)[1]
+    closure_id = f"closure-{closure_dig[:40]}"
     assessment_without_sig = S.IndependentAssessment(
         assessment_id="ass-1",
         evidence_id=closure_id,
@@ -1300,7 +1308,10 @@ def _make_f1_test_artifacts(cp, priv_ver, priv_ass, key_ver="ver-key", key_ass="
         created_at=now,
         signature=None,
     )
-    ass_preimage = S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(assessment_without_sig))
+    ass_preimage = S.signature_preimage(
+        "sclass/assessment-signed-payload/v1",
+        tuple(getattr(assessment_without_sig, f.name) for f in dataclasses.fields(type(assessment_without_sig)) if f.name != "signature"),
+    )
     ass_sig = S.SignatureBlock("ed25519", key_ass, "root-1", "c1", priv_ass.sign(ass_preimage))
     assessment = S.replace(assessment_without_sig, signature=ass_sig)
     assessment_verif = S.SignatureVerificationRecord(

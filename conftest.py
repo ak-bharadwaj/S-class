@@ -19,8 +19,8 @@ for d in [str(SRC_DIR), str(CONFORMANCE_DIR), str(RUNTIME_DIR), str(ROOT)]:
 
 # Set PYTHONPATH in environment for any child subprocesses spawned during tests
 cur_pypath = os.environ.get("PYTHONPATH", "")
-extra_pypath = f"{ROOT}:{SRC_DIR}:{CONFORMANCE_DIR}:{RUNTIME_DIR}"
-os.environ["PYTHONPATH"] = f"{extra_pypath}:{cur_pypath}" if cur_pypath else extra_pypath
+extra_pypath = os.pathsep.join((str(ROOT), str(SRC_DIR), str(CONFORMANCE_DIR), str(RUNTIME_DIR)))
+os.environ["PYTHONPATH"] = f"{extra_pypath}{os.pathsep}{cur_pypath}" if cur_pypath else extra_pypath
 
 if "SCLASS_MASTER_PATH" not in os.environ:
     os.environ["SCLASS_MASTER_PATH"] = str(ROOT / "docs" / "design" / "S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md")
