@@ -38,8 +38,10 @@ import ast
 import csv
 import hashlib
 import json
+import os
 import pathlib
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -873,13 +875,151 @@ def _run_pytest_with_timeout(
     return proc.returncode, passed, failed, errors, tail
 
 
-def _worker_run_chunk(
-    args: Tuple[str, List[Tuple[AstMutant, Tuple[str, ...]]], int]
+def _run_pytest_fork_worker(
+    scratch: pathlib.Path,
+    rel_path: str,
+    chunk: List[Tuple[AstMutant, Tuple[str, ...]]],
+    timeout_s: int,
 ) -> List[Tuple[AstMutant, str, int, int, int, int, str]]:
-    rel_path, chunk, timeout_s = args
+    """POSIX os.fork() Copy-On-Write worker: preloads heavy immutable deps once, isolates each mutant in child."""
+    scratch_strs = [
+        str(scratch),
+        str(scratch / "src"),
+        str(scratch / "10-CONFORMANCE"),
+        str(scratch / "20-RUNTIME"),
+        str(scratch / "tools"),
+    ]
+    repo_str = str(REPO_ROOT)
+    sys.path[:] = [
+        p for p in sys.path
+        if p != repo_str and not p.startswith(repo_str + os.sep)
+    ]
+    os.chdir(str(scratch))
+    for p in reversed(scratch_strs):
+        sys.path.insert(0, p)
+    env_upd = _scratch_env(scratch)
+    env_upd["PYTHONPATH"] = os.pathsep.join(scratch_strs)
+    os.environ.update(env_upd)
+
+    # Pre-import heavy non-mutated deps (never sclass.* or tests.*!) so child fork inherits CoW pages.
+    import pytest  # noqa: E402
+    for heavy in (
+        "cryptography",
+        "jsonschema",
+        "yaml",
+        "sclass_semantics_v6_0_1",
+        "sclass_runtime_v6_0_1",
+        "sclass_kernel_v6_0_1",
+    ):
+        try:
+            __import__(heavy)
+        except Exception:
+            pass
+
+    if any(k == "sclass" or k.startswith(("sclass.", "tests.")) for k in sys.modules):
+        raise RuntimeError("Pre-fork worker unexpectedly imported sclass.* or tests.*")
+
     results: List[Tuple[AstMutant, str, int, int, int, int, str]] = []
+    fpath = scratch / rel_path
+    out_file = scratch / f".fork_pytest_out_{os.getpid()}.txt"
+    orig = fpath.read_text(encoding="utf-8")
+    try:
+        for m, targets in chunk:
+            if not targets:
+                results.append((m, "UNCOVERED", -2, 0, 0, 0, "0 executing tests"))
+                continue
+            fpath.write_text(m.mutated_source, encoding="utf-8")
+            fd = os.open(out_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            sys.stdout.flush()
+            sys.stderr.flush()
+            pid = os.fork()
+            if pid == 0:
+                try:
+                    if hasattr(os, "setpgrp"):
+                        os.setpgrp()
+                    os.dup2(fd, 1)
+                    os.dup2(fd, 2)
+                    os.close(fd)
+                    rc_child = int(
+                        pytest.main(
+                            [
+                                *targets,
+                                "-q",
+                                "--no-header",
+                                "--tb=no",
+                                "-p",
+                                "no:randomly",
+                                "-p",
+                                "no:cacheprovider",
+                                "-x",
+                            ]
+                        )
+                    )
+                except BaseException:
+                    import traceback
+
+                    traceback.print_exc()
+                    rc_child = 2
+                try:
+                    sys.stdout.flush()
+                    sys.stderr.flush()
+                finally:
+                    os._exit(rc_child)
+
+            os.close(fd)
+            deadline = time.monotonic() + float(timeout_s)
+            timed_out = False
+            status_raw = 0
+            while True:
+                wpid, st = os.waitpid(pid, os.WNOHANG)
+                if wpid == pid:
+                    status_raw = st
+                    break
+                if time.monotonic() >= deadline:
+                    timed_out = True
+                    try:
+                        if hasattr(os, "killpg"):
+                            os.killpg(pid, signal.SIGKILL)
+                        else:
+                            os.kill(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    os.waitpid(pid, 0)
+                    break
+                time.sleep(0.005)
+
+            if timed_out:
+                results.append((m, "TIMEOUT", -1, 0, 0, 1, "TIMEOUT"))
+                continue
+
+            rc = os.waitstatus_to_exitcode(status_raw) if hasattr(os, "waitstatus_to_exitcode") else (status_raw >> 8)
+            combined = out_file.read_text(encoding="utf-8", errors="replace").strip() if out_file.exists() else ""
+            passed, failed, errors = _parse_pytest_counts(combined)
+            tail = combined.splitlines()[-1] if combined else ""
+            m_status = classify_mutated_run(rc, passed, failed, errors)
+            results.append((m, m_status, rc, passed, failed, errors, tail))
+    finally:
+        fpath.write_text(orig, encoding="utf-8")
+        if out_file.exists():
+            try:
+                out_file.unlink()
+            except OSError:
+                pass
+    return results
+
+
+def _worker_run_chunk(
+    args: Tuple[str, List[Tuple[AstMutant, Tuple[str, ...]]], int, str]
+) -> List[Tuple[AstMutant, str, int, int, int, int, str]]:
+    rel_path, chunk, timeout_s, runner_mode = args
+    use_fork = runner_mode == "fork" or (
+        runner_mode == "auto" and hasattr(os, "fork") and sys.platform != "win32"
+    )
     with tempfile.TemporaryDirectory(prefix="sclass_msweep_") as td:
         scratch = _make_sweep_scratch_repo(pathlib.Path(td))
+        if use_fork and hasattr(os, "fork"):
+            return _run_pytest_fork_worker(scratch, rel_path, chunk, timeout_s)
+        results: List[Tuple[AstMutant, str, int, int, int, int, str]] = []
         fpath = scratch / rel_path
         orig = fpath.read_text(encoding="utf-8")
         try:
@@ -895,7 +1035,7 @@ def _worker_run_chunk(
                 results.append((m, status, rc, passed, failed, errors, tail))
         finally:
             fpath.write_text(orig, encoding="utf-8")
-    return results
+        return results
 
 
 def estimate_sweep(
@@ -1002,6 +1142,7 @@ def run_module_sweep(
     mod_imports: Optional[Dict[str, Set[str]]] = None,
     cov_map: Optional[Dict[str, Dict[str, List[str]]]] = None,
     baseline_cache: Optional[Dict[Tuple[str, ...], Tuple[bool, int, str]]] = None,
+    runner_mode: str = "auto",
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[SkippedProseSite]]:
     rel = mod_path.relative_to(REPO_ROOT).as_posix()
     mod_dotted = ".".join(mod_path.relative_to(REPO_ROOT / "src").with_suffix("").parts)
@@ -1085,7 +1226,7 @@ def run_module_sweep(
     killed = survived = uncovered = timeouts = invalid = 0
     survivor_rows: List[Dict[str, Any]] = []
     if workers <= 1 or len(work_items) <= 4:
-        all_res = _worker_run_chunk((rel, work_items, timeout_s))
+        all_res = _worker_run_chunk((rel, work_items, timeout_s, runner_mode))
     else:
         n_workers = min(workers, len(work_items))
         chunks: List[List[Tuple[AstMutant, Tuple[str, ...]]]] = [[] for _ in range(n_workers)]
@@ -1093,7 +1234,7 @@ def run_module_sweep(
             chunks[i % n_workers].append(item)
         all_res = []
         with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as pool:
-            for part in pool.map(_worker_run_chunk, [(rel, c, timeout_s) for c in chunks if c]):
+            for part in pool.map(_worker_run_chunk, [(rel, c, timeout_s, runner_mode) for c in chunks if c]):
                 all_res.extend(part)
 
     for m, status, rc, p, f, e, tail in all_res:
@@ -1150,6 +1291,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--module", action="append", default=[], help="Relative module path(s) to sweep")
     parser.add_argument("--workers", type=int, default=8, help="Parallel worker scratch processes")
     parser.add_argument("--timeout", type=int, default=60, help="Per-mutant pytest timeout seconds")
+    parser.add_argument("--runner", choices=("auto", "subprocess", "fork"), default="auto", help="Mutant test runner mode")
     parser.add_argument("--csv", default="", help="Optional CSV path to write summary results")
     parser.add_argument("--survivors-csv", default="", help="Optional CSV path to write surviving mutants")
     parser.add_argument("--skipped-csv", default="", help="Optional CSV path to write skipped prose sites")
@@ -1204,6 +1346,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             mod_imports=mod_imports,
             cov_map=cov_map,
             baseline_cache=baseline_cache,
+            runner_mode=args.runner,
         )
         summaries.append(summary)
         all_survivors.extend(survs)
