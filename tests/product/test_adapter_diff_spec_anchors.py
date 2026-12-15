@@ -443,3 +443,55 @@ def test_no_authority_and_non_mapping_b4_b():
     agg = evaluate_b4_b_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
     assert len(agg) == 6
     assert all(v.state == GateState.MISSING for v in agg.values())
+
+
+def test_b4_b_c3_survivor_killers():
+    """Kill C3 survivors on CH3-015..020 early returns, details, anchor digest check, and evaluate_b4_b_gate."""
+    anc = "sha256:" + "a" * 64
+    zero_anc = "sha256:" + "0" * 64
+
+    # Unauthorized with otherwise valid inputs
+    assert evaluate_pd_ch3_015_artifact_binding_integrity("R1", "D1", "design_doc", "OWNER", authority="WRONG").must_id == "PD-CH3-015"
+    assert evaluate_pd_ch3_016_spec_anchor_resolution("s.md", "H1", (1, 2), anc, file_length_lines=10, authority="WRONG").must_id == "PD-CH3-016"
+    assert evaluate_pd_ch3_018_clarification_authorized_outcome("C1", anc, "human", authority="WRONG").must_id == "PD-CH3-018"
+
+    # Exact error details & PD-CH3-016 expected_anchor_digest zero check (L221, 222)
+    r15_auth = evaluate_pd_ch3_015_artifact_binding_integrity("R1", "D1", "design_doc", "x", authority=AUTH)
+    assert r15_auth.must_id == "PD-CH3-015"
+    assert r15_auth.detail == "Invalid owning_authority value 'x': must be a valid authority identifier"
+
+    r16_zero_exp = evaluate_pd_ch3_016_spec_anchor_resolution(
+        "s.md", "H1", (1, 2), anc, expected_anchor_digest=zero_anc, file_length_lines=10, authority=AUTH
+    )
+    assert r16_zero_exp.state == GateState.MISSING and r16_zero_exp.must_id == "PD-CH3-016"
+    assert r16_zero_exp.detail == "expected_anchor_digest must be a non-zero lowercase 64-hex SHA-256 digest"
+
+    r17_unit = evaluate_pd_ch3_017_predicate_measurable_thresholds("p", 1, "bad_unit", "d", "r", authority=AUTH)
+    assert r17_unit.must_id == "PD-CH3-017"
+    assert r17_unit.detail == "Invalid threshold_unit 'bad_unit': must be a declared measurable threshold unit"
+
+    r18_bad_dig = evaluate_pd_ch3_018_clarification_authorized_outcome("C1", "plain", "human", authority=AUTH)
+    assert r18_bad_dig.must_id == "PD-CH3-018"
+    assert r18_bad_dig.detail == "Invalid authorized_outcome_digest 'plain': expected sha256:<digest>"
+
+    # Aggregate empty keys -> exact must_ids + missing details
+    agg_empty = evaluate_b4_b_gate({}, authority=AUTH)
+    assert [agg_empty[k].must_id for k in ("PD-F10-007", "PD-CH3-015", "PD-CH3-016", "PD-CH3-017", "PD-CH3-018", "PD-CH3-020")] == [
+        "PD-F10-007", "PD-CH3-015", "PD-CH3-016", "PD-CH3-017", "PD-CH3-018", "PD-CH3-020"
+    ]
+
+    # Single-key OR-groups & default file_length_lines=1000 boundary (L470)
+    assert evaluate_b4_b_gate({"canonical_semantics_primary": "x"}, authority=AUTH)["PD-F10-007"].detail != "Payload missing differential detection keys"
+    assert evaluate_b4_b_gate({"objective_revision": "R1"}, authority=AUTH)["PD-CH3-015"].detail != "Payload missing artifact binding integrity keys"
+    r16_1000 = evaluate_b4_b_gate(
+        {"spec_path": "s.md", "symbol_or_heading": "H", "line_range": (1, 1000), "anchor_digest": anc},
+        authority=AUTH,
+    )["PD-CH3-016"]
+    assert r16_1000.state == GateState.SATISFIED
+    r16_1001 = evaluate_b4_b_gate(
+        {"spec_path": "s.md", "symbol_or_heading": "H", "line_range": (1, 1001), "anchor_digest": anc},
+        authority=AUTH,
+    )["PD-CH3-016"]
+    assert r16_1001.state == GateState.MISSING
+    assert evaluate_b4_b_gate({"spec_anchor_digest": anc}, authority=AUTH)["PD-CH3-020"].detail != "Payload missing spec change replay keys"
+

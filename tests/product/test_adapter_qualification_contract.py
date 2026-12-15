@@ -469,3 +469,72 @@ def test_b4_a_c11_validation_and_error_branches():
     assert evaluate_pd_f10_005_qualification_matrix(frozen_ok, add_ok, conformance_report={"verdict": "QUALIFIED", "report_digest": "0" * 64}, authority=AUTH).state == GateState.MISSING
     assert evaluate_pd_f10_006_independent_verification(True, "ver-a", "PASS", "PASS", primary_verifier="ver-a", authority=AUTH).state == GateState.MISSING
     assert len(evaluate_b4_a_gate("bad", authority=AUTH)) == 6  # type: ignore[arg-type]
+
+
+def test_b4_a_c3_survivor_killers():
+    """Kill C3 survivors on F10-001..006 early returns, details, and aggregate gate dispatch."""
+    from sclass.product.adapter_qualification_contract import (
+        DECLARED_ADAPTER_CATEGORIES,
+        EXTENSION_CATEGORIES,
+        evaluate_pd_f10_001_contract_invocation,
+        evaluate_pd_f10_002_usable_adapter_binding,
+        evaluate_pd_f10_003_adapter_registration_authority,
+        evaluate_pd_f10_004_execution_gate_enforcement,
+        evaluate_pd_f10_005_qualification_matrix,
+    )
+
+    frozen_ok, add_ok = _all_pass_tests()
+    decl_cats = sorted(DECLARED_ADAPTER_CATEGORIES)
+
+    # Unauthorized calls with VALID inputs
+    assert evaluate_pd_f10_003_adapter_registration_authority("admin", "REGISTER", True, authority="WRONG").must_id == "PD-F10-003"
+    assert evaluate_pd_f10_004_execution_gate_enforcement(
+        {"id": 1}, {"id": 1}, {"id": 1}, {"id": 1}, resource_limits=DEFAULT_RESOURCE_LIMITS, authority="WRONG"
+    ).must_id == "PD-F10-004"
+    assert evaluate_pd_f10_005_qualification_matrix(frozen_ok, add_ok, authority="WRONG").must_id == "PD-F10-005"
+
+    # PD-F10-001 category mismatch & extension category exact detail
+    if EXTENSION_CATEGORIES:
+        ext_cat = sorted(EXTENSION_CATEGORIES)[0]
+        r01_ext = evaluate_pd_f10_001_contract_invocation(
+            {"adapter_id": "A", "operation": "parse"},
+            {"adapter_id": "A", "category": ext_cat},
+            decl_cats[0],
+            authority=AUTH,
+        )
+        assert r01_ext.must_id == "PD-F10-001"
+        assert r01_ext.detail == f"Adapter record declares extension category '{ext_cat}', not accepted pending Master amendment (Item H)"
+    r01_mis = evaluate_pd_f10_001_contract_invocation(
+        {"adapter_id": "A", "operation": "parse"},
+        {"adapter_id": "A", "category": decl_cats[1]},
+        decl_cats[0],
+        authority=AUTH,
+    )
+    assert r01_mis.must_id == "PD-F10-001"
+    assert r01_mis.detail == f"Adapter record category '{decl_cats[1]}' does not match declared category '{decl_cats[0]}'"
+
+    # PD-F10-005 missing frozen test detail & non-mapping conformance_report
+    bad_frozen = dict(frozen_ok)
+    first_frozen = next(iter(bad_frozen))
+    bad_frozen[first_frozen] = {"result": "FAIL"}
+    r05_f = evaluate_pd_f10_005_qualification_matrix(bad_frozen, add_ok, authority=AUTH)
+    assert r05_f.must_id == "PD-F10-005" and r05_f.detail == f"Frozen adapter qualification test failed or missing: {first_frozen}"
+    r05_rep = evaluate_pd_f10_005_qualification_matrix(frozen_ok, add_ok, conformance_report="not-mapping", authority=AUTH)  # type: ignore[arg-type]
+    assert r05_rep.state == GateState.MISSING and r05_rep.must_id == "PD-F10-005"
+
+    # Aggregate empty + single-key OR-groups + omitted bool defaults
+    agg_empty = evaluate_b4_a_gate({}, authority=AUTH)
+    assert [agg_empty[k].must_id for k in ("PD-F10-001", "PD-F10-002", "PD-F10-003", "PD-F10-004", "PD-F10-005", "PD-F10-006")] == [
+        "PD-F10-001", "PD-F10-002", "PD-F10-003", "PD-F10-004", "PD-F10-005", "PD-F10-006"
+    ]
+    assert evaluate_b4_a_gate({"tool_call": {}}, authority=AUTH)["PD-F10-001"].detail != "Payload missing required key: tool_call or adapter_record"
+    assert evaluate_b4_a_gate({"actor": "agent"}, authority=AUTH)["PD-F10-003"].detail != "Payload missing required key: actor or operation"
+    r_f10_4 = evaluate_b4_a_gate(
+        {"authorized_request": {"id": 1}, "execution_lease": {"id": 1}, "budget_reservation": {"id": 1}, "fence": {"id": 1}, "resource_limits": DEFAULT_RESOURCE_LIMITS},
+        authority=AUTH,
+    )["PD-F10-004"]
+    assert r_f10_4.state == GateState.SATISFIED
+    assert evaluate_b4_a_gate({"frozen_required_tests": {}}, authority=AUTH)["PD-F10-005"].detail != "Payload missing required qualification matrix keys"
+    assert evaluate_b4_a_gate({"adapter": None}, authority=AUTH)["PD-F10-002"].detail != "Payload missing required key: adapter"
+    assert evaluate_b4_a_gate({"is_critical_lane": True}, authority=AUTH)["PD-F10-006"].detail != "Payload missing required key: is_critical_lane"
+

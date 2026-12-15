@@ -258,3 +258,34 @@ class TestAggregateB5Gate:
         out = evaluate_b5_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
         assert len(out) == 6
         assert all(v.state == GateState.MISSING for v in out.values())
+
+    def test_b5_c3_early_returns_single_keys_and_defaults(self):
+        from sclass.product.enforcement_workspace_gate import (
+            evaluate_pd_ch8_008_prevention_boundary,
+            evaluate_pd_ch8_010_out_of_band_edits,
+            evaluate_pd_ch8_011_parallel_work_serialization,
+            evaluate_pd_ch8_012_repository_intelligence,
+        )
+
+        # Valid args + WRONG authority kills early_return_remove on L40, L206, L250
+        assert evaluate_pd_ch8_008_prevention_boundary(True, True, authority="WRONG").must_id == "PD-CH8-008"
+        assert evaluate_pd_ch8_010_out_of_band_edits(False, True, True, authority="WRONG").must_id == "PD-CH8-010"
+        assert evaluate_pd_ch8_011_parallel_work_serialization(True, True, True, True, True, authority="WRONG").must_id == "PD-CH8-011"
+        assert evaluate_pd_ch8_012_repository_intelligence(True, True, authority="WRONG").must_id == "PD-CH8-012"
+
+        # Aggregate empty -> exact must_ids & missing details
+        agg_e = evaluate_b5_gate({}, authority=AUTH)
+        for mid in ("PD-CH8-008", "PD-CH8-009", "PD-CH8-010", "PD-CH8-011", "PD-CH8-012", "PD-CH8-013"):
+            assert agg_e[mid].must_id == mid and agg_e[mid].state == GateState.MISSING
+
+        # Omitted composite defaults must fail closed (False -> True mutations break this)
+        assert evaluate_b5_gate({"prevention_claimed": True}, authority=AUTH)["PD-CH8-008"].state == GateState.MISSING
+        assert evaluate_b5_gate({"target_verified": True}, authority=AUTH)["PD-CH8-009"].state == GateState.MISSING
+        assert evaluate_b5_gate({"kernel_release_authority": True}, authority=AUTH)["PD-CH8-009"].state == GateState.MISSING
+        assert evaluate_b5_gate({"out_of_band_edits_detected": True}, authority=AUTH)["PD-CH8-010"].state == GateState.MISSING
+        assert evaluate_b5_gate({"dependencies_satisfied": True}, authority=AUTH)["PD-CH8-011"].state == GateState.MISSING
+        assert evaluate_b5_gate({"canonical_delta_order": True}, authority=AUTH)["PD-CH8-011"].state == GateState.MISSING
+        assert evaluate_b5_gate({"discloses_coverage": True}, authority=AUTH)["PD-CH8-012"].state == GateState.MISSING
+        assert evaluate_b5_gate({"discloses_freshness": True}, authority=AUTH)["PD-CH8-012"].state == GateState.MISSING
+        assert evaluate_b5_gate({"budget_exhausted": True, "authoritative_host_cost": True}, authority=AUTH)["PD-CH8-013"].state == GateState.MISSING
+

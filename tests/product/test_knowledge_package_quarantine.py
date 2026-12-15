@@ -280,3 +280,33 @@ class TestAggregateB6AGate:
         agg = evaluate_b6_a_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
         assert len(agg) == 6
         assert all(v.state == GateState.MISSING for v in agg.values())
+
+    def test_b6_a_c3_early_returns_and_single_key_routing(self):
+        from sclass.product.knowledge_package_quarantine import (
+            evaluate_pd_ch6_009_lifecycle_projection,
+            evaluate_pd_ch6_011_license_provenance_verification,
+            evaluate_pd_ch6_012_steppack_digest_pinning,
+        )
+
+        # Valid args + WRONG authority kills early_return_remove on L137, L175, L195, L231
+        assert evaluate_pd_ch6_009_lifecycle_projection(True, independent_state_machine=False, authority="WRONG").must_id == "PD-CH6-009"
+        assert evaluate_pd_ch6_010_quarantine_conditions(False, False, False, False, quarantined=False, authority="WRONG").must_id == "PD-CH6-010"
+        assert evaluate_pd_ch6_011_license_provenance_verification(True, True, public_url_only=False, authority="WRONG").must_id == "PD-CH6-011"
+        assert evaluate_pd_ch6_012_steppack_digest_pinning(True, True, True, authority="WRONG").must_id == "PD-CH6-012"
+
+        agg_e = evaluate_b6_a_gate({}, authority=AUTH)
+        assert agg_e["PD-CH6-007"].detail == "Payload missing required key: package_metadata"
+        assert agg_e["PD-CH6-008"].detail == "Payload missing required key: precedence_deterministic"
+        assert agg_e["PD-CH6-009"].detail == "Payload missing required key: is_evidence_projection"
+        assert agg_e["PD-CH6-010"].detail == "Payload missing required quarantine condition keys"
+        assert agg_e["PD-CH6-011"].detail == "Payload missing required license/provenance keys"
+        assert agg_e["PD-CH6-012"].detail == "Payload missing required StepPack digest pinning keys"
+
+        # Single-key dispatch on every OR group
+        for k in ("unknown_checks", "weakened_floors", "invalid_signature", "unsupported_compatibility", "quarantined"):
+            assert evaluate_b6_a_gate({k: False}, authority=AUTH)["PD-CH6-010"].detail != "Payload missing required quarantine condition keys"
+        assert evaluate_b6_a_gate({"lower_tier_removes_mandatory": False}, authority=AUTH)["PD-CH6-008"].detail != "Payload missing required key: precedence_deterministic"
+        assert evaluate_b6_a_gate({"independent_state_machine": False}, authority=AUTH)["PD-CH6-009"].detail != "Payload missing required key: is_evidence_projection"
+        assert evaluate_b6_a_gate({"public_url_only": False}, authority=AUTH)["PD-CH6-011"].detail != "Payload missing required license/provenance keys"
+        assert evaluate_b6_a_gate({"content_digest_pinned": True}, authority=AUTH)["PD-CH6-012"].detail != "Payload missing required StepPack digest pinning keys"
+

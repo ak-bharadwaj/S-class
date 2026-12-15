@@ -1751,3 +1751,186 @@ def test_trust_model_c11_remaining_branches() -> None:
     assert evaluate_f3_trust({"requirement_id": "R1"}, confirmation_event_source=_TupleConfSrc()).state == GateState.SATISFIED
     assert evaluate_f3_trust({"requirement_id": "R1"}, confirmation_event_source=_ObjConfSrc()).state == GateState.SATISFIED
     assert evaluate_f3_trust({"requirement_id": "R1"}, confirmation_event_source=_NoMethodConfSrc()).state == GateState.MISSING
+
+
+def test_trust_model_batch14b_survivor_killers() -> None:
+    """Kill C3 survivors across CheckRecord, InMemory sources, evaluate_claim, PD-F3-003/004/006, and evaluate_f3_trust."""
+    from sclass_semantics_v6_0_1 import canonical_c1 as c1_canonical_encode
+    from sclass.product.trust_model import (
+        CheckRecord,
+        ConfirmationScope,
+        InMemoryCheckRecordSource,
+        InMemoryConfirmationEventSource,
+        check_structured_conflict,
+        evaluate_claim,
+        evaluate_confirmation_admissibility,
+        evaluate_f3_trust,
+        evaluate_requirement_confirmation,
+    )
+
+    # 1. CheckRecord.to_dict, InMemoryCheckRecordSource, InMemoryConfirmationEventSource, ConfirmationScope.to_dict (L74..245)
+    cr_min = CheckRecord(check_id="CHK-1")
+    assert cr_min.to_dict() == {"check_id": "CHK-1"}
+    cr_full = CheckRecord(
+        check_id="CHK-2", producer="evaluator", status="PASS", object_digest="O1", target_digest="T1", details={"k": 1}
+    )
+    assert cr_full.to_dict() == {
+        "check_id": "CHK-2", "producer": "evaluator", "status": "PASS",
+        "object_digest": "O1", "target_digest": "T1", "details": {"k": 1},
+    }
+
+    src_map = InMemoryCheckRecordSource({("O1", "T1"): [cr_full], ("ONLY_ONE",): [cr_min]})  # type: ignore[arg-type]
+    assert len(src_map.get_check_records("O1", "T1")) == 1
+    assert src_map.get_check_records("ONLY_ONE", "") == []
+    src_seq = InMemoryCheckRecordSource([cr_min, {"object_digest": "O2", "target_digest": "T2", "status": "PASS"}])
+    assert len(src_seq.get_check_records("O2", "T2")) == 1
+    assert InMemoryConfirmationEventSource(event=None).get_confirmation("R1") is None
+
+    cs_min = ConfirmationScope(artifact_type="DESIGN", objective_revision="REV-1")
+    assert cs_min.to_dict() == {"artifact_type": "DESIGN", "objective_revision": "REV-1"}
+    cs_full = ConfirmationScope(artifact_type="DESIGN", objective_revision="REV-1", obligation_ref="OB-1", decision_ref="DEC-1")
+    assert cs_full.to_dict() == {
+        "artifact_type": "DESIGN", "objective_revision": "REV-1", "obligation_ref": "OB-1", "decision_ref": "DEC-1"
+    }
+
+    # 2. evaluate_claim digest mismatch, invalid status, agent+FAIL, empty source (L290..453)
+    r_agent_fail = evaluate_claim({"check_records": [{"producer": "agent", "status": "FAIL"}]})
+    assert r_agent_fail.explain["reason"] == "missing_check_record_source"
+    r_spec_rec = evaluate_claim({}, spec_evaluator_records=[{"status": "PASS"}])
+    assert r_spec_rec.failures == ["MISSING[PD-F3-002]"]
+
+    bad_obj_src = InMemoryCheckRecordSource([{"object_digest": "WRONG_O", "target_digest": "T1", "status": "PASS"}])
+    # Wait: key lookup uses (expected_object_digest, expected_target_digest), so use explicit dict key for lookup returning wrong rec_obj:
+    bad_obj_map = InMemoryCheckRecordSource({("O1", "T1"): [{"object_digest": "WRONG_O", "target_digest": "T1", "status": "PASS"}]})
+    r_obj_m = evaluate_claim({}, bad_obj_map, "O1", "T1")
+    assert r_obj_m.detail == "Evaluator check record object digest mismatch: 'WRONG_O' != 'O1'"
+    assert r_obj_m.failures == ["MISSING[PD-F3-002]"]
+    assert r_obj_m.explain == {"reason": "evaluator_record_digest_binding_mismatch", "expected_object_digest": "O1", "record_object_digest": "WRONG_O"}
+
+    bad_tgt_map = InMemoryCheckRecordSource({("O1", "T1"): [{"object_digest": "O1", "target_digest": "WRONG_T", "status": "PASS"}]})
+    r_tgt_m = evaluate_claim({}, bad_tgt_map, "O1", "T1")
+    assert r_tgt_m.detail == "Evaluator check record target digest mismatch: 'WRONG_T' != 'T1'"
+    assert r_tgt_m.failures == ["MISSING[PD-F3-002]"]
+    assert r_tgt_m.explain == {"reason": "evaluator_record_digest_binding_mismatch", "expected_target_digest": "T1", "record_target_digest": "WRONG_T"}
+
+    none_stat_map = InMemoryCheckRecordSource({("O1", "T1"): [{"object_digest": "O1", "target_digest": "T1"}]})
+    assert evaluate_claim({}, none_stat_map, "O1", "T1").failures == ["MISSING[PD-F3-001]"]
+    fail_stat_map = InMemoryCheckRecordSource({("O1", "T1"): [{"object_digest": "O1", "target_digest": "T1", "status": "FAIL"}]})
+    r_fs = evaluate_claim({}, fail_stat_map, "O1", "T1")
+    assert r_fs.failures == ["MISSING[PD-F3-001]"] and r_fs.explain == {"reason": "evaluator_record_status_invalid", "invalid_statuses": ["FAIL"]}
+
+    emp_src = InMemoryCheckRecordSource()
+    assert evaluate_claim({"check_records": [{"producer": "agent", "status": "PASS"}]}, emp_src, "O1", "T1").explain["reason"] == "agent_supplied_check_records_have_no_authority"
+    r_no_match = evaluate_claim({}, emp_src, "O1", "T1")
+    assert r_no_match.failures == ["MISSING[PD-F3-002]"] and r_no_match.explain == {
+        "reason": "evaluator_record_digest_binding_mismatch", "expected_object_digest": "O1", "expected_target_digest": "T1"
+    }
+
+    # 3. check_structured_conflict float C1 failure + mismatch exact fields (L545..557)
+    r_float = check_structured_conflict({"a": 1.25}, {"a": 1.25})
+    assert r_float.must_id == "PD-F3-003" and r_float.detail == "Malformed or circular structured representation: TypeError"
+    r_mis = check_structured_conflict({"a": 1, "prose": "same"}, {"a": 2, "prose": "same"})
+    assert r_mis.failures == ["BLOCKED_ON_HUMAN[PD-F3-003]"]
+    assert r_mis.explain == {"reason": "structured_representation_mismatch", "prose_mechanically_compared": False}
+
+    # 4. evaluate_requirement_confirmation exact failure fields & details (L619..695)
+    from sclass.product.artifacts import freeze_to_c1_compatible
+    f_dig = hashlib.sha256(c1_canonical_encode(freeze_to_c1_compatible({"k": "v"}))).hexdigest()
+    r_bad_et = evaluate_requirement_confirmation(
+        {"event_type": "WRONG_EVT", "authority": "USER", "source_provenance": f_dig}, {"k": "v"}
+    )
+    assert r_bad_et.detail == "Requirement confirmation event type must be REQUIREMENT_CONFIRMED, got WRONG_EVT"
+    assert r_bad_et.explain == {"reason": "invalid_event_type", "event_type": "WRONG_EVT"}
+    r_bad_au = evaluate_requirement_confirmation(
+        {"event_type": "REQUIREMENT_CONFIRMED", "authority": "AGENT", "source_provenance": f_dig}, {"k": "v"}
+    )
+    assert r_bad_au.detail == "Requirement confirmation authority must be USER or POLICY, got AGENT"
+    assert r_bad_au.explain == {"reason": "invalid_authority", "authority": "AGENT"}
+    r_chg = evaluate_requirement_confirmation(
+        {"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": "old_prov"}, {"k": "v"}
+    )
+    assert r_chg.detail == f"Canonical structured form digest changed (old_prov != {f_dig}); reconfirmation requires a human"
+    assert r_chg.explain == {"reason": "canonical_digest_mismatch_requires_reconfirmation", "source_provenance": "old_prov", "canonical_structured_form_digest": f_dig}
+
+    # 5. evaluate_confirmation_admissibility custody errors (L808..855)
+    assert evaluate_confirmation_admissibility("host_native", "no", False, True).explain == {"reason": "principal_key_accessible_not_boolean", "value": "no"}
+    assert evaluate_confirmation_admissibility("host_native", False, "no", True).explain == {"reason": "forwarding_tool_not_boolean", "value": "no"}
+    assert evaluate_confirmation_admissibility("host_native", False, False, "yes").explain == {"reason": "user_presence_not_boolean", "value": "yes"}
+    assert evaluate_confirmation_admissibility("host_native", True, False, True).explain == {"reason": "principal_key_accessible_to_agent"}
+    assert evaluate_confirmation_admissibility("host_native", False, True, True).explain == {"reason": "approval_forwarding_tool_available"}
+    assert evaluate_confirmation_admissibility("host_native", False, False, False).explain == {"reason": "user_presence_not_required"}
+
+    # 6. evaluate_f3_trust host_attestation & confirmation_event paths + digest keys (L916..1188, 1262)
+    class _AltAttest:
+        def get_attestation(self):
+            return {"confirmation_surface": "host_native", "principal_key_accessible_to_agent": False, "approval_forwarding_tool_available": False, "user_presence_required": True}
+
+    class _ExcAttest:
+        def get_host_attestation(self):
+            raise RuntimeError("boom")
+
+    class _NoneAttest:
+        def get_host_attestation(self):
+            return None
+
+    class _NonMapAttest:
+        def get_host_attestation(self):
+            return "bad-map"
+
+    r_att_ok = evaluate_f3_trust({"confirmation_surface": "host_native"}, host_attestation_source=_AltAttest())
+    assert r_att_ok.state == GateState.SATISFIED
+    r_att_conf = evaluate_f3_trust({"principal_key_accessible_to_agent": True}, host_attestation_source=_AltAttest())
+    assert r_att_conf.state == GateState.BLOCKED_ON_HUMAN and r_att_conf.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
+    r_att_exc = evaluate_f3_trust({"confirmation_surface": "host_native"}, host_attestation_source=_ExcAttest())
+    assert r_att_exc.detail == "Host attestation source raised exception: boom"
+    assert r_att_exc.explain == {"reason": "host_attestation_source_raised_exception", "exception": "boom"}
+    r_att_none = evaluate_f3_trust({"confirmation_surface": "host_native"}, host_attestation_source=_NoneAttest())
+    assert r_att_none.explain == {"reason": "host_attestation_source_returned_none"}
+    r_att_nm = evaluate_f3_trust({"confirmation_surface": "host_native"}, host_attestation_source=_NonMapAttest())
+    assert r_att_nm.explain == {"reason": "host_attestation_non_mapping", "value": "bad-map"}
+
+    # Digest & confirmation conflicts in evaluate_f3_trust
+    r_dig_conf = evaluate_f3_trust({"artifact": {"x": 1}, "claimed_content_digest": "d1", "claimed_digest": "d2"})
+    assert r_dig_conf.detail == "Conflicting claimed digest keys supplied: claimed_content_digest='d1' != claimed_digest='d2'"
+    assert evaluate_f3_trust({"artifact": {"x": 1}, "claimed_content_digest": "  "}).explain == {"reason": "empty_claimed_content_digest"}
+    assert evaluate_f3_trust({"artifact": {"x": 1}, "claimed_digest": "  "}).explain == {"reason": "empty_claimed_digest"}
+    assert evaluate_f3_trust({"requirement_confirmation": {}, "canonical_structured_form": {"k": "v"}}).explain == {"reason": "missing_confirmation_event_source"}
+
+    r_top_emp = evaluate_f3_trust({"requirement_confirmation": {"canonical_structured_form_digest": "d"}, "canonical_structured_form": {"k": "v"}, "canonical_structured_form_digest": ""})
+    assert r_top_emp.explain == {"reason": "empty_canonical_structured_form_digest"}
+    r_top_diff = evaluate_f3_trust({"requirement_confirmation": {"canonical_structured_form_digest": "d1"}, "canonical_structured_form": {"k": "v"}, "canonical_structured_form_digest": "d2"})
+    assert r_top_diff.detail == "Conflicting canonical structured form digests supplied: 'd2' != 'd1'"
+    r_src_diff = evaluate_f3_trust({"requirement_confirmation": {"source_provenance": "p1", "canonical_structured_form_digest": "d2"}, "canonical_structured_form": {"k": "v"}})
+    assert r_src_diff.explain["source_provenance"] == "p1"
+    r_comp_diff = evaluate_f3_trust({"requirement_confirmation": {"source_provenance": "p1"}, "canonical_structured_form": {"k": "v"}})
+    assert r_comp_diff.explain["canonical_structured_form_digest"] == f_dig
+
+    class _ExcConf:
+        def get_confirmation(self, _rid=None):
+            raise RuntimeError("conf-boom")
+
+    class _NoneConf:
+        def get_confirmation(self, _rid=None):
+            return None
+
+    class _BadTupleConf:
+        def get_confirmation(self, _rid=None):
+            return ({"event_type": "WRONG", "authority": "AGENT"},)
+
+    r_ce = evaluate_f3_trust({"requirement_ref": "R-9"}, confirmation_event_source=_ExcConf())
+    assert r_ce.detail == "Confirmation event source raised exception: conf-boom"
+    assert evaluate_f3_trust({"requirement_id": "R-9"}, confirmation_event_source=_NoneConf()).explain == {"reason": "confirmation_source_returned_none"}
+    r_cbad = evaluate_f3_trust({"requirement_id": "R-9"}, confirmation_event_source=_BadTupleConf())
+    assert r_cbad.detail == "Confirmation event has non-exact shape (type=None, authority=None)"
+    assert r_cbad.explain == {"reason": "non_exact_confirmation_event_shape", "event_type": "None", "authority": "None"}
+
+    class _BadDictConf:
+        def get_confirmation_event(self, _rid=None):
+            return {"event_type": "WRONG", "authority": "AGENT"}
+
+    r_dbad = evaluate_f3_trust({"requirement_id": "R-9"}, confirmation_event_source=_BadDictConf())
+    assert r_dbad.detail == "Confirmation event has non-exact shape (type=WRONG, authority=AGENT)"
+    assert r_dbad.explain == {"reason": "non_exact_confirmation_event_shape", "event_type": "WRONG", "authority": "AGENT"}
+
+    assert evaluate_f3_trust({"must_id": "PD-CUSTOM"}).detail == "Unrecognized F3 trust specification inputs (must_id=PD-CUSTOM)"
+

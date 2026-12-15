@@ -370,3 +370,57 @@ def test_evaluate_b4_c_gate_non_mapping_payload():
     agg = evaluate_b4_c_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
     assert len(agg) == 6
     assert all(v.state == GateState.MISSING for v in agg.values())
+
+
+def test_b4_c_c3_early_returns_details_and_defaults():
+    from sclass.product.lifecycle_phase_admission import (
+        evaluate_pd_ch3_001_phase_artifact_anchors,
+        evaluate_pd_ch3_002_normative_requirements_completeness,
+        evaluate_pd_ch3_007_work_type_decision_projection,
+        evaluate_pd_ch3_009_flow_gates_and_lane_computation,
+    )
+
+    anc = "sha256:" + "a" * 64
+    anc_b = "sha256:" + "b" * 64
+
+    # Unauthorized with valid args
+    assert evaluate_pd_ch3_001_phase_artifact_anchors(
+        "R1", [anc], expected_objective_revision="R1", expected_anchor_digests=[anc], authority="WRONG"
+    ).must_id == "PD-CH3-001"
+    assert evaluate_pd_ch3_002_normative_requirements_completeness(
+        [{"id": "REQ-1", "acceptance_links": ["T1"], "text": "clean"}], ["NG1"], authority="WRONG"
+    ).must_id == "PD-CH3-002"
+    assert evaluate_pd_ch3_007_work_type_decision_projection("DEC-1", "FEATURE", authority="WRONG").must_id == "PD-CH3-007"
+    assert evaluate_pd_ch3_009_flow_gates_and_lane_computation("F1", True, "STANDARD", authority="WRONG").must_id == "PD-CH3-009"
+
+    # Anchor mismatch & CH3-002 exact detail strings
+    r01_mis = evaluate_pd_ch3_001_phase_artifact_anchors(
+        "R1", [anc], expected_objective_revision="R1", expected_anchor_digests=[anc_b], authority=AUTH
+    )
+    assert r01_mis.state == GateState.MISSING and r01_mis.must_id == "PD-CH3-001"
+
+    r02_acc = evaluate_pd_ch3_002_normative_requirements_completeness([{"id": "R-9"}], ["NG"], authority=AUTH)
+    assert r02_acc.must_id == "PD-CH3-002" and r02_acc.detail == "Requirement R-9 missing testable acceptance links"
+    r02_tbd = evaluate_pd_ch3_002_normative_requirements_completeness(
+        [{"id": "R-8", "acceptance_links": ["T1"], "text": "contains TBD item"}], ["NG"], authority=AUTH
+    )
+    assert r02_tbd.must_id == "PD-CH3-002" and r02_tbd.detail == "Requirement R-8 contains unresolved normative placeholder"
+
+    # Aggregate empty + single-key OR-groups + False->True default protections
+    agg_e = evaluate_b4_c_gate({}, authority=AUTH)
+    assert [agg_e[k].must_id for k in ("PD-CH3-001", "PD-CH3-002", "PD-CH3-003", "PD-CH3-006", "PD-CH3-007", "PD-CH3-009")] == [
+        "PD-CH3-001", "PD-CH3-002", "PD-CH3-003", "PD-CH3-006", "PD-CH3-007", "PD-CH3-009"
+    ]
+    assert evaluate_b4_c_gate({"objective_revision": "R1"}, authority=AUTH)["PD-CH3-001"].detail != "Payload missing phase artifact anchors keys"
+    assert evaluate_b4_c_gate({"scope_changed": True}, authority=AUTH)["PD-CH3-003"].state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_b4_c_gate({"tool_identity": "ruff"}, authority=AUTH)["PD-CH3-006"].state == GateState.SATISFIED
+    assert evaluate_b4_c_gate({"tool_identity": "ruff", "claimed_authoritative": True}, authority=AUTH)["PD-CH3-006"].state == GateState.MISSING
+    assert evaluate_b4_c_gate({"canonical_decision_outcome": "DEC-1"}, authority=AUTH)["PD-CH3-007"].detail != "Payload missing work type decision keys"
+    assert evaluate_b4_c_gate(
+        {"canonical_decision_outcome": "DEC-1", "projected_work_type": "FEATURE"}, authority=AUTH
+    )["PD-CH3-007"].state == GateState.SATISFIED
+    assert evaluate_b4_c_gate({"flow_identity": "F1"}, authority=AUTH)["PD-CH3-009"].detail != "Payload missing flow gates and lane computation keys"
+    assert evaluate_b4_c_gate(
+        {"flow_identity": "F1", "contract_tests_present": True, "computed_lane": "STANDARD_LANE"}, authority=AUTH
+    )["PD-CH3-009"].state == GateState.SATISFIED
+

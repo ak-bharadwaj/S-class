@@ -1126,3 +1126,218 @@ def test_predicate_evaluator_c11_ast_parser_and_gate_branches():
         ],
         authority=QUALIFIED_EVALUATOR_BOUNDARY,
     ).state == GateState.SATISFIED
+
+
+def test_predicate_evaluator_batch14b_survivor_killers() -> None:
+    """Kill C3 survivors across VariableType, AST nodes, tokenizer, classify, map_to_gate_output, and F2-003/004/006/gate."""
+    from sclass.product.predicate_evaluator import (
+        AndNode,
+        BaseEvaluation,
+        BaseResult,
+        BoolLiteralNode,
+        CardCmpNode,
+        Classification,
+        ClassificationEvaluation,
+        CmpLiteralNode,
+        CmpPathNode,
+        InSetNode,
+        NotNode,
+        OrNode,
+        PredicateEvaluator,
+        QUALIFIED_EVALUATOR_BOUNDARY,
+        TokenType,
+        VariableType,
+        evaluate_pd_f2_003_reference_evaluator_budget,
+        evaluate_pd_f2_004_predicate_classification_domains,
+        evaluate_pd_f2_006_f2_adapter_differential_match,
+        evaluate_predicate_gate,
+        evaluate_predicate_input,
+        map_to_gate_output,
+        tokenize,
+    )
+
+    # 1. VariableType.from_dict (L248..281)
+    vt_int_nc = VariableType.from_dict("n", {"type": "Int", "domain": [1, 5, 9]})
+    assert vt_int_nc.name == "Int" and vt_int_nc.domain == (1, 5, 9) and vt_int_nc.min_val == 1 and vt_int_nc.max_val == 9
+    vt_bool = VariableType.from_dict("b", {"type": "Bool"})
+    assert vt_bool.name == "Bool" and vt_bool.domain == (False, True)
+    vt_enum = VariableType.from_dict("e", {"type": "Enum", "values": ["A", "B"]})
+    assert vt_enum.name == "Enum" and vt_enum.domain == ("A", "B")
+    vt_str = VariableType.from_dict("s", {"type": "String", "values": ["x", "y"]})
+    assert vt_str.name == "String" and vt_str.domain == ("x", "y")
+    vt_set_def = VariableType.from_dict("st", {"type": "Set", "element_domain": [1, 2, 3, 4]})
+    # Default max_cardinality=3 -> C(4,0)+C(4,1)+C(4,2)+C(4,3) = 15 (3->4 would yield 16)
+    assert vt_set_def.name == "Set" and len(vt_set_def.domain) == 15
+    vt_list = VariableType.from_dict("ls", {"type": "List", "element_domain": ["a", "b"], "max_length": 1})
+    assert vt_list.name == "List" and vt_list.domain == ((), ("a",), ("b",))
+
+    # 2. AST Node canonical(), free_variables(), and boundary evaluate() (L346..509)
+    with pytest.raises(KeyError, match="Variable 'x' not bound"):
+        CmpLiteralNode("x", "EQUALS", 1).evaluate({})
+    assert CmpLiteralNode("s", "EQUALS", "hi").canonical() == '(s EQUALS "hi")'
+    assert CmpLiteralNode("x", "GREATER_THAN", 5).evaluate({"x": 6}) is True
+    assert CmpLiteralNode("x", "GREATER_THAN", 5).evaluate({"x": 5}) is False
+    with pytest.raises(ValueError, match="Unknown comparison operator: BAD"):
+        CmpLiteralNode("x", "BAD", 1).evaluate({"x": 1})
+
+    cp = CmpPathNode("a", "EQUALS", "b")
+    assert cp.canonical() == "(a EQUALS b)" and cp.free_variables() == {"a", "b"}
+    with pytest.raises(KeyError, match="Paths 'a' or 'b'"):
+        cp.evaluate({"a": 1})
+    with pytest.raises(KeyError, match="Paths 'a' or 'b'"):
+        cp.evaluate({"b": 1})
+    for op, eq_exp, lt_exp, gt_exp in (
+        ("EQUALS", True, False, False),
+        ("NOT_EQUALS", False, True, True),
+        ("GREATER_THAN", False, False, True),
+        ("GREATER_OR_EQUAL", True, False, True),
+        ("LESS_THAN", False, True, False),
+        ("LESS_OR_EQUAL", True, True, False),
+    ):
+        assert CmpPathNode("a", op, "b").evaluate({"a": 5, "b": 5}) is eq_exp
+        assert CmpPathNode("a", op, "b").evaluate({"a": 4, "b": 5}) is lt_exp
+        assert CmpPathNode("a", op, "b").evaluate({"a": 6, "b": 5}) is gt_exp
+    with pytest.raises(ValueError, match="Unknown comparison operator: BAD"):
+        CmpPathNode("a", "BAD", "b").evaluate({"a": 1, "b": 1})
+
+    ins = InSetNode("k", True, ("b", "a", 1))
+    assert ins.canonical() == '(k IN {1, "a", "b"})'
+    assert InSetNode("k", False, ("b", "a")).canonical() == '(k NOT_IN {"a", "b"})'
+    with pytest.raises(KeyError, match="Variable 'k' not bound"):
+        ins.evaluate({})
+
+    cc = CardCmpNode("c", "EQUALS", 2)
+    assert cc.canonical() == "(CARD(c) EQUALS 2)"
+    with pytest.raises(KeyError, match="Variable 'c' not bound"):
+        cc.evaluate({})
+    for op, eq_exp, lt_exp, gt_exp in (
+        ("EQUALS", True, False, False),
+        ("NOT_EQUALS", False, True, True),
+        ("GREATER_THAN", False, False, True),
+        ("GREATER_OR_EQUAL", True, False, True),
+        ("LESS_THAN", False, True, False),
+        ("LESS_OR_EQUAL", True, True, False),
+    ):
+        assert CardCmpNode("c", op, 2).evaluate({"c": [1, 2]}) is eq_exp
+        assert CardCmpNode("c", op, 2).evaluate({"c": [1]}) is lt_exp
+        assert CardCmpNode("c", op, 2).evaluate({"c": [1, 2, 3]}) is gt_exp
+    with pytest.raises(ValueError, match="Unknown card comparison operator: BAD"):
+        CardCmpNode("c", "BAD", 2).evaluate({"c": []})
+
+    assert NotNode(BoolLiteralNode(True)).canonical() == "NOT(TRUE)"
+    assert OrNode(()).canonical() == "FALSE"
+    assert OrNode((BoolLiteralNode(True),)).canonical() == "TRUE"
+    assert OrNode((BoolLiteralNode(True), BoolLiteralNode(False))).canonical() == "(TRUE OR FALSE)"
+
+    # 3. Token-list & string tokenize() edge cases (L621..780)
+    toks_list = tokenize([
+        "IDENT(foo)",
+        "INTEGER(42)",
+        'QUOTED_STRING("hello")',
+        "DIGIT(7)",
+        "LETTER(z)",
+        "ESCAPED_QUOTE",
+        "ESCAPED_BACKSLASH",
+        "SET_OPEN",
+        "SET_CLOSE",
+        "COMMA",
+        "LPAREN",
+        "RPAREN",
+        "FORALL",
+        "EQUALS",
+    ])
+    assert [(t.type, t.value) for t in toks_list] == [
+        (TokenType.IDENT, "foo"),
+        (TokenType.INTEGER, 42),
+        (TokenType.QUOTED_STRING, "hello"),
+        (TokenType.INTEGER, 7),
+        (TokenType.IDENT, "z"),
+        (TokenType.QUOTED_STRING, '"'),
+        (TokenType.QUOTED_STRING, "\\"),
+        (TokenType.LBRACE, "{"),
+        (TokenType.RBRACE, "}"),
+        (TokenType.COMMA, ","),
+        (TokenType.LPAREN, "("),
+        (TokenType.RPAREN, ")"),
+        (TokenType.FORALL, "FORALL"),
+        (TokenType.EQUALS, "EQUALS"),
+    ]
+    tok_kw = tokenize('NOT_IN NOT_EXISTS GREATER_OR_EQUAL LESS_OR_EQUAL GREATER_THAN LESS_THAN NOT_EQUALS EQUALS ("a\\"b\\\\c", -9) 0')
+    assert [t.type for t in tok_kw] == [
+        TokenType.NOT_IN, TokenType.NOT_EXISTS, TokenType.GREATER_OR_EQUAL, TokenType.LESS_OR_EQUAL,
+        TokenType.GREATER_THAN, TokenType.LESS_THAN, TokenType.NOT_EQUALS, TokenType.EQUALS,
+        TokenType.LPAREN, TokenType.QUOTED_STRING, TokenType.COMMA, TokenType.INTEGER, TokenType.RPAREN,
+        TokenType.INTEGER,
+    ]
+    assert tok_kw[9].value == 'a"b\\c' and tok_kw[11].value == -9 and tok_kw[13].value == 0
+    assert tokenize("ALWAYS")[0].type == TokenType.TEMPORAL
+    with pytest.raises(ValueError, match="Unrecognized token at position 0: @@@"):
+        tokenize("@@@bad")
+
+    # 4. evaluate_base + classify + map_to_gate_output matrix (L952..1260)
+    dom = {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [1, 2]}}
+    with pytest.raises(KeyError, match="Variable 'z' not defined"):
+        PredicateEvaluator.evaluate_base(PredicateEvaluator.parse("z == 1"), dom)
+
+    ev_contr = PredicateEvaluator.evaluate_base(PredicateEvaluator.parse("x == 1 AND x == 2"), dom)
+    assert ev_contr.base_result == BaseResult.UNSAT and ev_contr.satisfying_assignments_count == 0
+    ev_sat = PredicateEvaluator.evaluate_base(PredicateEvaluator.parse("x == y"), dom)
+    assert ev_sat.base_result == BaseResult.SAT and ev_sat.satisfying_assignments_count == 1
+    assert ev_sat.satisfying_witness is not None and ev_sat.evaluated_assignments >= 1
+    ev_unsat = PredicateEvaluator.evaluate_base(PredicateEvaluator.parse("x > y AND x < y"), dom)
+    assert ev_unsat.base_result == BaseResult.UNSAT and ev_unsat.satisfying_assignments_count == 0
+    assert PredicateEvaluator.evaluate_base(PredicateEvaluator.parse("x == y"), dom, budget=0).base_result == BaseResult.INCONCLUSIVE
+
+    c_varchg = PredicateEvaluator.classify(old_pred="x == 1", new_pred="z == 1", old_schema={"x": {"type": "Int", "domain": [1]}}, new_schema={"z": {"type": "Int", "domain": [1]}})
+    assert c_varchg.classification == Classification.WEAKENING and c_varchg.reason == "Variable set changed between schemas"
+    c_retype = PredicateEvaluator.classify(old_pred="x == 1", new_pred="x == TRUE", old_schema={"x": {"type": "Int", "domain": [1]}}, new_schema={"x": {"type": "Bool"}})
+    assert c_retype.classification == Classification.WEAKENING and c_retype.reason == "Variable 'x' retyped from Int to Bool"
+    c_wide = PredicateEvaluator.classify(old_pred="x == 1", new_pred="x == 1", old_schema={"x": {"type": "Int", "domain": [1]}}, new_schema={"x": {"type": "Int", "domain": [1, 2]}})
+    assert c_wide.classification == Classification.WEAKENING and c_wide.reason == "Variable 'x' domain widened"
+    assert PredicateEvaluator.classify(new_pred="(x == 1 OR x != 1)", schema=dom).classification == Classification.TAUTOLOGY
+    assert PredicateEvaluator.classify(new_pred="x == y", schema=dom, budget=0).classification == Classification.UNCLASSIFIED
+
+    # map_to_gate_output full matrix & details
+    assert map_to_gate_output(consumer="bogus").detail == "Unsupported consumer: 'bogus'"
+    assert map_to_gate_output(consumer="p3_invariant").detail == "Missing evaluation results"
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.UNCLASSIFIED), consumer="weakening_control").must_id == "PD-F1-005"
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.TAUTOLOGY), consumer="f1_adequacy").must_id == "PD-F1-004"
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.CONTRADICTORY), consumer="f1_adequacy").must_id == "PD-F1-004"
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.UNCLASSIFIED), consumer="f1_adequacy").state == GateState.BLOCKED_ON_HUMAN
+    assert "Classification 'EQUIVALENT'" in (map_to_gate_output(class_res=ClassificationEvaluation(Classification.EQUIVALENT), consumer="f1_adequacy").detail or "")
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.CONTRADICTORY), consumer="p3_invariant").must_id == "PD-CH2-020"
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.UNCLASSIFIED), consumer="p3_invariant").must_id == "PD-CH2-020"
+    assert "Classification 'WEAKENING'" in (map_to_gate_output(class_res=ClassificationEvaluation(Classification.WEAKENING), consumer="p3_invariant").detail or "")
+    assert map_to_gate_output(eval_res=BaseEvaluation(BaseResult.UNSAT, "d", 1), consumer="p3_invariant").must_id == "PD-CH2-020"
+    assert map_to_gate_output(eval_res=BaseEvaluation(BaseResult.UNSAT, "d", 1), consumer="f1_adequacy").must_id == "PD-F1-004"
+    assert map_to_gate_output(eval_res=BaseEvaluation(BaseResult.INCONCLUSIVE, "d", 1), consumer="f1_adequacy").state == GateState.BLOCKED_ON_HUMAN
+    assert map_to_gate_output(eval_res=BaseEvaluation(BaseResult.INCONCLUSIVE, "d", 1), consumer="weakening_control").state == GateState.BLOCKED_ON_HUMAN
+    assert "BaseResult 'SAT'" in (map_to_gate_output(eval_res=BaseEvaluation(BaseResult.SAT, "d", 1), consumer="weakening_control").detail or "")
+
+    # 5. PD-F2-003 / 004 / 006 & evaluate_predicate_gate (L1454..1594)
+    auth = QUALIFIED_EVALUATOR_BOUNDARY
+    assert evaluate_predicate_input(123).error == "Predicate input specification must be a mapping"  # type: ignore[arg-type]
+    with pytest.raises(KeyError, match="Variable 'z' not defined"):
+        evaluate_predicate_input({"predicate": "z == 1", "schema": dom})
+    assert evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT"}, authority="WRONG").must_id == "PD-F2-003"
+    assert evaluate_pd_f2_003_reference_evaluator_budget(
+        {"base_result": "UNSAT", "assignments_evaluated": 5, "budget_limit": 5, "complete_search": False, "satisfying_assignment_found": False},
+        authority=auth,
+    ).state == GateState.MISSING
+    assert evaluate_pd_f2_003_reference_evaluator_budget(
+        {"base_result": "UNSAT", "complete_search": False, "complete_bounded_evaluation": True}, authority=auth
+    ).detail == "UNSAT returned after complete bounded evaluation"
+    assert evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": False}, authority=auth).state == GateState.MISSING
+
+    assert evaluate_pd_f2_004_predicate_classification_domains({}, authority=auth).detail == "Missing classification"
+    assert evaluate_pd_f2_006_f2_adapter_differential_match({"adapter_outputs": ["SAT"], "reference_outputs": ["SAT"], "uses_applicable_f4_budget": True}, authority="WRONG").must_id == "PD-F2-006"
+    r06_bud = evaluate_pd_f2_006_f2_adapter_differential_match({"budget_exhausted": True, "adapter_budget_result": "SAT"}, authority=auth)
+    assert r06_bud.detail == "Budget exhausted but adapter returned 'SAT' instead of INCONCLUSIVE"
+    assert evaluate_pd_f2_006_f2_adapter_differential_match({"budget_exhausted": True, "adapter_budget_result": "INCONCLUSIVE"}, authority=auth).detail == "Adapter correctly returned INCONCLUSIVE on budget exhaustion"
+    assert evaluate_pd_f2_006_f2_adapter_differential_match({"adapter_outputs": ["SAT"], "reference_outputs": ["SAT"], "uses_applicable_f4_budget": False}, authority=auth).must_id == "PD-F2-006"
+
+    assert evaluate_predicate_gate([{"must_id": "PD-F2-003", "base_result": "INCONCLUSIVE", "budget_expired": True}], authority="WRONG").must_id == "PD-F2-001"
+    assert evaluate_predicate_gate([], authority=auth).detail == "No predicate evidence provided"
+    assert evaluate_predicate_gate(["bad"], authority=auth).detail == "Invalid evidence item"  # type: ignore[list-item]
+    assert evaluate_predicate_gate([{"must_id": "PD-F2-004", "classification": "EQUIVALENT", "domain_bounds_matched": True}], authority=auth).detail == "Predicate gate obligations satisfied"
+
