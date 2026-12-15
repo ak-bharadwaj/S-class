@@ -1093,3 +1093,36 @@ def test_predicate_evaluator_c11_ast_parser_and_gate_branches():
         [{"predicate": "FALSE", "domains": {"x": {"type": "Int", "domain": [1, 2]}}}],
         authority=QUALIFIED_EVALUATOR_BOUNDARY,
     ).state == GateState.MISSING
+
+    # Close remaining predicate_evaluator C11 testable branches
+    from sclass.product.predicate_evaluator import evaluate_pd_f2_003_reference_evaluator_budget
+
+    with pytest.raises(ValueError, match="Unrecognized token"):
+        tokenize("1abc")
+    with pytest.raises(ValueError, match="Extraneous tokens"):
+        PredicateEvaluator.parse("x == 1 y == 1")
+    with pytest.raises(KeyError):
+        PredicateEvaluator.evaluate_base(PredicateEvaluator.parse("z == 1"), {})
+
+    dom = {"x": VariableType("Int", (1, 2)), "y": VariableType("Int", (1, 2))}
+    assert PredicateEvaluator.classify(new_pred="TRUE").classification == Classification.TAUTOLOGY
+    with pytest.raises(ValueError, match="new_pred is required"):
+        PredicateEvaluator.classify(new_pred=None)
+    assert PredicateEvaluator.classify(old_pred="x == 1", new_pred="x == 1", old_schema=dom, new_schema=dom).classification == Classification.EQUIVALENT
+    assert PredicateEvaluator.classify(new_pred="FALSE", schema=dom).classification == Classification.CONTRADICTORY
+    assert PredicateEvaluator.classify(new_pred="x == 1", schema=dom).classification == Classification.UNCLASSIFIED
+    assert PredicateEvaluator.classify(old_pred="y == 1", new_pred="x == y", schema=dom, budget=1).classification == Classification.UNCLASSIFIED
+
+    assert evaluate_pd_f2_003_reference_evaluator_budget(
+        {"base_result": "INCONCLUSIVE", "budget_expired": False},
+        authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    ).state == GateState.SATISFIED
+
+    assert evaluate_predicate_input({}).outcome == EvaluationOutcome.UNVERIFIED  # L1325
+    assert evaluate_predicate_gate(
+        [
+            {"predicate": "x == 1", "schema": {"x": {"type": "Int", "domain": [1, 2]}}},
+            {"must_id": "PD-F2-003", "base_result": "INCONCLUSIVE", "budget_expired": False},
+        ],
+        authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    ).state == GateState.SATISFIED
