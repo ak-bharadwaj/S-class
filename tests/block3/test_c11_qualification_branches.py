@@ -336,6 +336,30 @@ def test_trust_keys_error_paths(tmp_path: pathlib.Path) -> None:
     assert verify_facts_row({"tag_or_commit": "tag@sha256:" + "f" * 64}, as_of="2026-12-01").immutable_commit == "sha256:" + "f" * 64
     assert verify_facts_row({"tag_or_commit": "no-hash"}, as_of="2026-12-01").immutable_commit is None
 
+    # Close remaining 8 lines of facts.py: as_of=None, obligations invalid item, advisories bad count/items, future retrieved_at, bad first_release_date/release_date
+    assert verify_facts_row({}, as_of=None).verdict == FactsVerdict.BLOCKED
+    r_f_bad = verify_facts_row(
+        {
+            "tool_id": "t1",
+            "source_url": "https://example.com",
+            "retrieved_at": "2099-01-01",
+            "repo": "o/r",
+            "tag_or_commit": "v1",
+            "license_spdx": "MIT",
+            "obligations": [123],
+            "publisher": "pub",
+            "advisories": {"count": -1, "items": "not-list"},
+            "archived": False,
+            "first_release_date": "bad-date",
+            "release_date": "bad-date",
+            "version": "1.0.0",
+            "lock_hashes": {"a==1.0": "b" * 64},
+        },
+        as_of="2026-12-01",
+    )
+    assert r_f_bad.verdict == FactsVerdict.BLOCKED
+    assert "FUTURE_RETRIEVED_AT" in r_f_bad.reasons and "INVALID_ADVISORIES_SCHEMA" in r_f_bad.reasons
+
     assert verify_facts_row({}, freshness_days=0).verdict == FactsVerdict.BLOCKED
     assert verify_facts_row({}, as_of="not-a-date").verdict == FactsVerdict.BLOCKED
     assert verify_facts_row(

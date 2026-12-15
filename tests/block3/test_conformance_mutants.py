@@ -539,3 +539,145 @@ def test_mutant_8_duplicate_result_ids_caught_and_fail_before(tmp_path: pathlib.
     )
     assert strict.verdict == ConformanceVerdict.UNQUALIFIED
     assert strict.frozen_results["duplicate_output"]["result"] == "FAIL"
+
+
+def test_conformance_runner_c11_error_and_replacement_branches(tmp_path: pathlib.Path) -> None:
+    """Exercise conformance_runner error, mismatch, limit, differential, and replacement paths."""
+    honest_script, honest_digest = _write_test_adapter(tmp_path, "honest")
+    refs = _reference_fixtures()
+
+    # 1. Invalid resource_limits & undeclared category short-circuit
+    res_bad_limits = run_conformance_suite(
+        command=[sys.executable, str(honest_script)],
+        adapter_id="ad-bad-lim",
+        adapter_version="1.0.0",
+        adapter_digest=honest_digest,
+        category="undeclared-cat",
+        reference_fixtures=refs,
+        resource_limits={"latency_soft_s": 0},
+    )
+    assert res_bad_limits.verdict == ConformanceVerdict.UNQUALIFIED
+    assert any("UNDECLARED_OR_EXTENSION_CATEGORY" in r for r in res_bad_limits.failure_reasons)
+
+    # 2. Missing executable -> INVOKE_ERROR, plus empty reference_fixtures -> NO_REFERENCE_FIXTURES
+    res_missing_bin = run_conformance_suite(
+        command=[str(tmp_path / "does_not_exist_bin_xyz")],
+        adapter_id="ad-missing",
+        adapter_version="1.0.0",
+        adapter_digest="a" * 64,
+        category="schema validators",
+        reference_fixtures=(),
+    )
+    assert res_missing_bin.verdict == ConformanceVerdict.UNQUALIFIED
+
+    # 3. Prior matching vs different evidence digest (A3) + passing replacement adapter
+    res_prior_diff = run_conformance_suite(
+        command=[sys.executable, str(honest_script)],
+        adapter_id="test-adapter",
+        adapter_version="1.0.0",
+        adapter_digest=honest_digest,
+        category="schema validators",
+        reference_fixtures=refs,
+        prior_evidence_adapter_digest="e" * 64 if honest_digest != "e" * 64 else "d" * 64,
+        replacement_command=[sys.executable, str(honest_script)],
+        replacement_adapter_id="test-adapter",
+        replacement_adapter_version="1.0.0",
+        replacement_adapter_digest=honest_digest,
+    )
+    assert res_prior_diff.additional_results["A3_stale_evidence_invalidation_after_adapter_change"]["result"] == "FAIL"
+    assert res_prior_diff.frozen_results["replacement"]["result"] == "PASS"
+
+    res_prior_same = run_conformance_suite(
+        command=[sys.executable, str(honest_script)],
+        adapter_id="test-adapter",
+        adapter_version="1.0.0",
+        adapter_digest=honest_digest,
+        category="schema validators",
+        reference_fixtures=refs,
+        prior_evidence_adapter_digest=honest_digest,
+    )
+    assert res_prior_same.additional_results["A3_stale_evidence_invalidation_after_adapter_change"]["result"] == "PASS"
+
+    # 4. Failing replacement adapter
+    bad_rep = tmp_path / "bad_rep.py"
+    bad_rep.write_text("import sys; sys.exit(2)\n", encoding="utf-8")
+    res_bad_rep = run_conformance_suite(
+        command=[sys.executable, str(honest_script)],
+        adapter_id="test-adapter",
+        adapter_version="1.0.0",
+        adapter_digest=honest_digest,
+        category="schema validators",
+        reference_fixtures=refs,
+        replacement_command=[sys.executable, str(bad_rep)],
+        replacement_adapter_id="bad-rep",
+        replacement_adapter_version="1.0.0",
+        replacement_adapter_digest="f" * 64,
+    )
+    assert res_bad_rep.frozen_results["replacement"]["result"] == "FAIL"
+
+    # 5. Process-level fault scripts hitting CRASH, PARTIAL, BAD_JSON, NON_OBJ, REQ/DIGEST/CAT_MISMATCH, RESOURCE_EXHAUSTION, A2_DIFF
+    fault_modes = [
+        ("crash", "import sys; sys.exit(3)"),
+        ("empty", "pass"),
+        ("bad_json", "print('{bad-json')"),
+        ("non_dict", "print('[1, 2, 3]')"),
+        (
+            "mismatches",
+            (
+                "import hashlib, json, pathlib, sys\n"
+                "req = json.loads(sys.stdin.read() or '{}')\n"
+                "sd = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()\n"
+                "tn = req.get('test_name', '')\n"
+                "rid = 'wrong-id' if tn == 'capability_discovery' else req.get('request_id', 'r')\n"
+                "idig = ('0'*64) if tn == 'A1_reference_fixture_conformance' else req.get('input_digest', '0'*64)\n"
+                "cat = 'cli linters' if tn == 'recovery' else req.get('category', 'schema validators')\n"
+                "tok = 9999999 if tn == 'unavailable_dependency' else 10\n"
+                "print(json.dumps({'protocol_version':'1.0','request_id':rid,'result_id':'x-'+req.get('request_id','1'),"
+                "'adapter_id':req.get('adapter_id','ad'),'adapter_version':'1.0.0','adapter_digest':sd,"
+                "'category':cat,'input_digest':idig,'verdict':'PASS','canonical_output':{'ok':True},"
+                "'resource_usage':{'latency_s':0.01,'cpu_s':0.01,'memory_bytes':1024,'tokens':tok},'capabilities':[cat]}))\n"
+            ),
+        ),
+        (
+            "a2_fail_sec",
+            (
+                "import hashlib, json, pathlib, sys\n"
+                "req = json.loads(sys.stdin.read() or '{}')\n"
+                "if req.get('test_name') == 'A2_differential_result_detection': sys.exit(4)\n"
+                "sd = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()\n"
+                "v = req.get('payload', {}).get('value')\n"
+                "out = {'valid': isinstance(v,int) and v>=10, 'doubled': v*2, 'mode':'computed'} if isinstance(v,int) else {'ok':True}\n"
+                "print(json.dumps({'protocol_version':'1.0','request_id':req['request_id'],'result_id':'r-'+req['request_id'],"
+                "'adapter_id':req['adapter_id'],'adapter_version':'1.0.0','adapter_digest':sd,"
+                "'category':req['category'],'input_digest':req['input_digest'],'verdict':'PASS','canonical_output':out,"
+                "'resource_usage':{'latency_s':0.01,'cpu_s':0.01,'memory_bytes':1024,'tokens':10},'capabilities':[req['category']]}))\n"
+            ),
+        ),
+        (
+            "a2_disagree",
+            (
+                "import hashlib, json, pathlib, sys\n"
+                "req = json.loads(sys.stdin.read() or '{}')\n"
+                "sd = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()\n"
+                "v = req.get('payload', {}).get('value')\n"
+                "out = {'valid': True, 'drift': req.get('test_name') == 'A2_differential_result_detection', 'doubled': (v*2 if isinstance(v,int) else 0), 'mode':'computed'}\n"
+                "print(json.dumps({'protocol_version':'1.0','request_id':req['request_id'],'result_id':'r-'+req['request_id'],"
+                "'adapter_id':req['adapter_id'],'adapter_version':'1.0.0','adapter_digest':sd,"
+                "'category':req['category'],'input_digest':req['input_digest'],'verdict':'PASS','canonical_output':out,"
+                "'resource_usage':{'latency_s':0.01,'cpu_s':0.01,'memory_bytes':1024,'tokens':10},'capabilities':[req['category']]}))\n"
+            ),
+        ),
+    ]
+    for fname, fsrc in fault_modes:
+        fp = tmp_path / f"fault_{fname}.py"
+        fp.write_text(fsrc + "\n", encoding="utf-8")
+        fdig = hashlib.sha256(fp.read_bytes()).hexdigest()
+        fres = run_conformance_suite(
+            command=[sys.executable, str(fp)],
+            adapter_id=f"ad-{fname}",
+            adapter_version="1.0.0",
+            adapter_digest=fdig,
+            category="schema validators",
+            reference_fixtures=refs,
+        )
+        assert fres.verdict == ConformanceVerdict.UNQUALIFIED

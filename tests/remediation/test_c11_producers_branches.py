@@ -57,13 +57,37 @@ def test_b2_producers_schema_and_validation_fail_closed_branches(tmp_path: pathl
     auth = test_only_registry_authority()
     state, _ = _make_canonical_state("ws-b2-c11")
 
-    # b2_cache_f1_f4: exercise PD-F1-005 structural diff (missing key, lowered min) via public producer
+    # b2_cache_f1_f4: exercise PD-F1-005 structural diff (missing key, lowered min, preserved min) via public producer
     assert produce_pd_f1_005(
-        ContractVerificationBundle({"a": 1}, True, confirmed_artifact={"a": 1, "b": 2}),
+        ContractVerificationBundle(
+            {"artifact_class": "data", "contract": {"a": 1}, "positive": [1], "negative": [0], "proposed": {"a": 1}},
+            True,
+            confirmed_artifact={"a": 1, "b": 2},
+        ),
         authority=auth,
     ).state == GateState.BLOCKED_ON_HUMAN
     assert produce_pd_f1_005(
-        ContractVerificationBundle({"min": 3}, True, confirmed_artifact={"min": 5}),
+        ContractVerificationBundle(
+            {"artifact_class": "data", "contract": {"min": 3}, "positive": [1], "negative": [0], "proposed": {"min": 3}},
+            True,
+            confirmed_artifact={"min": 5},
+        ),
+        authority=auth,
+    ).state == GateState.BLOCKED_ON_HUMAN
+    assert produce_pd_f1_005(
+        ContractVerificationBundle(
+            {"artifact_class": "data", "contract": {"min": 8}, "positive": [1], "negative": [0], "proposed": {"min": 8}},
+            True,
+            confirmed_artifact={"min": 5},
+        ),
+        authority=auth,
+    ).state == GateState.SATISFIED
+    assert produce_pd_f1_005(
+        ContractVerificationBundle(
+            {"artifact_class": "data", "contract": {"min": 8}, "positive": [1], "negative": [0], "proposed": "non-mapping"},
+            True,
+            confirmed_artifact={"min": 5},
+        ),
         authority=auth,
     ).state == GateState.BLOCKED_ON_HUMAN
 

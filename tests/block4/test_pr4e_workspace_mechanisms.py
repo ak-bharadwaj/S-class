@@ -13,6 +13,7 @@ for _p in (REPO_ROOT, REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME", RE
         sys.path.insert(0, str(_p))
 
 import sclass_runtime_v6_0_1 as R  # noqa: E402
+import sclass_semantics_v6_0_1 as S  # noqa: E402
 from sclass.product.gate import GateState  # noqa: E402
 from sclass.product.registry import ProductReleaseVerdict, evaluate  # noqa: E402
 from sclass.product.workspace_producers import (  # noqa: E402
@@ -25,8 +26,10 @@ from sclass.product.workspace_producers import (  # noqa: E402
     ParallelWorkMergeCoordinator,
     WorkspacePromotionManager,
     capture_workspace_manifest,
+    evaluate_prevention_boundary_gate,
     observe_git_snapshot_delta_and_check_scope,
 )
+from sclass.workers.harness import PatchAgentWorker  # noqa: E402
 from tools.workspace_isolation import run_bwrap_ro_test_input_isolation  # noqa: E402
 from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
 from tests.helpers.test_boundary import check_delegated_cgroup_v2_available  # noqa: E402
@@ -465,3 +468,70 @@ def test_workspace_producers_c11_error_and_merge_conflict_branches(tmp_path: pat
     idx = AstRepositoryIntelligenceIndex(repo)
     disc = idx.build_index()
     assert disc["files_total"] > disc["files_indexed"]
+
+    # evaluate_prevention_boundary_gate with authority=None, SATISFIED, and BLOCKED
+    boundary = R.LinuxExecutionBoundary(repo)
+    worker = PatchAgentWorker(boundary=boundary)
+    b_ctx = S.BoundaryContext(
+        boundary_id="ctx-1",
+        isolation=S.IsolationLevel.CONTAINER,
+        workspace_handle_id="ws-h-1",
+        fencing_token=1,
+    )
+    b_res = R.BoundaryRunResult(
+        isolation=R.BoundaryIsolation.BUBBLEWRAP,
+        returncode=0,
+        stdout=b"",
+        stderr=b"",
+        timed_out=False,
+        duration_ms=1,
+    )
+    g_noauth = evaluate_prevention_boundary_gate(worker, b_ctx, b_res)
+    assert g_noauth["action_result"] == "SATISFIED" and g_noauth["gate_output"] is None
+    g_ok = evaluate_prevention_boundary_gate(worker, b_ctx, b_res, authority=auth)
+    assert g_ok["action_result"] == "SATISFIED" and g_ok["gate_output"].state is GateState.SATISFIED
+    g_blk = evaluate_prevention_boundary_gate(worker, None, None, is_native_ide_activity=True, authority=auth)
+    assert g_blk["action_result"] == "BLOCKED" and g_blk["gate_output"].state is GateState.MISSING
+
+    # Unborn git repo fails _head_commit; conflicting READY promotion fails merge; empty staged rollback fails commit
+    unborn = tmp_path / "unborn_repo"
+    unborn.mkdir()
+    _git(unborn, "init")
+    with pytest.raises(RuntimeError, match="git rev-parse HEAD failed"):
+        WorkspacePromotionManager(unborn).promote_with_rollback_evidence(
+            "cand", "0" * 40, target_verified=True, release_verdict=ProductReleaseVerdict.READY, rollback_dir=tmp_path / "rb_unborn", authority=auth
+        )
+
+    # Create conflicting branch br-conflict from base_commit vs diverged main so merge --no-ff fails inside promote_with_rollback_evidence
+    _git(repo, "checkout", "-b", "br-conflict", base_commit)
+    (repo / "src" / "app.py").write_text("def add(x, y): return x + y + 777\n", encoding="utf-8")
+    _git(repo, "add", "src/app.py")
+    _git(repo, "commit", "-m", "conflict branch")
+    _git(repo, "checkout", "master" if _git(repo, "branch", "--list", "master") else "main")
+    (repo / "src" / "app.py").write_text("def add(x, y): return x + y + 99\n", encoding="utf-8")
+    _git(repo, "add", "src/app.py")
+    _git(repo, "commit", "-m", "main diverge")
+    div_head = _git(repo, "rev-parse", "HEAD")
+    with pytest.raises(RuntimeError, match="Promotion merge failed"):
+        mgr.promote_with_rollback_evidence(
+            "br-conflict", div_head, target_verified=True, release_verdict=ProductReleaseVerdict.READY, rollback_dir=tmp_path / "rb_conflict", authority=auth
+        )
+
+    # Valid patch applies cleanly, then empty user.name/user.email makes git commit fail in rollback_from_evidence (L197)
+    _git(repo, "merge", "--abort") if (repo / ".git" / "MERGE_HEAD").exists() else None
+    (repo / "src" / "extra.txt").write_text("before\n", encoding="utf-8")
+    _git(repo, "add", "src/extra.txt")
+    _git(repo, "commit", "-m", "add extra")
+    (repo / "src" / "extra.txt").write_text("after\n", encoding="utf-8")
+    valid_patch = tmp_path / "valid_rb.patch"
+    valid_patch.write_bytes(
+        subprocess.run(
+            ["git", "-c", "core.hooksPath=/dev/null", "diff"],
+            cwd=str(repo), capture_output=True, check=True,
+        ).stdout,
+    )
+    _git(repo, "checkout", "--", "src/extra.txt")
+    _git(repo, "config", "user.name", "")
+    _git(repo, "config", "user.email", "")
+    with pytest.raises(RuntimeError, match="Rollback commit failed"):
+        mgr.rollback_from_evidence({"rollback_patch_path": str(valid_patch)})

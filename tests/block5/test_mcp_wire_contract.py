@@ -658,11 +658,29 @@ def test_wi121_three_musts_producers_positive_negative_and_twins(tmp_path: pathl
 
 def test_wire_schemas_and_session_c11_validation_branches(tmp_path: pathlib.Path) -> None:
     """Cover remaining request/response schema caps, detect_transport_authority_claim list recursion, and SessionRegistry validation."""
+    # wire/session.py: list/tuple recursion & all 8 TRANSPORT_AUTHORITY_CLAIM_KEYS + frozen SessionBindingRecord + open_session or->and
+    from dataclasses import FrozenInstanceError
     from sclass.guidance.provenance import StateBindingProvenance
-    from sclass.mcp.wire.session import SessionRegistry
+    from sclass.mcp.wire.session import SessionRegistry, TRANSPORT_AUTHORITY_CLAIM_KEYS
 
-    # wire/session.py: list/tuple recursion in detect_transport_authority_claim (L47)
-    assert "phase_status" in (detect_transport_authority_claim([{"phase_status": "COMPLETE"}]) or "")
+    assert len(TRANSPORT_AUTHORITY_CLAIM_KEYS) == 8
+    for auth_key in (
+        "phase_status",
+        "approved",
+        "approval",
+        "canonical_approval",
+        "canonical_phase_status",
+        "authority_override",
+        "transport_claims_canonical_authority",
+        "state_binding_override",
+    ):
+        det = detect_transport_authority_claim({auth_key.upper(): True})
+        assert det is not None and "Transport metadata key" in det and auth_key.upper() in det and "cannot claim canonical authority" in det
+
+    assert detect_transport_authority_claim([{"ok": 1}, "safe"]) is None
+    assert "phase_status" in (detect_transport_authority_claim([{"ok": 1}, {"phase_status": "COMPLETE"}]) or "")
+    nested_det = detect_transport_authority_claim({"safe": {"nested_ok": True}, "nested_bad": {"approved": True}})
+    assert nested_det is not None and "approved" in nested_det
 
     state, lineage = _make_canonical_state("ws-c11-sess")
     from sclass.guidance.provenance import resolve_state_binding_provenance
@@ -675,7 +693,19 @@ def test_wire_schemas_and_session_c11_validation_branches(tmp_path: pathlib.Path
         detail="blocked",
     )
     reg = SessionRegistry()
-    with pytest.raises(ValueError, match="BLOCKED"):
+    valid_rec = reg.open_session(
+        principal_ref="human-dev-1",
+        task_ref="T1",
+        target_snapshot_ref="sha256:" + "1" * 64,
+        requested_capabilities=("status",),
+        provenance=prov_ok,
+        pinned_skill_digests=("sha256:" + "2" * 64,),
+        pinned_pack_digests=("sha256:" + "3" * 64,),
+    )
+    with pytest.raises(FrozenInstanceError):
+        valid_rec.task_ref = "mutated"  # type: ignore[misc]
+
+    with pytest.raises(ValueError, match="Cannot bind session.*TEST_BLOCK"):
         reg.open_session(
             principal_ref="human-dev-1",
             task_ref="T1",
@@ -685,6 +715,21 @@ def test_wire_schemas_and_session_c11_validation_branches(tmp_path: pathlib.Path
             pinned_skill_digests=("sha256:" + "2" * 64,),
             pinned_pack_digests=("sha256:" + "3" * 64,),
         )
+    for bad_prov in (
+        StateBindingProvenance(status="SOURCED", workspace_id="ws-c11-sess", binding=prov_ok.binding, binding_digest=None),
+        StateBindingProvenance(status="SOURCED", workspace_id="ws-c11-sess", binding=None, binding_digest="sha256:" + "1" * 64),
+        StateBindingProvenance(status="BLOCKED", workspace_id="ws-c11-sess", binding=prov_ok.binding, binding_digest="sha256:" + "1" * 64),
+    ):
+        with pytest.raises(ValueError):
+            reg.open_session(
+                principal_ref="human-dev-1",
+                task_ref="T1",
+                target_snapshot_ref="sha256:" + "1" * 64,
+                requested_capabilities=("status",),
+                provenance=bad_prov,
+                pinned_skill_digests=("sha256:" + "2" * 64,),
+                pinned_pack_digests=("sha256:" + "3" * 64,),
+            )
     with pytest.raises(ValueError, match="non-empty"):
         reg.open_session(
             principal_ref="human-dev-1",
@@ -919,5 +964,39 @@ def test_wire_handlers_c11_validation_and_error_branches(tmp_path: pathlib.Path)
             governing_budget_lineage_id=lineage.lineage_id,
         )
         assert st_ok.envelope["result"] == "OK"
+
+        # 7. status with valid cursor "<offset>:<query_digest>" + seeded obligation in state -> hits L1010, L1015-1016
+        import hashlib as _hl
+        q_dig = f"sha256:{_hl.sha256(canonical_json_bytes({'task_ref': 'T1', 'principal_ref': 'human-dev-1'})).hexdigest()}"
+        obl_obj = S.Obligation("obl-c11", "obj-1", 1, "desc", S.ObligationKind.FUNCTIONAL, S.RiskTier.LOW, S.ObligationStatus.PENDING, frozenset(), "ac-1", None)
+        state_with_obl = S.replace(state, obligations=state.obligations.add(obl_obj))
+        st_cur_ok = router.handle_request(
+            _make_envelope("status", {"cursor": f"0:{q_dig}", "task_ref": "T1", "page_size": 10}, request_id="req-st-curok", idempotency_key="ik-c11-st-curok"),
+            canonical_state=state_with_obl,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert st_cur_ok.envelope["result"] == "OK"
+        assert router.get_resource(st_cur_ok.envelope["resource_refs"][0])["items"][0]["obligation_id"] == "obl-c11"
+
+        # 8. failure_report exceeding max_retries hits RETRY_BUDGET_EXHAUSTED (L849-850)
+        rb_db = tmp_path / "rb_exhaust.sqlite"
+        _seed_store_with_retry_budget(rb_db, ws_id="ws-rb-c11")
+        rb_router = MCPWireRouter(db_path=rb_db, workspace_id="ws-rb-c11", transport_db_path=tmp_path / "trb.sqlite")
+        try:
+            for r_idx in range(3):
+                out_rb = rb_router.handle_request(
+                    _make_envelope(
+                        "failure_report",
+                        {"failure_fingerprint_inputs": ["pytest", f"e-{r_idx}"], "task_ref": "TASK-10", "adapter_result_ref": "res-1"},
+                        request_id=f"req-rb-{r_idx}",
+                        idempotency_key=f"ik-rb-{r_idx}",
+                    ),
+                    canonical_state=state,
+                    governing_budget_lineage_id=lineage.lineage_id,
+                )
+            assert out_rb.envelope["result"] == "BLOCKED"
+            assert out_rb.envelope["error"]["code"] == "RESOURCE_LIMIT"
+        finally:
+            rb_router.close()
     finally:
         router.close()

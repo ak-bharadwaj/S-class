@@ -49,7 +49,7 @@ def test_topological_ordering_independent_of_input_order() -> None:
 def test_cycle_detection_raises_value_error() -> None:
     nodes = ["A", "B"]
     cycle_edges = [("A", "B"), ("B", "A")]
-    with pytest.raises(ValueError, match="Dependency cycle detected in graph"):
+    with pytest.raises(ValueError, match=r"Dependency cycle detected in graph: sorted 0 of 2 nodes"):
         MonotonicInvalidationGraph(nodes, cycle_edges)
 
 
@@ -155,9 +155,55 @@ def test_invalidation_idempotent_update_and_revalidation_paths() -> None:
     # Stale target when caller is same/earlier phase hits get_valid_result -> MISSING
     miss = g.attempt_later_phase_revalidate("P0", "P0")
     assert miss.state == GateState.MISSING
+    assert miss.must_id == "PD-CH2-003"
+    assert miss.detail == "stale target"
+    assert miss.failures == []
+
+    # Later phase attempting to revalidate stale earlier/unlisted phase hits strict detail & failures
+    later_miss = g.attempt_later_phase_revalidate("P0", "P1")
+    assert later_miss.state == GateState.MISSING
+    assert later_miss.must_id == "PD-CH2-003"
+    assert later_miss.detail == "Later phase cannot revalidate stale earlier phase"
+    assert later_miss.failures == ["MISSING[PD-CH2-003]"]
+
+    # Default phase_order=0 < caller phase_order=1 -> hits c_phase > t_phase; unlisted caller=0 == 0 -> stale target
+    g_unlisted = MonotonicInvalidationGraph(["U0", "P1"], [("U0", "P1")], phase_order={"P1": 1})
+    unlisted_miss = g_unlisted.attempt_later_phase_revalidate("U0", "P1")
+    assert unlisted_miss.failures == ["MISSING[PD-CH2-003]"]
+    assert g_unlisted.attempt_later_phase_revalidate("U0", "U_CALLER_MISSING").detail == "stale target"
+
+    # Exact canonical input_digest computation + edge ignoring + CachedGateRecord frozen default + incremental eval_count=0
+    from dataclasses import FrozenInstanceError
+    import json
+    from sclass.product.invalidation import CachedGateRecord
+
+    rec_def = CachedGateRecord("N", "D", GateOutput(state=GateState.SATISFIED))
+    assert rec_def.stale is False
+    with pytest.raises(FrozenInstanceError):
+        rec_def.stale = True  # type: ignore[misc]
+
+    g_edge = MonotonicInvalidationGraph(["P0", "P1"], [("P0", "P1"), ("P0", "NOPE"), ("NOPE", "P1")], phase_order={"P0": 0, "P1": 1})
+    g_edge.update_identity("P0", "d0")
+    g_edge.update_identity("P1", "d1")
+    seen_digs: dict[str, str] = {}
+
+    def _rec_eval(nid: str, dig: str, _po: dict[str, GateOutput]) -> GateOutput:
+        seen_digs[nid] = dig
+        return GateOutput(state=GateState.SATISFIED)
+
+    _, c1 = g_edge.evaluate_incremental(_rec_eval)
+    assert c1 == 2
+    expected_p0 = hashlib.sha256(json.dumps({"node_id": "P0", "identity": "d0", "parents": {}}, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    expected_p1 = hashlib.sha256(json.dumps({"node_id": "P1", "identity": "d1", "parents": {"P0": "d0"}}, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    assert seen_digs["P0"] == expected_p0
+    assert seen_digs["P1"] == expected_p1
+    _, c2 = g_edge.evaluate_incremental(_rec_eval)
+    assert c2 == 0
 
     # After incremental evaluation, fresh target returns cached SATISFIED and repeat update is a no-op
-    g.evaluate_incremental(_eval_node)
+    g.update_identity("P1", "d1")
+    _, g_c1 = g.evaluate_incremental(_eval_node)
+    assert g_c1 == 2
     assert g.update_identity("P0", "d0") == set()
     fresh = g.attempt_later_phase_revalidate("P0", "P0")
     assert fresh.state == GateState.SATISFIED

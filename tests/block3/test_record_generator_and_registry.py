@@ -17,6 +17,7 @@ from sclass.product.registry import evaluate
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.qualification.adapter_registry import (
     has_qualified_adapter_for_must,
+    is_adapter_qualified,
     load_qualified_adapters,
     register_qualified_adapter,
     write_empty_registry,
@@ -420,3 +421,55 @@ def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path
             store_path=store,
             trusted_keys_path=tk["trusted_keys_path"],
         ) == (True, "QUALIFIED")
+        assert has_qualified_adapter_for_must(
+            "PD-CH9-007",
+            adapter_ref={"adapter_id": "ripgrep", "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"},
+            store_path=store,
+            trusted_keys_path=tk["trusted_keys_path"],
+        ) == (False, "ENGINE_NOT_QUALIFIED")
+
+        # 7. is_adapter_qualified mismatch branches + bad registry_digest type + DROPPED/invalid registration errors
+        assert is_adapter_qualified("ripgrep", adapter_digest="4" * 64, store_path=store) is False
+        assert is_adapter_qualified("ripgrep", category="schema validators", store_path=store) is False
+        bad_reg = tmp_path / "bad_digest_type.json"
+        bad_reg.write_text('{"schema_version": "1.0", "adapters": {}, "registry_digest": 123}', encoding="utf-8")
+        assert load_qualified_adapters(bad_reg) == {}
+
+        with pytest.raises(ValueError, match="Invalid qualification record"):
+            register_qualified_adapter(
+                store_path=store,
+                adapter_id="bad-rec",
+                adapter_version="1.0.0",
+                adapter_digest=adapter_dig,
+                category="schema validators",
+                qualification_record_ref="records/bad.json",
+                qualification_record={"broken": True},
+                approval_set=ctx["approval_set"],
+                approval_context=ctx["approval_context"],
+                **tk,
+            )
+
+        dropped_rec = generate_qualification_record(
+            tool_id="ripgrep",
+            category="repository-intelligence / symbol resolution",
+            as_of="2026-11-26",
+            facts_result=facts,
+            sandbox_result=sbx,
+            conformance_result=conf,
+            field_values=field_vals,
+            field_evidence_refs={k: ev_ref for k in field_vals},
+            dropped=True,
+        )
+        with pytest.raises(ValueError, match="DROPPED"):
+            register_qualified_adapter(
+                store_path=store,
+                adapter_id="ripgrep-dropped",
+                adapter_version="1.4.1",
+                adapter_digest=adapter_dig,
+                category="repository-intelligence / symbol resolution",
+                qualification_record_ref="records/dropped.json",
+                qualification_record=dropped_rec,
+                approval_set=ctx["approval_set"],
+                approval_context=ctx["approval_context"],
+                **tk,
+            )

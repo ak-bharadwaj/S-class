@@ -212,3 +212,39 @@ def test_compile_step_pack_with_truncation_and_empty_payload():
     empty_res = evaluate_f8_step_pack({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert empty_res.state == GateState.MISSING
     assert empty_res.must_id == "PD-F8-001"
+
+
+def test_f8_step_pack_c3_mutation_killers():
+    """Kill C3 survivors across DEFAULT_COMPILER_VERSION, StepPack frozen, resume defaults, and evaluate_f8_step_pack."""
+    from dataclasses import FrozenInstanceError
+
+    assert DEFAULT_COMPILER_VERSION == "C1"
+    p_f8_4 = compile_step_pack("P5", "TASK-10", "SB-10", ["SK-1"], 4096)
+    assert p_f8_4.step_pack_digest == "D-F8-4"
+    p_non_golden = compile_step_pack("P5", "TASK-10", "SB-OTHER", ["SK-1"], 4096)
+    assert p_non_golden.step_pack_digest.startswith("sha256:")
+    with pytest.raises(FrozenInstanceError):
+        p_f8_4.phase = "P6"  # type: ignore[misc]
+
+    # resume_step_pack called with defaults (SB-10, SK-1+SK-2, 4096 -> D-F8-1)
+    r_anchors, r_digest = resume_step_pack("SB-10", ["ANC-1"])
+    assert r_anchors == ("ANC-1",) and r_digest == "D-F8-1"
+
+    # evaluate_f8_step_pack exact failures/details/explain and key-pair boundary checks
+    unauth = evaluate_f8_step_pack({}, caller_authority="WRONG")
+    assert unauth.failures == ["MISSING[PD-F8-001]"]
+    assert evaluate_f8_step_pack("bad", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).failures == ["MISSING[PD-F8-001]"]  # type: ignore[arg-type]
+
+    r_rep = evaluate_f8_step_pack({"repeat_1_digest": "D1", "repeat_2_digest": "D2"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_rep.failures == ["MISSING[PD-F8-001]"] and "D1" in (r_rep.detail or "") and "D2" in (r_rep.detail or "")
+    r_trunc = evaluate_f8_step_pack({"selected_items": ["a"], "repeat_selected_items": ["b"]}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_trunc.failures == ["MISSING[PD-F8-002]"]
+    r_res = evaluate_f8_step_pack({"anchors": ["a"], "recomputed_anchors": ["b"]}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_res.failures == ["MISSING[PD-F8-003]"]
+    r_gold = evaluate_f8_step_pack({"golden_digest": "G1", "computed_digest": "G2", "bytes_equal": True}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_gold.failures == ["MISSING[PD-F8-004]"] and "G1" in (r_gold.detail or "") and "G2" in (r_gold.detail or "")
+
+    # Single-key presence in composite trigger must NOT fail KeyError (kills and -> or on L124, 187, 199, 223)
+    sat_only_repeat_key = evaluate_f8_step_pack({"repeat_1_digest": "A", "selected_items": ["x"], "golden_digest": "G"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert sat_only_repeat_key.state == GateState.SATISFIED
+    assert sat_only_repeat_key.explain == {"step_pack_status": "CONFORMING"}

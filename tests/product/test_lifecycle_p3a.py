@@ -257,3 +257,46 @@ def test_p3a_composite_gate_short_circuits_per_invariant():
         out = evaluate_p3a_gate(dict(base, **patch), authority=AUTH)
         assert out.state != GateState.SATISFIED
         assert out.must_id == expected_must
+
+
+def test_lifecycle_p3a_c3_mutation_killers():
+    """Kill remaining C3 survivors on detail interpolation, empty components early return, and composite failures."""
+    # Check interpolated IDs/names and 'unknown' fallback in detail
+    r13 = evaluate_pd_ch2_013_requirement_coverage([{"semantic_coverage": False}], authority=AUTH)
+    assert "unknown" in (r13.detail or "")
+    r13_id = evaluate_pd_ch2_013_requirement_coverage([{"id": "REQ-Z", "semantic_coverage": False}], authority=AUTH)
+    assert "REQ-Z" in (r13_id.detail or "")
+
+    r14 = evaluate_pd_ch2_014_domain_invariants([{}], authority=AUTH)
+    assert "unknown" in (r14.detail or "")
+    r14_n = evaluate_pd_ch2_014_domain_invariants([{"name": "Ord"}], authority=AUTH)
+    assert "Ord" in (r14_n.detail or "")
+
+    r15_miss = evaluate_pd_ch2_015_architecture_provenance([{}], authority=AUTH)
+    assert "unknown" in (r15_miss.detail or "")
+    r15_prov = evaluate_pd_ch2_015_architecture_provenance([{"name": "SvcA", "provenance": {"extra": 1}}], authority=AUTH)
+    assert "SvcA" in (r15_prov.detail or "")
+
+    r16 = evaluate_pd_ch2_016_dependency_relationships([{"source": "S1", "destination": "D1"}], [], authority=AUTH)
+    assert "S1" in (r16.detail or "") and "D1" in (r16.detail or "")
+
+    r17 = evaluate_pd_ch2_017_domain_model_substance({"entities": [{}]}, authority=AUTH)
+    assert "unknown" in (r17.detail or "")
+    r17_n = evaluate_pd_ch2_017_domain_model_substance({"entities": [{"name": "EntQ"}]}, authority=AUTH)
+    assert "EntQ" in (r17_n.detail or "")
+
+    # Early return on empty components MUST reject even when interactions exist
+    r18 = evaluate_pd_ch2_018_architecture_record_substance({"components": [], "interactions": ["I1"]}, authority=AUTH)
+    assert r18.state == GateState.MISSING and r18.must_id == "PD-CH2-018"
+
+    # Composite unauthorized exact must_id & failures + empty dict defaults short-circuiting properly
+    unauth = evaluate_p3a_gate({}, authority=None)
+    assert unauth.must_id == "PD-CH2-013"
+    assert set(unauth.failures) == {
+        "MISSING[PD-CH2-013]",
+        "MISSING[PD-CH2-014]",
+        "MISSING[PD-CH2-015]",
+        "MISSING[PD-CH2-016]",
+        "MISSING[PD-CH2-017]",
+        "MISSING[PD-CH2-018]",
+    }

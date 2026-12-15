@@ -311,3 +311,35 @@ def test_p7_qualified_adapters_failed_reruns_and_short_circuits():
             out = evaluate_p7_gate(dict(base, **patch), authority=AUTH)
             assert out.state != GateState.SATISFIED
             assert out.must_id == expected_must
+
+
+def test_lifecycle_p7_c3_mutation_killers():
+    """Kill C3 survivors on PD-CH2-042 authority/isinstance, PD-CH2-044 default, PD-CH2-050 detail, and composite failures."""
+    # Unauthorized PD-CH2-042 MUST fail even when adapter is qualified and is_f10_qualified=True
+    unauth_042 = evaluate_pd_ch2_042_adapter_qualification("ad", True, qualified_adapters={"ad"}, authority="WRONG")
+    assert unauth_042.state == GateState.MISSING and unauth_042.must_id == "PD-CH2-042"
+    # Non-str adapter_name with in-set would fail str check (isinstance(adapter_name, str) and adapter_name in ...)
+    assert evaluate_pd_ch2_042_adapter_qualification(123, True, qualified_adapters={123}, authority=AUTH).state == GateState.MISSING  # type: ignore[arg-type]
+
+    # PD-CH2-044 default is_stale=False
+    assert evaluate_pd_ch2_044_freshness_predicate("sha256:a", "sha256:a", authority=AUTH).state == GateState.SATISFIED
+
+    # PD-CH2-050 detail + SATISFIED literal + composite empty/non-mapping/failures
+    assert evaluate_pd_ch2_050_deterministic_rerun(["SATISFIED", "SATISFIED"], authority=AUTH).state == GateState.SATISFIED
+    r_fail = evaluate_pd_ch2_050_deterministic_rerun(["FAIL_CODE"], authority=AUTH)
+    assert "FAIL_CODE" in (r_fail.detail or "")
+
+    unauth_p7 = evaluate_p7_gate({}, authority=None)
+    assert unauth_p7.must_id == "PD-CH2-041"
+    assert set(unauth_p7.failures) == {
+        "MISSING[PD-CH2-041]",
+        "MISSING[PD-CH2-042]",
+        "MISSING[PD-CH2-043]",
+        "MISSING[PD-CH2-044]",
+        "MISSING[PD-CH2-045]",
+        "MISSING[PD-CH2-050]",
+    }
+    assert evaluate_p7_gate({}, authority=AUTH).must_id == "PD-CH2-041"
+    assert evaluate_p7_gate("bad", authority=AUTH).must_id == "PD-CH2-041"  # type: ignore[arg-type]
+    r_miss = evaluate_p7_gate({"evidence_digest": "sha256:1"}, authority=AUTH)
+    assert r_miss.must_id == "PD-CH2-041" and "rerun_results" in (r_miss.detail or "")
