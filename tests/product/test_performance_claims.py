@@ -339,3 +339,48 @@ def test_performance_policy_and_claim_validation_branches() -> None:
     )
     assert res.state == GateState.SATISFIED
     assert PerformanceClaim(claim_id="p-none", threshold=None).threshold is None
+
+
+def test_performance_claims_c3_survivor_killers() -> None:
+    """Kill C3 survivors on PerformanceClaim full fields, malformed type detail, early returns, and cap/min bounds."""
+    pc = PerformanceClaim(
+        claim_id="CL-1",
+        claim_text="p99 under 50ms",
+        corpus_digest="CORP-1",
+        sample_count=500,
+        unit="ms",
+        percentile="p99",
+        threshold=50.0,
+        measurement_window="W-1",
+        objective_status="OPEN",
+    )
+    res_pc = evaluate_performance_claim(pc, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert res_pc.state == GateState.MISSING and res_pc.must_id == "PD-CH5-004"
+    assert pc.claim_id == "CL-1" and pc.claim_text == "p99 under 50ms" and pc.measurement_window == "W-1"
+
+    r_bad_t = evaluate_performance_claim(123, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_bad_t.must_id == "PD-CH5-004" and r_bad_t.detail == "Malformed performance claim: expected dict or PerformanceClaim, got int"
+    assert evaluate_performance_claim({}, caller_authority="WRONG").must_id == "PD-CH5-004"
+
+    # Early returns with valid claims: L193 bad percentile str with good other fields, L206 unsupported percentile
+    r_pct_bad = evaluate_performance_claim(
+        {"must_id": "PD-CH5-011", "corpus_digest": "C", "sample_count": 500, "unit": "ms", "percentile": "notpct", "measured_result": 1.0},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r_pct_bad.must_id == "PD-CH5-011" and r_pct_bad.detail == "Invalid percentile format: notpct"
+    r_pct_oob = evaluate_performance_claim(
+        {"must_id": "PD-CH5-011", "corpus_digest": "C", "sample_count": 500, "unit": "ms", "percentile": "p200", "measured_result": 1.0},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r_pct_oob.must_id == "PD-CH5-011"
+
+    r_cap = evaluate_performance_claim(
+        {"must_id": "PD-CH5-011", "corpus_digest": "C", "sample_count": 100_001, "unit": "ms", "percentile": "p99", "measured_result": 1.0},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r_cap.detail == "Sample count 100001 exceeds policy maximum cap of 100000"
+    r_min = evaluate_performance_claim(
+        {"must_id": "PD-CH5-011", "corpus_digest": "C", "sample_count": 10, "unit": "ms", "percentile": "p99", "measured_result": 1.0},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r_min.detail == "Sample count 10 below policy minimum of 100 for p99"

@@ -199,3 +199,36 @@ class TestAggregateB9BGate:
         res = evaluate_b9_b_gate({}, authority=None)
         assert len(res) == 6
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_c3_details_early_returns_and_aggregate_boundaries(self):
+        from sclass.product.stratum_sampling_compatibility import (
+            evaluate_pd_ch10_008_explicit_compatibility,
+            evaluate_pd_ch10_010_roadmap_integrity,
+            evaluate_pd_ch10_011_fact_classification,
+            evaluate_pd_ch9_006_stratum_sampling_promotion,
+            evaluate_pd_ch9_007_secret_egress_claims,
+        )
+
+        # L115, L157 early returns (valid args + wrong authority) & detail interpolations
+        r06 = evaluate_pd_ch9_006_stratum_sampling_promotion(False, {"core": 50}, minimum_per_stratum=100, authority=AUTH)
+        assert r06.must_id == "PD-CH9-006" and r06.detail == "Stratum core has 50 paired tasks, below minimum 100 (action_result: BLOCKED)"
+        assert evaluate_pd_ch9_007_secret_egress_claims(True, unqualified_scanner_or_native_host_write=False, authority="WRONG").must_id == "PD-CH9-007"
+        assert evaluate_pd_ch10_008_explicit_compatibility({f: "1" for f in REQUIRED_COMPATIBILITY_FIELDS}, unsupported_pair_present=False, authority="WRONG").must_id == "PD-CH10-008"
+
+        r08 = evaluate_pd_ch10_008_explicit_compatibility({"kernel": "1"}, unsupported_pair_present=False, authority=AUTH)
+        assert r08.must_id == "PD-CH10-008" and "Compatibility matrix missing required version field:" in (r08.detail or "")
+        r10_dep = evaluate_pd_ch10_010_roadmap_integrity([{"id": "CAP-1", "horizon": "H1"}], authority=AUTH)
+        assert r10_dep.must_id == "PD-CH10-010" and r10_dep.detail == "Capability CAP-1 missing dependency or exit test"
+        r10_plan = evaluate_pd_ch10_010_roadmap_integrity([{"id": "CAP-2", "horizon": "H1", "dependency": "D", "exit_test": "E", "planning_claimed_as_implemented": True}], authority=AUTH)
+        assert r10_plan.must_id == "PD-CH10-010" and r10_plan.detail == "Capability CAP-2 improperly represents planning as implemented"
+        r11_emp = evaluate_pd_ch10_011_fact_classification([], authority=AUTH)
+        assert r11_emp.must_id == "PD-CH10-011"
+        r11_bad = evaluate_pd_ch10_011_fact_classification([{"id": "F-9", "classification": "keep"}], authority=AUTH)
+        assert r11_bad.must_id == "PD-CH10-011" and r11_bad.detail == "Fact F-9 neither evidence-backed nor explicitly UNVERIFIED"
+
+        # Aggregate defaults: empty payload fails all 6, minimum_per_stratum=100 default rejects 99 & accepts 100
+        agg_e = evaluate_b9_b_gate({}, authority=AUTH)
+        assert set(agg_e.keys()) == {"PD-CH9-006", "PD-CH9-007", "PD-CH10-008", "PD-CH10-009", "PD-CH10-010", "PD-CH10-011"}
+        assert all(v.state == GateState.MISSING for v in agg_e.values())
+        assert evaluate_b9_b_gate({"false_completion_worsened": False, "stratum_counts": {"s": 99}}, authority=AUTH)["PD-CH9-006"].state == GateState.MISSING
+        assert evaluate_b9_b_gate({"false_completion_worsened": False, "stratum_counts": {"s": 100}}, authority=AUTH)["PD-CH9-006"].state == GateState.SATISFIED

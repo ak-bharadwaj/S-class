@@ -412,6 +412,121 @@ def test_architecture_governance_all_defensive_and_branch_paths():
         == GateState.MISSING
     )
     # L402, L415, L418
-    assert evaluate_architecture_governance_gate([], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
-    assert evaluate_architecture_governance_gate(["bad"], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[list-item]
-    assert evaluate_architecture_governance_gate([{"must_id": "UNKNOWN"}], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+    r_empty = evaluate_architecture_governance_gate([], authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_empty.state == GateState.MISSING and r_empty.must_id == "PD-CH1-001"
+    assert r_empty.detail == "No architectural evidence provided"
+
+    r_bad_item = evaluate_architecture_governance_gate(["bad"], authority=QUALIFIED_EVALUATOR_BOUNDARY)  # type: ignore[list-item]
+    assert r_bad_item.state == GateState.MISSING and r_bad_item.must_id == "PD-CH1-001"
+    assert r_bad_item.detail == "Invalid evidence item format"
+
+    r_unk = evaluate_architecture_governance_gate([{"must_id": "UNKNOWN"}], authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_unk.state == GateState.MISSING and r_unk.must_id == "PD-CH1-001"
+    assert r_unk.detail == "Unrecognized must_id: 'UNKNOWN'"
+
+
+def test_architecture_governance_batch14a_survivor_killers():
+    auth = QUALIFIED_EVALUATOR_BOUNDARY
+    # Unauthorized calls with VALID evidence for every per-MUST evaluator + aggregate gate
+    valid_1 = {
+        "owns_ide_semantics": False,
+        "owns_model_semantics": False,
+        "owns_worker_semantics": False,
+        "responsibilities": [],
+    }
+    valid_2 = {"subordinate_to_frozen_package": True, "conflicts_with_kernel": False, "overrides_kernel_predicate": False}
+    valid_4 = {"concept_name": "PolicyRule", "presented_as_kernel_type": False, "classifications": ["ADVISORY"]}
+    valid_5 = {"declared_authority_class": "NON_NORMATIVE", "is_authoritative": False}
+    valid_6 = {
+        "source_namespace": "product",
+        "target_namespace": "product",
+        "defines_cross_namespace_authority": False,
+        "isolation_enforced": True,
+    }
+    valid_7 = {"removes_mandatory_control": False, "work_type": "BUG_FIX", "domain": "Backend", "mandatory_controls_preserved": True}
+
+    assert evaluate_pd_ch1_001_control_plane_thesis(valid_1, authority="WRONG").must_id == "PD-CH1-001"
+    assert evaluate_pd_ch1_001_control_plane_thesis(valid_1, authority="WRONG").detail == "Caller lacks qualified evaluator authority"
+    assert evaluate_pd_ch1_001_control_plane_thesis(None, authority=auth).detail == "Omitted or invalid evidence mapping"
+
+    assert evaluate_pd_ch1_002_frozen_package_subordination(valid_2, authority="WRONG").must_id == "PD-CH1-002"
+    assert evaluate_pd_ch1_002_frozen_package_subordination(valid_2, authority="WRONG").detail == "Caller lacks qualified evaluator authority"
+    assert evaluate_pd_ch1_002_frozen_package_subordination(None, authority=auth).detail == "Omitted or invalid evidence mapping"
+
+    assert evaluate_pd_ch1_004_concept_classification(valid_4, authority="WRONG").must_id == "PD-CH1-004"
+    assert evaluate_pd_ch1_004_concept_classification(valid_4, authority="WRONG").detail == "Caller lacks qualified evaluator authority"
+    assert evaluate_pd_ch1_004_concept_classification(None, authority=auth).detail == "Omitted or invalid evidence mapping"
+
+    assert evaluate_pd_ch1_005_authority_class_declaration(valid_5, authority="WRONG").must_id == "PD-CH1-005"
+    assert evaluate_pd_ch1_005_authority_class_declaration(valid_5, authority="WRONG").detail == "Caller lacks qualified evaluator authority"
+    assert evaluate_pd_ch1_005_authority_class_declaration(None, authority=auth).detail == "Omitted or invalid evidence mapping"
+
+    assert evaluate_pd_ch1_006_namespace_authority_isolation(valid_6, authority="WRONG").must_id == "PD-CH1-006"
+    assert evaluate_pd_ch1_006_namespace_authority_isolation(valid_6, authority="WRONG").detail == "Caller lacks qualified evaluator authority"
+    assert evaluate_pd_ch1_006_namespace_authority_isolation(None, authority=auth).detail == "Omitted or invalid evidence mapping"
+
+    assert evaluate_pd_ch1_007_v1_authority_floor_preservation(valid_7, authority="WRONG").must_id == "PD-CH1-007"
+    assert evaluate_pd_ch1_007_v1_authority_floor_preservation(valid_7, authority="WRONG").detail == "Caller lacks qualified evaluator authority"
+    assert evaluate_pd_ch1_007_v1_authority_floor_preservation(None, authority=auth).detail == "Omitted or invalid evidence mapping"
+
+    agg_unauth = evaluate_architecture_governance_gate([{"must_id": "PD-CH1-001", **valid_1}], authority="WRONG")
+    assert agg_unauth.state == GateState.MISSING and agg_unauth.must_id == "PD-CH1-001"
+    assert agg_unauth.detail == "Caller lacks qualified evaluator authority"
+
+    # Exact detail & must_id assertions on PD-CH1-001/004/006/007 branches
+    r1_role = evaluate_pd_ch1_001_control_plane_thesis(
+        {**valid_1, "role": "ide"}, authority=auth
+    )
+    assert r1_role.must_id == "PD-CH1-001" and r1_role.detail == "Component declared with forbidden role: 'ide'"
+
+    r1_resp = evaluate_pd_ch1_001_control_plane_thesis(
+        {**valid_1, "responsibilities": ["workflow_engine"]}, authority=auth
+    )
+    assert r1_resp.must_id == "PD-CH1-001" and r1_resp.detail == "Component declared with forbidden responsibility: 'workflow_engine'"
+
+    r2_shadow = evaluate_pd_ch1_002_frozen_package_subordination({**valid_2, "shadows_canonical_semantics": True}, authority=auth)
+    assert r2_shadow.must_id == "PD-CH1-002"
+
+    r4_kcanon = evaluate_pd_ch1_004_concept_classification({**valid_4, "is_kernel_canonical": True}, authority=auth)
+    assert r4_kcanon.must_id == "PD-CH1-004"
+
+    r4_none_cls = evaluate_pd_ch1_004_concept_classification(
+        {"concept_name": "C", "presented_as_kernel_type": False, "classification": None}, authority=auth
+    )
+    assert r4_none_cls.must_id == "PD-CH1-004"
+    assert r4_none_cls.detail == "Concept must belong to exactly one classification, found 0"
+
+    r4_bad_tax = evaluate_pd_ch1_004_concept_classification(
+        {"concept_name": "C", "presented_as_kernel_type": False, "classification": "UNKNOWN_CLASS"}, authority=auth
+    )
+    assert r4_bad_tax.must_id == "PD-CH1-004"
+    assert r4_bad_tax.detail == "Classification 'UNKNOWN_CLASS' not in closed product taxonomy"
+
+    r5_unrec = evaluate_pd_ch1_005_authority_class_declaration(
+        {"declared_authority_class": "BOGUS", "is_authoritative": False}, authority=auth
+    )
+    assert r5_unrec.must_id == "PD-CH1-005"
+
+    r6_cross = evaluate_pd_ch1_006_namespace_authority_isolation(
+        {
+            "source_namespace": "product",
+            "target_namespace": "kernel",
+            "defines_cross_namespace_authority": False,
+            "asserts_authority_over_target": True,
+            "isolation_enforced": True,
+        },
+        authority=auth,
+    )
+    assert r6_cross.detail == "Namespace 'product' cannot assert authority over 'kernel'"
+
+    r7_relax = evaluate_pd_ch1_007_v1_authority_floor_preservation({**valid_7, "relaxes_evidence_floor": True}, authority=auth)
+    assert r7_relax.must_id == "PD-CH1-007"
+    r7_dom = evaluate_pd_ch1_007_v1_authority_floor_preservation({**valid_7, "domain": "FINANCE"}, authority=auth)
+    assert r7_dom.detail == "Domain 'FINANCE' outside declared v1 slice"
+    r7_nomand = evaluate_pd_ch1_007_v1_authority_floor_preservation({**valid_7, "mandatory_controls_preserved": False}, authority=auth)
+    assert r7_nomand.must_id == "PD-CH1-007"
+    assert evaluate_pd_ch1_007_v1_authority_floor_preservation(valid_7, authority=auth).detail == "v1 authority floor preservation verified"
+
+    agg_ok = evaluate_architecture_governance_gate([{"must_id": "PD-CH1-001", **valid_1}], authority=auth)
+    assert agg_ok.state == GateState.SATISFIED and agg_ok.detail == "All architectural governance rules satisfied"
+

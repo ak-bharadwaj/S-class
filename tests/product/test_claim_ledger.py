@@ -1762,3 +1762,124 @@ def test_claim_ledger_c3_mutation_killers() -> None:
     assert all(v.state == GateState.MISSING and v.must_id == "PD-F7-003" for v in res_t6_bad_kind.values())
 
 
+def test_claim_ledger_batch14a_survivor_killers() -> None:
+    import hashlib
+    from sclass_semantics_v6_0_1 import canonical_c1 as c1_canonical_encode
+    from sclass.product.claim_ledger import (
+        InMemoryRepositoryIntelligenceIndex,
+        VALID_CLAIM_TYPES,
+        VALID_REFERENCE_KINDS,
+        evaluate_f7_claim,
+    )
+
+    # ClaimRecord validation & canonical digest exact checks (L127, 135, 137, 138, 172, 177, 178, 180, 189, 193)
+    with pytest.raises(ValueError) as exc_rk:
+        ClaimRecord(claim_id="C1", type="reference", subject="S", reference_kind="bad_kind")
+    assert str(exc_rk.value) == f"ClaimRecord requires 'reference_kind' to be one of {sorted(VALID_REFERENCE_KINDS)} or None, got 'bad_kind'"
+
+    explicit_dig = "a" * 64
+    cr_exp = ClaimRecord(
+        claim_id="C1", type="reference", subject="S", reference_kind="symbol", content_digest=explicit_dig
+    )
+    assert cr_exp.content_digest == explicit_dig
+
+    cr_comp = ClaimRecord(
+        claim_id="C2",
+        type="reference",
+        subject="Sub",
+        reference_kind=None,
+        created_by_delta=False,
+        evidence_refs=("ev2", "ev1"),
+    )
+    expected_raw = c1_canonical_encode("C2|reference||Sub|False|ev1,ev2")
+    assert cr_comp.content_digest == hashlib.sha256(expected_raw).hexdigest()
+
+    with pytest.raises(ValueError):
+        ClaimRecord.from_dict({"claim_id": "C1", "type": "reference", "subject": "S", "created_by_delta": 1})
+
+    with pytest.raises(ValueError) as exc_fd_rk:
+        ClaimRecord.from_dict({"claim_id": "C1", "type": "reference", "subject": "S", "created_by_delta": False, "reference_kind": "nope"})
+    assert str(exc_fd_rk.value) == f"ClaimRecord.from_dict requires 'reference_kind' to be one of {sorted(VALID_REFERENCE_KINDS)} or None, got 'nope'"
+
+    cr_fd = ClaimRecord.from_dict({
+        "claim_id": "C3",
+        "type": "reference",
+        "subject": "S",
+        "created_by_delta": False,
+        "target_snapshot": "SNAP-LEGACY",
+        "content_digest": explicit_dig,
+    })
+    assert cr_fd.target_snapshot_ref == "SNAP-LEGACY"
+    assert cr_fd.content_digest == explicit_dig
+
+    # Exact details on evaluate_f7_claim failure paths (L374, 409, 446, 464, 470, 499)
+    r_bad_type = evaluate_f7_claim({"claim_id": "C", "type": "bogus", "subject": "S", "created_by_delta": False})
+    assert r_bad_type.detail == f"Invalid claim type 'bogus'; must be one of: {sorted(VALID_CLAIM_TYPES)}"
+
+    ev_res = InMemoryKernelEvidenceResolver({"E-OK"})
+    r_miss_beh = evaluate_f7_claim(
+        {"claim_id": "C", "type": "behavioral", "subject": "S", "created_by_delta": False, "evidence_refs": ["E-BAD"]},
+        evidence_resolver=ev_res,
+    )
+    assert r_miss_beh.detail == "Behavioral evidence_ref 'E-BAD' not found in kernel evidence store"
+
+    from sclass.product.claim_ledger import InMemoryObligationClosureResolver
+    obl_res = InMemoryObligationClosureResolver({"OBL-1"})
+    r_miss_comp = evaluate_f7_claim(
+        {
+            "claim_id": "C",
+            "type": "completion",
+            "subject": "OBL-1",
+            "created_by_delta": False,
+            "evidence_refs": ["E-BAD"],
+        },
+        evidence_resolver=ev_res,
+        obligation_resolver=obl_res,
+    )
+    assert r_miss_comp.detail == "Completion evidence_ref 'E-BAD' not found in kernel evidence store"
+
+    dep_res = InMemoryCanonicalDependencyResolver({"pkg-ok": "d" * 64})
+    r_pkg_abs = evaluate_f7_claim(
+        {"claim_id": "C", "type": "reference", "reference_kind": "package", "subject": "pkg-missing", "created_by_delta": False},
+        dependency_resolver=dep_res,
+    )
+    assert r_pkg_abs.detail == "Package 'pkg-missing' absent from CanonicalDependencySet"
+
+    r_pkg_no_dig = evaluate_f7_claim(
+        {"claim_id": "C", "type": "reference", "reference_kind": "package", "subject": "pkg-ok", "created_by_delta": False},
+        dependency_resolver=dep_res,
+    )
+    assert r_pkg_no_dig.detail == "Package reference 'pkg-ok' cannot be resolved by name alone without digest verification"
+
+    repo_idx = InMemoryRepositoryIntelligenceIndex(pre_delta_symbols={"Pre:S"}, post_delta_overlay=set())
+    r_delta_abs = evaluate_f7_claim(
+        {"claim_id": "C", "type": "reference", "reference_kind": "symbol", "subject": "Delta:Gone", "created_by_delta": True},
+        repo_index=repo_idx,
+    )
+    assert r_delta_abs.detail == "Delta-created symbol 'Delta:Gone' absent from post-delta overlay in repository index"
+
+    # evaluate_f7_claim_ledger empty / partial spec / default booleans in Case B (L538, 539, 575, 587, 598)
+    r_empty = evaluate_f7_claim_ledger({})
+    assert isinstance(r_empty, GateOutput) and r_empty.state == GateState.MISSING and r_empty.must_id == "PD-F7-001"
+
+    r_partial = evaluate_f7_claim_ledger({"pre_delta_index": []})
+    assert isinstance(r_partial, GateOutput) and r_partial.state == GateState.MISSING and r_partial.must_id == "PD-F7-001"
+
+    # Omitting created_by_delta and absent_case_created_by_delta defaults True vs False
+    repo_pre_only = InMemoryRepositoryIntelligenceIndex(pre_delta_symbols={"Pre:Only"}, post_delta_overlay=set())
+    r_defaults = evaluate_f7_claim_ledger(
+        {
+            "pre_delta_index": ["Pre:Only"],
+            "post_delta_overlay": [],
+            "claim_subject": "Pre:Only",
+            "absent_case_subject": "Pre:Only",
+        },
+        repo_index=repo_pre_only,
+    )
+    assert isinstance(r_defaults, dict)
+    # Because default created_by_delta=True and absent_case_created_by_delta=True, Pre:Only is checked in post_delta (empty) -> MISSING[PD-F7-006]
+    assert r_defaults["delta_created_present"].state == GateState.MISSING and r_defaults["delta_created_present"].must_id == "PD-F7-006"
+    assert r_defaults["delta_created_absent"].state == GateState.MISSING and r_defaults["delta_created_absent"].must_id == "PD-F7-006"
+
+
+

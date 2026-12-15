@@ -335,3 +335,72 @@ def test_f4_lane_comparisons_depth_and_micro_ineligibility():
     ).must_id == "PD-F4-004"
     assert compute_lane({"rollback_capability": True, "change_surface": "not-dict", "external_effects": "not-dict"}) == Lane.MICRO
     assert evaluate_f4_lane_selection({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+
+
+def test_f4_lane_selection_c3_rich_cmp_levels_and_failures() -> None:
+    """Kill C3 survivors on Lane rich comparisons, D0..D5 levels, failures list, replay cache mismatch, and early returns."""
+    from sclass.product.f4_lane_selection import Lane, compute_lane
+
+    # Rich comparison operators against Lane AND str (kills L56, 57, 61, 62, 63, 64, 68, 69, 75, 76)
+    assert Lane.MICRO < "standard" and not (Lane.CRITICAL < "standard")
+    assert Lane.MICRO <= Lane.MICRO and Lane.MICRO <= Lane.STANDARD and not (Lane.CRITICAL <= Lane.STANDARD)
+    assert Lane.MICRO <= "micro" and Lane.MICRO <= "standard" and not (Lane.CRITICAL <= "standard")
+    assert Lane.CRITICAL > Lane.STANDARD and not (Lane.MICRO > Lane.STANDARD)
+    assert Lane.CRITICAL >= Lane.CRITICAL and Lane.CRITICAL >= Lane.STANDARD and not (Lane.MICRO >= Lane.STANDARD)
+
+    # All D0..D5 levels map to distinct ranks cleanly
+    assert compute_lane({"depth_dimensions": {"d1": "D0"}, "rollback_capability": True}) == Lane.MICRO
+    assert compute_lane({"depth_dimensions": {"d1": "D1"}, "rollback_capability": True}) == Lane.MICRO
+    assert compute_lane({"depth_dimensions": {"d1": "D2"}}) == Lane.STANDARD
+    assert compute_lane({"depth_dimensions": {"d1": "D3"}}) == Lane.STANDARD
+    assert compute_lane({"depth_dimensions": {"d1": "D4"}}) == Lane.CRITICAL
+    assert compute_lane({"depth_dimensions": {"d1": "D5"}}) == Lane.CRITICAL
+
+    # Exact failures & details across PD-F4-001..004
+    r_unauth = evaluate_f4_lane_selection({"depth_dimensions": {"d1": "D1"}}, caller_authority="WRONG")
+    assert r_unauth.must_id == "PD-F4-001" and r_unauth.failures == ["MISSING[PD-F4-001]"]
+    r_nonmap = evaluate_f4_lane_selection("bad", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)  # type: ignore[arg-type]
+    assert r_nonmap.must_id == "PD-F4-001" and r_nonmap.failures == ["MISSING[PD-F4-001]"]
+
+    # Replay cache hit requires matching canonical_profile_revision == replayed_profile_revision & recorded_lane
+    r_rep_same = evaluate_f4_lane_selection(
+        {
+            "canonical_profile_revision": "r1",
+            "replayed_profile_revision": "r1",
+            "recorded_lane": "STANDARD",
+            "requested_lane": "STANDARD",
+            "depth_dimensions": {"d1": "D1"},
+            "rollback_capability": True,
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r_rep_same.state == GateState.SATISFIED and r_rep_same.explain["computed_lane"] == "STANDARD"
+    r_rep_diff = evaluate_f4_lane_selection(
+        {
+            "canonical_profile_revision": "r2",
+            "replayed_profile_revision": "r1",
+            "recorded_lane": "CRITICAL",
+            "requested_lane": "MICRO",
+            "depth_dimensions": {"d1": "D1"},
+            "rollback_capability": True,
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r_rep_diff.state == GateState.SATISFIED and r_rep_diff.explain["computed_lane"] == "MICRO"
+
+    r02 = evaluate_f4_lane_selection({"depth_dimensions": {"d1": "D4"}, "requested_lane": "MICRO"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r02.failures == ["MISSING[PD-F4-002]"] and r02.detail == "Requested lane MICRO is lower than computed lane CRITICAL"
+    r03_t = evaluate_f4_lane_selection(
+        {"requested_lane": "STANDARD", "f1_required_representation": 123},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r03_t.failures == ["MISSING[PD-F4-003]"] and r03_t.detail == "Invalid type for key 'f1_required_representation': expected str, got int"
+    r03_art = evaluate_f4_lane_selection(
+        {"requested_lane": "STANDARD", "f1_artifact_class": "A-1", "f1_required_representation": "DDL", "ddl_present": False},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r03_art.state == GateState.MISSING
+    r04_b = evaluate_f4_lane_selection({"requested_lane": "STANDARD", "budget_exhausted": "yes"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r04_b.failures == ["MISSING[PD-F4-004]"] and "Invalid type for boolean key 'budget_exhausted'" in (r04_b.detail or "")
+    r04_e = evaluate_f4_lane_selection({"requested_lane": "STANDARD", "budget_exhausted": True}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r04_e.failures == ["MISSING[PD-F4-004]"]

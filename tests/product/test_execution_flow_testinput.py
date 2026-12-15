@@ -285,3 +285,95 @@ def test_ch3_010_standard_flow_and_non_mapping_aggregate():
     agg = evaluate_b4_d_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
     assert len(agg) == 6
     assert all(v.state == GateState.MISSING for v in agg.values())
+
+
+def test_execution_flow_batch14a_survivor_killers():
+    from sclass.product.execution_flow_testinput import (
+        evaluate_pd_ch3_011_adapter_qualification_disclosure,
+        evaluate_pd_ch3_012_ux_interruption_budget_authority,
+        evaluate_pd_ch3_014_lifecycle_example_adversarial_failure,
+    )
+
+    # Unauthorized with otherwise valid arguments for every function
+    u10 = evaluate_pd_ch3_010_flow_baseline_binding(
+        "STANDARD", None, rollback_inputs_bound=True, verification_inputs_bound=True, authority="WRONG"
+    )
+    assert u10.state == GateState.MISSING and u10.must_id == "PD-CH3-010"
+
+    u12 = evaluate_pd_ch3_012_ux_interruption_budget_authority(
+        False, decision_suppressed_by_cap=False, interruption_budget_exceeded=False, authority="WRONG"
+    )
+    assert u12.state == GateState.MISSING and u12.must_id == "PD-CH3-012"
+
+    u09 = evaluate_pd_ch4_009_test_input_set_binding(
+        {k: "v" for k in REQUIRED_TEST_INPUT_KEYS}, is_before_red=True, authority="WRONG"
+    )
+    assert u09.state == GateState.MISSING and u09.must_id == "PD-CH4-009"
+
+    # Unrecognized flow type exact detail
+    bad_flow = evaluate_pd_ch3_010_flow_baseline_binding(
+        "mystery_flow", None, rollback_inputs_bound=True, verification_inputs_bound=True, authority=AUTH
+    )
+    assert bad_flow.state == GateState.MISSING and bad_flow.must_id == "PD-CH3-010"
+    assert bad_flow.detail == "Unrecognized flow type: mystery_flow"
+
+    # Non-mapping aggregate routing + exact missing-key details & must_ids
+    agg_empty = evaluate_b4_d_gate({}, authority=AUTH)
+    assert agg_empty["PD-CH3-010"].must_id == "PD-CH3-010" and agg_empty["PD-CH3-010"].detail == "Payload missing required key: flow_type"
+    assert agg_empty["PD-CH3-011"].must_id == "PD-CH3-011" and agg_empty["PD-CH3-011"].detail == "Payload missing required key: adapter_identity"
+    assert agg_empty["PD-CH3-012"].must_id == "PD-CH3-012" and agg_empty["PD-CH3-012"].detail == "Payload missing required key: human_decision_required"
+    assert agg_empty["PD-CH3-014"].must_id == "PD-CH3-014" and agg_empty["PD-CH3-014"].detail == "Payload missing required key: exercises_real_gate_outputs"
+    assert agg_empty["PD-CH4-012"].must_id == "PD-CH4-012" and agg_empty["PD-CH4-012"].detail == "Payload missing reference resolution keys"
+    assert agg_empty["PD-CH4-009"].must_id == "PD-CH4-009" and agg_empty["PD-CH4-009"].detail == "Payload missing required key: test_input_set"
+
+    # Single-key & default-False aggregate dispatches
+    r10 = evaluate_b4_d_gate(
+        {"flow_type": "UPGRADE", "rollback_inputs_bound": True, "verification_inputs_bound": True},
+        authority=AUTH,
+    )
+    assert r10["PD-CH3-010"].detail == "UPGRADE flow missing baseline binding or rollback/verification inputs"
+
+    r11 = evaluate_b4_d_gate({"adapter_identity": "", "is_qualified": True, "marked_supported": True}, authority=AUTH)
+    assert r11["PD-CH3-011"].must_id == "PD-CH3-011" and r11["PD-CH3-011"].state == GateState.MISSING
+
+    # Omitted decision_suppressed_by_cap / interruption_budget_exceeded default False -> True must not break SATISFIED
+    r12 = evaluate_b4_d_gate({"human_decision_required": False}, authority=AUTH)
+    assert r12["PD-CH3-012"].state == GateState.SATISFIED
+
+    r14 = evaluate_b4_d_gate({"exercises_real_gate_outputs": True}, authority=AUTH)
+    assert r14["PD-CH3-014"].state == GateState.MISSING and r14["PD-CH3-014"].must_id == "PD-CH3-014"
+    r14_ok = evaluate_b4_d_gate(
+        {
+            "exercises_real_gate_outputs": True,
+            "has_adversarial_claim_failure": True,
+            "has_test_integrity_failure": True,
+        },
+        authority=AUTH,
+    )
+    assert r14_ok["PD-CH3-014"].state == GateState.SATISFIED
+    r14_bad = evaluate_b4_d_gate(
+        {"exercises_real_gate_outputs": True, "has_adversarial_claim_failure": True}, authority=AUTH
+    )
+    assert r14_bad["PD-CH3-014"].state == GateState.MISSING
+
+    # Single key in path_reference/symbol_reference OR-group + omitted target_snapshot_pinned default False
+    r412_path_only = evaluate_b4_d_gate({"path_reference": "src/a.py"}, authority=AUTH)
+    assert r412_path_only["PD-CH4-012"].state == GateState.MISSING and r412_path_only["PD-CH4-012"].must_id == "PD-CH4-012"
+    assert r412_path_only["PD-CH4-012"].detail != "Payload missing reference resolution keys"
+    r412_sym_only = evaluate_b4_d_gate({"symbol_reference": "pkg.mod:fn", "target_snapshot_pinned": True}, authority=AUTH)
+    assert r412_sym_only["PD-CH4-012"].state == GateState.MISSING and r412_sym_only["PD-CH4-012"].must_id == "PD-CH4-012"
+    assert r412_sym_only["PD-CH4-012"].detail != "Payload missing reference resolution keys"
+    r412_full = evaluate_b4_d_gate(
+        {"path_reference": "src/a.py", "symbol_reference": "pkg.mod:fn", "target_snapshot_pinned": True},
+        authority=AUTH,
+    )
+    assert r412_full["PD-CH4-012"].state == GateState.SATISFIED
+
+    r409 = evaluate_b4_d_gate({"test_input_set": {}}, authority=AUTH)
+    assert r409["PD-CH4-009"].state == GateState.MISSING and r409["PD-CH4-009"].must_id == "PD-CH4-009"
+
+    # Direct must_id checks for 011/014/412
+    assert evaluate_pd_ch3_011_adapter_qualification_disclosure("", True, True, authority=AUTH).must_id == "PD-CH3-011"
+    assert evaluate_pd_ch3_014_lifecycle_example_adversarial_failure(False, False, False, authority=AUTH).must_id == "PD-CH3-014"
+    assert evaluate_pd_ch4_012_reference_exact_resolution("p", "s", True, is_fuzzy_match=True, authority=AUTH).must_id == "PD-CH4-012"
+

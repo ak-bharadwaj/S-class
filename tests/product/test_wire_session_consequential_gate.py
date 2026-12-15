@@ -222,3 +222,39 @@ class TestAggregateB7AGate:
         res = evaluate_b7_a_gate({}, authority=None)
         assert len(res) == 6
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_c3_early_returns_details_and_aggregate_defaults(self):
+        from sclass.product.wire_session_consequential_gate import (
+            evaluate_pd_ch7_009_protocol_idempotent_retries,
+            evaluate_pd_ch7_011_ide_mode_capabilities,
+            evaluate_pd_ch7_012_session_identity_bindings,
+            evaluate_pd_ch7_016_wire_protocol_envelope,
+        )
+
+        # Valid args + wrong authority kills L152, L225, L255 early returns
+        assert evaluate_pd_ch7_009_protocol_idempotent_retries(True, True, authority="WRONG").must_id == "PD-CH7-009"
+        assert evaluate_pd_ch7_011_ide_mode_capabilities(True, "E1", authority="WRONG").must_id == "PD-CH7-011"
+        assert evaluate_pd_ch7_012_session_identity_bindings(_valid_session_bindings(), transport_claims_canonical_authority=False, authority="WRONG").must_id == "PD-CH7-012"
+
+        r16_miss = evaluate_pd_ch7_016_wire_protocol_envelope(
+            {"protocol_version": "1.0", "task_id": "T1", "session_id": "S1"},
+            {"request_id": "R1"},
+            authority=AUTH,
+        )
+        assert r16_miss.must_id == "PD-CH7-016" and r16_miss.detail == "Wire response envelope missing required field: result"
+
+        r12_miss = evaluate_pd_ch7_012_session_identity_bindings({"target_snapshot": "snap-1"}, transport_claims_canonical_authority=False, authority=AUTH)
+        assert r12_miss.must_id == "PD-CH7-012" and r12_miss.detail == "Session identity missing required binding: task_id"
+        sb_bad_str = dict(_valid_session_bindings(), task_id="")
+        assert evaluate_pd_ch7_012_session_identity_bindings(sb_bad_str, transport_claims_canonical_authority=False, authority=AUTH).detail == "Session identity missing required string binding: task_id"
+        sb_emp_dig = dict(_valid_session_bindings(), pinned_skill_digests=[])
+        assert evaluate_pd_ch7_012_session_identity_bindings(sb_emp_dig, transport_claims_canonical_authority=False, authority=AUTH).detail == "Session identity pinned_skill_digests must be a non-empty digest collection"
+        sb_bad_dig = dict(_valid_session_bindings(), pinned_skill_digests=["sha256:" + "0" * 64])
+        assert evaluate_pd_ch7_012_session_identity_bindings(sb_bad_dig, transport_claims_canonical_authority=False, authority=AUTH).detail == "Session identity pinned_skill_digests[0] must be a non-zero lowercase canonical sha256 digest"
+
+        # Aggregate empty fails all 6 & explicit true conflict/claim flags fail
+        agg_empty = evaluate_b7_a_gate({}, authority=AUTH)
+        assert set(agg_empty.keys()) == {"PD-CH7-016", "PD-CH7-008", "PD-CH7-009", "PD-CH7-011", "PD-CH7-012", "PD-CH7-013"}
+        assert all(v.state == GateState.MISSING for v in agg_empty.values())
+        assert evaluate_b7_a_gate({"idempotent_under_request_identity": True, "conflict_detected": True, "version_conflict_typed_error": False}, authority=AUTH)["PD-CH7-009"].state == GateState.MISSING
+        assert evaluate_b7_a_gate({"session_bindings": _valid_session_bindings(), "transport_claims_canonical_authority": True}, authority=AUTH)["PD-CH7-012"].state == GateState.MISSING

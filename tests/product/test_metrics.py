@@ -636,3 +636,167 @@ def test_metrics_dataclasses_validation_and_helpers_c11() -> None:
     )
     assert len(proj_explicit) >= 1
 
+
+def test_metrics_batch14a_survivor_killers() -> None:
+    auth = QUALIFIED_EVALUATOR_BOUNDARY
+
+    # Stratum optional field validation & serialization (L79, L87, L89)
+    with pytest.raises(ValueError, match="language if provided"):
+        Stratum(work_type="FEAT", lane="A", language="  ")
+    s_full = Stratum(work_type="FEAT", lane="A", language="python", repo_size_band="small", attack_class="xss")
+    assert s_full.to_dict() == {
+        "work_type": "FEAT",
+        "lane": "A",
+        "language": "python",
+        "repo_size_band": "small",
+        "attack_class": "xss",
+    }
+
+    # Uncertainty confidence_level non-numeric TypeError & populated to_dict (L108, L117, L119, L121)
+    with pytest.raises(TypeError):
+        Uncertainty(confidence_level="0.9")  # type: ignore[arg-type]
+    assert Uncertainty(method="wilson", lower=0.1, upper=0.5, confidence_level=0.95).to_dict() == {
+        "method": "wilson",
+        "lower": 0.1,
+        "upper": 0.5,
+        "confidence_level": 0.95,
+    }
+
+    # _normalize_for_c1 NaN/inf + nested list handling (L129, L133) via ProductMetricEnvelope.compute_digest()
+    env_float_a = create_product_metric_envelope(
+        report={"denominator": 5, "vals": [1.25, 2.5]},
+        event_basis="events",
+        caller_authority=auth,
+    )
+    env_float_nan = create_product_metric_envelope(
+        report={"denominator": 5, "vals": [float("nan"), float("inf")]},
+        event_basis="events",
+        caller_authority=auth,
+    )
+    env_float_b = create_product_metric_envelope(
+        report={"denominator": 5, "vals": [99.0, 2.5]},
+        event_basis="events",
+        caller_authority=auth,
+    )
+    assert env_float_a.compute_digest() != env_float_b.compute_digest()
+    assert env_float_nan.compute_digest() != env_float_a.compute_digest()
+
+    w = ObservationWindow(start_event_ref="E1", end_event_ref="E2")
+    st = Stratum(work_type="FEAT", lane="A")
+    m_fin = Metric(
+        metric_id="m_fin",
+        numerator="1",
+        denominator="2",
+        unit="u",
+        observation_window=w,
+        stratum=st,
+        exclusions=(),
+        uncertainty=None,
+        state=MetricState.AVAILABLE,
+        source_refs=("E1",),
+        authority_class=AuthorityClass.PROJECTION,
+        event_basis="events",
+    )
+
+    # Metric defaults for event_basis + observation_window + PairedMetric optional fields (L229, L231, L274, L276)
+    m_def = Metric(
+        metric_id="m_def",
+        numerator="1",
+        denominator="2",
+        unit="u",
+        observation_window=w,
+        stratum=st,
+        exclusions=(),
+        uncertainty=None,
+        state=MetricState.AVAILABLE,
+        source_refs=("E1",),
+        authority_class=AuthorityClass.PROJECTION,
+    )
+    env_def = m_def.to_envelope()
+    assert env_def.event_basis == "canonical_event_stream"
+    assert env_def.window == w
+    assert m_fin.to_envelope().event_basis == "events"
+    pm = PairedMetric(pair_id="PAIR-1", false_completion=m_fin, false_block=m_def)
+    _evaluate_paired_ok = evaluate_f9_metric(pm, caller_authority=auth)
+    assert _evaluate_paired_ok.state == GateState.SATISFIED
+    assert _evaluate_paired_ok.explain["goodhart_warning"] is False
+
+    # PairedMetric constructor enforces both paired metrics present
+    with pytest.raises(ValueError, match="PairedMetric requires both"):
+        PairedMetric(pair_id="PAIR-HALF-A", false_completion=m_fin, false_block=None)
+    with pytest.raises(ValueError, match="PairedMetric requires both"):
+        PairedMetric(pair_id="PAIR-HALF-B", false_completion=None, false_block=m_def)
+
+    # Non-dict fixture rejected with PD-F9-001 (L499, L500)
+    r_nondict = evaluate_f9_metric(123, caller_authority=auth)
+    assert r_nondict.state == GateState.MISSING and r_nondict.must_id == "PD-F9-001"
+    assert r_nondict.detail == "Malformed input: expected dict or envelope, got int"
+
+    # Unrecognized dict returns PD-F9-001
+    r_bad_auth = evaluate_f9_metric({"events": ["E1"]}, caller_authority="WRONG")
+    assert r_bad_auth.state == GateState.MISSING and r_bad_auth.must_id == "PD-F9-001"
+
+    # create_product_metric_envelope & project_metrics_from_events authority & metric fields (L323, L406, L415, L425, L434, L453)
+    with pytest.raises(PermissionError):
+        create_product_metric_envelope({"denominator": 5}, event_basis="b", caller_authority="WRONG")
+    proj_all = project_metrics_from_events(
+        ["E1"],
+        canonical_cost=10.0,
+        canonical_time_seconds=2.5,
+        telemetry_status="UNAVAILABLE",
+        caller_authority=auth,
+    )
+    by_id = {m.metric_id: m for m in proj_all}
+    assert by_id["canonical_cost"].denominator == "1"
+    assert by_id["canonical_cost"].event_basis == "canonical_cost_metering"
+    assert by_id["canonical_time_seconds"].denominator == "1"
+    assert by_id["canonical_time_seconds"].event_basis == "canonical_duration_metering"
+    assert by_id["outcome_telemetry"].event_basis == "telemetry_stream"
+
+    # ProductMetricEnvelope with zero denom (L606, L609), UNAVAILABLE (L615, L618), pair_id (L626), bad report type (L590, L592)
+    env_zero = create_product_metric_envelope(
+        report={"denominator": 0}, event_basis="b", caller_authority=auth
+    )
+    rz = evaluate_f9_metric(env_zero, caller_authority=auth)
+    assert rz.state == GateState.SATISFIED and rz.explain == {"state": "NOT_APPLICABLE", "expected_metric": "NOT_APPLICABLE"}
+
+    env_unavail = create_product_metric_envelope(
+        report={"denominator": 5, "telemetry_status": "UNAVAILABLE"}, event_basis="b", caller_authority=auth
+    )
+    ru = evaluate_f9_metric(env_unavail, caller_authority=auth)
+    assert ru.state == GateState.SATISFIED and ru.explain == {"state": "UNAVAILABLE", "expected_metric": "UNAVAILABLE"}
+
+    env_paired = create_product_metric_envelope(
+        report={"denominator": 5}, event_basis="b", pair_id="P-1", window=w, caller_authority=auth
+    )
+    assert env_paired.to_dict()["window"] == w.to_dict()
+    rp = evaluate_f9_metric(env_paired, caller_authority=auth)
+    assert rp.state == GateState.SATISFIED and rp.explain["pair_id"] == "P-1" and rp.explain["envelope_digest"]
+
+    with pytest.raises(TypeError, match="report must be a dictionary"):
+        ProductMetricEnvelope(envelope_version="1.0.0", report="not-a-dict", event_basis="b")  # type: ignore[arg-type]
+
+    # Dict telemetry UNAVAILABLE missing event_basis or denominator (L560, L569)
+    assert evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": 5}, caller_authority=auth).must_id == "PD-F9-002"
+    r_telem_ok = evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": 5, "event_basis": "b"}, caller_authority=auth)
+    assert r_telem_ok.state == GateState.SATISFIED and r_telem_ok.explain == {"state": "UNAVAILABLE", "expected_metric": "UNAVAILABLE"}
+
+    # PD-CH5-012 routed via public evaluate_f9_metric (L801, L845, L848, L862)
+    ro_unauth = evaluate_f9_metric(
+        {"must_id": "PD-CH5-012", "denominator": 5, "observation_window": "1h", "unknown_telemetry_disclosure": "UNAVAILABLE"},
+        caller_authority="WRONG",
+    )
+    assert ro_unauth.state == GateState.MISSING and ro_unauth.must_id == "PD-F9-001"
+
+    ro_ws_win = evaluate_f9_metric({"must_id": "PD-CH5-012", "denominator": 5, "observation_window": "   "}, caller_authority=auth)
+    assert ro_ws_win.state == GateState.MISSING and ro_ws_win.must_id == "PD-CH5-012"
+    ro_bool_win = evaluate_f9_metric({"must_id": "PD-CH5-012", "denominator": 5, "observation_window": "true"}, caller_authority=auth)
+    assert ro_bool_win.state == GateState.MISSING and ro_bool_win.must_id == "PD-CH5-012"
+
+    ro_forged = evaluate_f9_metric(
+        {"must_id": "PD-CH5-012", "denominator": 5, "observation_window": "1h", "unknown_telemetry_disclosure": "estimate"},
+        caller_authority=auth,
+    )
+    assert ro_forged.state == GateState.MISSING and ro_forged.must_id == "PD-CH5-012"
+
+

@@ -665,3 +665,137 @@ def test_c11_skill_blocked_and_digest_helper_variants() -> None:
         caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
     )
     assert res_plain_obj.state == GateState.SATISFIED
+
+
+def test_f5_batch14a_survivor_killers() -> None:
+    from dataclasses import dataclass
+
+    @dataclass
+    class _SBData:
+        x: int
+
+    class _Digestable:
+        def __init__(self, tag: str) -> None:
+            self._tag = tag
+
+        def digest(self) -> str:
+            return self._tag
+
+    base_kw: Dict[str, Any] = {
+        "phase": "P2",
+        "policy_version": "P-1",
+        "evaluator_version": "EV-1",
+        "evaluation_instant": "2026-01-01T00:00:00Z",
+        "caller_authority": QUALIFIED_EVALUATOR_BOUNDARY,
+        "kernel_decision": AuthorizationState.ALLOW,
+    }
+
+    # L230, L231, L239: unauthorized caller with otherwise valid args
+    r_unauth = evaluate_f5_gate(**{**base_kw, "caller_authority": "WRONG", "canonical_state_binding": "SB-1", "pinned_guidance": "G-1"})
+    assert r_unauth.product_gate.failures == ["PD-F5-001"]
+    assert r_unauth.product_gate.explain == {"failure_entries": [{"must_id": "PD-F5-001", "check_id": "CALLER_AUTHORITY_CHECK", "inputs_digest": "NO_AUTHORITY"}]}
+    assert r_unauth.explain == {"blocked": []}
+
+    # L310-325: timeout failure exact detail, inputs_digest, combined, action_result, explain
+    r_timeout = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "timeout_ms": 100, "elapsed_ms": 250}
+    )
+    assert r_timeout.combined == "MISSING[PD-F5-003]"
+    assert r_timeout.action_result == "BLOCKED"
+    assert r_timeout.failures[0].inputs_digest == "elapsed_ms:250_timeout_ms:100"
+    assert r_timeout.product_gate.detail == "Evaluator execution timed out: elapsed 250ms exceeded budget 100ms"
+    assert r_timeout.product_gate.explain == {"failure_entries": [r_timeout.failures[0].to_dict()]}
+    assert r_timeout.explain == {"blocked": []}
+
+    # L339-348: budget_exhausted
+    r_budget = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "budget_exhausted": True}
+    )
+    assert r_budget.product_gate.failures == ["PD-F5-003"]
+    assert r_budget.combined == "MISSING[PD-F5-003]"
+    assert r_budget.action_result == "BLOCKED"
+    assert r_budget.product_gate.explain == {"failure_entries": [r_budget.failures[0].to_dict()]}
+    assert r_budget.explain == {"blocked": []}
+
+    # L370-379: non-dict check
+    r_nondict_chk = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "checks": ["bad"]}  # type: ignore[list-item]
+    )
+    assert r_nondict_chk.product_gate.failures == ["PD-F5-003"]
+    assert r_nondict_chk.combined == "MISSING[PD-F5-003]"
+    assert r_nondict_chk.action_result == "BLOCKED"
+    assert r_nondict_chk.product_gate.explain == {"failure_entries": [r_nondict_chk.failures[0].to_dict()]}
+    assert r_nondict_chk.explain == {"blocked": []}
+
+    # L385, L398-407: missing check_id + default must_id on VALID check_id with MISSING status
+    r_no_id = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "checks": [{"status": "MISSING"}]}
+    )
+    assert r_no_id.product_gate.failures == ["PD-F5-003"]
+    assert r_no_id.combined == "MISSING[PD-F5-003]"
+    assert r_no_id.action_result == "BLOCKED"
+    assert r_no_id.product_gate.explain == {"failure_entries": [r_no_id.failures[0].to_dict()]}
+    assert r_no_id.explain == {"blocked": []}
+
+    r_def_must = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "checks": [{"check_id": "C1", "status": "MISSING"}]}
+    )
+    assert r_def_must.failures[0].must_id == "PD-F5-002"
+
+    # L429-439: Malformed failure entry (empty inputs_digest raises ValueError inside FailureEntry)
+    r_mal_entry = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "checks": [{"check_id": "C1", "status": "MISSING", "inputs_digest": ""}]}
+    )
+    assert r_mal_entry.product_gate.failures == ["PD-F5-003"]
+    assert r_mal_entry.combined == "MISSING[PD-F5-003]"
+    assert r_mal_entry.action_result == "BLOCKED"
+    assert r_mal_entry.product_gate.detail.startswith("Malformed failure entry: ")
+    assert r_mal_entry.product_gate.explain == {"failure_entries": [r_mal_entry.failures[0].to_dict()]}
+    assert r_mal_entry.explain == {"blocked": []}
+
+    # L450-461, L492, L520: skill_added_checks defaults & BLOCKED_ON_HUMAN/BLOCKED formatting
+    r_skill_miss = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "skill_added_checks": [{"status": "MISSING"}]}
+    )
+    assert r_skill_miss.failures[0].check_id == "SKILL_CHECK"
+    assert r_skill_miss.failures[0].inputs_digest == "D_SKILL"
+    assert r_skill_miss.failures[0].must_id == "PD-F5-005"
+
+    r_skill_blk = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1", "skill_added_checks": [{"status": "BLOCKED", "check_id": "SB-CHK"}]}
+    )
+    assert r_skill_blk.product_gate.failures == ["BLOCKED_ON_HUMAN[PD-F5-005]"]
+    assert r_skill_blk.combined == "BLOCKED_ON_HUMAN[PD-F5-005]"
+
+    # Duplicate must_id deduplication order check (L486)
+    r_dup_must = evaluate_f5_gate(
+        **{
+            **base_kw,
+            "canonical_state_binding": "SB-1",
+            "pinned_guidance": "G-1",
+            "checks": [
+                {"check_id": "C1", "must_id": "M1", "status": "MISSING"},
+                {"check_id": "C2", "must_id": "M1", "status": "MISSING"},
+            ],
+        }
+    )
+    assert r_dup_must.product_gate.failures == ["M1"]
+
+    # L542-565: Distinct cache_key across None / "" / str / Digestable / dataclass state binding & guidance
+    c_none = evaluate_f5_gate(**{**base_kw, "canonical_state_binding": None, "pinned_guidance": None}).cache_key
+    c_empty = evaluate_f5_gate(**{**base_kw, "canonical_state_binding": "", "pinned_guidance": ""}).cache_key
+    c_dig = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": _Digestable("SB_NONE"), "pinned_guidance": _Digestable("G_NONE")}
+    ).cache_key
+    c_dig2 = evaluate_f5_gate(
+        **{**base_kw, "canonical_state_binding": _Digestable("SB_OTHER"), "pinned_guidance": _Digestable("G_OTHER")}
+    ).cache_key
+    c_dc1 = evaluate_f5_gate(**{**base_kw, "canonical_state_binding": _SBData(1), "pinned_guidance": "G-1"}).cache_key
+    c_dc2 = evaluate_f5_gate(**{**base_kw, "canonical_state_binding": _SBData(2), "pinned_guidance": "G-1"}).cache_key
+    c_str = evaluate_f5_gate(**{**base_kw, "canonical_state_binding": "SB-1", "pinned_guidance": "G-1"}).cache_key
+    assert c_none != c_empty
+    assert c_none == c_dig
+    assert c_dig != c_dig2
+    assert c_dc1 != c_dc2
+    assert c_str != c_none
+

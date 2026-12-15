@@ -265,3 +265,86 @@ class TestAggregateB9AGate:
         out = evaluate_b9_a_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
         assert len(out) == 6
         assert all(v.state == GateState.MISSING for v in out.values())
+        assert out["PD-CH9-008"].must_id == "PD-CH9-008"
+        assert out["PD-CH9-009"].must_id == "PD-CH9-009"
+        assert out["PD-CH9-010"].must_id == "PD-CH9-010"
+        assert out["PD-CH9-003"].must_id == "PD-CH9-003"
+        assert out["PD-CH9-004"].must_id == "PD-CH9-004"
+        assert out["PD-CH9-005"].must_id == "PD-CH9-005"
+
+    def test_batch14a_survivor_killers(self):
+        # L185: unauthorized PD-CH9-003 with otherwise valid false booleans
+        unauth_003 = evaluate_pd_ch9_003_security_promotion_gate(
+            failed_security_scan=False,
+            environment_mismatch=False,
+            sandbox_trust_root_failure=False,
+            authority="WRONG",
+        )
+        assert unauth_003.state == GateState.MISSING
+        assert unauth_003.must_id == "PD-CH9-003"
+
+        # L285: unauthorized PD-CH9-005 with otherwise valid True args
+        unauth_005 = evaluate_pd_ch9_005_data_retention_policy(
+            True, True, recorded_action=True, authority="WRONG"
+        )
+        assert unauth_005.state == GateState.MISSING
+        assert unauth_005.must_id == "PD-CH9-005"
+
+        # L266: exact detail string on missing metric_report field
+        for fld in REQUIRED_METRIC_REPORT_FIELDS:
+            rep = {k: "ok" for k in REQUIRED_METRIC_REPORT_FIELDS}
+            rep["denominator"] = 10
+            del rep[fld]
+            r = evaluate_pd_ch9_004_metric_reporting_integrity(rep, authority=AUTH)
+            assert r.state == GateState.MISSING
+            assert r.must_id == "PD-CH9-004"
+            if fld == "denominator":
+                assert r.detail == "Zero sample or omitted denominator in metric report"
+            else:
+                assert r.detail == f"Metric report missing required field: {fld}"
+
+        # Aggregate key presence routing (kills and/or swaps, branch True, in_swap, str_empty, absence default)
+        # 1) Partial keys on each OR-group so 'or -> and' and 'in -> not in' diverge immediately
+        r_threat = evaluate_b9_a_gate({"threat_record": None}, authority=AUTH)
+        assert r_threat["PD-CH9-008"].state == GateState.MISSING
+        assert r_threat["PD-CH9-008"].must_id == "PD-CH9-008"
+        assert r_threat["PD-CH9-008"].detail == "Threat record missing or improperly treating absence of findings as pass"
+        assert r_threat["PD-CH9-009"].detail == "Payload missing required key: eval_run"
+
+        # Absence-of-findings default False -> True must still fail closed when threat_record is passed cleanly
+        clean_threat = {k: ["ok"] for k in REQUIRED_THREAT_FIELDS}
+        r_abs_default = evaluate_b9_a_gate({"threat_record": clean_threat}, authority=AUTH)
+        assert r_abs_default["PD-CH9-008"].state == GateState.SATISFIED
+
+        r_eval = evaluate_b9_a_gate({"eval_run": {k: "d" for k in REQUIRED_EVAL_RUN_BINDINGS}}, authority=AUTH)
+        assert r_eval["PD-CH9-009"].state == GateState.SATISFIED
+        assert r_eval["PD-CH9-008"].detail == "Payload missing required key: threat_record"
+
+        # Single key in PD-CH9-010 group
+        r_010 = evaluate_b9_a_gate({"critical_regression": False}, authority=AUTH)
+        assert r_010["PD-CH9-010"].detail == "Promotion blocker evidence omitted, incomplete, or invalid type"
+        r_010_b = evaluate_b9_a_gate({"unqualified_data_handling": False}, authority=AUTH)
+        assert r_010_b["PD-CH9-010"].detail == "Promotion blocker evidence omitted, incomplete, or invalid type"
+
+        # Single key in PD-CH9-003 group
+        for k in ("failed_security_scan", "environment_mismatch", "sandbox_trust_root_failure"):
+            rk = evaluate_b9_a_gate({k: False}, authority=AUTH)
+            assert rk["PD-CH9-003"].must_id == "PD-CH9-003" and rk["PD-CH9-003"].state == GateState.MISSING
+            assert rk["PD-CH9-003"].detail != "Payload missing required security promotion gate keys"
+
+        r_004 = evaluate_b9_a_gate({"metric_report": {"denominator": 0}}, authority=AUTH)
+        assert r_004["PD-CH9-004"].detail == "Zero sample or omitted denominator in metric report"
+
+        for k in ("within_retention_limit", "has_policy_reference"):
+            rk = evaluate_b9_a_gate({k: True, "recorded_action": True}, authority=AUTH)
+            assert rk["PD-CH9-005"].detail == "Artifact beyond retention limit or data access without policy reference or unrecorded action"
+
+        # Empty dict tests every missing-key branch
+        r_empty = evaluate_b9_a_gate({}, authority=AUTH)
+        assert r_empty["PD-CH9-008"].detail == "Payload missing required key: threat_record"
+        assert r_empty["PD-CH9-009"].detail == "Payload missing required key: eval_run"
+        assert r_empty["PD-CH9-010"].detail == "Payload missing required keys: critical_regression / unqualified_data_handling"
+        assert r_empty["PD-CH9-003"].detail == "Payload missing required security promotion gate keys"
+        assert r_empty["PD-CH9-004"].detail == "Payload missing required key: metric_report"
+        assert r_empty["PD-CH9-005"].detail == "Payload missing required data retention keys"
+

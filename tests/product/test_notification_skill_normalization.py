@@ -90,3 +90,22 @@ class TestAggregateB7BGate:
         res = evaluate_b7_b_gate({}, authority=None)
         assert len(res) == 2
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_c3_early_returns_and_aggregate_defaults(self):
+        from sclass.product.notification_skill_normalization import evaluate_pd_ch7_014_notification_projections
+
+        # Valid args + wrong authority kills L33 and L75 early_return_remove
+        r14_u = evaluate_pd_ch7_014_notification_projections(True, implies_approval_on_model_message=False, authority="WRONG")
+        assert r14_u.state == GateState.MISSING and r14_u.must_id == "PD-CH7-014"
+        r15_u = evaluate_pd_ch7_015_external_skill_normalization(True, creates_alternate_lifecycle_or_loop=False, authority="WRONG")
+        assert r15_u.state == GateState.MISSING and r15_u.must_id == "PD-CH7-015"
+
+        # Empty payload & explicit true flags through evaluate_b7_b_gate kill default False->True and keys
+        agg_empty = evaluate_b7_b_gate({}, authority=AUTH)
+        assert set(agg_empty.keys()) == {"PD-CH7-014", "PD-CH7-015"}
+        assert all(v.state == GateState.MISSING for v in agg_empty.values())
+        agg_bad = evaluate_b7_b_gate(
+            {"derived_from_gate_projection": True, "implies_approval_on_model_message": True, "normalized_into_sclass_owned_checks": True, "creates_alternate_lifecycle_or_loop": True},
+            authority=AUTH,
+        )
+        assert agg_bad["PD-CH7-014"].state == GateState.MISSING and agg_bad["PD-CH7-015"].state == GateState.MISSING

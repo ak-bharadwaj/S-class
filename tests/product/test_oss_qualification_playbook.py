@@ -185,3 +185,28 @@ class TestAggregateB6BGate:
         )
         assert res.state == GateState.MISSING
         assert res.must_id == "PD-CH6-013"
+
+    def test_c3_early_returns_field_detail_and_aggregate_defaults(self):
+        from sclass.product.oss_qualification_playbook import evaluate_pd_ch6_014_oss_qualification_record
+
+        # Valid args + wrong authority kills L41 early_return_remove
+        assert evaluate_pd_ch6_013_stack_pack_adapters(
+            {"adapter_capability_families": {"schema": {"qualified": True}}, "explicitly_blocked_checks": []},
+            authority="WRONG",
+        ).must_id == "PD-CH6-013"
+
+        r14_empty = evaluate_pd_ch6_014_oss_qualification_record(
+            {f: ("" if f == "license_obligations" else f"v_{f}") for f in OSS_QUALIFICATION_FIELDS},
+            authority=AUTH,
+        )
+        assert r14_empty.must_id == "PD-CH6-014"
+        assert r14_empty.detail == "OSS qualification record field license_obligations is empty or null"
+
+        agg_empty = evaluate_b6_b_gate({}, authority=AUTH)
+        assert set(agg_empty.keys()) == {"PD-CH6-013", "PD-CH6-014", "PD-CH6-003", "PD-CH6-006"}
+        assert all(v.state == GateState.MISSING for v in agg_empty.values())
+        agg_rev = evaluate_b6_b_gate(
+            {"scope_specific_qualification": True, "effective_revocation_present": True},
+            authority=AUTH,
+        )
+        assert agg_rev["PD-CH6-003"].state == GateState.MISSING

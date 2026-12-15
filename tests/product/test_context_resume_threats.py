@@ -130,3 +130,32 @@ def test_evaluate_b4_f_gate_aggregate():
     assert len(gate_out) == 2
     for m_id, res in gate_out.items():
         assert res.state == GateState.SATISFIED
+
+
+def test_context_resume_threats_c3_survivor_killers():
+    """Kill C3 survivors in context_resume_threats.py (missing anchors, threat detail, aggregate defaults)."""
+    from sclass.product.context_resume_threats import evaluate_pd_ch4_007_context_resume_anchors
+
+    r07 = evaluate_pd_ch4_007_context_resume_anchors(True, (), "", authority=AUTH)
+    assert r07.must_id == "PD-CH4-007"
+    # L91 early return: valid rows + wrong authority
+    r08_u = evaluate_pd_ch4_008_threat_matrix_containment(
+        [{"threat_id": "T-1", "detection": "d", "gate": "g", "containment": "c", "fixture": "f"}],
+        authority="WRONG",
+    )
+    assert r08_u.state == GateState.MISSING and r08_u.must_id == "PD-CH4-008"
+
+    r08_miss = evaluate_pd_ch4_008_threat_matrix_containment(
+        [{"threat_id": "T-X", "detection": "d", "gate": "g", "containment": "c"}],
+        authority=AUTH,
+    )
+    assert r08_miss.must_id == "PD-CH4-008" and r08_miss.detail == "Threat class 'T-X' missing required mapping: fixture"
+
+    agg_empty = evaluate_b4_f_gate({}, authority=AUTH)
+    assert set(agg_empty.keys()) == {"PD-CH4-007", "PD-CH4-008"}
+    assert all(v.state == GateState.MISSING for v in agg_empty.values())
+    agg_tx = evaluate_b4_f_gate(
+        {"canonical_anchors_present": True, "pinned_guidance_digests": ["d"], "step_pack_digest": "s", "transcript_only_authority": True, "threat_matrix_rows": [{"threat_id": "T-1", "detection": "d", "gate": "g", "containment": "c", "fixture": "f"}]},
+        authority=AUTH,
+    )
+    assert agg_tx["PD-CH4-007"].state == GateState.MISSING and agg_tx["PD-CH4-008"].state == GateState.SATISFIED
