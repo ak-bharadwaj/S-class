@@ -296,6 +296,56 @@ def test_p5_composite_gate_happy():
         res = evaluate_p5_gate(manifest, authority=AUTH)
     assert res.state == GateState.SATISFIED
     assert str(res) == "SATISFIED"
+    assert res.detail == "All P5 test construction and red run governance invariants satisfied"
+
+
+def test_p5_c3_mutation_killers():
+    """Kill C3 survivors on PD-CH2-034/036/047 early returns, unhashable adapter_name, and composite flags/detail."""
+    # Unauthorized early returns WITH all other arguments valid (no fallback to later Missing checks!)
+    r034 = evaluate_pd_ch2_034_red_run_validity(True, True, "AssertionError", "AssertionError", authority="WRONG")
+    assert r034.state == GateState.MISSING and r034.must_id == "PD-CH2-034"
+    r036 = evaluate_pd_ch2_036_adapter_qualification("ad", qualified_adapters={"ad"}, is_f10_qualified=True, authority="WRONG")
+    assert r036.state == GateState.MISSING and r036.must_id == "PD-CH2-036"
+    r047 = evaluate_pd_ch2_047_red_classification_source(
+        {"failed_test": "t", "failure_reason": "f"}, ("t", "f"), agent_assertion_used=False, authority="WRONG"
+    )
+    assert r047.state == GateState.MISSING and r047.must_id == "PD-CH2-047"
+
+    # Unhashable non-str adapter_name with non-empty qualified_adapters exercises isinstance(adapter_name, str) short-circuit
+    r_unhash = evaluate_pd_ch2_036_adapter_qualification(["ad"], qualified_adapters={"ad"}, is_f10_qualified=True, authority=AUTH)  # type: ignore[arg-type]
+    assert r_unhash.state == GateState.MISSING and r_unhash.must_id == "PD-CH2-036"
+
+    # Composite non-empty non-Mapping and missing-key detail
+    assert evaluate_p5_gate(["bad"], authority=AUTH).must_id == "PD-CH2-033"  # type: ignore[arg-type]
+    r_mk = evaluate_p5_gate({"test_delta_seq": 1}, authority=AUTH)
+    assert r_mk.must_id == "PD-CH2-033" and "Missing required manifest keys:" in (r_mk.detail or "")
+
+    base = {
+        "test_delta_seq": 1,
+        "impl_delta_seq": 2,
+        "adapter_qualified": True,
+        "run_failed_designed_test": True,
+        "failure_class": "AssertionError",
+        "designed_class": "AssertionError",
+        "is_executable_f1_f2": True,
+        "finite_domain": True,
+        "is_prose_only": False,
+        "adapter_name": "pytest-sclass",
+        "primary_test_digest": "sha256:t1",
+        "bound_test_input_set": {"t1.py": "sha256:t1"},
+        "adapter_structured_result": {"failed_test": "t", "failure_reason": "f"},
+        "designed_test_tuple": ("t", "f"),
+    }
+    with use_test_only_qualified_registry():
+        for flag, exp_must in (
+            ("harness_error", "PD-CH2-034"),
+            ("skipped_or_xfail", "PD-CH2-034"),
+            ("timeout", "PD-CH2-034"),
+            ("unstable_flaky", "PD-CH2-034"),
+            ("agent_assertion_used", "PD-CH2-047"),
+        ):
+            r_fl = evaluate_p5_gate(dict(base, **{flag: True}), authority=AUTH)
+            assert r_fl.state == GateState.MISSING and r_fl.must_id == exp_must
 
 
 def test_p5_composite_gate_fail_closed_no_authority():

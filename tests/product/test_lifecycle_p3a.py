@@ -225,6 +225,7 @@ def test_p3a_composite_gate_happy():
     res = evaluate_p3a_gate(manifest, authority=AUTH)
     assert res.state == GateState.SATISFIED
     assert str(res) == "SATISFIED"
+    assert res.detail == "All P3A architecture and domain modeling invariants satisfied"
 
 
 def test_p3a_composite_gate_fail_closed_no_authority():

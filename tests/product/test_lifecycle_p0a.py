@@ -331,3 +331,53 @@ def test_p0a_composite_gate_missing_section():
     )
     assert partial["PD-CH2-001"].state == GateState.SATISFIED
     assert partial["PD-CH2-002"].state == GateState.MISSING
+
+
+def test_p0a_c3_mutation_killers():
+    """Kill C3 survivors on failures, must_id, details, non-Mapping payloads, and applicability_declaration_absent."""
+    # Unauthorized early returns with valid payloads -> check exact must_id & failures
+    for fn, valid_p, exp_mid in (
+        (evaluate_pd_ch2_001_single_lifecycle, {"work_type": "FEATURE", "phase_sequence": list(STANDARD_PHASES)}, "PD-CH2-001"),
+        (evaluate_pd_ch2_002_eleven_dimensions, {"phase": "P0", "defined_dimensions": list(ELEVEN_DIMENSIONS)}, "PD-CH2-002"),
+        (evaluate_pd_ch2_003_earlier_phase_validity, {"earlier_phase_status": {"P0": "VALID"}}, "PD-CH2-003"),
+        (evaluate_pd_ch2_005_skipped_phase_applicability, {"skipped_phases": []}, "PD-CH2-005"),
+        (evaluate_pd_ch2_006_earliest_defect_routing, {"defect_found_in": "P6", "earliest_affected_phase": "P2", "routed_phase": "P2"}, "PD-CH2-006"),
+        (evaluate_pd_ch2_055_downstream_invalidation, {"authoritative_dependency_digest": "D", "recomputation_key": {"dependency_digest": "D"}, "downstream_invalidated": True}, "PD-CH2-055"),
+    ):
+        r_u = fn(valid_p, caller_authority="WRONG")
+        assert r_u.must_id == exp_mid and r_u.failures == [f"MISSING[{exp_mid}]"]
+        r_none = fn(None, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+        assert r_none.must_id == exp_mid and r_none.failures == [f"MISSING[{exp_mid}]"]
+
+    # Non-empty non-Mapping payload + exact detail interpolations
+    r1_alt = evaluate_pd_ch2_001_single_lifecycle({"alternate_phase": "ALT-X", "work_type": "FEATURE", "phase_sequence": list(STANDARD_PHASES)}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r1_alt.detail == "Alternate lifecycle token or phase detected: ALT-X"
+    r1_bad = evaluate_pd_ch2_001_single_lifecycle({"work_type": "FEATURE", "phase_sequence": ["P99"]}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r1_bad.failures == ["MISSING[PD-CH2-001]"] and r1_bad.detail == "Invalid phase token outside P0..P11: P99"
+    r2_miss = evaluate_pd_ch2_002_eleven_dimensions({"phase": "P0", "defined_dimensions": ["scope"], "missing_dimension": False}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r2_miss.failures == ["MISSING[PD-CH2-002]"] and "Missing required dimensions:" in (r2_miss.detail or "")
+    r3_inv = evaluate_pd_ch2_003_earlier_phase_validity({"earlier_phase_status": {"P1": "FAILED"}}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r3_inv.failures == ["MISSING[PD-CH2-003]"] and r3_inv.detail == "Earlier phase P1 is FAILED; later phase cannot advance or cure invalidity"
+
+    # L252 early return on applicability_declaration_absent=True even when skipped_phases records exist
+    r5_abs = evaluate_pd_ch2_005_skipped_phase_applicability(
+        {
+            "skipped_phases": ["P4"],
+            "applicability_declaration_absent": True,
+            "applicability_declarations": {"P4": {"evaluator_checkable": True, "skip_reason": "n/a"}},
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r5_abs.state == GateState.MISSING and r5_abs.must_id == "PD-CH2-005"
+    r5_uncheck = evaluate_pd_ch2_005_skipped_phase_applicability(
+        {"skipped_phases": ["P4"], "applicability_declarations": {"P4": {"evaluator_checkable": False, "skip_reason": "x"}}},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert r5_uncheck.failures == ["MISSING[PD-CH2-005]"] and r5_uncheck.detail == "Applicability record for P4 is not evaluator-checkable or lacks skip_reason"
+
+    # Composite non-empty non-Mapping payload + exact section keys and missing detail
+    non_map_p0a = evaluate_p0a_gate(["bad"], caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)  # type: ignore[arg-type]
+    assert list(non_map_p0a.keys()) == ["PD-CH2-001", "PD-CH2-002", "PD-CH2-003", "PD-CH2-005", "PD-CH2-006", "PD-CH2-055"]
+    assert non_map_p0a["PD-CH2-055"].detail == "Payload missing required section: PD-CH2-055"
+    partial_p0a = evaluate_p0a_gate({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert partial_p0a["PD-CH2-003"].detail == "Payload missing required section: PD-CH2-003"

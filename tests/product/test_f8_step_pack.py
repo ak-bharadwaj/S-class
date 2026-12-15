@@ -236,13 +236,13 @@ def test_f8_step_pack_c3_mutation_killers():
     assert evaluate_f8_step_pack("bad", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).failures == ["MISSING[PD-F8-001]"]  # type: ignore[arg-type]
 
     r_rep = evaluate_f8_step_pack({"repeat_1_digest": "D1", "repeat_2_digest": "D2"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
-    assert r_rep.failures == ["MISSING[PD-F8-001]"] and "D1" in (r_rep.detail or "") and "D2" in (r_rep.detail or "")
+    assert r_rep.failures == ["MISSING[PD-F8-001]"] and r_rep.detail == "Nondeterministic step-pack identity: D1 != D2"
     r_trunc = evaluate_f8_step_pack({"selected_items": ["a"], "repeat_selected_items": ["b"]}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert r_trunc.failures == ["MISSING[PD-F8-002]"]
     r_res = evaluate_f8_step_pack({"anchors": ["a"], "recomputed_anchors": ["b"]}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert r_res.failures == ["MISSING[PD-F8-003]"]
     r_gold = evaluate_f8_step_pack({"golden_digest": "G1", "computed_digest": "G2", "bytes_equal": True}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
-    assert r_gold.failures == ["MISSING[PD-F8-004]"] and "G1" in (r_gold.detail or "") and "G2" in (r_gold.detail or "")
+    assert r_gold.failures == ["MISSING[PD-F8-004]"] and r_gold.detail == "Golden step-pack mismatch: G1 != G2"
 
     # Single-key presence in composite trigger must NOT fail KeyError (kills and -> or on L124, 187, 199, 223)
     sat_only_repeat_key = evaluate_f8_step_pack({"repeat_1_digest": "A", "selected_items": ["x"], "golden_digest": "G"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)

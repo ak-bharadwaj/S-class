@@ -263,6 +263,7 @@ def test_p7_composite_gate_happy():
         res = evaluate_p7_gate(manifest, authority=AUTH)
     assert res.state == GateState.SATISFIED
     assert str(res) == "SATISFIED"
+    assert res.detail == "All P7 verification evidence and rerun invariants satisfied"
 
 
 def test_p7_composite_gate_fail_closed_no_authority():
@@ -327,7 +328,8 @@ def test_lifecycle_p7_c3_mutation_killers():
     # PD-CH2-050 detail + SATISFIED literal + composite empty/non-mapping/failures
     assert evaluate_pd_ch2_050_deterministic_rerun(["SATISFIED", "SATISFIED"], authority=AUTH).state == GateState.SATISFIED
     r_fail = evaluate_pd_ch2_050_deterministic_rerun(["FAIL_CODE"], authority=AUTH)
-    assert "FAIL_CODE" in (r_fail.detail or "")
+    assert r_fail.must_id == "PD-CH2-050"
+    assert r_fail.detail == "Test reruns did not pass: ['FAIL_CODE']"
 
     unauth_p7 = evaluate_p7_gate({}, authority=None)
     assert unauth_p7.must_id == "PD-CH2-041"
@@ -342,4 +344,4 @@ def test_lifecycle_p7_c3_mutation_killers():
     assert evaluate_p7_gate({}, authority=AUTH).must_id == "PD-CH2-041"
     assert evaluate_p7_gate("bad", authority=AUTH).must_id == "PD-CH2-041"  # type: ignore[arg-type]
     r_miss = evaluate_p7_gate({"evidence_digest": "sha256:1"}, authority=AUTH)
-    assert r_miss.must_id == "PD-CH2-041" and "rerun_results" in (r_miss.detail or "")
+    assert r_miss.must_id == "PD-CH2-041" and "Missing required manifest keys:" in (r_miss.detail or "") and "rerun_results" in (r_miss.detail or "")

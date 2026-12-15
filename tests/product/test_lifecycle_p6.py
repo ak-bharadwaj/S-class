@@ -277,6 +277,7 @@ def test_p6_composite_gate_happy():
     res = evaluate_p6_gate(manifest, authority=AUTH)
     assert res.state == GateState.SATISFIED
     assert str(res) == "SATISFIED"
+    assert res.detail == "All P6 implementation governance invariants satisfied"
 
 
 def test_p6_composite_gate_fail_closed_no_authority():
@@ -327,7 +328,7 @@ def test_lifecycle_p6_c3_mutation_killers():
         authority=AUTH,
     )
     assert out_scope.state == GateState.MISSING
-    assert "bad.py" in (out_scope.detail or "")
+    assert out_scope.detail == "File bad.py exceeds declared scope boundary; work stopped and routed to P4"
 
     # Default p6_modifies_test_input_set=False must yield SATISFIED when omitted
     assert evaluate_pd_ch2_048_test_input_set_exclusion_check(True, authority=AUTH).state == GateState.SATISFIED
@@ -353,7 +354,7 @@ def test_lifecycle_p6_c3_mutation_killers():
     out_miss_k = evaluate_p6_gate({"has_execution_gate_auth": True}, authority=AUTH)
     assert out_miss_k.state == GateState.MISSING
     assert out_miss_k.must_id == "PD-CH2-037"
-    assert "task_id" in (out_miss_k.detail or "")
+    assert "Missing required manifest keys:" in (out_miss_k.detail or "") and "task_id" in (out_miss_k.detail or "")
 
     # Partial missing keys fails with missing key reported
     out_one_miss = evaluate_p6_gate(

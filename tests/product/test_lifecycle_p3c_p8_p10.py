@@ -238,6 +238,29 @@ def test_p3c_p8_p10_composite_gate_happy():
     res = evaluate_p3c_p8_p10_gate(manifest, authority=AUTH)
     assert res.state == "SATISFIED" or getattr(res, "state", None) == GateState.SATISFIED
     assert str(res) == "SATISFIED"
+    assert res.detail == "All P3C, P8, P9, and P10 lifecycle requirements satisfied"
+
+
+def test_p3c_p8_p10_c3_mutation_killers():
+    """Kill C3 survivors on details, failures, non-empty non-Mapping manifest, and composite status."""
+    from sclass.product.lifecycle_p3c_p8_p10 import (
+        evaluate_pd_ch2_028_unique_must_ids,
+        evaluate_pd_ch2_052_p9_task_aggregation_findings_closure,
+    )
+
+    r28 = evaluate_pd_ch2_028_unique_must_ids(["M-9", "M-9"], authority=AUTH)
+    assert r28.detail == "Duplicate or reassigned MUST ID detected: M-9"
+    r52_t = evaluate_pd_ch2_052_p9_task_aggregation_findings_closure(["T-9"], [], [], authority=AUTH)
+    assert r52_t.detail == "Required P7 task result T-9 omitted from P9 aggregation"
+    r52_f = evaluate_pd_ch2_052_p9_task_aggregation_findings_closure(["T-1"], ["T-1"], [{"id": "F1"}], authority=AUTH)
+    assert r52_f.detail == "P9 has 1 open mandatory findings without admissible closure"
+    r53_u = evaluate_pd_ch2_053_p10_kernel_release_evaluation("WEIRD", True, authority=AUTH)
+    assert r53_u.failures == ["MISSING[PD-CH2-053]"]
+    assert r53_u.detail == "Unrecognized kernel ReleaseEvaluation state: WEIRD"
+
+    assert evaluate_p3c_p8_p10_gate(["bad"], authority=AUTH).must_id == "PD-CH2-026"  # type: ignore[arg-type]
+    r_mk = evaluate_p3c_p8_p10_gate({"adr_sources": []}, authority=AUTH)
+    assert r_mk.must_id == "PD-CH2-026" and "Missing required manifest keys:" in (r_mk.detail or "") and "must_ids" in (r_mk.detail or "")
 
 
 def test_p3c_p8_p10_composite_gate_fail_closed_no_authority():

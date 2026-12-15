@@ -159,6 +159,8 @@ def test_record_generator_evidence_conformance_and_verify_branches() -> None:
     sbx_ok = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "ev.txt", h64, "d" * 64, 1, 0)
     adv = AdvisoryLicenseResult(SandboxVerdict.UNVERIFIED, ("ADV_WARN",), (), {})
 
+    all_fields = dict(fields, reviewer_reference="rev-1", known_failure_modes="none")
+    all_refs = dict(ev_refs, reviewer_reference=ev_ref, known_failure_modes=ev_ref)
     for c_bad in (conf_bad_frozen, conf_bad_add_keys, conf_fail_frozen, conf_fail_add):
         rec_u = generate_qualification_record(
             tool_id="ad1",
@@ -166,21 +168,18 @@ def test_record_generator_evidence_conformance_and_verify_branches() -> None:
             as_of="2026-12-01",
             facts_result=facts_ok,
             sandbox_result=sbx_ok,
-            advisory_result=adv,
             conformance_result=c_bad,
-            field_values={"upstream_repository": "u/r"},
-            field_evidence_refs={"upstream_repository": ev_ref},
+            field_values=all_fields,
+            field_evidence_refs=all_refs,
         )
         assert rec_u["qualification_status"] == "UNVERIFIED"
-        assert "ADV_WARN" in rec_u["_header"]["reasons"]
+        assert rec_u["_header"]["reasons"] == []
 
     # Complete all fields with PASS conformance reaches QUALIFIED branch
     conf_pass = _mk_conf(
         {k: {"result": "PASS"} for k in FROZEN_ADAPTER_TESTS},
         {k: {"result": "PASS"} for k in ADDITIONAL_PRODUCT_TESTS},
     )
-    all_fields = dict(fields, reviewer_reference="rev-1", known_failure_modes="none")
-    all_refs = dict(ev_refs, reviewer_reference=ev_ref, known_failure_modes=ev_ref)
     rec_q = generate_qualification_record(
         tool_id="ad1",
         category="schema validators",
@@ -192,7 +191,22 @@ def test_record_generator_evidence_conformance_and_verify_branches() -> None:
         field_evidence_refs=all_refs,
     )
     assert rec_q["qualification_status"] == "QUALIFIED"
-    assert verify_qualification_record(rec_q)[0] is True
+    assert verify_qualification_record(rec_q) == (True, "OK")
+
+    # Advisory warning alone also forces UNVERIFIED
+    rec_adv = generate_qualification_record(
+        tool_id="ad1",
+        category="schema validators",
+        as_of="2026-12-01",
+        facts_result=facts_ok,
+        sandbox_result=sbx_ok,
+        advisory_result=adv,
+        conformance_result=conf_pass,
+        field_values={"upstream_repository": "u/r"},
+        field_evidence_refs={"upstream_repository": ev_ref},
+    )
+    assert rec_adv["qualification_status"] == "UNVERIFIED"
+    assert "ADV_WARN" in rec_adv["_header"]["reasons"]
 
     rec_missing_fallback = generate_qualification_record(
         tool_id="ad1",
@@ -214,20 +228,32 @@ def test_record_generator_evidence_conformance_and_verify_branches() -> None:
         sandbox_result=sbx_bad_sha,
     )["qualification_status"] == "UNVERIFIED"
 
-    assert verify_qualification_record("bad")[0] is False  # type: ignore[arg-type]
+    ok_str, msg_str = verify_qualification_record("bad")  # type: ignore[arg-type]
+    assert ok_str is False and msg_str == "Record is not a mapping"
 
     def _resign(mut: dict) -> dict:
         no_dig = {k: v for k, v in mut.items() if k != "record_digest"}
         return dict(no_dig, record_digest=compute_sha256_json(no_dig))
 
     bad_dig = dict(rec_q, record_digest="0" * 64)
-    assert "record_digest" in verify_qualification_record(bad_dig)[1]
+    ok_d, msg_d = verify_qualification_record(bad_dig)
+    assert ok_d is False and msg_d == "Invalid or placeholder record_digest"
+
+    mismatch_dig = dict(rec_q, record_digest="f" * 64)
+    ok_mm, msg_mm = verify_qualification_record(mismatch_dig)
+    assert ok_mm is False and "record_digest mismatch:" in msg_mm and "!=" in msg_mm
 
     no_gen = dict(rec_q, _header=dict(rec_q["_header"], generator_sha256="bad"))
-    assert "generator_sha256" in verify_qualification_record(_resign(no_gen))[1]
+    ok_g, msg_g = verify_qualification_record(_resign(no_gen))
+    assert ok_g is False and msg_g == "Missing or invalid _header.generator_sha256"
 
     bad_field = dict(rec_q, upstream_repository={"status": "VERIFIED", "evidence_ref": {}})
-    assert "evidence_ref" in verify_qualification_record(_resign(bad_field))[1]
+    ok_f, msg_f = verify_qualification_record(_resign(bad_field))
+    assert ok_f is False and "Field upstream_repository is neither UNVERIFIED" in msg_f
+
+    qual_with_unverified = dict(rec_q, fallback="UNVERIFIED")
+    ok_qu, msg_qu = verify_qualification_record(_resign(qual_with_unverified))
+    assert ok_qu is False and "QUALIFIED record cannot contain UNVERIFIED fields" in msg_qu and "fallback" in msg_qu
 
     for hdr_patch, err_sub in (
         ({"tool_id": "pr-agent"}, "pr-agent"),

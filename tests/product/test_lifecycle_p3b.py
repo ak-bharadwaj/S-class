@@ -269,3 +269,67 @@ def test_p3b_composite_gate_short_circuits_per_invariant():
         ).state
         == GateState.SATISFIED
     )
+
+
+def test_p3b_c3_mutation_killers():
+    """Kill all remaining C3 survivors in lifecycle_p3b.py (details, composite defaults, and final branch)."""
+    from sclass.product.lifecycle_p3b import (
+        evaluate_pd_ch2_021_cross_entity_constraints,
+        evaluate_pd_ch2_023_boundary_data_flow_contracts,
+        evaluate_pd_ch2_024_interface_signatures_typed_contracts,
+    )
+
+    assert evaluate_p3b_gate(
+        {
+            "invariants": [{"name": "I1", "fragment": "EQUATIONAL_EQUALITY", "supported": True}],
+            "constraints": [{"id": "C1", "relationship": "1:1", "cardinality": "1"}],
+            "change_surface_boundaries": ["B1"],
+            "dependency_edges": [("B1", "B2")],
+            "data_flows": [{"id": "F1", "source": "A", "destination": "B", "contract": "C", "transformation": "T"}],
+            "interfaces": [{"name": "If1", "signature_type": "S", "domain_contract_type": "S"}],
+            "has_unknown_contradiction": False,
+        },
+        authority=AUTH,
+    ).detail == "All P3B architecture constraints and interface invariants satisfied"
+
+    r20 = evaluate_pd_ch2_020_decidable_invariants([{"name": "InvZ", "supported": False, "claimed_pass": True}], authority=AUTH)
+    assert r20.detail == "Unsupported/undecidable invariant InvZ attempted self-asserted PASS"
+    r21 = evaluate_pd_ch2_021_cross_entity_constraints([{"id": "C99", "relationship": None}], authority=AUTH)
+    assert r21.detail == "Cross-entity constraint C99 lacks explicit relationship or cardinality"
+    r23 = evaluate_pd_ch2_023_boundary_data_flow_contracts([{"id": "DF7"}], authority=AUTH)
+    assert r23.detail == "Data flow DF7 lacks complete binding of source, destination, contract, or transformation"
+    r24 = evaluate_pd_ch2_024_interface_signatures_typed_contracts([{"name": "IFaceX", "signature_type": "A", "domain_contract_type": "B"}], authority=AUTH)
+    assert r24.detail == "Interface IFaceX signature type (A) mismatches domain contract (B)"
+
+    # Non-empty non-Mapping manifest
+    assert evaluate_p3b_gate(["bad"], authority=AUTH).must_id == "PD-CH2-020"  # type: ignore[arg-type]
+
+    # Omitting human_waiver_attempted in manifest defaults to False (must remain SATISFIED)
+    happy_omit = evaluate_p3b_gate(
+        {
+            "invariants": [{"name": "I1", "fragment": "EQUATIONAL_EQUALITY", "supported": True}],
+            "constraints": [{"id": "C1", "relationship": "1:1", "cardinality": "1"}],
+            "change_surface_boundaries": ["B1"],
+            "dependency_edges": [("B1", "B2")],
+            "data_flows": [{"id": "F1", "source": "A", "destination": "B", "contract": "C", "transformation": "T"}],
+            "interfaces": [{"name": "If1", "signature_type": "S", "domain_contract_type": "S"}],
+            "has_unknown_contradiction": False,
+        },
+        authority=AUTH,
+    )
+    assert happy_omit.state == GateState.SATISFIED
+    # Non-bool human_waiver_attempted in manifest MUST fail closed (kills str_empty on key lookup L315)
+    r25_w = evaluate_p3b_gate(
+        {
+            "invariants": [{"name": "I1", "fragment": "EQUATIONAL_EQUALITY", "supported": True}],
+            "constraints": [{"id": "C1", "relationship": "1:1", "cardinality": "1"}],
+            "change_surface_boundaries": ["B1"],
+            "dependency_edges": [("B1", "B2")],
+            "data_flows": [{"id": "F1", "source": "A", "destination": "B", "contract": "C", "transformation": "T"}],
+            "interfaces": [{"name": "If1", "signature_type": "S", "domain_contract_type": "S"}],
+            "has_unknown_contradiction": False,
+            "human_waiver_attempted": "yes",  # type: ignore[dict-item]
+        },
+        authority=AUTH,
+    )
+    assert r25_w.state == GateState.MISSING and r25_w.must_id == "PD-CH2-025"

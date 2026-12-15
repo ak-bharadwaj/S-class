@@ -112,3 +112,12 @@ def test_require_sequence_field_allow_empty() -> None:
     assert err is not None
     assert err.state == GateState.MISSING
     assert err.must_id == "PD-CH5-001"
+    assert err.detail == "Empty sequence not allowed for key 'items'"
+
+    bad_t = require_sequence_field("PD-CH5-001", "items", 123, allow_empty=False)
+    assert bad_t is not None and bad_t.detail == "Invalid type for sequence key 'items': expected Sequence, got int"
+
+    # Two SATISFIED GateOutputs with distinct must_ids are unequal (kills isinstance(other, str) -> True)
+    s1 = GateOutput(GateState.SATISFIED, must_id="PD-F2-001")
+    s2 = GateOutput(GateState.SATISFIED, must_id="PD-F2-002")
+    assert s1 != s2

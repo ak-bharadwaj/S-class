@@ -340,6 +340,38 @@ def test_p0b_composite_gate_happy():
     res = evaluate_p0b_gate(manifest, authority=AUTH)
     assert res.state == GateState.SATISFIED
     assert str(res) == "SATISFIED"
+    assert res.detail == "All P0B lifecycle execution invariants satisfied"
+
+
+def test_p0b_c3_mutation_killers():
+    """Kill all remaining C3 survivors in lifecycle_p0b.py."""
+    # L41 early return with valid inputs + wrong authority
+    r007 = evaluate_pd_ch2_007_p8_retry_budget(3, 1, False, False, authority="WRONG")
+    assert r007.state == GateState.MISSING and r007.must_id == "PD-CH2-007"
+
+    # L115 exact detail string
+    r008 = evaluate_pd_ch2_008_p11_non_terminal_reentry("post_release_regression", "P5", authority=AUTH)
+    assert r008.state == GateState.MISSING and r008.detail == "Post-release work trigger post_release_regression re-enters at P5 instead of P0"
+
+    # L287 non-empty non-Mapping manifest
+    assert evaluate_p0b_gate(["bad"], authority=AUTH).must_id == "PD-CH2-007"  # type: ignore[arg-type]
+
+    # Omitting default=False keys in manifest (alternate_retry_path_active, is_p8_repair, has_authorized_waiver_path) must remain SATISFIED
+    minimal_manifest = {
+        "retry_budget_allocated": 3,
+        "retry_budget_consumed": 1,
+        "trigger_type": "standard_progress",
+        "target_phase": "P0",
+        "model_done_claimed": False,
+        "admissible_evidence_present": True,
+        "kernel_evaluated_closure": True,
+        "external_run_green": True,
+        "bound_to_obligation_inputs": True,
+        "stack_pack_topology": STANDARD_LIFECYCLE_PHASES,
+        "waiver_requested": False,
+    }
+    res_min = evaluate_p0b_gate(minimal_manifest, authority=AUTH)
+    assert res_min.state == GateState.SATISFIED and res_min.detail == "All P0B lifecycle execution invariants satisfied"
 
 
 def test_p0b_composite_gate_fail_closed_no_authority():

@@ -1202,7 +1202,18 @@ def run_module_sweep(
         passing_mod_tests = tuple(
             sorted(node_freq.keys(), key=lambda t: (node_durs.get(t, 1.0), 0 if mod_stem in t else 1, t))
         )
-        import_targets = passing_mod_tests if passing_mod_tests else ordered_fallback
+        fallback_file_set = set(ordered_fallback)
+        passing_fallback_nids = [
+            nid for nid in node_durs.keys()
+            if nid.split("::", 1)[0] in fallback_file_set
+        ]
+        seen_imp: Set[str] = set()
+        merged_imp: List[str] = []
+        for nid in (*passing_mod_tests, *sorted(passing_fallback_nids, key=lambda t: (node_durs.get(t, 1.0), 0 if mod_stem in t else 1, t))):
+            if nid not in seen_imp:
+                seen_imp.add(nid)
+                merged_imp.append(nid)
+        import_targets = tuple(merged_imp) if merged_imp else ordered_fallback
         for m in muts:
             s0 = m.span_start or m.line
             s1 = max(s0, m.span_end or m.line)

@@ -1096,7 +1096,18 @@ def test_wire_schemas_and_block5_producers_c3_c11_contract() -> None:
         assert len(binding.producer_name) > 0
         assert callable(binding.producer_callable)
 
+    from dataclasses import FrozenInstanceError
+    from sclass.mcp.wire.idempotency import IdempotencyLookup
+
+    lk = IdempotencyLookup("MISS", "id-1", "req-1")
+    with pytest.raises(FrozenInstanceError):
+        lk.status = "CONFLICT"  # type: ignore[misc]
+
     # Exact validate_wire_request / validate_wire_response boundaries and error message invariants
+    too_many_fields = {f"k{i}": i for i in range(MAX_TOP_LEVEL_FIELDS + 1)}
+    ok_tm, code_tm, msg_tm = validate_wire_request(too_many_fields)
+    assert not ok_tm and code_tm == WireErrorCode.INVALID_REQUEST and msg_tm == "Request top-level field count 129 exceeds max 128"
+
     valid_req = _make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 10}, request_id="r-b1")
     req_len = len(canonical_json_bytes(valid_req))
     assert validate_wire_request(valid_req, max_request_bytes=req_len) == (True, None, "")
@@ -1107,9 +1118,10 @@ def test_wire_schemas_and_block5_producers_c3_c11_contract() -> None:
     assert "Non-JSON-serializable" in validate_wire_request({"bad": object()})[2]
     assert "Missing or invalid protocol_version" in validate_wire_request({"protocol_version": ""})[2]
     assert "Unsupported protocol_version" in validate_wire_request({"protocol_version": "99.0"})[2]
-    assert "<root>" in validate_wire_request({"protocol_version": "1.0"})[2]
+    assert validate_wire_request({"protocol_version": "1.0"})[2].startswith("MCPRequestEnvelope violation at <root>:")
     bad_dig_req = dict(valid_req, request_digest="sha256:" + "0" * 64)
-    assert "request_digest mismatch" in validate_wire_request(bad_dig_req)[2]
+    mm_msg = validate_wire_request(bad_dig_req)[2]
+    assert mm_msg.startswith("request_digest mismatch: expected sha256:") and mm_msg.endswith(", got sha256:" + "0" * 64)
 
     valid_resp = {
         "protocol_version": "1.0",
@@ -1123,7 +1135,9 @@ def test_wire_schemas_and_block5_producers_c3_c11_contract() -> None:
     }
     resp_len = len(canonical_json_bytes(valid_resp))
     assert validate_wire_response(valid_resp, max_response_bytes=resp_len) == (True, "")
-    assert "exceeds cap" in validate_wire_response(valid_resp, max_response_bytes=resp_len - 1)[1]
+    cap_ok, cap_msg = validate_wire_response(valid_resp, max_response_bytes=resp_len - 1)
+    assert not cap_ok and cap_msg == f"Response {resp_len} bytes exceeds cap of {resp_len - 1} bytes"
     assert "Response not serializable" in validate_wire_response({"bad": object()})[1]
     assert "<root>" in validate_wire_response({})[1]
-    assert "gate_output.state" in validate_wire_response(dict(valid_resp, gate_output={"state": "BAD", "failures": [], "explain": {"blocked": []}}))[1]
+    bad_resp_msg = validate_wire_response(dict(valid_resp, gate_output={"state": "BAD", "failures": [], "explain": {"blocked": []}}))[1]
+    assert bad_resp_msg.startswith("MCPResponseEnvelope violation at gate_output.state:")
