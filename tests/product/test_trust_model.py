@@ -1707,10 +1707,18 @@ def test_trust_model_c11_remaining_branches() -> None:
     assert evaluate_f3_trust({"claimed_digest": "", "artifact": {"x": 1}}).state == GateState.MISSING
     dig = compute_content_digest({"x": 1})
     assert evaluate_f3_trust({"claimed_digest": dig, "artifact": {"x": 1}}).state == GateState.SATISFIED
+    assert evaluate_f3_trust({"claimed_content_digest": "", "artifact": {"x": 1}}).state == GateState.MISSING
+    assert evaluate_f3_trust({"claimed_content_digest": dig, "claimed_digest": dig, "artifact": {"x": 1}}).state == GateState.SATISFIED
 
-    # confirmation_event_source=None with source_provenance mismatch against digest and against recomputed form
+    # confirmation_event_source=None with empty digest, source_provenance mismatch WITH form present, and valid match
+    assert evaluate_f3_trust({
+        "requirement_confirmation": {"canonical_structured_form_digest": ""},
+        "canonical_structured_form": {"k": "v"},
+        "canonical_structured_form_digest": "a" * 64,
+    }).state == GateState.BLOCKED_ON_HUMAN
     assert evaluate_f3_trust({
         "requirement_confirmation": {"source_provenance": "1" * 64, "canonical_structured_form_digest": "2" * 64},
+        "canonical_structured_form": {"k": "v"},
     }).state == GateState.BLOCKED_ON_HUMAN
     assert evaluate_f3_trust({
         "requirement_confirmation": {"source_provenance": "1" * 64},

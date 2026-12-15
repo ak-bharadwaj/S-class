@@ -700,3 +700,25 @@ def test_traceability_c11_node_link_orphan_and_stale_branches():
     ratio_broken, cov_b, _ = compute_chain_coverage(["REQ-1"], ["OBL-1"], links, freshness_checker=lambda _n: True)
     assert ratio_broken == 0.0 and cov_b == set()
 
+    # Empty targets, multiple links from same node, realized unmatched OBL, planned uncovered REQ
+    assert compute_chain_coverage([], [], [], freshness_checker=lambda _n: True) == (1.0, set(), set())
+    base_spec, resolver = _build_valid_5link_fixture()
+    multi_links = [TraceLink.from_dict(lk) for lk in base_spec["links"][:-1]] + [
+        TraceLink.from_dict({"type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-2"}),
+        TraceLink.from_dict({"type": "EVIDENCE_TO_OBLIGATION", "source": base_spec["links"][-1]["source"], "destination": "OBL-OTHER"}),
+    ]
+    r_m, cov_m, _ = compute_chain_coverage(["REQ-1"], ["OBL-1"], multi_links, freshness_checker=lambda _n: True)
+    assert r_m == 0.0 and cov_m == set()
+    r_pl, cov_pl, _ = compute_chain_coverage(["REQ-1", "REQ-2"], [], multi_links[:3], freshness_checker=lambda _n: True, mode="planned")
+    assert r_pl == 0.5 and cov_pl == {"REQ-1"}
+
+    # evaluate_f6_traceability error & completeness edges
+    base_spec, resolver = _build_valid_5link_fixture()
+    fresh_ok = lambda _n: True
+    assert evaluate_f6_traceability(dict(base_spec, source_refs_resolve=False), resolver=resolver, freshness_predicate=fresh_ok).must_id == "PD-F6-001"
+    assert evaluate_f6_traceability(dict(base_spec, source_fresh=False), resolver=resolver, freshness_predicate=fresh_ok).must_id == "PD-F6-005"
+    bad_src_spec = dict(base_spec, links=[{"type": "REQUIREMENT_TO_ACCEPTANCE", "source": "OBL-1", "destination": "AC-1"}])
+    assert evaluate_f6_traceability(bad_src_spec, resolver=resolver, freshness_predicate=fresh_ok).must_id == "PD-F6-001"
+
+    assert evaluate_f6_traceability(dict(base_spec), resolver=resolver, freshness_predicate=fresh_ok, mode="other").state == GateState.SATISFIED
+
