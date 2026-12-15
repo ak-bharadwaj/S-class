@@ -732,7 +732,8 @@ def _resolve_cov_map(
     """Ensure coverage map values use valid pytest nodeids (converting dotted qualnames if present)."""
     needs_lookup = any(
         "::" not in item
-        for lines in cov_map.values()
+        for mod, lines in cov_map.items()
+        if mod != "__durations__"
         for k, vals in lines.items()
         if k != "__import_lines__"
         for item in vals
@@ -742,6 +743,9 @@ def _resolve_cov_map(
     lookup = _collect_pytest_context_lookup(repo_root)
     resolved: Dict[str, Dict[str, Any]] = {}
     for mod, lines in cov_map.items():
+        if mod == "__durations__":
+            resolved[mod] = lines
+            continue
         mod_out: Dict[str, Any] = {}
         for k, vals in lines.items():
             if k == "__import_lines__":
@@ -802,18 +806,28 @@ def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib
         )
         print(f"COV_MAP_PYTEST_RC={proc.returncode}")
         non_passing_nids: Set[str] = set()
+        node_durations: Dict[str, float] = {}
         if xml_file.is_file():
             root = ET.parse(xml_file).getroot()
             for tc in root.iter("testcase"):
+                cls = (tc.get("classname") or "").strip()
+                name = (tc.get("name") or "").split("[", 1)[0].strip()
+                try:
+                    t_sec = float(tc.get("time") or 0.0)
+                except ValueError:
+                    t_sec = 0.0
+                matched_nids: Set[str] = set()
+                for cand in (
+                    f"{cls}.{name}" if cls else name,
+                    f"{cls.split('.', 1)[-1]}.{name}" if "." in cls else name,
+                    f"{cls.rsplit('.', 1)[-1]}.{name}" if cls else name,
+                ):
+                    matched_nids.update(lookup.get(cand, ()))
+                for nid in matched_nids:
+                    if t_sec > node_durations.get(nid, 0.0):
+                        node_durations[nid] = t_sec
                 if tc.find("failure") is not None or tc.find("error") is not None or tc.find("skipped") is not None:
-                    cls = (tc.get("classname") or "").strip()
-                    name = (tc.get("name") or "").split("[", 1)[0].strip()
-                    for cand in (
-                        f"{cls}.{name}" if cls else name,
-                        f"{cls.split('.', 1)[-1]}.{name}" if "." in cls else name,
-                        f"{cls.rsplit('.', 1)[-1]}.{name}" if cls else name,
-                    ):
-                        non_passing_nids.update(lookup.get(cand, ()))
+                    non_passing_nids.update(matched_nids)
         if non_passing_nids:
             print(f"COV_MAP_EXCLUDED_NON_PASSING={len(non_passing_nids)}")
         cov = coverage.Coverage(data_file=str(cov_file))
@@ -847,6 +861,8 @@ def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib
             if import_lines:
                 line_map["__import_lines__"] = sorted(import_lines)
             result[rel] = line_map
+        if node_durations:
+            result["__durations__"] = {k: round(v, 4) for k, v in sorted(node_durations.items()) if k not in non_passing_nids}
         cov_map_out.parent.mkdir(parents=True, exist_ok=True)
         cov_map_out.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
         print(f"WROTE_COV_MAP={cov_map_out} modules={len(result)} unresolved_ctx={len(unresolved)}")
@@ -1033,7 +1049,8 @@ def _worker_run_chunk(
     use_fork = runner_mode == "fork" or (
         runner_mode == "auto" and hasattr(os, "fork") and sys.platform != "win32"
     )
-    with tempfile.TemporaryDirectory(prefix="sclass_msweep_") as td:
+    tmp_base = "/dev/shm" if (sys.platform != "win32" and os.path.isdir("/dev/shm")) else None
+    with tempfile.TemporaryDirectory(prefix="sclass_msweep_", dir=tmp_base) as td:
         scratch = _make_sweep_scratch_repo(pathlib.Path(td))
         if use_fork and hasattr(os, "fork"):
             return _run_pytest_fork_worker(scratch, rel_path, chunk, timeout_s)
@@ -1168,6 +1185,7 @@ def run_module_sweep(
     fallback_tests = tuple(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
 
     mod_cov = cov_map.get(rel) if cov_map else None
+    node_durs: Mapping[str, float] = cov_map.get("__durations__", {}) if cov_map else {}
     mod_stem = mod_path.stem
     ordered_fallback = tuple(
         sorted(fallback_tests, key=lambda t: (0 if mod_stem in t else 1, t))
@@ -1181,6 +1199,10 @@ def run_module_sweep(
                 continue
             for nid in vals:
                 node_freq[nid] = node_freq.get(nid, 0) + 1
+        passing_mod_tests = tuple(
+            sorted(node_freq.keys(), key=lambda t: (node_durs.get(t, 1.0), 0 if mod_stem in t else 1, t))
+        )
+        import_targets = passing_mod_tests if passing_mod_tests else ordered_fallback
         for m in muts:
             s0 = m.span_start or m.line
             s1 = max(s0, m.span_end or m.line)
@@ -1190,11 +1212,11 @@ def run_module_sweep(
                     line_tests.add(nid)
             if line_tests:
                 ordered = tuple(
-                    sorted(line_tests, key=lambda t: (0 if mod_stem in t else 1, node_freq.get(t, 0), t))
+                    sorted(line_tests, key=lambda t: (node_durs.get(t, 1.0), 0 if mod_stem in t else 1, node_freq.get(t, 0), t))
                 )
                 work_items.append((m, ordered))
-            elif any(ln in import_lines for ln in range(s0, s1 + 1)) and ordered_fallback:
-                work_items.append((m, ordered_fallback))
+            elif any(ln in import_lines for ln in range(s0, s1 + 1)) and import_targets:
+                work_items.append((m, import_targets))
             else:
                 work_items.append((m, ()))
         baseline_tests = tuple(sorted({t for _, ts in work_items for t in ts})) or ordered_fallback
@@ -1220,7 +1242,8 @@ def run_module_sweep(
     if baseline_cache is not None and baseline_tests in baseline_cache:
         base_ok, b_rc, b_tail = baseline_cache[baseline_tests]
     else:
-        with tempfile.TemporaryDirectory(prefix="sclass_mbase_") as td:
+        tmp_base = "/dev/shm" if (sys.platform != "win32" and os.path.isdir("/dev/shm")) else None
+        with tempfile.TemporaryDirectory(prefix="sclass_mbase_", dir=tmp_base) as td:
             scratch = _make_sweep_scratch_repo(pathlib.Path(td))
             b_rc, b_p, b_f, b_e, b_tail = _run_pytest_with_timeout(scratch, baseline_tests, max(timeout_s * 4, 180), fail_fast=False)
             base_ok = b_rc == 0 and b_p > 0 and b_f == 0 and b_e == 0
