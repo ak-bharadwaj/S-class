@@ -244,6 +244,15 @@ def test_p3c_p8_p10_composite_gate_fail_closed_no_authority():
     manifest = {}
     res = evaluate_p3c_p8_p10_gate(manifest, authority=None)
     assert str(res) == "MISSING[PD-CH2-026]"
+    assert res.must_id == "PD-CH2-026"
+    assert res.failures == [
+        "MISSING[PD-CH2-026]", "MISSING[PD-CH2-028]", "BLOCKED_ON_HUMAN[PD-CH2-051]",
+        "MISSING[PD-CH2-052]", "MISSING[PD-CH2-053]",
+    ]
+    res_none = evaluate_p3c_p8_p10_gate(None, authority=AUTH)  # type: ignore[arg-type]
+    assert res_none.state == GateState.MISSING and res_none.must_id == "PD-CH2-026"
+    res_empty = evaluate_p3c_p8_p10_gate({}, authority=AUTH)
+    assert res_empty.state == GateState.MISSING and res_empty.must_id == "PD-CH2-026"
 
 
 def test_p3c_p8_p10_short_circuits_and_release_state_property():
@@ -252,7 +261,10 @@ def test_p3c_p8_p10_short_circuits_and_release_state_property():
     assert denied.state == "DENIED"
 
     incomplete = evaluate_p3c_p8_p10_gate({"adr_sources": []}, authority=AUTH)
-    assert incomplete.state == GateState.MISSING
+    assert incomplete.state == GateState.MISSING and incomplete.must_id == "PD-CH2-026"
+
+    unk_eval = evaluate_pd_ch2_053_p10_kernel_release_evaluation("UNKNOWN_BOGUS", True, authority=AUTH)
+    assert unk_eval.status == "MISSING[PD-CH2-053]" and unk_eval.failures == ["MISSING[PD-CH2-053]"]
 
     base = {
         "adr_sources": [{"id": "A1", "digest": "sha256:1", "lint_passed": True, "is_stale": False}],
@@ -266,6 +278,11 @@ def test_p3c_p8_p10_short_circuits_and_release_state_property():
         "kernel_release_evaluation": "ALLOW",
         "product_checks_pass": True,
     }
+    for k in list(base.keys()):
+        missing_one = dict(base)
+        del missing_one[k]
+        out_m1 = evaluate_p3c_p8_p10_gate(missing_one, authority=AUTH)
+        assert out_m1.state == GateState.MISSING and out_m1.must_id == "PD-CH2-026"
     cases = [
         ({"adr_sources": [{"id": "ADR-1", "digest": None, "lint_passed": False}]}, GateState.MISSING),
         ({"must_ids": ["PD-1", "PD-1"]}, GateState.MISSING),

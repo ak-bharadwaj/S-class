@@ -582,3 +582,16 @@ def test_steppack_c11_compiler_budget_tracker_and_resource_bounds(tmp_path: path
     )
     assert out_bound.state == GateState.MISSING
     assert "RESOURCE_BOUND_EXCEEDED" in out_bound.detail
+
+    # Close steppack.py remaining 4 branches (registry_authority=None + duplicate blocker id)
+    _lane, _ph, g60, g09 = project_proportional_ceremony(lane_inputs={"diff_loc": 10}, registry_authority=None)
+    assert g60 is None and g09 is None
+    tr = QuestionBatchTracker()
+    tr.submit_batch(non_blocking_count=0, blocking_question_ids=("BQ-1",), registry_authority=None)
+    res_dup = tr.submit_batch(non_blocking_count=0, blocking_question_ids=("BQ-1",), registry_authority=None)
+    assert res_dup["open_blockers"] == ["BQ-1"] and res_dup["pd_ch2_063"] is None
+    res_gr_noauth = GuidanceResourceRegistry().register(
+        GuidanceResource("gr-ok", "1.0", "ok", ("r1",), conflicts_with_policy=False),
+        registry_authority=None,  # type: ignore[arg-type]
+    )
+    assert res_gr_noauth.state == GateState.MISSING

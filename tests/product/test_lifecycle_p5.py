@@ -302,7 +302,15 @@ def test_p5_composite_gate_fail_closed_no_authority():
     manifest = {}
     res = evaluate_p5_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
-    assert len(res.failures) == 6
+    assert res.must_id == "PD-CH2-033"
+    assert res.failures == [
+        "MISSING[PD-CH2-033]", "MISSING[PD-CH2-034]", "MISSING[PD-CH2-035]",
+        "MISSING[PD-CH2-036]", "MISSING[PD-CH2-046]", "MISSING[PD-CH2-047]",
+    ]
+    res_none = evaluate_p5_gate(None, authority=AUTH)  # type: ignore[arg-type]
+    assert res_none.state == GateState.MISSING and res_none.must_id == "PD-CH2-033"
+    res_empty = evaluate_p5_gate({}, authority=AUTH)
+    assert res_empty.state == GateState.MISSING and res_empty.must_id == "PD-CH2-033"
 
 
 def test_p5_qualified_adapters_override_and_short_circuits():
@@ -338,7 +346,13 @@ def test_p5_qualified_adapters_override_and_short_circuits():
         ({"failure_class": "Other"}, "PD-CH2-034"),
     ]
     with use_test_only_qualified_registry():
-        assert evaluate_p5_gate({"test_delta_seq": 1}, authority=AUTH).state == GateState.MISSING
+        res_inc = evaluate_p5_gate({"test_delta_seq": 1}, authority=AUTH)
+        assert res_inc.state == GateState.MISSING and res_inc.must_id == "PD-CH2-033"
+        for k in list(base.keys()):
+            missing_one = dict(base)
+            del missing_one[k]
+            out_m1 = evaluate_p5_gate(missing_one, authority=AUTH)
+            assert out_m1.state == GateState.MISSING and out_m1.must_id == "PD-CH2-033"
         for patch, _must in cases:
             out = evaluate_p5_gate(dict(base, **patch), authority=AUTH)
             assert out.state != GateState.SATISFIED

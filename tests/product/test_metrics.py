@@ -627,3 +627,12 @@ def test_metrics_dataclasses_validation_and_helpers_c11() -> None:
     assert evaluate_f9_metric({"event_basis": ""}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
     assert evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": "10", "event_basis": "eb"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "UNAVAILABLE"
 
+    assert Uncertainty().to_dict() == {}
+    proj_explicit = project_metrics_from_events(
+        ["EV-1"],
+        window=ObservationWindow(start_event_ref="EV-1", end_event_ref="EV-2"),
+        stratum=Stratum(work_type="FEATURE", lane="LANE-A"),
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert len(proj_explicit) >= 1
+

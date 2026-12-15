@@ -226,7 +226,15 @@ def test_p3b_composite_gate_fail_closed_no_authority():
     manifest = {}
     res = evaluate_p3b_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
-    assert len(res.failures) == 6
+    assert res.must_id == "PD-CH2-020"
+    assert res.failures == [
+        "MISSING[PD-CH2-020]", "MISSING[PD-CH2-021]", "MISSING[PD-CH2-022]",
+        "MISSING[PD-CH2-023]", "MISSING[PD-CH2-024]", "MISSING[PD-CH2-025]",
+    ]
+    res_none = evaluate_p3b_gate(None, authority=AUTH)  # type: ignore[arg-type]
+    assert res_none.state == GateState.MISSING and res_none.must_id == "PD-CH2-020"
+    res_empty = evaluate_p3b_gate({}, authority=AUTH)
+    assert res_empty.state == GateState.MISSING and res_empty.must_id == "PD-CH2-020"
 
 
 def test_p3b_composite_gate_short_circuits_per_invariant():

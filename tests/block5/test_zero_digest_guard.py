@@ -4,6 +4,8 @@ from __future__ import annotations
 import pathlib
 import sys
 
+import pytest
+
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
@@ -41,3 +43,38 @@ def test_zero_digest_guard_nonexistent_root_and_sha_mismatch(tmp_path: pathlib.P
     assert any(
         f.status == "VIOLATION" and "SHA-256 mismatch" in f.reason for f in findings
     )
+
+
+def test_zero_digest_guard_c3_invariants(tmp_path: pathlib.Path) -> None:
+    """Assert ZERO_DIGEST_ALLOWLIST metadata integrity, frozen records, exact line_number, and unallowlisted lines in allowlisted files."""
+    from dataclasses import FrozenInstanceError
+    from sclass.guidance.zero_digest_guard import AllowlistEntry, ZERO_DIGEST_ALLOWLIST, ZeroDigestFinding
+
+    assert len(ZERO_DIGEST_ALLOWLIST) >= 8
+    for entry in ZERO_DIGEST_ALLOWLIST:
+        assert entry.rel_path.startswith("src/sclass/")
+        assert entry.classification in ("REJECTION-CHECK", "JUSTIFIED-WITH-QUOTE")
+        assert len(entry.justification.strip()) > 0
+        assert len(entry.quoted_code.strip()) >= 5
+        assert len(entry.file_sha256) == 64
+
+    _, repo_findings = verify_zero_digest_guard()
+    assert all(len(f.classification) > 0 for f in repo_findings if f.status == "ALLOWLISTED")
+    assert all(f.line_number >= 1 and len(f.pattern_name) > 0 and len(f.line_text) > 0 for f in repo_findings)
+
+    seeded = tmp_path / "src" / "sclass" / "reference_impl" / "worker.py"
+    seeded.parent.mkdir(parents=True, exist_ok=True)
+    seeded.write_text('bad = "0" * 64\n', encoding="utf-8")
+    ok_seed, seed_findings = verify_zero_digest_guard(tmp_path / "src" / "sclass", repo_root=tmp_path)
+    assert ok_seed is False and len(seed_findings) == 1
+    f0 = seed_findings[0]
+    assert f0.line_number == 1 and f0.status == "VIOLATION" and f0.pattern_name == "hex_zero_repeat"
+    assert f0.rel_path == "src/sclass/reference_impl/worker.py" and f0.line_text == 'bad = "0" * 64'
+
+    ae = ZERO_DIGEST_ALLOWLIST[0]
+    with pytest.raises(FrozenInstanceError):
+        ae.quoted_code = ""  # type: ignore[misc]
+    zf = ZeroDigestFinding("a.py", 1, "pat", "code", "VIOLATION")
+    assert zf.classification == "" and zf.reason == ""
+    with pytest.raises(FrozenInstanceError):
+        zf.status = "ALLOWLISTED"  # type: ignore[misc]

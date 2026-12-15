@@ -346,7 +346,15 @@ def test_p0b_composite_gate_fail_closed_no_authority():
     manifest = {}
     res = evaluate_p0b_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
-    assert len(res.failures) == 6
+    assert res.must_id == "PD-CH2-007"
+    assert res.failures == [
+        "MISSING[PD-CH2-007]", "MISSING[PD-CH2-008]", "MISSING[PD-CH2-009]",
+        "MISSING[PD-CH2-010]", "MISSING[PD-CH2-011]", "BLOCKED_ON_HUMAN[PD-CH2-012]",
+    ]
+    res_none = evaluate_p0b_gate(None, authority=AUTH)  # type: ignore[arg-type]
+    assert res_none.state == GateState.MISSING and res_none.must_id == "PD-CH2-007"
+    res_empty = evaluate_p0b_gate({}, authority=AUTH)
+    assert res_empty.state == GateState.MISSING and res_empty.must_id == "PD-CH2-007"
 
 
 def test_p0b_composite_gate_short_circuits_per_invariant():
