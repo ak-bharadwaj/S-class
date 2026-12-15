@@ -170,10 +170,22 @@ def test_provenance_sourced_and_blocked_paths(tmp_path: pathlib.Path) -> None:
     assert no_obj.status == "BLOCKED"
     assert no_obj.reason_code == "MISSING_CANONICAL_OBJECTIVE"
 
-    # Absent work_graph MUST return BLOCKED
+    # Absent work_graph MUST return BLOCKED (also exercises governing_budget_lineage_id=None fallback paths)
     no_wg = resolve_state_binding_provenance(S.replace(state, work_graph=None), governing_budget_lineage_id=lineage.lineage_id)
     assert no_wg.status == "BLOCKED"
     assert no_wg.reason_code == "MISSING_CANONICAL_WORKGRAPH"
+
+    no_wg_no_lin = resolve_state_binding_provenance(
+        S.replace(state, work_graph=None, governing_budget_lineages=S.FrozenMap.from_items(())),
+        governing_budget_lineage_id=None,
+    )
+    assert no_wg_no_lin.status == "BLOCKED" and "governing_budget_lineage_id" in no_wg_no_lin.missing_fields
+
+    no_wg_with_empty_gov = resolve_state_binding_provenance(
+        S.replace(state, work_graph=None),
+        governing_budget_lineage_id=None,
+    )
+    assert no_wg_with_empty_gov.status == "BLOCKED" and "workgraph_revision" in no_wg_with_empty_gov.missing_fields
 
     # Genesis SQLite store without canonical events MUST return BLOCKED
     db_file = tmp_path / "empty_c0.sqlite"

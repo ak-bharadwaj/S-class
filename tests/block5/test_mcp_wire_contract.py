@@ -36,6 +36,14 @@ from sclass.mcp.wire import (  # noqa: E402
     validate_wire_request,
     validate_wire_response,
 )
+from sclass.mcp.wire.schemas import (  # noqa: E402
+    ALLOWED_GATE_OUTPUTS,
+    MAX_RESPONSE_BYTES,
+    MAX_TOP_LEVEL_FIELDS,
+    MCP_REQUEST_ENVELOPE_SCHEMA,
+    MCP_RESPONSE_ENVELOPE_SCHEMA,
+)
+from sclass.guidance.producers import BLOCK5_MUST_PRODUCERS  # noqa: E402
 from sclass.product.gate import GateState  # noqa: E402
 from tests.block5.test_c0_provenance import _make_canonical_state  # noqa: E402
 from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
@@ -998,5 +1006,88 @@ def test_wire_handlers_c11_validation_and_error_branches(tmp_path: pathlib.Path)
             assert out_rb.envelope["error"]["code"] == "RESOURCE_LIMIT"
         finally:
             rb_router.close()
+
+        # 9. idempotency_key=None bypasses store (L277->318, L350->369); oversized next_step ref hits _finalize cap (L180-193)
+        st_no_idem = router.handle_request(
+            _make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 10}, request_id="req-st-ni", idempotency_key=None),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert st_no_idem.envelope["result"] == "OK"
+
+        router.set_step_pack_compiler(lambda **kw: {"gate_output": "SATISFIED", "step_pack_digest": "x" * 1_100_000, "step_pack": {"ok": True}})
+        ns_big = router.handle_request(
+            _make_envelope("next_step", {"last_gate_digest": "sha256:" + "1" * 64, "phase": "P3", "task_ref": "T1"}, request_id="req-ns-big", idempotency_key="ik-ns-big"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert ns_big.envelope["result"] == "REJECTED" and ns_big.envelope["error"]["code"] == "RESOURCE_LIMIT"
+        router.set_step_pack_compiler(None)
     finally:
         router.close()
+
+
+def test_wire_schemas_and_block5_producers_c3_c11_contract() -> None:
+    """Exercise MAX_TOP_LEVEL_FIELDS boundary and assert full schema/producer structural invariants."""
+    assert DEFAULT_PAGE_SIZE == 50
+    assert MAX_PAGE_SIZE == 200
+    assert MAX_TOP_LEVEL_FIELDS == 128
+    assert MAX_REQUEST_BYTES == 1_048_576
+    assert MAX_RESPONSE_BYTES == 1_048_576
+    assert ALLOWED_GATE_OUTPUTS == frozenset({"SATISFIED", "MISSING", "BLOCKED_ON_HUMAN"})
+    assert len(WIRE_METHODS) == 7
+    assert len(WireErrorCode) == 10
+
+    # 128 fields passes top-level count check (fails schema), 129 triggers top-level cap message
+    too_many = {f"k{i}": i for i in range(MAX_TOP_LEVEL_FIELDS + 1)}
+    ok_many, code_many, msg_many = validate_wire_request(too_many)
+    assert not ok_many and code_many == WireErrorCode.INVALID_REQUEST and "exceeds max 128" in msg_many
+
+    at_limit = {f"k{i}": i for i in range(MAX_TOP_LEVEL_FIELDS)}
+    ok_at, code_at, msg_at = validate_wire_request(at_limit)
+    assert not ok_at and code_at == WireErrorCode.INVALID_REQUEST and "exceeds max" not in msg_at
+
+    # Verify every schema string/key/int constraint in MCP_REQUEST_ENVELOPE_SCHEMA & MCP_RESPONSE_ENVELOPE_SCHEMA is non-empty and well-formed
+    def _walk_schema(node: Any) -> None:
+        if isinstance(node, dict):
+            assert all(isinstance(k, str) and len(k) > 0 for k in node.keys())
+            for k, v in node.items():
+                if isinstance(v, str):
+                    assert len(v) > 0, f"Empty string for schema key {k}"
+                else:
+                    _walk_schema(v)
+        elif isinstance(node, list):
+            assert len(node) > 0
+            for item in node:
+                if isinstance(item, str):
+                    assert len(item) > 0
+                else:
+                    _walk_schema(item)
+
+    assert MCP_REQUEST_ENVELOPE_SCHEMA["$id"] == "urn:sclass:v6.0.2:mcprequestenvelope"
+    assert MCP_REQUEST_ENVELOPE_SCHEMA["title"] == "MCPRequestEnvelope"
+    assert MCP_REQUEST_ENVELOPE_SCHEMA["additionalProperties"] is False
+    assert MCP_RESPONSE_ENVELOPE_SCHEMA["$id"] == "urn:sclass:v6.0.2:mcpresponseenvelope"
+    assert MCP_RESPONSE_ENVELOPE_SCHEMA["title"] == "MCPResponseEnvelope"
+    assert MCP_RESPONSE_ENVELOPE_SCHEMA["additionalProperties"] is False
+    _walk_schema(MCP_REQUEST_ENVELOPE_SCHEMA)
+    _walk_schema(MCP_RESPONSE_ENVELOPE_SCHEMA)
+
+    # Verify exact property bounds on request payload & response error
+    req_payload = MCP_REQUEST_ENVELOPE_SCHEMA["properties"]["payload"]
+    assert req_payload["additionalProperties"] is False
+    assert req_payload["properties"]["page_size"]["minimum"] == 1
+    assert req_payload["properties"]["page_size"]["maximum"] == 200
+    for arr_k in ("requested_capabilities", "failure_fingerprint_inputs", "question_refs"):
+        assert req_payload["properties"][arr_k]["items"]["minLength"] == 1
+    resp_err = MCP_RESPONSE_ENVELOPE_SCHEMA["properties"]["error"]
+    assert resp_err["properties"]["code"]["enum"] == [c.value for c in WireErrorCode]
+
+    # Verify BLOCK5_MUST_PRODUCERS table entries have exact keys and non-empty metadata
+    assert len(BLOCK5_MUST_PRODUCERS) == 15
+    for k, binding in BLOCK5_MUST_PRODUCERS.items():
+        assert k == binding.must_id and k.startswith("PD-")
+        assert binding.wi.startswith("WI-")
+        assert binding.producer_module.startswith("sclass.")
+        assert len(binding.producer_name) > 0
+        assert callable(binding.producer_callable)

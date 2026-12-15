@@ -98,20 +98,80 @@ def test_b2_producers_schema_and_validation_fail_closed_branches(tmp_path: pathl
         DomainWorkTypeProfile("Backend", "FEATURE", ("g",), ("g",), compatibility_record={"bad": True}),
         authority=auth,
     ).state == GateState.MISSING
+    assert produce_pd_ch1_007(
+        DomainWorkTypeProfile(
+            "Backend",
+            "FEATURE",
+            ("g",),
+            ("g",),
+            compatibility_record={
+                "component_type": "KERNEL",
+                "component_id": "k1",
+                "component_version": "6.0.2",
+                "schema_revision": "1.0",
+                "protocol_version": "1.0",
+                "min_kernel_version": "6.0.0",
+                "max_kernel_version": "6.0.2",
+                "adapter_version": None,
+                "content_digest": "sha256:" + "a" * 64,
+                "migration_ref": None,
+                "rollback_ref": None,
+                "qualification_status": "UNVERIFIED",
+                "authority_class": "PROCESS_ARTIFACT",
+            },
+        ),
+        authority=auth,
+    ).state == GateState.SATISFIED
     assert produce_pd_ch10_009(
         AuditExportBundleInput(state, ({"sequence": 1},), complete=True, manifest_record={"bad": True}),
         authority=auth,
     ).state == GateState.MISSING
+    assert produce_pd_ch10_009(
+        AuditExportBundleInput(
+            state,
+            ({"sequence": 1},),
+            complete=True,
+            manifest_record={
+                "export_id": "exp-1",
+                "source_binding_digest": "sha256:" + "a" * 64,
+                "source_event_start": 0,
+                "source_event_end": 1,
+                "included_record_refs": ["rec-1"],
+                "redacted_fields": [],
+                "complete": True,
+                "truncation_reason": None,
+                "content_digest": "sha256:" + "b" * 64,
+                "authority_class": "PROCESS_ARTIFACT",
+            },
+        ),
+        authority=auth,
+    ).state == GateState.SATISFIED
     assert produce_pd_ch10_012(
         ErratumProposalBundle({"bad": True}, ("f.py",), True, ("i",), ("r",)),
         authority=auth,
     ).state == GateState.MISSING
 
-    # b2_ch2: invalid task_gate_result schema, missing workspace_id, invalid dep phases, invalid affected phases
+    # b2_ch2: invalid + valid task_gate_result schema, missing workspace_id, invalid dep phases, invalid affected phases
     assert produce_pd_ch2_001(
         LifecycleWorkflowSpec("FEATURE", STANDARD_LIFECYCLE_PHASES, task_gate_record={"bad": True}),
         authority=auth,
     ).state == GateState.MISSING
+    assert produce_pd_ch2_001(
+        LifecycleWorkflowSpec(
+            "FEATURE",
+            STANDARD_LIFECYCLE_PHASES,
+            task_gate_record={
+                "task_ref": "T1",
+                "phase": "P1",
+                "evaluation_instant": "2026-12-01T00:00:00Z",
+                "gate_output": {"state": "SATISFIED"},
+                "obligation_closure_refs": ["obl-1"],
+                "p9_input_ref": "p9-1",
+                "p10_input_ref": "p10-1",
+            },
+        ),
+        authority=auth,
+    ).state == GateState.SATISFIED
 
     import sclass_semantics_v6_0_1 as S
     bad_ws_state = S.replace(state, workspace_id="")
@@ -128,9 +188,24 @@ def test_b2_producers_schema_and_validation_fail_closed_branches(tmp_path: pathl
         authority=auth,
     ).state == GateState.MISSING
 
-    # b2_ch3_ch4: invalid spec-anchor schema, digest mismatch, missing repo file & real repo file, invalid test_input_set & verification_evidence_set
+    # b2_ch3_ch4: invalid + valid spec-anchor schema, digest mismatch, missing/real repo file, declared length, valid/invalid test_input_set & verification_evidence_set
     assert produce_pd_ch3_001(
         PhaseAnchorVerificationInput(1, 1, ({"bad": True},), (), validate_schema=True),
+        authority=auth,
+    ).state == GateState.MISSING
+    valid_anchor_rec = {
+        "objective_revision": 1,
+        "artifact_digests": [{"artifact_ref": "a1", "digest": "sha256:" + "a" * 64}],
+        "contract_refs": ["c1"],
+        "policy_version": "6.0.2",
+        "content_digest": "sha256:" + "a" * 64,
+    }
+    assert produce_pd_ch3_001(
+        PhaseAnchorVerificationInput(1, 1, (valid_anchor_rec,), ("sha256:" + "a" * 64,), validate_schema=True),
+        authority=auth,
+    ).state == GateState.SATISFIED
+    assert produce_pd_ch3_001(
+        PhaseAnchorVerificationInput(1, 1, ({"content_digest": 123},), (), validate_schema=False),
         authority=auth,
     ).state == GateState.MISSING
 
@@ -149,7 +224,7 @@ def test_b2_producers_schema_and_validation_fail_closed_branches(tmp_path: pathl
     spec_file.write_bytes(b"line1\nline2\n")
     from sclass.config.canonical import sha256_prefixed
     out_disk = produce_pd_ch3_016(
-        SpecAnchorResolutionInput("real_spec.md", "H1", (1, 2), sha256_prefixed(b"line1\nline2\n"), b"", repo_root=tmp_path),
+        SpecAnchorResolutionInput("real_spec.md", "H1", (1, 2), sha256_prefixed(b"line1\nline2\n"), b"", repo_root=tmp_path, declared_file_length_lines=2),
         authority=auth,
     )
     assert out_disk.state == GateState.SATISFIED
@@ -158,10 +233,50 @@ def test_b2_producers_schema_and_validation_fail_closed_branches(tmp_path: pathl
         InputSetBindingCheck({"bad": True}, "PRE_RED", validate_full_schema=True),
         authority=auth,
     ).state == GateState.MISSING
+    assert produce_pd_ch4_009(
+        InputSetBindingCheck(
+            {
+                "entries": [{"kind": "test", "path": "tests/a.py", "content_digest": "sha256:" + "a" * 64}],
+                "runner_config_digest": "sha256:" + "1" * 64,
+                "plugin_lock_digest": "sha256:" + "2" * 64,
+                "discovery_digest": "sha256:" + "3" * 64,
+                "environment_digest": "sha256:" + "4" * 64,
+                "qualified_adapter_id": "pytest",
+                "adapter_version": "8.0",
+                "manifest_digest": "sha256:" + "5" * 64,
+                "collected_test_ids": ["tests/a.py::test_x"],
+            },
+            "PRE_RED",
+            validate_full_schema=True,
+        ),
+        authority=auth,
+    ).must_id == "PD-CH4-009"
     assert produce_pd_ch4_016(
         IndependentEvidenceProducerCheck("p1", "p2", ("p1", "p2"), verification_evidence_set={"bad": True}),
         authority=auth,
     ).state == GateState.MISSING
+    assert produce_pd_ch4_016(
+        IndependentEvidenceProducerCheck(
+            "p1",
+            "p2",
+            ("p1", "p2"),
+            verification_evidence_set={
+                "task_ref": "T1",
+                "target_snapshot_ref": "snap-1",
+                "verification_step_refs": ["s1"],
+                "evidence_refs": ["e1"],
+                "adapter_refs": ["p2"],
+                "enforcement_mode": "LAUNCHED_WORKER",
+                "enforcement_evidence_ref": "enf-1",
+                "independence_results": ["OK"],
+                "freshness_results": ["OK"],
+                "obligation_results": ["OK"],
+                "gate_output_ref": "g1",
+                "content_digest": "sha256:" + "a" * 64,
+            },
+        ),
+        authority=auth,
+    ).state == GateState.SATISFIED
 
     # b2_f4_f8: invalid full_claim_record schema returns MISSING (L314 None handled cleanly)
     out_claim_bad = produce_pd_f7_001(

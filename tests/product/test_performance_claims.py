@@ -338,3 +338,4 @@ def test_performance_policy_and_claim_validation_branches() -> None:
         caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
     )
     assert res.state == GateState.SATISFIED
+    assert PerformanceClaim(claim_id="p-none", threshold=None).threshold is None

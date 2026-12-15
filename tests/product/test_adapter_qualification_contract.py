@@ -451,14 +451,18 @@ def test_b4_a_c11_validation_and_error_branches():
     good_ad = {"tool_identity": "v@1", "qualification_record_ref": "QR", "evidence_binding_fields": list(FROZEN_EVIDENCE_BINDING_FIELDS)}
     assert evaluate_pd_f10_002_usable_adapter_binding(None, authority=AUTH).state == GateState.MISSING
     assert evaluate_pd_f10_002_usable_adapter_binding({}, authority=AUTH).state == GateState.MISSING
+    assert evaluate_pd_f10_002_usable_adapter_binding({"self_attested": True}, authority=AUTH).state == GateState.MISSING
     assert evaluate_pd_f10_002_usable_adapter_binding({"qualification_record_ref": "QR", "evidence_binding_fields": "bad"}, authority=AUTH).state == GateState.MISSING
     assert evaluate_pd_f10_002_usable_adapter_binding({"qualification_record_ref": "QR", "evidence_binding_fields": list(FROZEN_EVIDENCE_BINDING_FIELDS), "adapter_digest": ""}, authority=AUTH).state == GateState.MISSING
     assert evaluate_pd_f10_002_usable_adapter_binding(dict(good_ad, schemas={}), authority=AUTH).state == GateState.MISSING
+    assert evaluate_pd_f10_002_usable_adapter_binding(dict(good_ad, schemas={"input_schema": {"a": 1}, "output_schema": {"b": 2}}), conformance_report={"verdict": "QUALIFIED"}, authority=AUTH).state == GateState.SATISFIED
     assert evaluate_pd_f10_002_usable_adapter_binding(good_ad, conformance_report={"verdict": "UNVERIFIED"}, authority=AUTH).state == GateState.MISSING
 
     assert evaluate_pd_f10_003_adapter_registration_authority("", "REG", True, authority=AUTH).state == GateState.MISSING
-    assert evaluate_pd_f10_004_execution_gate_enforcement({"id": 1}, {"id": 1}, {"id": 1}, {"id": 1}, DEFAULT_RESOURCE_LIMITS, resource_usage="bad", authority=AUTH).state == GateState.MISSING  # type: ignore[arg-type]
-    assert evaluate_pd_f10_004_execution_gate_enforcement({"id": 1}, {"id": 1}, {"id": 1}, {"id": 1}, DEFAULT_RESOURCE_LIMITS, resource_usage={"cpu_s": 999999}, authority=AUTH).state == GateState.MISSING
+    assert evaluate_pd_f10_003_adapter_registration_authority("admin", "REG", "yes", authority=AUTH).state == GateState.MISSING  # type: ignore[arg-type]
+    assert evaluate_pd_f10_004_execution_gate_enforcement({"id": 1}, {"id": 1}, {"id": 1}, {"id": 1}, resource_limits=DEFAULT_RESOURCE_LIMITS, resource_usage="bad", authority=AUTH).state == GateState.MISSING  # type: ignore[arg-type]
+    assert evaluate_pd_f10_004_execution_gate_enforcement({"id": 1}, {"id": 1}, {"id": 1}, {"id": 1}, resource_limits=DEFAULT_RESOURCE_LIMITS, resource_usage={"cpu_s": 999999, "memory_bytes": 1, "tokens": 1}, authority=AUTH).state == GateState.MISSING
+    assert evaluate_pd_f10_004_execution_gate_enforcement({"id": 1}, {"id": 1}, {"id": 1}, {"id": 1}, resource_limits=DEFAULT_RESOURCE_LIMITS, resource_usage={"cpu_s": 0.01, "memory_bytes": 1, "tokens": 1}, authority=AUTH).state == GateState.SATISFIED
 
     frozen_ok, add_ok = _all_pass_tests()
     assert evaluate_pd_f10_005_qualification_matrix(frozen_ok, add_ok, conformance_report={"verdict": "UNVERIFIED"}, authority=AUTH).state == GateState.MISSING

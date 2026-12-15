@@ -269,17 +269,21 @@ def test_trust_keys_error_paths(tmp_path: pathlib.Path) -> None:
 
     priv = Ed25519PrivateKey.generate()
     pub_hex = priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+    priv2 = Ed25519PrivateKey.generate()
+    pub_hex2 = priv2.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
     keys_file = tmp_path / "valid_keys.json"
     keys_file.write_text(
         json.dumps({
             "schema_version": "1.0",
             "trusted_keys": [
-                {"key_id": "k1", "trust_root": "r1", "principal_id": "real-principal", "public_key_hex": pub_hex, "status": "ACTIVE"}
+                {"key_id": "k1", "trust_root": "r1", "principal_id": "real-principal", "public_key_hex": pub_hex, "status": "ACTIVE"},
+                {"key_id": "k2", "trust_root": "r1", "principal_id": "real-principal-2", "public_key_hex": pub_hex2, "status": "ACTIVE"},
             ],
         }),
         encoding="utf-8",
     )
     sig = S.SignatureBlock("ed25519", "k1", "r1", "c1", priv.sign(b"hello"))
+    assert verify_ed25519_with_runtime(sig, b"hello", trusted_keys_path=keys_file) == (True, "VALID")
     assert verify_ed25519_with_runtime(sig, b"hello", principal_id="wrong-principal", trusted_keys_path=keys_file) == (
         False,
         "PRINCIPAL_KEY_MISMATCH",

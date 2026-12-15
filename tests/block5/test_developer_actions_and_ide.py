@@ -752,6 +752,7 @@ def test_developer_actions_notifications_and_ide_c11_validation_branches(tmp_pat
         )
         out_wev = svc.escalate(principal_id="human-ok", command=wrong_ev_cmd, registry_authority=auth)
         assert not out_wev.authorized and out_wev.reason_code == "INVALID_ACTION_EVENT_TYPE"
+        assert svc.escalate(principal_id="human-ok", command=wrong_ev_cmd, registry_authority=None).pd_ch7_013 is None
 
         # Missing/wrong DecisionOutcome in reject (with registry_authority)
         bad_rej_cmd = _sign_cmd(
@@ -771,6 +772,7 @@ def test_developer_actions_notifications_and_ide_c11_validation_branches(tmp_pat
         )
         out_brej = svc.reject(principal_id="human-ok", command=bad_rej_cmd, registry_authority=auth)
         assert not out_brej.authorized and out_brej.reason_code == "INVALID_REJECTION_OUTCOME"
+        assert svc.reject(principal_id="human-ok", command=bad_rej_cmd, registry_authority=None).pd_ch7_013 is None
 
         # Forged signature with registry_authority=None triggers CONTROL_PLANE_DENIED with pd_ch7_013=None (L208)
         forged_cmd = S.Command(
@@ -805,6 +807,7 @@ def test_developer_actions_notifications_and_ide_c11_validation_branches(tmp_pat
         )
         out_cp_err = svc.escalate(principal_id="human-ok", command=bad_cp_cmd, registry_authority=auth)
         assert not out_cp_err.authorized and out_cp_err.reason_code in ("FROZEN_REDUCER_REJECTED", "CONTROL_PLANE_DENIED")
+        assert svc.escalate(principal_id="human-ok", command=bad_cp_cmd, registry_authority=None).pd_ch7_013 is None
     finally:
         store.close()
 
@@ -823,3 +826,8 @@ def test_developer_actions_notifications_and_ide_c11_validation_branches(tmp_pat
     )
     assert ide_res.verification_status == "UNVERIFIED"
     assert "INVALID_CAPABILITY_TIER" in ide_res.verdict.detail
+    ide_noauth = IDEFallbackMatrix.resolve(
+        IDEHostCapabilityDeclaration("ide-x", "1.0", "E1", host_qualified=True),
+        registry_authority=None,  # type: ignore[arg-type]
+    )
+    assert ide_noauth.verification_status == "UNVERIFIED"
