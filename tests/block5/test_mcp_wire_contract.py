@@ -1052,7 +1052,11 @@ def test_wire_schemas_and_block5_producers_c3_c11_contract() -> None:
         if isinstance(node, dict):
             assert all(isinstance(k, str) and len(k) > 0 for k in node.keys())
             for k, v in node.items():
-                if isinstance(v, str):
+                if k == "minLength":
+                    assert v == 1
+                elif k == "additionalProperties":
+                    assert v is False
+                elif isinstance(v, str):
                     assert len(v) > 0, f"Empty string for schema key {k}"
                 else:
                     _walk_schema(v)
@@ -1091,3 +1095,35 @@ def test_wire_schemas_and_block5_producers_c3_c11_contract() -> None:
         assert binding.producer_module.startswith("sclass.")
         assert len(binding.producer_name) > 0
         assert callable(binding.producer_callable)
+
+    # Exact validate_wire_request / validate_wire_response boundaries and error message invariants
+    valid_req = _make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 10}, request_id="r-b1")
+    req_len = len(canonical_json_bytes(valid_req))
+    assert validate_wire_request(valid_req, max_request_bytes=req_len) == (True, None, "")
+    ok_b, code_b, msg_b = validate_wire_request(valid_req, max_request_bytes=req_len - 1)
+    assert not ok_b and code_b == WireErrorCode.RESOURCE_LIMIT and "exceeds cap" in msg_b
+
+    assert "JSON object" in validate_wire_request([])[2]  # type: ignore[arg-type]
+    assert "Non-JSON-serializable" in validate_wire_request({"bad": object()})[2]
+    assert "Missing or invalid protocol_version" in validate_wire_request({"protocol_version": ""})[2]
+    assert "Unsupported protocol_version" in validate_wire_request({"protocol_version": "99.0"})[2]
+    assert "<root>" in validate_wire_request({"protocol_version": "1.0"})[2]
+    bad_dig_req = dict(valid_req, request_digest="sha256:" + "0" * 64)
+    assert "request_digest mismatch" in validate_wire_request(bad_dig_req)[2]
+
+    valid_resp = {
+        "protocol_version": "1.0",
+        "request_id": "r-b1",
+        "result": "OK",
+        "next_action": "DONE",
+        "resource_refs": [],
+        "gate_output": {"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
+        "error": None,
+        "authority_class": "PROJECTION",
+    }
+    resp_len = len(canonical_json_bytes(valid_resp))
+    assert validate_wire_response(valid_resp, max_response_bytes=resp_len) == (True, "")
+    assert "exceeds cap" in validate_wire_response(valid_resp, max_response_bytes=resp_len - 1)[1]
+    assert "Response not serializable" in validate_wire_response({"bad": object()})[1]
+    assert "<root>" in validate_wire_response({})[1]
+    assert "gate_output.state" in validate_wire_response(dict(valid_resp, gate_output={"state": "BAD", "failures": [], "explain": {"blocked": []}}))[1]
