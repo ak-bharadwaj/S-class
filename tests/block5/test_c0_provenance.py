@@ -236,3 +236,41 @@ def test_c0_provenance_map_script_passes() -> None:
         "EventLineage": 3,
         "MCPSQLiteLineage": 3,
     }
+
+
+def test_provenance_c3_survivor_killers(tmp_path: pathlib.Path) -> None:
+    """Assert frozen StateBindingProvenance, lineage resolution fallbacks, missing_fields tuples, and execution_generation checks."""
+    from dataclasses import FrozenInstanceError
+    from sclass.guidance.provenance import StateBindingProvenance
+
+    state, lineage = _make_canonical_state(tmp_path)
+    p_blocked = resolve_state_binding_provenance(None)
+    assert p_blocked.status == "BLOCKED" and p_blocked.missing_fields == ("engineering_state",)
+    with pytest.raises(FrozenInstanceError):
+        p_blocked.status = "SOURCED"  # type: ignore[misc]
+
+    p_bad_gen = resolve_state_binding_provenance(state, execution_generation=0, governing_budget_lineage_id=lineage.lineage_id)
+    assert p_bad_gen.status == "BLOCKED" and p_bad_gen.missing_fields == ("execution_generation",)
+    assert p_bad_gen.detail == "execution_generation must be positive int, got 0"
+
+    # Single-key governing_budget_lineages resolved unambiguously without explicit_lineage_id
+    p_single_lin = resolve_state_binding_provenance(state)
+    assert p_single_lin.status == "SOURCED" and p_single_lin.binding.governing_budget_lineage_id == lineage.lineage_id
+
+    # Multi-key ambiguous governing_budget_lineages falls back cleanly to work_graph node lineage_id or None
+    multi_lin = S.FrozenMap.from_items((("lin-1", lineage), ("lin-2", lineage)))
+    p_multi_wg = resolve_state_binding_provenance(S.replace(state, governing_budget_lineages=multi_lin))
+    assert p_multi_wg.status == "SOURCED"
+
+    # Non-existent snapshot + event_head missing_fields exact list
+    st_no_snap = S.replace(state, workspace_snapshot_id="", event_head_hash=None)  # type: ignore[arg-type]
+    p_miss_fields = resolve_state_binding_provenance(st_no_snap, governing_budget_lineage_id=lineage.lineage_id)
+    assert p_miss_fields.status == "BLOCKED"
+    assert "workspace_snapshot_id" in p_miss_fields.missing_fields
+    assert "event_head_hash" in p_miss_fields.missing_fields
+    assert "missing or unverified fields:" in p_miss_fields.detail
+
+    # DB error -> missing_fields exact tuple & STORE_UNAVAILABLE detail
+    p_db_err = load_state_binding_provenance(str(tmp_path), "ws-err")
+    assert p_db_err.status == "BLOCKED" and p_db_err.missing_fields == ("sqlite_store",)
+    assert "Failed to open authoritative SQLiteEventStore:" in p_db_err.detail

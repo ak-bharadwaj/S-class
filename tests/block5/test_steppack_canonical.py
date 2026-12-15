@@ -595,3 +595,105 @@ def test_steppack_c11_compiler_budget_tracker_and_resource_bounds(tmp_path: path
         registry_authority=None,  # type: ignore[arg-type]
     )
     assert res_gr_noauth.state == GateState.MISSING
+
+
+def test_steppack_c3_constants_details_bounds_and_mcp_projection(tmp_path: pathlib.Path) -> None:
+    """Assert constants, frozen dataclasses, truncation markers, exact error details, and boundary conditions."""
+    from dataclasses import FrozenInstanceError
+    from sclass.guidance.provenance import StateBindingProvenance
+    from sclass.guidance.steppack import (
+        MAX_GUIDANCE_RESOURCE_BYTES,
+        MAX_GUIDANCE_RESOURCE_REFS,
+        MAX_OPEN_BLOCKERS,
+    )
+
+    assert MAX_OPEN_BLOCKERS == 64
+    assert MAX_GUIDANCE_RESOURCE_BYTES == 2 * 1024 * 1024
+    assert MAX_GUIDANCE_RESOURCE_REFS == 10_000
+    assert LANE_TO_CANONICAL_LANE_NAME == {
+        Lane.MICRO: "FAST_LANE",
+        Lane.STANDARD: "STANDARD_LANE",
+        Lane.CRITICAL: "CRITICAL_LANE",
+    }
+
+    state, _lineage, prov = _seed_canonical_provenance(tmp_path)
+    reg_auth = test_only_registry_authority()
+    anc = str(prov.binding.target_snapshot_digest)  # type: ignore[union-attr]
+
+    # Exact detail checks on BLOCKED provenance, invalid phase, overflowed anchor, agent_selected_lane, truncation_marker
+    blk_p = StateBindingProvenance(status="BLOCKED", workspace_id="ws", detail="")
+    r_blk = compile_canonical_step_pack(phase="P5", task_ref="T1", provenance=blk_p, pinned_skills=(), context_budget_bytes=4096)
+    assert r_blk.gate_output == "MISSING" and r_blk.reason_code == "MISSING_CANONICAL_STATE_BINDING"
+    assert r_blk.detail == "Cannot compile StepPack with BLOCKED StateBindingProvenance"
+    assert r_blk.mandatory_bytes == 0 and r_blk.agent_lane_ignored is False
+    with pytest.raises(FrozenInstanceError):
+        r_blk.gate_output = "SATISFIED"  # type: ignore[misc]
+
+    r_bad_ph = compile_canonical_step_pack(phase="BAD", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=anc)
+    assert r_bad_ph.gate_output == "MISSING" and r_bad_ph.detail == "Invalid phase='BAD' or task_ref='T1'"
+
+    r_tiny = compile_canonical_step_pack(phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=1, spec_anchor_digest=anc)
+    assert r_tiny.gate_output == "MISSING" and "Mandatory anchor '" in r_tiny.detail and "to exceed context_budget_bytes (1)" in r_tiny.detail
+
+    r_ok = compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=("SK-1",), context_budget_bytes=8192,
+        spec_anchor_digest=anc, lane_inputs={"depth_dimensions": {"d1": "D2"}, "agent_selected_lane": "CRITICAL"},
+    )
+    assert r_ok.reason_code == "OK" and r_ok.agent_lane_ignored is True
+    assert r_ok.truncation_marker == {"dropped_item_ids": [], "kept_item_ids": [], "truncated": False}
+    doc_ok = json.loads((r_ok.canonical_bytes or b"{}").decode("utf-8"))
+    assert "agent_selected_lane" not in doc_ok.get("lane_inputs", {})
+    assert doc_ok["optional_context"] == {} and doc_ok["truncation_marker"] == {"dropped_item_ids": [], "kept_item_ids": [], "truncated": False}
+
+    # Optional context truncation keeps 1st item, drops 2nd, verifies kept_item_ids / dropped_item_ids / truncated=True
+    base_b = r_ok.mandatory_bytes
+    r_one_opt = compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=("SK-1",),
+        context_budget_bytes=base_b + 80, spec_anchor_digest=anc,
+        optional_context_items=(("k1", "x" * 10), ("k2", "y" * 200)), optional_precedence=("k1", "k2"),
+    )
+    assert r_one_opt.truncation_marker == {"dropped_item_ids": ["k2"], "kept_item_ids": ["k1"], "truncated": True}
+
+    # Project proportional ceremony sanitized lane_inputs excludes agent_selected_lane + default phases/flow_identity
+    lane, _ph, _g60, g09 = project_proportional_ceremony(lane_inputs={"depth_dimensions": {"d1": "D2"}, "agent_selected_lane": "MICRO"}, registry_authority=reg_auth)
+    assert lane == "STANDARD" and g09 is not None and g09.state == GateState.SATISFIED
+
+    # QuestionBatchTracker OVER_BUDGET, open_blockers_digest, question_budget, decision_suppressed_by_cap
+    qb = QuestionBatchTracker(question_budget=2, max_open_blockers=4)
+    q_over = qb.submit_batch(non_blocking_count=3, registry_authority=reg_auth)
+    assert q_over["effective_status"] == "OVER_BUDGET"
+    assert q_over["question_budget"] == 2
+    assert q_over["open_blockers_digest"] is None
+    q_blk = qb.submit_batch(non_blocking_count=0, blocking_question_ids=("BQ-Z",), registry_authority=reg_auth)
+    assert q_blk["open_blockers_digest"].startswith("sha256:")
+    assert q_over["pd_ch3_012"].explain["decision_suppressed_by_cap"] is False if q_over["pd_ch3_012"].explain else True
+
+    # GuidanceResourceRegistry exact error details & max_bytes/max_refs boundaries
+    gr_def = GuidanceResource("gr-d", "1.0", "ok", ("r1",))
+    assert gr_def.conflicts_with_policy is False
+    with pytest.raises(FrozenInstanceError):
+        gr_def.version = "2.0"  # type: ignore[misc]
+
+    greg = GuidanceResourceRegistry(max_bytes=4, max_refs=2)
+    assert greg.register(GuidanceResource("g1", "1.0", "abcd", ("r1", "r2")), registry_authority=reg_auth).state == GateState.SATISFIED
+    assert "UNVERSIONED_GUIDANCE_RESOURCE: resource 'g2' must declare a non-empty version" in (
+        greg.register(GuidanceResource("g2", "", "ab", ("r1",)), registry_authority=reg_auth).detail or ""
+    )
+    assert "POLICY_SUBORDINATION_CONFLICT: resource 'g3' conflicts with frozen policy" in (
+        greg.register(GuidanceResource("g3", "1.0", "ab", ("r1",), conflicts_with_policy=True), registry_authority=reg_auth).detail or ""
+    )
+    assert "RESOURCE_BOUND_EXCEEDED: resource 'g4' exceeds byte/ref cap" in (
+        greg.register(GuidanceResource("g4", "1.0", "abcde", ("r1",)), registry_authority=reg_auth).detail or ""
+    )
+    assert greg.register(GuidanceResource("g5", "1.0", "ab", ("r1", "r2", "r3")), registry_authority=reg_auth).state == GateState.MISSING
+
+    # compile_step_pack_for_mcp full dict keys + state=None fallback
+    mcp_res = compile_step_pack_for_mcp(phase="P5", task_ref="TM1", provenance=prov, state=state, pinned_skills=("SK-1",))
+    assert set(mcp_res.keys()) == {
+        "canonical_bytes_hex", "computed_lane", "detail", "gate_output",
+        "mandatory_bytes", "overflowed_anchor", "reason_code", "required_phases", "step_pack_digest",
+    }
+    mcp_none = compile_step_pack_for_mcp(phase="P5", task_ref="TM2", provenance=prov, state=None, pinned_skills=("SK-1",))
+    assert mcp_none["gate_output"] == "SATISFIED"
+    doc_none = json.loads(bytes.fromhex(mcp_none["canonical_bytes_hex"]).decode("utf-8"))
+    assert doc_none["anchors"]["requirement_refs"] == ["REQ-1"] and doc_none["anchors"]["obligation_refs"] == ["OBL-1"]

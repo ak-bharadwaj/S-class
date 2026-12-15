@@ -1141,3 +1141,120 @@ def test_wire_schemas_and_block5_producers_c3_c11_contract() -> None:
     assert "<root>" in validate_wire_response({})[1]
     bad_resp_msg = validate_wire_response(dict(valid_resp, gate_output={"state": "BAD", "failures": [], "explain": {"blocked": []}}))[1]
     assert bad_resp_msg.startswith("MCPResponseEnvelope violation at gate_output.state:")
+
+
+def test_wire_handlers_c3_envelope_pagination_and_resource_details(tmp_path: pathlib.Path) -> None:
+    """Assert exact DEFAULT_QUALIFIED_CAPABILITY_TIMEOUTS_MS, error envelope fields, retry/question/status projections, and pagination."""
+    from sclass.mcp.wire.handlers import DEFAULT_QUALIFIED_CAPABILITY_TIMEOUTS_MS
+
+    assert DEFAULT_QUALIFIED_CAPABILITY_TIMEOUTS_MS == {
+        "guidance.read": 5_000,
+        "patch.validate": 30_000,
+        "status.read": 5_000,
+        "artifact.propose": 5_000,
+        "failure.report": 10_000,
+        "question.answer": 5_000,
+    }
+
+    state, lineage = _make_canonical_state("ws-c3-wire")
+    db_path = tmp_path / "wire_c3.sqlite"
+    store = SQLiteEventStore(str(db_path))
+    store.close()
+    router = MCPWireRouter(db_path=db_path, workspace_id="ws-c3-wire", transport_db_path=tmp_path / "wc3.sqlite")
+    try:
+        # 1. Invalid envelope -> req_id, protocol_version, non-empty next_action/error.retryable
+        inv_out = router.handle_request([])  # type: ignore[arg-type]
+        assert inv_out.envelope["request_id"] == "invalid-request"
+        assert inv_out.envelope["protocol_version"] == "1.0"
+        assert inv_out.idempotent_replay is False and inv_out.version_conflict is False and inv_out.transport_claim_rejected is False
+        assert inv_out.envelope["error"]["retryable"] is False
+
+        # 2. Transport authority claim -> REMOVE_TRANSPORT_AUTHORITY_CLAIM, retryable=False
+        usurp = router.handle_request(
+            _make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 10}, request_id="r-usurp"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+            transport_metadata={"approved": True},
+        )
+        assert usurp.envelope["next_action"] == "REMOVE_TRANSPORT_AUTHORITY_CLAIM"
+        assert usurp.envelope["error"]["retryable"] is False
+
+        # 3. session_open exact projection keys + unqualified message + unknown capability
+        so_res = router.handle_request(
+            _make_envelope(
+                "session_open",
+                {"principal_ref": "human-dev-1", "task_ref": "T1", "requested_capabilities": ["guidance.read"], "target_snapshot_ref": state.workspace_snapshot_id},
+                request_id="r-so-1",
+            ),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        so_proj = router.get_resource(so_res.envelope["resource_refs"][0])
+        assert set(so_proj["qualified_capability_timeouts_ms"].keys()) == {"guidance.read"}
+        assert "canonical_revision" in so_proj and "session_binding_ref" in so_proj and "state_binding_digest" in so_proj
+        assert isinstance(so_proj["supported_protocol_versions"], list) and "1.0" in so_proj["supported_protocol_versions"]
+
+        # 4. artifact_submit zero digest exact error envelope & developer_question agent reject & happy projection keys
+        art_z = router.handle_request(
+            _make_envelope("artifact_submit", {"artifact_type": "Plan", "artifact_digest": "sha256:" + "0" * 64, "task_ref": "T1", "authority_class": "PROCESS_ARTIFACT"}, request_id="r-az", idempotency_key="ik-az"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert art_z.envelope["next_action"] == "PROVIDE_CANONICAL_DIGEST" and art_z.envelope["error"]["retryable"] is False
+        assert art_z.envelope["gate_output"]["failures"][0]["must_id"] == "PD-CH7-016"
+        assert art_z.envelope["gate_output"]["failures"][0]["check_id"] == "INVALID_ARTIFACT_DIGEST"
+
+        dq_ag = router.handle_request(
+            _make_envelope("developer_question", {"question_refs": ["Q1"], "question_batch_digest": "sha256:" + "a" * 64, "answer_payload": {"c": "y"}}, request_id="r-dqa", principal_ref="agent-1", idempotency_key="ik-dqa"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert dq_ag.envelope["next_action"] == "REQUIRE_NON_AGENT_HUMAN_DECISION" and dq_ag.envelope["error"]["retryable"] is False
+        assert dq_ag.envelope["gate_output"]["failures"][0]["must_id"] == "PD-CH3-018"
+        assert dq_ag.envelope["gate_output"]["failures"][0]["check_id"] == "AGENT_ANSWER_REJECTED"
+
+        dq_ok = router.handle_request(
+            _make_envelope("developer_question", {"question_refs": ["Q1", "Q2"], "question_batch_digest": "sha256:" + "b" * 64, "answer_payload": {"choice": "ok"}}, request_id="r-dqok", idempotency_key="ik-dqok"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        dq_proj = router.get_resource(dq_ok.envelope["resource_refs"][0])
+        assert dq_proj["answer_digest"].startswith("sha256:")
+        assert dq_proj["canonical_decision_route"] == "ControlPlane.submit(DECISION_OUTCOME_RECORDED)"
+        assert dq_proj["question_batch_digest"] == "sha256:" + "b" * 64
+        assert dq_proj["question_refs"] == ["Q1", "Q2"]
+        assert dq_proj["resolver_principal"] == "human-dev-1"
+
+        # 5. status pagination boundaries (len(obls)=2, page_size=1 -> next_cursor, page_size=2 -> None) + SATISFIED -> READY verdict
+        obl1 = S.Obligation("o1", "obj-1", 1, "d1", S.ObligationKind.FUNCTIONAL, S.RiskTier.LOW, S.ObligationStatus.SATISFIED, frozenset(), "ac-1", None)
+        obl2 = S.Obligation("o2", "obj-1", 1, "d2", S.ObligationKind.FUNCTIONAL, S.RiskTier.LOW, S.ObligationStatus.SATISFIED, frozenset(), "ac-2", None)
+        st_sat = S.replace(state, obligations=state.obligations.add(obl1).add(obl2))
+        s_p1 = router.handle_request(_make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 1}, request_id="r-sp1", idempotency_key="ik-sp1"), canonical_state=st_sat, governing_budget_lineage_id=lineage.lineage_id)
+        p1_data = router.get_resource(s_p1.envelope["resource_refs"][0])
+        assert p1_data["next_cursor"] is not None and p1_data["next_cursor"].startswith("1:")
+        assert p1_data["release_verdict"] == "READY"
+        assert p1_data["event_sequence"] == st_sat.event_sequence
+
+        s_p2 = router.handle_request(_make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 2}, request_id="r-sp2", idempotency_key="ik-sp2"), canonical_state=st_sat, governing_budget_lineage_id=lineage.lineage_id)
+        assert router.get_resource(s_p2.envelope["resource_refs"][0])["next_cursor"] is None
+    finally:
+        router.close()
+
+    # 6. Seeded retry budget exhaustion & permitted retry exact projection keys
+    rb_db = tmp_path / "wc3_rb.sqlite"
+    _seed_store_with_retry_budget(rb_db, ws_id="ws-c3-rb")
+    rb_router = MCPWireRouter(db_path=rb_db, workspace_id="ws-c3-rb", transport_db_path=tmp_path / "wc3rb.sqlite")
+    try:
+        r_acc = rb_router.handle_request(
+            _make_envelope("failure_report", {"failure_fingerprint_inputs": ["pytest", "e1"], "task_ref": "TASK-10", "adapter_result_ref": "res-c3"}, request_id="r-r1", idempotency_key="ik-r1"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert r_acc.envelope["result"] == "ACCEPTED" and r_acc.envelope["next_action"] == "RETRY_PERMITTED"
+        rp = rb_router.get_resource(r_acc.envelope["resource_refs"][0])
+        assert rp["adapter_result_ref"] == "res-c3" and rp["consumed"] == 1 and rp["max_retries"] == 2 and rp["version"] == 2 and rp["budget_id"]
+        rb_router.handle_request(_make_envelope("failure_report", {"failure_fingerprint_inputs": ["pytest", "e2"], "task_ref": "TASK-10", "adapter_result_ref": "res-2"}, request_id="r-r2", idempotency_key="ik-r2"), canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        r_exh = rb_router.handle_request(_make_envelope("failure_report", {"failure_fingerprint_inputs": ["pytest", "e3"], "task_ref": "TASK-10", "adapter_result_ref": "res-3"}, request_id="r-r3", idempotency_key="ik-r3"), canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
+        assert r_exh.envelope["next_action"] == "ESCALATE_RETRY_EXHAUSTED" and r_exh.envelope["error"]["retryable"] is False
+    finally:
+        rb_router.close()

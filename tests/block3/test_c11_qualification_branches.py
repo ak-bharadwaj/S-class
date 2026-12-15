@@ -94,7 +94,55 @@ def test_f10_validation_resource_limits_diff_stale_and_approval_edges() -> None:
         requester_principal_id="agent-1",
     )
     ok_ag, msg_ag = verify_non_agent_approval_set(aset_agent, ctx)
-    assert not ok_ag and "Agent cannot act" in msg_ag
+    assert ok_ag is False and msg_ag == "Agent cannot act as adapter registration authority"
+
+    # Exhaustive f10_validation survivor killers: missing/exceeded limits, build_approval_context_payload fields, and exact verify errors
+    from sclass.qualification.f10_validation import build_approval_context_payload
+
+    ok_miss_lim, r_miss_lim = validate_resource_limits({"cpu_s": 1.0})
+    assert ok_miss_lim is False and "MISSING_LIMIT:tokens" in r_miss_lim
+    ok_ovr_lim, r_ovr_lim = validate_resource_limits(dict(base, tokens=999_999_999))
+    assert ok_ovr_lim is False and "LIMIT_EXCEEDS_DEFAULT_WITHOUT_OVERRIDE:tokens" in r_ovr_lim
+
+    p_prefixed = build_approval_context_payload(
+        requester_principal_id="ci-bot",
+        approver_principal_id="human-1",
+        approver_role="owner",
+        adapter_digest="sha256:" + "b" * 64,
+        scope_digest="sha256:" + "d" * 64,
+        set_id="set-custom",
+    )
+    p_bare = build_approval_context_payload(
+        requester_principal_id="ci-bot",
+        approver_principal_id="human-1",
+        approver_role="owner",
+        adapter_digest="bare-digest",
+    )
+    assert p_prefixed["approval_set"]["set_id"] == "set-custom"
+    assert p_prefixed["approval_set"]["required_principals"] == 1
+    assert p_prefixed["approval_set"]["target_digest"] == "sha256:" + "b" * 64
+    assert p_prefixed["approval_set"]["scope_digest"] == "sha256:" + "d" * 64
+    assert p_bare["approval_set"]["target_digest"] == "sha256:" + "a" * 64
+    assert p_bare["approval_set"]["scope_digest"].startswith("sha256:")
+    sig0 = p_bare["approval_set"]["approvals"][0]["signature"]
+    assert sig0 == {
+        "algorithm": "ed25519",
+        "key_id": "key-human-1",
+        "trust_root": "sclass-root",
+        "canonicalization_version": "c1",
+        "signature_hex": "ab" * 64,
+    }
+
+    assert verify_non_agent_approval_set({"requester_principal_id": "   ", "kind": kval, "approvals": []}, ctx) == (False, "Invalid requester_principal_id in approval_set")
+    ok_mal, msg_mal = verify_non_agent_approval_set({"requester_principal_id": "u", "kind": "BAD_KIND"}, ctx)
+    assert ok_mal is False and msg_mal == "Malformed ApprovalSet/ApprovalRecord: ValueError"
+
+    rec_ag = S.ApprovalRecord("A2", S.ApprovalKind.WAIVER, "agent-2", "agent", "ws", S.Digest("sha256:" + "1" * 64), "1.0", S.Digest("sha256:" + "2" * 64), S.UtcInstant(10), S.UtcInstant(200), sig)
+    aset_rec_ag = S.ApprovalSet("S2", S.ApprovalKind.WAIVER, "ws", S.Digest("sha256:" + "1" * 64), "1.0", S.Digest("sha256:" + "2" * 64), 1, (rec_ag,), "human-req")
+    assert verify_non_agent_approval_set(aset_rec_ag, ctx) == (False, "Agent approval record rejected for adapter registration")
+    assert verify_non_agent_approval_set(dict(p_bare["approval_set"], approvals=p_bare["approval_set"]["approvals"]), {"valid_signature_ids": "not-seq"}) == (False, "Invalid approval_context fields")
+    ok_fail_val, msg_fail_val = verify_non_agent_approval_set(p_bare["approval_set"], {"valid_signature_ids": [], "principal_directory": {}, "at_epoch_ns": 100})
+    assert ok_fail_val is False and msg_fail_val.startswith("ApprovalSet validation failed:")
 
 
 def test_record_generator_evidence_conformance_and_verify_branches() -> None:
@@ -425,6 +473,59 @@ def test_trust_keys_error_paths(tmp_path: pathlib.Path) -> None:
         },
         as_of="2026-12-01",
     ).reasons
+
+    # facts.py C3 survivor killers: SPDX catalogs, zero-digest commits, date/freshness boundaries, and L2 tier
+    from sclass.qualification.facts import PERMISSIVE_SPDX_IDS, STRONG_COPYLEFT_SPDX_IDS, WEAK_COPYLEFT_SPDX_IDS
+
+    for lic in sorted(PERMISSIVE_SPDX_IDS):
+        assert parse_spdx_expression(lic) == ("PERMISSIVE", (lic,))
+    for lic in sorted(WEAK_COPYLEFT_SPDX_IDS):
+        assert parse_spdx_expression(lic) == ("WEAK_COPYLEFT", (lic,))
+    for lic in sorted(STRONG_COPYLEFT_SPDX_IDS):
+        assert parse_spdx_expression(lic) == ("STRONG_COPYLEFT", (lic,))
+
+    assert verify_facts_row({"tag_or_commit": "v1@" + "0" * 40}, as_of="2026-12-01").immutable_commit is None
+    assert verify_facts_row({"tag_or_commit": "v1@sha256:" + "0" * 64}, as_of="2026-12-01").immutable_commit is None
+    assert verify_facts_row("not-mapping", as_of="2026-12-01").tool_id == "<invalid>"  # type: ignore[arg-type]
+    assert verify_facts_row({"repo": "org/pkg"}, as_of="2026-12-01").tool_id == "org/pkg"
+
+    r_fw = verify_facts_row({"tool_id": "x"}, as_of="2026-12-01", freshness_days=0)
+    assert r_fw.reasons == ("INVALID_FRESHNESS_WINDOW",) and r_fw.tier_eligibility == "NONE" and r_fw.license_class == "UNKNOWN"
+    r_bad_asof = verify_facts_row({"tool_id": "x"}, as_of="bad")
+    assert r_bad_asof.reasons == ("INVALID_AS_OF_DATE",) and r_bad_asof.tier_eligibility == "NONE"
+
+    base_fact = {
+        "tool_id": "t1",
+        "source_url": "https://example.com",
+        "retrieved_at": "2026-11-30",
+        "repo": "o/r",
+        "tag_or_commit": "v1@" + "a" * 40,
+        "license_spdx": "MIT",
+        "obligations": ["attr"],
+        "publisher": "pub",
+        "advisories": {"gh": 0, "osv": 0, "items": []},
+        "archived": False,
+        "first_release_date": "2020-01-01",
+        "release_date": "2026-10-01",
+        "version": "1.0.0",
+        "lock_hashes": {"a==1.0": "b" * 64},
+    }
+    r_l2 = verify_facts_row(base_fact, as_of="2026-12-01")
+    assert r_l2.verdict == FactsVerdict.VERIFIED and r_l2.tier_eligibility == "L2"
+    r_weak = verify_facts_row(dict(base_fact, license_spdx="LGPL-3.0-only"), as_of="2026-12-01")
+    assert any("Weak-copyleft compliance review required" in o for o in r_weak.obligations)
+    r_strong = verify_facts_row(dict(base_fact, license_spdx="GPL-3.0-only", isolated=True), as_of="2026-12-01")
+    assert any("Isolated execution required" in o for o in r_strong.obligations)
+
+    r_new_first = verify_facts_row(dict(base_fact, first_release_date="2026-01-01"), as_of="2026-12-01")
+    assert r_new_first.tier_eligibility == "L1_ONLY"
+    r_old_rel = verify_facts_row(dict(base_fact, release_date="2024-01-01"), as_of="2026-12-01")
+    assert r_old_rel.tier_eligibility == "L1_ONLY"
+    r_bad_locks = verify_facts_row(dict(base_fact, lock_hashes={"bad-pin": "0" * 64}, isolated="bad", archived="bad", obligations=[123]), as_of="2026-12-01")
+    assert "INVALID_FIELD_TYPE:isolated" in r_bad_locks.reasons
+    assert "INVALID_FIELD_TYPE:archived" in r_bad_locks.reasons
+    assert "INVALID_FIELD_TYPE:obligations" in r_bad_locks.reasons
+    assert verify_facts_row(dict(base_fact, advisories=[]), as_of="2026-12-01").verdict == FactsVerdict.BLOCKED  # type: ignore[arg-type]
 
     # adapter_registry validation branches (bad store JSON, bad fields, invalid category/status, pin mismatch)
     import pytest

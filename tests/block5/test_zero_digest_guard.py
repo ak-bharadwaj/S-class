@@ -78,3 +78,24 @@ def test_zero_digest_guard_c3_invariants(tmp_path: pathlib.Path) -> None:
     assert zf.classification == "" and zf.reason == ""
     with pytest.raises(FrozenInstanceError):
         zf.status = "ALLOWLISTED"  # type: ignore[misc]
+
+    # Exercise zero_dig_ident, hex_64_zeros, bytes_zero_64 patterns and default root resolution
+    from sclass.guidance.zero_digest_guard import SRC_SCLASS_ROOT
+
+    assert SRC_SCLASS_ROOT.as_posix().endswith("/src/sclass")
+    pat_file = tmp_path / "src" / "sclass" / "pats.py"
+    pat_file.write_text(
+        f'a = zero_dig\nb = "{"0" * 64}"\nc = b"\\x00" * 64\n',
+        encoding="utf-8",
+    )
+    ok_p, f_p = verify_zero_digest_guard(tmp_path / "src" / "sclass", repo_root=tmp_path)
+    assert ok_p is False
+    assert {"zero_dig_ident", "hex_64_zeros", "bytes_zero_64"}.issubset({f.pattern_name for f in f_p})
+    assert all(f.reason == "Unallowlisted zero-digest / zero-signature placeholder pattern" for f in f_p)
+
+    # Allowlisted file SHA-256 mismatch includes expected & actual digests
+    fake_canon = tmp_path / "src" / "sclass" / "config" / "canonical.py"
+    fake_canon.parent.mkdir(parents=True, exist_ok=True)
+    fake_canon.write_text('if not allow_zero and cleaned == "0" * 64:\n    pass\n', encoding="utf-8")
+    _, sha_mm = verify_zero_digest_guard(tmp_path / "src" / "sclass", repo_root=tmp_path)
+    assert any("Allowlisted file SHA-256 mismatch: expected " in f.reason and ", got " in f.reason for f in sha_mm)

@@ -681,3 +681,80 @@ def test_conformance_runner_c11_error_and_replacement_branches(tmp_path: pathlib
             reference_fixtures=refs,
         )
         assert fres.verdict == ConformanceVerdict.UNQUALIFIED
+    # Assert report_dict keys, exact invocation failure reasons, and early-return isolation
+    rep = res_prior_diff.to_report_dict()
+    assert rep["runner_id"] == "sclass.qualification.conformance_runner.v1"
+    assert rep["protocol_version"] == "1.0"
+    assert rep["adapter_id"] == "test-adapter"
+    assert rep["adapter_digest"] == honest_digest
+    assert rep["latency_breaches"] == []
+    assert isinstance(rep["failures"], list)
+
+    assert "INVOKE_ERROR:" in (res_missing_bin.frozen_results["capability_discovery"]["detail"] or "")
+    assert "NO_REFERENCE_FIXTURES" in (res_missing_bin.additional_results["A1_reference_fixture_conformance"]["detail"] or "")
+    assert "NO_A1_OUTPUT_FOR_DIFFERENTIAL" in (res_missing_bin.additional_results["A2_differential_result_detection"]["detail"] or "")
+    assert "NON_POSITIVE_OR_UNBOUNDED_LIMIT:latency_soft_s" in (res_bad_limits.frozen_results["resource_exhaustion"]["detail"] or "")
+
+    # Replacement adapter returning status=OK but verdict=FAIL must FAIL (kills L548 and->or)
+    rep_fail = tmp_path / "rep_fail_verdict.py"
+    rep_fail.write_text(
+        (
+            "import hashlib, json, pathlib, sys\n"
+            "req = json.loads(sys.stdin.read() or '{}')\n"
+            "sd = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()\n"
+            "print(json.dumps({'protocol_version':'1.0','request_id':req['request_id'],'result_id':'rf-'+req['request_id'],"
+            "'adapter_id':req['adapter_id'],'adapter_version':'1.0.0','adapter_digest':sd,"
+            "'category':req['category'],'input_digest':req['input_digest'],'verdict':'FAIL',"
+            "'canonical_output':{'valid':False},'resource_usage':{'latency_s':0.01,'cpu_s':0.01,'memory_bytes':1024,'tokens':10},'capabilities':[req['category']]}))\n"
+        ),
+        encoding="utf-8",
+    )
+    res_rep_vfail = run_conformance_suite(
+        command=[sys.executable, str(honest_script)],
+        adapter_id="test-adapter",
+        adapter_version="1.0.0",
+        adapter_digest=honest_digest,
+        category="schema validators",
+        reference_fixtures=refs,
+        replacement_command=[sys.executable, str(rep_fail)],
+        replacement_adapter_id="rep-vfail",
+        replacement_adapter_version="1.0.0",
+        replacement_adapter_digest=hashlib.sha256(rep_fail.read_bytes()).hexdigest(),
+    )
+    assert res_rep_vfail.frozen_results["replacement"]["result"] == "FAIL"
+
+    # Fault mode scripts whose stdout IS ALSO a valid PASS JSON frame -> kills L154,163,201,209,217,232 early_return_remove!
+    # Driven purely through public run_conformance_suite (zero private imports per TD-27)
+    pass_hdr = (
+        "import hashlib, json, pathlib, sys\n"
+        "req = json.loads(sys.stdin.read() or '{}')\n"
+        "sd = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()\n"
+        "frame = {'protocol_version':'1.0','request_id':req['request_id'],'result_id':'id-'+req['request_id'],'adapter_id':req['adapter_id'],'adapter_version':'1.0.0',"
+        "'adapter_digest':sd,'category':req['category'],'input_digest':req['input_digest'],'verdict':'PASS','canonical_output':{'ok':True},"
+        "'resource_usage':{'latency_s':0.01,'cpu_s':0.01,'memory_bytes':1024,'tokens':10},'capabilities':[req['category']]}\n"
+    )
+    extra_faults = [
+        ("crash_with_pass", pass_hdr + "print(json.dumps(frame)); sys.exit(2)", "crash", "capability_discovery"),
+        ("dup_frame_with_pass", pass_hdr + "print(json.dumps(frame)); print(json.dumps(frame))", "partial_output", "capability_discovery"),
+        ("bad_json_frame", "print('{bad')", "malformed_response", "MALFORMED_RESPONSE_JSON"),
+        ("non_obj_frame", "print('[1]')", "malformed_response", "MALFORMED_RESPONSE_NON_OBJECT"),
+        ("req_id_mm", pass_hdr + "frame['request_id'] = 'wrong-r'; print(json.dumps(frame))", "malformed_response", "REQUEST_ID_MISMATCH"),
+        ("dig_mm", pass_hdr + "frame['input_digest'] = '0'*64; print(json.dumps(frame))", "malformed_response", "INPUT_DIGEST_MISMATCH"),
+        ("cat_mm", pass_hdr + "frame['category'] = 'cli linters'; print(json.dumps(frame))", "malformed_response", "CATEGORY_MISMATCH"),
+        ("res_exh", pass_hdr + "frame['resource_usage']['tokens'] = 9999999; print(json.dumps(frame))", "resource_exhaustion", "capability_discovery"),
+    ]
+    for ename, esrc, frozen_k, exp_sub in extra_faults:
+        ep = tmp_path / f"ef_{ename}.py"
+        ep.write_text(esrc + "\n", encoding="utf-8")
+        edig = hashlib.sha256(ep.read_bytes()).hexdigest()
+        eres = run_conformance_suite(
+            command=[sys.executable, str(ep)],
+            adapter_id=f"ad-{ename}",
+            adapter_version="1.0.0",
+            adapter_digest=edig,
+            category="schema validators",
+            reference_fixtures=refs,
+        )
+        assert eres.verdict == ConformanceVerdict.UNQUALIFIED
+        assert eres.frozen_results[frozen_k]["result"] == "FAIL"
+        assert exp_sub in (eres.frozen_results[frozen_k].get("detail") or "")

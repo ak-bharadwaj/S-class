@@ -473,3 +473,56 @@ def test_w4_identity_bound_adapter_ref_required_and_unspecified_blocked(tmp_path
                 approval_context=ctx["approval_context"],
                 **tk,
             )
+
+        # 8. Exact serialization checks for write_empty_registry & register_qualified_adapter (parents mkdir, sort_keys, indent=2, newline)
+        import json
+        from sclass.config.canonical import compute_sha256_json
+        nested_store = tmp_path / "deep" / "sub" / "qualified.json"
+        ew_out = write_empty_registry(nested_store)
+        raw_ew = nested_store.read_text(encoding="utf-8")
+        assert json.loads(raw_ew) == {"schema_version": "1.0", "adapters": {}, "registry_digest": ew_out}
+        assert raw_ew.endswith("\n") and '\n  "adapters": {}' in raw_ew
+
+        # Missing file / non-dict adapters with valid digest -> {}
+        assert load_qualified_adapters(tmp_path / "missing_reg_file.json") == {}
+        bad_adap_list = {"schema_version": "1.0", "adapters": []}
+        bad_adap_path = tmp_path / "bad_adap_list.json"
+        bad_adap_path.write_text(json.dumps({**bad_adap_list, "registry_digest": compute_sha256_json(bad_adap_list)}), encoding="utf-8")
+        assert load_qualified_adapters(bad_adap_path) == {}
+
+        # Invalid arguments & reviewer_reference exact metadata + unpromoteable UNVERIFIED record (L268)
+        rev = reg_out["final_qualification_record"]["reviewer_reference"]
+        assert rev["value"]["principal_id"] == "human-owner" and rev["value"]["principal_role"] == "human_owner"
+        assert rev["value"]["set_id"] == ctx["approval_set"]["set_id"]
+        assert rev["evidence_ref"]["runner_output_id"].startswith("approval_record:")
+        assert rev["evidence_ref"]["sha256"] == reg_out["adapters"]["ripgrep"]["approval_set_digest"]
+
+        # Unhashable / invalid types in has_qualified_adapter_for_must & invalid inputs in register_qualified_adapter
+        assert has_qualified_adapter_for_must("PD-F7-003", adapter_ref={"adapter_id": ["bad"], "adapter_digest": adapter_dig, "category": "repository-intelligence / symbol resolution"}, store_path=store, trusted_keys_path=tk["trusted_keys_path"]) == (False, "ENGINE_NOT_QUALIFIED")
+        assert has_qualified_adapter_for_must("PD-F7-003", adapter_ref={"adapter_id": "ripgrep", "adapter_digest": 123, "category": "repository-intelligence / symbol resolution"}, store_path=store, trusted_keys_path=tk["trusted_keys_path"]) == (False, "ENGINE_NOT_QUALIFIED")
+
+        for bad_kw, exc_t, pat in (
+            ({"adapter_id": 123}, ValueError, "adapter_id"),
+            ({"adapter_version": "   "}, ValueError, "adapter_version"),
+            ({"category": "security/supply-chain"}, ValueError, "normative F10 category"),
+        ):
+            kw = dict(store_path=tmp_path / "err_reg.json", adapter_id="adx", adapter_version="1.0", adapter_digest=adapter_dig, category="schema validators", qualification_record_ref="r.json", qualification_record=rec, approval_set=ctx["approval_set"], approval_context=ctx["approval_context"], **tk)
+            kw.update(bad_kw)
+            with pytest.raises(exc_t, match=pat):
+                register_qualified_adapter(**kw)  # type: ignore[arg-type]
+
+        # Record with UNRUN T2/T3/T4 passes initial verify_qualification_record as UNVERIFIED, then fails L268 promotion!
+        unrun_rec = generate_qualification_record(tool_id="adx", category="schema validators", as_of="2026-11-26")
+        with pytest.raises(ValueError, match="Cannot promote qualification record to QUALIFIED"):
+            register_qualified_adapter(
+                store_path=tmp_path / "p_fail.json",
+                adapter_id="adx",
+                adapter_version="1.0",
+                adapter_digest=adapter_dig,
+                category="schema validators",
+                qualification_record_ref="r.json",
+                qualification_record=unrun_rec,
+                approval_set=ctx["approval_set"],
+                approval_context=ctx["approval_context"],
+                **tk,
+            )

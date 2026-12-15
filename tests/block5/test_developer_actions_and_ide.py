@@ -831,3 +831,64 @@ def test_developer_actions_notifications_and_ide_c11_validation_branches(tmp_pat
         registry_authority=None,  # type: ignore[arg-type]
     )
     assert ide_noauth.verification_status == "UNVERIFIED"
+
+    # Batch 13 C3 survivor killers for developer_actions.py:
+    from dataclasses import FrozenInstanceError
+    from sclass.guidance.developer_actions import IDE_FALLBACK_MATRIX_SPEC
+
+    assert IDE_FALLBACK_MATRIX_SPEC["E0"]["supported_actions"] == ("next_step", "status", "guidance.read")
+    assert len(IDE_FALLBACK_MATRIX_SPEC["E1"]["supported_actions"]) == 7 and "session_open" in IDE_FALLBACK_MATRIX_SPEC["E1"]["supported_actions"]
+    assert IDE_FALLBACK_MATRIX_SPEC["E2"]["supported_actions"][-1] == "host.write_gate"
+
+    # PrincipalDirectory.is_authorized_non_agent exact messages & early returns with registered principals
+    assert pdir.is_authorized_non_agent("agent-x", S.ActorIdentity("agent-x", S.ActorKind.WORKER, "e")) == (
+        False,
+        "Principal 'agent-x' has forbidden actor kind WORKER",
+    )
+    assert pdir.is_authorized_non_agent("bot-x", h_actor) == (False, "Principal 'bot-x' uses agent-reserved identity")
+    assert pdir.is_authorized_non_agent("unknown-id", h_actor) == (False, "Principal 'unknown-id' is not registered in PrincipalDirectory")
+    assert pdir.is_authorized_non_agent("pseudo-human", S.ActorIdentity("pseudo-human", S.ActorKind.HUMAN, None)) == (
+        False,
+        "Principal 'pseudo-human' is marked as agent/non-human",
+    )
+    assert pdir.is_authorized_non_agent("human-ok", S.ActorIdentity("other-actor", S.ActorKind.HUMAN, None)) == (
+        False,
+        "Actor identity mismatch for principal 'human-ok'",
+    )
+    assert pdir.is_authorized_non_agent("human-ok", h_actor, signature_key_id="wrong-key") == (
+        False,
+        "Signing key_id mismatch for principal 'human-ok'",
+    )
+    assert pdir.is_authorized_non_agent("human-ok", h_actor, signature_key_id="key-expected") == (True, "OK")
+
+    # Frozen dataclasses + NotificationProjector full payload schema & empty list edge
+    decl = IDEHostCapabilityDeclaration("ide-z", "2.0", "E2", host_qualified=True)
+    with pytest.raises(FrozenInstanceError):
+        decl.declared_tier = "E0"  # type: ignore[misc]
+    pr_ex = PrincipalRecord("human-ok", S.ActorKind.HUMAN, "h", "key-expected", is_agent=False)
+    with pytest.raises(FrozenInstanceError):
+        pr_ex.is_agent = True  # type: ignore[misc]
+    res_ex = IDEFallbackMatrix.resolve(decl, registry_authority=auth)
+    with pytest.raises(FrozenInstanceError):
+        res_ex.effective_mode = "X"  # type: ignore[misc]
+
+    g_sat = GateOutput(GateState.SATISFIED, must_id="PD-CH7-016", detail="all good")
+    pb_ok, pd_ok, pv_ok = NotificationProjector.project(
+        [("PD-CH7-016", "CHK-1", g_sat), ("PD-CH7-016", "CHK-1", g_sat)],
+        binding_digest="sha256:" + "a" * 64,
+        registry_authority=auth,
+    )
+    assert pb_ok is not None and pd_ok is not None and pd_ok.startswith("sha256:") and pv_ok.state == GateState.SATISFIED
+    pdoc = json.loads(pb_ok.decode("utf-8"))
+    assert pdoc["schema"] == "sclass/notification-projection/v1"
+    assert pdoc["binding_digest"] == "sha256:" + "a" * 64
+    assert pdoc["notifications"] == [{"binding_digest": "sha256:" + "a" * 64, "check_id": "CHK-1", "detail": "all good", "must_id": "PD-CH7-016", "state": "SATISFIED"}]
+
+    pb_emp, pd_emp, pv_emp = NotificationProjector.project([], binding_digest="sha256:" + "a" * 64, registry_authority=auth)
+    assert pb_emp is None and pd_emp is None and pv_emp.state == GateState.MISSING and pv_emp.must_id == "PD-CH7-014"
+
+    # IDE unqualified detail string + invalid declared tier
+    ide_u = IDEFallbackMatrix.resolve(IDEHostCapabilityDeclaration("ide-z", "2.0", "E1", host_qualified=False), registry_authority=auth)
+    assert "HOST_NOT_QUALIFIED: IDE host 'ide-z' is not qualified" in (ide_u.verdict.detail or "")
+    ide_bad_t = IDEFallbackMatrix.resolve(IDEHostCapabilityDeclaration("ide-z", "2.0", "BAD", host_qualified=True), registry_authority=auth)
+    assert ide_bad_t.verdict.detail.startswith("INVALID_CAPABILITY_TIER: declared_tier='BAD' must be E0, E1, or E2")
