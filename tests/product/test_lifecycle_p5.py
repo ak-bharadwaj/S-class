@@ -338,9 +338,16 @@ def test_p5_qualified_adapters_override_and_short_circuits():
         ({"failure_class": "Other"}, "PD-CH2-034"),
     ]
     with use_test_only_qualified_registry():
+        assert evaluate_p5_gate({"test_delta_seq": 1}, authority=AUTH).state == GateState.MISSING
         for patch, _must in cases:
             out = evaluate_p5_gate(dict(base, **patch), authority=AUTH)
             assert out.state != GateState.SATISFIED
+        out_036 = evaluate_p5_gate(
+            dict(base, adapter_name="unqualified-ad", adapter_qualified=True),
+            authority=AUTH,
+        )
+        assert out_036.state == GateState.MISSING
+        assert out_036.must_id == "PD-CH2-036"
         out_047 = evaluate_p5_gate(dict(base, designed_test_tuple=("t", "mismatch")), authority=AUTH)
         assert out_047.state != GateState.SATISFIED
         assert out_047.must_id == "PD-CH2-047"

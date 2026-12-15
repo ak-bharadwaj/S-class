@@ -1587,7 +1587,7 @@ def evaluate_predicate_gate(
             if res.state != GateState.SATISFIED:
                 return res
         else:
-            eval_res = evaluate_predicate(item)
+            eval_res = evaluate_predicate_input(item)
             if eval_res.gate_output.state != GateState.SATISFIED:
                 return eval_res.gate_output
 

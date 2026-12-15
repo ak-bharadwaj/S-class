@@ -617,3 +617,13 @@ def test_metrics_dataclasses_validation_and_helpers_c11() -> None:
     with pytest.raises(ValueError):
         PairedMetric(pair_id="", metric_a=m, metric_b=m)
 
+    from sclass.product.metrics import create_product_metric_envelope, project_metrics_from_events
+
+    with pytest.raises(PermissionError):
+        create_product_metric_envelope(m, event_basis="eb", caller_authority="bad")
+    env_created = create_product_metric_envelope(m, event_basis="eb", pair_id="P-1", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert evaluate_f9_metric(env_created, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["pair_id"] == "P-1"
+    assert project_metrics_from_events("not-a-list", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY) == ()  # type: ignore[arg-type]
+    assert evaluate_f9_metric({"event_basis": ""}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
+    assert evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": "10", "event_basis": "eb"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "UNAVAILABLE"
+

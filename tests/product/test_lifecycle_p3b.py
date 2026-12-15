@@ -252,3 +252,12 @@ def test_p3b_composite_gate_short_circuits_per_invariant():
         out = evaluate_p3b_gate(dict(base, **patch), authority=AUTH)
         assert out.state != GateState.SATISFIED
         assert out.must_id == expected_must
+
+    # Unsupported invariant without claimed_pass remains SATISFIED (covers L60->53)
+    assert (
+        evaluate_pd_ch2_020_decidable_invariants(
+            [{"name": "Inv", "fragment": "UNDECIDABLE", "supported": False, "claimed_pass": False}],
+            authority=AUTH,
+        ).state
+        == GateState.SATISFIED
+    )

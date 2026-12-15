@@ -966,3 +966,130 @@ def test_different_predicates_produce_different_digests():
     p1 = PredicateEvaluator.parse("x EQUALS 1")
     p2 = PredicateEvaluator.parse("x EQUALS 2")
     assert PredicateEvaluator.compute_digest(p1) != PredicateEvaluator.compute_digest(p2)
+
+
+def test_predicate_evaluator_c11_ast_parser_and_gate_branches():
+    """Cover remaining VariableType, Node subclasses, tokenizer escapes, parser errors, and gate wrappers."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+    from sclass.product.predicate_evaluator import (
+        AndNode,
+        BoolLiteralNode,
+        CardCmpNode,
+        CmpLiteralNode,
+        CmpPathNode,
+        InSetNode,
+        OrNode,
+        Parser,
+        PathExistsNode,
+        evaluate_pd_f2_006_f2_adapter_differential_match,
+        evaluate_predicate_gate,
+    )
+
+    # VariableType: Int with '..' marker, non-int domain error, Bool, empty Enum error, String, List, unknown type
+    vt_rng = VariableType.from_dict("Int", {"domain": [1, 3], "note": "1..3"})
+    assert vt_rng.domain == (1, 2, 3) and vt_rng.min_val == 1 and vt_rng.max_val == 3
+    with pytest.raises(ValueError, match="Invalid Int domain"):
+        VariableType.from_dict("Int", {"domain": "1..3"})
+    assert VariableType.from_dict("Bool", {}).domain == (False, True)
+    with pytest.raises(ValueError, match="Enum variable"):
+        VariableType.from_dict("Enum", {"values": []})
+    assert VariableType.from_dict("String", {"domain": ["a", "b"]}).domain == ("a", "b")
+    assert VariableType.from_dict("List", {"element_domain": [0, 1], "max_length": 1}).domain == ((), (0,), (1,))
+    with pytest.raises(ValueError, match="Unsupported variable type"):
+        VariableType.from_dict("Float", {})
+
+    # Node direct AST paths & evaluation errors
+    assert PathExistsNode("a.b", True).canonical() == "a.b EXISTS"
+    assert PathExistsNode("a.b", True).free_variables() == {"a"}
+    assert PathExistsNode("a.b", True).evaluate({"a": {"b": 1}}) is True
+    assert PathExistsNode("a.b", True).evaluate({"a": {}}) is False
+    assert PathExistsNode("a.b", False).evaluate({"a": {}}) is True
+
+    with pytest.raises(KeyError):
+        CmpLiteralNode("x", "EQUALS", 1).evaluate({})
+    assert CmpLiteralNode("x", "NOT_EQUALS", 1).evaluate({"x": 2}) is True
+    assert CmpLiteralNode("x", "LESS_THAN", 5).evaluate({"x": 2}) is True
+    with pytest.raises(ValueError):
+        CmpLiteralNode("x", "BOGUS", 1).evaluate({"x": 2})
+
+    with pytest.raises(KeyError):
+        CmpPathNode("x", "EQUALS", "y").evaluate({})
+    for op in ("EQUALS", "GREATER_THAN", "GREATER_OR_EQUAL", "LESS_THAN", "LESS_OR_EQUAL"):
+        assert isinstance(CmpPathNode("x", op, "y").evaluate({"x": 1, "y": 2}), bool)
+    with pytest.raises(ValueError):
+        CmpPathNode("x", "BOGUS", "y").evaluate({"x": 1, "y": 2})
+
+    with pytest.raises(KeyError):
+        InSetNode("x", True, (1, 2)).evaluate({})
+    with pytest.raises(KeyError):
+        CardCmpNode("s", "EQUALS", 1).evaluate({})
+    for op in ("EQUALS", "NOT_EQUALS", "GREATER_OR_EQUAL", "LESS_THAN", "LESS_OR_EQUAL"):
+        assert isinstance(CardCmpNode("s", op, 1).evaluate({"s": [1]}), bool)
+    with pytest.raises(ValueError):
+        CardCmpNode("s", "BOGUS", 1).evaluate({"s": [1]})
+
+    assert AndNode(()).canonical() == "TRUE"
+    assert AndNode((BoolLiteralNode(True),)).canonical() == "TRUE"
+    assert OrNode(()).canonical() == "FALSE"
+    assert OrNode((BoolLiteralNode(False),)).canonical() == "FALSE"
+
+    # compute_predicate_digest(str) & resolve_frozen_bindings empty ref + callable resolver
+    assert len(compute_predicate_digest("x == 1")) == 64
+    r_empty = InMemoryFrozenResolver()
+    assert resolve_frozen_bindings({"requirement_ref": ""}, r_empty)[0] is False
+    assert resolve_frozen_bindings(
+        {"requirement_ref": "R1", "constraint_ref": "C1", "acceptance_contract_ref": "A1", "verification_step_ref": "V1"},
+        lambda _ref: None,
+    )[0] is False
+
+    # tokenize escape sequences, unterminated string, FORALL, TEMPORAL
+    toks = tokenize(r's == "a\n\r\t\"\\\x"')
+    assert toks[2].value == 'a\n\r\t"\\x'
+    with pytest.raises(ValueError, match="Unterminated"):
+        tokenize('"unclosed')
+    assert any(t.type.name == "FORALL" for t in tokenize("FORALL"))
+    assert any(t.type.name == "TEMPORAL" for t in tokenize("ALWAYS TRUE"))
+
+    # Parser error paths & EXISTS/NOT_EXISTS/FALSE
+    with pytest.raises(ValueError, match="Empty token stream"):
+        PredicateEvaluator.parse("")
+    with pytest.raises(ValueError, match="Expected atom, got EOF"):
+        Parser([]).parse_atom()
+    with pytest.raises(ValueError, match="Unexpected end of input"):
+        Parser([]).consume()
+    assert PredicateEvaluator.parse("FALSE").canonical() == "FALSE"
+    assert PredicateEvaluator.parse("a EXISTS").canonical() == "a EXISTS"
+    assert PredicateEvaluator.parse("a NOT_EXISTS").canonical() == "a NOT_EXISTS"
+    with pytest.raises(ValueError, match="comparison operator after CARD"):
+        PredicateEvaluator.parse("CARD(s) EXISTS 1")
+    with pytest.raises(ValueError, match="Incomplete atom"):
+        PredicateEvaluator.parse("x")
+    with pytest.raises(ValueError, match="Invalid comparison target"):
+        PredicateEvaluator.parse("x == )")
+    p_tok = Parser(tokenize("TRUE"))
+    with pytest.raises(ValueError, match="Expected token"):
+        p_tok.consume(toks[0].type)
+
+    # classify CONTRADICTORY/EQUIVALENT/UNCLASSIFIED + map_to_gate_output branches
+    assert PredicateEvaluator.evaluate_base(PredicateEvaluator.parse("x > 5 AND x < 5"), {"x": VariableType("Int", (1, 2))}).base_result == BaseResult.UNSAT
+    be_sat = BaseEvaluation(BaseResult.SAT, "d" * 64, 2)
+    be_unsat = BaseEvaluation(BaseResult.UNSAT, "d" * 64, 2)
+    be_inc = BaseEvaluation(BaseResult.INCONCLUSIVE, "d" * 64, 2, budget_exhausted=True)
+
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.EQUIVALENT), consumer="f1_adequacy").state == GateState.MISSING
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.CONTRADICTORY), consumer="f1_adequacy").state == GateState.MISSING
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.TAUTOLOGY), consumer="p3_invariant").state == GateState.SATISFIED
+    assert map_to_gate_output(class_res=ClassificationEvaluation(Classification.EQUIVALENT), consumer="p3_invariant").state == GateState.MISSING
+    assert map_to_gate_output(eval_res=be_sat, consumer="f1_adequacy").state == GateState.SATISFIED
+    assert map_to_gate_output(eval_res=be_unsat, consumer="f1_adequacy").state == GateState.MISSING
+    assert map_to_gate_output(eval_res=be_inc, consumer="weakening_control").state == GateState.BLOCKED_ON_HUMAN
+    assert map_to_gate_output(eval_res=be_sat, consumer="weakening_control").state == GateState.MISSING
+
+    # evaluate_pd_f2_006 non-mapping + evaluate_predicate_gate empty/non-mapping/raw-predicate dispatch
+    assert evaluate_pd_f2_006_f2_adapter_differential_match("bad", authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    assert evaluate_predicate_gate([], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+    assert evaluate_predicate_gate(["bad"], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[list-item]
+    assert evaluate_predicate_gate(
+        [{"predicate": "FALSE", "domains": {"x": {"type": "Int", "domain": [1, 2]}}}],
+        authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    ).state == GateState.MISSING

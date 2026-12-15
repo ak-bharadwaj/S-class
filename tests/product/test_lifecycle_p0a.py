@@ -324,3 +324,10 @@ def test_p0a_composite_gate_missing_section():
     res = evaluate_p0a_gate({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert len(res) == 6
     assert all(g.state == GateState.MISSING for g in res.values())
+
+    partial = evaluate_p0a_gate(
+        {"PD-CH2-001": {"work_type": "FEATURE", "phase_sequence": list(STANDARD_PHASES)}},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert partial["PD-CH2-001"].state == GateState.SATISFIED
+    assert partial["PD-CH2-002"].state == GateState.MISSING

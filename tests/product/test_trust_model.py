@@ -39,11 +39,14 @@ from sclass.product.trust_model import (
     GateOutput,
     GateState,
     InMemoryCheckRecordSource,
+    InMemoryConfirmationEventSource,
+    InMemoryHostAttestationSource,
     check_structured_conflict,
     evaluate_claim,
     evaluate_confirmation_admissibility,
     evaluate_f3_trust,
     evaluate_requirement_confirmation,
+    query_check_record_source,
     verify_content_digest,
 )
 
@@ -1657,3 +1660,86 @@ def test_mutation_runner_per_mutant_evidence_and_restoration_integrity():
         assert len(m["target"]) > 0
         assert len(m["replacement"]) > 0
         assert m["target"] != m["replacement"]
+
+
+def test_trust_model_c11_remaining_branches() -> None:
+    """Cover CheckRecord/ConfirmationScope optional fields, source fallbacks, check_structured_conflict, and F3 dispatch edges."""
+    assert CheckRecord(check_id="c1", details={"k": "v"}).to_dict()["details"] == {"k": "v"}
+    assert "decision_ref" in ConfirmationScope("rev-1", "SPEC", decision_ref="dec-1").to_dict()
+    assert query_check_record_source("not-a-source", "o", "t") == []
+
+    ce_src = InMemoryConfirmationEventSource({"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER"}, {"a": 1})
+    assert ce_src.get_confirmation_event("r1") is not None
+    ha_src = InMemoryHostAttestationSource()
+    assert ha_src.get_attestation() is not None
+
+    # check_structured_conflict wrong & valid authority, un-C1-encodable value
+    assert check_structured_conflict({"a": 1}, {"a": 1}, authority="WRONG").state == GateState.MISSING
+    assert check_structured_conflict({"a": 1}, {"a": 1}, authority="QUALIFIED_EVALUATOR").state == GateState.SATISFIED
+    assert check_structured_conflict({"a": 1.5}, {"a": 1.5}).state == GateState.MISSING
+
+    # evaluate_requirement_confirmation empty comparison digest rejected
+    out_empty_d = evaluate_requirement_confirmation(
+        {"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER"},
+        canonical_structured_form={"a": 1},
+        canonical_structured_form_digest="   ",
+    )
+    assert out_empty_d.state == GateState.BLOCKED_ON_HUMAN
+
+    # get_attestation() protocol fallback & None-return fallback + user_presence_required=False conflict
+    class _AltAtt:
+        def get_attestation(self):
+            return {
+                "confirmation_surface": "host_native",
+                "principal_key_accessible_to_agent": False,
+                "approval_forwarding_tool_available": False,
+                "user_presence_required": True,
+            }
+
+    class _EmptyAtt:
+        def get_attestation(self):
+            return None
+
+    assert evaluate_f3_trust({"user_presence_required": False}, host_attestation_source=_AltAtt()).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f3_trust({"confirmation_surface": "host_native"}, host_attestation_source=_EmptyAtt()).state == GateState.BLOCKED_ON_HUMAN
+
+    # claimed_digest only path (empty and valid/invalid)
+    assert evaluate_f3_trust({"claimed_digest": "", "artifact": {"x": 1}}).state == GateState.MISSING
+    dig = compute_content_digest({"x": 1})
+    assert evaluate_f3_trust({"claimed_digest": dig, "artifact": {"x": 1}}).state == GateState.SATISFIED
+
+    # confirmation_event_source=None with source_provenance mismatch against digest and against recomputed form
+    assert evaluate_f3_trust({
+        "requirement_confirmation": {"source_provenance": "1" * 64, "canonical_structured_form_digest": "2" * 64},
+    }).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f3_trust({
+        "requirement_confirmation": {"source_provenance": "1" * 64},
+        "canonical_structured_form": {"k": "v"},
+    }).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f3_trust({
+        "requirement_confirmation": {"source_provenance": "1" * 64},
+        "canonical_structured_form": "plain-form",
+    }).state == GateState.BLOCKED_ON_HUMAN
+
+    # confirmation_event_source with get_confirmation_event returning tuple and returning object
+    form_dig = compute_content_digest({"k": "v"})
+    valid_evt = {"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": form_dig}
+
+    class _TupleConfSrc:
+        def get_confirmation_event(self, _rid=None):
+            return (valid_evt, {"k": "v"})
+
+    class _ObjHolder:
+        event = valid_evt
+        canonical_structured_form = {"k": "v"}
+
+    class _ObjConfSrc:
+        def get_confirmation_event(self, _rid=None):
+            return _ObjHolder()
+
+    class _NoMethodConfSrc:
+        pass
+
+    assert evaluate_f3_trust({"requirement_id": "R1"}, confirmation_event_source=_TupleConfSrc()).state == GateState.SATISFIED
+    assert evaluate_f3_trust({"requirement_id": "R1"}, confirmation_event_source=_ObjConfSrc()).state == GateState.SATISFIED
+    assert evaluate_f3_trust({"requirement_id": "R1"}, confirmation_event_source=_NoMethodConfSrc()).state == GateState.MISSING

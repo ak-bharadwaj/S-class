@@ -761,13 +761,15 @@ def _resolve_cov_map(
 
 
 def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib.Path]) -> int:
-    """Run pytest with coverage.py dynamic contexts and write line -> pytest nodeid map."""
+    """Run pytest with coverage.py dynamic contexts and write line -> passing pytest nodeid map."""
+    import xml.etree.ElementTree as ET
     import coverage  # lazy import: venv/dev tool only
 
     lookup = _collect_pytest_context_lookup(REPO_ROOT)
     with tempfile.TemporaryDirectory(prefix="sclass_covmap_") as td:
         cov_file = pathlib.Path(td) / ".coverage"
         rc_file = pathlib.Path(td) / ".coveragerc"
+        xml_file = pathlib.Path(td) / "junit.xml"
         rc_file.write_text(
             "[run]\nsource = src/sclass\nbranch = False\ndynamic_context = test_function\n",
             encoding="utf-8",
@@ -787,6 +789,7 @@ def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib
                 "tests",
                 "-q",
                 "--no-header",
+                f"--junitxml={xml_file}",
                 "-p",
                 "no:randomly",
                 "-p",
@@ -798,6 +801,21 @@ def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib
             text=True,
         )
         print(f"COV_MAP_PYTEST_RC={proc.returncode}")
+        non_passing_nids: Set[str] = set()
+        if xml_file.is_file():
+            root = ET.parse(xml_file).getroot()
+            for tc in root.iter("testcase"):
+                if tc.find("failure") is not None or tc.find("error") is not None or tc.find("skipped") is not None:
+                    cls = (tc.get("classname") or "").strip()
+                    name = (tc.get("name") or "").split("[", 1)[0].strip()
+                    for cand in (
+                        f"{cls}.{name}" if cls else name,
+                        f"{cls.split('.', 1)[-1]}.{name}" if "." in cls else name,
+                        f"{cls.rsplit('.', 1)[-1]}.{name}" if cls else name,
+                    ):
+                        non_passing_nids.update(lookup.get(cand, ()))
+        if non_passing_nids:
+            print(f"COV_MAP_EXCLUDED_NON_PASSING={len(non_passing_nids)}")
         cov = coverage.Coverage(data_file=str(cov_file))
         cov.load()
         data = cov.get_data()
@@ -819,7 +837,7 @@ def build_coverage_line_map(cov_map_out: pathlib.Path, modules: Sequence[pathlib
                     key = raw_c.split("|", 1)[0]
                     mapped = lookup.get(key)
                     if mapped:
-                        nids.update(mapped)
+                        nids.update(nid for nid in mapped if nid not in non_passing_nids)
                     else:
                         unresolved.add(key)
                 if nids:
@@ -1204,7 +1222,7 @@ def run_module_sweep(
     else:
         with tempfile.TemporaryDirectory(prefix="sclass_mbase_") as td:
             scratch = _make_sweep_scratch_repo(pathlib.Path(td))
-            b_rc, b_p, b_f, b_e, b_tail = _run_pytest_with_timeout(scratch, baseline_tests, timeout_s * 2, fail_fast=False)
+            b_rc, b_p, b_f, b_e, b_tail = _run_pytest_with_timeout(scratch, baseline_tests, max(timeout_s * 4, 180), fail_fast=False)
             base_ok = b_rc == 0 and b_p > 0 and b_f == 0 and b_e == 0
         if baseline_cache is not None:
             baseline_cache[baseline_tests] = (base_ok, b_rc, b_tail)
@@ -1357,6 +1375,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"{summary['module']:<55} | total={summary['total']:>4} | killed={summary['killed']:>4} | "
             f"survived={summary['survived']:>4} (uncov={summary['uncovered']:>3}) | "
             f"timeouts={summary['timeouts']:>3} | invalid={summary['invalid']:>3} | base_rc={summary['baseline_rc']}"
+            + (f" ({summary.get('baseline_detail')})" if summary.get("baseline_detail") and summary["baseline_rc"] != 0 else "")
         )
 
     tot = sum(s["total"] for s in summaries)

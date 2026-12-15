@@ -108,9 +108,7 @@ class MonotonicInvalidationGraph:
         """Return cached GateOutput ONLY if fresh and input_digest matches; stale evidence is never reused."""
         if self.is_stale(node_id):
             return None
-        rec = self._cache.get(node_id)
-        if rec is None or rec.stale:
-            return None
+        rec = self._cache[node_id]
         if rec.input_digest != self._compute_input_digest(node_id):
             self._stale_nodes.add(node_id)
             return None

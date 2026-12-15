@@ -316,3 +316,89 @@ def test_p6_composite_gate_short_circuits_per_invariant():
         out = evaluate_p6_gate(dict(base, **patch), authority=AUTH)
         assert out.state != GateState.SATISFIED
         assert out.must_id == expected_must
+
+
+def test_lifecycle_p6_c3_mutation_killers():
+    """Kill remaining C3 survivors on PD-CH2-038 detail, default arg, and composite gate must_id/failures."""
+    out_scope = evaluate_pd_ch2_038_scope_growth_stop(
+        is_out_of_scope=False,
+        delta_files=["bad.py"],
+        declared_scope={"ok.py"},
+        authority=AUTH,
+    )
+    assert out_scope.state == GateState.MISSING
+    assert "bad.py" in (out_scope.detail or "")
+
+    # Default p6_modifies_test_input_set=False must yield SATISFIED when omitted
+    assert evaluate_pd_ch2_048_test_input_set_exclusion_check(True, authority=AUTH).state == GateState.SATISFIED
+
+    # Unauthorized evaluate_p6_gate exact must_id & all 5 failures
+    unauth = evaluate_p6_gate({}, authority=None)
+    assert unauth.must_id == "PD-CH2-037"
+    assert set(unauth.failures) == {
+        "MISSING[PD-CH2-037]",
+        "MISSING[PD-CH2-038]",
+        "MISSING[PD-F7-006]",
+        "MISSING[PD-CH2-040]",
+        "MISSING[PD-CH2-048]",
+    }
+
+    # Empty & non-mapping manifests fail with PD-CH2-037
+    out_empty = evaluate_p6_gate({}, authority=AUTH)
+    assert out_empty.state == GateState.MISSING and out_empty.must_id == "PD-CH2-037"
+    out_nonmap = evaluate_p6_gate("bad", authority=AUTH)  # type: ignore[arg-type]
+    assert out_nonmap.state == GateState.MISSING and out_nonmap.must_id == "PD-CH2-037"
+
+    # Missing required manifest key reports exact must_id and missing key name in detail
+    out_miss_k = evaluate_p6_gate({"has_execution_gate_auth": True}, authority=AUTH)
+    assert out_miss_k.state == GateState.MISSING
+    assert out_miss_k.must_id == "PD-CH2-037"
+    assert "task_id" in (out_miss_k.detail or "")
+
+    # Partial missing keys fails with missing key reported
+    out_one_miss = evaluate_p6_gate(
+        {
+            k: v
+            for k, v in {
+                "has_execution_gate_auth": True,
+                "task_id": "T1",
+                "scope": "s",
+                "target": "t",
+                "is_out_of_scope": False,
+                "delta_files": [],
+                "declared_scope": set(),
+                "claimed_symbols": [],
+                "post_delta_symbols": set(),
+                "has_kernel_receipt": True,
+                "kernel_receipt_digest": "sha256:r",
+                "kernel_denied": False,
+                "p6_tests_frozen_invoked": True,
+                "p6_modifies_test_input_set": False,
+            }.items()
+            if k != "p6_modifies_test_input_set"
+        },
+        authority=AUTH,
+    )
+    assert out_one_miss.state == GateState.MISSING and "p6_modifies_test_input_set" in (out_one_miss.detail or "")
+
+    # Invoking P6 composite gate with p6_modifies_test_input_set=True short-circuits on PD-CH2-048
+    out_mod_t = evaluate_p6_gate(
+        {
+            "has_execution_gate_auth": True,
+            "task_id": "T1",
+            "scope": "s",
+            "target": "t",
+            "is_out_of_scope": False,
+            "delta_files": ["a.py"],
+            "declared_scope": {"a.py"},
+            "claimed_symbols": ["S"],
+            "post_delta_symbols": {"S"},
+            "has_kernel_receipt": True,
+            "kernel_receipt_digest": "sha256:r",
+            "kernel_denied": False,
+            "p6_tests_frozen_invoked": True,
+            "p6_modifies_test_input_set": True,
+        },
+        authority=AUTH,
+    )
+    assert out_mod_t.state == GateState.MISSING and out_mod_t.must_id == "PD-CH2-048"

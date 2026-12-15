@@ -521,3 +521,64 @@ def test_wi122_all_nine_musts_producers_via_registry(tmp_path: pathlib.Path) -> 
     assert g008_neg.state == GateState.MISSING and "subordinate to policy" in g008_neg.detail
     g008_twin = greg.register(GuidanceResource("gr-unver", "", "bounded guidance", ("ref-1",), conflicts_with_policy=False), registry_authority=reg_auth)
     assert g008_twin.state == GateState.MISSING
+
+
+def test_steppack_c11_compiler_budget_tracker_and_resource_bounds(tmp_path: pathlib.Path) -> None:
+    """Cover missing compiler_version/phase/spec_anchor, multi-item optional drop loop, negative tracker caps, and bounded resource rejection."""
+    _state, _lineage, prov = _seed_canonical_provenance(tmp_path)
+    reg_auth = test_only_registry_authority()
+    anc = str(prov.binding.target_snapshot_digest)  # type: ignore[union-attr]
+
+    assert compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=("SK-1",),
+        context_budget_bytes=4096, spec_anchor_digest=anc, compiler_version="",
+    ).reason_code == "MISSING_COMPILER_VERSION"
+    assert compile_canonical_step_pack(
+        phase="BAD_PHASE", task_ref="T1", provenance=prov, pinned_skills=("SK-1",),
+        context_budget_bytes=4096, spec_anchor_digest=anc,
+    ).reason_code == "INVALID_PHASE_OR_TASK_REF"
+    assert compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=("SK-1",),
+        context_budget_bytes=4096, spec_anchor_digest="",
+    ).reason_code == "MISSING_MANDATORY_ANCHOR:spec_anchor_digest"
+
+    base_pack = compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=("SK-1",),
+        context_budget_bytes=4096, spec_anchor_digest=anc,
+    )
+    assert base_pack.mandatory_bytes is not None
+    tight = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-1",),
+        context_budget_bytes=base_pack.mandatory_bytes + 5,
+        spec_anchor_digest=anc,
+        optional_context_items=(("opt1", "a" * 40), ("opt2", "b" * 40)),
+        optional_precedence=("opt1", "opt2"),
+    )
+    assert tight.dropped_context_items == ("opt1", "opt2")
+
+    # provenance.py remaining C11 branches
+    from sclass.guidance.provenance import load_state_binding_provenance
+
+    assert resolve_state_binding_provenance(None).reason_code == "MISSING_CANONICAL_ENGINEERING_STATE"
+    assert resolve_state_binding_provenance(_state, execution_generation=0).reason_code == "INVALID_EXECUTION_GENERATION"
+    assert resolve_state_binding_provenance(_state, governing_budget_lineage_id="   ").reason_code == "MISSING_GOVERNING_BUDGET_LINEAGE"
+    assert resolve_state_binding_provenance(S.replace(_state, target_snapshot=None), governing_budget_lineage_id=_lineage.lineage_id).reason_code == "MISSING_CANONICAL_TARGET_SNAPSHOT"
+    assert resolve_state_binding_provenance(S.replace(_state, governing_budget_lineages=S.FrozenMap(()))).reason_code in ("OK", "MISSING_GOVERNING_BUDGET_LINEAGE")
+    assert resolve_state_binding_provenance(S.replace(_state, event_head_hash=S.Digest("sha256:" + "0" * 64)), governing_budget_lineage_id=_lineage.lineage_id).reason_code == "INVALID_EVENT_HEAD_HASH"
+    assert load_state_binding_provenance(str(tmp_path), "ws").reason_code == "STORE_UNAVAILABLE"
+
+    with pytest.raises(ValueError, match="question_budget"):
+        QuestionBatchTracker(question_budget=-1)
+    with pytest.raises(ValueError, match="max_open_blockers"):
+        QuestionBatchTracker(max_open_blockers=-1)
+
+    tiny_reg = GuidanceResourceRegistry(max_bytes=10)
+    out_bound = tiny_reg.register(
+        GuidanceResource("gr-big", "1.0", "x" * 100, ("r1",), conflicts_with_policy=False),
+        registry_authority=reg_auth,
+    )
+    assert out_bound.state == GateState.MISSING
+    assert "RESOURCE_BOUND_EXCEEDED" in out_bound.detail

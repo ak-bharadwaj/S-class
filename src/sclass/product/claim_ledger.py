@@ -585,7 +585,6 @@ def evaluate_f7_claim_ledger(
                 "reference_kind": spec.get("reference_kind", "symbol"),
                 "subject": spec["claim_subject"],
                 "created_by_delta": spec.get("created_by_delta", True),
-                "evidence_refs": [],
             }
             results["delta_created_present"] = evaluate_f7_claim(claim_rec, repo_index=active_index)
 
@@ -597,7 +596,6 @@ def evaluate_f7_claim_ledger(
                 "reference_kind": spec.get("reference_kind", "symbol"),
                 "subject": spec["absent_case_subject"],
                 "created_by_delta": spec.get("absent_case_created_by_delta", True),
-                "evidence_refs": [],
             }
             results["delta_created_absent"] = evaluate_f7_claim(absent_rec, repo_index=active_index)
 
@@ -609,7 +607,6 @@ def evaluate_f7_claim_ledger(
                 "reference_kind": spec.get("reference_kind", "symbol"),
                 "subject": spec["pre_existing_absent_subject"],
                 "created_by_delta": spec.get("pre_existing_created_by_delta", False),
-                "evidence_refs": [],
             }
             results["pre_existing_absent"] = evaluate_f7_claim(pre_absent_rec, repo_index=active_index)
 

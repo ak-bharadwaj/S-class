@@ -856,3 +856,93 @@ def test_f1_shared_gate_output_consumer_adoption():
     assert str(res_f1_005) == "BLOCKED_ON_HUMAN[PD-F1-005]"
     assert res_f1_005 == "BLOCKED_ON_HUMAN[PD-F1-005]"
     assert res_f1_005.to_dict()["state"] == "BLOCKED_ON_HUMAN"
+
+
+def test_artifacts_c11_validation_registry_and_legacy_ft6_branches(tmp_path: pathlib.Path) -> None:
+    """Cover C1 float rejection, ValidationError, FormatChecker, SchemaRegistry edge cases, and legacy FT6."""
+    import pytest
+    from sclass.product.artifacts import (
+        CommonPhaseArtifact,
+        JSONSchema202012Validator,
+        SchemaRegistry,
+        ValidationError,
+        ValidationResult,
+        compute_content_digest,
+        create_draft202012_format_checker,
+        evaluate_f1_representation,
+        freeze_to_c1_compatible,
+        validate_artifact,
+    )
+    from sclass.product.gate import GateState
+
+    with pytest.raises(TypeError, match="floats"):
+        freeze_to_c1_compatible(1.5)
+
+    vr = ValidationResult(is_valid=False, errors=["err-1"])
+    with pytest.raises(ValidationError, match="Validation failed"):
+        vr.raise_if_invalid()
+
+    fc = create_draft202012_format_checker()
+    assert fc.conforms(12345, "date-time") is True
+
+    standalone_val = JSONSchema202012Validator()
+    errs = standalone_val.validate({"x": "bad"}, {"type": "object", "required": ["missing_key"]})
+    assert len(errs) == 1
+
+    # Nonexistent schema directory returns empty registry; invalid schema raises ValueError; dict validator works
+    empty_reg = SchemaRegistry(tmp_path / "does_not_exist")
+    assert empty_reg.schemas_by_file == {}
+    assert empty_reg.get_validator({"type": "object"}).is_valid({})
+
+    bad_dir = tmp_path / "bad_schemas"
+    bad_dir.mkdir()
+    (bad_dir / "broken.json").write_text("{not-json", encoding="utf-8")
+    with pytest.raises(ValueError, match="meta-schema check"):
+        SchemaRegistry(bad_dir)
+
+    # CommonPhaseArtifact with work_node_id + validate_artifact accepting CommonPhaseArtifact instance
+    art_dict = {
+        "artifact_id": "ART-C11-1",
+        "artifact_type": "ClarificationRecord",
+        "schema_version": 1,
+        "phase": "P1",
+        "objective_revision": 1,
+        "task_ref": "TASK-C11",
+        "source_refs": ["SRC-1"],
+        "check_records": [],
+        "authority_class": "PROCESS_ARTIFACT",
+        "spec_anchor": "ANC-1",
+        "work_node_id": "WN-C11",
+        "payload": {
+            "clarification_id": "CLR-C11",
+            "question_refs": ["Q-1"],
+            "answer_source": "HUMAN_OWNER",
+            "decision_ref": "DEC-1",
+            "requirement_revision_ref": "REQ-1",
+            "content_digest": "sha256:inner01",
+        },
+    }
+    art_dict["content_digest"] = compute_content_digest(art_dict)
+    inst = CommonPhaseArtifact.from_dict(art_dict)
+    assert inst.to_dict()["work_node_id"] == "WN-C11"
+    assert validate_artifact(inst).is_valid is True
+
+    # evaluate_f1_representation non-dict inner artifact + unsatisfiable '>' AND '<' + legacy FT6 paths
+    assert evaluate_f1_representation({"artifact": "not-a-dict"}).state == GateState.MISSING
+    assert evaluate_f1_representation({"artifact": {"artifact_class": "code", "predicate": "x > 1 AND x < 1"}}).state == GateState.MISSING
+
+    # Legacy F1-T6 branches: confirmed != None, proposed missing (with/without approval), diff without diff_proc, callable diff_proc raising / weakening
+    base_ft6 = {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"predicate": "x LESS_OR_EQUAL 10"}}
+    assert evaluate_f1_representation(dict(base_ft6)).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f1_representation(dict(base_ft6, authoritative_approval="APP-1")).state == GateState.SATISFIED
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"})).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}, authoritative_approval="APP-1")).state == GateState.SATISFIED
+
+    def _boom(_c, _p):
+        raise RuntimeError("diff proc failed")
+
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}), structural_diff_procedure=_boom).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}), structural_diff_procedure=lambda _c, _p: True).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}), structural_diff_procedure=lambda _c, _p: True, authoritative_approval="APP-1").state == GateState.SATISFIED
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}), structural_diff_procedure="static").state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 10"})).state == GateState.SATISFIED

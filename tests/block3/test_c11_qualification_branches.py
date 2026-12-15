@@ -206,6 +206,14 @@ def test_record_generator_evidence_conformance_and_verify_branches() -> None:
     )
     assert "UNVERIFIED_FIELD:fallback" in rec_missing_fallback["_header"]["reasons"]
 
+    sbx_bad_sha = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "", "0" * 64, "d" * 64, 1, 0)
+    assert generate_qualification_record(
+        tool_id="ad1",
+        category="schema validators",
+        as_of="2026-12-01",
+        sandbox_result=sbx_bad_sha,
+    )["qualification_status"] == "UNVERIFIED"
+
     assert verify_qualification_record("bad")[0] is False  # type: ignore[arg-type]
 
     def _resign(mut: dict) -> dict:
@@ -276,3 +284,147 @@ def test_trust_keys_error_paths(tmp_path: pathlib.Path) -> None:
         False,
         "PRINCIPAL_KEY_MISMATCH",
     )
+
+    # trust_keys L62: directory path passed as keys_path fails closed
+    assert load_trusted_registry_keys(tmp_path) == ()
+
+    # sandbox_runner helpers: validate_lock_file continuations/placeholders, verify_transcript_digest
+    from sclass.qualification.sandbox_runner import (
+        validate_lock_file,
+        verify_transcript_digest,
+    )
+
+    assert validate_lock_file(tmp_path / "missing.lock").valid is False
+    bad_utf8_lock = tmp_path / "bad_utf8.lock"
+    bad_utf8_lock.write_bytes(b"\xff\xfe\xfa")
+    assert validate_lock_file(bad_utf8_lock).reasons == ("LOCK_FILE_UNREADABLE",)
+    empty_lock = tmp_path / "empty.lock"
+    empty_lock.write_text("# comment only\n   \n", encoding="utf-8")
+    assert validate_lock_file(empty_lock).reasons == ("EMPTY_LOCK_FILE",)
+
+    bad_opts_lock = tmp_path / "bad_opts.lock"
+    bad_opts_lock.write_text(
+        "pkg-a==1.0.0 \\\n    --hash=sha256:" + "0" * 64 + "\n"
+        "-e .\npkg-unpinned\n"
+        "pkg-b==1.0.0 --bad-opt=1\n"
+        "pkg-nohash==1.0.0\n"
+        "trailing\\",
+        encoding="utf-8",
+    )
+    res_l = validate_lock_file(bad_opts_lock)
+    assert not res_l.valid and "INVALID_HASH_PLACEHOLDER" in res_l.reasons and "UNPINNED_REQUIREMENT" in res_l.reasons
+
+    tr = tmp_path / "tr.txt"
+    tr.write_bytes(b"hello-transcript")
+    import hashlib as _hl
+    tr_sha = _hl.sha256(b"hello-transcript").hexdigest()
+    assert verify_transcript_digest(tr, "bad") is False
+    assert verify_transcript_digest(tr, "0" * 64) is False
+    assert verify_transcript_digest(tmp_path / "nope.txt", tr_sha) is False
+    assert verify_transcript_digest(tr, tr_sha) is True
+
+    # facts.py: parse_spdx_expression and verify_facts_row error/immutable_commit branches
+    from sclass.qualification.facts import parse_spdx_expression, verify_facts_row
+
+    assert parse_spdx_expression("") == ("UNKNOWN", ())
+    assert parse_spdx_expression("()") == ("UNKNOWN", ())
+    assert parse_spdx_expression("AND MIT") == ("UNKNOWN", ())
+    assert parse_spdx_expression("MIT WITH GPL") == ("UNKNOWN", ())
+    assert parse_spdx_expression("MIT AND") == ("UNKNOWN", ())
+    assert parse_spdx_expression("MIT AND GPL-3.0-only") == ("STRONG_COPYLEFT", ("MIT", "GPL-3.0-only"))
+    assert parse_spdx_expression("MIT OR LGPL-3.0-only") == ("PERMISSIVE", ("MIT", "LGPL-3.0-only"))
+    assert verify_facts_row({"tag_or_commit": "tag@sha256:" + "f" * 64}, as_of="2026-12-01").immutable_commit == "sha256:" + "f" * 64
+    assert verify_facts_row({"tag_or_commit": "no-hash"}, as_of="2026-12-01").immutable_commit is None
+
+    assert verify_facts_row({}, freshness_days=0).verdict == FactsVerdict.BLOCKED
+    assert verify_facts_row({}, as_of="not-a-date").verdict == FactsVerdict.BLOCKED
+    assert verify_facts_row(
+        {
+            "tool_id": "t1",
+            "isolated": "yes",
+            "source_url": "   ",
+            "obligations": "  ",
+            "advisories": {"other": 1},
+            "retrieved_at": "2026-13-45",
+            "first_release_date": "9999-01-01",
+            "release_date": "9999-01-01",
+            "version": "not-semver",
+        },
+        as_of="2026-12-01",
+    ).verdict == FactsVerdict.BLOCKED
+    assert "ADVISORIES_PRESENT" in verify_facts_row(
+        {
+            "tool_id": "t1",
+            "source_url": "https://example.com",
+            "retrieved_at": "2026-11-30",
+            "repo": "o/r",
+            "tag_or_commit": "v1@" + "a" * 40,
+            "license_spdx": "MIT",
+            "obligations": "attr",
+            "publisher": "pub",
+            "advisories": {"count": 1, "items": ["CVE-1"]},
+            "archived": False,
+            "first_release_date": "2020-01-01",
+            "release_date": "2026-10-01",
+            "version": "1.0.0",
+            "lock_hashes": {"a==1.0": "b" * 64},
+        },
+        as_of="2026-12-01",
+    ).reasons
+
+    # adapter_registry validation branches (bad store JSON, bad fields, invalid category/status, pin mismatch)
+    import pytest
+    from sclass.qualification.adapter_registry import (
+        is_adapter_qualified,
+        load_qualified_adapters,
+        register_qualified_adapter,
+    )
+
+    bad_store = tmp_path / "reg_bad.json"
+    bad_store.write_text("{bad", encoding="utf-8")
+    assert load_qualified_adapters(bad_store) == {}
+    bad_store.write_text("[]", encoding="utf-8")
+    assert load_qualified_adapters(bad_store) == {}
+    bad_store.write_text(json.dumps({"schema_version": "2.0", "adapters": {}}), encoding="utf-8")
+    assert load_qualified_adapters(bad_store) == {}
+
+    adapters_payload = {
+        "a1": "not-dict",
+        "a2": {"adapter_id": "a2"},
+        "mismatch": {"adapter_id": "other", "adapter_version": "1", "adapter_digest": "a" * 64, "category": "schema validators", "qualification_record_ref": "r", "record_digest": "b" * 64, "approval_set_digest": "c" * 64, "status": "QUALIFIED"},
+        "badcat": {"adapter_id": "badcat", "adapter_version": "1", "adapter_digest": "a" * 64, "category": "bogus_cat", "qualification_record_ref": "r", "record_digest": "b" * 64, "approval_set_digest": "c" * 64, "status": "QUALIFIED"},
+        "unqual": {"adapter_id": "unqual", "adapter_version": "1", "adapter_digest": "a" * 64, "category": "schema validators", "qualification_record_ref": "r", "record_digest": "b" * 64, "approval_set_digest": "c" * 64, "status": "UNVERIFIED"},
+        "zdig": {"adapter_id": "zdig", "adapter_version": "1", "adapter_digest": "0" * 64, "category": "schema validators", "qualification_record_ref": "r", "record_digest": "b" * 64, "approval_set_digest": "c" * 64, "status": "QUALIFIED"},
+    }
+    reg_body = {"schema_version": "1.0", "adapters": adapters_payload}
+    bad_store.write_text(json.dumps({**reg_body, "registry_digest": compute_sha256_json(reg_body)}), encoding="utf-8")
+    assert load_qualified_adapters(bad_store) == {}
+
+    assert is_adapter_qualified("missing", store_path=bad_store) is False
+    for bad_kwargs, exc_t in (
+        ({"adapter_id": ""}, ValueError),
+        ({"adapter_version": ""}, ValueError),
+        ({"category": "bogus_cat"}, ValueError),
+        ({"signing_private_key": None}, PermissionError),
+        ({"signer_key_id": "missing-k"}, PermissionError),
+        ({"signer_principal_id": "other-principal"}, PermissionError),
+    ):
+        kw = {
+            "store_path": tmp_path / "out_reg.json",
+            "adapter_id": "ad1",
+            "adapter_version": "1.0",
+            "adapter_digest": "a" * 64,
+            "category": "schema validators",
+            "qualification_record_ref": "rec-1",
+            "qualification_record": {},
+            "approval_set": {},
+            "approval_context": {},
+            "signing_private_key": priv,
+            "signer_key_id": "k1",
+            "signer_trust_root": "r1",
+            "signer_principal_id": "real-principal",
+            "trusted_keys_path": keys_file,
+        }
+        kw.update(bad_kwargs)
+        with pytest.raises(exc_t):
+            register_qualified_adapter(**kw)

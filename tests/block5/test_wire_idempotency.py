@@ -128,5 +128,25 @@ def test_store_miss_record_replay_conflict_and_count(tmp_path: Path) -> None:
         )
         assert raw_bytes == b"raw-bytes"
         assert store.count() == 2
+
+        # task_ref=None must normalize to "" without sqlite NOT NULL failure on record
+        none_bytes = store.record(
+            principal_ref="p1",
+            method="m1",
+            task_ref=None,
+            session_binding_ref="s1",
+            idempotency_key="k-none",
+            request_digest="req-none",
+            response={"ok": True},
+        )
+        assert none_bytes == b'{"ok":true}'
+        assert store.lookup(
+            principal_ref="p1",
+            method="m1",
+            task_ref=None,
+            session_binding_ref="s1",
+            idempotency_key="k-none",
+            request_digest="req-none",
+        ).status == "REPLAY"
     finally:
         store.close()

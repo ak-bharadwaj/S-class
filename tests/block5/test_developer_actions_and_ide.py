@@ -707,3 +707,119 @@ def test_td23_waived_transition_missing(tmp_path: pathlib.Path) -> None:
         assert reloaded.obligations._obligations["obl-1"].status is S.ObligationStatus.WAIVED
     finally:
         store.close()
+
+
+def test_developer_actions_notifications_and_ide_c11_validation_branches(tmp_path: pathlib.Path) -> None:
+    """Cover PrincipalDirectory, reject/escalate validation, DENIED without authority, NotificationProjector, and IDE tiers."""
+    auth = test_only_registry_authority()
+    with pytest.raises(ValueError, match="non-empty"):
+        PrincipalDirectory((PrincipalRecord("", S.ActorKind.HUMAN, "h", "k", is_agent=False),))
+
+    pdir = PrincipalDirectory((
+        PrincipalRecord("human-ok", S.ActorKind.HUMAN, "h", "key-expected", is_agent=False),
+        PrincipalRecord("pseudo-human", S.ActorKind.HUMAN, "h", "key-ph", is_agent=True),
+    ))
+    h_actor = S.ActorIdentity("human-ok", S.ActorKind.HUMAN, None)
+    assert pdir.is_authorized_non_agent("unknown-id", h_actor)[0] is False
+    assert pdir.is_authorized_non_agent("pseudo-human", S.ActorIdentity("pseudo-human", S.ActorKind.HUMAN, None))[0] is False
+    assert pdir.is_authorized_non_agent("human-ok", S.ActorIdentity("other-actor", S.ActorKind.HUMAN, None))[0] is False
+    assert pdir.is_authorized_non_agent("human-ok", h_actor, signature_key_id="wrong-key")[0] is False
+
+    ws_id = "ws-dev-c11"
+    store = SQLiteEventStore(str(tmp_path / "dev_c11.sqlite"))
+    cp = SClassControlPlane(store)
+    try:
+        human_priv = _register_ed25519_key(cp, trust_root="root-c11", key_id="key-expected")
+        _append_genesis_seed(store, ws_id, approver_id="human-ok")
+        svc = DeveloperActionService(cp, pdir)
+        st_cur = store._load_canonical_state(ws_id)
+
+        # Wrong event type on escalate (with and without registry_authority)
+        wrong_ev_cmd = _sign_cmd(
+            S.Command(
+                command_id="cmd-wrong-ev",
+                workspace_id=ws_id,
+                actor=h_actor,
+                event_type=S.EventType.APPROVAL_RECORDED,
+                payload=S.FrozenMap.from_items(),
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="dec-1",
+            ),
+            human_priv,
+            key_id="key-expected",
+            trust_root="root-c11",
+        )
+        out_wev = svc.escalate(principal_id="human-ok", command=wrong_ev_cmd, registry_authority=auth)
+        assert not out_wev.authorized and out_wev.reason_code == "INVALID_ACTION_EVENT_TYPE"
+
+        # Missing/wrong DecisionOutcome in reject (with registry_authority)
+        bad_rej_cmd = _sign_cmd(
+            S.Command(
+                command_id="cmd-bad-rej",
+                workspace_id=ws_id,
+                actor=h_actor,
+                event_type=S.EventType.DECISION_OUTCOME_RECORDED,
+                payload=S.FrozenMap.from_items(),
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="dec-1",
+            ),
+            human_priv,
+            key_id="key-expected",
+            trust_root="root-c11",
+        )
+        out_brej = svc.reject(principal_id="human-ok", command=bad_rej_cmd, registry_authority=auth)
+        assert not out_brej.authorized and out_brej.reason_code == "INVALID_REJECTION_OUTCOME"
+
+        # Forged signature with registry_authority=None triggers CONTROL_PLANE_DENIED with pd_ch7_013=None (L208)
+        forged_cmd = S.Command(
+            command_id="cmd-forged-noauth",
+            workspace_id=ws_id,
+            actor=h_actor,
+            event_type=S.EventType.DECISION_CREATED,
+            payload=S.FrozenMap.from_items(),
+            expected_head=st_cur.event_head_hash,
+            actor_signature=S.SignatureBlock("ed25519", "key-expected", "root-c11", "c1", b"\x03" * 64),
+            aggregate_id="dec-forged",
+        )
+        out_forged = svc.escalate(principal_id="human-ok", command=forged_cmd, registry_authority=None)
+        assert not out_forged.authorized and out_forged.reason_code == "CONTROL_PLANE_DENIED"
+        assert out_forged.pd_ch7_013 is None
+
+        # Properly signed DECISION_CREATED with incomplete payload triggers reducer/store ValueError caught cleanly
+        bad_cp_cmd = _sign_cmd(
+            S.Command(
+                command_id="cmd-bad-payload-cp",
+                workspace_id=ws_id,
+                actor=h_actor,
+                event_type=S.EventType.DECISION_CREATED,
+                payload=S.FrozenMap.from_items(),
+                expected_head=st_cur.event_head_hash,
+                actor_signature=None,
+                aggregate_id="dec-empty-payload",
+            ),
+            human_priv,
+            key_id="key-expected",
+            trust_root="root-c11",
+        )
+        out_cp_err = svc.escalate(principal_id="human-ok", command=bad_cp_cmd, registry_authority=auth)
+        assert not out_cp_err.authorized and out_cp_err.reason_code in ("FROZEN_REDUCER_REJECTED", "CONTROL_PLANE_DENIED")
+    finally:
+        store.close()
+
+    # NotificationProjector with non-GateOutput entry fails closed
+    p_bytes, p_dig, p_verdict = NotificationProjector.project(
+        [("PD-CH7-014", "c1", "not-a-gate-output")],  # type: ignore[list-item]
+        binding_digest="sha256:" + "a" * 64,
+        registry_authority=auth,
+    )
+    assert p_bytes is None and p_dig is None and p_verdict.state == GateState.MISSING
+
+    # IDEFallbackMatrix invalid declared_tier when host_qualified=True -> INVALID_CAPABILITY_TIER fallback to E0
+    ide_res = IDEFallbackMatrix.resolve(
+        IDEHostCapabilityDeclaration("ide-x", "1.0", "E99", host_qualified=True),
+        registry_authority=auth,
+    )
+    assert ide_res.verification_status == "UNVERIFIED"
+    assert "INVALID_CAPABILITY_TIER" in ide_res.verdict.detail

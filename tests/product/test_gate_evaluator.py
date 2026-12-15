@@ -643,3 +643,25 @@ def test_c11_skill_blocked_and_digest_helper_variants() -> None:
         caller_authority=None,
     )
     assert res_none.state == GateState.MISSING
+
+    res_none_auth = evaluate_f5_gate(
+        phase="P2",
+        canonical_state_binding=None,
+        pinned_guidance=None,
+        policy_version="P-1",
+        evaluator_version="EV-1",
+        evaluation_instant="2026-01-01T00:00:00Z",
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert res_none_auth.state == GateState.SATISFIED
+
+    res_plain_obj = evaluate_f5_gate(
+        phase="P2",
+        canonical_state_binding=PlainObj(),
+        pinned_guidance="G-1",
+        policy_version="P-1",
+        evaluator_version="EV-1",
+        evaluation_instant="2026-01-01T00:00:00Z",
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert res_plain_obj.state == GateState.SATISFIED

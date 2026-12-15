@@ -39,7 +39,7 @@ from sclass.product.claim_ledger import (
     evaluate_f7_claim_ledger,
     evaluate_f7_claims,
 )
-from sclass.product.trust_model import GateState
+from sclass.product.trust_model import GateOutput, GateState
 
 
 # =============================================================================
@@ -1569,5 +1569,196 @@ def test_claim_ledger_c11_remaining_branches() -> None:
     )
     assert not isinstance(single_out, dict)
     assert single_out.state == GateState.SATISFIED
+    assert evaluate_f7_claim_ledger({"pre_delta_index": [], "post_delta_overlay": []}) == {}
+
+
+def test_claim_ledger_c3_mutation_killers() -> None:
+    """Kill C3 survivors across ClaimRecord serialization/hashing, must_id/detail assertions, and ledger T6 branches."""
+    # Enum values
+    assert EvaluatorResolution.RESOLVED.value == "RESOLVED"
+    assert EvaluatorResolution.MISSING.value == "MISSING"
+
+    # ClaimRecord defaults, tuple normalization, exact content_digest, to_dict optional keys, from_dict fallbacks
+    rec_min = ClaimRecord(claim_id="CL-MIN", type="reference", subject="pkg.mod:Sym", evidence_refs=["ev-b", "ev-a"])  # type: ignore[arg-type]
+    assert isinstance(rec_min.evidence_refs, tuple)
+    assert rec_min.evidence_refs == ("ev-b", "ev-a")
+    assert rec_min.created_by_delta is False
+    assert rec_min.to_dict() == {
+        "claim_id": "CL-MIN",
+        "type": "reference",
+        "subject": "pkg.mod:Sym",
+        "created_by_delta": False,
+        "evidence_refs": ["ev-b", "ev-a"],
+        "content_digest": rec_min.content_digest,
+    }
+    rec_kind = ClaimRecord(claim_id="CL-MIN", type="reference", subject="pkg.mod:Sym", reference_kind="import", evidence_refs=("ev-a", "ev-b"))
+    assert rec_min.content_digest != rec_kind.content_digest
+    assert rec_min.content_digest == ClaimRecord(claim_id="CL-MIN", type="reference", subject="pkg.mod:Sym", evidence_refs=("ev-a", "ev-b")).content_digest
+    assert ClaimRecord(claim_id="CL-MIN", type="reference", subject="pkg.mod:Sym2", evidence_refs=("ev-a", "ev-b")).content_digest != rec_min.content_digest
+    assert ClaimRecord(claim_id="CL-MIN", type="behavioral", subject="pkg.mod:Sym", evidence_refs=("ev-a", "ev-b")).content_digest != rec_min.content_digest
+    assert ClaimRecord(claim_id="CL-MIN2", type="reference", subject="pkg.mod:Sym", evidence_refs=("ev-a", "ev-b")).content_digest != rec_min.content_digest
+    assert ClaimRecord(claim_id="CL-MIN", type="reference", subject="pkg.mod:Sym", created_by_delta=True, evidence_refs=("ev-a", "ev-b")).content_digest != rec_min.content_digest
+
+    rec_full = ClaimRecord(
+        claim_id="CL-FULL",
+        type="reference",
+        subject="pkg",
+        reference_kind="package",
+        target_snapshot_ref="snap-1",
+        dependency_digest="sha256:" + "1" * 64,
+        expected_dependency_digest="sha256:" + "1" * 64,
+        canonical_dependency_set_digest="sha256:" + "2" * 64,
+    )
+    fd = rec_full.to_dict()
+    assert fd["reference_kind"] == "package"
+    assert fd["target_snapshot_ref"] == "snap-1"
+    assert fd["dependency_digest"] == "sha256:" + "1" * 64
+    assert fd["expected_dependency_digest"] == "sha256:" + "1" * 64
+    assert fd["canonical_dependency_set_digest"] == "sha256:" + "2" * 64
+
+    with pytest.raises(ValueError, match="ClaimRecord requires a non-empty string 'claim_id'") as ei:
+        ClaimRecord.from_dict({"type": "reference", "subject": "s"})
+    assert "reference" not in str(ei.value)
+
+    rec_snap_fallback = ClaimRecord.from_dict({
+        "claim_id": "CL-FB",
+        "type": "reference",
+        "subject": "pkg.mod:Sym",
+        "target_snapshot": "snap-legacy",
+        "dependency_digest": "sha256:" + "3" * 64,
+        "expected_dependency_digest": "sha256:" + "4" * 64,
+        "canonical_dependency_set_digest": "sha256:" + "5" * 64,
+    })
+    assert rec_snap_fallback.created_by_delta is False
+    assert rec_snap_fallback.target_snapshot_ref == "snap-legacy"
+    assert rec_snap_fallback.dependency_digest == "sha256:" + "3" * 64
+    assert rec_snap_fallback.expected_dependency_digest == "sha256:" + "4" * 64
+    assert rec_snap_fallback.canonical_dependency_set_digest == "sha256:" + "5" * 64
+
+    # evaluate_f7_claim must_id/detail checks + dependency_digest fallback on ClaimRecord + obligation_ref
+    out_nonmap = evaluate_f7_claim(123)  # type: ignore[arg-type]
+    assert out_nonmap.must_id == "PD-F7-001"
+    out_bad_type = evaluate_f7_claim({"claim_id": "C", "type": "bogus", "subject": "s"})
+    assert out_bad_type.must_id == "PD-F7-005" and "bogus" in (out_bad_type.detail or "")
+
+    obl = InMemoryObligationClosureResolver({"OBL-REAL"})
+    ev_store = InMemoryKernelEvidenceResolver({"EV-OK"})
+    dep_res = InMemoryCanonicalDependencyResolver({"requests": "sha256:" + "a" * 64})
+
+    rec_pkg = ClaimRecord(
+        claim_id="CL-PKG",
+        type="reference",
+        reference_kind="package",
+        subject="requests",
+        dependency_digest="sha256:" + "a" * 64,
+    )
+    assert evaluate_f7_claim(rec_pkg, dependency_resolver=dep_res).state == GateState.SATISFIED
+
+    out_beh_miss = evaluate_f7_claim({"claim_id": "C", "type": "behavioral", "subject": "s", "evidence_refs": ["EV-MISSING"]}, evidence_resolver=ev_store)
+    assert out_beh_miss.must_id == "PD-F7-002" and "EV-MISSING" in (out_beh_miss.detail or "")
+
+    assert evaluate_f7_claim(
+        {"claim_id": "C", "type": "completion", "subject": "unrelated", "obligation_ref": "OBL-REAL", "evidence_refs": ["EV-OK"]},
+        evidence_resolver=ev_store,
+        obligation_resolver=obl,
+    ).state == GateState.SATISFIED
+
+    out_comp_miss = evaluate_f7_claim(
+        {"claim_id": "C", "type": "completion", "subject": "OBL-REAL", "evidence_refs": ["EV-COMP-MISS"]},
+        evidence_resolver=ev_store,
+        obligation_resolver=obl,
+    )
+    assert out_comp_miss.must_id == "PD-F7-002" and "EV-COMP-MISS" in (out_comp_miss.detail or "")
+
+    out_pkg_abs = evaluate_f7_claim(
+        {"claim_id": "C", "type": "reference", "reference_kind": "package", "subject": "absent-pkg"},
+        dependency_resolver=dep_res,
+    )
+    assert out_pkg_abs.must_id == "PD-F7-003" and "absent-pkg" in (out_pkg_abs.detail or "")
+
+    out_pkg_nodig = evaluate_f7_claim(
+        {"claim_id": "C", "type": "reference", "reference_kind": "package", "subject": "requests"},
+        dependency_resolver=dep_res,
+    )
+    assert out_pkg_nodig.must_id == "PD-F7-003" and "requests" in (out_pkg_nodig.detail or "")
+
+    repo = InMemoryRepositoryIntelligenceIndex(pre_delta_symbols=["Pre:Sym"], post_delta_overlay=["Delta:Sym"])
+    out_delta_miss = evaluate_f7_claim(
+        {"claim_id": "C", "type": "reference", "subject": "NoDelta:Sym", "created_by_delta": True},
+        repo_index=repo,
+    )
+    assert out_delta_miss.must_id == "PD-F7-006" and "NoDelta:Sym" in (out_delta_miss.detail or "")
+
+    # evaluate_f7_claim_ledger Cases A/B/C and reference_kind / default delta sensitivity
+    out_empty = evaluate_f7_claim_ledger({})
+    assert not isinstance(out_empty, dict) and out_empty.must_id == "PD-F7-001"
+    out_nonmap_l = evaluate_f7_claim_ledger("bad")  # type: ignore[arg-type]
+    assert not isinstance(out_nonmap_l, dict) and out_nonmap_l.must_id == "PD-F7-001"
+
+    out_part = evaluate_f7_claim_ledger(
+        {"reference_claim": {"claim_id": "R", "type": "reference", "subject": "Pre:Sym"}},
+        repo_index=repo,
+    )
+    assert isinstance(out_part, GateOutput)
+
+    class _KindCheckRepo:
+        def __init__(self) -> None:
+            self.seen_kinds: list[str] = []
+
+        def resolve_reference(self, kind: str, subject: str, post_delta: bool = False) -> bool:
+            self.seen_kinds.append(kind)
+            return subject == "Delta:Sym" if post_delta else subject == "Pre:Sym"
+
+    krepo = _KindCheckRepo()
+    res_t6 = evaluate_f7_claim_ledger(
+        {
+            "pre_delta_index": ["Pre:Sym"],
+            "post_delta_overlay": ["Delta:Sym"],
+            "reference_kind": "import",
+            "claim_subject": "Delta:Sym",
+            "absent_case_subject": "Missing:Delta",
+            "pre_existing_absent_subject": "Delta:Sym",
+        },
+        repo_index=krepo,  # type: ignore[arg-type]
+    )
+    assert isinstance(res_t6, dict)
+    assert res_t6["delta_created_present"].state == GateState.SATISFIED
+    assert res_t6["delta_created_absent"].state == GateState.MISSING
+    assert res_t6["pre_existing_absent"].state == GateState.MISSING
+    assert krepo.seen_kinds == ["import", "import", "import"]
+
+    # Default reference_kind='symbol' and explicit created_by_delta=False override
+    krepo2 = _KindCheckRepo()
+    res_t6_def = evaluate_f7_claim_ledger(
+        {
+            "pre_delta_index": ["Pre:Sym"],
+            "post_delta_overlay": ["Delta:Sym"],
+            "claim_subject": "Delta:Sym",
+            "absent_case_subject": "Pre:Sym",
+            "absent_case_created_by_delta": False,
+            "pre_existing_absent_subject": "Pre:Sym",
+            "pre_existing_created_by_delta": True,
+        },
+        repo_index=krepo2,  # type: ignore[arg-type]
+    )
+    assert isinstance(res_t6_def, dict)
+    assert res_t6_def["delta_created_present"].state == GateState.SATISFIED
+    assert res_t6_def["delta_created_absent"].state == GateState.SATISFIED
+    assert res_t6_def["pre_existing_absent"].state == GateState.MISSING
+    assert krepo2.seen_kinds == ["symbol", "symbol", "symbol"]
+
+    res_t6_bad_kind = evaluate_f7_claim_ledger(
+        {
+            "pre_delta_index": [],
+            "post_delta_overlay": ["Delta:Sym"],
+            "reference_kind": "bad_kind",
+            "claim_subject": "Delta:Sym",
+            "absent_case_subject": "Delta:Sym",
+            "pre_existing_absent_subject": "Delta:Sym",
+        },
+        repo_index=krepo2,  # type: ignore[arg-type]
+    )
+    assert isinstance(res_t6_bad_kind, dict)
+    assert all(v.state == GateState.MISSING and v.must_id == "PD-F7-003" for v in res_t6_bad_kind.values())
 
 

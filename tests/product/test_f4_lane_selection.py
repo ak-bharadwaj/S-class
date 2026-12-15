@@ -333,3 +333,5 @@ def test_f4_lane_comparisons_depth_and_micro_ineligibility():
         {"budget_exhausted": "yes", "requested_lane": "STANDARD"},
         caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
     ).must_id == "PD-F4-004"
+    assert compute_lane({"rollback_capability": True, "change_surface": "not-dict", "external_effects": "not-dict"}) == Lane.MICRO
+    assert evaluate_f4_lane_selection({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING

@@ -412,3 +412,56 @@ def test_pd_ch8_013_authoritative_budget_gate_and_twin(tmp_path: pathlib.Path) -
         assert "rejects model-reported-only cost" in out_twin.detail
     finally:
         store.close()
+
+
+def test_workspace_producers_c11_error_and_merge_conflict_branches(tmp_path: pathlib.Path) -> None:
+    """Cover rollback_from_evidence error paths, check_and_merge dep/cycle/conflict, and AstIndex SyntaxError."""
+    auth = test_only_registry_authority()
+    repo = tmp_path / "repo_ws_c11"
+    base_commit = _init_git_repo(repo)
+    mgr = WorkspacePromotionManager(repo)
+
+    with pytest.raises(ValueError, match="rollback_patch_path"):
+        mgr.rollback_from_evidence({})
+    with pytest.raises(FileNotFoundError, match="Rollback patch"):
+        mgr.rollback_from_evidence({"rollback_patch_path": str(tmp_path / "missing.patch")})
+    bad_patch = tmp_path / "bad.patch"
+    bad_patch.write_text("not a valid git patch\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Rollback git apply failed"):
+        mgr.rollback_from_evidence({"rollback_patch_path": str(bad_patch)})
+
+    # ParallelWorkMergeCoordinator: unknown dependency, cycle, and conflicting merge
+    coord = ParallelWorkMergeCoordinator(repo)
+    missing_dep = coord.check_and_merge([
+        ParallelTaskSpec("t1", ("nonexistent_dep",), ("src/a.py",), base_commit, True, "b1", repo),
+    ], authority=auth)
+    assert missing_dep["evidence"]["dependencies_satisfied"] is False
+
+    cyclic = coord.check_and_merge([
+        ParallelTaskSpec("t1", ("t2",), ("src/a.py",), base_commit, True, "b1", repo),
+        ParallelTaskSpec("t2", ("t1",), ("src/b.py",), base_commit, True, "b2", repo),
+    ], authority=auth)
+    assert cyclic["evidence"]["dependencies_satisfied"] is False
+
+    # Conflicting branches modifying the same file
+    _git(repo, "checkout", "-b", "br-a", base_commit)
+    (repo / "src" / "app.py").write_text("def add(x, y): return x + y + 1\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "branch a")
+    _git(repo, "checkout", "-b", "br-b", base_commit)
+    (repo / "src" / "app.py").write_text("def add(x, y): return x + y + 2\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "branch b")
+    _git(repo, "checkout", "master" if _git(repo, "branch", "--list", "master") else "main")
+
+    res_conf = coord.check_and_merge([
+        ParallelTaskSpec("ta", (), ("src/a.py",), base_commit, True, "br-a", repo),
+        ParallelTaskSpec("tb", (), ("src/b.py",), base_commit, True, "br-b", repo),
+    ], authority=auth)
+    assert res_conf["merge_conflict"] is True
+
+    # AstRepositoryIntelligenceIndex skips files with SyntaxError gracefully
+    (repo / "src" / "broken_syntax.py").write_text("def broken(:\n", encoding="utf-8")
+    idx = AstRepositoryIntelligenceIndex(repo)
+    disc = idx.build_index()
+    assert disc["files_total"] > disc["files_indexed"]

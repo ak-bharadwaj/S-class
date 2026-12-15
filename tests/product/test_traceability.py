@@ -666,3 +666,37 @@ def test_f6_freshness_empty_call_negative_control():
     assert out_bad_pred.state == GateState.MISSING
     assert out_bad_pred.must_id == "PD-F6-005"
 
+
+def test_traceability_c11_node_link_orphan_and_stale_branches():
+    """Cover TraceNode.create, TraceLink.from_dict error cases, orphan OBL, and compute_chain_coverage stale branches."""
+    from sclass.product.traceability import NodeKind, TraceNode, compute_chain_coverage, detect_orphan_nodes
+
+    res = InMemorySourceRefResolver()
+    assert res.resolve(123) is None  # type: ignore[arg-type]
+    res.register("REQ-1", {"id": "REQ-1"})
+    assert res.resolve("REQ-1") == {"id": "REQ-1"}
+
+    with pytest.raises(ValueError):
+        TraceLink.from_dict({"source": "REQ-1", "destination": "AC-1"})
+    with pytest.raises(ValueError):
+        TraceLink.from_dict({"type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1"})
+
+    assert TraceNode.create("REQ-1").kind == NodeKind.REQUIREMENT
+    assert TraceNode.create("X-1", kind="REQUIREMENT").kind == NodeKind.REQUIREMENT
+    assert TraceNode.create("X-1", kind=NodeKind.OBLIGATION).kind == NodeKind.OBLIGATION
+    with pytest.raises(ValueError):
+        TraceNode.create("UNKNOWN-1")
+
+    assert "MISC-1" in detect_orphan_nodes(["MISC-1"], [], mode="realized")
+    assert "OBL-1" in detect_orphan_nodes(["OBL-1"], [], mode="realized")
+
+    links = [TraceLink.from_dict({"type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1"})]
+    ratio_src_stale, _, stale_s = compute_chain_coverage(["REQ-1"], [], links, freshness_checker=lambda n: n != "REQ-1")
+    assert ratio_src_stale == 0.0 and "REQ-1" in stale_s
+    ratio_dst_stale, _, stale_d = compute_chain_coverage(["REQ-1"], [], links, freshness_checker=lambda n: n != "AC-1")
+    assert ratio_dst_stale == 0.0 and "AC-1" in stale_d
+
+    # Incomplete link stops mid-chain in realized mode
+    ratio_broken, cov_b, _ = compute_chain_coverage(["REQ-1"], ["OBL-1"], links, freshness_checker=lambda _n: True)
+    assert ratio_broken == 0.0 and cov_b == set()
+

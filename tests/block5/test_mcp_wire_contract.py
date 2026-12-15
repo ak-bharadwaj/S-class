@@ -736,3 +736,188 @@ def test_wire_schemas_and_session_c11_validation_branches(tmp_path: pathlib.Path
 
     ok_rschema, rmsg = validate_wire_response({"protocol_version": "1.0"})
     assert not ok_rschema and "MCPResponseEnvelope violation" in rmsg
+
+
+def test_wire_handlers_c11_validation_and_error_branches(tmp_path: pathlib.Path) -> None:
+    """Cover get_resource, transport_session_uuid, blocked provenance, steppack failure, snapshot/delta/cursor/retry edges."""
+    state, lineage = _make_canonical_state("ws-h-c11")
+    db_path = tmp_path / "handlers_c11.sqlite"
+    store = SQLiteEventStore(str(db_path))
+    store.close()
+    router = MCPWireRouter(db_path=db_path, workspace_id="ws-h-c11", transport_db_path=tmp_path / "t.sqlite")
+    try:
+        assert router.get_resource("sclass://nonexistent") is None
+
+        # 1. Empty store provenance blocked on session_open, next_step, patch_validate
+        empty_db = tmp_path / "empty_c11.sqlite"
+        st_e = SQLiteEventStore(str(empty_db))
+        st_e.close()
+        empty_router = MCPWireRouter(db_path=empty_db, workspace_id="ws-empty", transport_db_path=tmp_path / "te.sqlite")
+        try:
+            so_blk = empty_router.handle_request(
+                _make_envelope(
+                    "session_open",
+                    {"principal_ref": "human-dev-1", "task_ref": "T1", "requested_capabilities": ["status"], "target_snapshot_ref": "snap-1"},
+                    request_id="req-so-blk",
+                )
+            )
+            assert so_blk.envelope["result"] == "BLOCKED"
+            ns_blk = empty_router.handle_request(
+                _make_envelope(
+                    "next_step",
+                    {"last_gate_digest": "sha256:" + "1" * 64, "phase": "P3", "task_ref": "T1"},
+                    request_id="req-ns-blk",
+                )
+            )
+            assert ns_blk.envelope["result"] == "BLOCKED"
+            pv_blk = empty_router.handle_request(
+                _make_envelope(
+                    "patch_validate",
+                    {
+                        "delta_ref": "a.py",
+                        "target_snapshot_ref": "snap-1",
+                        "scope_digest": "sha256:" + "1" * 64,
+                        "test_input_set_digest": "sha256:" + "2" * 64,
+                    },
+                    request_id="req-pv-blk",
+                )
+            )
+            assert pv_blk.envelope["result"] == "BLOCKED"
+
+            # failure_report on empty workspace -> RETRY_BUDGET_NOT_FOUND
+            fr_nf = empty_router.handle_request(
+                _make_envelope(
+                    "failure_report",
+                    {"failure_fingerprint_inputs": ["pytest", "err-1"], "task_ref": "T1", "adapter_result_ref": "res-1"},
+                    request_id="req-fr-nf",
+                ),
+                canonical_state=state,
+                governing_budget_lineage_id=lineage.lineage_id,
+            )
+            assert fr_nf.envelope["result"] == "NOT_FOUND"
+        finally:
+            empty_router.close()
+
+        # 2. session_open with transport_session_uuid + unqualified capability + get_resource hit
+        so_ok = router.handle_request(
+            _make_envelope(
+                "session_open",
+                {
+                    "principal_ref": "human-dev-1",
+                    "task_ref": "T1",
+                    "requested_capabilities": ["guidance.read"],
+                    "target_snapshot_ref": state.workspace_snapshot_id,
+                },
+                request_id="req-so-tuuid",
+            ),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+            transport_metadata={"transport_session_uuid": "tuuid-c11"},
+        )
+        assert so_ok.envelope["result"] == "OK"
+        assert router.get_resource(so_ok.envelope["resource_refs"][0]) is not None
+
+        # 3. next_step with failing & succeeding step_pack_compiler
+        router.set_step_pack_compiler(lambda **kw: {"gate_output": "MISSING", "reason_code": "BUDGET_OVERFLOW", "detail": "over budget"})
+        ns_over = router.handle_request(
+            _make_envelope(
+                "next_step",
+                {"last_gate_digest": "sha256:" + "1" * 64, "phase": "P3", "task_ref": "T1"},
+                request_id="req-ns-over",
+                idempotency_key="ik-c11-ns-over",
+            ),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert ns_over.envelope["result"] == "BLOCKED" and ns_over.envelope["error"]["code"] == "RESOURCE_LIMIT"
+
+        router.set_step_pack_compiler(lambda **kw: {"gate_output": "SATISFIED", "step_pack_digest": "sha256:" + "9" * 64})
+        ns_ok = router.handle_request(
+            _make_envelope(
+                "next_step",
+                {"last_gate_digest": "sha256:" + "1" * 64, "phase": "P3", "task_ref": "T1"},
+                request_id="req-ns-comp",
+                idempotency_key="ik-c11-ns-ok",
+            ),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert ns_ok.envelope["result"] == "OK" and "sha256:" in ns_ok.envelope["resource_refs"][0]
+        router.set_step_pack_compiler(None)
+
+        # 4. artifact_submit bad digest + patch_validate stale snapshot ref
+        art_bad = router.handle_request(
+            _make_envelope(
+                "artifact_submit",
+                {
+                    "artifact_type": "Plan",
+                    "artifact_digest": "sha256:" + "0" * 64,
+                    "task_ref": "T1",
+                    "authority_class": "PROCESS_ARTIFACT",
+                },
+                request_id="req-art-zero",
+                idempotency_key="ik-c11-art-zero",
+            ),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert art_bad.envelope["result"] == "REJECTED"
+
+        pv_stale = router.handle_request(
+            _make_envelope(
+                "patch_validate",
+                {
+                    "delta_ref": "mod.py",
+                    "target_snapshot_ref": "wrong-snap",
+                    "scope_digest": "sha256:" + "b" * 64,
+                    "test_input_set_digest": "sha256:" + "c" * 64,
+                },
+                request_id="req-pv-stale",
+                idempotency_key="ik-c11-pv-stale",
+            ),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert pv_stale.envelope["result"] == "BLOCKED"
+
+        # 5. developer_question from agent principal rejected
+        dq_ag = router.handle_request(
+            _make_envelope(
+                "developer_question",
+                {
+                    "question_refs": ["Q-1"],
+                    "question_batch_digest": "sha256:" + "a" * 64,
+                    "answer_payload": {"choice": "yes"},
+                },
+                request_id="req-dq-ag",
+                principal_ref="agent-worker-1",
+                idempotency_key="ik-c11-dq-ag",
+            ),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert dq_ag.envelope["result"] == "REJECTED"
+
+        # 6. status page_size out of bounds, invalid cursor, valid status reading obligations
+        st_oob = router.handle_request(
+            _make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 999}, request_id="req-st-oob", idempotency_key="ik-c11-st-oob"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert st_oob.envelope["result"] in ("REJECTED", "BLOCKED")
+
+        st_bad_cur = router.handle_request(
+            _make_envelope("status", {"task_ref": "T1", "page_size": 10, "cursor": "badcursor"}, request_id="req-st-cur", idempotency_key="ik-c11-st-cur"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert st_bad_cur.envelope["result"] == "REJECTED"
+
+        st_ok = router.handle_request(
+            _make_envelope("status", {"cursor": None, "task_ref": "T1", "page_size": 10}, request_id="req-st-ok", idempotency_key="ik-c11-st-ok"),
+            canonical_state=state,
+            governing_budget_lineage_id=lineage.lineage_id,
+        )
+        assert st_ok.envelope["result"] == "OK"
+    finally:
+        router.close()

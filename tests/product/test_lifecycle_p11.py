@@ -391,3 +391,24 @@ def test_p11_cleared_blockers_and_gate_error_paths():
     unknown = evaluate_p11_gate({"must_id": "UNKNOWN-MUST"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert unknown.state == GateState.MISSING
     assert unknown.must_id == "PD-CH2-054"
+
+    # Complete dict applicability records (12 phases) & phase_order containing non-canonical token
+    from sclass.product.lifecycle_p11 import ALL_PHASES
+
+    all_12_dict = {p: "APPLICABLE" for p in ALL_PHASES}
+    out_app = evaluate_pd_ch2_058_applicability(
+        {
+            "work_type": "FEATURE",
+            "applicability_records[P0..P11]": all_12_dict,
+            "evaluator_record_ref": "EVAL-P11",
+            "skip_reason": "N/A",
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert out_app.state == GateState.SATISFIED
+
+    out_ord = evaluate_pd_ch2_060_flow_order(
+        {"phase_order": ["P0", "CUSTOM_NOTE", "P1"], "defect_origin_phase": "P2", "replay_start_phase": "P2"},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert out_ord.state == GateState.SATISFIED

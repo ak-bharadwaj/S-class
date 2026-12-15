@@ -796,3 +796,77 @@ def test_every_195_must_reaches_satisfied_through_registry() -> None:
                 unsatisfied.append((mid, f"{out.state}: {out.detail}"))
 
     assert len(unsatisfied) == 0, f"Unsatisfied MUSTs ({len(unsatisfied)}): {unsatisfied}"
+
+
+def test_registry_adapters_c11_remaining_validation_branches() -> None:
+    """Cover remaining type/fallback/error branches across direct registry_adapters wrappers."""
+    from sclass.product.metrics import ProductMetricEnvelope
+    from sclass.product.registry_adapters import (
+        evaluate_pd_ch2_053,
+        evaluate_pd_f3_003,
+        evaluate_pd_f3_005,
+        evaluate_pd_f3_006,
+        evaluate_pd_f4_006,
+        evaluate_pd_f5_001,
+        evaluate_pd_f8_001,
+        evaluate_pd_f9_001,
+    )
+
+    # Unauthorized wrapper fails closed via _auth_fail
+    assert evaluate_pd_f3_003({}, authority="BAD").state == GateState.MISSING
+    assert evaluate_pd_ch2_053({"kernel_release_evaluation": "ALLOWED", "product_checks_pass": True}, authority="BAD").state == GateState.MISSING
+
+    # Direct wrapper edge branches (representations != 2, conflicting digest keys, top-level confirmation)
+    assert evaluate_pd_f3_003({"representations": [{"a": 1}]}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f3_005(
+        {"claimed_content_digest": "a" * 64, "expected_digest": "b" * 64},
+        authority="QUALIFIED_EVALUATOR",
+    ).state == GateState.MISSING
+    assert evaluate_pd_f3_006(
+        {
+            "confirmation_surface": "host_native",
+            "principal_key_accessible_to_agent": False,
+            "approval_forwarding_tool_available": False,
+            "user_presence_required": True,
+        },
+        authority="QUALIFIED_EVALUATOR",
+    ).state == GateState.SATISFIED
+
+    # PD-F4-006 invalid claimed_effective_depth string triggers DepthLevel fallback mismatch
+    assert evaluate_pd_f4_006(
+        {"policy_floor": "D2", "profile_depth": "D1", "claimed_effective_depth": "BAD_DEPTH"},
+        authority="QUALIFIED_EVALUATOR",
+    ).state == GateState.MISSING
+
+    # _eval_f5_must invalid bool/sequence types
+    f5_base = {
+        "phase": "P1",
+        "canonical_state_binding": {"head": "a" * 64},
+        "pinned_guidance": {"pack": "b" * 64},
+        "policy_version": "6.0.1",
+        "evaluator_version": "6.0.1",
+    }
+    assert evaluate_pd_f5_001(dict(f5_base, budget_exhausted="yes"), authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f5_001(dict(f5_base, checks="bad-seq"), authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+
+    # _eval_f8_must compile_step_pack exception and expected_digest mismatch
+    assert evaluate_pd_f8_001({"step_pack_args": {"unexpected_kw": 1}}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f8_001(
+        {
+            "step_pack_args": {
+                "phase": "P1",
+                "task_ref": "T1",
+                "canonical_state_binding": "rev-1",
+                "pinned_skills": ["s1"],
+                "context_budget_bytes": 1000,
+            },
+            "expected_digest": "sha256:" + "f" * 64,
+        },
+        authority="QUALIFIED_EVALUATOR",
+    ).state == GateState.MISSING
+
+    # _eval_f9_must ProductMetricEnvelope direct instance + Mapping conversion error + non-mapping/non-envelope
+    env_inst = ProductMetricEnvelope(envelope_version="1.0", report={"m": 1}, event_basis="e1", pair_id="p1")
+    assert evaluate_pd_f9_001({"envelope": env_inst}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f9_001({"envelope": {"envelope_version": ""}}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f9_001({"envelope": "bad"}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING

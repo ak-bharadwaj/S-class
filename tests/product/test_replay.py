@@ -247,3 +247,16 @@ def test_replay_malformed_and_fallback_dispatch_paths():
         == GateState.SATISFIED
     )
     assert evaluate_replay_gate({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+    matching_fail_route = evaluate_ch2_065_lifecycle_proof(
+        {
+            "must_id": "PD-CH2-065",
+            "example_preconditions": {"k": "v"},
+            "bound_input_digests": ["D1"],
+            "expected_gate_output": "MISSING[PD-CH2-065]",
+            "failure_route": "MISSING[PD-CH2-065]",
+            "evaluator_record_ref": "EVAL-1",
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        record_verifier=lambda r: {"evaluator_record_ref": r, "status": "VERIFIED", "gate_output": "MISSING[PD-CH2-065]"},
+    )
+    assert matching_fail_route.state == GateState.SATISFIED
