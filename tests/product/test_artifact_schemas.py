@@ -958,3 +958,81 @@ def test_artifacts_c11_validation_registry_and_legacy_ft6_branches(tmp_path: pat
     assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}), structural_diff_procedure="static").state == GateState.BLOCKED_ON_HUMAN
     assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 10"})).state == GateState.SATISFIED
     assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 5"}), structural_diff_procedure="static").state == GateState.SATISFIED
+
+
+def test_artifacts_batch14b_survivor_killers(tmp_path: Path) -> None:
+    """Kill C3 survivors in sclass.product.artifacts (C1 freeze, ValidationError, SchemaRegistry, evaluate_f1_representation)."""
+    from sclass.product.gate import GateState
+    from sclass.product.artifacts import (
+        SchemaRegistry,
+        ValidationError,
+        ValidationResult,
+        compute_content_digest,
+        freeze_to_c1_compatible,
+        get_registry,
+        validate_artifact,
+    )
+
+    # 1. freeze_to_c1_compatible scalar & frozenset (L121, L125)
+    assert freeze_to_c1_compatible(42) == 42
+    assert freeze_to_c1_compatible(True) is True
+    assert freeze_to_c1_compatible(frozenset({"a", "b"})) == frozenset({"a", "b"})
+
+    # 2. ValidationError empty errors default & multi-line formatting (L151, L162)
+    ve = ValidationError("bad")
+    assert ve.errors == ["bad"]
+    with pytest.raises(ValidationError) as exc_vr:
+        ValidationResult(is_valid=False, errors=["bad"]).raise_if_invalid()
+    assert str(exc_vr.value) == "Validation failed with 1 errors:\n - bad"
+
+    # 3. SchemaRegistry missing dir fallback, title lookup, unknown schema error (L205, 242, 243, 254, 265, 272)
+    empty_reg = SchemaRegistry(schemas_dir=tmp_path / "does_not_exist")
+    assert empty_reg.schemas_by_id == {}
+    reg = get_registry()
+    with pytest.raises(ValueError, match="Unknown schema reference: 'no_such_schema_xyz'"):
+        reg.get_validator("no_such_schema_xyz")
+    if reg.schemas_by_title:
+        first_title = next(iter(reg.schemas_by_title))
+        assert reg.get_schema(first_title) is reg.schemas_by_title[first_title]
+    if reg.schemas_by_file:
+        first_stem = next(iter(reg.schemas_by_file)).removesuffix(".json")
+        assert reg.get_schema(first_stem) is not None
+
+    # 4. validate_artifact check_digest=False vs True (L384, L390)
+    art = _build_valid_artifact_envelope(
+        "ChangeSurfaceAnalysis",
+        {
+            "analysis_id": "CSA-001",
+            "target_snapshot_ref": "SNAP-100",
+            "changed_paths": ["src/main.py"],
+            "affected_boundaries": ["AUTH_BOUNDARY"],
+            "dependency_digest": "sha256:" + "1" * 64,
+            "content_digest": "sha256:" + "2" * 64,
+        },
+    )
+    art["content_digest"] = "sha256:" + "b" * 64
+    assert validate_artifact(art, check_digest=False).is_valid is True
+    v_bad = validate_artifact(art, check_digest=True)
+    calc = compute_content_digest(art)
+    assert v_bad.is_valid is False and v_bad.errors == [f"content_digest mismatch: provided '{art['content_digest']}', calculated '{calc}'"]
+
+    # 5. evaluate_f1_representation None/non-dict/non-dict nested art + diff_proc exact must_ids (L431..595)
+    assert evaluate_f1_representation("not-dict", authoritative_approval="APP").must_id == "PD-F1-003"  # type: ignore[arg-type]
+    r_bad_art = evaluate_f1_representation({"artifact": "not-dict"})
+    assert r_bad_art.state == GateState.MISSING and r_bad_art.must_id == "PD-F1-003"
+
+    r_no_prop = evaluate_f1_representation({"confirmed": {"predicate": "x == 1"}, "proposed": None})
+    assert r_no_prop.state == GateState.BLOCKED_ON_HUMAN and r_no_prop.must_id == "PD-F1-005"
+    r_emp_prop = evaluate_f1_representation({"confirmed": {"predicate": "x == 1"}, "proposed": {}})
+    assert r_emp_prop.state == GateState.BLOCKED_ON_HUMAN and r_emp_prop.must_id == "PD-F1-005"
+
+    r_no_diffp = evaluate_f1_representation({"confirmed": {"predicate": "x == 1"}, "proposed": {"predicate": "x == 2"}})
+    assert r_no_diffp.state == GateState.BLOCKED_ON_HUMAN and r_no_diffp.must_id == "PD-F1-005"
+
+    r_call_weak = evaluate_f1_representation(
+        {"confirmed": {"predicate": "x == 1"}, "proposed": {"predicate": "x == 2"}},
+        structural_diff_procedure=lambda _c, _p: True,
+    )
+    assert r_call_weak.state == GateState.BLOCKED_ON_HUMAN and r_call_weak.must_id == "PD-F1-005"
+    assert evaluate_f1_representation({"confirmed": {"predicate": "x == 1"}, "proposed": {"predicate": "x == 2"}}, structural_diff_procedure=lambda _c, _p: False).state == GateState.SATISFIED
+

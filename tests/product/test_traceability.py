@@ -722,3 +722,79 @@ def test_traceability_c11_node_link_orphan_and_stale_branches():
 
     assert evaluate_f6_traceability(dict(base_spec), resolver=resolver, freshness_predicate=fresh_ok, mode="other").state == GateState.SATISFIED
 
+
+def test_traceability_c3_survivor_killers() -> None:
+    """Kill C3 survivors in sclass.product.traceability."""
+    from sclass.product.traceability import LinkType, TraceNode
+
+    # TraceLink tampered link_id, Unknown LinkType, to_dict exact fields (L120, 166, 177, 208..212)
+    with pytest.raises(ValueError, match="Tampered or mismatched link_id: provided=BAD_ID, computed="):
+        TraceLink(link_type=LinkType.REQUIREMENT_TO_ACCEPTANCE, source="REQ-1", destination="AC-1", link_id="BAD_ID")
+    with pytest.raises(ValueError, match="Unknown LinkType: BOGUS"):
+        TraceLink.from_dict({"type": "BOGUS", "source": "REQ-1", "destination": "AC-1"})
+    tl = TraceLink(
+        link_type=LinkType.REQUIREMENT_TO_ACCEPTANCE,
+        source="REQ-1",
+        destination="AC-1",
+        source_provenance="doc.md",
+        description="desc",
+        revision=2,
+    )
+    assert tl.to_dict() == {
+        "link_id": tl.link_id,
+        "link_type": LinkType.REQUIREMENT_TO_ACCEPTANCE.value,
+        "source": "REQ-1",
+        "destination": "AC-1",
+        "source_provenance": "doc.md",
+        "description": "desc",
+        "revision": 2,
+    }
+
+    # TraceNode kind inference vs string kind vs unknown error (L255, L257)
+    from sclass.product.traceability import NodeKind
+    with pytest.raises(ValueError, match="Node kind cannot be inferred for node_id: ZZZ-99"):
+        TraceNode.create(node_id="ZZZ-99")
+    tn_str = TraceNode.create(node_id="ZZZ-99", kind=NodeKind.REQUIREMENT.value)
+    assert tn_str.kind.name == "REQUIREMENT"
+
+    # evaluate_f6_traceability exact details across stale/kind/coverage/planned paths (L472..677)
+    base_spec, resolver = _build_valid_5link_fixture()
+    fresh_ok = lambda _n: True
+
+    r_unres_ref = evaluate_f6_traceability(dict(base_spec, source_refs=["UNRESOLVED-XYZ"]), resolver=resolver, freshness_predicate=fresh_ok)
+    assert r_unres_ref.detail == "Unresolved source reference: UNRESOLVED-XYZ"
+    r_unres = evaluate_f6_traceability(dict(base_spec, source_refs_resolve=False), resolver=resolver, freshness_predicate=fresh_ok)
+    assert r_unres.detail == "Source references failed to resolve"
+    r_dest_st = evaluate_f6_traceability(dict(base_spec, destination_fresh=False, destination_digest="DIG-D"), resolver=resolver, freshness_predicate=fresh_ok)
+    assert r_dest_st.detail == "Trace link destination 'DIG-D' is stale under freshness predicate"
+    r_src_st = evaluate_f6_traceability(dict(base_spec, source_fresh=False, source_digest="DIG-S"), resolver=resolver, freshness_predicate=fresh_ok)
+    assert r_src_st.detail == "Trace link source 'DIG-S' is stale under freshness predicate"
+
+    def _stale_dest(nid: str) -> bool:
+        return not nid.startswith("AC-")
+
+    r_pred_st = evaluate_f6_traceability(dict(base_spec), resolver=resolver, freshness_predicate=_stale_dest)
+    assert "is stale under freshness predicate:" in (r_pred_st.detail or "")
+
+    bad_src = dict(base_spec, links=[{"type": "REQUIREMENT_TO_ACCEPTANCE", "source": "OBL-1", "destination": "AC-1"}])
+    assert evaluate_f6_traceability(bad_src, resolver=resolver, freshness_predicate=fresh_ok).detail == "Link LinkType.REQUIREMENT_TO_ACCEPTANCE source 'OBL-1' kind NodeKind.OBLIGATION != expected NodeKind.REQUIREMENT"
+    bad_dst = dict(base_spec, links=[{"type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "OBL-1"}])
+    assert evaluate_f6_traceability(bad_dst, resolver=resolver, freshness_predicate=fresh_ok).detail == "Link LinkType.REQUIREMENT_TO_ACCEPTANCE destination 'OBL-1' kind NodeKind.OBLIGATION != expected NodeKind.ACCEPTANCE_CRITERION"
+    bad_lnk = dict(base_spec, links=["not-a-dict"])
+    assert "Invalid trace link structure:" in (evaluate_f6_traceability(bad_lnk, resolver=resolver, freshness_predicate=fresh_ok).detail or "")
+
+    # Realized missing evidence & incomplete coverage + planned incomplete coverage + orphan/agent_claimed
+    links = base_spec["links"]
+    # Incomplete chain missing obligation -> empty obligations or incomplete realized
+    no_ev = {"links": links[:3], "obligations": ["OBL-1"], "evidence": []}
+    r_no_ev = evaluate_f6_traceability(no_ev, resolver=resolver, freshness_predicate=fresh_ok, mode="realized")
+    assert r_no_ev.state == GateState.MISSING and r_no_ev.must_id == "PD-F6-006"
+
+    inc_real = {"links": links[:2] + [{"type": "EVIDENCE_TO_OBLIGATION", "source": "EV-1", "destination": "OBL-OTHER"}], "obligations": ["OBL-1", "OBL-2"], "agent_claimed_coverage": 100}
+    r_claim = evaluate_f6_traceability(inc_real, resolver=resolver, freshness_predicate=fresh_ok, mode="realized")
+    assert r_claim.must_id in ("PD-F6-004", "PD-F6-006", "PD-F6-001")
+
+    inc_plan = {"links": [{"type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1"}], "requirements": ["REQ-1", "REQ-2"]}
+    assert evaluate_f6_traceability(inc_plan, resolver=resolver, freshness_predicate=fresh_ok, mode="planned").must_id in ("PD-F6-001", "PD-F6-006")
+
+

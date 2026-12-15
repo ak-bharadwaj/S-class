@@ -583,3 +583,39 @@ def test_trust_keys_error_paths(tmp_path: pathlib.Path) -> None:
         kw.update(bad_kwargs)
         with pytest.raises(exc_t):
             register_qualified_adapter(**kw)
+
+
+def test_trust_keys_c3_survivor_killers(tmp_path: pathlib.Path) -> None:
+    """Kill remaining C3 survivors in sclass.qualification.trust_keys."""
+    from sclass.qualification.trust_keys import verify_ed25519_with_runtime
+
+    # Non-regular file (directory), bad schema_version, non-list trusted_keys -> ()
+    assert load_trusted_registry_keys(tmp_path) == ()
+    bad_ver = tmp_path / "bad_ver.json"
+    bad_ver.write_text(json.dumps({"schema_version": "2.0", "trusted_keys": []}), encoding="utf-8")
+    assert load_trusted_registry_keys(bad_ver) == ()
+    empty_keys = tmp_path / "empty_keys.json"
+    empty_keys.write_text(json.dumps({"schema_version": "1.0", "trusted_keys": []}), encoding="utf-8")
+    assert load_trusted_registry_keys(empty_keys) == ()
+
+    # Unknown/unpinned key exact reason string
+    priv = Ed25519PrivateKey.generate()
+    pub_hex = priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+    keys_file = tmp_path / "keys.json"
+    keys_file.write_text(
+        json.dumps({
+            "schema_version": "1.0",
+            "trusted_keys": [{
+                "key_id": "k1",
+                "trust_root": "r1",
+                "principal_id": "p1",
+                "public_key_hex": pub_hex,
+                "status": "ACTIVE",
+            }],
+        }),
+        encoding="utf-8",
+    )
+    blk = S.SignatureBlock("ed25519", "other-key", "r1", "c1", priv.sign(b"msg"))
+    ok, reason = verify_ed25519_with_runtime(blk, b"msg", trusted_keys_path=keys_file)
+    assert ok is False and reason == "UNKNOWN_OR_UNPINNED_KEY"
+

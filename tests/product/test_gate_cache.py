@@ -352,3 +352,62 @@ def test_compute_gate_cache_key_without_nested_policy_version(sample_state_bindi
     )
     assert isinstance(k1, str) and len(k1) > 0
     assert k1 != k2
+
+
+def test_gate_cache_c3_survivor_killers() -> None:
+    """Kill C3 survivors in GateCache (must_id, failures, explain exact assertions)."""
+    cache = GateCache()
+    auth = QUALIFIED_EVALUATOR_BOUNDARY
+    valid_tuple = {
+        "phase": "P5",
+        "canonical_state_binding": "SB1",
+        "pinned_guidance": "G1",
+        "policy_version": "1.0",
+        "evaluator_version": "1.0",
+        "evaluation_instant": "2026-01-01T00:00:00Z",
+    }
+
+    # evaluate_cache_lookup unauthorized + guidance mismatch exact fields
+    r_lu_un = cache.evaluate_cache_lookup("k", valid_tuple, caller_authority="WRONG")
+    assert r_lu_un.must_id == "PD-CH5-007" and r_lu_un.failures == ["MISSING[PD-CH5-007]"]
+    assert r_lu_un.explain == {"error": "unauthorized caller authority"}
+
+    r_gmis = cache.evaluate_cache_lookup("k", valid_tuple, cached_guidance_digest="OLD", current_guidance_digest="NEW", caller_authority=auth)
+    assert r_gmis.must_id == "PD-CH5-003" and r_gmis.failures == ["MISSING[PD-CH5-003]"]
+    assert r_gmis.explain == {"error": "guidance mismatch", "cached": "OLD", "current": "NEW"}
+
+    # evaluate_blocker_invalidation unauthorized + open blocker exact fields
+    r_bi_un = cache.evaluate_blocker_invalidation("D1", [], authoritative_invalidation=True, caller_authority="WRONG")
+    assert r_bi_un.must_id == "PD-CH5-008" and r_bi_un.failures == ["MISSING[PD-CH5-008]"]
+    assert r_bi_un.explain == {"error": "unauthorized caller authority"}
+
+    r_bi_blk = cache.evaluate_blocker_invalidation("D1", ["B1"], "ADD", caller_authority=auth)
+    assert r_bi_blk.must_id == "PD-CH5-008" and r_bi_blk.failures == ["MISSING[PD-CH5-008]"]
+    assert r_bi_blk.explain["error"] == "additive evidence cannot bypass existing blockers"
+
+    # evaluate_key_digests_and_dependency exact fields
+    r_kd_un = cache.evaluate_key_digests_and_dependency(["D1"], ["D1"], "COMPLETE", "C1", "E1", caller_authority="WRONG")
+    assert r_kd_un.must_id == "PD-CH5-009" and r_kd_un.failures == ["MISSING[PD-CH5-009]"]
+    assert r_kd_un.explain == {"error": "unauthorized caller authority"}
+
+    r_kd_unc = cache.evaluate_key_digests_and_dependency(["D1"], ["D1"], "uncertain", "C1", "E1", caller_authority=auth)
+    assert r_kd_unc.failures == ["MISSING[PD-CH5-009]"]
+    assert r_kd_unc.explain == {"error": "dependency_index_completeness is uncertain or unknown"}
+
+    # evaluate_adapter_outcome unauthorized + flaky + pending + unknown status exact fields
+    r_ao_un = cache.evaluate_adapter_outcome("PASSED", 1, "D1", False, 10, caller_authority="WRONG")
+    assert r_ao_un.must_id == "PD-CH5-010" and r_ao_un.failures == ["MISSING[PD-CH5-010]"]
+    assert r_ao_un.explain == {"error": "unauthorized caller authority"}
+
+    r_ao_fl = cache.evaluate_adapter_outcome("PASSED", 3, "D1", True, 10, caller_authority=auth)
+    assert r_ao_fl.failures == ["MISSING[PD-CH5-010]"]
+    assert r_ao_fl.explain == {"error": "two runs disagree (flaky) and green run kept", "retry_count": 3}
+
+    r_ao_pend = cache.evaluate_adapter_outcome("PENDING", 1, "D1", False, 10, caller_authority=auth)
+    assert r_ao_pend.failures == ["MISSING[PD-CH5-010]"]
+    assert r_ao_pend.explain == {"error": "adapter result pending or invalid digest reported green by agent"}
+
+    r_ao_unk = cache.evaluate_adapter_outcome("ERRORED", 1, "D1", False, 10, caller_authority=auth)
+    assert r_ao_unk.must_id == "PD-CH5-010" and r_ao_unk.failures == ["MISSING[PD-CH5-010]"]
+    assert r_ao_unk.explain == {"error": "unsuccessful test run status: ERRORED"}
+

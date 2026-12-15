@@ -129,3 +129,60 @@ def test_guidance_produce_pd_ch4_007_nonempty_digests_on_failure() -> None:
         registry_authority=reg_auth,
     )
     assert out.state == GateState.MISSING
+
+
+def test_registry_c3_survivor_killers() -> None:
+    """Kill C3 survivors in sclass.product.registry."""
+    from sclass.product.registry import MAX_EVIDENCE_KEYS, evaluate
+
+    reg_auth = test_only_registry_authority()
+    sig = S.SignatureBlock("ed25519", "key-1", "root-1", "c1", b"\x01" * 64)
+    now = time.time_ns()
+
+    with pytest.raises(PermissionError, match="Invalid RegistryAuthority scope: 'BAD_SCOPE'"):
+        RegistryAuthority(
+            RegistryAuthorityAttestation(
+                issuer_key_id="key-1",
+                trust_root="root-1",
+                scope="BAD_SCOPE",
+                nonce="n1",
+                issued_at_ns=now - 1000,
+                expires_at_ns=now + 60_000_000_000,
+                signature=sig,
+            )
+        )
+
+    with pytest.raises(PermissionError, match="RegistryAuthority Ed25519 verification failed:"):
+        RegistryAuthority(
+            RegistryAuthorityAttestation(
+                issuer_key_id="key-1",
+                trust_root="root-1",
+                scope=REGISTRY_AUTHORITY_SCOPE,
+                nonce="n1",
+                issued_at_ns=now - 1000,
+                expires_at_ns=now + 60_000_000_000,
+                signature=sig,
+            )
+        )
+
+    # evaluate invalid_must_id, unknown_must_id, evidence_not_mapping, key limit, non-str key
+    r_inv_id = evaluate(" ", {}, authority=reg_auth)
+    assert r_inv_id.state == GateState.MISSING and r_inv_id.detail == "invalid_must_id"
+    r_unk_id = evaluate("PD-UNKNOWN-999", {}, authority=reg_auth)
+    assert r_unk_id.state == GateState.MISSING and r_unk_id.detail == "unknown_must_id"
+    r_not_map = evaluate("PD-F1-001", "not-mapping", authority=reg_auth)  # type: ignore[arg-type]
+    assert r_not_map.state == GateState.MISSING and r_not_map.detail == "evidence_not_mapping"
+
+    too_many = {f"k{i}": i for i in range(MAX_EVIDENCE_KEYS + 1)}
+    r_lim = evaluate("PD-F1-001", too_many, authority=reg_auth)
+    assert r_lim.state == GateState.MISSING and r_lim.detail == "evidence_key_limit_exceeded"
+
+    r_nonstr = evaluate("PD-F1-001", {123: "v"}, authority=reg_auth)  # type: ignore[dict-item]
+    assert r_nonstr.state == GateState.MISSING and r_nonstr.detail == "non_string_evidence_key"
+
+    # evaluate_phase_aggregate_gate unknown phase_group & non-mapping payload
+    r_pg_unk = evaluate_phase_aggregate_gate("UNKNOWN_GROUP", {}, authority=reg_auth)
+    assert r_pg_unk.state == GateState.MISSING and r_pg_unk.detail == "unknown_phase_aggregate"
+    r_pg_nm = evaluate_phase_aggregate_gate("B4_C", "not-map", authority=reg_auth)  # type: ignore[arg-type]
+    assert r_pg_nm.state == GateState.MISSING and r_pg_nm.detail == "payload_not_mapping"
+

@@ -881,3 +881,72 @@ def test_registry_adapters_c11_remaining_validation_branches() -> None:
     assert evaluate_pd_ch5_009({"cache_key": "k-c11", "eval_tuple": {}}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
     assert evaluate_pd_f1_001({"artifact": {"artifact": {"k": 1}, "artifact_class": "code"}}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
     assert evaluate_pd_f7_006({}, authority="BAD").state == GateState.MISSING
+
+
+def test_registry_adapters_c3_survivor_killers() -> None:
+    """Kill C3 survivors in sclass.product.registry_adapters."""
+    from sclass.product.gate import GateState
+    from sclass.product.registry_adapters import (
+        evaluate_pd_ch2_053,
+        evaluate_pd_ch5_007,
+        evaluate_pd_ch5_008,
+        evaluate_pd_f1_001,
+        evaluate_pd_f3_003,
+        evaluate_pd_f3_005,
+        evaluate_pd_f4_006,
+        evaluate_pd_f5_001,
+        evaluate_pd_f9_001,
+    )
+
+    auth = "QUALIFIED_EVALUATOR"
+    good_dig = "sha256:" + "a" * 64
+    zero_dig = "sha256:" + "0" * 64
+
+    # _validate_cache_tuple_digests via PD-CH5-007 (L153..173)
+    assert evaluate_pd_ch5_007({"spec_anchor_digest": zero_dig}, authority=auth).detail == "spec_anchor_digest must be a valid non-zero lowercase sha256 digest"
+    assert evaluate_pd_ch5_007({"input_digests": "bad"}, authority=auth).detail == "input_digests must be a non-empty digest sequence"
+    assert evaluate_pd_ch5_007({"input_digests": [good_dig, zero_dig]}, authority=auth).detail == "input_digests[1] must be a valid non-zero lowercase sha256 digest"
+    assert evaluate_pd_ch5_007({"pinned_guidance": ""}, authority=auth).detail == "pinned_guidance must be a non-empty string"
+    assert evaluate_pd_ch5_007({"pinned_guidance": zero_dig}, authority=auth).detail == "pinned_guidance must not be a zero or malformed digest"
+
+    # PD-CH5-008 non-bool authoritative_invalidation (L290)
+    assert evaluate_pd_ch5_008(
+        {"binding_digest": good_dig, "additive_evidence_digest": good_dig, "blocker_ids": [], "authoritative_invalidation": "yes"},
+        authority=auth,
+    ).detail == "authoritative_invalidation must be exact bool"
+
+    # PD-F1-001 prose-only failures & explain (L405, L406)
+    r_f1 = evaluate_pd_f1_001({"prose": "only prose"}, authority=auth)
+    assert r_f1.failures == ["MISSING[PD-F1-001]"] and r_f1.explain == {"reason": "prose_only_without_mechanical_contract"}
+
+    # PD-F3-003 missing/bad representations exact detail + rep_a/rep_b order (L537, 539)
+    assert evaluate_pd_f3_003({"representations": []}, authority=auth).detail == "structured_a/structured_b or two representations required"
+    assert evaluate_pd_f3_003({"representations": [{"x": 1}, {"x": 2}]}, authority=auth).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_pd_f3_003({"representations": [{"x": 1}, {"x": 1}]}, authority=auth).state == GateState.SATISFIED
+
+    # PD-F3-005 conflicting digest keys exact detail (L574)
+    assert evaluate_pd_f3_005({"claimed_content_digest": "d1", "expected_digest": "d2"}, authority=auth).detail == "conflicting claimed digest keys supplied"
+
+    # PD-F4-006 invalid depth & claimed mismatch exact details (L655, 664, 670)
+    r_d_inv = evaluate_pd_f4_006({"policy_floor": "BAD", "profile_depth": "D0"}, authority=auth)
+    assert r_d_inv.must_id == "PD-F4-006" and "invalid depth level:" in (r_d_inv.detail or "")
+    r_d_mis = evaluate_pd_f4_006({"policy_floor": "D2", "profile_depth": "D1", "claimed_effective_depth": "D0"}, authority=auth)
+    assert r_d_mis.detail == "claimed effective depth D0 != resolved D2"
+
+    # PD-F5-001 non-bool budget_exhausted & non-sequence checks (L704..714)
+    assert evaluate_pd_f5_001({"phase": "P1", "canonical_state_binding": "SB", "pinned_guidance": "G", "policy_version": "1", "evaluator_version": "1", "budget_exhausted": "no"}, authority=auth).detail == "Invalid type for boolean key 'budget_exhausted': expected bool, got str"
+    assert evaluate_pd_f5_001({"phase": "P1", "canonical_state_binding": "SB", "pinned_guidance": "G", "policy_version": "1", "evaluator_version": "1", "checks": "not-seq"}, authority=auth).detail == "Invalid type for sequence key 'checks': expected Sequence, got str"
+
+    # PD-F9-001 compile failure detail & invalid ProductMetricEnvelope detail (L964..982, 1029)
+    r_env_err = evaluate_pd_f9_001({"envelope": {"envelope_version": " ", "event_basis": "b", "report": {}}}, authority=auth)
+    assert "invalid ProductMetricEnvelope:" in (r_env_err.detail or "")
+
+    # PD-CH2-053 non-mapping, invalid detail type, empty kernel_release_evaluation, missing/non-bool product_checks_pass, failure output (L1074..1112)
+    assert evaluate_pd_ch2_053("not-map", authority=auth).must_id == "PD-CH2-053"  # type: ignore[arg-type]
+    assert evaluate_pd_ch2_053({"detail": 123}, authority=auth).detail == "Invalid type for key 'detail': expected str, got int"
+    assert evaluate_pd_ch2_053({"other": 1}, authority=auth).detail == "kernel_release_evaluation must be a non-empty string"
+    assert evaluate_pd_ch2_053({"kernel_release_evaluation": "ALLOW"}, authority=auth).detail == "product_checks_pass is required and cannot be omitted"
+    assert evaluate_pd_ch2_053({"kernel_release_evaluation": "ALLOW", "product_checks_pass": "yes"}, authority=auth).detail == "product_checks_pass must be an exact boolean"
+    r53_fail = evaluate_pd_ch2_053({"kernel_release_evaluation": "ALLOW", "product_checks_pass": False}, authority=auth)
+    assert r53_fail.state == GateState.MISSING and r53_fail.must_id == "PD-CH2-053" and len(r53_fail.failures) >= 1
+

@@ -132,3 +132,29 @@ class TestAggregateB9CGate:
         res = evaluate_b9_c_gate({}, authority=None)
         assert len(res) == 3
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_b9_c_c3_early_returns_and_defaults(self):
+        from sclass.product.erratum_issue_registry import (
+            evaluate_pd_ch10_007_master_cross_links,
+            evaluate_pd_ch10_012_frozen_erratum_path,
+            evaluate_pd_ch10_013_open_issue_schema,
+        )
+
+        # Valid args + WRONG authority kills early_return_remove on L47, L89, L137
+        assert evaluate_pd_ch10_012_frozen_erratum_path(True, True, True, ad_hoc_source_edit=False, authority="WRONG").must_id == "PD-CH10-012"
+        assert evaluate_pd_ch10_013_open_issue_schema({f: f"v_{f}" for f in REQUIRED_OPEN_ISSUE_FIELDS}, oi_008_owner_reviews_count=0, authority="WRONG").must_id == "PD-CH10-013"
+        assert evaluate_pd_ch10_007_master_cross_links(True, unknown_references_present=False, authority="WRONG").must_id == "PD-CH10-007"
+        assert evaluate_pd_ch10_007_master_cross_links(False, unknown_references_present=False, authority=AUTH).must_id == "PD-CH10-007"
+
+        # Aggregate empty fails all 3; partial valid payload protects False->True and 0->1 defaults
+        agg_e = evaluate_b9_c_gate({}, authority=AUTH)
+        assert [agg_e[k].must_id for k in ("PD-CH10-012", "PD-CH10-013", "PD-CH10-007")] == ["PD-CH10-012", "PD-CH10-013", "PD-CH10-007"]
+        assert all(v.state == GateState.MISSING for v in agg_e.values())
+        assert evaluate_b9_c_gate(
+            {"ad_hoc_source_edit": False, "unknown_references_present": False}, authority=AUTH
+        )["PD-CH10-012"].state == GateState.MISSING
+        assert evaluate_b9_c_gate({"unknown_references_present": False}, authority=AUTH)["PD-CH10-007"].state == GateState.MISSING
+        # OI-008 omitted reviews count defaults to 0 (< 2? Wait: issue dict checks exact count behavior)
+        r_oi = evaluate_b9_c_gate({"issue": {f: f"v_{f}" for f in REQUIRED_OPEN_ISSUE_FIELDS}}, authority=AUTH)["PD-CH10-013"]
+        assert r_oi.state == GateState.SATISFIED
+

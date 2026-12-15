@@ -268,3 +268,33 @@ def test_evaluate_b4_e_gate_non_mapping_payload():
     out = evaluate_b4_e_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
     assert len(out) == 6
     assert all(v.state == GateState.MISSING for v in out.values())
+
+
+def test_b4_e_c3_early_returns_routing_and_defaults():
+    from sclass.product.isolation_claims import (
+        evaluate_pd_ch4_005_evidence_freshness_identity,
+        evaluate_pd_ch4_010_test_input_write_isolation,
+        evaluate_pd_ch4_014_authorized_delta_scope,
+    )
+
+    # Unauthorized with valid args kills L42, L97, L231 early_return_remove
+    assert evaluate_pd_ch4_010_test_input_write_isolation(
+        ["src/a.py"], ["tests/t.py"], manifest_unchanged=True, environment_digest_match=True, test_is_green=True, authority="WRONG"
+    ).must_id == "PD-CH4-010"
+    assert evaluate_pd_ch4_014_authorized_delta_scope(["a.py"], ["a.py"], green_test_run=True, authority="WRONG").must_id == "PD-CH4-014"
+    assert evaluate_pd_ch4_005_evidence_freshness_identity("d1", "d1", target_identity_match=True, authority="WRONG").must_id == "PD-CH4-005"
+
+    # Empty aggregate -> exact must_ids + missing details
+    agg_e = evaluate_b4_e_gate({}, authority=AUTH)
+    for k in ("PD-CH4-010", "PD-CH4-014", "PD-CH4-016", "PD-CH4-002", "PD-CH4-005", "PD-CH4-006"):
+        assert agg_e[k].must_id == k and agg_e[k].state == GateState.MISSING
+
+    # AND-group partial key vs full keys; single-key OR-groups; False->True default guards
+    assert evaluate_b4_e_gate({"implementation_write_paths": ["src/a.py"]}, authority=AUTH)["PD-CH4-010"].detail == "Payload missing write isolation paths"
+    assert evaluate_b4_e_gate({"observed_delta_paths": ["src/a.py"]}, authority=AUTH)["PD-CH4-014"].detail != "Payload missing delta scope paths"
+    assert evaluate_b4_e_gate({"primary_producer": "P1"}, authority=AUTH)["PD-CH4-016"].detail != "Payload missing evidence producers keys"
+    assert evaluate_b4_e_gate({"primary_producer": "P1", "independent_producer": "P2"}, authority=AUTH)["PD-CH4-016"].state == GateState.SATISFIED
+    assert evaluate_b4_e_gate({"has_execution_claim": True}, authority=AUTH)["PD-CH4-002"].state == GateState.MISSING
+    assert evaluate_b4_e_gate({"requirement_revision_digest": "d1"}, authority=AUTH)["PD-CH4-005"].detail != "Payload missing requirement revision digest keys"
+    assert evaluate_b4_e_gate({"agent_prose_done_claim": True}, authority=AUTH)["PD-CH4-006"].state == GateState.MISSING
+

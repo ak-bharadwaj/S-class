@@ -412,3 +412,81 @@ def test_p11_cleared_blockers_and_gate_error_paths():
         caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
     )
     assert out_ord.state == GateState.SATISFIED
+
+
+def test_p11_c3_survivor_killers() -> None:
+    """Kill C3 survivors across P11 failures, exact details, question budget defaults, and evaluate_p11_gate."""
+    from sclass.product.lifecycle_p11 import (
+        ALL_PHASES,
+        evaluate_p11_gate,
+        evaluate_pd_ch2_054_signal,
+        evaluate_pd_ch2_058_applicability,
+        evaluate_pd_ch2_060_flow_order,
+        evaluate_pd_ch2_061_delivery_flow,
+        evaluate_pd_ch2_062_project_class,
+        evaluate_pd_ch2_063_question_budget,
+    )
+
+    auth = QUALIFIED_EVALUATOR_BOUNDARY
+
+    # PD-CH2-054 failures
+    r54 = evaluate_pd_ch2_054_signal({"signal": "PASS"}, caller_authority="WRONG")
+    assert r54.failures == ["MISSING[PD-CH2-054]"]
+    assert evaluate_pd_ch2_054_signal({}, caller_authority=auth).failures == ["MISSING[PD-CH2-054]"]
+
+    # PD-CH2-058 failures & exact detail
+    assert evaluate_pd_ch2_058_applicability({}, caller_authority="WRONG").failures == ["MISSING[PD-CH2-058]"]
+    r58_miss = evaluate_pd_ch2_058_applicability(
+        {"work_type": "FEATURE", "applicability_records[P0..P11]": {p: "APPLICABLE" for p in ALL_PHASES[:-1]}},
+        caller_authority=auth,
+    )
+    assert r58_miss.must_id == "PD-CH2-058" and r58_miss.failures == ["MISSING[PD-CH2-058]"]
+    assert r58_miss.detail == f"applicability_records missing phases: ['{ALL_PHASES[-1]}']"
+    r58_skip = evaluate_pd_ch2_058_applicability(
+        {"work_type": "FEATURE", "applicability_records[P0..P11]": {p: "SKIPPED" for p in ALL_PHASES}},
+        caller_authority=auth,
+    )
+    assert r58_skip.failures == ["MISSING[PD-CH2-058]"]
+
+    # PD-CH2-060 / 061 / 062 failures & detail
+    assert evaluate_pd_ch2_060_flow_order({}, caller_authority="WRONG").failures == ["MISSING[PD-CH2-060]"]
+    r60_mis = evaluate_pd_ch2_060_flow_order(
+        {"phase_order": list(ALL_PHASES), "defect_origin_phase": "P1", "replay_start_phase": "P4"},
+        caller_authority=auth,
+    )
+    assert r60_mis.detail == "Defect origin P1 routes to mismatched replay start P4" and r60_mis.failures == ["MISSING[PD-CH2-060]"]
+    assert evaluate_pd_ch2_061_delivery_flow({}, caller_authority="WRONG").failures == ["MISSING[PD-CH2-061]"]
+    assert evaluate_pd_ch2_062_project_class({}, caller_authority="WRONG").failures == ["MISSING[PD-CH2-062]"]
+    assert evaluate_pd_ch2_062_project_class({"project_class": "UNKNOWN"}, caller_authority=auth).failures == ["MISSING[PD-CH2-062]"]
+
+    # PD-CH2-063 exact failures & treated_as_complete paths
+    assert evaluate_pd_ch2_063_question_budget({}, caller_authority="WRONG").failures == ["MISSING[PD-CH2-063]"]
+    assert evaluate_pd_ch2_063_question_budget({"questions_asked": 1, "question_budget": 3}, caller_authority=auth).failures == ["MISSING[PD-CH2-063]"]
+    r63_type = evaluate_pd_ch2_063_question_budget(
+        {"questions_asked": 1, "question_budget": 3, "treated_as_complete": "yes"},
+        caller_authority=auth,
+    )
+    assert r63_type.must_id == "PD-CH2-063" and r63_type.failures == ["MISSING[PD-CH2-063]"]
+    r63_over = evaluate_pd_ch2_063_question_budget(
+        {"questions_asked": 5, "question_budget": 3, "open_blockers_digest": ["B1"], "treated_as_complete": True},
+        caller_authority=auth,
+    )
+    assert r63_over.detail == "questions_asked (5) exceeds budget (3) while open blockers remain; unresolved blockers must remain open"
+    assert r63_over.failures == ["MISSING[PD-CH2-063]"]
+    assert evaluate_pd_ch2_063_question_budget(
+        {"questions_asked": 1, "question_budget": 3, "open_blockers_digest": ["B1"], "treated_as_complete": True},
+        caller_authority=auth,
+    ).failures == ["MISSING[PD-CH2-063]"]
+    assert evaluate_pd_ch2_063_question_budget(
+        {"questions_asked": 1, "question_budget": 3, "open_blockers_digest": "cleared_by_agent", "treated_as_complete": False},
+        caller_authority=auth,
+    ).failures == ["MISSING[PD-CH2-063]"]
+
+    # evaluate_p11_gate entrypoints (L408..436)
+    assert evaluate_p11_gate({"must_id": "PD-CH2-054"}, caller_authority="WRONG").must_id == "PD-CH2-054"
+    assert evaluate_p11_gate({}, caller_authority=auth).must_id == "PD-CH2-054"
+    r_unk = evaluate_p11_gate({"must_id": "UNKNOWN"}, caller_authority=auth)
+    assert r_unk.must_id == "PD-CH2-054" and r_unk.failures == ["MISSING[PD-CH2-054]"]
+    for mid in ("PD-CH2-058", "PD-CH2-060", "PD-CH2-061", "PD-CH2-062", "PD-CH2-063"):
+        assert evaluate_p11_gate({"must_id": mid}, caller_authority=auth).must_id == mid
+

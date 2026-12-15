@@ -337,3 +337,62 @@ def test_p1_p4_composite_gate_short_circuits_per_invariant():
         out = evaluate_p1_p4_gate(dict(base, **patch), authority=AUTH)
         assert out.state != GateState.SATISFIED
         assert out.must_id == expected_must
+
+
+def test_p1_p4_c3_survivor_killers() -> None:
+    """Kill C3 survivors in sclass.product.lifecycle_p1_p4 (exact details, early returns, serialized overlap, failures)."""
+    from sclass.product.lifecycle_p1_p4 import (
+        evaluate_pd_ch2_029_task_caps,
+        evaluate_pd_ch2_031_work_graph_acyclic,
+        evaluate_pd_ch2_032_write_set_overlap,
+    )
+
+    # PD-CH2-029 early return + exact details
+    assert evaluate_pd_ch2_029_task_caps("MICRO", 1, 1, authority="WRONG").must_id == "PD-CH2-029"
+    assert evaluate_pd_ch2_029_task_caps("BOGUS", 1, 1, authority=AUTH).detail == "Unknown lane type: BOGUS"
+    assert evaluate_pd_ch2_029_task_caps("MICRO", 999, 1, authority=AUTH).detail == "MICRO task of 999 units exceeds 4-unit cap"
+    assert evaluate_pd_ch2_029_task_caps("MICRO", 1, 999, authority=AUTH).detail == "MICRO task count of 999 exceeds 8 cap"
+
+    # PD-CH2-031 cycle node detail & PD-CH2-032 unknown/serialized overlap
+    cyc = evaluate_pd_ch2_031_work_graph_acyclic({"A": ["B"], "B": ["A"]}, authority=AUTH)
+    assert cyc.state == GateState.MISSING and "WorkGraph dependency cycle detected involving " in (cyc.detail or "")
+    unk_ws = evaluate_pd_ch2_032_write_set_overlap([{"task_id": "T-9", "declared_write_set": None}], authority=AUTH)
+    assert unk_ws.detail == "Task T-9 has unknown/undeclared write set"
+    unser = evaluate_pd_ch2_032_write_set_overlap(
+        [{"task_id": "T1", "declared_write_set": ["a.py"]}, {"task_id": "T2", "declared_write_set": ["a.py"]}],
+        authority=AUTH,
+    )
+    assert unser.state == GateState.MISSING and unser.must_id == "PD-CH2-032"
+    ser_ok = evaluate_pd_ch2_032_write_set_overlap(
+        [
+            {"task_id": "T1", "declared_write_set": ["a.py"], "serialized": True},
+            {"task_id": "T2", "declared_write_set": ["a.py"], "serialized": True},
+        ],
+        authority=AUTH,
+    )
+    assert ser_ok.state == GateState.SATISFIED and ser_ok.must_id == "PD-CH2-032"
+
+    # evaluate_p1_p4_gate unauthorized failures list + empty manifest + final r032 failure branch
+    unauth = evaluate_p1_p4_gate({"lane_type": "MICRO"}, authority="WRONG")
+    assert unauth.must_id == "PD-CH2-056" and unauth.failures == [
+        "MISSING[PD-CH2-056]", "MISSING[PD-CH2-057]", "MISSING[PD-CH2-029]",
+        "MISSING[PD-CH2-031]", "BLOCKED_ON_HUMAN[PD-CH2-032]",
+    ]
+    assert evaluate_p1_p4_gate({}, authority=AUTH).must_id == "PD-CH2-056"
+    assert evaluate_p1_p4_gate(
+        {
+            "target_snapshot_resolved": True,
+            "index_coverage_ratio": 1.0,
+            "high_impact_unknowns_resolved": True,
+            "skills_resolved": True,
+            "pinned_skill_digests": ["a" * 64],
+            "policy_floor_respected": True,
+            "lane_type": "MICRO",
+            "task_units": 1,
+            "task_count": 1,
+            "graph_edges": {"T1": []},
+            "tasks": [{"task_id": "T1", "declared_write_set": ["a.py"]}, {"task_id": "T2", "declared_write_set": ["a.py"]}],
+        },
+        authority=AUTH,
+    ).must_id == "PD-CH2-032"
+

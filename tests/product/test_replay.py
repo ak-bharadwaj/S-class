@@ -260,3 +260,63 @@ def test_replay_malformed_and_fallback_dispatch_paths():
         record_verifier=lambda r: {"evaluator_record_ref": r, "status": "VERIFIED", "gate_output": "MISSING[PD-CH2-065]"},
     )
     assert matching_fail_route.state == GateState.SATISFIED
+
+
+def test_replay_c3_survivor_killers() -> None:
+    """Kill C3 survivors in sclass.product.replay (failures, exact details, dispatch routing)."""
+    auth = QUALIFIED_EVALUATOR_BOUNDARY
+
+    # PD-CH2-064 failures tags
+    assert evaluate_ch2_064_replay_invalidation({}, caller_authority=auth).failures == ["MISSING[PD-CH2-064]"]
+
+    # PD-CH2-065 exact failures & detail interpolations
+    assert evaluate_ch2_065_lifecycle_proof({"expected_gate_output": "SATISFIED"}, caller_authority="WRONG").failures == ["MISSING[PD-CH2-065]"]
+    assert evaluate_ch2_065_lifecycle_proof({}, caller_authority=auth).failures == ["MISSING[PD-CH2-065]"]
+    r_voc = evaluate_ch2_065_lifecycle_proof(
+        {"example_preconditions": {"k": "v"}, "bound_input_digests": ["D1"], "expected_gate_output": "BAD_OUT"},
+        caller_authority=auth,
+    )
+    assert r_voc.detail == "expected_gate_output 'BAD_OUT' is outside closed gate vocabulary" and r_voc.failures == ["MISSING[PD-CH2-065]"]
+
+    r_fr = evaluate_ch2_065_lifecycle_proof(
+        {"example_preconditions": {"k": "v"}, "bound_input_digests": ["D1"], "expected_gate_output": "MISSING[PD-CH2-065]", "failure_route": "OTHER"},
+        caller_authority=auth,
+    )
+    assert r_fr.detail == "failure_route (OTHER) does not match expected failure output (MISSING[PD-CH2-065])"
+    assert r_fr.failures == ["MISSING[PD-CH2-065]"]
+
+    r_noref = evaluate_ch2_065_lifecycle_proof(
+        {"example_preconditions": {"k": "v"}, "bound_input_digests": ["D1"], "expected_gate_output": "SATISFIED"},
+        caller_authority=auth,
+    )
+    assert r_noref.failures == ["MISSING[PD-CH2-065]"]
+
+    r_unver = evaluate_ch2_065_lifecycle_proof(
+        {"example_preconditions": {"k": "v"}, "bound_input_digests": ["D1"], "expected_gate_output": "SATISFIED", "evaluator_record_ref": "E1"},
+        caller_authority=auth,
+        record_verifier=lambda _r: {"status": "PENDING", "evaluator_record_ref": "E1", "gate_output": "SATISFIED"},
+    )
+    assert r_unver.detail == "Canonical record has unverified status: PENDING" and r_unver.failures == ["MISSING[PD-CH2-065]"]
+
+    r_refmis = evaluate_ch2_065_lifecycle_proof(
+        {"example_preconditions": {"k": "v"}, "bound_input_digests": ["D1"], "expected_gate_output": "SATISFIED", "evaluator_record_ref": "E1"},
+        caller_authority=auth,
+        record_verifier=lambda _r: {"status": "VERIFIED", "evaluator_record_ref": "E2", "gate_output": "SATISFIED"},
+    )
+    assert r_refmis.detail == "Record reference mismatch: claimed E1 vs record E2" and r_refmis.failures == ["MISSING[PD-CH2-065]"]
+
+    r_outmis = evaluate_ch2_065_lifecycle_proof(
+        {"example_preconditions": {"k": "v"}, "bound_input_digests": ["D1"], "expected_gate_output": "SATISFIED", "evaluator_record_ref": "E1"},
+        caller_authority=auth,
+        record_verifier=lambda _r: {"status": "VERIFIED", "evaluator_record_ref": "E1", "gate_output": "MISSING"},
+    )
+    assert r_outmis.detail == "Verified record output 'MISSING' contradicts claimed expected output 'SATISFIED'"
+    assert r_outmis.failures == ["MISSING[PD-CH2-065]"]
+
+    # evaluate_replay_gate dispatches (L266..281)
+    assert evaluate_replay_gate({"must_id": "PD-CH2-064"}, caller_authority=auth).must_id == "PD-CH2-064"
+    assert evaluate_replay_gate({"must_id": "PD-CH2-065"}, caller_authority=auth).must_id == "PD-CH2-065"
+    assert evaluate_replay_gate({"evaluator_record_ref": "E1"}, caller_authority=auth).must_id == "PD-CH2-065"
+    r_empty = evaluate_replay_gate({}, caller_authority=auth)
+    assert r_empty.must_id == "PD-CH2-064" and r_empty.failures == ["MISSING[PD-CH2-064]"]
+
