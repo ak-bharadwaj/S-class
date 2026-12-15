@@ -871,6 +871,7 @@ def test_artifacts_c11_validation_registry_and_legacy_ft6_branches(tmp_path: pat
         create_draft202012_format_checker,
         evaluate_f1_representation,
         freeze_to_c1_compatible,
+        get_registry,
         validate_artifact,
     )
     from sclass.product.gate import GateState
@@ -878,6 +879,7 @@ def test_artifacts_c11_validation_registry_and_legacy_ft6_branches(tmp_path: pat
     with pytest.raises(TypeError, match="floats"):
         freeze_to_c1_compatible(1.5)
 
+    ValidationResult(is_valid=True).raise_if_invalid()
     vr = ValidationResult(is_valid=False, errors=["err-1"])
     with pytest.raises(ValidationError, match="Validation failed"):
         vr.raise_if_invalid()
@@ -888,11 +890,18 @@ def test_artifacts_c11_validation_registry_and_legacy_ft6_branches(tmp_path: pat
     standalone_val = JSONSchema202012Validator()
     errs = standalone_val.validate({"x": "bad"}, {"type": "object", "required": ["missing_key"]})
     assert len(errs) == 1
+    assert JSONSchema202012Validator(registry=get_registry()).validate({}, {"type": "object"}) == []
 
-    # Nonexistent schema directory returns empty registry; invalid schema raises ValueError; dict validator works
+    # Nonexistent schema directory returns empty registry; minimal schema without $id/title loads; invalid schema raises ValueError; dict validator works
     empty_reg = SchemaRegistry(tmp_path / "does_not_exist")
     assert empty_reg.schemas_by_file == {}
     assert empty_reg.get_validator({"type": "object"}).is_valid({})
+
+    min_dir = tmp_path / "min_schemas"
+    min_dir.mkdir()
+    (min_dir / "min.json").write_text('{"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object"}', encoding="utf-8")
+    min_reg = SchemaRegistry(min_dir)
+    assert "min.json" in min_reg.schemas_by_file and min_reg.schemas_by_id == {} and min_reg.schemas_by_title == {}
 
     bad_dir = tmp_path / "bad_schemas"
     bad_dir.mkdir()
@@ -926,9 +935,11 @@ def test_artifacts_c11_validation_registry_and_legacy_ft6_branches(tmp_path: pat
     inst = CommonPhaseArtifact.from_dict(art_dict)
     assert inst.to_dict()["work_node_id"] == "WN-C11"
     assert validate_artifact(inst).is_valid is True
+    assert validate_artifact(inst, check_digest=False).is_valid is True
 
-    # evaluate_f1_representation non-dict inner artifact + unsatisfiable '>' AND '<' + legacy FT6 paths
+    # evaluate_f1_representation non-dict inner artifact + satisfiable '>' without '<' + unsatisfiable '>' AND '<' + legacy FT6 paths
     assert evaluate_f1_representation({"artifact": "not-a-dict"}).state == GateState.MISSING
+    assert evaluate_f1_representation({"artifact": {"artifact_class": "code", "predicate": "x > 1 AND x > 2"}}).state == GateState.SATISFIED
     assert evaluate_f1_representation({"artifact": {"artifact_class": "code", "predicate": "x > 1 AND x < 1"}}).state == GateState.MISSING
 
     # Legacy F1-T6 branches: confirmed != None, proposed missing (with/without approval), diff without diff_proc, callable diff_proc raising / weakening
@@ -946,3 +957,4 @@ def test_artifacts_c11_validation_registry_and_legacy_ft6_branches(tmp_path: pat
     assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}), structural_diff_procedure=lambda _c, _p: True, authoritative_approval="APP-1").state == GateState.SATISFIED
     assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 20"}), structural_diff_procedure="static").state == GateState.BLOCKED_ON_HUMAN
     assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 10"})).state == GateState.SATISFIED
+    assert evaluate_f1_representation(dict(base_ft6, proposed={"predicate": "x LESS_OR_EQUAL 5"}), structural_diff_procedure="static").state == GateState.SATISFIED

@@ -816,8 +816,9 @@ def test_registry_adapters_c11_remaining_validation_branches() -> None:
     assert evaluate_pd_f3_003({}, authority="BAD").state == GateState.MISSING
     assert evaluate_pd_ch2_053({"kernel_release_evaluation": "ALLOWED", "product_checks_pass": True}, authority="BAD").state == GateState.MISSING
 
-    # Direct wrapper edge branches (representations != 2, conflicting digest keys, top-level confirmation)
+    # Direct wrapper edge branches (representations != 2 and == 2, conflicting digest keys, top-level confirmation)
     assert evaluate_pd_f3_003({"representations": [{"a": 1}]}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f3_003({"representations": [{"a": 1}, {"a": 1}]}, authority="QUALIFIED_EVALUATOR").state == GateState.SATISFIED
     assert evaluate_pd_f3_005(
         {"claimed_content_digest": "a" * 64, "expected_digest": "b" * 64},
         authority="QUALIFIED_EVALUATOR",
@@ -832,11 +833,15 @@ def test_registry_adapters_c11_remaining_validation_branches() -> None:
         authority="QUALIFIED_EVALUATOR",
     ).state == GateState.SATISFIED
 
-    # PD-F4-006 invalid claimed_effective_depth string triggers DepthLevel fallback mismatch
+    # PD-F4-006 invalid & valid claimed_effective_depth strings + nested artifact/cache_key/pd_f7_006 branches
     assert evaluate_pd_f4_006(
         {"policy_floor": "D2", "profile_depth": "D1", "claimed_effective_depth": "BAD_DEPTH"},
         authority="QUALIFIED_EVALUATOR",
     ).state == GateState.MISSING
+    assert evaluate_pd_f4_006(
+        {"policy_floor": "D2", "profile_depth": "D3", "claimed_effective_depth": "D3"},
+        authority="QUALIFIED_EVALUATOR",
+    ).state == GateState.SATISFIED
 
     # _eval_f5_must invalid bool/sequence types
     f5_base = {
@@ -870,3 +875,9 @@ def test_registry_adapters_c11_remaining_validation_branches() -> None:
     assert evaluate_pd_f9_001({"envelope": env_inst}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
     assert evaluate_pd_f9_001({"envelope": {"envelope_version": ""}}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
     assert evaluate_pd_f9_001({"envelope": "bad"}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+
+    from sclass.product.registry_adapters import evaluate_pd_ch5_009, evaluate_pd_f1_001, evaluate_pd_f7_006
+
+    assert evaluate_pd_ch5_009({"cache_key": "k-c11", "eval_tuple": {}}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f1_001({"artifact": {"artifact": {"k": 1}, "artifact_class": "code"}}, authority="QUALIFIED_EVALUATOR").state == GateState.MISSING
+    assert evaluate_pd_f7_006({}, authority="BAD").state == GateState.MISSING
