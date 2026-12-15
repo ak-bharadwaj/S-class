@@ -260,3 +260,8 @@ class TestAggregateB9AGate:
         res = evaluate_b9_a_gate({}, authority=None)
         assert len(res) == 6
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_aggregate_non_mapping_payload(self):
+        out = evaluate_b9_a_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
+        assert len(out) == 6
+        assert all(v.state == GateState.MISSING for v in out.values())

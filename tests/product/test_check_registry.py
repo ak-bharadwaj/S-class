@@ -98,3 +98,12 @@ def test_ch4_registry_representation():
     assert len(findings) > 0
     for finding in findings:
         assert finding["finding"] == UNSPECIFIED_IN_MASTER
+
+
+def test_get_check_record_lookup():
+    """get_check_record retrieves registered entries and returns None when absent."""
+    cid = compute_check_id("§2.6", "Profile completeness", "1.0")
+    rec = get_check_record(cid)
+    assert rec is not None
+    assert rec.check_id == cid
+    assert get_check_record("NONEXISTENT-CHECK-ID") is None

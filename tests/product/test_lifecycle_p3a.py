@@ -232,3 +232,28 @@ def test_p3a_composite_gate_fail_closed_no_authority():
     res = evaluate_p3a_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
     assert len(res.failures) == 6
+
+
+def test_p3a_composite_gate_short_circuits_per_invariant():
+    """Each invariant failure short-circuits evaluate_p3a_gate."""
+    base = {
+        "requirements": [{"id": "REQ-1", "semantic_coverage": True, "explicit_applicability": False}],
+        "domain_entities": [{"name": "ENT-1", "invariants": ["balance >= 0"]}],
+        "architecture_elements": [{"name": "ARCH-1", "provenance": {"requirement_id": "REQ-1"}}],
+        "material_dependencies": [{"source": "A", "destination": "B"}],
+        "represented_edges": [("A", "B")],
+        "domain_model": {"entities": [{"name": "E", "fields": ["f1: str"]}]},
+        "architecture_record": {"components": ["C1"], "contracts": ["K1"]},
+    }
+    cases = [
+        ({"requirements": [{"id": "REQ-1", "semantic_coverage": False, "explicit_applicability": False}]}, "PD-CH2-013"),
+        ({"domain_entities": [{"name": "ENT-1", "invariants": []}]}, "PD-CH2-014"),
+        ({"architecture_elements": [{"name": "ARCH-1", "provenance": None}]}, "PD-CH2-015"),
+        ({"represented_edges": []}, "PD-CH2-016"),
+        ({"domain_model": {}}, "PD-CH2-017"),
+        ({"architecture_record": {}}, "PD-CH2-018"),
+    ]
+    for patch, expected_must in cases:
+        out = evaluate_p3a_gate(dict(base, **patch), authority=AUTH)
+        assert out.state != GateState.SATISFIED
+        assert out.must_id == expected_must

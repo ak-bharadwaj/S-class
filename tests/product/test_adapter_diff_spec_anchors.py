@@ -431,3 +431,15 @@ def test_evaluate_b4_b_gate_aggregate():
     assert len(gate_out) == 6
     for m_id, res in gate_out.items():
         assert res.state == GateState.SATISFIED
+
+
+def test_no_authority_and_non_mapping_b4_b():
+    """Cover authority rejection across CH3 evaluators and non-mapping aggregate input."""
+    anc = "sha256:" + "a" * 64
+    assert evaluate_pd_ch3_016_spec_anchor_resolution("s.md", "H", (1, 2), anc, authority=None).state == GateState.MISSING
+    assert evaluate_pd_ch3_017_predicate_measurable_thresholds("p", 1, "ms", "d", "r", authority=None).state == GateState.MISSING
+    assert evaluate_pd_ch3_018_clarification_authorized_outcome("c", "d", "human", authority=None).state == GateState.MISSING
+    assert evaluate_pd_ch3_020_spec_change_replay_point(anc, ["e"], "P1", invalidated_evidence=True, authority=None).state == GateState.MISSING
+    agg = evaluate_b4_b_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
+    assert len(agg) == 6
+    assert all(v.state == GateState.MISSING for v in agg.values())

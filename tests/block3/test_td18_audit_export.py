@@ -212,3 +212,54 @@ def test_td18_collect_and_export_all_six_real_producers(tmp_path: pathlib.Path) 
         out_file.write_text(__import__("json").dumps(tampered), encoding="utf-8")
         fd2, _ = open_bundle_readonly(out_file)
         os.close(fd2)
+
+
+def test_audit_export_c11_source_shape_and_error_branches():
+    """Cover string/dict/empty-approvals/fallback source shapes and error paths in audit_export."""
+    from dataclasses import dataclass
+    from sclass.product.audit_export import AuditBundleReconstructionError, collect_audit_sources, verify_and_load_bundle_dict
+
+    @dataclass
+    class EmptyApprovalSet:
+        set_id: str
+        approvals: tuple = ()
+
+    @dataclass
+    class SingleApproval:
+        approval_id: str
+
+    collected = collect_audit_sources(
+        decisions=["DEC-STR", {"decision_id": "DEC-DICT"}, {"other": 1}],
+        approval_sets=["APR-STR", EmptyApprovalSet("SET-EMPTY"), SingleApproval("APR-ATTR"), {"approval_id": "APR-DICT"}, {"other": 2}],
+        work_graph="wg-digest-str",
+        verification_plans=["vp-digest-str"],
+        receipts=["rc-digest-str"],
+    )
+    assert collected["decision_ids"][:2] == ("DEC-STR", "DEC-DICT")
+    assert collected["approval_ids"][:4] == ("APR-STR", "SET-EMPTY", "APR-ATTR", "APR-DICT")
+    assert collected["work_graph_digest"] == "wg-digest-str"
+    assert collected["receipt_digests"] == ("rc-digest-str",)
+
+    base_rec = {"must_id": "PD-CH1-005", "inputs": {"authority_class": "PROCESS_ARTIFACT"}}
+    with pytest.raises(AuditBundleReconstructionError, match="missing output"):
+        export_audit_bundle([base_rec])
+
+    bundle_map = export_audit_bundle([
+        dict(base_rec, output={"state": "SATISFIED"}),
+        dict(base_rec, output="SATISFIED"),
+    ])
+    assert bundle_map["gates"][0]["output"] == {"state": "SATISFIED"}
+    assert bundle_map["gates"][1]["output"] == {"str": "SATISFIED"}
+
+    with pytest.raises(AuditBundleTamperError, match="Missing bundle_sha256"):
+        verify_and_load_bundle_dict({})
+
+    tampered_gates = dict(bundle_map, gates=[{"must_id": "PD-CH1-005"}])
+    del tampered_gates["bundle_sha256"]
+    tampered_gates["bundle_sha256"] = export_audit_bundle([dict(base_rec, output={"state": "SATISFIED"})])["bundle_sha256"]
+    # Recompute exact sha for tampered_gates to reach rerun_bundle_gates missing inputs check
+    from sclass.config.canonical import compute_sha256_json
+    no_sha = {k: v for k, v in tampered_gates.items() if k != "bundle_sha256"}
+    tampered_gates["bundle_sha256"] = compute_sha256_json(no_sha, default_str=True)
+    with pytest.raises(AuditBundleReconstructionError, match="missing inputs"):
+        rerun_bundle_gates(tampered_gates, authority=test_only_registry_authority())

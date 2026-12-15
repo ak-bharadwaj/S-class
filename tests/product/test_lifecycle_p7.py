@@ -270,3 +270,44 @@ def test_p7_composite_gate_fail_closed_no_authority():
     res = evaluate_p7_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
     assert len(res.failures) == 6
+
+
+def test_p7_qualified_adapters_failed_reruns_and_short_circuits():
+    """Cover qualified_adapters override, deterministic FAIL reruns, and evaluate_p7_gate short-circuits."""
+    assert (
+        evaluate_pd_ch2_042_adapter_qualification(
+            "custom-ad", is_f10_qualified=True, qualified_adapters={"custom-ad"}, authority=AUTH
+        ).state
+        == GateState.SATISFIED
+    )
+    assert evaluate_pd_ch2_050_deterministic_rerun(["FAIL", "FAIL"], authority=AUTH).state == GateState.MISSING
+    assert evaluate_p7_gate({"evidence_digest": "sha256:1"}, authority=AUTH).state == GateState.MISSING
+
+    base = {
+        "evidence_identity_bound": True,
+        "current_target_bound": True,
+        "current_step_bound": True,
+        "adapter_name": "pytest-sclass",
+        "is_f10_qualified": True,
+        "independence_level": 3,
+        "required_floor": 2,
+        "evidence_digest": "sha256:1",
+        "current_code_digest": "sha256:1",
+        "is_stale": False,
+        "kernel_closure_result": "CLOSED",
+        "agent_asserts_closure": False,
+        "rerun_results": ["PASS", "PASS"],
+    }
+    cases = [
+        ({"evidence_identity_bound": False}, "PD-CH2-041"),
+        ({"is_f10_qualified": False}, "PD-CH2-042"),
+        ({"independence_level": 1}, "PD-CH2-043"),
+        ({"is_stale": True}, "PD-CH2-044"),
+        ({"kernel_closure_result": "OPEN"}, "PD-CH2-045"),
+        ({"rerun_results": ["PASS", "FAIL"]}, "PD-CH2-050"),
+    ]
+    with use_test_only_qualified_registry():
+        for patch, expected_must in cases:
+            out = evaluate_p7_gate(dict(base, **patch), authority=AUTH)
+            assert out.state != GateState.SATISFIED
+            assert out.must_id == expected_must

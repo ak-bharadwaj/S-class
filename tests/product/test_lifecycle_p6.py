@@ -284,3 +284,35 @@ def test_p6_composite_gate_fail_closed_no_authority():
     res = evaluate_p6_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
     assert len(res.failures) == 5
+
+
+def test_p6_composite_gate_short_circuits_per_invariant():
+    """Cover missing keys and all 5 short-circuit returns in evaluate_p6_gate."""
+    assert evaluate_p6_gate({"task_id": "T1"}, authority=AUTH).state == GateState.MISSING
+    base = {
+        "has_execution_gate_auth": True,
+        "task_id": "T1",
+        "scope": "src",
+        "target": "src/core.py",
+        "is_out_of_scope": False,
+        "delta_files": ["src/core.py"],
+        "declared_scope": {"src/core.py"},
+        "claimed_symbols": ["CoreFunc"],
+        "post_delta_symbols": {"CoreFunc"},
+        "has_kernel_receipt": True,
+        "kernel_receipt_digest": "sha256:receipt1",
+        "kernel_denied": False,
+        "p6_tests_frozen_invoked": True,
+        "p6_modifies_test_input_set": False,
+    }
+    cases = [
+        ({"has_execution_gate_auth": False}, "PD-CH2-037"),
+        ({"is_out_of_scope": True}, "PD-CH2-038"),
+        ({"post_delta_symbols": set()}, "PD-F7-006"),
+        ({"has_kernel_receipt": False}, "PD-CH2-040"),
+        ({"p6_tests_frozen_invoked": False}, "PD-CH2-048"),
+    ]
+    for patch, expected_must in cases:
+        out = evaluate_p6_gate(dict(base, **patch), authority=AUTH)
+        assert out.state != GateState.SATISFIED
+        assert out.must_id == expected_must

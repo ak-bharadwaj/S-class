@@ -17,11 +17,10 @@ from sclass.product.gate import GateOutput, GateState
 
 
 from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
-"""Module-level authority constant for Lane B2-METRICS-B.
-
-The actual trust boundary is caller wiring, not the string label.
-Accepted caller_authority values are strictly the closed set {QUALIFIED_EVALUATOR_BOUNDARY}.
-"""
+# Module-level authority constant for Lane B2-METRICS-B.
+#
+# The actual trust boundary is caller wiring, not the string label.
+# Accepted caller_authority values are strictly the closed set {QUALIFIED_EVALUATOR_BOUNDARY}.
 
 
 @dataclass(frozen=True)

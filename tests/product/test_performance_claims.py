@@ -313,3 +313,28 @@ def test_performance_policy_rejects_nonpositive_min_samples_p99() -> None:
     for bad in (0, -5):
         with pytest.raises(ValueError, match="min_samples_p99 must be positive"):
             PerformancePolicy(min_samples_p99=bad)
+
+
+def test_performance_policy_and_claim_validation_branches() -> None:
+    """Cover max_samples_cap < min_samples_p99, bool sample_count, NaN threshold, and measured_value alias."""
+    with pytest.raises(ValueError, match="max_samples_cap must exceed min_samples_p99"):
+        PerformancePolicy(min_samples_p99=100, max_samples_cap=50)
+
+    with pytest.raises(TypeError, match="sample_count must be an integer"):
+        PerformanceClaim(sample_count=True)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError, match="threshold must be numeric"):
+        PerformanceClaim(threshold=float("nan"))
+
+    res = evaluate_performance_claim(
+        {
+            "must_id": "PD-CH5-011",
+            "corpus_digest": "sha256:" + "a" * 64,
+            "sample_count": 250,
+            "unit": "ms",
+            "percentile": 99.0,
+            "measured_value": 12.5,
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert res.state == GateState.SATISFIED

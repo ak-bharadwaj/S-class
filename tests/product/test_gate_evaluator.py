@@ -588,3 +588,58 @@ def test_non_normative_unknown_kernel_gate_value_fails_closed() -> None:
     assert res.product_gate.state == GateState.SATISFIED
     assert res.combined == "MISSING[PD-F5-005]"
     assert res.action_result == "BLOCKED"
+
+
+def test_c11_skill_blocked_and_digest_helper_variants() -> None:
+    """Cover skill-added BLOCKED check and dataclass/digest()-equipped binding & guidance inputs."""
+    from dataclasses import dataclass
+
+    @dataclass
+    class BindingWithDigest:
+        val: str
+
+        def digest(self) -> str:
+            return f"custom-{self.val}"
+
+    @dataclass
+    class PlainBinding:
+        val: str
+
+    class PlainObj:
+        pass
+
+    res_blocked = evaluate_f5_gate(
+        phase="P2",
+        canonical_state_binding=BindingWithDigest("sb"),
+        pinned_guidance=BindingWithDigest("g"),
+        policy_version="P-1",
+        evaluator_version="EV-1",
+        evaluation_instant="2026-01-01T00:00:00Z",
+        skill_added_checks=[{"check_id": "SK-BLK", "status": "BLOCKED"}],
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert res_blocked.state == GateState.BLOCKED_ON_HUMAN
+    assert "SK-BLK" in res_blocked.explain.get("blocked", [])
+
+    res_plain = evaluate_f5_gate(
+        phase="P2",
+        canonical_state_binding=PlainBinding("p"),
+        pinned_guidance=PlainObj(),
+        policy_version="P-1",
+        evaluator_version="EV-1",
+        evaluation_instant="2026-01-01T00:00:00Z",
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert res_plain.state == GateState.SATISFIED
+    assert res_plain.cache_key
+
+    res_none = evaluate_f5_gate(
+        phase="P2",
+        canonical_state_binding=PlainObj(),
+        pinned_guidance=None,
+        policy_version="P-1",
+        evaluator_version="EV-1",
+        evaluation_instant="2026-01-01T00:00:00Z",
+        caller_authority=None,
+    )
+    assert res_none.state == GateState.MISSING

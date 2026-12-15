@@ -321,3 +321,34 @@ def test_caller_authority_fails_closed():
 
     out_adapter = cache.evaluate_adapter_outcome("PASSED", caller_authority=bad_auth)
     assert out_adapter.state == GateState.MISSING
+
+
+def test_compute_gate_cache_key_without_nested_policy_version(sample_state_binding):
+    """Key computation works when canonical_state_binding omits policy_version."""
+    from sclass.product.gate_cache import compute_gate_cache_key
+
+    binding_no_pv = {k: v for k, v in sample_state_binding.items() if k != "policy_version"}
+    k1 = compute_gate_cache_key(
+        phase="P5",
+        canonical_state_binding=binding_no_pv,
+        task_ref="T-1",
+        spec_anchor_digest="sha256:" + "a" * 64,
+        input_digests=["sha256:" + "b" * 64],
+        pinned_guidance_digest="G1",
+        policy_version="2.0.0",
+        evaluator_version="1.0.0",
+        evaluation_instant="2026-11-07T12:00:00Z",
+    )
+    k2 = compute_gate_cache_key(
+        phase="P5",
+        canonical_state_binding=dict(binding_no_pv, policy_version="2.0.0"),
+        task_ref="T-1",
+        spec_anchor_digest="sha256:" + "a" * 64,
+        input_digests=["sha256:" + "b" * 64],
+        pinned_guidance_digest="G1",
+        policy_version="2.0.0",
+        evaluator_version="1.0.0",
+        evaluation_instant="2026-11-07T12:00:00Z",
+    )
+    assert isinstance(k1, str) and len(k1) > 0
+    assert k1 != k2

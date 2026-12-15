@@ -101,3 +101,14 @@ def test_gate_output_immutability():
         out.state = GateState.MISSING  # type: ignore[misc]
     with pytest.raises(FrozenInstanceError):
         out.must_id = "PD-001"  # type: ignore[misc]
+
+
+def test_require_sequence_field_allow_empty() -> None:
+    """Empty sequence is accepted only when allow_empty=True."""
+    from sclass.product.gate import require_sequence_field
+
+    assert require_sequence_field("PD-CH5-001", "items", [], allow_empty=True) is None
+    err = require_sequence_field("PD-CH5-001", "items", [], allow_empty=False)
+    assert err is not None
+    assert err.state == GateState.MISSING
+    assert err.must_id == "PD-CH5-001"

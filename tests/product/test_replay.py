@@ -204,3 +204,46 @@ def test_unified_evaluate_replay_gate_entrypoint():
         record_verifier=verifier65,
     )
     assert res65.state == GateState.SATISFIED
+
+
+def test_replay_malformed_and_fallback_dispatch_paths():
+    """Cover non-mapping inputs, invalid expected vocabulary, and key-based dispatch fallback."""
+    assert evaluate_ch2_064_replay_invalidation("bad", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    out_vocab = evaluate_ch2_065_lifecycle_proof(
+        {
+            "must_id": "PD-CH2-065",
+            "example_preconditions": {"k": "v"},
+            "bound_input_digests": ["D1"],
+            "expected_gate_output": "INVALID_TOKEN",
+            "evaluator_record_ref": "EVAL-1",
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert out_vocab.state == GateState.MISSING
+
+    assert evaluate_replay_gate("bad", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    assert (
+        evaluate_replay_gate(
+            {
+                "dependency_set_digest": "D1",
+                "earliest_affected_phase": "P1",
+                "replay_start_phase": "P1",
+            },
+            caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        ).state
+        == GateState.SATISFIED
+    )
+    assert (
+        evaluate_replay_gate(
+            {
+                "example_preconditions": {"k": "v"},
+                "bound_input_digests": ["D1"],
+                "expected_gate_output": "SATISFIED",
+                "evaluator_record_ref": "EVAL-1",
+            },
+            caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+            record_verifier=lambda r: {"evaluator_record_ref": r, "status": "VERIFIED", "gate_output": "SATISFIED"},
+        ).state
+        == GateState.SATISFIED
+    )
+    assert evaluate_replay_gate({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING

@@ -347,3 +347,36 @@ def test_p0b_composite_gate_fail_closed_no_authority():
     res = evaluate_p0b_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
     assert len(res.failures) == 6
+
+
+def test_p0b_composite_gate_short_circuits_per_invariant():
+    """Each invariant failure short-circuits evaluate_p0b_gate deterministically."""
+    base = {
+        "retry_budget_allocated": 3,
+        "retry_budget_consumed": 1,
+        "alternate_retry_path_active": False,
+        "is_p8_repair": False,
+        "trigger_type": "standard_progress",
+        "target_phase": "P0",
+        "model_done_claimed": False,
+        "admissible_evidence_present": True,
+        "kernel_evaluated_closure": True,
+        "external_run_green": True,
+        "bound_to_obligation_inputs": True,
+        "stack_pack_topology": STANDARD_LIFECYCLE_PHASES,
+        "waiver_requested": False,
+        "has_authorized_waiver_path": False,
+    }
+    cases = [
+        ({"is_p8_repair": True, "retry_budget_consumed": 5}, "PD-CH2-007"),
+        ({"trigger_type": "reentry_without_phase", "target_phase": None}, "PD-CH2-008"),
+        ({"model_done_claimed": True, "kernel_evaluated_closure": False}, "PD-CH2-009"),
+        ({"external_run_green": False}, "PD-CH2-010"),
+        ({"stack_pack_topology": ("P0", "P1")}, "PD-CH2-011"),
+        ({"waiver_requested": True, "has_authorized_waiver_path": False}, "PD-CH2-012"),
+    ]
+    for patch, expected_must in cases:
+        m = dict(base, **patch)
+        out = evaluate_p0b_gate(m, authority=AUTH)
+        assert out.state != GateState.SATISFIED
+        assert out.must_id == expected_must

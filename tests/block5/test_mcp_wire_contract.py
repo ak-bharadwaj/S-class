@@ -654,3 +654,85 @@ def test_wi121_three_musts_producers_positive_negative_and_twins(tmp_path: pathl
         assert v12_twin.state == GateState.MISSING
     finally:
         router.close()
+
+
+def test_wire_schemas_and_session_c11_validation_branches(tmp_path: pathlib.Path) -> None:
+    """Cover remaining request/response schema caps, detect_transport_authority_claim list recursion, and SessionRegistry validation."""
+    from sclass.guidance.provenance import StateBindingProvenance
+    from sclass.mcp.wire.session import SessionRegistry
+
+    # wire/session.py: list/tuple recursion in detect_transport_authority_claim (L47)
+    assert "phase_status" in (detect_transport_authority_claim([{"phase_status": "COMPLETE"}]) or "")
+
+    state, lineage = _make_canonical_state("ws-c11-sess")
+    from sclass.guidance.provenance import resolve_state_binding_provenance
+
+    prov_ok = resolve_state_binding_provenance(state, execution_generation=1, governing_budget_lineage_id=lineage.lineage_id)
+    prov_blocked = StateBindingProvenance(
+        status="BLOCKED",
+        workspace_id="ws-c11-sess",
+        reason_code="TEST_BLOCK",
+        detail="blocked",
+    )
+    reg = SessionRegistry()
+    with pytest.raises(ValueError, match="BLOCKED"):
+        reg.open_session(
+            principal_ref="human-dev-1",
+            task_ref="T1",
+            target_snapshot_ref="sha256:" + "1" * 64,
+            requested_capabilities=("status",),
+            provenance=prov_blocked,
+            pinned_skill_digests=("sha256:" + "2" * 64,),
+            pinned_pack_digests=("sha256:" + "3" * 64,),
+        )
+    with pytest.raises(ValueError, match="non-empty"):
+        reg.open_session(
+            principal_ref="human-dev-1",
+            task_ref="T1",
+            target_snapshot_ref="sha256:" + "1" * 64,
+            requested_capabilities=("status",),
+            provenance=prov_ok,
+            pinned_skill_digests=(),
+            pinned_pack_digests=("sha256:" + "3" * 64,),
+        )
+    with pytest.raises(ValueError, match="zero digest"):
+        reg.open_session(
+            principal_ref="human-dev-1",
+            task_ref="T1",
+            target_snapshot_ref="sha256:" + "0" * 64,
+            requested_capabilities=("status",),
+            provenance=prov_ok,
+            pinned_skill_digests=("sha256:" + "2" * 64,),
+            pinned_pack_digests=("sha256:" + "3" * 64,),
+        )
+    with pytest.raises(ValueError, match="canonical non-zero"):
+        reg.open_session(
+            principal_ref="human-dev-1",
+            task_ref="T1",
+            target_snapshot_ref="sha256:" + "1" * 64,
+            requested_capabilities=("status",),
+            provenance=prov_ok,
+            pinned_skill_digests=("not-a-digest",),
+            pinned_pack_digests=("sha256:" + "3" * 64,),
+        )
+    assert reg.get("missing-session") is None
+
+    # wire/schemas.py: non-mapping, unserializable, too many fields, invalid response schema & size cap
+    ok_map, code_map, _ = validate_wire_request("not-a-mapping")  # type: ignore[arg-type]
+    assert not ok_map and code_map == WireErrorCode.INVALID_REQUEST
+
+    ok_ser, code_ser, _ = validate_wire_request({"bad": object()})
+    assert not ok_ser and code_ser == WireErrorCode.INVALID_REQUEST
+
+    many_fields = {f"k{i}": i for i in range(60)}
+    ok_many, code_many, _ = validate_wire_request(many_fields)
+    assert not ok_many and code_many == WireErrorCode.INVALID_REQUEST
+
+    ok_rser, _ = validate_wire_response({"bad": object()})
+    assert not ok_rser
+
+    ok_rcap, _ = validate_wire_response({"ok": "x" * 200}, max_response_bytes=16)
+    assert not ok_rcap
+
+    ok_rschema, rmsg = validate_wire_response({"protocol_version": "1.0"})
+    assert not ok_rschema and "MCPResponseEnvelope violation" in rmsg

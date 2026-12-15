@@ -525,3 +525,95 @@ def test_envelope_requires_event_basis() -> None:
     assert res.state == GateState.MISSING
     assert res.must_id == "PD-F9-002"
 
+
+def test_metrics_dataclasses_validation_and_helpers_c11() -> None:
+    """Cover validation branches and optional fields across ObservationWindow, Stratum, Uncertainty, Metric, ProductMetricEnvelope, PairedMetric."""
+    from sclass.product.metrics import compute_metrics_vector_digest
+
+    with pytest.raises(ValueError):
+        ObservationWindow(start_event_ref="", end_event_ref="E2")
+    with pytest.raises(ValueError):
+        ObservationWindow(start_event_ref="E1", end_event_ref="")
+
+    with pytest.raises(ValueError):
+        Stratum(work_type="", lane="L")
+    with pytest.raises(ValueError):
+        Stratum(work_type="F", lane="")
+    with pytest.raises(ValueError):
+        Stratum(work_type="F", lane="L", language=" ")
+    st = Stratum(
+        work_type="FEATURE",
+        lane="STANDARD",
+        language="python",
+        repo_size_band="medium",
+        attack_class="NONE",
+    )
+    assert st.to_dict()["attack_class"] == "NONE"
+
+    with pytest.raises(ValueError):
+        Uncertainty(lower=0.1, upper=0.2, method="")
+    with pytest.raises(TypeError):
+        Uncertainty(lower=0.1, upper=0.2, confidence_level="not-a-num")  # type: ignore[arg-type]
+    assert Uncertainty(lower=0.1, upper=0.2, method="boot", confidence_level=0.95).to_dict()["method"] == "boot"
+    with pytest.raises(ValueError):
+        Uncertainty(lower=0.1, upper=0.2, confidence_level=1.5)
+
+    ow = ObservationWindow(start_event_ref="E1", end_event_ref="E2")
+    bad_metric_kwargs: list[dict[str, Any]] = [
+        {"metric_id": ""},
+        {"numerator": 1},
+        {"denominator": 1},
+        {"unit": ""},
+        {"observation_window": "bad"},
+        {"stratum": "bad"},
+        {"exclusions": ("",)},
+        {"uncertainty": "bad"},
+        {"state": "AVAILABLE"},
+        {"source_refs": ("",)},
+        {"authority_class": "PROJECTION"},
+        {"event_basis": 123},
+        {"pair_id": 123},
+    ]
+    for override in bad_metric_kwargs:
+        base: dict[str, Any] = {
+            "metric_id": "m",
+            "numerator": "1",
+            "denominator": "2",
+            "unit": "ratio",
+            "observation_window": ow,
+            "stratum": st,
+            "exclusions": (),
+            "uncertainty": None,
+            "state": MetricState.AVAILABLE,
+            "source_refs": (),
+            "authority_class": AuthorityClass.PROJECTION,
+            "event_basis": None,
+            "pair_id": None,
+        }
+        base.update(override)
+        with pytest.raises((ValueError, TypeError)):
+            Metric(**base)
+
+    m = Metric(
+        metric_id="m1",
+        numerator="1",
+        denominator="10",
+        unit="ratio",
+        observation_window=ow,
+        stratum=st,
+    )
+    assert m.to_dict() == m.to_metric_report_dict()
+    assert len(m.compute_digest()) == 64
+    assert len(compute_metrics_vector_digest([m])) == 64
+
+    rep = m.to_metric_report_dict()
+    with pytest.raises(ValueError):
+        ProductMetricEnvelope(envelope_version="", report=rep, event_basis="eb")
+    with pytest.raises(ValueError):
+        ProductMetricEnvelope(envelope_version="1.0", report=rep, event_basis="eb", pair_id=" ")
+    with pytest.raises(TypeError):
+        ProductMetricEnvelope(envelope_version="1.0", report=rep, event_basis="eb", window="bad")  # type: ignore[arg-type]
+
+    with pytest.raises(ValueError):
+        PairedMetric(pair_id="", metric_a=m, metric_b=m)
+

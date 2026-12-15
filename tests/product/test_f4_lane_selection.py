@@ -287,3 +287,49 @@ def test_f4_t7_exact_budget_triple():
     assert bt["max_assignments"] == 8192
     assert bt["adapter_resource_limits_class"] == "EVAL-LARGE"
     assert bt["interruption_budget"] == 2
+
+
+def test_f4_lane_comparisons_depth_and_micro_ineligibility():
+    """Cover Lane comparison operators, DepthLevel.level, record/replay_lane, and micro disqualifiers."""
+    from sclass.product.f4_lane_selection import DepthLevel, Lane, compute_lane, record_lane_escalation, replay_lane
+
+    # Lane rich comparisons vs Lane, str, and unsupported types
+    assert Lane.MICRO < "STANDARD"
+    assert Lane.MICRO <= Lane.MICRO and Lane.MICRO <= "STANDARD"
+    assert Lane.CRITICAL > Lane.STANDARD and Lane.CRITICAL > "STANDARD"
+    assert Lane.STANDARD >= Lane.STANDARD and Lane.CRITICAL >= "STANDARD"
+    assert (Lane.MICRO.__lt__(123)) is NotImplemented
+    assert (Lane.MICRO.__le__(123)) is NotImplemented
+    assert (Lane.MICRO.__gt__(123)) is NotImplemented
+    assert (Lane.MICRO.__ge__(123)) is NotImplemented
+    assert DepthLevel.D3.level == 3
+
+    # compute_lane with policy_floor + every micro disqualifier
+    assert compute_lane({"rollback_capability": True}, policy_floor="D2") == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "risk_tier": "HIGH"}) == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "failure_impact": "HIGH"}) == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "regulatory_sensitivity": "PII"}) == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "required_independence": "HIGH"}) == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "irreversibility": True}) == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "modules": 2}) == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "security_sensitivity": "AUTH"}) == Lane.STANDARD
+    assert compute_lane({"rollback_capability": True, "external_effects": {"external_systems": 1}}) == Lane.STANDARD
+
+    # record_lane_escalation and replay_lane fallback & match
+    rec = record_lane_escalation(5, "STANDARD", "CRITICAL", "security")
+    assert replay_lane(5, [rec]) == Lane.CRITICAL
+    assert replay_lane(99, [rec]) == Lane.STANDARD
+
+    # mismatch replayed_profile_revision fallback (L319), empty f1_required_representation (L356), bad budget_exhausted (L372)
+    assert evaluate_f4_lane_selection(
+        {"replayed_profile_revision": 2, "canonical_profile_revision": 1, "requested_lane": "STANDARD"},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    ).state == GateState.SATISFIED
+    assert evaluate_f4_lane_selection(
+        {"f1_required_representation": " ", "requested_lane": "STANDARD"},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    ).must_id == "PD-F4-003"
+    assert evaluate_f4_lane_selection(
+        {"budget_exhausted": "yes", "requested_lane": "STANDARD"},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    ).must_id == "PD-F4-004"

@@ -1539,3 +1539,35 @@ def test_repo_index_resolve_reference_unhashable_kind(unhashable_kind: Any) -> N
     assert repo.resolve_reference(unhashable_kind, "pkg.core:Target", post_delta=True) is False
 
 
+def test_claim_ledger_c11_remaining_branches() -> None:
+    """Cover ClaimRecord.from_dict non-mapping, non-mapping claim, empty evidence_refs completion, and composite dispatch."""
+    with pytest.raises(ValueError, match="Mapping"):
+        ClaimRecord.from_dict("not-a-mapping")  # type: ignore[arg-type]
+
+    assert evaluate_f7_claim(123).state == GateState.MISSING  # type: ignore[arg-type]
+
+    obl = InMemoryObligationClosureResolver({"OBL-1"})
+    ev = InMemoryKernelEvidenceResolver({"EV-1"})
+    out_empty_refs = evaluate_f7_claim(
+        {
+            "claim_id": "CL-COMP-EMPTY",
+            "type": "completion",
+            "subject": "OBL-1",
+            "evidence_refs": [],
+        },
+        evidence_resolver=ev,
+        obligation_resolver=obl,
+    )
+    assert out_empty_refs.state == GateState.MISSING
+    assert out_empty_refs.must_id == "PD-F7-002"
+
+    assert evaluate_f7_claim_ledger("bad").state == GateState.MISSING  # type: ignore[arg-type]
+    repo = InMemoryRepositoryIntelligenceIndex(pre_delta_symbols={"pkg.x"}, post_delta_overlay={"pkg.x"})
+    single_out = evaluate_f7_claim_ledger(
+        {"claim_id": "CL-1", "type": "reference", "reference_kind": "symbol", "subject": "pkg.x"},
+        repo_index=repo,
+    )
+    assert not isinstance(single_out, dict)
+    assert single_out.state == GateState.SATISFIED
+
+

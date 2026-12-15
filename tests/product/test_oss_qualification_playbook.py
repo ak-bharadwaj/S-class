@@ -177,3 +177,11 @@ class TestAggregateB6BGate:
         res = evaluate_b6_b_gate({}, authority=None)
         assert len(res) == 4
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_stack_pack_empty_adapters_and_blocked_checks(self):
+        res = evaluate_pd_ch6_013_stack_pack_adapters(
+            {"adapter_capability_families": {}, "explicitly_blocked_checks": []},
+            authority=AUTH,
+        )
+        assert res.state == GateState.MISSING
+        assert res.must_id == "PD-CH6-013"

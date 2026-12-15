@@ -26,3 +26,18 @@ def test_zero_digest_guard_fails_on_seeded_zero_dig(tmp_path: pathlib.Path) -> N
     ok, findings = verify_zero_digest_guard(tmp_path / "src" / "sclass", repo_root=tmp_path)
     assert ok is False
     assert any(f.status == "VIOLATION" and "bad_module.py" in f.rel_path for f in findings)
+
+
+def test_zero_digest_guard_nonexistent_root_and_sha_mismatch(tmp_path: pathlib.Path) -> None:
+    """Missing scan root returns empty; allowlisted rel_path with mismatched file hash fails."""
+    assert scan_zero_digests(tmp_path / "does_not_exist", repo_root=tmp_path) == []
+
+    fake_canon = tmp_path / "src" / "sclass" / "config" / "canonical.py"
+    fake_canon.parent.mkdir(parents=True, exist_ok=True)
+    fake_canon.write_text('if not allow_zero and cleaned == "0" * 64:\n    pass\n', encoding="utf-8")
+
+    ok, findings = verify_zero_digest_guard(tmp_path / "src" / "sclass", repo_root=tmp_path)
+    assert ok is False
+    assert any(
+        f.status == "VIOLATION" and "SHA-256 mismatch" in f.reason for f in findings
+    )

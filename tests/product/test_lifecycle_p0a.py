@@ -317,3 +317,10 @@ def test_p0a_composite_gate():
     res = evaluate_p0a_gate(payloads, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert len(res) == 6
     assert all(g.state == GateState.SATISFIED for g in res.values())
+
+
+def test_p0a_composite_gate_missing_section():
+    """Omitting a MUST section yields MISSING[mid] for that entry."""
+    res = evaluate_p0a_gate({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert len(res) == 6
+    assert all(g.state == GateState.MISSING for g in res.values())

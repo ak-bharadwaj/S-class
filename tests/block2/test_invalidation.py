@@ -145,3 +145,19 @@ def test_stale_reuse_mutant_killed() -> None:
     # On the mutant graph: mg.get_valid_result('C') is NOT None (FAILS, mutant KILLED).
     with pytest.raises(AssertionError):
         assert mg.get_valid_result("C") is None
+
+
+def test_invalidation_idempotent_update_and_revalidation_paths() -> None:
+    """Cover redundant update_identity no-op and attempt_later_phase_revalidate branches."""
+    g = MonotonicInvalidationGraph(["P0", "P1"], [("P0", "P1")], phase_order={"P0": 0, "P1": 1})
+    assert g.update_identity("P0", "d0") == {"P0", "P1"}
+
+    # Stale target when caller is same/earlier phase hits get_valid_result -> MISSING
+    miss = g.attempt_later_phase_revalidate("P0", "P0")
+    assert miss.state == GateState.MISSING
+
+    # After incremental evaluation, fresh target returns cached SATISFIED and repeat update is a no-op
+    g.evaluate_incremental(_eval_node)
+    assert g.update_identity("P0", "d0") == set()
+    fresh = g.attempt_later_phase_revalidate("P0", "P0")
+    assert fresh.state == GateState.SATISFIED

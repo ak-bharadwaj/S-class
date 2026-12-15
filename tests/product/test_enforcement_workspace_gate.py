@@ -244,3 +244,17 @@ class TestAggregateB5Gate:
         res = evaluate_b5_gate({}, authority=None)
         assert len(res) == 6
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_ch8_013_invalid_second_ledger_type_and_non_mapping_aggregate(self):
+        res = evaluate_pd_ch8_013_budget_exhaustion_ledger(
+            False,
+            False,
+            authoritative_host_cost=True,
+            second_ledger_active="not-a-bool",  # type: ignore[arg-type]
+            authority=AUTH,
+        )
+        assert res.state == GateState.MISSING
+        assert res.must_id == "PD-CH8-013"
+        out = evaluate_b5_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
+        assert len(out) == 6
+        assert all(v.state == GateState.MISSING for v in out.values())

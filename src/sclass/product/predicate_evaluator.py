@@ -78,7 +78,7 @@ class EvaluationOutcome(str, enum.Enum):
 from sclass.product.gate import GateOutput, GateState, require_bool_field
 
 from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
-"""Enforces closed-set caller authority boundary across F2 predicate evaluation."""
+# Enforces closed-set caller authority boundary across F2 predicate evaluation.
 
 
 # -----------------------------------------------------------------------------

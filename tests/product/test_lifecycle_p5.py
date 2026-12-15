@@ -303,3 +303,44 @@ def test_p5_composite_gate_fail_closed_no_authority():
     res = evaluate_p5_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
     assert len(res.failures) == 6
+
+
+def test_p5_qualified_adapters_override_and_short_circuits():
+    """Cover explicit qualified_adapters set and evaluate_p5_gate short-circuit paths."""
+    assert (
+        evaluate_pd_ch2_036_adapter_qualification(
+            "custom-ad", is_f10_qualified=True, qualified_adapters={"custom-ad"}, authority=AUTH
+        ).state
+        == GateState.SATISFIED
+    )
+    base = {
+        "test_delta_seq": 1,
+        "impl_delta_seq": 2,
+        "adapter_qualified": True,
+        "run_failed_designed_test": True,
+        "failure_class": "AssertionError",
+        "designed_class": "AssertionError",
+        "is_executable_f1_f2": True,
+        "finite_domain": True,
+        "is_prose_only": False,
+        "adapter_name": "pytest-sclass",
+        "primary_test_digest": "sha256:t1",
+        "bound_test_input_set": {"t1.py": "sha256:t1"},
+        "adapter_structured_result": {"failed_test": "t", "failure_reason": "f"},
+        "designed_test_tuple": ("t", "f"),
+    }
+    cases = [
+        ({"test_delta_seq": 5}, "PD-CH2-033"),
+        ({"run_failed_designed_test": False}, "PD-CH2-034"),
+        ({"is_prose_only": True}, "PD-CH2-035"),
+        ({"adapter_name": "unqualified-tool", "adapter_qualified": False}, "PD-CH2-036"),
+        ({"primary_test_digest": "sha256:other"}, "PD-CH2-046"),
+        ({"failure_class": "Other"}, "PD-CH2-034"),
+    ]
+    with use_test_only_qualified_registry():
+        for patch, _must in cases:
+            out = evaluate_p5_gate(dict(base, **patch), authority=AUTH)
+            assert out.state != GateState.SATISFIED
+        out_047 = evaluate_p5_gate(dict(base, designed_test_tuple=("t", "mismatch")), authority=AUTH)
+        assert out_047.state != GateState.SATISFIED
+        assert out_047.must_id == "PD-CH2-047"

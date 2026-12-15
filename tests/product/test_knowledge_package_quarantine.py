@@ -270,3 +270,13 @@ class TestAggregateB6AGate:
         res = evaluate_b6_a_gate({}, authority=AUTH)
         assert len(res) == 6
         assert all(out.state == GateState.MISSING for out in res.values())
+
+    def test_quarantined_only_and_non_mapping_aggregate(self):
+        res = evaluate_pd_ch6_010_quarantine_conditions(
+            False, False, False, False, quarantined=True, authority=AUTH
+        )
+        assert res.state == GateState.MISSING
+        assert res.must_id == "PD-CH6-010"
+        agg = evaluate_b6_a_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
+        assert len(agg) == 6
+        assert all(v.state == GateState.MISSING for v in agg.values())

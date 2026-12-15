@@ -227,3 +227,28 @@ def test_p3b_composite_gate_fail_closed_no_authority():
     res = evaluate_p3b_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
     assert len(res.failures) == 6
+
+
+def test_p3b_composite_gate_short_circuits_per_invariant():
+    """Each invariant failure short-circuits evaluate_p3b_gate."""
+    base = {
+        "invariants": [{"name": "I1", "fragment": "EQUATIONAL_EQUALITY", "supported": True}],
+        "constraints": [{"id": "C1", "relationship": "R", "cardinality": "1"}],
+        "change_surface_boundaries": ["B1"],
+        "dependency_edges": [("B1", "B2")],
+        "data_flows": [{"id": "F1", "source": "S", "destination": "D", "contract": "K", "transformation": "T"}],
+        "interfaces": [{"name": "If1", "signature_type": "T1", "domain_contract_type": "T1"}],
+        "has_unknown_contradiction": False,
+    }
+    cases = [
+        ({"invariants": [{"name": "I1", "fragment": "UNSUPPORTED_FRAGMENT", "supported": False, "claimed_pass": True}]}, "PD-CH2-020"),
+        ({"constraints": [{"id": "C1", "relationship": None}]}, "PD-CH2-021"),
+        ({"change_surface_boundaries": ["B1", "B2", "UNCOVERED"]}, "PD-CH2-022"),
+        ({"data_flows": [{"id": "F1"}]}, "PD-CH2-023"),
+        ({"interfaces": [{"name": "If1", "signature_type": "T1", "domain_contract_type": "T2"}]}, "PD-CH2-024"),
+        ({"has_unknown_contradiction": True}, "PD-CH2-025"),
+    ]
+    for patch, expected_must in cases:
+        out = evaluate_p3b_gate(dict(base, **patch), authority=AUTH)
+        assert out.state != GateState.SATISFIED
+        assert out.must_id == expected_must

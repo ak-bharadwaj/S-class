@@ -336,3 +336,82 @@ def test_architecture_governance_public_gate_rejects_on_single_violation():
     gate_out = evaluate_architecture_governance_gate(items, authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert gate_out.state == GateState.MISSING
     assert gate_out.must_id == "PD-CH1-002"
+
+
+def test_architecture_governance_all_defensive_and_branch_paths():
+    """Cover remaining forbidden role/responsibility, non-mapping evidence, and dispatch checks."""
+    # L117, L129: forbidden role & forbidden responsibility
+    assert (
+        evaluate_pd_ch1_001_control_plane_thesis(
+            {
+                "component_role": "ide",
+                "responsibilities": [],
+                "owns_ide_semantics": False,
+                "owns_model_semantics": False,
+                "owns_worker_semantics": False,
+            },
+            authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        ).state
+        == GateState.MISSING
+    )
+    assert (
+        evaluate_pd_ch1_001_control_plane_thesis(
+            {
+                "component_role": "control_plane",
+                "responsibilities": ["ide"],
+                "owns_ide_semantics": False,
+                "owns_model_semantics": False,
+                "owns_worker_semantics": False,
+            },
+            authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        ).state
+        == GateState.MISSING
+    )
+    # L148, L179, L198, L206, L222-223, L237, L256, L291, L345, L359
+    assert evaluate_pd_ch1_002_frozen_package_subordination("bad", authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    assert (
+        evaluate_pd_ch1_002_frozen_package_subordination(
+            {
+                "subordinate_to_frozen_package": True,
+                "conflicts_with_kernel": False,
+                "overrides_kernel_predicate": False,
+                "shadows_canonical_semantics": True,
+            },
+            authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        ).state
+        == GateState.MISSING
+    )
+    assert evaluate_pd_ch1_004_concept_classification("bad", authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    assert (
+        evaluate_pd_ch1_004_concept_classification(
+            {"concept_name": "C1", "is_kernel_canonical": True},
+            authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        ).state
+        == GateState.MISSING
+    )
+    assert (
+        evaluate_pd_ch1_004_concept_classification(
+            {
+                "concept_name": "C1",
+                "is_kernel_canonical": False,
+                "presented_as_kernel_type": False,
+                "classification": "INVALID_CLASS",
+            },
+            authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        ).state
+        == GateState.MISSING
+    )
+    assert evaluate_pd_ch1_005_authority_class_declaration("bad", authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    assert evaluate_pd_ch1_006_namespace_authority_isolation("bad", authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    assert evaluate_pd_ch1_007_v1_authority_floor_preservation("bad", authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[arg-type]
+    assert (
+        evaluate_pd_ch1_007_v1_authority_floor_preservation(
+            {"removes_mandatory_control": False, "relaxes_evidence_floor": True},
+            authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        ).state
+        == GateState.MISSING
+    )
+    # L402, L415, L418
+    assert evaluate_architecture_governance_gate([], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+    assert evaluate_architecture_governance_gate(["bad"], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING  # type: ignore[list-item]
+    assert evaluate_architecture_governance_gate([{"must_id": "UNKNOWN"}], authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING

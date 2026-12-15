@@ -270,3 +270,18 @@ def test_evaluate_b4_d_gate_aggregate():
     assert len(gate_out) == 6
     for m_id, res in gate_out.items():
         assert res.state == GateState.SATISFIED
+
+
+def test_ch3_010_standard_flow_and_non_mapping_aggregate():
+    out = evaluate_pd_ch3_010_flow_baseline_binding(
+        "STANDARD",
+        None,
+        rollback_inputs_bound=True,
+        verification_inputs_bound=True,
+        authority=AUTH,
+    )
+    assert out.state == GateState.SATISFIED
+    assert out.must_id == "PD-CH3-010"
+    agg = evaluate_b4_d_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
+    assert len(agg) == 6
+    assert all(v.state == GateState.MISSING for v in agg.values())

@@ -370,3 +370,24 @@ def test_unified_evaluate_p11_gate_dispatch():
     }
     res = evaluate_p11_gate(payload, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert res.state == GateState.SATISFIED
+
+
+def test_p11_cleared_blockers_and_gate_error_paths():
+    """Cover open_blockers cleared_by_agent and evaluate_p11_gate error branches."""
+    out_cleared = evaluate_pd_ch2_063_question_budget(
+        {
+            "must_id": "PD-CH2-063",
+            "question_budget": 5,
+            "questions_asked": 5,
+            "open_blockers_digest": "cleared_by_agent",
+            "treated_as_complete": False,
+        },
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert out_cleared.state == GateState.MISSING
+    assert out_cleared.must_id == "PD-CH2-063"
+
+    assert evaluate_p11_gate({"must_id": "PD-CH2-054"}, caller_authority="AGENT").state == GateState.MISSING
+    unknown = evaluate_p11_gate({"must_id": "UNKNOWN-MUST"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert unknown.state == GateState.MISSING
+    assert unknown.must_id == "PD-CH2-054"

@@ -193,3 +193,22 @@ def test_golden_bytes_mismatch_fails_closed():
     res = evaluate_f8_step_pack(payload, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert res.state == GateState.MISSING
     assert res.must_id == "PD-F8-004"
+
+
+def test_compile_step_pack_with_truncation_and_empty_payload():
+    """Cover context_items truncation in compile_step_pack and empty-payload rejection."""
+    pack = compile_step_pack(
+        phase="P5",
+        task_ref="TASK-1",
+        canonical_state_binding="SB-99",
+        pinned_skills=["SK-1"],
+        context_budget_bytes=20,
+        context_items=["A", "B"],
+        item_bytes={"A": 15, "B": 15},
+        precedence={"A": 1, "B": 2},
+    )
+    assert pack.selected_context_items == ("A",)
+
+    empty_res = evaluate_f8_step_pack({}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert empty_res.state == GateState.MISSING
+    assert empty_res.must_id == "PD-F8-001"

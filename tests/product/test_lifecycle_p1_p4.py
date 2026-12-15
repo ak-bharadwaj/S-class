@@ -309,3 +309,31 @@ def test_p1_p4_composite_gate_fail_closed_no_authority():
     res = evaluate_p1_p4_gate(manifest, authority=None)
     assert res.state == GateState.MISSING
     assert len(res.failures) == 5
+
+
+def test_p1_p4_composite_gate_short_circuits_per_invariant():
+    """Each invariant failure short-circuits evaluate_p1_p4_gate."""
+    base = {
+        "target_snapshot_resolved": True,
+        "index_coverage_ratio": 1.0,
+        "high_impact_unknowns_resolved": True,
+        "skills_resolved": True,
+        "pinned_skill_digests": ["sha256:123"],
+        "policy_floor_respected": True,
+        "lane_type": "MICRO",
+        "task_units": 3,
+        "task_count": 2,
+        "graph_edges": {"T1": ["T2"], "T2": []},
+        "tasks": [{"task_id": "T1", "declared_write_set": {"fileA.py"}}],
+    }
+    cases = [
+        ({"target_snapshot_resolved": False}, "PD-CH2-056"),
+        ({"policy_floor_respected": False}, "PD-CH2-057"),
+        ({"task_units": 99}, "PD-CH2-029"),
+        ({"graph_edges": {"T1": ["T2"], "T2": ["T1"]}}, "PD-CH2-031"),
+        ({"tasks": [{"task_id": "T1", "declared_write_set": None}]}, "PD-CH2-032"),
+    ]
+    for patch, expected_must in cases:
+        out = evaluate_p1_p4_gate(dict(base, **patch), authority=AUTH)
+        assert out.state != GateState.SATISFIED
+        assert out.must_id == expected_must

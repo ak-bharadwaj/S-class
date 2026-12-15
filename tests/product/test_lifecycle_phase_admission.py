@@ -364,3 +364,9 @@ def test_evaluate_b4_c_gate_aggregate():
     assert len(gate_out) == 6
     for m_id, res in gate_out.items():
         assert res.state == GateState.SATISFIED
+
+
+def test_evaluate_b4_c_gate_non_mapping_payload():
+    agg = evaluate_b4_c_gate("not-a-mapping", authority=AUTH)  # type: ignore[arg-type]
+    assert len(agg) == 6
+    assert all(v.state == GateState.MISSING for v in agg.values())

@@ -12,7 +12,7 @@ import os
 import pathlib
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from sclass.config.canonical import canonical_json_str, compute_sha256_json
+from sclass.config.canonical import compute_sha256_json
 from sclass.product.gate import GateOutput
 from sclass.product.registry import RegistryAuthority, evaluate, list_musts
 
@@ -23,10 +23,6 @@ class AuditBundleTamperError(ValueError):
 
 class AuditBundleReconstructionError(ValueError):
     """Raised when an audit export bundle is missing required gate inputs/outputs."""
-
-
-def _canonical_json(obj: Any) -> str:
-    return canonical_json_str(obj, default_str=True)
 
 
 def _compute_bundle_sha256(bundle_without_hash: Mapping[str, Any]) -> str:

@@ -244,3 +244,35 @@ def test_p3c_p8_p10_composite_gate_fail_closed_no_authority():
     manifest = {}
     res = evaluate_p3c_p8_p10_gate(manifest, authority=None)
     assert str(res) == "MISSING[PD-CH2-026]"
+
+
+def test_p3c_p8_p10_short_circuits_and_release_state_property():
+    """Cover ReleaseEvaluationOutput.state property and composite short-circuit exits."""
+    denied = evaluate_pd_ch2_053_p10_kernel_release_evaluation("DENIED", False, authority=AUTH)
+    assert denied.state == "DENIED"
+
+    incomplete = evaluate_p3c_p8_p10_gate({"adr_sources": []}, authority=AUTH)
+    assert incomplete.state == GateState.MISSING
+
+    base = {
+        "adr_sources": [{"id": "A1", "digest": "sha256:1", "lint_passed": True, "is_stale": False}],
+        "must_ids": ["PD-1", "PD-2"],
+        "retry_budget_remaining": 3,
+        "earliest_affected_phase": "P2",
+        "routed_phase": "P2",
+        "required_p7_tasks": ["P7-1"],
+        "aggregated_p7_tasks": ["P7-1"],
+        "open_mandatory_findings": [],
+        "kernel_release_evaluation": "ALLOW",
+        "product_checks_pass": True,
+    }
+    cases = [
+        ({"adr_sources": [{"id": "ADR-1", "digest": None, "lint_passed": False}]}, GateState.MISSING),
+        ({"must_ids": ["PD-1", "PD-1"]}, GateState.MISSING),
+        ({"retry_budget_remaining": 0, "routed_phase": "P5"}, GateState.BLOCKED_ON_HUMAN),
+        ({"aggregated_p7_tasks": []}, GateState.MISSING),
+        ({"kernel_release_evaluation": "DENIED", "product_checks_pass": False}, "DENIED"),
+    ]
+    for patch, expected_state in cases:
+        out = evaluate_p3c_p8_p10_gate(dict(base, **patch), authority=AUTH)
+        assert out.state == expected_state
