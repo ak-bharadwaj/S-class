@@ -1,0 +1,14 @@
+=== M2/N2 ZERO-DIGEST SUBSTITUTION SCAN V2 ===
+MUSTS_HAPPY=195 MUSTS_SCANNED_SHAPE=21
+KEYNAME_MUSTS=51 KEYNAME_FIELDS=78 | UNION_MUSTS=52 UNION_FIELDS=94
+SHAPE_ZERO_SUBS=41 REJECTED=41 EXEMPT=0 ACCEPTED=0
+UNION_ZERO_SUBS=94 REJECTED=94 EXEMPT=0 ACCEPTED=0
+ZERO_IN_LIST_SUBS=15 REJECTED=15 EXEMPT=0 ACCEPTED=0
+TYPE_CONFUSED_SUBS=410 REJECTED=410 EXEMPT=0 ACCEPTED=0 BY_VARIANT={'int_0': 0, 'bytes_empty': 0, 'none': 0, 'sha256_63hex': 0, 'uppercase_hex': 0, 'bytes_zero32': 0, 'bytearray_zero32': 0, 'bytes_ascii_zero64': 0, 'bytes_sha256_zero64': 0, 'str_subclass_zero': 0}
+EMPTY_OR_NONE_ACCEPTED=6 UNJUSTIFIED=0
+  EMPTY_OR_NONE: must_id=PD-CH2-054 path=digest_binding variant=empty_str inert=True orig='sha256:bind'
+  EMPTY_OR_NONE: must_id=PD-CH2-054 path=digest_binding variant=none inert=True orig='sha256:bind'
+  EMPTY_OR_NONE: must_id=PD-CH2-060 path=flow_definition_digest variant=empty_str inert=True orig='FLOW-DEF-01'
+  EMPTY_OR_NONE: must_id=PD-CH2-060 path=flow_definition_digest variant=none inert=True orig='FLOW-DEF-01'
+  EMPTY_OR_NONE: must_id=PD-CH2-063 path=open_blockers_digest variant=empty_str inert=True orig='DIGEST-BLOCKERS-01'
+  EMPTY_OR_NONE: must_id=PD-CH2-063 path=open_blockers_digest variant=none inert=True orig='DIGEST-BLOCKERS-01'

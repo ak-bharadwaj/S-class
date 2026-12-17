@@ -1,0 +1,104 @@
+Pass 2 worker SURVIVED loads: [128, 128, 127, 127] (total=510)
+Completed in 1055.6s
+TOTAL conditions: killed_pass1=393, killed_pass2=183, STILL_SURVIVED=327, syntax_skip=0
+  SURVIVED ['PD-CH3-015'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_015_artifact_binding_integrity#L120 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH3-016'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_016_spec_anchor_resolution#L169 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH3-016'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_016_spec_anchor_resolution#L184 -> type(file_length_lines) is not int
+  SURVIVED ['PD-CH3-017'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_017_predicate_measurable_thresholds#L238 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH3-018'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_018_clarification_authorized_outcome#L300 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH3-018'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_018_clarification_authorized_outcome#L323 -> is_model_inference or is_silent
+  SURVIVED ['PD-CH3-020'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_020_spec_change_replay_point#L353 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH3-020'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_020_spec_change_replay_point#L360 -> err := ( require_str_field("PD-CH3-020", "spec_anchor_digest", spec_anchor_digest) or require_str_field("PD-CH3-020", "earliest_replay_phase", earliest_replay_phase) )
+  SURVIVED ['PD-CH3-020'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_020_spec_change_replay_point#L367 -> not isinstance(affected_evidence_digests, Sequence) or isinstance(affected_evidence_digests, (str, bytes)) or not affected_evidence_digests
+  SURVIVED ['PD-F10-007'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_f10_007_differential_detection#L68 -> canonical_semantics_primary is None or canonical_semantics_secondary is None
+  SURVIVED ['PD-F10-007'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_f10_007_differential_detection#L84 -> not isinstance(evidence_bindings_primary, (Mapping, list, tuple)) or not evidence_bindings_primary
+  SURVIVED ['PD-F10-007'] src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_f10_007_differential_detection#L90 -> not isinstance(evidence_bindings_secondary, (Mapping, list, tuple)) or not evidence_bindings_secondary
+  SURVIVED ['PD-F10-001'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_001_contract_invocation#L88 -> type(category) is not str
+  SURVIVED ['PD-F10-001'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_001_contract_invocation#L111 -> rec_cat in EXTENSION_CATEGORIES
+  SURVIVED ['PD-F10-001'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_001_contract_invocation#L117 -> type(rec_cat) is not str or rec_cat != category
+  SURVIVED ['PD-F10-001'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_001_contract_invocation#L131 -> adapter_record.get("self_attested") is True
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L166 -> adapter.get("self_attested") is True
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L174 -> type(qref) is not str or not qref.strip()
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L182 -> not isinstance(raw_fields, (list, tuple, set, frozenset))
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L198 -> type(ident) is not str or not ident.strip() or ident.strip() == "0" * 64
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L205 -> "schemas" in adapter
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L207 -> not isinstance(schemas, Mapping) or not schemas.get("input_schema") or not schemas.get("output_schema")
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L214 -> conformance_report is not None
+  SURVIVED ['PD-F10-002'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_002_usable_adapter_binding#L215 -> not isinstance(conformance_report, Mapping) or conformance_report.get("verdict") != "QUALIFIED"
+  SURVIVED ['PD-F10-003'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_003_adapter_registration_authority#L248 -> type(actor) is not str or not actor.strip() or type(operation) is not str or not operation.strip()
+  SURVIVED ['PD-F10-003'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_003_adapter_registration_authority#L255 -> actor.strip().lower().startswith("agent")
+  SURVIVED ['PD-F10-003'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_003_adapter_registration_authority#L262 -> canonical_write_authorized is not None and type(canonical_write_authorized) is not bool
+  SURVIVED ['PD-F10-003'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_003_adapter_registration_authority#L269 -> canonical_write_authorized is False
+  SURVIVED ['PD-F10-003'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_003_adapter_registration_authority#L283 -> approval_set is None
+  SURVIVED ['PD-F10-004'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_004_execution_gate_enforcement#L321 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-F10-004'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_004_execution_gate_enforcement#L352 -> not limits_ok
+  SURVIVED ['PD-F10-004'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_004_execution_gate_enforcement#L366 -> resource_usage is not None
+  SURVIVED ['PD-F10-004'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_004_execution_gate_enforcement#L367 -> not isinstance(resource_usage, Mapping)
+  SURVIVED ['PD-F10-005'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_005_qualification_matrix#L400 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-F10-005'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_005_qualification_matrix#L432 -> conformance_report is not None
+  SURVIVED ['PD-F10-005'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_005_qualification_matrix#L435 -> not isinstance(conformance_report, Mapping) or conformance_report.get("verdict") != "QUALIFIED"
+  SURVIVED ['PD-F10-005'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_005_qualification_matrix#L452 -> conformance_report.get("report_digest") != expected_digest
+  SURVIVED ['PD-F10-006'] src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_006_independent_verification#L497 -> type(primary_verifier) is str and primary_verifier.strip() == qualified_independent_verifier.strip()
+  SURVIVED ['PD-CH1-001'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_001_control_plane_thesis#L83 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH1-001'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_001_control_plane_thesis#L101 -> owns_model_semantics is not False
+  SURVIVED ['PD-CH1-001'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_001_control_plane_thesis#L107 -> owns_worker_semantics is not False
+  SURVIVED ['PD-CH1-001'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_001_control_plane_thesis#L114 -> component_role is not None
+  SURVIVED ['PD-CH1-001'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_001_control_plane_thesis#L116 -> norm_role in FORBIDDEN_CONTROL_PLANE_RESPONSIBILITIES
+  SURVIVED ['PD-CH1-001'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_001_control_plane_thesis#L128 -> norm_r in FORBIDDEN_CONTROL_PLANE_RESPONSIBILITIES
+  SURVIVED ['PD-CH1-002'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_002_frozen_package_subordination#L144 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH1-002'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_002_frozen_package_subordination#L147 -> not isinstance(evidence, Mapping)
+  SURVIVED ['PD-CH1-002'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_002_frozen_package_subordination#L151 -> subordinate is None
+  SURVIVED ['PD-CH1-002'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_002_frozen_package_subordination#L170 -> overrides_kernel_predicate is not False
+  SURVIVED ['PD-CH1-002'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_002_frozen_package_subordination#L178 -> shadows_canonical_semantics
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L194 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L197 -> not isinstance(evidence, Mapping)
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L201 -> not concept_name or not isinstance(concept_name, str)
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L205 -> is_kernel_canonical
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L221 -> classifications is None and "classification" in evidence
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L225 -> not isinstance(classifications, (list, tuple, set, frozenset))
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L228 -> len(classifications) != 1
+  SURVIVED ['PD-CH1-004'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_004_concept_classification#L236 -> str(chosen_class) not in PRODUCT_AUTHORITY_TAXONOMY
+  SURVIVED ['PD-CH1-005'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_005_authority_class_declaration#L255 -> not isinstance(evidence, Mapping)
+  SURVIVED ['PD-CH1-005'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_005_authority_class_declaration#L259 -> authority_class is None
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L287 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L290 -> not isinstance(evidence, Mapping)
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L296 -> defines_cross_namespace_authority is not False
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L304 -> cross_namespace_redefinition
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L311 -> source_namespace is not None and target_namespace is not None
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L312 -> source_namespace != target_namespace and evidence.get("asserts_authority_over_target", False)
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L319 -> "isolation_enforced" not in evidence
+  SURVIVED ['PD-CH1-006'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_006_namespace_authority_isolation#L329 -> not isolation_enforced
+  SURVIVED ['PD-CH1-007'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_007_v1_authority_floor_preservation#L341 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH1-007'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_007_v1_authority_floor_preservation#L344 -> not isinstance(evidence, Mapping)
+  SURVIVED ['PD-CH1-007'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_007_v1_authority_floor_preservation#L348 -> removes_mandatory_control is not False
+  SURVIVED ['PD-CH1-007'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_007_v1_authority_floor_preservation#L358 -> relaxes_evidence_floor or lowers_security_floor
+  SURVIVED ['PD-CH1-007'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_007_v1_authority_floor_preservation#L366 -> work_type is None or str(work_type).upper() not in PERMITTED_V1_WORK_TYPES
+  SURVIVED ['PD-CH1-007'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_007_v1_authority_floor_preservation#L374 -> domain is None or str(domain) not in PERMITTED_V1_DOMAINS
+  SURVIVED ['PD-CH1-007'] src/sclass/product/architecture_governance.py:evaluate_pd_ch1_007_v1_authority_floor_preservation#L382 -> mandatory_controls_preserved is not True
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L430 -> not artifact and not (independent_verifier_result or confirmed_artifact or structural_diff_procedure or authoritative_approval)
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L451 -> not isinstance(art, dict)
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L521 -> ">" in norm_pred and "<" in norm_pred and "AND" in norm_pred
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L544 -> confirmed is not None and proposed is not None
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L545 -> confirmed != proposed
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L546 -> diff_proc is None
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L547 -> not valid_approval
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L550 -> callable(diff_proc)
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L558 -> is_weakening
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L559 -> not valid_approval
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L576 -> structural_diff_procedure is None or not callable(structural_diff_procedure)
+  SURVIVED ['PD-F1-001', 'PD-F1-002', 'PD-F1-003', 'PD-F1-004', 'PD-F1-005'] src/sclass/product/artifacts.py:evaluate_f1_representation#L587 -> _detect_predicate_weakening(confirmed, proposed)
+  SURVIVED ['PD-F7-001', 'PD-F7-002', 'PD-F7-003', 'PD-F7-004', 'PD-F7-005'] src/sclass/product/claim_ledger.py:evaluate_f7_claim#L310 -> not isinstance(claim_or_spec, (ClaimRecord, Mapping))
+  SURVIVED ['PD-F7-001', 'PD-F7-002', 'PD-F7-003', 'PD-F7-004', 'PD-F7-005'] src/sclass/product/claim_ledger.py:evaluate_f7_claim#L435 -> not evidence_refs
+  SURVIVED ['PD-CH4-008'] src/sclass/product/context_resume_threats.py:evaluate_pd_ch4_008_threat_matrix_containment#L90 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH8-008'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_008_prevention_boundary#L39 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH8-008'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_008_prevention_boundary#L46 -> is_native_ide_activity is not False
+  SURVIVED ['PD-CH8-009'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_009_workspace_promotion#L82 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH8-010'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_010_out_of_band_edits#L118 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH8-011'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_011_parallel_work_serialization#L161 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH8-012'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_012_repository_intelligence#L205 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH8-012'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_012_repository_intelligence#L212 -> unresolved_symbol_present is not False
+  SURVIVED ['PD-CH8-013'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_013_budget_exhaustion_ledger#L249 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH8-013'] src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_013_budget_exhaustion_ledger#L270 -> err := ( require_bool_field("PD-CH8-013", "second_ledger_active", second_ledger_active) or require_bool_field("PD-CH8-013", "model_reported_only_cost", model_reported_only_cost) )
+  SURVIVED ['PD-CH10-007'] src/sclass/product/erratum_issue_registry.py:evaluate_pd_ch10_007_master_cross_links#L136 -> authority != QUALIFIED_EVALUATOR_BOUNDARY
+  SURVIVED ['PD-CH10-007'] src/sclass/product/erratum_issue_registry.py:evaluate_pd_ch10_007_master_cross_links#L143 -> unknown_references_present is not False
+  ... (+227 more survived)

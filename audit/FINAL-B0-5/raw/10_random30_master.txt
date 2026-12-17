@@ -1,0 +1,73 @@
+Seed=20261217, Master active IDs=195, Sampled=35
+
+=== RANDOM 35-MUST INDEPENDENT RE-DERIVATION FROM MASTER ===
+ 1. PD-CH2-010  | Master L1329: A green external run MUST be treated only as run evidence bound to its inputs, not as completion by itself.
+    Evaluator : src/sclass/product/lifecycle_p0b.py:evaluate_pd_ch2_010_green_external_run_evidence#L166 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+ 2. PD-F10-001  | Master L1020: Executable-spec tooling MUST be invoked only through a declared F10 adapter contract and category.
+    Evaluator : src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_001_contract_invocation#L61 | ifs=10 | happy=SATISFIED empty_dict=MISSING
+ 3. PD-CH3-017  | Master L3024: Mechanical spec-quality predicates MUST use explicit measurable thresholds bound to the policy digest (an unbound or edited threshold is MISSING; weakening goes
+    Evaluator : src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_017_predicate_measurable_thresholds#L226 | ifs=6 | happy=SATISFIED empty_dict=MISSING
+ 4. PD-CH5-006  | Master L3642: Every generated check ID MUST originate from phase sub-check tables under the F5 registry rule.
+    Evaluator : src/sclass/product/registry_adapters.py:evaluate_pd_ch5_006#L253 | ifs=2 | happy=SATISFIED empty_dict=MISSING
+ 5. PD-CH2-001  | Master L1314: Every work type MUST execute as a projection of the same P0–P11 lifecycle.
+    Evaluator : src/sclass/product/lifecycle_p0a.py:evaluate_pd_ch2_001_single_lifecycle#L52 | ifs=6 | happy=SATISFIED empty_dict=MISSING
+ 6. PD-CH3-002  | Master L3180: Normative requirements MUST have testable acceptance links, explicit non-goals, and no unresolved normative placeholders.
+    Evaluator : src/sclass/product/lifecycle_phase_admission.py:evaluate_pd_ch3_002_normative_requirements_completeness#L105 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+ 7. PD-CH4-016  | Master L3408: Independence claims MUST name distinct evidence producers/identities and cannot count a self-review or shared unqualified adapter as independent evidence.
+    Evaluator : src/sclass/product/isolation_claims.py:evaluate_pd_ch4_016_independent_evidence_producers#L137 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+ 8. PD-CH2-037  | Master L2072: Implementation writes MUST be ExecutionGate-authorized for exact task/scope/target.
+    Evaluator : src/sclass/product/lifecycle_p6.py:evaluate_pd_ch2_037_execution_gate_authorization#L29 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+ 9. PD-CH10-009 | Master L4450: Audit export MUST bind canonical sequence range, digests, gate inputs/outputs and explicit truncation or missing-data declarations.
+    Evaluator : src/sclass/product/stratum_sampling_compatibility.py:evaluate_pd_ch10_009_audit_export_bindings#L192 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+10. PD-CH3-015  | Master L2916: Every product artifact MUST bind objective revision, source digest, artifact type and owning authority; product documents cannot shadow canonical objects.
+    Evaluator : src/sclass/product/adapter_diff_spec_anchors.py:evaluate_pd_ch3_015_artifact_binding_integrity#L110 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+11. PD-CH10-011 | Master L4519: Every surfaced implementation fact MUST be classified as keep/replace/retire/qualify and evidence-backed or UNVERIFIED.
+    Evaluator : src/sclass/product/stratum_sampling_compatibility.py:evaluate_pd_ch10_011_fact_classification#L276 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+12. PD-CH2-006  | Master L1325: A discovered defect MUST route to the earliest affected phase.
+    Evaluator : src/sclass/product/lifecycle_p0a.py:evaluate_pd_ch2_006_earliest_defect_routing#L280 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+13. PD-CH4-012  | Master L3257: Every path/symbol/line reference MUST resolve exactly against the pinned target snapshot and indexed source; any unresolved or ambiguous reference is MISSING, never
+    Evaluator : src/sclass/product/execution_flow_testinput.py:evaluate_pd_ch4_012_reference_exact_resolution#L231 | ifs=5 | happy=SATISFIED empty_dict=MISSING
+14. PD-CH8-009  | Master L4126: Workspace promotion MUST require the current target and kernel release authority after verification and preserve rollback evidence; comparison of the observed write
+    Evaluator : src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_009_workspace_promotion#L74 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+15. PD-CH5-005  | Master L3641: Product outcome metrics MUST derive from canonical events/projections and mark zero denominators NOT_APPLICABLE.
+    Evaluator : src/sclass/product/registry_adapters.py:evaluate_pd_ch5_005#L247 | ifs=0 | happy=SATISFIED empty_dict=MISSING
+16. PD-CH8-012  | Master L4198: Repository intelligence MUST disclose index coverage/freshness and unresolved symbols remain MISSING.
+    Evaluator : src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_012_repository_intelligence#L197 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+17. PD-CH9-009  | Master L4347: Evaluation runs MUST bind benchmark/task revision, target, policy, model/worker/runtime and ground-truth audit label.
+    Evaluator : src/sclass/product/threat_eval_regression_gate.py:evaluate_pd_ch9_009_eval_run_bindings#L100 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+18. PD-CH2-063  | Master L2761: The question budget MUST be enforced as an integer count with a declared per-batch default and unresolved blockers MUST remain open when
+    Evaluator : src/sclass/product/lifecycle_p11.py:evaluate_pd_ch2_063_question_budget#L320 | ifs=9 | happy=SATISFIED empty_dict=MISSING
+19. PD-CH8-011  | Master L4174: Parallel work MUST follow dependencies and canonical delta order, serialize overlapping write sets and merge only when target identity and each task
+    Evaluator : src/sclass/product/enforcement_workspace_gate.py:evaluate_pd_ch8_011_parallel_work_serialization#L151 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+20. PD-CH2-053  | Master L2347: P10 MUST require frozen kernel ReleaseEvaluation for exact target/policy and MUST NOT override kernel denial.
+    Evaluator : src/sclass/product/registry_adapters.py:evaluate_pd_ch2_053#L1064 | ifs=7 | happy=SATISFIED empty_dict=MISSING
+21. PD-CH2-017  | Master L1824: DomainModel satisfies the measurable substance predicate.
+    Evaluator : src/sclass/product/lifecycle_p3a.py:evaluate_pd_ch2_017_domain_model_substance#L172 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+22. PD-F9-001   | Master L922 : Metrics MUST be deterministic projections of canonical events/replayed state.
+    Evaluator : src/sclass/product/registry_adapters.py:evaluate_pd_f9_001#L1040 | ifs=0 | happy=SATISFIED empty_dict=MISSING
+23. PD-CH6-013  | Master L3813: A v1 stack pack MUST reference qualified adapter capability families or explicitly block applicable checks.
+    Evaluator : src/sclass/product/oss_qualification_playbook.py:evaluate_pd_ch6_013_stack_pack_adapters#L34 | ifs=5 | happy=SATISFIED empty_dict=MISSING
+24. PD-CH1-002  | Master L1105: Every v6.0.2 product rule MUST be subordinate to the frozen v6.0.1 package.
+    Evaluator : src/sclass/product/architecture_governance.py:evaluate_pd_ch1_002_frozen_package_subordination#L138 | ifs=7 | happy=SATISFIED empty_dict=MISSING
+25. PD-CH2-057  | Master L1687: P1 MUST resolve required skills and depth against policy/profile precedence and pin their digests into the context/step-pack binding before a downstream phase
+    Evaluator : src/sclass/product/lifecycle_p1_p4.py:evaluate_pd_ch2_057_skill_depth_precedence#L93 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+26. PD-CH2-055  | Master L1353: The lifecycle gate MUST invalidate every downstream projection whose authoritative dependency digest changes, and the changed binding MUST be visible in the
+    Evaluator : src/sclass/product/lifecycle_p0a.py:evaluate_pd_ch2_055_downstream_invalidation#L324 | ifs=6 | happy=SATISFIED empty_dict=MISSING
+27. PD-CH2-040  | Master L2075: Product records MUST NOT create canonical delta authority or override kernel denial.
+    Evaluator : src/sclass/product/lifecycle_p6.py:evaluate_pd_ch2_040_canonical_delta_kernel_receipt#L147 | ifs=6 | happy=SATISFIED empty_dict=MISSING
+28. PD-CH2-039  | Master L2074: Implementation claims MUST use F7's type and created_by_delta rules.
+    Evaluator : src/sclass/product/lifecycle_p6.py:evaluate_pd_ch2_039_implementation_claims#L116 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+29. PD-CH4-005  | Master L3465: Evidence freshness and independence MUST be evaluated from bound identity (owner §4.6); invalidation is owned by PD-CH2-055.
+    Evaluator : src/sclass/product/isolation_claims.py:evaluate_pd_ch4_005_evidence_freshness_identity#L222 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+30. PD-F10-003  | Master L1022: Only authorized non-agent authority may register/change adapters; canonical adapter identity and qualification MUST be pinned through the frozen attestation/dependency/approval mechanisms; changed identity
+    Evaluator : src/sclass/product/adapter_qualification_contract.py:evaluate_pd_f10_003_adapter_registration_authority#L229 | ifs=8 | happy=SATISFIED empty_dict=MISSING
+31. PD-F3-005   | Master L447 : The evaluator MUST recompute content_digest; a claimed digest that differs from the recomputed digest is invalid.
+    Evaluator : src/sclass/product/registry_adapters.py:evaluate_pd_f3_005#L566 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+32. PD-CH2-014  | Master L1821: Required domain/data invariants are represented.
+    Evaluator : src/sclass/product/lifecycle_p3a.py:evaluate_pd_ch2_014_domain_invariants#L64 | ifs=3 | happy=SATISFIED empty_dict=MISSING
+33. PD-F1-004   | Master L210 : Every executable spec MUST satisfy the generic positive/negative adequacy rule through its qualified adapter.
+    Evaluator : src/sclass/product/registry_adapters.py:evaluate_pd_f1_004#L423 | ifs=0 | happy=SATISFIED empty_dict=MISSING
+34. PD-CH2-054  | Master L2413: P11 MUST ground signals in canonical facts and route new objective work through P0 without autonomous canonical mutation.
+    Evaluator : src/sclass/product/lifecycle_p11.py:evaluate_pd_ch2_054_signal#L40 | ifs=4 | happy=SATISFIED empty_dict=MISSING
+35. PD-F7-006   | Master L799 : When created_by_delta=true, the claimed symbol MUST resolve in the post-delta repository overlay; absence post-delta is missing regardless of pre-delta presence.
+    Evaluator : src/sclass/product/registry_adapters.py:evaluate_pd_f7_006#L871 | ifs=2 | happy=SATISFIED empty_dict=MISSING

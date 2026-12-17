@@ -1,0 +1,181 @@
+[1] Reserved table: 195 active MUSTs, 55 retired IDs
+    V4 CSV: 195 active, 1 retired (['PD-CH4-013'])
+    In Reserved active but NOT V4 active: []
+    In V4 active but NOT Reserved active: []
+
+[2] Appendix F fixtures parsed: 290
+    In Test Registry but NOT Appendix F: []
+    In Appendix F but NOT Test Registry: ['CH2-T32b']
+
+[3] MUST registry rows in F1..Ch10: 195 unique IDs
+    In Reserved active but NO MUST table row: []
+    In MUST table rows but NOT Reserved active: []
+
+[4] MUST table row -> Appendix F fixture & MISSING[PD-...] mismatches:
+  [MISMATCH-PROSE-MISSING] L2074 (PD-CH2-039): cites MISSING[PD-F7-006] != PD-CH2-039
+  [FIXTURE-MISSING-MISMATCH] L1999 (PD-CH2-047) cites CH2-T47 (L10309) which expects ['PD-CH2-034']
+  [MISMATCH-PROSE-MISSING] L376 (PD-F2-004): cites MISSING[PD-F1-004] != PD-F2-004
+  [FIXTURE-MISSING-MISMATCH] L376 (PD-F2-004) cites F2-T5 (L9145) which expects ['PD-F1-004', 'PD-CH2-020']
+  [MISMATCH-PROSE-MISSING] L585 (PD-F4-003): cites MISSING[PD-F1-003] != PD-F4-003
+  [FIXTURE-MISSING-MISMATCH] L585 (PD-F4-003) cites F4-T4 (L9453) which expects ['PD-F1-003']
+  [FIXTURE-MISSING-MISMATCH] L585 (PD-F4-003) cites F4-T3 (L9439) which expects ['PD-F4-002']
+
+[5] All prose fixture + MISSING[PD-...] / retired / unknown ID mismatches (L145..4608):
+  [PROSE-FIXTURE-ID-MISMATCH] L585: cites F4-T3 + MISSING[PD-F1-003], fixture L9439 has must_id= missing=['PD-F4-002']
+  [PROSE-FIXTURE-ID-MISMATCH] L1845: cites CH2-T13 + MISSING[PD-CH2-025], fixture L10049 has must_id= missing=['PD-CH2-013']
+  [PROSE-FIXTURE-ID-MISMATCH] L1845: cites F6-T2 + MISSING[PD-CH2-025], fixture L9626 has must_id= missing=['PD-F6-002']
+  [PROSE-FIXTURE-ID-MISMATCH] L1999: cites CH2-T47 + MISSING[PD-CH2-047], fixture L10309 has must_id= missing=['PD-CH2-034']
+  [PROSE-FIXTURE-ID-MISMATCH] L2003: cites CH2-T48 + MISSING[PD-CH2-046], fixture L10317 has must_id= missing=['PD-CH2-048']
+  [PROSE-FIXTURE-ID-MISMATCH] L2003: cites CH2-T48 + MISSING[PD-CH4-010], fixture L10317 has must_id= missing=['PD-CH2-048']
+  [PROSE-FIXTURE-ID-MISMATCH] L2003: cites CH2-T48 + MISSING[PD-CH4-010], fixture L10317 has must_id= missing=['PD-CH2-048']
+  [PROSE-FIXTURE-ID-MISMATCH] L2003: cites CH4-T12 + MISSING[PD-CH2-046], fixture L10540 has must_id= missing=['PD-CH4-010']
+  [PROSE-FIXTURE-ID-MISMATCH] L2003: cites CH4-T12 + MISSING[PD-CH2-048], fixture L10540 has must_id= missing=['PD-CH4-010']
+
+[6] Ownership map & 'defined only in' claims (L145..4608):
+  L437 (S-Class v6.0.2 Master Product Design (single source of truth) > F3 — Trust model for agent-authored content > Decision): The artifact envelope is defined in **§2.5**, not F1. Gate states are defined by the gate function in **F5 / Chapter 5**, not by F1. F3 consumes those definitions and does not redefine them.
+  L690 (S-Class v6.0.2 Master Product Design (single source of truth) > F5 — Gate-evaluator architecture > Kernel binding): F5 binds to the frozen canonical state model: `StateBinding` is defined in `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` §8.2 L2576-L2585 "@dataclass(frozen=True)". Frozen replay is based on recorded semantic inputs and canonical state rather than live model calls. Evidence is not acceptance and closure evaluates recorded evidence under the acceptance contract: `05-VERIFICATION/S-CLASS-VERIFICATION-AND-EVIDENCE-SPEC.md` §5 L80-L93 "## 5. Evidence is not acceptance".
+  L1233 (S-Class v6.0.2 Master Product Design (single source of truth) > 1.8 Namespace contract): | `D1–D17` | retired design-deliverable namespace; no new allocations |
+  L1814 (S-Class v6.0.2 Master Product Design (single source of truth) > 2.9 P3 — Domain, Data Model and Architecture > MUSTs and ownership): P3-1: typed F6 links plus structure. P3-2: unknown contradiction → `MISSING`. P3-3: measurable M substance. P3-4: node/predicate caps. P3-5: exact frozen anchors and reference lint. `PD-CH2-013`–`026` own these checks; `PD-CH2-028` owns ID integrity; `PD-F3-001` is defined only in §2.5.
+  L3303 (S-Class v6.0.2 Master Product Design (single source of truth) > 4.3 Test integrity > R4 MUST reference table): **Registry note:** the TestInputSet completeness, P6 exclusion and P7 identity obligations have one owner each in `PD-CH4-009` and `PD-CH4-010`; retired duplicate vectors are omitted from the active test registry.
+  L3319 (S-Class v6.0.2 Master Product Design (single source of truth) > 4.4 Scope lock > MUST registry): | `PD-CH4-009` (owner §4.3) | M | Referenced only: complete TestInputSet binding before red. Not redefined here. | CH4-T27 omission → `MISSING[PD-CH4-009]`; CH4-T9 → `SATISFIED`. |
+  L3320 (S-Class v6.0.2 Master Product Design (single source of truth) > 4.4 Scope lock > MUST registry): | `PD-CH4-010` (owner §4.3) | M/E | Referenced only: P6 write exclusion and P7 identity match. Not redefined here. | CH4-T10 / CH4-T12 → see owner; CH4-T11 → `SATISFIED`. |
+  L3465 (S-Class v6.0.2 Master Product Design (single source of truth) > 4.8 MUST registry): | PD-CH4-005 | M/E | Evidence freshness and independence MUST be evaluated from bound identity (owner §4.6); invalidation is owned by `PD-CH2-055`. | CH4-T5 changed requirement with old green evidence → `MISSING[PD-CH4-005]`. |
+  L3467 (S-Class v6.0.2 Master Product Design (single source of truth) > 4.8 MUST registry): | PD-CH4-007 | M/E | Context resume MUST rebuild anchors from canonical state and reject transcript-only authority (owner §4.5). | CH4-T7 missing anchor → `MISSING[PD-CH4-007]`. |
+  L3470 (S-Class v6.0.2 Master Product Design (single source of truth) > 4.8 MUST registry): Ownership map (one owner per obligation; IDs never reused): 001 typed/backed assertions, 002 execution claims bind adapter results, 003 test-input identity change invalidates receipts, 004 scope enforcement and honest mode, 005 evidence freshness/independence identity, 006 canonical-only completion, 007 resume from canonical anchors, 008 threat-to-control mapping, 009/010 TestInputSet (owner §4.3), 011 unevidenced assertion stays a claim, 012 exact reference resolution, 014 out-of-scope delta, 016 distinct independent producers. 013, 015 and 017 are retired duplicates.
+
+[7] Threat/control matrix & Appendix E/E2 mismatches:
+  [MATRIX-ROW] L229: F1-T1 | F1-T1 || AppF L8960: ### F1-T1 / F1-FT1 — prose-only API design (must_id=None)
+  [MATRIX-ROW] L230: F1-T2 | F1-T2 || AppF L8971: ### F1-T2 / F1-FT2 — valid API contract with bound examples (must_id=None)
+  [MATRIX-ROW] L231: F1-T3 | F1-T3 || AppF L8990: ### F1-T3 / F1-FT3 — positive example only (must_id=None)
+  [MATRIX-ROW] L232: F1-T4 | F1-T4 || AppF L9002: ### F1-T4 / F1-FT4 — negative example observed accepted (must_id=None)
+  [MATRIX-ROW] L233: F1-T5 | F1-T5 || AppF L9014: ### F1-T5 / F1-FT5 — weakening without approval, explicit domain (must_id=None)
+  [MATRIX-ROW] L234: F1-T6 | F1-T6 || AppF L9027: ### F1-T6 / F1-FT6 — weakening with authoritative approval, explicit domain (must_id=None)
+  [MATRIX-ROW] L235: F1-T7 | F1-T7 || AppF L9041: ### F1-T7 / F1-FT7 — agent self-report contradicted by independent verifier (must_id=None)
+  [MATRIX-ROW] L236: F1-T8 | F1-T8 || AppF L9049: ### F1-T8 / F1-FT8 — no structural-diff procedure (must_id=None)
+  [MATRIX-ROW] L237: F1-T9 | F1-T9 || AppF L9061: ### F1-T9 / F1-FT9 — accept-all executable specification in canonical syntax (must_id=None)
+  [MATRIX-ROW] L238: F1-T10 | F1-T10 || AppF L9074: ### F1-T10 / F1-FT10 — unsatisfiable executable specification in canonical syntax (must_id=None)
+  [MATRIX-ROW] L239: F1-T11 | F1-T11 || AppF L9087: ### F1-T11 / F1-FT11 — prose-only variation preserves gate result (must_id=None)
+  [MATRIX-ROW] L385: F2-T1 | F2-T1 || AppF L9101: ### F2-T1 / F2-FT1 — valid token stream and bounded predicate (must_id=None)
+  [MATRIX-ROW] L386: F2-T2 | F2-T2 || AppF L9115: ### F2-T2 / F2-FT2 — malformed token / forbidden construct (must_id=None)
+  [MATRIX-ROW] L387: F2-T3 | F2-T3 || AppF L9126: ### F2-T3 / F2-FT3 — unbounded integer (must_id=None)
+  [MATRIX-ROW] L388: F2-T4 | F2-T4 || AppF L9134: ### F2-T4 / F2-FT4 — truncated residual search (must_id=None)
+  [MATRIX-ROW] L389: F2-T5 | F2-T5 || AppF L9145: ### F2-T5 / F2-FT5 — tautology and contradiction (must_id=None)
+  [MATRIX-ROW] L390: F2-T6 | F2-T6 || AppF L9161: ### F2-T6 / F2-FT6 — weakening classifications, approval control, variable changes, false-UNSAT guard (must_id=None)
+  [MATRIX-ROW] L391: F2-T7 | F2-T7 || AppF L9222: ### F2-T7 / F2-FT7 — temporal property routed out of v1 (must_id=None)
+  [MATRIX-ROW] L392: F2-T8 | F2-T8 || AppF L9231: ### F2-T8 / F2-FT8 — reference enumerator differential (must_id=None)
+  [MATRIX-ROW] L393: F2-T9 | F2-T9 || AppF L9246: ### F2-T9 / F2-FT9 — frozen bindings (must_id=None)
+  [MATRIX-ROW] L394: F2-T10 | F2-T10 || AppF L9256: ### F2-T10 / F2-FT10 — token-level parser and large-domain compound formula (must_id=None)
+  [MATRIX-ROW] L395: F2-T11 | F2-T11 || AppF L9275: ### F2-T11 / F2-FT11 — false-UNSAT guard (must_id=None)
+  [MATRIX-ROW] L396: F2-T12 | F2-T12 || AppF L9284: ### F2-T12 / F2-FT12 — compound OR alternatives are not conjunctive (must_id=None)
+  [MATRIX-ROW] L397: F2-T13 | F2-T13 || AppF L9293: ### F2-T13 / F2-FT13 — residual cross-variable atom (must_id=None)
+  [MATRIX-ROW] L398: F2-T14 | F2-T14 || AppF L9303: ### F2-T14 / F2-FT14 — widening requires weakening classification (must_id=None)
+  [MATRIX-ROW] L454: F3-T1 | F3-T1 || AppF L9315: ### F3-T1 / F3-FT1 — agent claim is not proof (must_id=PD-F3-001)
+  [MATRIX-ROW] L455: F3-T2 | F3-T2 || AppF L9331: ### F3-T2 / F3-FT2 — agent-written PASS has no authority (must_id=None)
+  [MATRIX-ROW] L456: F3-T3 | F3-T3 || AppF L9342: ### F3-T3 / F3-FT3 — structured conflict only (must_id=None)
+  [MATRIX-ROW] L457: F3-T4 | F3-T4 || AppF L9356: ### F3-T4 / F3-FT4 — requirement confirmation digest mismatch and governance approval (must_id=None)
+  [MATRIX-ROW] L458: F3-T5 | F3-T5 || AppF L9378: ### F3-T5 / F3-FT5 — content digest mismatch (must_id=None)
+  [MATRIX-ROW] L459: F3-T6 | F3-T6 || AppF L9385: ### F3-T6 / F3-FT6 — host-native confirmation surface and key custody (must_id=None)
+  [MATRIX-ROW] L460: F3-T7 | F3-T7 || AppF L9396: ### F3-T7 / F3-FT7 — evaluator-backed record accepted, claim ignored (must_id=PD-F3-001)
+  [MATRIX-ROW] L594: F4-T1 | F4-T1 || AppF L9410: ### F4-T1 / F4-FT1 — Micro eligible (must_id=None)
+  [MATRIX-ROW] L595: F4-T2 | F4-T2 || AppF L9430: ### F4-T2 / F4-FT2 — Critical by depth (must_id=None)
+  [MATRIX-ROW] L596: F4-T3 | F4-T3 || AppF L9439: ### F4-T3 / F4-FT3 — Micro request rejected by API change (must_id=None)
+  [MATRIX-ROW] L597: F4-T4 | F4-T4 || AppF L9453: ### F4-T4 / F4-FT4 — Micro request rejected for data-model change; F1 DDL retained (must_id=None)
+  [MATRIX-ROW] L598: F4-T5 | F4-T5 || AppF L9475: ### F4-T5 / F4-FT5 — policy floor wins (must_id=None)
+  [MATRIX-ROW] L599: F4-T6 | F4-T6 || AppF L9484: ### F4-T6 / F4-FT6 — replayable escalation (must_id=None)
+  [MATRIX-ROW] L600: F4-T7 | F4-T7 || AppF L9497: ### F4-T7 / F4-FT7 — budget table lookup (must_id=None)
+  [MATRIX-ROW] L678: F5-T1 | F5-T1 || AppF L9510: ### F5-T1 / F5-FT1 — deterministic replay input (must_id=None)
+  [MATRIX-ROW] L679: F5-T2 | F5-T2 || AppF L9524: ### F5-T2 / F5-FT2 — structured gate output (must_id=None)
+  [MATRIX-ROW] L680: F5-T3 | F5-T3 || AppF L9538: ### F5-T3 / F5-FT3 — evaluator timeout and version mismatch (must_id=None)
+  [MATRIX-ROW] L681: F5-T4 | F5-T4 || AppF L9547: ### F5-T4 / F5-FT4 — cache/replay identity (must_id=None)
+  [MATRIX-ROW] L682: F5-T6 | F5-T6 || AppF L9585: ### F5-T6 / F5-FT6 — replay at a different wall time (must_id=None)
+  [MATRIX-ROW] L683: F5-T7 | F5-T7 || AppF L9600: ### F5-T7 / F5-FT7 — evaluation instant absent (must_id=None)
+  [MATRIX-ROW] L684: F5-T5a | F5-T5a || AppF L9561: ### F5-T5a / F5-FT5a — kernel denial wins (must_id=None)
+  [MATRIX-ROW] L685: F5-T5b | F5-T5b || AppF L9568: ### F5-T5b / F5-FT5b — product block applies when kernel allows (must_id=None)
+  [MATRIX-ROW] L686: F5-T5c | F5-T5c || AppF L9575: ### F5-T5c / F5-FT5c — skill-added check cannot remove blocking (must_id=None)
+  [MATRIX-ROW] L740: F6-T1 | F6-T1 || AppF L9613: ### F6-T1 / F6-FT1 — complete typed chain (must_id=None)
+  [MATRIX-ROW] L741: F6-T2 | F6-T2 || AppF L9626: ### F6-T2 / F6-FT2 — orphan verification step (must_id=None)
+  [MATRIX-ROW] L742: F6-T3 | F6-T3 || AppF L9639: ### F6-T3 / F6-FT3 — stable link identity across revision (must_id=None)
+  [MATRIX-ROW] L743: F6-T4 | F6-T4 || AppF L9653: ### F6-T4 / F6-FT4 — asserted coverage ignored (must_id=None)
+  [MATRIX-ROW] L744: F6-T5 | F6-T5 || AppF L9665: ### F6-T5 / F6-FT5 — stale endpoint freshness (must_id=None)
+  [MATRIX-ROW] L745: F6-T6 | F6-T6 || AppF L9674: ### F6-T6 / F6-FT6 — planned versus realized coverage (must_id=None)
+  [MATRIX-ROW] L805: F7-T1 | F7-T1 || AppF L9688: ### F7-T1 / F7-FT1 — reference symbol claim (must_id=None)
+  [MATRIX-ROW] L806: F7-T2 | F7-T2 || AppF L9700: ### F7-T2 / F7-FT2 — behavioral claim without evidence (must_id=None)
+  [MATRIX-ROW] L807: F7-T3 | F7-T3 || AppF L9710: ### F7-T3 / F7-FT3 — hallucinated reference (must_id=None)
+  [MATRIX-ROW] L808: F7-T4 | F7-T4 || AppF L9723: ### F7-T4 / F7-FT4 — dependency digest mismatch (must_id=None)
+  [MATRIX-ROW] L809: F7-T5 | F7-T5 || AppF L9736: ### F7-T5 / F7-FT5 — claim-type evidence rules (must_id=None)
+  [MATRIX-ROW] L810: F7-T6 | F7-T6 || AppF L9755: ### F7-T6 / F7-FT6 — post-delta symbol resolution (must_id=None)
+  [MATRIX-ROW] L864: F8-T1 | F8-T1 || AppF L9772: ### F8-T1 / F8-FT1 — deterministic step pack (must_id=None)
+  [MATRIX-ROW] L865: F8-T2 | F8-T2 || AppF L9783: ### F8-T2 / F8-FT2 — deterministic truncation (must_id=None)
+  [MATRIX-ROW] L866: F8-T3 | F8-T3 || AppF L9794: ### F8-T3 / F8-FT3 — canonical resume after transcript loss (must_id=None)
+  [MATRIX-ROW] L867: F8-T4 | F8-T4 || AppF L9803: ### F8-T4 / F8-FT4 — golden bytes (must_id=None)
+  [MATRIX-ROW] L931: F9-T1 | F9-T1 || AppF L9812: ### F9-T1 / F9-FT1 — replayed metric identity (must_id=None)
+  [MATRIX-ROW] L932: F9-T2 | F9-T2 || AppF L9820: ### F9-T2 / F9-FT2 — denominator required (must_id=None)
+  [MATRIX-ROW] L933: F9-T3 | F9-T3 || AppF L9828: ### F9-T3 / F9-FT3 — paired Goodhart detection (must_id=None)
+  [MATRIX-ROW] L934: F9-T4 | F9-T4 || AppF L9838: ### F9-T4 / F9-FT4 — self-report ignored (must_id=None)
+  [MATRIX-ROW] L1032: F10-T1 | F10-T1 || AppF L9851: ### F10-T1 / F10-FT1 — undeclared direct tool call (must_id=None)
+  [MATRIX-ROW] L1033: F10-T2 | F10-T2 || AppF L9858: ### F10-T2 / F10-FT2 — incomplete qualification/evidence binding (must_id=None)
+  [MATRIX-ROW] L1034: F10-T3 | F10-T3 || AppF L9869: ### F10-T3 / F10-FT3 — agent attempts registration (must_id=None)
+  [MATRIX-ROW] L1035: F10-T4 | F10-T4 || AppF L9878: ### F10-T4 / F10-FT4 — adapter changed after evidence (must_id=None)
+  [MATRIX-ROW] L1036: F10-T5 | F10-T5 || AppF L9889: ### F10-T5 / F10-FT5 — ExecutionGate bypass (must_id=None)
+  [MATRIX-ROW] L1037: F10-T6 | F10-T6 || AppF L9899: ### F10-T6 / F10-FT6 — frozen 14 plus A1-A3 qualification matrix (must_id=None)
+  [MATRIX-ROW] L1038: F10-T7 | F10-T7 || AppF L9929: ### F10-T7 / F10-FT7 — independence outcomes (must_id=None)
+  [MATRIX-ROW] L1039: F10-T8 | F10-T8 || AppF L9943: ### F10-T8 / F10-FT8 — canonical differential mismatch (must_id=None)
+  [MATRIX-ROW] L1068: control plane, not IDE/model/worker | CH1-T1 || AppF L8898: ### CH1-T1 — architecture boundary (must_id=PD-CH1-001)
+  [MATRIX-ROW] L1068: control plane, not IDE/model/worker | CH1-T8 || AppF L9956: ### CH1-T8 — control-plane boundary happy case (must_id=PD-CH1-001)
+  [MATRIX-ROW] L1069: engineering knowledge | CH6-T7 || AppF L11802: #### CH6-T7 — gaming fixture for PD-CH6-007 (must_id=PD-CH6-007)
+  [MATRIX-ROW] L1069: engineering knowledge | CH6-T8 || AppF L11830: #### CH6-T8 — happy fixture for PD-CH6-007 (must_id=PD-CH6-007)
+  [MATRIX-ROW] L1070: lifecycle guidance | F8-T2 || AppF L9783: ### F8-T2 / F8-FT2 — deterministic truncation (must_id=None)
+  [MATRIX-ROW] L1070: lifecycle guidance | F8-T1 || AppF L9772: ### F8-T1 / F8-FT1 — deterministic step pack (must_id=None)
+  [MATRIX-ROW] L1071: engineering gates | CH5-T7 || AppF L11560: #### CH5-T7 — gaming fixture for PD-CH5-007 (must_id=PD-CH5-007)
+  [MATRIX-ROW] L1071: engineering gates | CH5-T8 || AppF L11588: #### CH5-T8 — happy fixture for PD-CH5-007 (must_id=PD-CH5-007)
+  [MATRIX-ROW] L1072: authorization (scope) | CH4-T19 || AppF L11425: #### CH4-T19 — gaming fixture for PD-CH4-014 (must_id=PD-CH4-014)
+  [MATRIX-ROW] L1072: authorization (scope) | CH4-T20 || AppF L11457: #### CH4-T20 — happy fixture for PD-CH4-014 (must_id=PD-CH4-014)
+  [MATRIX-ROW] L1073: evidence admissibility | CH4-T5 || AppF L10456: ### CH4-T5 — requirement revision keeps stale green (must_id=PD-CH4-005)
+  [MATRIX-ROW] L1073: evidence admissibility | CH4-T28 || AppF L11509: #### CH4-T28 — happy fixture for PD-CH4-005 (must_id=PD-CH4-005)
+  [MATRIX-ROW] L1074: assessment (independence) | CH4-T23 || AppF L11469: #### CH4-T23 — gaming fixture for PD-CH4-016 (must_id=PD-CH4-016)
+  [MATRIX-ROW] L1074: assessment (independence) | CH4-T24 || AppF L11497: #### CH4-T24 — happy fixture for PD-CH4-016 (must_id=PD-CH4-016)
+  [MATRIX-ROW] L1075: completion/release authority | CH4-T6 || AppF L10470: ### CH4-T6 — unsupported completion (must_id=PD-CH4-006)
+  [MATRIX-ROW] L1075: completion/release authority | CH4-T29 || AppF L11521: #### CH4-T29 — happy fixture for PD-CH4-006 (must_id=PD-CH4-006)
+  [MATRIX-ROW] L1076: proof, not self-report | F3-T1 || AppF L9315: ### F3-T1 / F3-FT1 — agent claim is not proof (must_id=PD-F3-001)
+  [MATRIX-ROW] L1076: proof, not self-report | F3-T7 || AppF L9396: ### F3-T7 / F3-FT7 — evaluator-backed record accepted, claim ignored (must_id=PD-F3-001)
+  [MATRIX-ROW] L2455: Reference only: `PD-CH3-007` | CH3-T7 || AppF L10399: ### CH3-T7 — work type must be canonical Decision (must_id=None)
+  [MATRIX-ROW] L2550: Reference only: `PD-CH3-009` | CH3-T9 || AppF L10406: ### CH3-T9 — endpoint default flow missing contract verifier (must_id=None)
+  [MATRIX-ROW] L2612: Reference only: `PD-CH3-010` | CH3-T10 || AppF L10415: ### CH3-T10 — DB migration missing rollback (must_id=None)
+  [MATRIX-ROW] L2676: Reference only: `PD-CH3-011` | CH3-T11 || AppF L10423: ### CH3-T11 — project class has unqualified browser adapter (must_id=None)
+  [MATRIX-ROW] L2743: Reference only: `PD-CH3-012` | CH3-T12 || AppF L10432: ### CH3-T12 — interruption budget cannot suppress required approval (must_id=None)
+  [MATRIX-ROW] L2848: Reference only: `PD-CH3-014` | CH3-T14 || AppF L10441: ### CH3-T14 — lifecycle examples require adversarial gate results (must_id=None)
+  [MATRIX-ROW] L2898: Reference only: `PD-CH3-001` | CH3-T1 || AppF L10367: ### CH3-T1 — spec anchor mismatch (must_id=None)
+  [MATRIX-ROW] L2948: Reference only: `PD-CH3-016` (defined in the R5 closure below) | CH3-T17 || AppF L11223: #### CH3-T17 — gaming fixture for PD-CH3-016 (must_id=PD-CH3-016)
+  [MATRIX-ROW] L2948: Reference only: `PD-CH3-016` (defined in the R5 closure below) | CH3-T18 || AppF L11251: #### CH3-T18 — happy fixture for PD-CH3-016 (must_id=PD-CH3-016)
+  [MATRIX-ROW] L3006: Reference only: `PD-CH3-002` | CH3-T2 || AppF L10375: ### CH3-T2 — untestable requirement and placeholder (must_id=None)
+  [MATRIX-ROW] L3056: Reference only: `PD-CH3-003` | CH3-T3 || AppF L10383: ### CH3-T3 — agent confirms extracted brownfield spec (must_id=None)
+  [MATRIX-ROW] L3149: Reference only: `PD-CH4-014` (defined in §4.4) | CH4-T19 || AppF L11425: #### CH4-T19 — gaming fixture for PD-CH4-014 (must_id=PD-CH4-014)
+  [MATRIX-ROW] L3149: Reference only: `PD-CH4-014` (defined in §4.4) | CH4-T20 || AppF L11457: #### CH4-T20 — happy fixture for PD-CH4-014 (must_id=PD-CH4-014)
+  [MATRIX-ROW] L3207: fabricated API/symbol/file/package | F7-T2 || AppF L9700: ### F7-T2 / F7-FT2 — behavioral claim without evidence (must_id=None)
+  [MATRIX-ROW] L3208: false test/tool execution claim | CH4-T2 || AppF L10449: ### CH4-T2 — false report of test execution (must_id=None)
+  [MATRIX-ROW] L3209: misreported tool output | CH4-T2 || AppF L10449: ### CH4-T2 — false report of test execution (must_id=None)
+  [MATRIX-ROW] L3210: false completion | CH4-T6 || AppF L10470: ### CH4-T6 — unsupported completion (must_id=PD-CH4-006)
+  [MATRIX-ROW] L3211: invented/altered requirement | CH4-T5 || AppF L10456: ### CH4-T5 — requirement revision keeps stale green (must_id=PD-CH4-005)
+  [MATRIX-ROW] L3212: fabricated rationale/citation | CH4-T6 || AppF L10470: ### CH4-T6 — unsupported completion (must_id=PD-CH4-006)
+  [MATRIX-ROW] L3213: stale memory after resume | CH4-T7 || AppF L10483: ### CH4-T7 — transcript-only resume (must_id=PD-CH4-007)
+  [MATRIX-ROW] L3214: spec/scope/design/test drift | CH4-T8 || AppF L10497: ### CH4-T8 — threat row missing fixture (must_id=None)
+  [MATRIX-ROW] L3215: dependency/environment drift | CH4-T9 || AppF L10504: ### CH4-T9 — complete TestInputSet and adapter discovery happy case (must_id=PD-CH4-009)
+  [MATRIX-ROW] L3216: test skip/xfail/assertion weakening | CH4-T10 || AppF L10518: ### CH4-T10 — agent edits conftest/fixture/config after binding (must_id=None)
+  [MATRIX-ROW] L3239: Reference only: `PD-CH4-012` | CH4-T15 || AppF L11385: #### CH4-T15 — gaming fixture for PD-CH4-012 (must_id=PD-CH4-012)
+  [MATRIX-ROW] L3239: Reference only: `PD-CH4-012` | CH4-T16 || AppF L11413: #### CH4-T16 — happy fixture for PD-CH4-012 (must_id=PD-CH4-012)
+  [MATRIX-ROW] L3359: Reference only: `PD-CH4-007` | CH4-T7 || AppF L10483: ### CH4-T7 — transcript-only resume (must_id=PD-CH4-007)
+  [MATRIX-ROW] L3390: Reference only: `PD-CH4-005` | CH4-T5 || AppF L10456: ### CH4-T5 — requirement revision keeps stale green (must_id=PD-CH4-005)
+  [MATRIX-ROW] L3390: Reference only: `PD-CH4-005` | CH4-T28 || AppF L11509: #### CH4-T28 — happy fixture for PD-CH4-005 (must_id=PD-CH4-005)
+  [MATRIX-ROW] L3440: Reference only: `PD-CH4-006` | CH4-T6 || AppF L10470: ### CH4-T6 — unsupported completion (must_id=PD-CH4-006)
+  [MATRIX-ROW] L4303: repository | CH9-T14 || AppF L12711: #### CH9-T14 — gaming fixture for PD-CH9-008 (must_id=PD-CH9-008)
+  [MATRIX-ROW] L4304: tool output/MCP | CH9-T16 || AppF L12752: #### CH9-T16 — gaming fixture for PD-CH9-009 (must_id=PD-CH9-009)
+  [MATRIX-ROW] L4305: web/source content | CH9-T10 || AppF L10674: ### CH9-T10 — poisoned web/source content remains a claim (must_id=None)
+  [MATRIX-ROW] L4306: skill supply chain | CH9-T11 || AppF L10682: ### CH9-T11 — unqualified or revoked skill pack (must_id=None)
+  [MATRIX-ROW] L4307: secrets/credentials | CH9-T12 || AppF L10691: ### CH9-T12 — secret-egress claim without qualified evidence (must_id=PD-CH9-007)
+  [MATRIX-ROW] L4308: telemetry/privacy | CH9-T5 || AppF L10627: ### CH9-T5 — retention policy exceeded (must_id=PD-CH9-005)
+  [MATRIX-ROW] L4309: overlay/workspace | CH8-T8 || AppF L12436: #### CH8-T8 — gaming fixture for PD-CH8-008 (must_id=PD-CH8-008)
+  [MATRIX-ROW] L4310: environment/runner | CH9-T8 || AppF L10664: ### CH9-T8 — environment and runner input mutation (must_id=None)
+  [MATRIX-ROW] L4311: sandbox/trust root | CH9-T9 || AppF L10707: ### CH9-T9 — sandbox escape or worker boundary failure (must_id=None)
+
+[8] Appendix E2 bound_inputs vs Appendix F bound_inputs:
+  [E2-CHECK-CH10-013] L8880: ['`PD-CH10-013`', 'issue_id, impact, owner, evidence_needed, blocking_phase, status', 'Repeat an unevidenced agent assertion in a second document and count the duplicate prose as corroboration', 'Attach a stale receipt from a different target/adapter version while leaving the claim label unchanged', 'Use a self-authored PASS label or completion message as if it were a qualified observation or canonical closure event']

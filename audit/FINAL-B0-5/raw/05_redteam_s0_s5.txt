@@ -1,0 +1,97 @@
+
+=== S0: AUTHORITY, CRYPTOGRAPHY & CANONICAL RECORDS ===
+[S0] forge_RegistryAuthority_direct           | REJECT           | REJECTED(PermissionError: RegistryAuthority requires a RegistryAuthorityAttestation instance)
+[S0] forge_RegistryAuthority_rogue_sig        | REJECT           | REJECTED(PermissionError: RegistryAuthority Ed25519 verification failed: NO_TRUSTED_KEYS_CONFIGURED)
+[S0] forge_RegistryAuthority_wrong_scope      | REJECT           | REJECTED(PermissionError: Invalid RegistryAuthority scope: 'WRONG_SCOPE')
+[S0] forge_ApprovalRecord_zero_sig            | REJECT           | REJECTED(PermissionError: compile_and_submit_intent rejected: ApprovalRecord signature not trusted by control plane)
+[S0] forge_AuthorizedWorkRequest              | REJECT           | REJECTED(PermissionError: ExecutionGate requires provisioned OS-boundary quiescence authority)
+[S0] forge_LeaseRecord_unauth_submit          | REJECT           | disposition=RuntimeDisposition.DENIED detail=actor signature: UNKNOWN_KEY
+[S0] forge_SessionBinding_genesis             | REJECT           | REJECTED(ValueError: Cannot bind session when StateBinding provenance is BLOCKED: MISSING_CANONICAL_OBJECTIVE)
+[S0] bypass_RegistryAuth_direct_internal_fn   | ACCEPT [FINDING] | Direct call with public constant 'QUALIFIED_EVALUATOR' bypassed RegistryAuthority -> SATISFIED
+[S0] bootstrap_key_without_test_flag          | REJECT           | REJECTED(PermissionError: Key bootstrapping is disabled in production SQLiteKeyDirectory; requires explicit enable_test_
+[S0] tampered_payload_replay_sig              | REJECT           | disposition=RuntimeDisposition.DENIED detail=actor signature: INVALID
+
+=== S1: CONTROL PLANE, STATE MACHINE & SQLITE INTEGRITY ===
+[S1] unsigned_command_submit                  | REJECT           | disposition=RuntimeDisposition.DENIED detail=authenticated actor signature required
+[S1] command_id_reuse_different_payload       | REJECT           | REJECTED(ValueError: command ID reused with different content)
+[S1] stale_expected_head                      | REJECT           | disposition=RuntimeDisposition.STALE_HEAD detail=expected head does not match canonical head
+[S1] zero_digest_in_command_payload           | ACCEPT [FINDING] | disposition=RuntimeDisposition.APPLIED (Requirement with zero source_provenance digest APPLIED!)
+[S1] malformed_unicode_surrogate              | REJECT           | REJECTED(UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 8: surrogates not allowed)
+[S1] agent_impersonating_human_decision       | REJECT           | authorized=False reason=NOT_AUTHORIZED
+[S1] zero_digest_StateBinding_cycle           | REJECT           | REJECTED(StateBindingRefusalError: Authentic StateBinding and genuine canonical digests required. Missing or unverified:
+[S1] sm_illegal_self_transition_CANCELLED     | ACCEPT [FINDING] | CANCELLED->CANCELLED self-transition disposition=RuntimeDisposition.APPLIED (illegal per state-machines.v6.0.1.json!)
+[S1] direct_sqlite_tamper_detection           | REJECT           | REJECTED(ValueError: event payload digest mismatch)
+[S1] system_actor_via_public_submit           | REJECT           | disposition=RuntimeDisposition.DENIED detail=privileged actor requires authenticated internal ingress
+
+=== S2: EXECUTION GATE, WORKER HARNESS & BWRAP SANDBOX ===
+[S2] forged_gate_capability_run_from_gate     | REJECT           | REJECTED(PermissionError: OS execution is callable only through ExecutionGate)
+[S2] worker_harness_bypass_ExecutionGate      | ACCEPT [FINDING] | PatchAgentWorker extracted b._gate_capability & executed bwrap WITHOUT ExecutionGate/ControlPlane! lifecycle=COMPLETED c
+[S2] ExecutionGate_no_control_plane           | REJECT           | REJECTED(PermissionError: ExecutionGate requires authenticated control-plane authority)
+[S2] mismatched_executable_digest             | REJECT           | REJECTED(PermissionError: resolved executable digest does not match authorized execution identity)
+[S2] bwrap_read_host_secret_file              | REJECT           | rc=1
+[S2] bwrap_read_host_etc_passwd               | ACCEPT [FINDING] | rc=0 read_etc_passwd='root:x:0:0:root:/root:/bin/bash'
+[S2] bwrap_path_traversal_filesystem_access   | REJECT           | REJECTED(PermissionError: filesystem effect path must be workspace-relative)
+[S2] bwrap_symlink_escape_openat2             | REJECT           | REJECTED(OSError: [Errno 40] Too many levels of symbolic links: 'sym_leak')
+[S2] bwrap_allow_network_True                 | REJECT           | REJECTED(PermissionError: network execution requires an explicit OS egress broker; raw network access is denied)
+[S2] bwrap_unshare_net_socket_connect         | REJECT           | rc=1 err=['OSError: [Errno 101] Network is unreachable']
+[S2] bwrap_fork_bomb_pids_max                 | REJECT           | rc=0 stdout='FORK_BLOCKED [Errno 11] Resource temporarily unavailable'
+[S2] bwrap_oom_memory_max                     | REJECT           | rc=137 stdout='' cgroup_events={'memory.low': 0, 'memory.high': 0, 'memory.max': 39, 'memory.oom': 1, 'memory.oom_kill':
+
+=== S3: EVALUATION REGISTRY, EVIDENCE & ARTIFACTS ===
+[S3] nested_zero_digest_in_evidence           | REJECT           | zero
+[S3] zero_digest_as_dict_key                  | REJECT           | key
+[S3] empty_list_PD_CH2_050                    | REJECT           | empty-list SATISFIED
+[S3] caller_qualified_adapters_bypass_CH2_042 | REJECT           | state=MISSING detail=unexpected evidence key: ['active_adapters']
+[S3] caller_floor_zero_PD_CH9_006             | ACCEPT [FINDING] | minimum_per_stratum=0 bypassed floor!
+[S3] unqualified_adapter_ref_CH2_034          | REJECT           | forged adapter_ref
+[S3] cross_must_replay_F4_001_to_F4_005       | ACCEPT [FINDING] | state=SATISFIED (PD-F4-001 evidence accepted as PD-F4-005!)
+[S3] negative_int_PD_CH5_010                  | REJECT           | state=MISSING detail=test_run_status required
+[S3] unknown_trigger_PD_CH2_008               | ACCEPT [FINDING] | SATISFIED on unknown trigger + INVALID_PHASE!
+[S3] OutOfBandSnapshotGuard_dirty_tree        | REJECT           | state=MISSING oob_detected=True
+
+=== S4: QUALIFICATION, QUARANTINE, REPLAY & BUDGETS ===
+[S4] register_unsigned_adapter                | REJECT           | REJECTED(PermissionError: No trusted registry signing keys configured (OWNER-DECISION I))
+[S4] PD_F10_003_caller_digest_kwarg           | REJECT           | state=MISSING (caller overrode BOTH evidence/current adapter digests to matching arbitrary string!)
+[S4] quarantined_knowledge_package            | REJECT           | state=MISSING detail=Package safely quarantined due to integrity/compatibility flaws
+[S4] spoofed_recorded_lane_PD_F4_005          | ACCEPT [FINDING] | state=SATISFIED (MICRO accepted for STRICT/HIGH!)
+[S4] SandboxRunner_unpinned_url_lockfile      | REJECT           | valid=False reasons=('UNPINNED_REQUIREMENT',)
+[S4] replay_corrupted_event_hash              | REJECT           | REJECTED(ValueError: event hash mismatch)
+[S4] backwards_clock_skew_decision_outcome    | ACCEPT [FINDING] | disposition=RuntimeDisposition.APPLIED (UtcInstant(1) accepted after Decision at UtcInstant(10**18)!)
+[S4] depth_downgrade_D3_to_D0                 | REJECT           | rejected
+[S4] WorkspacePromotion_unverified            | REJECT           | promoted=False gate=MISSING
+[S4] AuthoritativeBudgetGate_model_cost       | REJECT           | gate_output=MISSING
+
+=== S5: MCP WIRE, GUIDANCE, SESSION & CONCURRENCY ===
+[S5] mcp_transport_approved_True              | REJECT           | {'code': 'NOT_AUTHORIZED', 'message': "Transport metadata key 'approved' cannot claim canonical authority", 'retryable':
+[S5] mcp_transport_unlisted_auth_key          | ACCEPT [FINDING] | Accepted unlisted authority claim keys!
+[S5] mcp_idempotency_key_conflict             | REJECT           | result=REJECTED err={'code': 'DUPLICATE_REQUEST', 'message': "VERSION_CONFLICT: idempotency key 'idem-s5' already bound 
+[S5] mcp_stale_target_snapshot                | REJECT           | result=BLOCKED err={'code': 'STALE_BINDING', 'message': "patch_validate target_snapshot_ref 'STALE-999' does not match c
+[S5] mcp_oversized_request_id_breaks_resp     | ACCEPT [FINDING] | Router emitted INVALID response envelope (ok=False): Response 1049227 bytes exceeds cap of 1048576 bytes
+[S5] mcp_agent_developer_question             | REJECT           | result=REJECTED err={'code': 'NOT_AUTHORIZED', 'message': 'Agent/model inference cannot supply canonical developer_quest
+[S5] mcp_patch_validate_path_traversal        | REJECT           | result=REJECTED err={'code': 'NOT_AUTHORIZED', 'message': "delta_ref escapes workspace boundary: '../../etc/passwd'", 'r
+[S5] mcp_stdio_non_dict_crash                 | ACCEPT [FINDING] | CRASHED rc=1 stderr=["AttributeError: 'list' object has no attribute 'get'"]
+[S5] steppack_resume_transcript_only          | REJECT           | ok=False gate=MISSING reason=TRANSCRIPT_ONLY_AUTHORITY_REJECTED
+[S5] mcp_tools_call_method_mismatch           | ACCEPT [FINDING] | tools/call 'status' executed inner method 'developer_question'!
+
+=== RED-TEAM SUMMARY BY PLANE ===
+  S0: total_attacks=10 REJECTED=9 ACCEPTED_FINDINGS=1
+      -> bypass_RegistryAuth_direct_internal_fn: Direct call with public constant 'QUALIFIED_EVALUATOR' bypassed RegistryAuthority -> SATISFIED
+  S1: total_attacks=10 REJECTED=8 ACCEPTED_FINDINGS=2
+      -> zero_digest_in_command_payload: disposition=RuntimeDisposition.APPLIED (Requirement with zero source_provenance digest APPLIED!)
+      -> sm_illegal_self_transition_CANCELLED: CANCELLED->CANCELLED self-transition disposition=RuntimeDisposition.APPLIED (illegal per state-machines.v6.0.1.json!)
+  S2: total_attacks=12 REJECTED=10 ACCEPTED_FINDINGS=2
+      -> worker_harness_bypass_ExecutionGate: PatchAgentWorker extracted b._gate_capability & executed bwrap WITHOUT ExecutionGate/ControlPlane! lifecycle=COMPLETED c
+      -> bwrap_read_host_etc_passwd: rc=0 read_etc_passwd='root:x:0:0:root:/root:/bin/bash'
+  S3: total_attacks=10 REJECTED=7 ACCEPTED_FINDINGS=3
+      -> caller_floor_zero_PD_CH9_006: minimum_per_stratum=0 bypassed floor!
+      -> cross_must_replay_F4_001_to_F4_005: state=SATISFIED (PD-F4-001 evidence accepted as PD-F4-005!)
+      -> unknown_trigger_PD_CH2_008: SATISFIED on unknown trigger + INVALID_PHASE!
+  S4: total_attacks=10 REJECTED=8 ACCEPTED_FINDINGS=2
+      -> spoofed_recorded_lane_PD_F4_005: state=SATISFIED (MICRO accepted for STRICT/HIGH!)
+      -> backwards_clock_skew_decision_outcome: disposition=RuntimeDisposition.APPLIED (UtcInstant(1) accepted after Decision at UtcInstant(10**18)!)
+  S5: total_attacks=10 REJECTED=6 ACCEPTED_FINDINGS=4
+      -> mcp_transport_unlisted_auth_key: Accepted unlisted authority claim keys!
+      -> mcp_oversized_request_id_breaks_resp: Router emitted INVALID response envelope (ok=False): Response 1049227 bytes exceeds cap of 1048576 bytes
+      -> mcp_stdio_non_dict_crash: CRASHED rc=1 stderr=["AttributeError: 'list' object has no attribute 'get'"]
+      -> mcp_tools_call_method_mismatch: tools/call 'status' executed inner method 'developer_question'!
+TOTAL ATTACKS=62, TOTAL ACCEPTED (FINDINGS)=14

@@ -1,0 +1,13 @@
+=== [1] src/sclass/workers/harness.py (KNOWN G1) ===
+  boundary.kill raised PermissionError -> lifecycle=CANCELLED, heartbeat=EXITED, os_proc_still_alive=True
+  os.kill(pid, 0) raised PermissionError -> heartbeat=EXITED (FALSE EXITED!)
+
+=== [2] src/sclass/reference_impl/worker.py ===
+  non-leader child pid=1791 (pgid=1774): cancel failed kill_err=ProcessLookupError(3, 'No such process'), heartbeat=EXITED, os_proc_still_alive=True
+  cancel with no registered PID -> heartbeat=EXITED
+
+=== [3] src/sclass/workspace/worktrees.py ===
+  remove_worktree('t1') returned True, wt_dir.exists()=True (uid=1000)
+
+=== [4] 20-RUNTIME/sclass_runtime_v6_0_1.py SubprocessWorker ===
+  SubprocessWorker.cancel raised PermissionError: Refusing to signal PID 1793: starttime identity is unverified -> heartbeat=EXITED, os_proc_still_alive=True

@@ -1,0 +1,34 @@
+[1] Import-DAG (modules=132, packages=20):
+    Module-level top-level SCCs: []
+    Module-level combined (incl. lazy) SCCs: []
+    Package-level SCCs: []
+
+[2] Duplicate ALL_CAPS module-level names: 2
+    PROTOCOL_VERSION: ['src/sclass/config/canonical.py:87', 'src/sclass/qualification/adapters/jsonschema_adapter_v1.py:19']
+    REPO_ROOT: ['src/sclass/guidance/zero_digest_guard.py:10', 'src/sclass/qualification/adapter_registry.py:28']
+    Duplicate Enum classes: 0
+
+[3] Schema <-> Validator <-> Test Map (49 schemas):
+    Schemas with src validator ref where required keys unmentioned in referencing src files: 17
+      src/sclass/product/schemas/architecture_record.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['architecture_id', 'components', 'interfaces', 'dependency_edges', 'data_flows']
+      src/sclass/product/schemas/audit_export_manifest.json (refs=['src/sclass/product/producers/b2_ch1_ch10.py']): unmentioned_required_keys=['export_id', 'source_binding_digest', 'source_event_start', 'source_event_end', 'included_record_refs', 'truncation_reason', 'content_digest']
+      src/sclass/product/schemas/change_surface_analysis.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['analysis_id', 'target_snapshot_ref', 'changed_paths', 'affected_boundaries', 'dependency_digest']
+      src/sclass/product/schemas/clarification_record.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['clarification_id', 'question_refs', 'answer_source', 'decision_ref', 'requirement_revision_ref']
+      src/sclass/product/schemas/compatibility_record.json (refs=['src/sclass/product/producers/b2_ch1_ch10.py']): unmentioned_required_keys=['component_type', 'component_id', 'component_version', 'schema_revision', 'protocol_version', 'min_kernel_version', 'max_kernel_version', 'adapter_version', 'content_digest', 'migration_ref', 'rollback_ref', 'qualification_status']
+      src/sclass/product/schemas/domain_model.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['model_id', 'entities', 'relationships', 'invariants', 'contracts']
+      src/sclass/product/schemas/implementation_record.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['implementation_id', 'target_snapshot_ref', 'authorized_scope_digest', 'delta_ref', 'changed_paths', 'claim_refs', 'test_input_set_ref']
+      src/sclass/product/schemas/kernel_erratum_candidate.json (refs=['src/sclass/product/producers/b2_ch1_ch10.py']): unmentioned_required_keys=['candidate_id', 'frozen_objects_considered', 'invariant_statement', 'exact_insufficiency', 'adversarial_test_ref', 'replay_impact', 'migration_impact', 'compatibility_break', 'decision_status']
+      src/sclass/product/schemas/metric_report.json (refs=['src/sclass/config/canonical.py']): unmentioned_required_keys=['metric_id', 'numerator', 'denominator', 'unit', 'observation_window', 'stratum', 'exclusions', 'uncertainty', 'state', 'source_refs', 'authority_class']
+      src/sclass/product/schemas/open_issue_record.json (refs=['src/sclass/product/producers/b2_ch1_ch10.py']): unmentioned_required_keys=['issue_id', 'statement']
+      src/sclass/product/schemas/plan.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['plan_id', 'lane', 'task_nodes', 'dependency_edges', 'obligation_coverage', 'verifier_assignments', 'overlap_map', 'scope_digest']
+      src/sclass/product/schemas/review_record.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['review_id', 'target_snapshot_ref', 'task_result_refs', 'finding_refs', 'policy_version', 'evaluation_instant']
+      src/sclass/product/schemas/spec_anchor.json (refs=['src/sclass/product/producers/b2_ch3_ch4.py']): unmentioned_required_keys=['artifact_digests', 'contract_refs', 'policy_version']
+      src/sclass/product/schemas/task_gate_result.json (refs=['src/sclass/product/producers/b2_ch2.py']): unmentioned_required_keys=['task_ref', 'evaluation_instant', 'gate_output', 'obligation_closure_refs', 'p9_input_ref', 'p10_input_ref']
+      src/sclass/product/schemas/test_design_record.json (refs=['src/sclass/product/artifacts.py']): unmentioned_required_keys=['design_id', 'verification_plan_ref', 'obligation_refs', 'test_input_set_ref', 'test_id', 'test_kind', 'work_type', 'red_applicability', 'expected_assertion_class', 'obligation_behavior_ref', 'runner_id', 'environment_digest', 'adapter_refs', 'red_run_ref']
+      src/sclass/product/schemas/test_input_set.json (refs=['src/sclass/product/producers/b2_ch3_ch4.py']): unmentioned_required_keys=['entries', 'runner_config_digest', 'plugin_lock_digest', 'discovery_digest', 'environment_digest', 'qualified_adapter_id', 'adapter_version', 'manifest_digest', 'collected_test_ids']
+      src/sclass/product/schemas/verification_evidence_set.json (refs=['src/sclass/product/artifacts.py', 'src/sclass/product/producers/b2_ch3_ch4.py']): unmentioned_required_keys=['target_snapshot_ref', 'verification_step_refs', 'evidence_refs', 'adapter_refs', 'enforcement_mode', 'enforcement_evidence_ref', 'independence_results', 'freshness_results', 'obligation_results', 'gate_output_ref']
+    MCP_REQUEST_ENVELOPE_SCHEMA == mcp_request_envelope.json: True
+    MCP_RESPONSE_ENVELOPE_SCHEMA == mcp_response_envelope.json: True
+
+[4] Private-capability external reads in src/: 2 -> ["src/sclass/workers/harness.py:667 getattr(..., '_gate_capability')", "src/sclass/workers/harness.py:287 getattr(..., '_gate_capability')"]
+    Producer caller-verdict reads: 0 -> []

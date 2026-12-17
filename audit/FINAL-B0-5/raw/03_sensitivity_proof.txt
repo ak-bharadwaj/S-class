@@ -1,0 +1,10 @@
+[1/8] Evaluator returning SATISFIED on empty list: CAUGHT | Gaming empty-list probe returned STATE=SATISFIED for PD-CH2-028
+[2/8] Comparison flipped in a gate: CAUGHT | Polarity probe observed bad=SATISFIED,good=MISSING on PD-CH2-033
+[3/8] Zero digest accepted in nested key: CAUGHT | zero_digest_substitution_scan rc=1: SHAPE_ZERO_SUBS=41 REJECTED=41 EXEMPT=0 ACCEPTED=0 | UNION_ZERO_SUBS=94 REJECTED=83 EXEMPT=0 ACCEPTED=11
+[4/8] Producer reads caller-supplied verdict: CAUGHT | AST producer-verdict scan hits=["b2_ch1_ch10.py:155 getattr(..., 'caller_verdict')"]
+[5/8] Private-capability read in src: CAUGHT | AST private-cap scan hits=["src/sclass/client.py:479 getattr(..., '_attestation')", "src/sclass/workers/harness.py:667 getattr(..., '_gate_capability')", "src/sclass/workers/harness.py:287 getattr(..., '_gate_capability')"]
+[6/8] Import cycle between two packages: CAUGHT | Package SCC cycle detected: [('sclass.config', 'sclass.product'), ('sclass.product', 'sclass.config')]
+[7/8] Reducer change altering replay digest for old log: CAUGHT | test_golden_vectors rc=1: FAILED tests/vectors/test_golden_vectors.py::test_golden_event_history_replay_equivalence | 1 failed, 2 passed in 0.37s
+[8/8] Schema key rename without validator update: CAUGHT | Schema-vs-validator check: MATCH=False
+
+SUMMARY: 8/8 caught, 0 missed

@@ -1,0 +1,6 @@
+[1] Replay determinism: 2000 random sequences tested in 558.7s, divergences=0
+[2] Crash injection (30 trials across K1/K5/K6): divergences=0
+  SIGKILL K1_BEFORE_DURABLE_INTENT  : rc=-9 pre_ev=1 post_ev=1 digest_match=True ok=True
+  SIGKILL K5_BEFORE_COMMIT          : rc=-9 pre_ev=1 post_ev=1 digest_match=True ok=True
+  SIGKILL K6_AFTER_COMMIT           : rc=-9 pre_ev=1 post_ev=2 digest_match=True ok=True
+[3] Real OS SIGKILL crash injection (3 stages): divergences=0

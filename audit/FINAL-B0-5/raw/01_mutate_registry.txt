@@ -1,0 +1,3 @@
+always_satisfied: generated=195 killed=195 survived=0
+always_missing: generated=195 killed=195 survived=0
+swallow_exception_satisfied: generated=195 killed=195 survived=0

@@ -1,0 +1,19 @@
+=== SECTION 7: CROSS-BLOCK E2E INTEGRATION TRACE (TEST-ONLY AUTHORITY) ===
+[Step 1] SClassClient.compile_and_submit_intent -> disposition=APPLIED seq=1 head=sha256:efc72a4db8cf03adb...
+[Bridge 1->4] resolve_state_binding_provenance(state1) -> status=BLOCKED reason=MISSING_CANONICAL_TARGET_SNAPSHOT missing=('workspace_snapshot_id', 'target_snapshot_digest', 'causal_frontier_digest', 'governing_budget_lineage_id')
+[Step 2] Producers -> registry.evaluate -> PD-CH1-001=SATISFIED, PD-CH1-002=SATISFIED
+[Step 2b] SessionBindingRecord.to_bindings_dict() -> PD-CH7-012=SATISFIED
+[Step 3a] ExecutionGate(LinuxExecutionBoundary, client.control_plane)._preflight -> PermissionError: ExecutionGate requires provisioned OS-boundary quiescence authority
+[Step 3b] LinuxExecutionBoundary bwrap run -> rc=0 stdout='BWRAP_OK: def add(a, b):'
+[Step 4-5a] SClassMCPServer.handle_jsonrpc('next_step', sourced_state) -> result=OK refs=['sclass://steppack/sha256:d9eead92bdacf05c2721d478303e4ab6eb5ec83fbec90932a7ec177b4d60608d']
+[Step 4-5b] Real stdio `python -m sclass.mcp` session_open -> rc=0 stdout={"jsonrpc": "2.0", "id": 11, "result": {"authority_class": "PROJECTION", "error": {"code": "STALE_BINDING", "message": "Canonical StateBinding blocked; missing 
+[Step 4] compile_step_pack_for_mcp -> gate_output=SATISFIED digest=sha256:d9eead92bdacf05c2...
+[Step 6a] export_audit_bundle + verify_audit_bundle -> ok=True (verified) bundle_gates=2
+[Step 6b] Replay digest equality -> match=True live=sha256:dc68fb2cc4e215cde... replay=sha256:dc68fb2cc4e215cde...
+[Step 5c] stdio default tools/list -> ['sclass_guide_task', 'sclass_validate_patch', 'sclass_get_status']
+
+=== INTEGRATION BREAK POINTS IDENTIFIED (4) ===
+  BP-1 [Step 1 (Client/ControlPlane) -> Step 4 (Guidance/MCP Wire)]: compile_and_submit_intent commits only OBJECTIVE_CREATED; EngineeringState lacks ('workspace_snapshot_id', 'target_snapshot_digest', 'causal_frontier_digest', 'governing_budget_lineage_id') -> OBSERVED: PRODUCER/STATE GAP: MCPWireRouter session_open/next_step/patch_validate reject with STALE_BINDING (MISSING_CANONICAL_TARGET_SNAPSHOT)
+  BP-2 [Step 1 (SClassClient.connect) -> Step 3 (ExecutionGate + LinuxExecutionBoundary)]: SClassClient.connect creates test-only boundary_attestor (is_production_provisioned()==False) with no pinned_keys -> OBSERVED: PermissionError: ExecutionGate requires provisioned OS-boundary quiescence authority (and SClassClient has no client-to-ExecutionGate worker provisioning path)
+  BP-3 [Step 1 (SQLiteEventStore on disk) -> Step 5 (stdio `python -m sclass.mcp`)]: stdio main() instantiates SClassMCPServer with workspace_id='default', whereas client submitted to 'ws-e2e' (and lacks WorkGraph/CausalFrontier) -> OBSERVED: stdio session_open returned result=BLOCKED err={'code': 'STALE_BINDING', 'message': 'Canonical StateBinding blocked; missing or unverified fields: objective_revision, workspace_snapshot_id, target_snapshot_digest, causal_frontier_digest, event_head_hash, governing_budget_lineage_id', 'retryable': False}
+  BP-4 [Step 5 (MCP CLI `python -m sclass.mcp`)]: main() sets expose_v1_tools=False by default and has no --expose-v1-tools CLI flag -> OBSERVED: Appendix D v1 methods omitted from tools/list by default; only ['sclass_guide_task', 'sclass_validate_patch', 'sclass_get_status'] advertised

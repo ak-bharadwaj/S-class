@@ -1,0 +1,93 @@
+=== 1. TEST-SUITE AST QUALITY SCAN (NO ASSERTIONS / TRUTHINESS-ONLY / PATCHING UUT) ===
+  Test files=158, total test_*=2407
+  Zero-assertion tests: 8
+    ZERO_ASSERT tests/conformance_ext/test_sclass_v6_0_1_property.py:81 test_property_reducer_totality
+    ZERO_ASSERT tests/guards/test_kernel_enum_guard.py:611 test_kernel_semantics_source_and_spec_exact_match
+    ZERO_ASSERT tests/guards/test_kernel_enum_guard.py:616 test_state_machine_transition_graph_exact_match
+    ZERO_ASSERT tests/guards/test_kernel_enum_guard.py:621 test_kernel_runtime_reflection_exact_match
+    ZERO_ASSERT tests/guards/test_state_machine_mutations.py:42 test_state_machine_guard_positive_baseline
+    ZERO_ASSERT tests/guards/test_state_machine_mutations.py:221 test_mutation_reorder_only_passes_guard
+    ZERO_ASSERT tests/product/test_a6_reference_impl.py:660 test_a6_4_fault_injection_inert_when_none
+    ZERO_ASSERT tests/stage_exit/test_s1_exit.py:694 test_crash_consistency_atomic_restart_simulation
+  Truthiness-only tests (no == / is / in / raises): 29
+    TRUTHINESS  10-CONFORMANCE/test_sclass_v6_0_1_conformance.py:89 test_capability_action_and_window_are_authoritative
+    TRUTHINESS  10-CONFORMANCE/test_sclass_v6_0_1_conformance.py:212 test_policy_tightening_boolean_directions
+    TRUTHINESS  tests/adversarial_linux/test_linux_execution_gate_adversarial.py:536 test_adversarial_linux_vector
+    TRUTHINESS  tests/closure/test_closure_audit.py:17 test_closure_import_dag_acyclic_and_ledger_complete
+    TRUTHINESS  tests/closure/test_closure_audit.py:37 test_closure_single_definitions
+    TRUTHINESS  tests/closure/test_closure_audit.py:42 test_closure_no_bypass_symbols_in_src
+    TRUTHINESS  tests/guards/test_frozen_integrity_guard.py:256 test_table1_accounts_for_all_monitored_files
+    TRUTHINESS  tests/guards/test_master_design_guard.py:13 test_master_design_file_exists
+    TRUTHINESS  tests/guards/test_no_personal_paths_guard.py:27 test_no_personal_paths_in_codebase
+    TRUTHINESS  tests/guards/test_trust_anchor_hostile.py:368 test_no_stale_branch_baseline_references
+    TRUTHINESS  tests/guards/test_vuln_ledger_guard.py:46 test_empty_ledger_reconciliation_with_clean_report
+    TRUTHINESS  tests/product/test_a6_r_findings_guards.py:215 test_a6_r3_negative_worker_fabricated_result_nonexistent_pid
+    TRUTHINESS  tests/product/test_a6_r_findings_guards.py:230 test_a6_r3_negative_process_identity_probe_permission_error
+    TRUTHINESS  tests/product/test_a6_reference_impl.py:690 test_a6_1_frozen_semantics_has_no_relocated_canonical_classes
+    TRUTHINESS  tests/product/test_artifact_schemas.py:307 test_common_phase_artifact_positive
+    TRUTHINESS  tests/product/test_artifact_schemas.py:512 test_all_9_payload_schemas_positive
+    TRUTHINESS  tests/product/test_gate_evaluator.py:352 test_frozen_kernel_authorization_state_enum_members_present
+    TRUTHINESS  tests/remediation/test_w4_no_bypass_symbols.py:39 test_w4_zero_bypass_symbols_in_src
+    TRUTHINESS  tests/runtime/test_r2_runtime_hardening.py:111 test_permission_error_does_not_prove_absence
+    TRUTHINESS  tests/runtime/test_r2_runtime_hardening.py:120 test_eperm_does_not_prove_absence
+  Patching UUT sites (monkeypatch/patch on sclass/kernel): 13
+    PATCH_UUT   10-CONFORMANCE/test_sclass_v6_0_1_conformance.py:413 test_release_rejects_missing_assessment_per_nonwaived_obligation: monkeypatch.setattr("sclass_semantics_v6_0_1.evaluate_evidence_composition", lam
+    PATCH_UUT   10-CONFORMANCE/test_sclass_v6_0_1_conformance.py:421 test_release_rejects_extra_assessment: monkeypatch.setattr("sclass_semantics_v6_0_1.evaluate_evidence_composition", lam
+    PATCH_UUT   10-CONFORMANCE/test_sclass_v6_0_1_conformance.py:428 test_release_rejects_duplicate_assessments_for_same_obligation: monkeypatch.setattr("sclass_semantics_v6_0_1.evaluate_evidence_composition", lam
+    PATCH_UUT   tests/adversarial_linux/test_linux_execution_gate_adversarial.py:610 test_unavailable_blocked_userns_fails_closed: monkeypatch.setattr(LinuxExecutionBoundary, "_is_bwrap_functional", staticmethod
+    PATCH_UUT   tests/runtime/test_r2_runtime_hardening.py:140 test_pid_reuse_is_rejected: monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", lambda pid:
+    PATCH_UUT   tests/runtime/test_r2_runtime_hardening.py:156 test_starttime_capture_failure_refuses_launch: monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmetho
+    PATCH_UUT   tests/runtime/test_r2_runtime_hardening.py:699 test_heartbeat_differentiates_proc_absence_from_unverified_permission_error: monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmetho
+    PATCH_UUT   tests/runtime/test_r2_runtime_hardening.py:707 test_heartbeat_differentiates_proc_absence_from_unverified_permission_error: monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmetho
+    PATCH_UUT   tests/runtime/test_r2_runtime_hardening.py:1045 test_f_b_proc_start_time_capture_failure_reaps_child_bounded: monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmetho
+    PATCH_UUT   tests/runtime/test_r2_runtime_hardening.py:1817 test_f2_02_pid_reuse_mismatch: monkeypatch.setattr(R.LinuxExecutionBoundary, "_proc_start_time_ns", staticmetho
+    PATCH_UUT   tests/stage_exit/test_release_exit.py:17 test_release_evaluation_produces_signed_ready_certificate: monkeypatch.setattr(
+    PATCH_UUT   tests/stage_exit/test_release_exit.py:65 test_release_evaluation_blocks_unsatisfied_obligation: monkeypatch.setattr(
+    PATCH_UUT   tests/stage_exit/test_release_exit.py:80 test_release_evaluation_blocks_unsatisfied_evidence: monkeypatch.setattr(
+
+=== 3. EMPTY-IMPLEMENTATION SENSITIVITY TEST (SCRATCH COPY) ===
+  Empty ALWAYS_SATISFIED architecture_governance.py             -> rc=1 (CAUGHT_FAIL) | 24 failed, 6 passed in 0.67s
+  Empty ALWAYS_MISSING   architecture_governance.py             -> rc=1 (CAUGHT_FAIL) | 8 failed, 22 passed in 0.44s
+  Empty ALWAYS_SATISFIED lifecycle_p0a.py                       -> rc=1 (CAUGHT_FAIL) | 19 failed, 6 passed in 0.60s
+  Empty ALWAYS_MISSING   lifecycle_p0a.py                       -> rc=1 (CAUGHT_FAIL) | 13 failed, 12 passed in 0.50s
+  Empty ALWAYS_SATISFIED lifecycle_p7.py                        -> rc=1 (CAUGHT_FAIL) | 13 failed, 7 passed in 0.50s
+  Empty ALWAYS_MISSING   lifecycle_p7.py                        -> rc=1 (CAUGHT_FAIL) | 20 failed in 0.52s
+  Empty ALWAYS_SATISFIED enforcement_workspace_gate.py          -> rc=1 (CAUGHT_FAIL) | 32 failed, 9 passed in 0.49s
+  Empty ALWAYS_MISSING   enforcement_workspace_gate.py          -> rc=1 (CAUGHT_FAIL) | 32 failed, 9 passed in 0.51s
+  Empty ALWAYS_SATISFIED wire_session_consequential_gate.py     -> rc=1 (CAUGHT_FAIL) | 28 failed, 8 passed in 0.56s
+  Empty ALWAYS_MISSING   wire_session_consequential_gate.py     -> rc=1 (CAUGHT_FAIL) | 28 failed, 8 passed in 0.51s
+  Empty ALWAYS_SATISFIED registry.py                            -> rc=1 (CAUGHT_FAIL) | 12 failed, 28 passed in 1.39s
+  Empty ALWAYS_MISSING   registry.py                            -> rc=1 (CAUGHT_FAIL) | 13 failed, 27 passed in 1.17s
+
+=== 2. FLAKE CHECK (3 NORMAL + 1 REVERSED + 1 RANDOM-ORDER, SEED=20261217) ===
+  Run 1/5 (mode=normal , scope=10 core dirs): rc=0 time=192.8s -> 2534 passed in 192.30s (0:03:12)
+  Run 2/5 (mode=normal , scope=10 core dirs): rc=0 time=174.0s -> 2534 passed in 173.22s (0:02:53)
+  Run 3/5 (mode=normal , scope=10 core dirs): rc=1 time=216.1s -> 1 failed, 2533 passed in 215.43s (0:03:35)
+    FAILURE TAIL:
+    @pytest.mark.parametrize("stage,expected_spec", KILL_MATRIX_STAGES, ids=[s for s, _ in KILL_MATRIX_STAGES])
+    def test_wi135_kill_matrix_stage_sigkill_and_replay_parity(
+        tmp_path: pathlib.Path, stage: str, expected_spec: dict
+    ) -> None:
+        capable, reason = check_delegated_cgroup_v2_available()
+        assert capable, f"Real Linux bwrap+cgroup v2 required: {reason}"
+    
+        row = run_kill_matrix_stage(tmp_path, stage, expected_spec)
+        assert row["child_exit_code"] == -signal.SIGKILL, f"{stage} did not terminate by SIGKILL: {row}"
+        assert row["replay_digest_equals_live_digest"] is True, f"{stage} digest mismatch: {row}"
+        assert row["event_sequence"] == expected_spec["seq"]
+        assert row["last_event"] == expected_spec["last_event"]
+        assert row["lease_state"] == expected_spec["lease"]
+        assert row["budget_state"] == expected_spec["budget"]
+        assert row["generation_status"] == expected_spec["gen"]
+>       assert row["worker_liveness"] == expected_spec["liveness"]
+E       AssertionError: assert 'SPAWNED_STILL_ALIVE(26385)' == 'SPAWNED_KILLED_ESRCH'
+E         
+E         - SPAWNED_KILLED_ESRCH
+E         + SPAWNED_STILL_ALIVE(26385)
+
+tests/block4/test_pr4d_worker_lifecycle_kill_matrix.py:189: AssertionError
+=========================== short test summary info ============================
+FAILED tests/block4/test_pr4d_worker_lifecycle_kill_matrix.py::test_wi135_kill_matrix_stage_sigkill_and_replay_parity[K4_worker_running]
+1 failed, 2533 passed in 215.43s (0:03:35)
+  Run 4/5 (mode=reverse, scope=10 core dirs): rc=0 time=163.7s -> 2534 passed in 163.06s (0:02:43)
+  Run 5/5 (mode=random , scope=10 core dirs): rc=0 time=160.7s -> 2534 passed in 159.97s (0:02:39)

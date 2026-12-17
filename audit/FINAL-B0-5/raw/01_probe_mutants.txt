@@ -1,0 +1,18 @@
+EXPECTED_REVERT_MUTANTS=12
+BASELINE tests/remediation/test_central_zero_digest_guard.py: rc=0 passed=60 failed=0 errors=0
+BASELINE tests/remediation/test_central_zero_digest_guard_c1.py: rc=0 passed=23 failed=0 errors=0
+BASELINE tests/remediation/test_probes_s0_s5.py: rc=0 passed=35 failed=0 errors=0
+BASELINE tests/remediation/test_w4_no_bypass_symbols.py: rc=0 passed=2 failed=0 errors=0
+F-01 | S1-5/F01 | KILLED | rc=1 passed=0 failed=1 errors=0
+F-02 | F-02 | KILLED | rc=1 passed=0 failed=1 errors=0
+F-03 | F-03 | KILLED | rc=1 passed=0 failed=2 errors=0
+F-04 | S0-F04 | KILLED | rc=1 passed=0 failed=1 errors=0
+F-05 | F-05 | KILLED | rc=1 passed=0 failed=2 errors=0
+F-06 | F-06 | KILLED | rc=1 passed=0 failed=1 errors=0
+M1/F2-01 | S1-3/M1 | KILLED | rc=1 passed=0 failed=1 errors=0
+N1/TD-2-CENTRAL | N1-CENTRAL-ZERO-DIGEST | KILLED | rc=1 passed=24 failed=36 errors=0
+C1-a | C1-STR-SUBCLASS | KILLED | rc=1 passed=0 failed=4 errors=0
+C1-b | C1-MAPPING-KEYS | KILLED | rc=1 passed=0 failed=9 errors=0
+C1-c | C1-BYTES-BYTEARRAY | KILLED | rc=1 passed=0 failed=7 errors=0
+C1-d | C1-PHASE-AGGREGATE | KILLED | rc=1 passed=0 failed=1 errors=0
+PROBE_MUTANT_SUMMARY | Total=12 | Killed=12 | Survived=0 | Invalid=0 | InvalidBaseline=0

@@ -1,0 +1,19 @@
+Fuzz valid JSON structures: 55000, mismatches: 0
+
+Edge cases vs oracle:
+  nan: oracle='ERR:ValueError:Non-finite float forbidden in canonical JSON' | canonical_json_bytes=b'{"x":NaN}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  inf: oracle='ERR:ValueError:Non-finite float forbidden in canonical JSON' | canonical_json_bytes=b'{"x":Infinity}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  ninf: oracle='ERR:ValueError:Non-finite float forbidden in canonical JSON' | canonical_json_bytes=b'{"x":-Infinity}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  neg_zero: oracle=b'{"x":-0.0}' | canonical_json_bytes=b'{"x":-0.0}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  non_nfc_str: oracle=b'{"x":"e\xcc\x81"}' | canonical_json_bytes=b'{"x":"e\xcc\x81"}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  nfc_str: oracle=b'{"x":"\xc3\xa9"}' | canonical_json_bytes=b'{"x":"\xc3\xa9"}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  int_key_dict: oracle='ERR:TypeError:Non-string JSON key forbidden: int' | canonical_json_bytes=b'{"1":"a","2":"b"}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  mixed_int_str_key: oracle='ERR:TypeError:Non-string JSON key forbidden: int' | canonical_json_bytes="ERR:TypeError:'<' not supported between instances of 'str' and 'int'" | c1='ERR:TypeError:mutable mapping is not canonical'
+  bool_key_dict: oracle='ERR:TypeError:Non-string JSON key forbidden: bool' | canonical_json_bytes=b'{"true":"a"}' | c1='ERR:TypeError:mutable mapping is not canonical'
+  tuple_vs_list: oracle='ERR:TypeError:Unsupported JSON type: tuple' | canonical_json_bytes=b'[1,2,3]' | c1=b'[1,2,3]'
+  surrogate_str: oracle='ERR:ValueError:Unpaired surrogate forbidden in UTF-8 JSON' | canonical_json_bytes="ERR:UnicodeEncodeError:'utf-8' codec can't encode character '\\ud800' in position 6: surrogates not allowed" | c1='ERR:TypeError:mutable mapping is not canonical'
+
+Duplicate key raw JSON: {"a": 1, "a": 2}
+  json.loads -> {'a': 2} (silently overwrites first key!)
+
+C1 independent oracle fuzz: 20000 cases, mismatches=0

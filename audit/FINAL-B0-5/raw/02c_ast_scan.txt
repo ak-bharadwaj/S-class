@@ -1,0 +1,264 @@
+[FUNC-LIFECYCLE] src/sclass/cli/__init__.py:100-109 def cmd_release
+[FUNC-LIFECYCLE] src/sclass/client.py:225-226 def close
+[FUNC-LIFECYCLE] src/sclass/client.py:456-480 def evaluate_and_release
+[EXCEPT-STATE] src/sclass/guidance/developer_actions.py:183-199 hits=['SATISFIED']
+    183:         except ValueError as exc:
+    184:             g = (
+    185:                 evaluate("PD-CH7-013", {"authorization_scope_gate_passed": False, "admissible_observation_emitted": False}, authority=registry_authority)
+    186:                 if registry_authority is not None
+    187:                 else None
+    188:             )
+    189:             if g is not None and g.state != GateState.SATISFIED:
+    190:                 g = GateOutput(state=g.state, must_id=g.must_id, detail=f"FROZEN_REDUCER_REJECTED: {exc} ({g.detail})")
+    191:             return DeveloperActionOutcome(
+    192:                 action=action,
+    193:                 authorized=False,
+    194:                 reason_code="FROZEN_REDUCER_REJECTED",
+    195:                 detail=str(exc),
+    196:                 event_head_sequence=pre_seq,
+    197:                 event_head_hash=str(pre_state.event_head_hash),
+[EXCEPT-STATE] src/sclass/guidance/provenance.py:176-183 hits=[]
+    176:     except Exception as exc:
+    177:         return StateBindingProvenance(
+    178:             status="BLOCKED",
+    179:             workspace_id=workspace_id,
+    180:             reason_code="STORE_UNAVAILABLE",
+    181:             missing_fields=("sqlite_store",),
+    182:             detail=f"Failed to open authoritative SQLiteEventStore: {exc}",
+    183:         )
+[FUNC-LIFECYCLE] src/sclass/mcp/wire/handlers.py:137-138 def close
+[EXCEPT-STATE] src/sclass/mcp/wire/handlers.py:331-347 hits=[]
+    331:         except Exception as exc:
+    332:             err_msg = f"Internal wire dispatch error ({type(exc).__name__}): {exc}"
+    333:             return self._finalize(
+    334:                 _make_envelope(
+    335:                     protocol_version=resp_proto,
+    336:                     request_id=req_id,
+    337:                     result="REJECTED",
+    338:                     next_action="REPORT_INTERNAL_ERROR",
+    339:                     resource_refs=[],
+    340:                     gate_state="MISSING",
+    341:                     failures=[_failure_entry("PD-CH7-016", "INTERNAL_ERROR", {"error": err_msg})],
+    342:                     blocked_reasons=[err_msg],
+    343:                     error_code=WireErrorCode.INTERNAL_ERROR,
+    344:                     error_message=err_msg,
+    345:                     retryable=False,
+[EXCEPT-STATE] src/sclass/mcp/wire/handlers.py:849-864 hits=[]
+    849:             except ValueError as exc:
+    850:                 return self._finalize(
+    851:                     _make_envelope(
+    852:                         protocol_version=protocol_version,
+    853:                         request_id=request_id,
+    854:                         result="BLOCKED",
+    855:                         next_action="ESCALATE_RETRY_EXHAUSTED",
+    856:                         resource_refs=[],
+    857:                         gate_state="BLOCKED_ON_HUMAN",
+    858:                         failures=[_failure_entry("PD-CH7-016", "RETRY_BUDGET_EXHAUSTED", payload)],
+    859:                         blocked_reasons=[str(exc)],
+    860:                         error_code=WireErrorCode.RESOURCE_LIMIT,
+    861:                         error_message=str(exc),
+    862:                         retryable=False,
+    863:                     )
+[FUNC-LIFECYCLE] src/sclass/mcp/wire/idempotency.py:53-54 def close
+[FUNC-LIFECYCLE] src/sclass/product/architecture_governance.py:335-389 def evaluate_pd_ch1_007_v1_authority_floor_preservation
+[EXCEPT-STATE] src/sclass/product/artifacts.py:581-582 hits=[]
+    581:         except Exception:
+    582:             return GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+[EXCEPT-STATE] src/sclass/product/artifacts.py:553-554 hits=[]
+    553:                     except Exception:
+    554:                         return GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+[FUNC-LIFECYCLE] src/sclass/product/claim_ledger.py:264-266 def is_obligation_closed
+[FUNC-LIFECYCLE] src/sclass/product/claim_ledger.py:274-275 def is_obligation_closed
+[EXCEPT-STATE] src/sclass/product/f4_lane_selection.py:335-341 hits=[]
+    335:     except ValueError:
+    336:         return GateOutput(
+    337:             state=GateState.MISSING,
+    338:             must_id="PD-F4-002",
+    339:             detail=f"Unknown requested lane: {requested_str}",
+    340:             failures=["MISSING[PD-F4-002]"],
+    341:         )
+[EXCEPT-STATE] src/sclass/product/gate_evaluator.py:420-441 hits=[]
+    420:                 except ValueError as err:
+    421:                     fail_entry = FailureEntry(
+    422:                         must_id="PD-F5-003",
+    423:                         check_id=str(chk_id),
+    424:                         inputs_digest="MALFORMED_ENTRY",
+    425:                     )
+    426:                     gate_out = GateOutput(
+    427:                         state=GateState.MISSING,
+    428:                         must_id="PD-F5-003",
+    429:                         detail=f"Malformed failure entry: {err}",
+    430:                         failures=["PD-F5-003"],
+    431:                         explain={"failure_entries": [fail_entry.to_dict()]},
+    432:                     )
+    433:                     return F5Result(
+    434:                         product_gate=gate_out,
+[FUNC-LIFECYCLE] src/sclass/product/lifecycle_p1_p4.py:93-134 def evaluate_pd_ch2_057_skill_depth_precedence
+[FUNC-LIFECYCLE] src/sclass/product/lifecycle_p3c_p8_p10.py:203-240 def evaluate_pd_ch2_053_p10_kernel_release_evaluation
+[FUNC-LIFECYCLE] src/sclass/product/notification_skill_normalization.py:67-106 def evaluate_pd_ch7_015_external_skill_normalization
+[EXCEPT-STATE] src/sclass/product/performance_claims.py:193-198 hits=[]
+    193:             except ValueError:
+    194:                 return GateOutput(
+    195:                     state=GateState.MISSING,
+    196:                     must_id="PD-CH5-011",
+    197:                     detail=f"Invalid percentile format: {percentile}",
+    198:                 )
+[EXCEPT-STATE] src/sclass/product/predicate_evaluator.py:1333-1338 hits=[]
+    1333:     except NotImplementedError as e:
+    1334:         return EvaluationResult(
+    1335:             outcome=EvaluationOutcome.UNVERIFIED,
+    1336:             gate_output=GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F2-005"),
+    1337:             error=str(e),
+    1338:         )
+[EXCEPT-STATE] src/sclass/product/predicate_evaluator.py:1339-1345 hits=[]
+    1339:     except Exception as e:
+    1340:         # Malformed tokens or forbidden construct
+    1341:         return EvaluationResult(
+    1342:             outcome=EvaluationOutcome.UNVERIFIED,
+    1343:             gate_output=GateOutput(GateState.MISSING, must_id="PD-F2-001"),
+    1344:             error=f"Parse failure: {e}",
+    1345:         )
+[EXCEPT-STATE] src/sclass/product/predicate_evaluator.py:1366-1371 hits=[]
+    1366:     except Exception as e:
+    1367:         return EvaluationResult(
+    1368:             outcome=EvaluationOutcome.UNVERIFIED,
+    1369:             gate_output=GateOutput(GateState.MISSING, must_id="PD-F2-002"),
+    1370:             error=f"Schema finite domain error: {e}",
+    1371:         )
+[FUNC-LIFECYCLE] src/sclass/product/registry.py:50-56 def to_kernel_release_verdict
+[FUNC-LIFECYCLE] src/sclass/product/registry.py:391-436 def release_verdict
+[EXCEPT-STATE] src/sclass/product/replay.py:186-192 hits=[]
+    186:     except Exception as exc:
+    187:         return GateOutput(
+    188:             state=GateState.MISSING,
+    189:             must_id="PD-CH2-065",
+    190:             detail=f"Record verifier raised exception: {exc}",
+    191:             failures=["MISSING[PD-CH2-065]"],
+    192:         )
+[EXCEPT-STATE] src/sclass/product/traceability.py:522-527 hits=[]
+    522:         except Exception as e:
+    523:             return GateOutput(
+    524:                 GateState.MISSING,
+    525:                 must_id="PD-F6-001",
+    526:                 detail=f"Invalid trace link structure: {e}",
+    527:             )
+[EXCEPT-STATE] src/sclass/product/trust_model.py:528-534 hits=[]
+    528:     except Exception:
+    529:         return GateOutput(
+    530:             GateState.MISSING,
+    531:             must_id="PD-F3-003",
+    532:             detail="Malformed structured representation keys",
+    533:             failures=["MISSING[PD-F3-003]"],
+    534:         )
+[EXCEPT-STATE] src/sclass/product/trust_model.py:540-546 hits=[]
+    540:     except Exception as ex:
+    541:         return GateOutput(
+    542:             GateState.MISSING,
+    543:             must_id="PD-F3-003",
+    544:             detail=f"Malformed or circular structured representation: {type(ex).__name__}",
+    545:             failures=["MISSING[PD-F3-003]"],
+    546:         )
+[EXCEPT-STATE] src/sclass/product/trust_model.py:932-940 hits=[]
+    932:             except Exception as e:
+    933:                 outputs.append(GateOutput(
+    934:                     GateState.BLOCKED_ON_HUMAN,
+    935:                     must_id="PD-F3-006",
+    936:                     detail=f"Host attestation source raised exception: {e}",
+    937:                     failures=["BLOCKED_ON_HUMAN[PD-F3-006]"],
+    938:                     explain={"reason": "host_attestation_source_raised_exception", "exception": str(e)},
+    939:                 ))
+    940:                 att_facts = None
+[EXCEPT-STATE] src/sclass/product/trust_model.py:1158-1166 hits=[]
+    1158:             except Exception as e:
+    1159:                 outputs.append(GateOutput(
+    1160:                     GateState.MISSING,
+    1161:                     must_id="PD-F3-004",
+    1162:                     detail=f"Confirmation event source raised exception: {e}",
+    1163:                     failures=["MISSING[PD-F3-004]"],
+    1164:                     explain={"reason": "confirmation_source_raised_exception", "exception": str(e)},
+    1165:                 ))
+    1166:                 src_res = None
+[EXCEPT-STATE] src/sclass/qualification/conformance_runner.py:137-143 hits=[]
+    137:     except subprocess.TimeoutExpired:
+    138:         return {
+    139:             "status": "MISSING",
+    140:             "reason": "TIMEOUT",
+    141:             "verdict": "MISSING",
+    142:             "latency_s": time.monotonic() - t0,
+    143:         }
+[EXCEPT-STATE] src/sclass/qualification/conformance_runner.py:144-150 hits=['OK']
+    144:     except Exception as exc:
+    145:         return {
+    146:             "status": "MISSING",
+    147:             "reason": f"INVOKE_ERROR:{type(exc).__name__}",
+    148:             "verdict": "MISSING",
+    149:             "latency_s": time.monotonic() - t0,
+    150:         }
+[EXCEPT-STATE] src/sclass/qualification/conformance_runner.py:172-178 hits=[]
+    172:     except Exception:
+    173:         return {
+    174:             "status": "MISSING",
+    175:             "reason": "MALFORMED_RESPONSE_JSON",
+    176:             "verdict": "MISSING",
+    177:             "latency_s": elapsed,
+    178:         }
+[EXCEPT-STATE] src/sclass/reference_impl/operating_loop.py:829-836 hits=[]
+    829:             except Exception as e:
+    830:                 return {
+    831:                     "status": "ESCALATED",
+    832:                     "iterations": iterations,
+    833:                     "proposals": tuple(proposals),
+    834:                     "satisfied": tuple(satisfied),
+    835:                     "error": f"worker_execution_error: {e}",
+    836:                 }
+[EXCEPT-STATE] src/sclass/reference_impl/operating_loop.py:863-870 hits=[]
+    863:             except Exception as e:
+    864:                 return {
+    865:                     "status": "ESCALATED",
+    866:                     "iterations": iterations,
+    867:                     "proposals": tuple(proposals),
+    868:                     "satisfied": tuple(satisfied),
+    869:                     "error": f"observation_provider_error: {e}",
+    870:                 }
+[EXCEPT-STATE] src/sclass/reference_impl/operating_loop.py:247-254 hits=[]
+    247:                     except Exception as e:
+    248:                         return {
+    249:                             "status": "ESCALATED",
+    250:                             "iterations": iterations,
+    251:                             "proposals": tuple(proposals),
+    252:                             "satisfied": tuple(satisfied),
+    253:                             "error": f"authorized_requests_error: {e}",
+    254:                         }
+[EXCEPT-STATE] src/sclass/reference_impl/store.py:204-205 hits=[]
+    204:         except (ValueError, TypeError):
+    205:             return StateLoadStatus.UNSUPPORTED_SCHEMA
+[FUNC-LIFECYCLE] src/sclass/reference_impl/worker.py:51-62 def cancel
+[FUNC-LIFECYCLE] src/sclass/reference_impl/worker.py:64-91 def heartbeat
+[EXCEPT-STATE] src/sclass/reference_impl/worker.py:80-82 hits=['EXITED']
+    80:             except ProcessLookupError:
+    81:                 # Verified process absence: PID no longer exists in OS process table.
+    82:                 return WorkerHealth.EXITED
+[EXCEPT-STATE] src/sclass/reference_impl/worker.py:83-86 hits=['EXITED']
+    83:             except (PermissionError, OSError):
+    84:                 # PermissionError or unverified OS error: CANNOT prove process absence.
+    85:                 # Must fail closed: do NOT report EXITED.
+    86:                 return WorkerHealth.ALIVE
+[FUNC-LIFECYCLE] src/sclass/version.py:51-60 def derive_release_surface
+[FUNC-LIFECYCLE] src/sclass/version.py:63-71 def generate_release_surface
+[EXCEPT-STATE] src/sclass/version.py:113-114 hits=[]
+    113:         except Exception:
+    114:             results["release-surface.json"] = False
+[FUNC-LIFECYCLE] src/sclass/workers/harness.py:145-164 def cancel
+[FUNC-LIFECYCLE] src/sclass/workers/harness.py:166-183 def heartbeat
+[EXCEPT-STATE] src/sclass/workers/harness.py:151-158 hits=['CANCELLED']
+    151:             except Exception as exc:
+    152:                 self._set_lifecycle(
+    153:                     request_id,
+    154:                     WorkerLifecycleState.CANCELLED,
+    155:                     finished_ns=time.time_ns(),
+    156:                     error_detail=f"cancel kill raised {type(exc).__name__}: {exc}",
+    157:                 )
+    158:                 return
+[EXCEPT-STATE] src/sclass/workers/harness.py:176-177 hits=['EXITED']
+    176:             except OSError:
+    177:                 return WorkerHealth.EXITED

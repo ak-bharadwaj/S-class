@@ -1,0 +1,1 @@
+[+] PASS: Validated 0 authoritative vulnerability ignore entries in VULN-LEDGER.json (all valid, unexpired, and strictly <= 90 days window).

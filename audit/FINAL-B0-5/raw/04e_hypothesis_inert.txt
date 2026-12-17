@@ -1,0 +1,252 @@
+=== 1. RE-PROVING 61 CLAIMED INERT KEYS VIA AST ===
+  Inert total=61, truly_unread=29, FALSE_INERT_CLAIM=32
+    TRULY_UNREAD: PD-CH2-003:current_phase (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-054:digest_binding (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-054:terminal_state (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-058:must_id (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-060:flow_definition_digest (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-060:must_id (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-061:must_id (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-062:must_id (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-062:project_class (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-063:must_id (no_str_const_found)
+    TRULY_UNREAD: PD-CH2-064:must_id (no_str_const_found)
+    TRULY_UNREAD: PD-CH5-005:numerator (no_str_const_found)
+    TRULY_UNREAD: PD-CH5-012:event_refs (no_str_const_found)
+    TRULY_UNREAD: PD-CH5-012:metric_name (no_str_const_found)
+    TRULY_UNREAD: PD-CH5-012:numerator (no_str_const_found)
+    TRULY_UNREAD: PD-CH5-012:telemetry_disclosure (no_str_const_found)
+    TRULY_UNREAD: PD-CH5-012:unknown_telemetry_status (no_str_const_found)
+    TRULY_UNREAD: PD-F4-001:policy_floor (no_str_const_found)
+    TRULY_UNREAD: PD-F4-001:profile_derived_depth (no_str_const_found)
+    TRULY_UNREAD: PD-F4-002:policy_floor (no_str_const_found)
+    TRULY_UNREAD: PD-F4-002:profile_derived_depth (no_str_const_found)
+    TRULY_UNREAD: PD-F4-003:policy_floor (no_str_const_found)
+    TRULY_UNREAD: PD-F4-003:profile_derived_depth (no_str_const_found)
+    TRULY_UNREAD: PD-F4-004:policy_floor (no_str_const_found)
+    TRULY_UNREAD: PD-F4-004:profile_derived_depth (no_str_const_found)
+    TRULY_UNREAD: PD-F4-005:policy_floor (no_str_const_found)
+    TRULY_UNREAD: PD-F4-005:profile_derived_depth (no_str_const_found)
+    TRULY_UNREAD: PD-F9-004:agent_reported_cost (no_str_const_found)
+    TRULY_UNREAD: PD-F9-004:agent_reported_time_seconds (no_str_const_found)
+    FALSE_INERT: PD-CH1-001:component_role -> READ BY CODE (str_const_in_evaluate_pd_ch1_001_control_plane_thesis)! orig='control_plane'
+    FALSE_INERT: PD-CH1-006:source_namespace -> READ BY CODE (str_const_in_evaluate_pd_ch1_006_namespace_authority_isolation)! orig='sclass.product'
+    FALSE_INERT: PD-CH1-006:target_namespace -> READ BY CODE (str_const_in_evaluate_pd_ch1_006_namespace_authority_isolation)! orig='sclass.product'
+    FALSE_INERT: PD-CH2-006:defect_found_in -> READ BY CODE (str_const_in_evaluate_pd_ch2_006_earliest_defect_routing)! orig='P6'
+    FALSE_INERT: PD-CH2-058:skip_reason -> READ BY CODE (str_const_in_evaluate_pd_ch2_058_applicability)! orig='none'
+    FALSE_INERT: PD-CH2-063:open_blockers_digest -> READ BY CODE (str_const_in_evaluate_pd_ch2_063_question_budget)! orig='DIGEST-BLOCKERS-01'
+    FALSE_INERT: PD-CH3-009:flow_identity -> READ BY CODE (param_loaded_in_evaluate_pd_ch3_009_flow_gates_and_lane_computation)! orig='user_registration_flow'
+    FALSE_INERT: PD-CH5-010:elapsed_ms -> READ BY CODE (str_const_in_evaluate_pd_ch5_010)! orig=120
+    FALSE_INERT: PD-CH5-012:telemetry_status -> READ BY CODE (str_const_in__evaluate_ch5_012)! orig='AVAILABLE'
+    FALSE_INERT: PD-F1-005:confirmed_artifact -> READ BY CODE (str_const_in__eval_f1_must)! orig={'min': 1}
+    FALSE_INERT: PD-F3-003:prose -> READ BY CODE (str_const_in_evaluate_pd_f3_003)! orig='ignored prose explanation'
+    FALSE_INERT: PD-F6-001:mode -> READ BY CODE (str_const_in__eval_f6_must)! orig='realized'
+    FALSE_INERT: PD-F6-002:mode -> READ BY CODE (str_const_in__eval_f6_must)! orig='realized'
+    FALSE_INERT: PD-F6-003:mode -> READ BY CODE (str_const_in__eval_f6_must)! orig='realized'
+    FALSE_INERT: PD-F6-004:mode -> READ BY CODE (str_const_in__eval_f6_must)! orig='realized'
+    FALSE_INERT: PD-F6-005:mode -> READ BY CODE (str_const_in__eval_f6_must)! orig='realized'
+    FALSE_INERT: PD-F6-006:mode -> READ BY CODE (str_const_in__eval_f6_must)! orig='realized'
+    FALSE_INERT: PD-F7-001:dependency_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryCanonicalDependencyResolver object at 0x70e8b479d130>
+    FALSE_INERT: PD-F7-001:obligation_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryObligationClosureResolver object at 0x70e8b479d0d0>
+    FALSE_INERT: PD-F7-001:repo_index -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryRepositoryIntelligenceIndex object at 0x70e8b479d0a0>
+    FALSE_INERT: PD-F7-002:dependency_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryCanonicalDependencyResolver object at 0x70e8b479d130>
+    FALSE_INERT: PD-F7-002:obligation_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryObligationClosureResolver object at 0x70e8b479d0d0>
+    FALSE_INERT: PD-F7-002:repo_index -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryRepositoryIntelligenceIndex object at 0x70e8b479d0a0>
+    FALSE_INERT: PD-F7-003:dependency_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryCanonicalDependencyResolver object at 0x70e8b479d130>
+    FALSE_INERT: PD-F7-003:obligation_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryObligationClosureResolver object at 0x70e8b479d0d0>
+    FALSE_INERT: PD-F7-003:repo_index -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryRepositoryIntelligenceIndex object at 0x70e8b479d0a0>
+    FALSE_INERT: PD-F7-004:dependency_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryCanonicalDependencyResolver object at 0x70e8b479d130>
+    FALSE_INERT: PD-F7-004:obligation_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryObligationClosureResolver object at 0x70e8b479d0d0>
+    FALSE_INERT: PD-F7-004:repo_index -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryRepositoryIntelligenceIndex object at 0x70e8b479d0a0>
+    FALSE_INERT: PD-F7-005:dependency_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryCanonicalDependencyResolver object at 0x70e8b479d130>
+    FALSE_INERT: PD-F7-005:obligation_resolver -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryObligationClosureResolver object at 0x70e8b479d0d0>
+    FALSE_INERT: PD-F7-005:repo_index -> READ BY CODE (str_const_in__eval_f7_must)! orig=<sclass.product.claim_ledger.InMemoryRepositoryIntelligenceIndex object at 0x70e8b479d0a0>
+
+=== 2. HYPOTHESIS PROPERTY SWEEP ACROSS ALL 195 MUSTs ===
+  Completed in 15.1s
+  Unexpected SATISFIED hits: 846
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT+EMPTY_DICT | {}
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT+EMPTY_LIST | []
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT+EMPTY_STR  | ''
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT+NEG1       | -1
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT+NONE       | None
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT+OVERSIZED  | 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT+ZERO       | 0
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT_SATISFIED:NoneType | None
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT_SATISFIED:bool | False
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT_SATISFIED:dict | {}
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT_SATISFIED:int | -1
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT_SATISFIED:int | 0
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT_SATISFIED:list | []
+    UNEXP PD-CH1-001   | component_role                   | FALSE_INERT_SATISFIED:str | ''
+    UNEXP PD-CH1-001   | responsibilities                 | EMPTY_LIST             | []
+    UNEXP PD-CH1-001   | responsibilities                 | type/mut:list          | []
+    UNEXP PD-CH1-004   | concept_name                     | OVERSIZED              | 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+    UNEXP PD-CH1-004   | concept_name                     | type/mut:str           | 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT+EMPTY_DICT | {}
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT+EMPTY_LIST | []
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT+EMPTY_STR  | ''
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT+NEG1       | -1
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT+NONE       | None
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT+OVERSIZED  | 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT+ZERO       | 0
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:NoneType | None
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:bool | False
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:dict | {}
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:int | -1
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:int | 0
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:int | 1000000000000
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:list | []
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:str | ''
+    UNEXP PD-CH1-006   | source_namespace                 | FALSE_INERT_SATISFIED:str | 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT+EMPTY_DICT | {}
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT+EMPTY_LIST | []
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT+EMPTY_STR  | ''
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT+NEG1       | -1
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT+NONE       | None
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT+OVERSIZED  | 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT+ZERO       | 0
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:NoneType | None
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:bool | False
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:dict | {}
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:int | -1
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:int | 0
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:int | 1000000000000
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:list | []
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:str | ''
+    UNEXP PD-CH1-006   | target_namespace                 | FALSE_INERT_SATISFIED:str | 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    UNEXP PD-CH2-001   | phase_sequence                   | EMPTY_LIST             | []
+    UNEXP PD-CH2-001   | phase_sequence                   | type/mut:list          | []
+    UNEXP PD-CH2-003   | earlier_phase_status             | EMPTY_DICT             | {}
+    UNEXP PD-CH2-003   | earlier_phase_status             | type/mut:dict          | {}
+    UNEXP PD-CH2-005   | skipped_phases                   | EMPTY_LIST             | []
+    UNEXP PD-CH2-005   | skipped_phases                   | type/mut:list          | []
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT+EMPTY_DICT | {}
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT+EMPTY_LIST | []
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT+EMPTY_STR  | ''
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT+NEG1       | -1
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT+NONE       | None
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT+OVERSIZED  | 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT+ZERO       | 0
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:NoneType | None
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:bool | False
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:dict | {}
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:int | 0
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:int | 1000000000000
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:list | []
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:str | ''
+    UNEXP PD-CH2-006   | defect_found_in                  | FALSE_INERT_SATISFIED:str | 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    UNEXP PD-CH2-007   | is_p8_repair                     | type/mut:bool          | False
+    UNEXP PD-CH2-007   | retry_budget_allocated           | type/mut:int           | 1000000000000
+    UNEXP PD-CH2-008   | target_phase                     | OVERSIZED              | 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+    UNEXP PD-CH2-008   | target_phase                     | type/mut:str           | 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    UNEXP PD-CH2-008   | trigger_type                     | OVERSIZED              | 'ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ
+    UNEXP PD-CH2-008   | trigger_type                     | type/mut:str           | 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    UNEXP PD-CH2-013   | requirements                     | EMPTY_LIST             | []
+    UNEXP PD-CH2-013   | requirements                     | type/mut:list          | []
+    UNEXP PD-CH2-014   | domain_entities                  | EMPTY_LIST             | []
+    ... (+766 more)
+
+  Extra unknown/override keys returning SATISFIED: 100
+    EXTRA_KEY PD-CH1-001   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH1-002   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH1-004   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH1-005   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH1-006   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH1-007   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH10-013  | kwarg:oi_008_owner_reviews_count | 0
+    EXTRA_KEY PD-CH2-001   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-002   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-003   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-005   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-006   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-029   | kwarg:custom_caps              | 0
+    EXTRA_KEY PD-CH2-053   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-054   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-055   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-058   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-060   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-061   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-062   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-063   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH2-064   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH3-015   | kwarg:shadows_canonical_object | False
+    EXTRA_KEY PD-CH3-016   | kwarg:is_fuzzy_match           | False
+    EXTRA_KEY PD-CH3-017   | kwarg:is_undecidable           | False
+    EXTRA_KEY PD-CH3-018   | kwarg:is_model_inference       | False
+    EXTRA_KEY PD-CH3-018   | kwarg:is_silent                | False
+    EXTRA_KEY PD-CH4-007   | kwarg:transcript_only_authority | False
+    EXTRA_KEY PD-CH4-012   | kwarg:is_unresolved            | False
+    EXTRA_KEY PD-CH4-012   | kwarg:is_ambiguous             | False
+    EXTRA_KEY PD-CH4-012   | kwarg:is_fuzzy_match           | False
+    EXTRA_KEY PD-CH4-016   | kwarg:is_self_review           | False
+    EXTRA_KEY PD-CH4-016   | kwarg:shared_unqualified_adapter | False
+    EXTRA_KEY PD-CH5-003   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-004   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-005   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-006   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-007   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-008   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-009   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-010   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH5-012   | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-CH6-010   | kwarg:quarantined              | False
+    EXTRA_KEY PD-CH8-013   | kwarg:second_ledger_active     | False
+    EXTRA_KEY PD-CH8-013   | kwarg:model_reported_only_cost | False
+    EXTRA_KEY PD-CH9-006   | kwarg:minimum_per_stratum      | 0
+    EXTRA_KEY PD-CH9-008   | kwarg:absence_of_findings_as_pass | 0
+    EXTRA_KEY PD-F1-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F1-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F1-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F1-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F1-005    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F10-003   | kwarg:evidence_adapter_digest  | 0
+    EXTRA_KEY PD-F10-003   | kwarg:current_adapter_digest   | 0
+    EXTRA_KEY PD-F10-004   | kwarg:policy_override_authorized | False
+    EXTRA_KEY PD-F10-006   | kwarg:primary_verifier         | 0
+    EXTRA_KEY PD-F2-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F2-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F2-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F2-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F2-005    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F2-006    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F2-007    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F3-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F3-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F3-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F3-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F3-005    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F3-006    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F4-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F4-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F4-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F4-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F4-005    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F4-006    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F5-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F5-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F5-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F5-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F5-005    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F6-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F6-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F6-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F6-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F6-005    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F6-006    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F7-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F7-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F7-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F7-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F7-005    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F7-006    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F8-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F8-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F8-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F8-004    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F9-001    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F9-002    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F9-003    | _unexpected_unknown_key        | single_dict_param=True
+    EXTRA_KEY PD-F9-004    | _unexpected_unknown_key        | single_dict_param=True
+
+  Duplicate-key JSON parsed & SATISFIED: 177/195

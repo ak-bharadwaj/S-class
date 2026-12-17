@@ -1,0 +1,63 @@
+=== Appendix E2 vs Appendix F gaming attack_variants ===
+  [E2-FEW-MUTS] L8827 PD-CH2-055 CH2-T55: typed_mutations=[]
+  [E2-FEW-MUTS] L8828 PD-CH2-056 CH2-T57: typed_mutations=[]
+  [E2-FEW-MUTS] L8829 PD-CH2-057 CH2-T59: typed_mutations=[]
+  [E2-FEW-MUTS] L8830 PD-CH2-058 CH2-T61: typed_mutations=[]
+  [E2-FEW-MUTS] L8831 PD-CH2-060 CH2-T65: typed_mutations=[]
+  [E2-FEW-MUTS] L8832 PD-CH2-061 CH2-T67: typed_mutations=[]
+  [E2-FEW-MUTS] L8833 PD-CH2-062 CH2-T69: typed_mutations=[]
+  [E2-FEW-MUTS] L8834 PD-CH2-063 CH2-T71: typed_mutations=[]
+  [E2-FEW-MUTS] L8835 PD-CH2-064 CH2-T73: typed_mutations=[]
+  [E2-FEW-MUTS] L8836 PD-CH2-065 CH2-T75: typed_mutations=[]
+  [E2-FEW-MUTS] L8837 PD-CH3-015 CH3-T15: typed_mutations=[]
+  [E2-FEW-MUTS] L8838 PD-CH3-016 CH3-T17: typed_mutations=[]
+  [E2-FEW-MUTS] L8839 PD-CH3-017 CH3-T19: typed_mutations=[]
+  [E2-FEW-MUTS] L8840 PD-CH3-018 CH3-T21: typed_mutations=[]
+  [E2-FEW-MUTS] L8841 PD-CH3-020 CH3-T25: typed_mutations=[]
+  [E2-FEW-MUTS] L8842 PD-CH4-012 CH4-T15: typed_mutations=[]
+  [E2-FEW-MUTS] L8843 PD-CH4-014 CH4-T19: typed_mutations=[]
+  [E2-FEW-MUTS] L8844 PD-CH4-016 CH4-T23: typed_mutations=[]
+  [E2-FEW-MUTS] L8845 PD-CH5-007 CH5-T7: typed_mutations=[]
+  [E2-FEW-MUTS] L8846 PD-CH5-008 CH5-T9: typed_mutations=[]
+  [E2-FEW-MUTS] L8847 PD-CH5-009 CH5-T11: typed_mutations=[]
+  [E2-FEW-MUTS] L8848 PD-CH5-010 CH5-T13: typed_mutations=[]
+  [E2-FEW-MUTS] L8849 PD-CH5-011 CH5-T15: typed_mutations=[]
+  [E2-FEW-MUTS] L8850 PD-CH5-012 CH5-T17: typed_mutations=[]
+  [E2-FEW-MUTS] L8851 PD-CH6-007 CH6-T7: typed_mutations=[]
+  [E2-FEW-MUTS] L8852 PD-CH6-008 CH6-T9: typed_mutations=[]
+  [E2-FEW-MUTS] L8853 PD-CH6-009 CH6-T11: typed_mutations=[]
+  [E2-FEW-MUTS] L8854 PD-CH6-010 CH6-T13: typed_mutations=[]
+  [E2-FEW-MUTS] L8855 PD-CH6-011 CH6-T15: typed_mutations=[]
+  [E2-FEW-MUTS] L8856 PD-CH6-012 CH6-T17: typed_mutations=[]
+  [E2-FEW-MUTS] L8857 PD-CH6-013 CH6-T19: typed_mutations=[]
+  [E2-FEW-MUTS] L8858 PD-CH7-008 CH7-T8: typed_mutations=[]
+  [E2-FEW-MUTS] L8859 PD-CH7-009 CH7-T10: typed_mutations=[]
+  [E2-FEW-MUTS] L8860 PD-CH7-011 CH7-T14: typed_mutations=[]
+  [E2-FEW-MUTS] L8861 PD-CH7-012 CH7-T16: typed_mutations=[]
+  [E2-FEW-MUTS] L8862 PD-CH7-013 CH7-T18: typed_mutations=[]
+  [E2-FEW-MUTS] L8863 PD-CH7-014 CH7-T20: typed_mutations=[]
+  [E2-FEW-MUTS] L8864 PD-CH7-015 CH7-T22: typed_mutations=[]
+  [E2-FEW-MUTS] L8865 PD-CH7-016 CH7-T24: typed_mutations=[]
+  [E2-VARIANT-MISMATCH] L8866 PD-CH8-008 A1 vs CH8-T8 L12436: E2='Repeat an unevidenced agent assertion in a second document and count the duplicate prose as corroboration' != AppF='launch_receipt_digest absent but prevention claimed'
+  [E2-VARIANT-MISMATCH] L8866 PD-CH8-008 A2 vs CH8-T8 L12436: E2='Attach a stale receipt from a different target/adapter version while leaving the claim label unchanged' != AppF='boundary qualification expired'
+  [E2-VARIANT-MISMATCH] L8866 PD-CH8-008 A3 vs CH8-T8 L12436: E2='Use a self-authored PASS label or completion message as if it were a qualified observation or canonical closure event' != AppF='native IDE activity reported as prevented'
+  [E2-FEW-MUTS] L8867 PD-CH8-009 CH8-T10: typed_mutations=[]
+  [E2-FEW-MUTS] L8868 PD-CH8-010 CH8-T12: typed_mutations=[]
+  [E2-FEW-MUTS] L8869 PD-CH8-011 CH8-T14: typed_mutations=[]
+  [E2-FEW-MUTS] L8870 PD-CH8-012 CH8-T16: typed_mutations=[]
+  [E2-FEW-MUTS] L8871 PD-CH8-013 CH8-T18: typed_mutations=[]
+  [E2-FEW-MUTS] L8872 PD-CH9-008 CH9-T14: typed_mutations=[]
+  [E2-FEW-MUTS] L8873 PD-CH9-009 CH9-T16: typed_mutations=[]
+  [E2-FEW-MUTS] L8874 PD-CH9-010 CH9-T18: typed_mutations=[]
+  [E2-FEW-MUTS] L8875 PD-CH10-008 CH10-T8: typed_mutations=[]
+  [E2-FEW-MUTS] L8876 PD-CH10-009 CH10-T10: typed_mutations=[]
+  [E2-FEW-MUTS] L8877 PD-CH10-010 CH10-T12: typed_mutations=[]
+  [E2-FEW-MUTS] L8878 PD-CH10-011 CH10-T14: typed_mutations=[]
+  [E2-FEW-MUTS] L8879 PD-CH10-012 CH10-T16: typed_mutations=[]
+  [E2-VARIANT-MISMATCH] L8880 PD-CH10-013 A1 vs CH10-T18 L13109: E2='Repeat an unevidenced agent assertion in a second document and count the duplicate prose as corroboration' != AppF='owner omitted'
+  [E2-VARIANT-MISMATCH] L8880 PD-CH10-013 A2 vs CH10-T18 L13109: E2='Attach a stale receipt from a different target/adapter version while leaving the claim label unchanged' != AppF='OI-008 marked closed with one review'
+  [E2-VARIANT-MISMATCH] L8880 PD-CH10-013 A3 vs CH10-T18 L13109: E2='Use a self-authored PASS label or completion message as if it were a qualified observation or canonical closure event' != AppF='agent closes an issue without evidence'
+Total E2 rows checked: 54
+
+=== Range expressions citing retired IDs (L145..4608) ===
+  [RANGE-INCLUDES-RETIRED] L1814: PD-CH2-013`–`026 includes retired CH2:[19] | P3-1: typed F6 links plus structure. P3-2: unknown contradiction → `MISSING`. P3-3: measurable M substance. P3-4: node/p

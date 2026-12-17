@@ -1,0 +1,49 @@
+
+=== 4. BRANCH COVERAGE & KNOWN C11 CHECK ===
+  coverage.py check: rc=1 err=['    ^^^^^^^^^^^^^^^', "ModuleNotFoundError: No module named 'coverage'"]
+  BRANCH COVERAGE: NOT RUN (KNOWN C11 — coverage package absent from pinned venv/requirements-linux.txt & requirements-audit.txt)
+
+=== 5. INDEPENDENT 100-MUTANT SWEEP SAMPLE (SEED=20261217) & KNOWN C3 ===
+  MUTATION-SWEEP-RESULTS.csv exists: False (KNOWN C3)
+  MUTATION-EQUIVALENTS.csv exists:   False (KNOWN C3)
+  Total mutant pool across 60 scoped modules=18951; sampled=100 (seed=20261217)
+  100-mutant sweep finished in 309.9s: {'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/architecture_governance.py:L260 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/facts.py:L210 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/gate_cache.py:L268 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/metrics.py:L760 [early_return_remove] remove early return
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/execution_flow_testinput.py:L65 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/mcp/wire/schemas.py:L90 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/mcp/wire/schemas.py:L324 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/predicate_evaluator.py:L739 [branch_true_false] if cond -> if True
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/adapter_qualification_contract.py:L169 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/sandbox_runner.py:L241 [bool_op_swap] and -> or
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/predicate_evaluator.py:L1201 [branch_true_false] if cond -> if True
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/adapter_registry.py:L220 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/metrics.py:L889 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/sandbox_runner.py:L571 [bool_op_swap] and -> or
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/architecture_governance.py:L226 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/facts.py:L57 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/conformance_runner.py:L446 [bool_const_flip] True -> False
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/enforcement_workspace_gate.py:L92 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/adapter_registry.py:L120 [early_return_remove] remove early return
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/conformance_runner.py:L182 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/f4_lane_selection.py:L376 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/adapter_qualification_contract.py:L89 [early_return_remove] remove early return
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/guidance/provenance.py:L50 [branch_true_false] if cond -> if False
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/adapter_registry.py:L368 [branch_true_false] if cond -> if False
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/lifecycle_p3b.py:L169 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/f4_lane_selection.py:L248 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/architecture_governance.py:L38 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/facts.py:L42 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/predicate_evaluator.py:L625 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/guidance/provenance.py:L128 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/lifecycle_p3a.py:L48 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/qualification/conformance_runner.py:L233 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/mcp/wire/handlers.py:L173 [bool_const_flip] False -> True
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/execution_flow_testinput.py:L99 [early_return_remove] remove early return
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/guidance/provenance.py:L53 [early_return_remove] remove early return
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/traceability.py:L570 [str_empty] non-empty str -> ''
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/predicate_evaluator.py:L245 [int_inc] 2 -> 3
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/architecture_governance.py:L201 [branch_true_false] if cond -> if False
+    NON-KILLED ({'KILLED': 61, 'SURVIVED': 38, 'TIMEOUT': 1}): src/sclass/product/predicate_evaluator.py:L797 [branch_true_false] if cond -> if False

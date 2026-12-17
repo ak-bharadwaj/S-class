@@ -1,0 +1,55 @@
+=== 1. RUNTIME DEPENDENCIES, PINNING, HASH-LOCKING & LICENCES ===
+  requirements.txt        : total_pkgs= 45 unpinned=0 [] unhashed=0 []
+  requirements-linux.txt  : total_pkgs= 48 unpinned=0 [] unhashed=0 []
+  requirements-audit.txt  : total_pkgs= 29 unpinned=0 [] unhashed=0 []
+  NOTICE present=False, license/notice files in repo root=[]
+  Installed venv distributions licence summary (69 dists): {'MIT': 25, 'Apache-2.0': 12, 'UNKNOWN': 6, 'BSD-3-Clause': 5, 'BSD-2-Clause': 3, 'PSF-2.0': 2, 'Apache 2.0': 2, 'MPL-2.0': 2, 'Apache-2.0 AND MIT': 1, 'Apache 2': 1, 'MIT-0': 1, 'Copyright (c) 2015-2017 Sixty North AS': 1}
+
+=== 2. PIP-AUDIT / OSV ON LOCKFILES ===
+  pip-audit requirements-linux.txt: rc=0
+    WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+    WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+    No known vulnerabilities found
+  pip-audit requirements-audit.txt: rc=1
+    Name     Version ID                  Fix Versions
+    -------- ------- ------------------- ------------
+    filelock 3.18.0  PYSEC-2026-1375     3.20.1
+    filelock 3.18.0  PYSEC-2026-1374     3.20.3
+    filelock 3.18.0  GHSA-8mx5-7m5m-r77g 4.2.1
+    filelock 3.18.0  GHSA-69hj-f68j-2879 4.2.1
+    filelock 3.18.0  GHSA-v72p-9mx4-gh3c 4.3.0
+    filelock 3.18.0  GHSA-qg3h-xpfc-449f 4.3.0
+    filelock 3.18.0  GHSA-qhq2-c99f-cqjv 4.3.0
+    filelock 3.18.0  GHSA-q5j8-xrw5-8mhf 4.3.0
+    filelock 3.18.0  GHSA-jw9g-h6rh-jp8v 4.3.0
+    filelock 3.18.0  GHSA-x3f4-g3q6-f985 4.3.0
+    filelock 3.18.0  GHSA-vggp-mrgc-7g8j 4.3.0
+    filelock 3.18.0  GHSA-f65c-c2qh-wf3m 4.3.0
+    filelock 3.18.0  GHSA-7mx6-8qvh-pvc4 4.3.0
+    filelock 3.18.0  GHSA-cx2x-xp53-fq3w 4.3.0
+    filelock 3.18.0  GHSA-jcqr-c9r9-vgjh 4.3.0
+    filelock 3.18.0  GHSA-22wc-j8c9-7gxg 4.3.0
+    filelock 3.18.0  GHSA-6w8w-m5rc-xhvp 4.3.0
+    filelock 3.18.0  GHSA-j77v-qg7h-37qr 4.3.0
+    filelock 3.18.0  GHSA-hjx8-83j4-9x3q 4.3.0
+    filelock 3.18.0  GHSA-c7vg-7rqj-fjhq 4.3.0
+    filelock 3.18.0  GHSA-fff3-xpx8-wvvv 4.3.0
+    filelock 3.18.0  GHSA-386w-3w6q-9c53 4.2.12
+    filelock 3.18.0  GHSA-8gxc-gmm5-cjc4 4.3.0
+
+=== 3. NETWORK ACCESS AT IMPORT TIME ===
+  rc=0 IMPORTED=134/134 ERRORS=0 
+
+=== 4. GIT HISTORY SECRETS + ENTROPY SCAN (integration-r30-b1 / HEAD) ===
+  Scanning target_ref=HEAD, commits=789
+  Secret regex hits: prod_files=0 (unique=0), test_or_tools=3 (unique=3)
+    TEST_SECRET_HIT: tests/boundaries/test_product_boundaries.py: -----BEGIN RSA PRIVATE KEY-----
+    TEST_SECRET_HIT: tests/boundaries/test_product_boundaries.py: ghp_dummytokenwithlotsandlotsofchara
+    TEST_SECRET_HIT: tests/boundaries/test_product_boundaries.py: sk-supersecretkey1234567890
+  High-entropy (>=4.7 bits, non-sha256) literals across history: prod=2792, tests/tools=12
+
+=== 5. CRLF, ENCODING, BOM, PERMISSIONS & FILE-SIZE HYGIENE ===
+  Tracked files=1070: crlf=6, utf8_bom=0, non_utf8=0, exec_without_shebang=0, >500KB=2
+    CRLF samples: ['B02-ACCOUNTING.md', 'delivery-1-03/mutation_evidence.log', 'delivery-1-04/mutation_evidence.log', 'tests/guards/test_kernel_enum_guard.py', 'tests/vectors/golden_kernel_vectors.v6.0.1.json', 'tools/run_full_suite_classified.py']
+    LARGE (1066772 bytes): tests/block5/conformance/mcp_v1_conformance.jsonl
+    LARGE (699827 bytes): docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md

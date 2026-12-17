@@ -1,0 +1,24 @@
+=== BASE COMMIT & TREE ===
+e9a8bf72e5d488798e2ade14cffe122d500d5c27
+e9a8bf72e5d488798e2ade14cffe122d500d5c27 51bab71893a77d272dc7db28a3597234a4308cdb F2: Retire mcp SDK paths (C4), audit transitive lock (C5), deterministic perf & zero-flake suites (C6)
+=== FROZEN HASHES CHECK (sha256sum -c FROZEN-HASHES-388c0b54.txt) ===
+00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md: OK
+10-CONFORMANCE/c1-vectors.v6.0.1.json: OK
+10-CONFORMANCE/c1_independent.js: OK
+10-CONFORMANCE/coverage-map.v6.0.1.json: OK
+10-CONFORMANCE/sclass_kernel_v6_0_1.py: OK
+10-CONFORMANCE/sclass_semantics_v6_0_1.py: OK
+10-CONFORMANCE/spec_integrity.py: OK
+10-CONFORMANCE/state-machines.v6.0.1.json: OK
+10-CONFORMANCE/test_sclass_v6_0_1_conformance.py: OK
+20-RUNTIME/README.md: OK
+20-RUNTIME/requirements.txt: OK
+20-RUNTIME/sclass_runtime_v6_0_1.py: OK
+20-RUNTIME/test_sclass_runtime_v6_0_1.py: OK
+=== RUNTIME SHA256 ===
+cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4  20-RUNTIME/sclass_runtime_v6_0_1.py
+=== MASTER SHA256 ===
+340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff  docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+=== ERRATA HASHES ===
+c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84  10-CONFORMANCE/sclass_semantics_v6_0_1.py
+0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176  10-CONFORMANCE/state-machines.v6.0.1.json

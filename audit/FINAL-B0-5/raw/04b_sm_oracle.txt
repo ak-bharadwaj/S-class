@@ -1,0 +1,42 @@
+[1] _machine_transition vs state-machines.v6.0.1.json across all 376 pairs:
+    mismatches: 0
+
+[2] E-SM-1 ObligationStatus->WAIVED in _machine_transition:
+    BLOCKED -> WAIVED: spec=True actual=True
+    CANCELLED -> WAIVED: spec=False actual=False
+    FAILED -> WAIVED: spec=True actual=True
+    IN_PROGRESS -> WAIVED: spec=False actual=False
+    PENDING -> WAIVED: spec=True actual=True
+    READY -> WAIVED: spec=True actual=True
+    REPAIR_REQUIRED -> WAIVED: spec=True actual=True
+    SATISFIED -> WAIVED: spec=False actual=False
+    STALE -> WAIVED: spec=True actual=True
+    SUPERSEDED -> WAIVED: spec=False actual=False
+    WAIVED -> WAIVED: spec=False actual=False
+
+[3] Testing ReferenceReducer self-transition & machine-map consistency:
+    After REQUIREMENT_CANCELLED: RequirementStatus['req-1'] = CANCELLED
+    [MISMATCH] Self-transition RequirementStatus CANCELLED->CANCELLED ACCEPTED (spec RequirementStatus.CANCELLED=[]!)
+    [MISMATCH] Self-transition WorkNodeStatus CANCELLED->CANCELLED via WORK_CANCELLED ACCEPTED (spec CANCELLED=[]!)
+    [MISMATCH] Self-transition WorkNodeStatus ASSIGNED->ASSIGNED via WORK_ASSIGNED ACCEPTED (spec ASSIGNED=['AUTHORIZED','READY','CANCELLED']!)
+
+[4] WorkNodeStatus (state, event) self-loop mismatches (spec allowed vs ReferenceReducer apply_machine):
+    [MISMATCH] WorkNodeStatus (ASSIGNED, WORK_ASSIGNED->ASSIGNED): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (AUTHORIZED, AUTHORIZATION_GRANTED->AUTHORIZED): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (CANCELLED, EXECUTION_CANCELLED->CANCELLED): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (CANCELLED, WORK_CANCELLED->CANCELLED): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (EXECUTING, EXECUTION_STARTED->EXECUTING): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (FAILED, WORK_FAILED->FAILED): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (IN_DOUBT, BOUNDARY_VIOLATION_DETECTED->IN_DOUBT): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (OBSERVING, EXECUTION_COMPLETED->OBSERVING): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (READY, AUTHORIZATION_DENIED->READY): spec=False apply_machine=True
+    [MISMATCH] WorkNodeStatus (VERIFYING, VERIFICATION_STARTED->VERIFYING): spec=False apply_machine=True
+
+[5] RequirementStatus (state, event) mismatches:
+    [MISMATCH] RequirementStatus (CANCELLED, REQUIREMENT_CANCELLED->CANCELLED): spec=False apply_machine=True
+    [MISMATCH] RequirementStatus (CONFIRMED, REQUIREMENT_CONFIRMED->CONFIRMED): spec=False apply_machine=True
+    [MISMATCH] RequirementStatus (SUPERSEDED, REQUIREMENT_SUPERSEDED->SUPERSEDED): spec=False apply_machine=True
+
+[6] ObligationStatus (state, event) mismatches:
+    [MISMATCH] ObligationStatus (SATISFIED, OBLIGATION_SATISFIED->SATISFIED): spec=False apply_machine=True
+    [MISMATCH] ObligationStatus (WAIVED, WAIVER_GRANTED->WAIVED): spec=False apply_machine=True
