@@ -71,12 +71,13 @@ def evaluate_pd_ch2_007_p8_retry_budget(
             must_id="PD-CH2-007",
             detail="P8 repair must consume frozen RetryBudget",
         )
-    if retry_budget_consumed > retry_budget_allocated:
-        return GateOutput(
-            state=GateState.MISSING,
-            must_id="PD-CH2-007",
-            detail="P8 repair consumed exceeds allocated RetryBudget",
-        )
+    if is_p8_repair:
+        if retry_budget_consumed > retry_budget_allocated:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-007",
+                detail="P8 repair consumed exceeds allocated RetryBudget",
+            )
 
     return GateOutput(
         state=GateState.SATISFIED,

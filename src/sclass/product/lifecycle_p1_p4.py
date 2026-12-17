@@ -80,11 +80,11 @@ def evaluate_pd_ch2_056_discovery_completeness(
             detail=f"Caller min_index_coverage {min_index_coverage} violates pinned policy floor {PINNED_MIN_INDEX_COVERAGE}",
         )
 
-    if index_coverage_ratio < max(min_index_coverage, PINNED_MIN_INDEX_COVERAGE):
+    if index_coverage_ratio < min_index_coverage:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-056",
-            detail=f"Incomplete index coverage ({index_coverage_ratio} < {max(min_index_coverage, PINNED_MIN_INDEX_COVERAGE)}) classified as MISSING",
+            detail=f"Incomplete index coverage ({index_coverage_ratio} < {min_index_coverage}) classified as MISSING",
         )
 
     if not high_impact_unknowns_resolved:
