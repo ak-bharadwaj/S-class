@@ -9,16 +9,16 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | Component | Normalized LF SHA-256 | Status |
 |:---|:---|:---|
 | `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` | `53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1` | Unchanged (Byte-identical) |
-| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84` | Accepted Errata E-SEM-1 + E-SEM-2 (WorkProposal.__init__, TD-22 decision object_fields, TD-23 waiver id/validation) |
+| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606` | Accepted Errata E-SEM-1..E-SEM-3 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed) |
 | `10-CONFORMANCE/sclass_kernel_v6_0_1.py` | `d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/c1-vectors.v6.0.1.json` | `db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176` | Accepted Erratum E-SM-1 (TD-23 ObligationStatus -> WAIVED edges) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4` | Declared Block 4 Runtime Errata E-RT-8..E-RT-16 Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4
+BASELINE_20_RUNTIME_SHA256: 655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -751,3 +751,26 @@ Under CL Ruling `NEON-BLOCK5R-R1-RULINGS` (2026-12-09), `20-RUNTIME/sclass_runti
 - **New Accepted Hash (E-SM-1)**: `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`
 - **Changes**: Added `"WAIVED"` target to `ObligationStatus` outgoing transitions for `PENDING`, `READY`, `BLOCKED`, `FAILED`, `REPAIR_REQUIRED`, and `STALE` (`IN_PROGRESS`, `SATISFIED`, `CANCELLED`, `SUPERSEDED`, and `WAIVED -> READY|STALE|SUPERSEDED` unchanged; recorded divergence from `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md:3834`).
 - **Diff Invariant**: Stripping `"WAIVED"` from those six source lists reproduces exact package bytes `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad` (`test_frozen_integrity_guard.py::test_state_machines_file_errata_integrity` and `tools/gates/gate_kernel_bytes.py`).
+
+---
+
+## 13. Pre-Block-6 Kernel Remediation Errata E-SEM-3 & E-RUN-1 (PR-K1, B6-02 / MF-02 / MF-01)
+
+Under `NEON — Blocks 0–5 one-shot fix order` (2026-12-17, owner-merged PR-K1), `E-SEM-3` closes self-transition bypasses (`B6-02`), `E-RUN-1` eliminates whole-`/etc` host exposure (`MF-02`), and `MF-01` is recorded as `TD-31` with zero change to frozen files.
+
+### Hunk 28 (E-SEM-3 / B6-02): `10-CONFORMANCE/sclass_semantics_v6_0_1.py`
+- **Lines**: `3362–3376` (removed prior `apply_machine` placement) and `3817–3831` (revised `apply_machine` immediately before `# Materialize lifecycle truth back into the canonical domain objects...`)
+- **Superseded Hash (E-SEM-2)**: `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84`
+- **New Accepted Hash (E-SEM-3)**: `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606`
+- **Changes**: Removed the `old != target` bypass in `ReferenceReducer.apply_machine` so any self-transition absent from `10-CONFORMANCE/state-machines.v6.0.1.json` raises `ValueError` (`00-SPEC` L3681, L3821–3839), and moved `apply_machine` invocation after handler duplicate-identity checks (`fmap_insert_immutable` / `L3426–3816`, reading `old = facts.get(machine, FrozenMap.from_items()).get(aggregate)`) so duplicate canonical content conflicts (including frozen `test_strong_duplicate_canonical_identity_rejects_replacement`) raise duplicate-identity errors first while all illegal self-transitions (e.g. second `REQUIREMENT_CANCELLED` -> `CANCELLED`, `AUTHORIZATION_GRANTED` replay) fail closed.
+- **Diff Invariant**: Stripping `E_SEM_3_MOVED_HUNK` and restoring `E_SEM_3_ORIG_HUNK` before `_MISSING=object()` reproduces `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84`, then stripping `E-SEM-2` -> `7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592` -> `E-SEM-1` -> `66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76` (`test_frozen_integrity_guard.py::test_semantics_file_errata_integrity`).
+
+### Hunk 29 (E-RUN-1 / MF-02): `20-RUNTIME/sclass_runtime_v6_0_1.py`
+- **Lines**: `1891–1895` (`LinuxExecutionBoundary._command`, replacing former `1891`)
+- **Superseded Hash (E-RT-8..E-RT-16)**: `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4`
+- **New Accepted Hash (E-RUN-1)**: `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`
+- **Changes**: Replaced `--ro-bind /etc /etc` with `--tmpfs /etc`, individual `--ro-bind` of measured required files (`/etc/ld.so.cache`, `/etc/ssl/certs/ca-certificates.crt`, `/etc/localtime` when present), and `--remount-ro /etc`. Blocks sandboxed workers from reading `/etc/passwd`, `/etc/shadow`, and `/etc/hosts` while preserving `/etc` read-only integrity.
+- **Diff Invariant**: Reverting `E_RUN_1_NEW_HUNK` back to `E_RUN_1_OLD_HUNK` reproduces `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4` (`test_frozen_integrity_guard.py::test_runtime_baseline_errata_integrity`).
+
+### Audit MF-01 Decision (`TD-31` Debt Record, No `E-SEM-4`)
+- `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` does not mandate rejecting zero `source_provenance` (`L1279`: `source_provenance: Digest          # digest of the source artifact/message`) or backwards `UtcInstant` wall clock on `DecisionOutcomeRecorded` (`L1159`: `epoch_ns: int          # UTC wall clock, recorded time only`, `L1167`: `**Timeout correctness uses monotonic time only.**`, `L1322–1328`: `DecisionOutcome.recorded_at: UtcInstant`, `L3766`: `reduce(...)   # pure, total, no I/O, no clock, no randomness`). Recorded as `TD-31` in `docs/design-notes/TD-27-28-29.md`.

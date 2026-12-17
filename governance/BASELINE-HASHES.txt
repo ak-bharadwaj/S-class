@@ -20,8 +20,8 @@ File                                               | Package Hash               
 10-CONFORMANCE/c1_independent.js                   | 3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec | 3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec | MATCH
 10-CONFORMANCE/coverage-map.v6.0.1.json            | 722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20 | 722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20 | MATCH
 10-CONFORMANCE/sclass_kernel_v6_0_1.py             | d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c | d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c | MATCH
-10-CONFORMANCE/sclass_semantics_v6_0_1.py          | 66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76 | c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84 | DIFFERS
-  [Accepted Errata E-SEM-1+E-SEM-2: WorkProposal+TD22/23] | 66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76 | c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84 | ACCEPTED_ERRATA
+10-CONFORMANCE/sclass_semantics_v6_0_1.py          | 66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76 | 6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606 | DIFFERS
+  [Accepted Errata E-SEM-1..E-SEM-3: WorkProposal+TD22/23+SelfTr] | 66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76 | 6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606 | ACCEPTED_ERRATA
 10-CONFORMANCE/spec_integrity.py                   | 86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5 | c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932 | DIFFERS
   [Accepted Erratum E-SPEC-1: utf-8 encoding]      | 86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5 | c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932 | ACCEPTED_ERRATA
 10-CONFORMANCE/state-machines.v6.0.1.json          | 24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad | 0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176 | DIFFERS
@@ -29,7 +29,7 @@ File                                               | Package Hash               
 10-CONFORMANCE/test_sclass_v6_0_1_conformance.py   | ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158 | ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158 | MATCH
 20-RUNTIME/README.md                               | 254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f | 254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f | MATCH
 20-RUNTIME/requirements.txt                        | ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15 | ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15 | MATCH
-20-RUNTIME/sclass_runtime_v6_0_1.py                | 7e224c4145f405231b27b2535f17337d2d9c98dff20c1b5109028c9dd5c1c33c | cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4 | DIFFERS
+20-RUNTIME/sclass_runtime_v6_0_1.py                | 7e224c4145f405231b27b2535f17337d2d9c98dff20c1b5109028c9dd5c1c33c | 655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4 | DIFFERS
   [Accepted Runtime Baseline: H1b X1-X3]           | 7e224c4145f405231b27b2535f17337d2d9c98dff20c1b5109028c9dd5c1c33c | 629eae9d7c52be865dbc66a72f9359b5732bddfc90055464fa2ccfadabe6526a | ACCEPTED_ERRATA
 20-RUNTIME/test_sclass_runtime_v6_0_1.py           | 0260d0d0860a0218b1990591171ce720122e85be1d42cdeb0718b8ad3f4b28b3 | 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455 | DIFFERS
   [Accepted Runtime Test Baseline: H1b X1-X3]      | 0260d0d0860a0218b1990591171ce720122e85be1d42cdeb0718b8ad3f4b28b3 | 5f839cda9c2d3f34b3fd82701758f0994a7a6a0b7b4221c0448ce635a3148bf3 | ACCEPTED_ERRATA
@@ -130,7 +130,8 @@ EXPLANATORY ANALYSIS OF HASH DIFFERENCES (STATUS: DIFFERS)
 3. 10-CONFORMANCE/sclass_semantics_v6_0_1.py: DIFFERS from package due to normative errata:
    - Package: 66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76
    - E-SEM-1 (superseded): 7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592
-   - E-SEM-2 (current):    c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84 (WorkProposal.__init__ + TD-22/23)
+   - E-SEM-2 (superseded): c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84 (WorkProposal.__init__ + TD-22/23)
+   - E-SEM-3 (current):    6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606 (WorkProposal.__init__ + TD-22/23 + PR-K1 self-transition fail-closed)
 4. 10-CONFORMANCE/test_sclass_v6_0_1_conformance.py: MATCH package bytes ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158.
    10-CONFORMANCE/spec_integrity.py: DIFFERS from package due to authorized erratum E-SPEC-1:
    - Package: 86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5

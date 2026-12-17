@@ -1888,7 +1888,11 @@ class LinuxExecutionBoundary:
              "--ro-bind","/usr","/usr","--ro-bind","/bin","/bin","--ro-bind","/lib","/lib"]
         if Path("/lib64").exists(): cmd += ["--ro-bind","/lib64","/lib64"]
         if Path("/usr/local").exists(): cmd += ["--ro-bind","/usr/local","/usr/local"]
-        if Path("/etc").exists(): cmd += ["--ro-bind","/etc","/etc"]
+        if Path("/etc").exists():
+            cmd += ["--tmpfs","/etc"]
+            for _etc_p in ("/etc/ld.so.cache","/etc/ssl/certs/ca-certificates.crt","/etc/localtime"):
+                if Path(_etc_p).exists(): cmd += ["--ro-bind",_etc_p,_etc_p]
+            cmd += ["--remount-ro","/etc"]
         if Path("/opt").exists(): cmd += ["--ro-bind","/opt","/opt"]
         for p_dir in (Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve()):
             p_str=str(p_dir)

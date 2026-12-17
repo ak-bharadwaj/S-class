@@ -18,10 +18,10 @@
   },
   "authorized_errata": {
     "10-CONFORMANCE/sclass_semantics_v6_0_1.py": {
-      "erratum_id": "E-SEM-2",
-      "description": "E-SEM-1 (WorkProposal.__init__) + E-SEM-2 (TD-22 decision object_fields, TD-23 declared_id_fields['waiver']='obligation_id' & validate_waiver)",
+      "erratum_id": "E-SEM-3",
+      "description": "E-SEM-1 (WorkProposal.__init__) + E-SEM-2 (TD-22/23) + E-SEM-3 (PR-K1 self-transition fail-closed in apply_machine)",
       "authorized_hashes": [
-        "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
+        "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
       ]
     },
     "10-CONFORMANCE/state-machines.v6.0.1.json": {
@@ -39,10 +39,10 @@
       ]
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-      "erratum_id": "E-RT-BASELINE",
-      "description": "Authorized runtime baseline (H1b X1-X3 + Block 4 E-RT-8..E-RT-16)",
+      "erratum_id": "E-RUN-1",
+      "description": "Authorized runtime baseline (H1b X1-X3 + Block 4 E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind)",
       "authorized_hashes": [
-        "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4"
+        "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4"
       ]
     },
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": {

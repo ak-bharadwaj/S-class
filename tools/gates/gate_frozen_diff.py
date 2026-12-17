@@ -51,10 +51,11 @@ PACKAGE_ORIGINAL_HASHES: Dict[str, str] = {
 # Authorized Errata Table
 AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
     "10-CONFORMANCE/sclass_semantics_v6_0_1.py": {
-        "erratum_id": "E-SEM-2",
-        "description": "WorkProposal.__init__ (E-SEM-1) + TD-22 decision object_fields & TD-23 validate_waiver (E-SEM-2)",
+        "erratum_id": "E-SEM-3",
+        "description": "WorkProposal.__init__ (E-SEM-1) + TD-22/23 (E-SEM-2) + E-SEM-3 self-transition fail-closed in apply_machine",
         "authorized_hashes": {
-            "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84",  # R1 E-SEM-2 erratum baseline
+            "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606",  # PR-K1 E-SEM-3 erratum baseline
+            "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84",  # Superseded R1 E-SEM-2 erratum baseline
             "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592",  # Superseded E-SEM-1 baseline (PR 26 / Block 5)
             "ed2faf251863e1411fe2f33f2848f87e8fa9d4904b7bb1e032a472874e839922",  # Historical ref baseline (h1a, h1b)
             "66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76",  # Package original
@@ -77,10 +78,11 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         },
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-        "erratum_id": "E-RT-BASELINE",
-        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16)",
+        "erratum_id": "E-RUN-1",
+        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind)",
         "authorized_hashes": {
-            "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4",  # Block 4 E-RT-8..E-RT-16 runtime baseline
+            "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4",  # PR-K1 E-RUN-1 runtime baseline
+            "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4",  # Superseded Block 4 E-RT-8..E-RT-16 runtime baseline
         },
     },
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": {
