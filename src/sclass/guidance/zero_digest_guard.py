@@ -112,7 +112,7 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Contract validator rejects all-zero 64-hex adapter digest identifiers.",
         quoted_code='ident.strip() == "0" * 64',
-        file_sha256="f0a4bb909c2ec62a751284c6de3b533ff29a2f6430e1c0e1cf210f02b482efd7",
+        file_sha256="b76f66e60ff71445ec9af44851eb36f06753a6681d1d0a7b31a8886b690d9efa",
     ),
 )
 

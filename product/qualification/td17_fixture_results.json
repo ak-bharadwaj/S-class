@@ -1690,7 +1690,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-CH5-003]",
-          "actual_detail": "guidance mismatch",
+          "actual_detail": "PD-CH5-003 requires guidance_binding_checked=True",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-CH5-003]",
@@ -1870,7 +1870,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F1-002]",
-          "actual_detail": null,
+          "actual_detail": "PD-F1-002 requires non-empty independent_verifier_id",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F1-002]",
@@ -1894,7 +1894,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F1-003]",
-          "actual_detail": null,
+          "actual_detail": "PD-F1-003 requires non-empty required_representation",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F1-003]",
@@ -1918,7 +1918,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F1-004]",
-          "actual_detail": null,
+          "actual_detail": "PD-F1-004 requires adapter_adequacy_verified=True",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F1-004]",
@@ -2163,7 +2163,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F2-001]",
-          "actual_detail": null,
+          "actual_detail": "PD-F2-001 requires grammar_checked=True",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F2-001]",
@@ -2173,7 +2173,7 @@
         },
         {
           "actual_code": "MISSING[PD-F2-001]",
-          "actual_detail": null,
+          "actual_detail": "PD-F2-001 requires grammar_checked=True",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F2-001]",
@@ -2197,7 +2197,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F2-002]",
-          "actual_detail": null,
+          "actual_detail": "PD-F2-002 requires finite_domain_checked=True",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F2-002]",
@@ -2361,7 +2361,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F3-001]",
-          "actual_detail": "Agent candidate claim cannot self-authenticate without valid evaluator check records",
+          "actual_detail": "PD-F3-001 requires claim_provenance_check=True",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F3-001]",
@@ -2385,7 +2385,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F3-002]",
-          "actual_detail": "Gate authority must come from evaluator check records, not agent-authored check records",
+          "actual_detail": "PD-F3-002 requires target_binding_check=True",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F3-002]",
@@ -2714,7 +2714,7 @@
       "subcases": [
         {
           "actual_code": "MISSING[PD-F5-003]",
-          "actual_detail": "Evaluator version mismatch: pinned v7 vs executing v6",
+          "actual_detail": "PD-F5-003 requires pinned_evaluator_version, positive timeout_ms, non-negative elapsed_ms, and budget_exhausted",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
           "expected_code": "MISSING[PD-F5-003]",

@@ -156,7 +156,9 @@ def test_pd_ch5_012_valid_evidence_accepted():
     """Valid canonical outcome record produces SATISFIED across direct evaluator and gate path."""
     valid_payload = {
         "must_id": "PD-CH5-012",
+        "numerator": 10,
         "denominator": 2500,
+        "event_refs": ["ev-1"],
         "observation_window": "7d",
         "unknown_telemetry_disclosure": "UNAVAILABLE",
     }
@@ -202,7 +204,9 @@ def test_pd_ch5_012_caller_asserted_baseline_rejected():
 def test_pd_ch5_012_absent_and_incomplete_evidence_rejected():
     """Omission of denominator, observation_window, or unknown telemetry disclosure returns MISSING."""
     full = {
+        "numerator": 10,
         "denominator": 100,
+        "event_refs": ["ev-1"],
         "observation_window": {"start": "T1", "end": "T2"},
         "unknown_telemetry_disclosure": "UNAVAILABLE",
     }
@@ -231,7 +235,9 @@ def test_pd_ch5_012_absent_and_incomplete_evidence_rejected():
 def test_pd_ch5_012_malformed_and_manipulated_inputs_rejected():
     """Denominator <= 0, manipulated observation window, or estimate telemetry returns MISSING."""
     base = {
+        "numerator": 10,
         "denominator": 100,
+        "event_refs": ["ev-1"],
         "observation_window": "24h",
         "unknown_telemetry_disclosure": "UNAVAILABLE",
     }
@@ -256,7 +262,9 @@ def test_pd_ch5_012_malformed_and_manipulated_inputs_rejected():
 def test_pd_ch5_012_unauthorized_caller_rejected():
     """Missing or unauthorized caller authority returns MISSING."""
     payload = {
+        "numerator": 10,
         "denominator": 100,
+        "event_refs": ["ev-1"],
         "observation_window": "24h",
         "unknown_telemetry_disclosure": "UNAVAILABLE",
     }

@@ -273,6 +273,26 @@ def evaluate_pd_f10_003_adapter_registration_authority(
             detail="Unauthorized write rejected",
         )
 
+    for dig_name, dig_val in (
+        ("evidence_adapter_digest", evidence_adapter_digest),
+        ("current_adapter_digest", current_adapter_digest),
+    ):
+        if dig_val is not None:
+            if type(dig_val) is not str or not dig_val.strip():
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-F10-003",
+                    detail=f"{dig_name} must be a non-empty digest string",
+                )
+            stripped = dig_val.strip()
+            hex_part = stripped[7:] if stripped.lower().startswith("sha256:") else stripped
+            if hex_part and set(hex_part) <= {"0"}:
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-F10-003",
+                    detail=f"{dig_name} must not be zero or bare '0' placeholder digest",
+                )
+
     if evidence_adapter_digest and current_adapter_digest and evidence_adapter_digest != current_adapter_digest:
         return GateOutput(
             state=GateState.MISSING,
@@ -487,29 +507,35 @@ def evaluate_pd_f10_006_independent_verification(
             detail="is_critical_lane must be an exact boolean",
         )
 
-    if is_critical_lane is True:
-        if type(qualified_independent_verifier) is not str or not qualified_independent_verifier.strip():
-            return GateOutput(
-                state=GateState.BLOCKED_ON_HUMAN,
-                must_id="PD-F10-006",
-                detail="No qualified independent verifier available for CRITICAL lane",
-            )
-        if type(primary_verifier) is str and primary_verifier.strip() == qualified_independent_verifier.strip():
-            return GateOutput(
-                state=GateState.MISSING,
-                must_id="PD-F10-006",
-                detail="Independent verifier must be distinct from primary verifier",
-            )
-        if (
-            primary_result is None
-            or independent_result is None
-            or primary_result != independent_result
-        ):
-            return GateOutput(
-                state=GateState.MISSING,
-                must_id="PD-F10-006",
-                detail=f"Contradiction between primary verifier ({primary_result}) and independent verifier ({independent_result})",
-            )
+    if is_critical_lane is not True:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F10-006",
+            detail="PD-F10-006 requires CRITICAL lane independent verification (is_critical_lane=True); bypass rejected",
+        )
+
+    if type(qualified_independent_verifier) is not str or not qualified_independent_verifier.strip():
+        return GateOutput(
+            state=GateState.BLOCKED_ON_HUMAN,
+            must_id="PD-F10-006",
+            detail="No qualified independent verifier available for CRITICAL lane",
+        )
+    if type(primary_verifier) is str and primary_verifier.strip() == qualified_independent_verifier.strip():
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F10-006",
+            detail="Independent verifier must be distinct from primary verifier",
+        )
+    if (
+        primary_result is None
+        or independent_result is None
+        or primary_result != independent_result
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F10-006",
+            detail=f"Contradiction between primary verifier ({primary_result}) and independent verifier ({independent_result})",
+        )
 
     return GateOutput(
         state=GateState.SATISFIED,

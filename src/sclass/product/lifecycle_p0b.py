@@ -58,19 +58,25 @@ def evaluate_pd_ch2_007_p8_retry_budget(
             detail="Alternate retry path active in violation of frozen RetryBudget",
         )
 
-    if is_p8_repair:
-        if retry_budget_consumed <= 0:
-            return GateOutput(
-                state=GateState.MISSING,
-                must_id="PD-CH2-007",
-                detail="P8 repair must consume frozen RetryBudget",
-            )
-        if retry_budget_consumed > retry_budget_allocated:
-            return GateOutput(
-                state=GateState.MISSING,
-                must_id="PD-CH2-007",
-                detail="P8 repair consumed exceeds allocated RetryBudget",
-            )
+    if is_p8_repair is not True:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-007",
+            detail="PD-CH2-007 requires active P8 repair context (is_p8_repair=True); bypass rejected",
+        )
+
+    if retry_budget_allocated <= 0 or retry_budget_consumed <= 0:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-007",
+            detail="P8 repair must consume frozen RetryBudget",
+        )
+    if retry_budget_consumed > retry_budget_allocated:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-007",
+            detail="P8 repair consumed exceeds allocated RetryBudget",
+        )
 
     return GateOutput(
         state=GateState.SATISFIED,
@@ -106,8 +112,28 @@ def evaluate_pd_ch2_008_p11_non_terminal_reentry(
         "incident_remediation",
         "maintenance_cycle",
     }
+    valid_triggers = new_work_triggers | {
+        "non_terminal",
+        "regression",
+        "standard_progress",
+        "defect_fix",
+        "p8_repair",
+    }
+    norm_trigger = trigger_type.strip().lower()
+    if norm_trigger not in valid_triggers:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-008",
+            detail=f"Unknown trigger_type for lifecycle reentry: {trigger_type!r}",
+        )
+    if target_phase not in STANDARD_LIFECYCLE_PHASES:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-008",
+            detail=f"Invalid target_phase outside P0..P11: {target_phase!r}",
+        )
 
-    if trigger_type.lower() in new_work_triggers:
+    if norm_trigger in new_work_triggers:
         if target_phase != "P0":
             return GateOutput(
                 state=GateState.MISSING,
@@ -218,7 +244,15 @@ def evaluate_pd_ch2_011_stack_pack_phase_topology(
         )
 
     # Topology must preserve the exact canonical sequence P0..P11
-    if tuple(stack_pack_topology) != tuple(standard_phases):
+    if (
+        not isinstance(stack_pack_topology, Sequence)
+        or isinstance(stack_pack_topology, (str, bytes))
+        or not stack_pack_topology
+        or not isinstance(standard_phases, Sequence)
+        or isinstance(standard_phases, (str, bytes))
+        or tuple(standard_phases) != tuple(STANDARD_LIFECYCLE_PHASES)
+        or tuple(stack_pack_topology) != tuple(standard_phases)
+    ):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-011",
@@ -253,13 +287,12 @@ def evaluate_pd_ch2_012_mandatory_floor_human_waiver(
             detail="Arguments must be exact booleans",
         )
 
-    if waiver_requested:
-        if not has_authorized_waiver_path:
-            return GateOutput(
-                state=GateState.BLOCKED_ON_HUMAN,
-                must_id="PD-CH2-012",
-                detail="Unsupported override with no frozen authorization",
-            )
+    if waiver_requested is not True or has_authorized_waiver_path is not True:
+        return GateOutput(
+            state=GateState.BLOCKED_ON_HUMAN,
+            must_id="PD-CH2-012",
+            detail="Unsupported override or unrequested waiver with no frozen authorization",
+        )
 
     return GateOutput(
         state=GateState.SATISFIED,

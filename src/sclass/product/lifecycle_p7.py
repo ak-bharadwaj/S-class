@@ -70,6 +70,7 @@ def evaluate_pd_ch2_042_adapter_qualification(
     qualified_adapters: Optional[Collection[str]] = None,
     adapter_digest: Optional[str] = None,
     category: Optional[str] = None,
+    phase: Optional[str] = None,
     authority: Optional[str] = None,
 ) -> GateOutput:
     """PD-CH2-042: Required adapter results MUST come from qualified F10 adapters."""
@@ -83,16 +84,27 @@ def evaluate_pd_ch2_042_adapter_qualification(
     if err := require_bool_field("PD-CH2-042", "is_f10_qualified", is_f10_qualified):
         return err
 
-    if qualified_adapters is not None:
-        in_registry = isinstance(adapter_name, str) and adapter_name in qualified_adapters
-    else:
-        from sclass.qualification.adapter_registry import is_adapter_qualified
-
-        in_registry = is_adapter_qualified(
-            adapter_name,
-            adapter_digest=adapter_digest,
-            category=category,
+    if phase != "P7":
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-042",
+            detail=f"PD-CH2-042 requires phase='P7', got {phase!r}",
         )
+
+    if qualified_adapters is not None:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-042",
+            detail="Caller override of qualified_adapters is forbidden; authority must come from qualified registry",
+        )
+
+    from sclass.qualification.adapter_registry import is_adapter_qualified
+
+    in_registry = is_adapter_qualified(
+        adapter_name,
+        adapter_digest=adapter_digest,
+        category=category,
+    )
 
     if not is_f10_qualified or not in_registry:
         return GateOutput(
@@ -126,6 +138,13 @@ def evaluate_pd_ch2_043_independence_floor(
             state=GateState.MISSING,
             must_id="PD-CH2-043",
             detail="Arguments must be exact ints",
+        )
+
+    if required_floor < 1 or independence_level < 1:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-043",
+            detail="independence_level and required_floor must be positive integers (>= 1)",
         )
 
     if independence_level < required_floor:
@@ -227,7 +246,7 @@ def evaluate_pd_ch2_050_deterministic_rerun(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-050", "rerun_results", rerun_results, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-050", "rerun_results", rerun_results, allow_empty=False):
         return err
 
     distinct = set(rerun_results)
@@ -304,6 +323,7 @@ def evaluate_p7_gate(
     r042 = evaluate_pd_ch2_042_adapter_qualification(
         adapter_name=manifest.get("adapter_name"),
         is_f10_qualified=manifest.get("is_f10_qualified"),
+        phase="P7",
         authority=authority,
     )
     if r042.state != GateState.SATISFIED:

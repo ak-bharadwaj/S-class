@@ -57,13 +57,19 @@ def evaluate_pd_ch8_008_prevention_boundary(
             detail="prevention_claimed must be an exact boolean",
         )
 
-    if prevention_claimed is True:
-        if type(inside_qualified_enforcement_boundary) is not bool or not inside_qualified_enforcement_boundary:
-            return GateOutput(
-                state=GateState.MISSING,
-                must_id="PD-CH8-008",
-                detail="Prevention claimed outside qualified enforcement boundary or on native IDE activity (action_result: BLOCKED)",
-            )
+    if prevention_claimed is not True:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH8-008",
+            detail="PD-CH8-008 requires active prevention claim inside qualified enforcement boundary (prevention_claimed=True); bypass rejected",
+        )
+
+    if type(inside_qualified_enforcement_boundary) is not bool or not inside_qualified_enforcement_boundary:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH8-008",
+            detail="Prevention claimed outside qualified enforcement boundary or on native IDE activity (action_result: BLOCKED)",
+        )
 
     return GateOutput(
         state=GateState.SATISFIED,

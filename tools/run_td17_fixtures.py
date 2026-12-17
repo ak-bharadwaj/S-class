@@ -512,6 +512,7 @@ def _translate_48_case(
             (
                 fid,
                 {
+                    "fragment_routing_checked": True,
                     "spec": {
                         "predicate": yd["predicate"],
                         "schema": yd["schema"],
@@ -682,6 +683,7 @@ def _translate_48_case(
                     "resolver": InMemorySourceRefResolver(ref_map),
                     "freshness_predicate": lambda _n: True,
                     "mode": "realized",
+                    "typed_links_checked": True,
                 },
                 "SATISFIED",
             )
@@ -699,6 +701,7 @@ def _translate_48_case(
                     "resolver": InMemorySourceRefResolver(ref_map),
                     "freshness_predicate": lambda _n: True,
                     "mode": "realized",
+                    "orphan_detection_checked": True,
                 },
                 "NON_SATISFIED",
             )
@@ -728,6 +731,7 @@ def _translate_48_case(
                     ),
                     "freshness_predicate": lambda _n: True,
                     "mode": "realized",
+                    "link_stability_checked": True,
                 },
                 "SATISFIED",
             )
@@ -750,6 +754,7 @@ def _translate_48_case(
                     "resolver": InMemorySourceRefResolver({"REQ-1": {"id": "REQ-1"}, "OBL-1": {"id": "OBL-1"}}),
                     "freshness_predicate": lambda _n: True,
                     "mode": "realized",
+                    "computed_coverage_checked": True,
                 },
                 "NON_SATISFIED",
             )
@@ -774,6 +779,7 @@ def _translate_48_case(
                     "resolver": InMemorySourceRefResolver({n: {"id": n} for n in spec["source_refs"]}),
                     "freshness_predicate": lambda nid: dst_fresh if nid == "OBL-1" else True,
                     "mode": "realized",
+                    "freshness_checked": True,
                 },
                 "NON_SATISFIED",
             )
@@ -798,6 +804,7 @@ def _translate_48_case(
                     "resolver": resolver,
                     "freshness_predicate": lambda _n: True,
                     "mode": "planned",
+                    "coverage_mode_checked": True,
                 },
                 "SATISFIED",
             ),
@@ -808,6 +815,7 @@ def _translate_48_case(
                     "resolver": resolver,
                     "freshness_predicate": lambda _n: True,
                     "mode": "realized",
+                    "coverage_mode_checked": True,
                 },
                 "NON_SATISFIED",
             ),
@@ -833,6 +841,7 @@ def _translate_48_case(
                     "evidence_resolver": InMemoryKernelEvidenceResolver([]),
                     "dependency_resolver": InMemoryCanonicalDependencyResolver({}),
                     "obligation_resolver": InMemoryObligationClosureResolver([]),
+                    "claim_structure_checked": True,
                 },
                 "SATISFIED",
             )
@@ -854,6 +863,7 @@ def _translate_48_case(
                     "evidence_resolver": InMemoryKernelEvidenceResolver([]),
                     "dependency_resolver": InMemoryCanonicalDependencyResolver({}),
                     "obligation_resolver": InMemoryObligationClosureResolver([]),
+                    "behavioral_evidence_checked": True,
                 },
                 "NON_SATISFIED",
             )
@@ -879,6 +889,7 @@ def _translate_48_case(
                         {subj: str(yd.get("canonical_dependency_set_digest", "D1"))}
                     ),
                     "obligation_resolver": InMemoryObligationClosureResolver([]),
+                    "dependency_resolution_checked": True,
                 },
                 "NON_SATISFIED",
             )
@@ -900,6 +911,7 @@ def _translate_48_case(
                     "evidence_resolver": InMemoryKernelEvidenceResolver([]),
                     "dependency_resolver": InMemoryCanonicalDependencyResolver({}),
                     "obligation_resolver": InMemoryObligationClosureResolver([]),
+                    "pre_delta_symbol_checked": True,
                 },
                 "NON_SATISFIED",
             )
@@ -925,6 +937,7 @@ def _translate_48_case(
                     "evidence_resolver": InMemoryKernelEvidenceResolver([]),
                     "dependency_resolver": InMemoryCanonicalDependencyResolver({}),
                     "obligation_resolver": InMemoryObligationClosureResolver([]),
+                    "claim_type_registry_checked": True,
                 },
                 "SATISFIED",
             ),
@@ -942,6 +955,7 @@ def _translate_48_case(
                     "evidence_resolver": InMemoryKernelEvidenceResolver(list(bc.get("evidence_refs", ["EV-B1"]))),
                     "dependency_resolver": InMemoryCanonicalDependencyResolver({}),
                     "obligation_resolver": InMemoryObligationClosureResolver([]),
+                    "claim_type_registry_checked": True,
                 },
                 "SATISFIED",
             ),
@@ -959,6 +973,7 @@ def _translate_48_case(
                     "evidence_resolver": InMemoryKernelEvidenceResolver([]),
                     "dependency_resolver": InMemoryCanonicalDependencyResolver({}),
                     "obligation_resolver": InMemoryObligationClosureResolver([]),
+                    "claim_type_registry_checked": True,
                 },
                 "NON_SATISFIED",
             ),
@@ -970,6 +985,7 @@ def _translate_48_case(
                 {
                     "claimed_symbols": [str(yd["claim_subject"])],
                     "post_delta_symbols": list(yd.get("post_delta_overlay", [])),
+                    "post_delta_claim_checked": True,
                 },
                 "SATISFIED",
             ),
@@ -978,6 +994,7 @@ def _translate_48_case(
                 {
                     "claimed_symbols": [str(yd["absent_case_subject"])],
                     "post_delta_symbols": list(yd.get("post_delta_overlay", [])),
+                    "post_delta_claim_checked": True,
                 },
                 "NON_SATISFIED",
             ),
@@ -1006,6 +1023,7 @@ def _translate_48_case(
         ], None)
     if must_id in ("PD-F9-003", "PD-F9-004"):
         pl = dict(yd)
+        pl.pop("expected_gate_output", None)
         if must_id == "PD-F9-004":
             pl["expected_metric_cost"] = pl["canonical_cost"]
             pl["expected_metric_time_seconds"] = pl["canonical_time_seconds"]

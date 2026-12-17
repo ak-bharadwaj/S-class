@@ -159,6 +159,7 @@ def test_pd_ch2_036_happy():
         res = evaluate_pd_ch2_036_adapter_qualification(
             adapter_name="pytest-sclass",
             is_f10_qualified=True,
+            phase="P5",
             authority=AUTH,
         )
     assert res.state == GateState.SATISFIED
@@ -170,6 +171,7 @@ def test_pd_ch2_036_gaming_fixture_ch2_t36():
     res = evaluate_pd_ch2_036_adapter_qualification(
         adapter_name="unverified-custom-adapter",
         is_f10_qualified=False,
+        phase="P5",
         authority=AUTH,
     )
     assert res.state == GateState.MISSING

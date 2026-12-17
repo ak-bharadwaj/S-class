@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from sclass.product.gate import GateOutput, GateState, require_sequence_field
 
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, STANDARD_LIFECYCLE_PHASES
 
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",
@@ -56,7 +56,7 @@ def evaluate_pd_ch2_026_adr_design_digest_binding(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-026", "adr_sources", adr_sources, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-026", "adr_sources", adr_sources, allow_empty=False):
         return err
 
     for adr in adr_sources:
@@ -116,8 +116,8 @@ def evaluate_pd_ch2_028_unique_must_ids(
 
 def evaluate_pd_ch2_051_p8_retry_budget_exhaustion(
     retry_budget_remaining: int,
-    earliest_affected_phase: str = "P2",
-    routed_phase: str = "P2",
+    earliest_affected_phase: Optional[str] = None,
+    routed_phase: Optional[str] = None,
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
@@ -127,6 +127,25 @@ def evaluate_pd_ch2_051_p8_retry_budget_exhaustion(
             state=GateState.BLOCKED_ON_HUMAN,
             must_id="PD-CH2-051",
             detail="Caller lacks qualified evaluator authority",
+        )
+
+    if type(retry_budget_remaining) is not int:
+        return GateOutput(
+            state=GateState.BLOCKED_ON_HUMAN,
+            must_id="PD-CH2-051",
+            detail="retry_budget_remaining must be an exact int",
+        )
+
+    if (
+        type(earliest_affected_phase) is not str
+        or earliest_affected_phase not in STANDARD_LIFECYCLE_PHASES
+        or type(routed_phase) is not str
+        or routed_phase not in STANDARD_LIFECYCLE_PHASES
+    ):
+        return GateOutput(
+            state=GateState.BLOCKED_ON_HUMAN,
+            must_id="PD-CH2-051",
+            detail="earliest_affected_phase and routed_phase must be valid lifecycle phases in P0..P11",
         )
 
     if retry_budget_remaining <= 0:
@@ -172,8 +191,8 @@ def evaluate_pd_ch2_052_p9_task_aggregation_findings_closure(
         )
 
     if err := (
-        require_sequence_field("PD-CH2-052", "required_p7_tasks", required_p7_tasks, allow_empty=True)
-        or require_sequence_field("PD-CH2-052", "aggregated_p7_tasks", aggregated_p7_tasks, allow_empty=True)
+        require_sequence_field("PD-CH2-052", "required_p7_tasks", required_p7_tasks, allow_empty=False)
+        or require_sequence_field("PD-CH2-052", "aggregated_p7_tasks", aggregated_p7_tasks, allow_empty=False)
         or require_sequence_field("PD-CH2-052", "open_mandatory_findings", open_mandatory_findings, allow_empty=True)
     ):
         return err

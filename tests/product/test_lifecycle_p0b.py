@@ -274,13 +274,14 @@ def test_pd_ch2_011_no_authority():
 # -------------------------------------------------------------------------
 
 def test_pd_ch2_012_happy_no_waiver():
+    # Unrequested waiver without authorized waiver path cannot bypass PD-CH2-012.
     res = evaluate_pd_ch2_012_mandatory_floor_human_waiver(
         waiver_requested=False,
         has_authorized_waiver_path=False,
         authority=AUTH,
     )
-    assert res.state == GateState.SATISFIED
-    assert str(res) == "SATISFIED"
+    assert res.state == GateState.BLOCKED_ON_HUMAN
+    assert str(res) == "BLOCKED_ON_HUMAN[PD-CH2-012]"
 
 
 def test_pd_ch2_012_happy_authorized_waiver():
@@ -325,7 +326,7 @@ def test_p0b_composite_gate_happy():
         "retry_budget_allocated": 3,
         "retry_budget_consumed": 1,
         "alternate_retry_path_active": False,
-        "is_p8_repair": False,
+        "is_p8_repair": True,
         "trigger_type": "standard_progress",
         "target_phase": "P0",
         "model_done_claimed": False,
@@ -334,8 +335,8 @@ def test_p0b_composite_gate_happy():
         "external_run_green": True,
         "bound_to_obligation_inputs": True,
         "stack_pack_topology": STANDARD_LIFECYCLE_PHASES,
-        "waiver_requested": False,
-        "has_authorized_waiver_path": False,
+        "waiver_requested": True,
+        "has_authorized_waiver_path": True,
     }
     res = evaluate_p0b_gate(manifest, authority=AUTH)
     assert res.state == GateState.SATISFIED

@@ -269,6 +269,7 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-CH5-003": {
         "cached_entry": copy.deepcopy(_CH5_CACHE_ENTRY),
         "evaluation_tuple": copy.deepcopy(_CH5_CACHE_ENTRY),
+        "guidance_binding_checked": True,
     },
     "PD-CH5-004": {
         "claim": "p95 latency <= 50ms",
@@ -285,6 +286,7 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-CH5-007": {
         "cached_entry": copy.deepcopy(_CH5_CACHE_ENTRY),
         "evaluation_tuple": copy.deepcopy(_CH5_CACHE_ENTRY),
+        "cache_tuple_completeness_checked": True,
     },
     "PD-CH5-008": {
         "binding_digest": _sha256_hex("binding-10"),
@@ -306,10 +308,41 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
         "flaky_disagreement": False,
         "elapsed_ms": 120,
     },
-    "PD-F1-001": dict(_F1_HAPPY),
-    "PD-F1-002": dict(_F1_HAPPY),
-    "PD-F1-003": dict(_F1_HAPPY),
-    "PD-F1-004": dict(_F1_HAPPY),
+    "PD-F1-001": {
+        "artifact": {
+            "artifact_class": "data",
+            "contract": {"schema": "v1"},
+            "prose": "Version A",
+        },
+        "independent_verifier_result": "PASS",
+    },
+    "PD-F1-002": {
+        "artifact": {
+            "artifact_class": "data",
+            "contract": {"schema": "v1"},
+            "agent_result": "PASS",
+        },
+        "independent_verifier_result": "PASS",
+        "independent_verifier_id": "verifier-1",
+    },
+    "PD-F1-003": {
+        "artifact": {
+            "artifact_class": "data",
+            "contract": {"schema": "v1"},
+        },
+        "independent_verifier_result": "PASS",
+        "required_representation": "executable_contract",
+    },
+    "PD-F1-004": {
+        "artifact": {
+            "artifact_class": "data",
+            "contract": {"schema": "v1"},
+            "positive": {"input": 1},
+            "negative": {"input": -1, "observed": "rejected"},
+        },
+        "independent_verifier_result": "PASS",
+        "adapter_adequacy_verified": True,
+    },
     "PD-F1-005": {
         "artifact": {
             "artifact_class": "data",
@@ -320,9 +353,9 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
         "confirmed_artifact": {"min": 1},
         "structural_diff_procedure": lambda _c, _p: False,
     },
-    "PD-F2-001": dict(_F2_PRED_HAPPY),
-    "PD-F2-002": dict(_F2_PRED_HAPPY),
-    "PD-F2-005": dict(_F2_PRED_HAPPY),
+    "PD-F2-001": {**_F2_PRED_HAPPY, "grammar_checked": True},
+    "PD-F2-002": {**_F2_PRED_HAPPY, "finite_domain_checked": True},
+    "PD-F2-005": {**_F2_PRED_HAPPY, "fragment_routing_checked": True},
     "PD-F2-007": {
         "bindings": {
             "requirement_ref": "REQ-1",
@@ -332,8 +365,8 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
         },
         "resolver": _FROZEN_RESOLVER,
     },
-    "PD-F3-001": dict(_F3_CLAIM_HAPPY),
-    "PD-F3-002": dict(_F3_CLAIM_HAPPY),
+    "PD-F3-001": {**_F3_CLAIM_HAPPY, "claim_provenance_check": True},
+    "PD-F3-002": {**_F3_CLAIM_HAPPY, "target_binding_check": True},
     "PD-F3-003": {
         "structured_a": {"rule": "max_retries", "limit": 3},
         "structured_b": {"rule": "max_retries", "limit": 3},
@@ -360,31 +393,46 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
             "user_presence_required": True,
         }
     },
-    "PD-F4-001": dict(_F4_HAPPY),
-    "PD-F4-002": dict(_F4_HAPPY),
-    "PD-F4-003": dict(_F4_HAPPY),
-    "PD-F4-004": dict(_F4_HAPPY),
-    "PD-F4-005": dict(_F4_HAPPY),
+    "PD-F4-001": {**_F4_HAPPY, "lane_selection_mode": "deterministic"},
+    "PD-F4-002": {**_F4_HAPPY, "floor_enforcement_checked": True},
+    "PD-F4-003": {
+        **_F4_HAPPY,
+        "f1_artifact_class": "data",
+        "f1_required_representation": "DDL",
+        "ddl_present": True,
+    },
+    "PD-F4-004": {**_F4_HAPPY, "depth": "D1", "budget_exhausted": False},
+    "PD-F4-005": {**_F4_HAPPY, "replayed_profile_revision": 1, "recorded_lane": "STANDARD"},
     "PD-F4-006": {"profile_depth": "D1", "policy_floor": "D2"},
     "PD-F5-001": dict(_F5_HAPPY),
-    "PD-F5-002": dict(_F5_HAPPY),
-    "PD-F5-003": dict(_F5_HAPPY),
-    "PD-F5-004": dict(_F5_HAPPY),
-    "PD-F5-005": dict(_F5_HAPPY),
-    "PD-F6-001": dict(_F6_HAPPY),
-    "PD-F6-002": dict(_F6_HAPPY),
-    "PD-F6-003": dict(_F6_HAPPY),
-    "PD-F6-004": dict(_F6_HAPPY),
-    "PD-F6-005": dict(_F6_HAPPY),
-    "PD-F6-006": dict(_F6_HAPPY),
-    "PD-F7-001": dict(_F7_HAPPY),
-    "PD-F7-002": dict(_F7_HAPPY),
-    "PD-F7-003": dict(_F7_HAPPY),
-    "PD-F7-004": dict(_F7_HAPPY),
-    "PD-F7-005": dict(_F7_HAPPY),
+    "PD-F5-002": {
+        **_F5_HAPPY,
+        "checks": [{"check_id": "C-01", "must_id": "PD-F5-002", "status": "SATISFIED"}],
+    },
+    "PD-F5-003": {
+        **_F5_HAPPY,
+        "pinned_evaluator_version": "1.0",
+        "timeout_ms": 5000,
+        "elapsed_ms": 100,
+        "budget_exhausted": False,
+    },
+    "PD-F5-004": {**_F5_HAPPY, "relevant_input_digests": [_sha256_hex("f5-in-1")]},
+    "PD-F5-005": {**_F5_HAPPY, "kernel_execution_gate": "ALLOW"},
+    "PD-F6-001": {**_F6_HAPPY, "typed_links_checked": True},
+    "PD-F6-002": {**_F6_HAPPY, "orphan_detection_checked": True},
+    "PD-F6-003": {**_F6_HAPPY, "link_stability_checked": True},
+    "PD-F6-004": {**_F6_HAPPY, "computed_coverage_checked": True},
+    "PD-F6-005": {**_F6_HAPPY, "freshness_checked": True},
+    "PD-F6-006": {**_F6_HAPPY, "coverage_mode_checked": True},
+    "PD-F7-001": {**_F7_HAPPY, "claim_structure_checked": True},
+    "PD-F7-002": {**_F7_HAPPY, "behavioral_evidence_checked": True},
+    "PD-F7-003": {**_F7_HAPPY, "dependency_resolution_checked": True},
+    "PD-F7-004": {**_F7_HAPPY, "pre_delta_symbol_checked": True},
+    "PD-F7-005": {**_F7_HAPPY, "claim_type_registry_checked": True},
     "PD-F7-006": {
         "claimed_symbols": ["sym_a", "sym_b"],
         "post_delta_symbols": ["sym_a", "sym_b", "sym_c"],
+        "post_delta_claim_checked": True,
     },
     "PD-F8-001": {"step_pack_args": dict(_F8_STEP_PACK_ARGS)},
     "PD-F8-002": {
@@ -450,6 +498,7 @@ VIOLATING_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-CH5-003": {
         "cached_entry": dict(_CH5_CACHE_ENTRY),
         "evaluation_tuple": {**_CH5_CACHE_ENTRY, "pinned_guidance": _sha256_hex("changed")},
+        "guidance_binding_checked": True,
     },
     "PD-CH5-004": {"claim": "fast latency", "benchmark_corpus": "absent"},
     "PD-CH5-005": {"numerator": 5, "denominator": None},
@@ -457,6 +506,7 @@ VIOLATING_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-CH5-007": {
         "cached_entry": dict(_CH5_CACHE_ENTRY),
         "evaluation_tuple": {k: v for k, v in _CH5_CACHE_ENTRY.items() if k != "policy_version"},
+        "cache_tuple_completeness_checked": True,
     },
     "PD-CH5-008": {
         "binding_digest": _sha256_hex("binding-9"),
@@ -620,6 +670,7 @@ VIOLATING_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-F7-006": {
         "claimed_symbols": ["sym_missing"],
         "post_delta_symbols": ["sym_a"],
+        "post_delta_claim_checked": True,
     },
     "PD-F8-001": {"repeat_1_digest": "D1", "repeat_2_digest": "D2"},
     "PD-F8-002": {"selected_items": ["a"], "repeat_selected_items": ["b"]},

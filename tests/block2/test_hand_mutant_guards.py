@@ -254,7 +254,7 @@ def test_pd_ch1_001_owns_ide_semantics_r6_m05_guard() -> None:
             "owns_ide_semantics": True,
             "owns_model_semantics": False,
             "owns_worker_semantics": False,
-            "responsibilities": [],
+            "responsibilities": ["engineering_gates"],
         },
         authority=AUTH_ARCH,
     )

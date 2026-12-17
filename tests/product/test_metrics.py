@@ -155,7 +155,9 @@ def test_ch5_t18_happy_fixture_pd_ch5_012() -> None:
     """CH5-T18: Conforming baseline metric report evaluates to SATISFIED."""
     fixture = {
         "must_id": "PD-CH5-012",
+        "numerator": 10,
         "denominator": 100,
+        "event_refs": ["E-01"],
         "observation_window": {"start_event_ref": "E-01", "end_event_ref": "E-99"},
         "unknown_telemetry_disclosure": "UNAVAILABLE",
     }

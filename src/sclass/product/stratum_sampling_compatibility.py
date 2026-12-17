@@ -89,12 +89,21 @@ def evaluate_pd_ch9_006_stratum_sampling_promotion(
             detail="Zero registered strata provided (action_result: BLOCKED)",
         )
 
+    pinned_min = 100
+    if type(minimum_per_stratum) is not int or minimum_per_stratum < pinned_min:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH9-006",
+            detail=f"Caller minimum_per_stratum {minimum_per_stratum!r} violates pinned policy minimum {pinned_min} (action_result: BLOCKED)",
+        )
+
+    effective_min = max(minimum_per_stratum, pinned_min)
     for stratum, count in stratum_counts.items():
-        if count < minimum_per_stratum:
+        if type(count) is not int or count < effective_min:
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH9-006",
-                detail=f"Stratum {stratum} has {count} paired tasks, below minimum {minimum_per_stratum} (action_result: BLOCKED)",
+                detail=f"Stratum {stratum} has {count} paired tasks, below minimum {effective_min} (action_result: BLOCKED)",
             )
 
     return GateOutput(

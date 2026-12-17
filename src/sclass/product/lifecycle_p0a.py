@@ -90,11 +90,11 @@ def evaluate_pd_ch2_001_single_lifecycle(
         )
 
     phase_sequence = payload.get("phase_sequence")
-    if phase_sequence is None or not isinstance(phase_sequence, (list, tuple)):
+    if phase_sequence is None or not isinstance(phase_sequence, (list, tuple)) or not phase_sequence:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-001",
-            detail="phase_sequence must be explicitly provided as a sequence",
+            detail="phase_sequence must be explicitly provided as a non-empty sequence",
             failures=["MISSING[PD-CH2-001]"],
         )
     for p in phase_sequence:
@@ -211,6 +211,14 @@ def evaluate_pd_ch2_003_earlier_phase_validity(
             failures=["MISSING[PD-CH2-003]"],
         )
 
+    if not isinstance(earlier_phase_status, Mapping) or not earlier_phase_status:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-003",
+            detail="earlier_phase_status must be a non-empty mapping of earlier phase states",
+            failures=["MISSING[PD-CH2-003]"],
+        )
+
     return GateOutput(state=GateState.SATISFIED, must_id="PD-CH2-003")
 
 
@@ -236,17 +244,24 @@ def evaluate_pd_ch2_005_skipped_phase_applicability(
         )
 
     skipped_phases = payload.get("skipped_phases")
-    if skipped_phases is None or not isinstance(skipped_phases, (list, tuple, str)):
+    if skipped_phases is None or not isinstance(skipped_phases, (list, tuple, str)) or not skipped_phases:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-005",
-            detail="skipped_phases must be explicitly provided as a sequence",
+            detail="skipped_phases must be explicitly provided as a non-empty sequence",
             failures=["MISSING[PD-CH2-005]"],
         )
     if isinstance(skipped_phases, str):
         skipped_phases = [skipped_phases]
 
     applicability_declarations = payload.get("applicability_declarations", {})
+    if not isinstance(applicability_declarations, Mapping):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-005",
+            detail="applicability_declarations must be a mapping",
+            failures=["MISSING[PD-CH2-005]"],
+        )
 
     # Check if applicability declaration is absent
     if payload.get("applicability_declaration_absent", False):
@@ -302,7 +317,15 @@ def evaluate_pd_ch2_006_earliest_defect_routing(
     earliest_affected = payload.get("earliest_affected_phase")
     routed_phase = payload.get("routed_phase")
 
-    if not earliest_affected:
+    if not isinstance(defect_found_in, str) or defect_found_in not in STANDARD_PHASES:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-006",
+            detail=f"defect_found_in must be a valid lifecycle phase, got {defect_found_in!r}",
+            failures=["MISSING[PD-CH2-006]"],
+        )
+
+    if not isinstance(earliest_affected, str) or earliest_affected not in STANDARD_PHASES:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-006",

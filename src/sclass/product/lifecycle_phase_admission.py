@@ -181,19 +181,25 @@ def evaluate_pd_ch3_003_clarification_scope_entry(
         if err := require_bool_field("PD-CH3-003", "canonical_decision_recorded", canonical_decision_recorded):
             return err
 
-    if scope_changed:
-        if not human_confirmed:
-            return GateOutput(
-                state=GateState.BLOCKED_ON_HUMAN,
-                must_id="PD-CH3-003",
-                detail="Absent human confirmation blocks scope change during clarification",
-            )
-        if not canonical_decision_recorded:
-            return GateOutput(
-                state=GateState.MISSING,
-                must_id="PD-CH3-003",
-                detail="Scope change during clarification not entered in canonical Decision",
-            )
+    if scope_changed is not True:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH3-003",
+            detail="PD-CH3-003 requires active clarification scope change (scope_changed=True); bypass rejected",
+        )
+
+    if not human_confirmed:
+        return GateOutput(
+            state=GateState.BLOCKED_ON_HUMAN,
+            must_id="PD-CH3-003",
+            detail="Absent human confirmation blocks scope change during clarification",
+        )
+    if not canonical_decision_recorded:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH3-003",
+            detail="Scope change during clarification not entered in canonical Decision",
+        )
 
     return GateOutput(
         state=GateState.SATISFIED,

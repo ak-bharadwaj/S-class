@@ -70,6 +70,7 @@ def run_p7_fixtures(master_path: Path) -> List[P7FixtureExecution]:
             lambda: evaluate_pd_ch2_042_adapter_qualification(
                 adapter_name="unverified-custom",
                 is_f10_qualified=False,
+                phase="P7",
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),
             "Gaming: unqualified adapter -> MISSING[PD-CH2-042]",

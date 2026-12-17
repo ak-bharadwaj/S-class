@@ -543,7 +543,7 @@ def _build_cases() -> Dict[str, ProducerCase]:
         ),
         ProducerCase(
             "PD-CH2-012", "SYNTHETIC:CH2-T12(master)",
-            MandatoryFloorWaiverInput((), ()),
+            MandatoryFloorWaiverInput(("OBL-FLOOR-1",), ("OBL-FLOOR-1",)),
             MandatoryFloorWaiverInput(("OBL-FLOOR-1",), ()),
         ),
         ProducerCase(

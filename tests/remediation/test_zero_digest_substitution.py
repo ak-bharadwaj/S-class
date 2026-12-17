@@ -19,9 +19,9 @@ def test_zero_digest_substitution_scan_accepts_zero() -> None:
     res = run_zero_digest_substitution_scan()
     assert res["musts_total_happy"] == 195
     assert res["musts_scanned_with_digests"] >= 20
-    assert res["keyname_musts_scanned"] == 51
-    assert res["keyname_fields_scanned"] == 78
-    assert res["union_musts_scanned"] == 52
+    assert res["keyname_musts_scanned"] == 52
+    assert res["keyname_fields_scanned"] == 79
+    assert res["union_musts_scanned"] == 53
     assert res["union_fields_scanned"] >= res["keyname_fields_scanned"]
     assert res["accepted_count"] == 0, f"Zero-digest accepted: {res['accepted']}"
     assert res["union_zero_accepted_count"] == 0, (

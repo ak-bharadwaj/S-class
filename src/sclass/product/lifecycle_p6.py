@@ -89,8 +89,15 @@ def evaluate_pd_ch2_038_scope_growth_stop(
             detail="is_out_of_scope must be explicitly provided as a bool",
         )
 
-    if err := require_sequence_field("PD-CH2-038", "delta_files", delta_files, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-038", "delta_files", delta_files, allow_empty=False):
         return err
+
+    if not isinstance(declared_scope, (set, frozenset, list, tuple)) or not declared_scope:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-038",
+            detail="declared_scope must be a non-empty collection of path strings",
+        )
 
     if is_out_of_scope:
         return GateOutput(
@@ -127,7 +134,7 @@ def evaluate_pd_ch2_039_implementation_claims(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-F7-006", "claimed_symbols", claimed_symbols, allow_empty=True):
+    if err := require_sequence_field("PD-F7-006", "claimed_symbols", claimed_symbols, allow_empty=False):
         return err
 
     for sym in claimed_symbols:

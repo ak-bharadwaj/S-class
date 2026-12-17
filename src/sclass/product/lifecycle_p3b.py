@@ -47,7 +47,7 @@ def evaluate_pd_ch2_020_decidable_invariants(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-020", "invariants", invariants, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-020", "invariants", invariants, allow_empty=False):
         return err
 
     for inv in invariants:
@@ -83,7 +83,7 @@ def evaluate_pd_ch2_021_cross_entity_constraints(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-021", "constraints", constraints, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-021", "constraints", constraints, allow_empty=False):
         return err
 
     for c in constraints:
@@ -117,7 +117,10 @@ def evaluate_pd_ch2_022_change_surface_boundary_closure(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-022", "change_surface_boundaries", change_surface_boundaries, allow_empty=True):
+    if err := (
+        require_sequence_field("PD-CH2-022", "change_surface_boundaries", change_surface_boundaries, allow_empty=False)
+        or require_sequence_field("PD-CH2-022", "dependency_edges", dependency_edges, allow_empty=False)
+    ):
         return err
 
     covered_nodes: Set[str] = set()
@@ -152,7 +155,7 @@ def evaluate_pd_ch2_023_boundary_data_flow_contracts(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-023", "data_flows", data_flows, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-023", "data_flows", data_flows, allow_empty=False):
         return err
 
     for flow in data_flows:
@@ -188,7 +191,7 @@ def evaluate_pd_ch2_024_interface_signatures_typed_contracts(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-024", "interfaces", interfaces, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-024", "interfaces", interfaces, allow_empty=False):
         return err
 
     for iface in interfaces:
