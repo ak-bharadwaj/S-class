@@ -1,0 +1,43 @@
+=== git log -S 'old != target' ===
+2dd20ccc feat(assurance): Wire S5 Verification pipeline in runtime
+
+=== chk_ledger_words on Master (markers=64, ledger_rows=64) ===
+P1 card (2.7): ledger=1320w | actual_counts['2.7']=(1320, 1313, 1573, 1701, 'DRAFT')
+Ledger vs actual word-count mismatches: 0
+Cards over 1200w / ceiling:
+  OVER_1200: ('F2', 2163, 2163, 2156, 'ACCEPTED', 'F2 — Predicate and Invariant Language — decidable fragment')
+  OVER_1200: ('F4', 1588, 1588, 1581, 'ACCEPTED', 'F4 — Depth scale and lanes')
+  OVER_1200: ('F5', 1341, 1341, 1334, 'ACCEPTED', 'F5 — Gate-evaluator architecture')
+  OVER_1200: ('F10', 1499, 1499, 1492, 'ACCEPTED', 'F10 — Tooling Boundary and Adapter Contract for Executable Specifications')
+  OVER_1200: ('2.7', 1320, 1320, 1313, 'DRAFT', '2.7 P1 — Discovery and Context')
+  OVER_1200: ('F', 16738, 16738, 16731, 'DRAFT', 'Appendix F — Concrete test fixtures')
+
+=== EXACT MASTER LINES FOR SPEC-DEFECTS ===
+L95: | Ch4 | `CH4-001..199` | `002`, `005..010`, `012`, `014`, `016` | retired (never reused): 001, 003..004, 011, 013, 015, 017 |
+L376: | PD-F2-004 | M/E | Tautology, contradiction and old/new classification MUST use the same declared bounded model domain, with `EQUIVALENT`, `TIGHTENING` and `WEAKENING` defined as stated. | F2-T5 tautology → F1 `MISSING[PD-F1-004]`; F2-T6 classification/control fixture. |
+L437: The artifact envelope is defined in **§2.5**, not F1. Gate states are defined by the gate function in **F5 / Chapter 5**, not by F1. F3 consumes those definitions and does not redefine them.
+L539: A requested lane is valid only when it is **not lower** than the computed lane. If `requested_lane` is lower than the computed lane, the gate returns `MISSING[PD-F4-001]`; requesting an equal or higher lane is not a failure.
+L585: | PD-F4-003 | M | Lane selection MUST NEVER reduce the required depth floor or an applicable F1 representation obligation. | F4-T4 computed `STANDARD` with DDL present → `SATISFIED`; the same computed `STANDARD` case with required DDL absent → `MISSING[PD-F1-003]`; a lower requested lane is tested only by F4-T3/PD-F4-002. |
+L1814: P3-1: typed F6 links plus structure. P3-2: unknown contradiction → `MISSING`. P3-3: measurable M substance. P3-4: node/predicate caps. P3-5: exact frozen anchors and reference lint. `PD-CH2-013`–`026` own these checks; `PD-CH2-028` owns ID integrity; `PD-F3-001` is defined only in §2.5.
+L1845: CH2-T13–T28 cover coverage, invariants, provenance, dependencies, flows, contradictions and IDs. typed-link coverage is tested by F6-T1/F6-T2; CH2-T25 unknown contradiction → `MISSING[PD-CH2-025]`; complete model and decidable invariants → `SATISFIED`.
+L1999: | PD-CH2-047 | E | Red classification MUST use adapter structured result and designed test/reason tuple, never agent assertions. | CH2-T47 agent says right reason but adapter result targets wrong behavior → `MISSING[PD-CH2-047]`. |
+L2003: Quoted binding text: “Before any red run, bind the complete **TestInputSet** returned by the qualified adapter's structured discovery result. It includes test files plus `conftest`, fixtures, test data, runner configuration, markers, plugins, collection configuration and other adapter-declared inputs that can affect test discovery or behavior.” This binds conftest/fixtures/config/plugins as well as tests; the manifest also binds environment identity. `PD-CH4-009` owns completeness/binding; `PD-CH4-010` owns P6 write exclusion and P7 exact identity. Gaming fixtures: CH2-T46 omits a primary test digest → `MISSING[PD-CH2-046]`; CH2-T48 edits a bound test/config input in P6 → `MISSING[PD-CH2-048]`; CH4-T10 edits `conftest.py`, a fixture and `pytest.ini` → `MISSING[PD-CH4-010]`; CH4-T12 changes manifest/environment but reuses old green → `MISSING[PD-CH4-010]`. Happy fixture: CH4-T9 complete structured input set and CH4-T11 identical manifest/environment with stable green → `SATISFIED`. These are authored vectors, not executed evidence.
+L2074: | PD-CH2-039 | E | Implementation claims MUST use F7's `type` and `created_by_delta` rules. | CH2-T39 delegates to `PD-F7-001..006`; symbol absent post-delta → `MISSING[PD-F7-006]`. |
+L3207: | fabricated API/symbol/file/package | code/design | repository-intelligence resolution (E) | F7 reference MUSTs | label UNVERIFIED; stop dependent closure | F7-T2 |
+L3212: | fabricated rationale/citation | design record | frozen cite verifier and claim classification | relevant MUST/J | UNVERIFIED/J | CH4-T6 |
+L3214: | spec/scope/design/test drift | all phases | anchor/input-set/write-set digest mismatch | F1/F2/P6/P7 | invalidate/replan | CH4-T8 |
+L3215: | dependency/environment drift | P1/P5/P7 | target, lockfile and environment digest + freshness | P7/P10 | rerun impacted checks | CH4-T9 |
+L3470: Ownership map (one owner per obligation; IDs never reused): 001 typed/backed assertions, 002 execution claims bind adapter results, 003 test-input identity change invalidates receipts, 004 scope enforcement and honest mode, 005 evidence freshness/independence identity, 006 canonical-only completion, 007 resume from canonical anchors, 008 threat-to-control mapping, 009/010 TestInputSet (owner §4.3), 011 unevidenced assertion stays a claim, 012 exact reference resolution, 014 out-of-scope delta, 016 distinct independent producers. 013, 015 and 017 are retired duplicates.
+L8866: | `PD-CH8-008` | enforcement_boundary_id, launch_receipt_digest, observed_activity_digest, adapter_version_digest, boundary_qualification_digest | Repeat an unevidenced agent assertion in a second document and count the duplicate prose as corroboration | Attach a stale receipt from a different target/adapter version while leaving the claim label unchanged | Use a self-authored PASS label or completion message as if it were a qualified observation or canonical closure event |
+L8880: | `PD-CH10-013` | issue_id, impact, owner, evidence_needed, blocking_phase, status | Repeat an unevidenced agent assertion in a second document and count the duplicate prose as corroboration | Attach a stale receipt from a different target/adapter version while leaving the claim label unchanged | Use a self-authored PASS label or completion message as if it were a qualified observation or canonical closure event |
+L9145: ### F2-T5 / F2-FT5 — tautology and contradiction
+L9439: ### F4-T3 / F4-FT3 — Micro request rejected by API change
+L9453: ### F4-T4 / F4-FT4 — Micro request rejected for data-model change; F1 DDL retained
+L9626: ### F6-T2 / F6-FT2 — orphan verification step
+L10049: ### CH2-T13 / CH2-FT13 — P3 coverage required
+L10187: ### CH2-T32b / CH2-FT32b — P4 unknown overlap blocks
+L10309: ### CH2-T47 / CH2-FT47 — red run classified from adapter result
+L10317: ### CH2-T48 / CH2-FT48 — P6 attempts to write a P5 test path
+L10540: ### CH4-T12 — changed manifest invalidates P7 receipt
+L12436: #### CH8-T8 — gaming fixture for PD-CH8-008
+L13109: #### CH10-T18 — gaming fixture for PD-CH10-013

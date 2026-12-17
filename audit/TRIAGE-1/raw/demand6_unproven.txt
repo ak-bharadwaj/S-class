@@ -1,0 +1,26 @@
+=== 89 GAP ROWS BY SOURCE CATEGORY ===
+  CORE_GAMING: 35
+  CORE_GAMING+FALSE_INERT: 3
+  CROSS_MUST: 22
+  CROSS_MUST+CORE_GAMING: 1
+  CROSS_MUST+FALSE_INERT: 12
+  EXPLICIT: 8
+  EXPLICIT+CROSS_MUST: 1
+  FALSE_INERT: 6
+  HYPOTHESIS: 1
+
+GAP rows whose ONLY gap tag is FALSE_INERT or HYPOTHESIS (7):
+  PD-CH1-006: false_inert_omission_bypass: source_namespace (READ BY CODE (str_const_in_evaluate_pd_ch1_006_namespace_authority_isolation)), target_namespace (READ BY CODE (str_const_in_evaluate_pd_ch1_006_namespace_authority_isolation))
+  PD-CH2-003: hypothesis_type_or_empty_bypass: earlier_phase_status:EMPTY_DICT, earlier_phase_status:type/mut:dict
+  PD-CH2-006: false_inert_omission_bypass: defect_found_in (READ BY CODE (str_const_in_evaluate_pd_ch2_006_earliest_defect_routing))
+  PD-CH2-058: false_inert_omission_bypass: skip_reason (READ BY CODE (str_const_in_evaluate_pd_ch2_058_applicability))
+  PD-CH2-063: false_inert_omission_bypass: open_blockers_digest (READ BY CODE (str_const_in_evaluate_pd_ch2_063_question_budget))
+  PD-CH3-009: false_inert_omission_bypass: flow_identity (READ BY CODE (param_loaded_in_evaluate_pd_ch3_009_flow_gates_and_lane_computation))
+  PD-F3-003: false_inert_omission_bypass: prose (READ BY CODE (str_const_in_evaluate_pd_f3_003))
+
+=== 81 UNPROVEN BREAKDOWN ===
+  UNPROVEN & WIRE-DEFERRED: 30
+  UNPROVEN & PRODUCER_WIRED: 51 (0_ast_ifs=2, only_auth_survived=13, other_survived=36)
+
+Original must_conformance.csv counts: {'GAP': 89, 'UNPROVEN': 81, 'CONFORMS': 25}
+Recomputed counts (if ONLY EXPLICIT + CROSS_MUST + CORE_GAMING count as GAP): {'GAP': 82, 'UNPROVEN': 85, 'CONFORMS': 28}

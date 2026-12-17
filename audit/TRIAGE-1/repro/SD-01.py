@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+import sys
+from pathlib import Path
+REPO = Path(__file__).resolve().parents[3]
+for _p in reversed((REPO / "src", REPO / "10-CONFORMANCE", REPO / "20-RUNTIME", REPO, REPO / "tools", REPO / "tests/block2")):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+lines = (REPO / "docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md").read_text(encoding="utf-8").splitlines()
+
+l376 = lines[375]
+l9153 = lines[9152]
+l9158 = lines[9157]
+bad = ("PD-F2-004" in l376 and "MISSING[PD-F1-004]" in l376 and "MISSING[PD-CH2-020]" in l9158)
+print(f"SD-01 L376_has_PD-F1-004={'MISSING[PD-F1-004]' in l376} L9158={l9158.strip()}")
+sys.exit(1 if bad else 0)
+

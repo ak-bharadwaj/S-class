@@ -1,0 +1,17 @@
+Probe inside bwrap rc= 0 out= AUDIT_ETC: [('open', '/etc/ld.so.cache')]
+
+=== NO_ETC PRE-CHECK ===
+  LOADED_FROM /tmp/triage_mf02_repo_s57fts3p/20-RUNTIME/sclass_runtime_v6_0_1.py
+PASSWD_PROBE 0 b'cat: /etc/passwd: No such file or directory\n' 
+=== SANDBOX SUITE (NO_ETC) rc=0 ===
+  ........................................................................ [ 88%]
+  .........                                                                [100%]
+  81 passed in 29.44s
+
+=== ALLOW_3_FILES PRE-CHECK ===
+  LOADED_FROM /tmp/triage_mf02_repo_s57fts3p/20-RUNTIME/sclass_runtime_v6_0_1.py
+PASSWD_PROBE 0 b'cat: /etc/passwd: No such file or directory\n' 
+=== SANDBOX SUITE (ALLOW_3_FILES) rc=0 ===
+  ........................................................................ [ 88%]
+  .........                                                                [100%]
+  81 passed in 29.32s
