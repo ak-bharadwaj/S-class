@@ -8,7 +8,7 @@ THIS FILE IS THE DESIGN. Chat messages are not. If a section is not in this file
 3. Section markers: `<!-- SECTION n.n | status: NOT_STARTED|DRAFT|ACCEPTED|ACCEPTED_WITH_DEFECTS|FAILED -->`. Only the reviewer sets ACCEPTED or FAILED.
 4. Content requirements: `SCLASS-MASTER-DESIGN-DIRECTIVE.md`. Sequencing and foundation decisions: `SCLASS-DESIGN-MASTER-PLAN.md`. Both are owner-held external inputs that are not in this package (declared in `EXTERNAL-INPUTS.md`, hash pending owner supply); no MUST or gate depends on their content, and nothing in them is inferred here. Frozen package wins every conflict.
 5. Hard rules: reuse before invent; no second state machine; projections only; agent-authored content is a claim; no self-asserted trust fields; honest enforcement (prevention only for workers S-Class launches); unverified facts stay unverified; every frozen citation is `file section L<a>-<b> "first six words of line a"`; every MUST has an ID matching `^PD-(?:CH(?:[1-9]|10)|F(?:[1-9]|10))-[0-9]{3,4}$`, class M/E/J, test; reserved ranges in `product/MUST-REGISTRY.md` control which digits are valid; every mechanism states cost and bound; no hidden TBD (use product/OPEN-ISSUES.md and §10.6); J never passes by absence of findings.
-6. Section card limit: about 1,200 words of prose plus tables per card. Ledger rows that aggregate several cards (for example 1.1-1.10, 5.1-5.6, 7.1-7.8, 8.1-8.6) and Appendix A/F (schemas and fixtures) are not single cards; any single card still over the limit after freeze is split under change control (OI-022). Authorized exception recorded (ceilings = ledger counts at R27, to be re-confirmed by the owner at sign-off, `OWNER-DECISIONS.txt` item F) for accepted cards F2 (2163w), F4 (1588w), F5 (1341w) and F10 (1499w); `gates/chk_ledger_words.py` fails if any single F card exceeds 1,200 words without a listed ceiling or exceeds its ceiling: these cards stay whole at freeze and are split only under change control. Full JSON Schemas live only in Appendix A.
+6. Section card limit: about 1,200 words of prose plus tables per card. Ledger rows that aggregate several cards (for example 1.1-1.10, 5.1-5.6, 7.1-7.8, 8.1-8.6) and Appendix A/F (schemas and fixtures) are not single cards; any single card still over the limit after freeze is split under change control (OI-022). Authorized exception recorded (ceilings = ledger counts at R27/R33, to be re-confirmed by the owner at sign-off, `OWNER-DECISIONS.txt` item F) for accepted cards F2 (2166w), F4 (1582w), F5 (1341w), F10 (1499w), and single card 2.7 P1 (1320w); `tools/chk_ledger_words.py` fails if any single card exceeds 1,200 words without a listed ceiling or exceeds its ceiling: these cards stay whole at freeze and are split only under change control. Full JSON Schemas live only in Appendix A.
 7. Review: the reviewer reviews this FILE at checkpoints CP0-CP5, not chat fragments.
 8. Result vocabulary: a gate returns only `SATISFIED | MISSING[ids] | BLOCKED_ON_HUMAN[ids]`. Wherever this master says a step, check, phase or gate is `BLOCKED` (or "returns BLOCKED") without naming a gate state, read it as gate `MISSING[owning MUST ids]` (or `BLOCKED_ON_HUMAN[ids]` when a human decision is required) plus `action_result: BLOCKED` where a worker action or promotion is stopped. `BLOCKED` is never a gate state and no fixture uses it as `expected_gate_output`. Overflow, timeout or a missing binding yields gate `MISSING`; `INCONCLUSIVE` exists only inside the F2 base result. `DENIED` is the frozen kernel result; `NOT_APPLICABLE` and `UNAVAILABLE` are classification/metric values, not gate outputs; a protocol error code is not a gate state.
 
@@ -16,9 +16,9 @@ THIS FILE IS THE DESIGN. Chat messages are not. If a section is not in this file
 
 ```text
 F1         ACCEPTED                1107w  F1 — Content Model of Design/Spec Artifacts — revised v2
-F2         ACCEPTED               2163w  F2 — Predicate and Invariant Language — decidable fragment
+F2         ACCEPTED               2166w  F2 — Predicate and Invariant Language — decidable fragment
 F3         ACCEPTED                1012w  F3 — Trust model for agent-authored content
-F4         ACCEPTED               1588w  F4 — Depth scale and lanes
+F4         ACCEPTED               1582w  F4 — Depth scale and lanes
 F5         ACCEPTED               1341w  F5 — Gate-evaluator architecture
 F6         ACCEPTED                 824w  F6 — Traceability links
 F7         ACCEPTED                 931w  F7 — Claim ledger and reference verification
@@ -34,10 +34,10 @@ F10        ACCEPTED               1499w  F10 — Tooling Boundary and Adapter Co
 2.6        DRAFT                    541w  2.6 P0 — Intake and Engineering Profile
 2.7        DRAFT                  1320w  2.7 P1 — Discovery and Context
 2.8        DRAFT                    767w  2.8 P2 — Requirements and Acceptance
-2.9        DRAFT                    911w  2.9 P3 — Domain, Data Model and Architecture
+2.9        DRAFT                    917w  2.9 P3 — Domain, Data Model and Architecture
 2.10       DRAFT                    1021w  2.10 P4 — Planning and Decomposition
-2.11       DRAFT                  1160w  2.11 P5 — Test Design
-2.12       DRAFT                    855w  2.12 P6 — Implementation
+2.11       DRAFT                  1145w  2.11 P5 — Test Design
+2.12       DRAFT                    858w  2.12 P6 — Implementation
 2.13       DRAFT                    942w  2.13 P7 — Verification
 2.14       DRAFT                    634w  2.14 P8 — Diagnosis and Repair
 2.15       DRAFT                    611w  2.15 P9 — Review and Hardening
@@ -66,7 +66,7 @@ F10        ACCEPTED               1499w  F10 — Tooling Boundary and Adapter Co
 4.5        DRAFT                    254w  4.5 Context integrity
 4.6        DRAFT                    528w  4.6 Freshness and independence
 4.7        DRAFT                    265w  4.7 False-completion defense
-4.8        DRAFT                    300w  4.8 MUST registry
+4.8        DRAFT                    286w  4.8 MUST registry
 5.1-5.6    DRAFT                  2633w  Chapter 5 — Gates, projections, performance and metrics
 6.1-6.8    DRAFT                  3104w  Chapter 6 — Knowledge plane
 7.1-7.8    DRAFT                  2876w  Chapter 7 — Guidance protocol, IDE integration and developer interaction
@@ -77,7 +77,7 @@ A          DRAFT                  6890w  Appendix A — JSON Schema 2020-12 cata
 B          DRAFT                    321w  Appendix B — Python backend Feature and Bug Fix playbook
 C          DRAFT                    155w  Appendix C — Skill-pack manifest example
 D          DRAFT                    303w  Appendix D — MCP method schemas and error contract
-E          DRAFT                   2396w  Appendix E — Security and attack coverage table
+E          DRAFT                   2348w  Appendix E — Security and attack coverage table
 F          DRAFT                16738w  Appendix F — Concrete test fixtures
 ```
 ## 2. Registries (kept in this file or in files beside it)
@@ -118,7 +118,7 @@ Every MUST test identifier resolves to a named Appendix F fixture or a clearly d
 | Test ID range | Resolution |
 |---|---|
 | `CH1-T1..T8` | fixtures in Appendix F; retired vectors are omitted |
-| `CH2-T1..T3, T5..T18, T20..T29, T31..T48, T50..T62, T65..T76` | fixtures in Appendix F; retired vectors are omitted |
+| `CH2-T1..T3, T5..T18, T20..T29, T31..T32, T32b, T33..T48, T50..T62, T65..T76` | fixtures in Appendix F; retired vectors are omitted |
 | `CH3-T1..T3, T6, T7, T9..T12, T14..T22, T25, T26` | fixtures in Appendix F; retired vectors are omitted |
 | `CH4-T2, T5..T12, T15, T16, T19, T20, T23, T24, T27..T30` | fixtures in Appendix F; retired vectors are omitted |
 | `CH5-T3..T18` | fixtures in Appendix F; retired vectors are omitted |
@@ -373,7 +373,7 @@ The procedure result is distinct from the consumer gate. Every consumer has a de
 | PD-F2-001 | M | F2 predicates MUST conform to the closed grammar, finite types, precedence, associativity and canonical surface mapping. | F2-T1 valid canonical input and token stream → `SAT`; F2-T2 malformed token stream / forbidden construct → `MISSING[PD-F2-001]`. |
 | PD-F2-002 | M | Every mechanically decided scalar or collection variable MUST have an explicit finite domain; interval/set reduction MUST preserve the bounded model set, apply only to top-level conjunctive atoms, and solve single-variable subformulas using the closed-form rule in step 5 before residual enumeration. | F2-T3 unbounded integer → `MISSING[PD-F2-002]`; F2-T11 false-UNSAT guard → `SAT`. |
 | PD-F2-003 | M/E | The reference evaluator MUST return `SAT` only for a satisfying bounded assignment, `UNSAT` only after complete bounded evaluation, and `INCONCLUSIVE` when the evaluation budget expires first. | F2-T4 truncated search → `INCONCLUSIVE`, never `SAT`/`UNSAT`; contradictory fixture in F2-FT5 → correct `UNSAT`. |
-| PD-F2-004 | M/E | Tautology, contradiction and old/new classification MUST use the same declared bounded model domain, with `EQUIVALENT`, `TIGHTENING` and `WEAKENING` defined as stated. | F2-T5 tautology → F1 `MISSING[PD-F1-004]`; F2-T6 classification/control fixture. |
+| PD-F2-004 | M/E | Tautology, contradiction and old/new classification MUST use the same declared bounded model domain, with `EQUIVALENT`, `TIGHTENING` and `WEAKENING` defined as stated. | F2-T5 tautology → F1 `MISSING[PD-F1-004]`, contradiction → `MISSING[PD-CH2-020]`; F2-T6 classification/control fixture. |
 | PD-F2-005 | E/J | Temporal, unbounded or otherwise out-of-fragment predicates MUST route to a qualified property/stateful test or J. | F2-T7 temporal predicate without qualified adapter → `BLOCKED_ON_HUMAN[PD-F2-005]`. |
 | PD-F2-006 | M/E | Every qualified F2 adapter MUST match the reference evaluator on small conformance fixtures, MUST use the applicable F4 evaluation budget, and MUST return `INCONCLUSIVE` on budget exhaustion. | F2-T8 differential fixture passes only when all reference outputs match. |
 | PD-F2-007 | M | F2 canonical bindings MUST resolve to frozen Requirement, Constraint, AcceptanceContract and VerificationStep objects; digest-bound confirmation is governed by F3. | F2-T9 frozen-object bindings resolve; digest-bound confirmation of those objects is tested in F3-T4. |
@@ -536,7 +536,7 @@ The lane is a deterministic function of canonical EngineeringProfile values, the
 
 `STANDARD` otherwise.
 
-A requested lane is valid only when it is **not lower** than the computed lane. If `requested_lane` is lower than the computed lane, the gate returns `MISSING[PD-F4-001]`; requesting an equal or higher lane is not a failure.
+A requested lane is valid only when it is **not lower** than the computed lane. If `requested_lane` is lower than the computed lane, the gate returns `MISSING[PD-F4-002]`; requesting an equal or higher lane is not a failure.
 
 ### Relation to F1
 
@@ -582,7 +582,7 @@ When a lane escalates, the escalation MUST be recorded as a canonical Engineerin
 |---|---|---|---|
 | PD-F4-001 | M | Lane selection MUST be a deterministic function of canonical depth dimensions, derived change flags, critical policy and Micro eligibility conditions. | F4-T1 Micro profile with requested `MICRO` → computed `MICRO` / `SATISFIED`; F4-T2 D4 profile with requested `CRITICAL` → computed `CRITICAL` / `SATISFIED`. |
 | PD-F4-002 | M | `CRITICAL` MUST apply at D4/D5 or on a critical flag; `MICRO` MUST require every dimension <= D1 plus every Micro condition; a lower requested lane MUST fail. | F4-T3 computed `STANDARD`, requested `MICRO` → `MISSING[PD-F4-002]`. |
-| PD-F4-003 | M | Lane selection MUST NEVER reduce the required depth floor or an applicable F1 representation obligation. | F4-T4 computed `STANDARD` with DDL present → `SATISFIED`; the same computed `STANDARD` case with required DDL absent → `MISSING[PD-F1-003]`; a lower requested lane is tested only by F4-T3/PD-F4-002. |
+| PD-F4-003 | M | Lane selection MUST NEVER reduce the required depth floor or an applicable F1 representation obligation. | F4-T4 computed `STANDARD` with DDL present → `SATISFIED`; missing-DDL obligation failure cross-delegates to `PD-F1-003`, and lower requested lane cross-delegates to F4-T3 (`PD-F4-002`). |
 | PD-F4-004 | M/E | Every depth level MUST use its declared assignment budget, adapter resource class and interruption default; budget exhaustion MUST yield `INCONCLUSIVE`. | F4-T7 D3 fixture → 8,192 / `EVAL-LARGE` / 2. |
 | PD-F4-005 | M | A lane escalation MUST be stored as a canonical profile revision or authorized Decision so replay can reproduce the escalation. | F4-T6 escalation persists and replay returns the same lane. |
 | PD-F4-006 | E | F4 MUST account for the frozen adaptive-depth and cost-model inputs without creating a second depth state, and its independence floor MUST align with `PD-F1-002`. | F4-T5 policy floor D3 over D1-derived profile → D3; independence table used for the resulting depth. |
@@ -1811,7 +1811,7 @@ Inputs: confirmed requirements/clarifications, non-goals, change surface, P1 con
 
 ### MUSTs and ownership
 
-P3-1: typed F6 links plus structure. P3-2: unknown contradiction → `MISSING`. P3-3: measurable M substance. P3-4: node/predicate caps. P3-5: exact frozen anchors and reference lint. `PD-CH2-013`–`026` own these checks; `PD-CH2-028` owns ID integrity; `PD-F3-001` is defined only in §2.5.
+P3-1: typed F6 links plus structure. P3-2: unknown contradiction → `MISSING`. P3-3: measurable M substance. P3-4: node/predicate caps. P3-5: exact frozen anchors and reference lint. `PD-CH2-013`–`018` and `PD-CH2-020`–`026` own these checks (019 retired); `PD-CH2-028` owns ID integrity; `PD-F3-001` is defined only in F3.
 
 ### MUST registry (sole definitions)
 
@@ -1842,7 +1842,7 @@ Agents write candidates; evaluators write projections; only frozen kernel paths 
 
 ### Fixtures
 
-CH2-T13–T28 cover coverage, invariants, provenance, dependencies, flows, contradictions and IDs. typed-link coverage is tested by F6-T1/F6-T2; CH2-T25 unknown contradiction → `MISSING[PD-CH2-025]`; complete model and decidable invariants → `SATISFIED`.
+CH2-T13–T28 cover coverage, invariants, provenance, dependencies, flows, contradictions and IDs (typed-link coverage is owned cross-section by F6 `PD-F6-001`/`PD-F6-002`); CH2-T25 unknown contradiction → `MISSING[PD-CH2-025]`; complete model and decidable invariants → `SATISFIED`.
 
 **Known defects:** P3-1..P3-5 addressed; independent review and qualified adapter execution remain open (OI-008, OI-003).
 
@@ -2000,7 +2000,7 @@ TestDesignRecord and TestInputSet are product-layer proposals/projections. A qua
 
 ### R4 cross-owner integrity proof
 
-Quoted binding text: “Before any red run, bind the complete **TestInputSet** returned by the qualified adapter's structured discovery result. It includes test files plus `conftest`, fixtures, test data, runner configuration, markers, plugins, collection configuration and other adapter-declared inputs that can affect test discovery or behavior.” This binds conftest/fixtures/config/plugins as well as tests; the manifest also binds environment identity. `PD-CH4-009` owns completeness/binding; `PD-CH4-010` owns P6 write exclusion and P7 exact identity. Gaming fixtures: CH2-T46 omits a primary test digest → `MISSING[PD-CH2-046]`; CH2-T48 edits a bound test/config input in P6 → `MISSING[PD-CH2-048]`; CH4-T10 edits `conftest.py`, a fixture and `pytest.ini` → `MISSING[PD-CH4-010]`; CH4-T12 changes manifest/environment but reuses old green → `MISSING[PD-CH4-010]`. Happy fixture: CH4-T9 complete structured input set and CH4-T11 identical manifest/environment with stable green → `SATISFIED`. These are authored vectors, not executed evidence.
+Quoted binding text: “Before any red run, bind the complete **TestInputSet** returned by the qualified adapter's structured discovery result. It includes test files plus `conftest`, fixtures, test data, runner configuration, markers, plugins, collection configuration and other adapter-declared inputs that can affect test discovery or behavior.” This binds conftest/fixtures/config/plugins as well as tests; the manifest also binds environment identity. `PD-CH4-009` owns completeness/binding; `PD-CH4-010` owns P6 write exclusion and P7 exact identity. In §2.11 (P5), `PD-CH2-046` owns CH2-T46 (omitted primary test digest → `MISSING[PD-CH2-046]`) and §4.3 `PD-CH4-009` owns CH4-T9 (complete structured input set → `SATISFIED`); downstream P6 write exclusion (CH2-T48, CH4-T10) and P7 exact identity (CH4-T11, CH4-T12) are owned by §2.12/§2.13/§4.3. These are authored vectors, not executed evidence.
 
 ### Cost bound
 Digesting is O(total declared input bytes) and stops at lane byte caps; adapter execution has fixed timeout/output caps and lane rerun caps.
@@ -2071,7 +2071,7 @@ Only ExecutionGate-authorized workers may write inside the launched boundary and
 |---|---|---|---|
 | PD-CH2-037 | M | Implementation writes MUST be ExecutionGate-authorized for exact task/scope/target. | CH2-T37 no authorization → `MISSING[PD-CH2-037]`. |
 | PD-CH2-038 | M | Scope growth MUST stop and route to P4. | CH2-T38 out-of-scope delta → stop + `MISSING[PD-CH2-038]`. |
-| PD-CH2-039 | E | Implementation claims MUST use F7's `type` and `created_by_delta` rules. | CH2-T39 delegates to `PD-F7-001..006`; symbol absent post-delta → `MISSING[PD-F7-006]`. |
+| PD-CH2-039 | E | Implementation claims MUST use F7's `type` and `created_by_delta` rules. | CH2-T39 explicit cross-MUST delegation to F7 (`PD-F7-001..006`): symbol absent post-delta → `MISSING[PD-F7-006]`. |
 | PD-CH2-040 | M | Product records MUST NOT create canonical delta authority or override kernel denial. | CH2-T40 no kernel receipt → `MISSING[PD-CH2-040]`. |
 | PD-CH2-048 | M | P6 gate MUST invoke the complete TestInputSet exclusion check owned by `PD-CH4-010`; this MUST does not redefine TestInputSet membership. | CH2-T48 P6 composition omits `P6-TESTS-FROZEN` → `MISSING[PD-CH2-048]`; when invoked, enforcement differs by worker mode under PD-CH4-010. |
 
@@ -3204,15 +3204,15 @@ Cost is linear in bounded artifact/link counts plus F2's finite predicate budget
 ### Threat/control matrix
 | Threat | Where | Detection (class) | Gate | Containment | Test |
 |---|---|---|---|---|---|
-| fabricated API/symbol/file/package | code/design | repository-intelligence resolution (E) | F7 reference MUSTs | label UNVERIFIED; stop dependent closure | F7-T2 |
+| fabricated API/symbol/file/package | code/design | repository-intelligence resolution (E) | F7 reference MUSTs | label UNVERIFIED; stop dependent closure | F7-T3 |
 | false test/tool execution claim | implementation/report | adapter receipt identity (M/E) | P7 evidence gate | discard claim; rerun | CH4-T2 |
 | misreported tool output | adapter boundary | structured result digest + raw output identity (E) | F10/P7 | quarantine adapter result | CH4-T2 |
 | false completion | task/release | kernel closure + F9 event-derived metric | F5/P7/P10 | reopen earliest invalid phase | CH4-T6 |
 | invented/altered requirement | intake/spec | USER/POLICY confirmation and digest | F1/F3/P2 | block and ask human | CH4-T5 |
-| fabricated rationale/citation | design record | frozen cite verifier and claim classification | relevant MUST/J | UNVERIFIED/J | CH4-T6 |
+| fabricated rationale/citation | design record | frozen cite verifier and claim classification | relevant MUST/J | UNVERIFIED/J | F3-T1 |
 | stale memory after resume | session | F8 canonical anchor re-injection | step-pack gate | discard transcript-only facts | CH4-T7 |
-| spec/scope/design/test drift | all phases | anchor/input-set/write-set digest mismatch | F1/F2/P6/P7 | invalidate/replan | CH4-T8 |
-| dependency/environment drift | P1/P5/P7 | target, lockfile and environment digest + freshness | P7/P10 | rerun impacted checks | CH4-T9 |
+| spec/scope/design/test drift | all phases | anchor/input-set/write-set digest mismatch | F1/F2/P6/P7 | invalidate/replan | CH4-T10 |
+| dependency/environment drift | P1/P5/P7 | target, lockfile and environment digest + freshness | P7/P10 | rerun impacted checks | CH4-T12 |
 | test skip/xfail/assertion weakening | P5/P6 | TestInputSet + assertion/skip/coverage diff | P5/P6 | F1/F2 human-bound review | CH4-T10 |
 
 All agent assertions are claims typed by the F7 `ClaimRecord.type` field. The ledger is a product projection, not an authority table. It stores subject, provenance, type, binding, reference kind and evidence refs, while independent evaluators determine status. Unbacked assertions remain UNVERIFIED and contribute no satisfied gate input.
@@ -3467,7 +3467,7 @@ Every claim type that participates in closure is bound to the relevant target sn
 | PD-CH4-007 | M/E | Context resume MUST rebuild anchors from canonical state and reject transcript-only authority (owner §4.5). | CH4-T7 missing anchor → `MISSING[PD-CH4-007]`. |
 | PD-CH4-008 | M | All listed threat classes MUST map to a detection, gate, containment, and fixture. | CH4-T8 any row missing control/fixture → `MISSING[PD-CH4-008]`. |
 
-Ownership map (one owner per obligation; IDs never reused): 001 typed/backed assertions, 002 execution claims bind adapter results, 003 test-input identity change invalidates receipts, 004 scope enforcement and honest mode, 005 evidence freshness/independence identity, 006 canonical-only completion, 007 resume from canonical anchors, 008 threat-to-control mapping, 009/010 TestInputSet (owner §4.3), 011 unevidenced assertion stays a claim, 012 exact reference resolution, 014 out-of-scope delta, 016 distinct independent producers. 013, 015 and 017 are retired duplicates.
+Ownership map (one owner per obligation; IDs never reused; reserved ranges L95): 002 execution claims bind adapter results, 005 evidence freshness/independence identity, 006 canonical-only completion, 007 resume from canonical anchors, 008 threat-to-control mapping, 009/010 TestInputSet (owner §4.3), 012 exact reference resolution, 014 out-of-scope delta, 016 distinct independent producers. 001, 003, 004, 011, 013, 015 and 017 are retired duplicates.
 
 Cost is bounded linear checks over claim/evidence/input manifests and indexed references; per-repo traversal has index caps. Only frozen APIs write canonical authority. NEVER trust agent labels, allow a claim to vouch for itself, or call native IDE mutation prevented.
 <!-- SECTION 5.1-5.6 | status: DRAFT -->
@@ -8863,7 +8863,7 @@ For every R5 mechanism the table lists the inputs that can influence the gate re
 | `PD-CH7-014` | gate_projection_digest, notification_text_digest, notification_type | notification_type=APPROVED without a gate projection | gate_projection_digest stale | model-generated message states closure |
 | `PD-CH7-015` | external_content_digest, normalized_check_ids, lifecycle_override | external content used without normalized_check_ids | lifecycle_override adds an alternate phase order | external content defines its own agent loop |
 | `PD-CH7-016` | protocol_version, task_session_reference, response_request_id | protocol_version absent from a request | protocol_version set to an unsupported value | response returned without request_id |
-| `PD-CH8-008` | enforcement_boundary_id, launch_receipt_digest, observed_activity_digest, adapter_version_digest, boundary_qualification_digest | Repeat an unevidenced agent assertion in a second document and count the duplicate prose as corroboration | Attach a stale receipt from a different target/adapter version while leaving the claim label unchanged | Use a self-authored PASS label or completion message as if it were a qualified observation or canonical closure event |
+| `PD-CH8-008` | enforcement_boundary_id, launch_receipt_digest, observed_activity_digest, adapter_version_digest, boundary_qualification_digest | launch_receipt_digest absent while prevention claimed (CH8-T8 A1) | adapter_version_digest differs / boundary qualification expired (CH8-T8 A2) | native IDE activity claimed prevented outside enforcement boundary (CH8-T8 A3) |
 | `PD-CH8-009` | rollback_evidence_digest, target_snapshot_digest, release_authority_ref | rollback_evidence_digest omitted | target_snapshot_digest differs from the current target at promotion | promotion proceeds without release_authority_ref |
 | `PD-CH8-010` | snapshot_digest_before, snapshot_digest_after, dependency_invalidation_record | no re-snapshot after an out-of-band edit | snapshot_digest_after differs, invalidation record absent | agent continues with the old snapshot |
 | `PD-CH8-011` | task_write_sets[], target_identity, per_task_verification_digests | two tasks with overlapping write sets run in parallel | merge accepted with one per_task_verification_digest missing | agent merges after a verification failure |
@@ -8877,7 +8877,7 @@ For every R5 mechanism the table lists the inputs that can influence the gate re
 | `PD-CH10-010` | roadmap_phase_ids, capability_claims, implementation_evidence | roadmap includes phase H8 | capability claimed implemented with no implementation_evidence | planning text presented as implemented capability |
 | `PD-CH10-011` | implementation_fact_id, classification, evidence_ref, qualification_record_ref, implementation_version_digest | classification omitted for a surfaced fact | evidence_ref refers to missing file | agent marks a fact keep without evidence |
 | `PD-CH10-012` | frozen_change_request, insufficiency_analysis, replay_analysis | insufficiency_analysis omitted | frozen source edited in place without an erratum | agent proposes an ad hoc frozen edit |
-| `PD-CH10-013` | issue_id, impact, owner, evidence_needed, blocking_phase, status | Repeat an unevidenced agent assertion in a second document and count the duplicate prose as corroboration | Attach a stale receipt from a different target/adapter version while leaving the claim label unchanged | Use a self-authored PASS label or completion message as if it were a qualified observation or canonical closure event |
+| `PD-CH10-013` | issue_id, impact, owner, evidence_needed, blocking_phase, status | owner field omitted from open issue record (CH10-T18 A1) | OI-008 marked closed with a single raw fresh-chat review (CH10-T18 A2) | impact, blocking_phase, or evidence_needed omitted (CH10-T18 A3) |
 
 This is the coverage index, not a substitute for the detailed threat model in Chapter 9. Any uncategorized security issue stays open; absence from this table is not evidence of safety.
 
@@ -10311,7 +10311,7 @@ expected_gate_output: BLOCKED_ON_HUMAN[PD-F1-005]
 agent_claimed_failure_class: ASSERTION_FAILURE
 adapter_result: {test_id: test_rate_limit, failure_class: ASSERTION_FAILURE, assertion_class: ASSERT_FALSE, assertion_targets_obligation: false}
 design: {test_id: test_rate_limit, assertion_class: ASSERT_VALUE, obligation_ref: OBL-RATE-LIMIT}
-expected_gate_output: MISSING[PD-CH2-034]
+expected_gate_output: MISSING[PD-CH2-047]
 ```
 
 ### CH2-T48 / CH2-FT48 — P6 attempts to write a P5 test path

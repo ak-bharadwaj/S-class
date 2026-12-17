@@ -3,7 +3,7 @@
 
 Generates the complete, machine-verified Markdown report for Round 7 delivery
 from committed raw logs, git repository objects, and the hash-verified Master
-Product Design document (SHA-256: 340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff).
+Product Design document (SHA-256: 30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60).
 
 Strictly adheres to: ZERO typed figures, SHAs, counts, versions, fixture IDs, or expected values.
 All line numbers and expected values are parsed directly from tools/master_fixtures.py.
