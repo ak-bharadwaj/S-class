@@ -33,54 +33,75 @@ def _is_release_name(name: str) -> bool:
     return False
 
 
-def scan_state_truth_sites(src_root: pathlib.Path = SRC_DIR, repo_root: pathlib.Path = REPO_ROOT) -> List[Dict[str, str]]:
+def _scan_file_node(
+    tree: ast.AST,
+    rel: str,
+    seen: set[Tuple[str, int, str, str]],
+    rows: List[Dict[str, str]],
+) -> None:
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler):
+            hits: List[str] = []
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Attribute) and sub.attr in TERMINAL_OR_OK_NAMES:
+                    hits.append(sub.attr)
+                elif isinstance(sub, ast.Constant) and isinstance(sub.value, str) and sub.value in TERMINAL_OR_OK_NAMES:
+                    hits.append(sub.value)
+                elif isinstance(sub, ast.Return) and isinstance(sub.value, ast.Constant) and sub.value.value is True:
+                    hits.append("return True")
+            for sym in sorted(set(hits)):
+                key = (rel, node.lineno, "except_terminal_or_ok", sym)
+                if key not in seen:
+                    seen.add(key)
+                    rows.append({
+                        "file": rel,
+                        "line": str(node.lineno),
+                        "kind": "except_terminal_or_ok",
+                        "symbol": sym,
+                    })
+        elif isinstance(node, ast.Attribute) and _is_release_name(node.attr):
+            key = (rel, node.lineno, "release_or_kill", node.attr)
+            if key not in seen:
+                seen.add(key)
+                rows.append({
+                    "file": rel,
+                    "line": str(node.lineno),
+                    "kind": "release_or_kill",
+                    "symbol": node.attr,
+                })
+        elif isinstance(node, ast.Name) and _is_release_name(node.id):
+            key = (rel, node.lineno, "release_or_kill", node.id)
+            if key not in seen:
+                seen.add(key)
+                rows.append({
+                    "file": rel,
+                    "line": str(node.lineno),
+                    "kind": "release_or_kill",
+                    "symbol": node.id,
+                })
+
+
+def scan_state_truth_sites(
+    src_root: pathlib.Path = SRC_DIR,
+    repo_root: pathlib.Path = REPO_ROOT,
+    include_kernel_worker: bool = True,
+) -> List[Dict[str, str]]:
     rows: List[Dict[str, str]] = []
     seen: set[Tuple[str, int, str, str]] = set()
 
     for py in sorted(src_root.rglob("*.py")):
         rel = py.relative_to(repo_root).as_posix()
         tree = ast.parse(py.read_text(encoding="utf-8"), filename=rel)
+        _scan_file_node(tree, rel, seen, rows)
 
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ExceptHandler):
-                hits: List[str] = []
-                for sub in ast.walk(node):
-                    if isinstance(sub, ast.Attribute) and sub.attr in TERMINAL_OR_OK_NAMES:
-                        hits.append(sub.attr)
-                    elif isinstance(sub, ast.Constant) and isinstance(sub.value, str) and sub.value in TERMINAL_OR_OK_NAMES:
-                        hits.append(sub.value)
-                    elif isinstance(sub, ast.Return) and isinstance(sub.value, ast.Constant) and sub.value.value is True:
-                        hits.append("return True")
-                for sym in sorted(set(hits)):
-                    key = (rel, node.lineno, "except_terminal_or_ok", sym)
-                    if key not in seen:
-                        seen.add(key)
-                        rows.append({
-                            "file": rel,
-                            "line": str(node.lineno),
-                            "kind": "except_terminal_or_ok",
-                            "symbol": sym,
-                        })
-            elif isinstance(node, ast.Attribute) and _is_release_name(node.attr):
-                key = (rel, node.lineno, "release_or_kill", node.attr)
-                if key not in seen:
-                    seen.add(key)
-                    rows.append({
-                        "file": rel,
-                        "line": str(node.lineno),
-                        "kind": "release_or_kill",
-                        "symbol": node.attr,
-                    })
-            elif isinstance(node, ast.Name) and _is_release_name(node.id):
-                key = (rel, node.lineno, "release_or_kill", node.id)
-                if key not in seen:
-                    seen.add(key)
-                    rows.append({
-                        "file": rel,
-                        "line": str(node.lineno),
-                        "kind": "release_or_kill",
-                        "symbol": node.id,
-                    })
+    if include_kernel_worker:
+        rt_path = repo_root / "20-RUNTIME" / "sclass_runtime_v6_0_1.py"
+        if rt_path.exists():
+            rel = rt_path.relative_to(repo_root).as_posix()
+            rt_tree = ast.parse(rt_path.read_text(encoding="utf-8"), filename=rel)
+            for node in rt_tree.body:
+                if isinstance(node, ast.ClassDef) and node.name == "SubprocessWorker":
+                    _scan_file_node(node, rel, seen, rows)
 
     rows.sort(key=lambda r: (r["file"], int(r["line"]), r["kind"], r["symbol"]))
     return rows

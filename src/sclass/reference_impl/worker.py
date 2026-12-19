@@ -159,7 +159,16 @@ class ReferenceWorker(WorkerContract):
             claim_status = WorkerClaimStatus.CANCELLED
         elif self._callback:
             cb_out = self._callback(request, boundary, handle)
-            if isinstance(cb_out, WorkerClaimStatus):
+            if request.request_id in self._cancel_requested:
+                # Cancel arrived during callback execution: confirm kill if PID registered.
+                if request.request_id in self._running_pids and request.request_id not in self._cancelled_requests:
+                    self.cancel(request.request_id, "cancelled during execution")
+                claim_status = (
+                    WorkerClaimStatus.CANCELLED
+                    if request.request_id in self._cancelled_requests
+                    else WorkerClaimStatus.CLAIMED_FAILED
+                )
+            elif isinstance(cb_out, WorkerClaimStatus):
                 claim_status = cb_out
             elif isinstance(cb_out, tuple) and len(cb_out) == 3:
                 claim_status, measured_tokens, measured_duration_ms = cb_out

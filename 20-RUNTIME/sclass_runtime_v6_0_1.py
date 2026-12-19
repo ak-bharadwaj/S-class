@@ -3006,45 +3006,108 @@ class SubprocessWorker(WorkerContract):
             max_isolation=IsolationLevel.PROCESS,
         )
         self._boundary = boundary
+        self._cancel_requested: set[str] = set()
+        self._cancel_errors: dict[str, str] = {}
         self._cancelled_requests: set[str] = set()
         self._running_pids: dict[str, tuple[int, Optional[int]]] = {}
         self._last_result: Optional[BoundaryRunResult] = None
 
+    @staticmethod
+    def _is_pid_confirmed_absent(pid: int) -> bool:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        except PermissionError:
+            return False
+        except OSError as exc:
+            return getattr(exc, "errno", None) == errno.ESRCH
+        stat_path = Path(f"/proc/{pid}/stat")
+        if stat_path.exists():
+            try:
+                content = stat_path.read_text(encoding="utf-8")
+                rparen = content.rfind(")")
+                if rparen != -1:
+                    fields = content[rparen + 2 :].split()
+                    if fields and fields[0] in ("Z", "X"):
+                        return True
+            except OSError:
+                return False
+        return False
+
     def profile(self) -> WorkerProfile:
         return self._profile
 
-    def cancel(self, request_id: str, reason: str) -> None:
-        self._cancelled_requests.add(request_id)
-        entry = self._running_pids.get(request_id)
-        if entry is not None:
-            if isinstance(entry, tuple):
-                pid, start_time_ns = entry
-            else:
-                pid, start_time_ns = entry, None
-            if start_time_ns is None:
-                raise PermissionError(f"Refusing to signal PID {pid}: starttime identity is unverified")
+    def _kill_and_confirm(self, request_id: str, entry: object) -> None:
+        if isinstance(entry, tuple):
+            pid, start_time_ns = entry
+        else:
+            pid, start_time_ns = entry, None
+        if start_time_ns is None:
+            msg = f"Refusing to signal PID {pid}: starttime identity is unverified"
+            self._cancel_errors[request_id] = msg
+            raise PermissionError(msg)
+        try:
+            current_start_ns = LinuxExecutionBoundary._proc_start_time_ns(pid)
+        except PermissionError as exc:
+            msg = f"Refusing to signal PID {pid}: starttime identity is unverified: {exc}"
+            self._cancel_errors[request_id] = msg
+            raise PermissionError(msg) from exc
+        if current_start_ns is None:
+            # Proven absent from /proc/<pid>/stat.
+            self._cancel_errors.pop(request_id, None)
+            self._cancelled_requests.add(request_id)
+            return
+        if current_start_ns != start_time_ns:
+            msg = f"Refusing to signal PID {pid}: starttime mismatch (PID reuse detected)"
+            self._cancel_errors[request_id] = msg
+            raise PermissionError(msg)
+        sig = getattr(signal, "SIGKILL", getattr(signal, "SIGTERM", 9))
+        try:
             try:
-                current_start_ns = LinuxExecutionBoundary._proc_start_time_ns(pid)
-            except PermissionError as exc:
-                raise PermissionError(f"Refusing to signal PID {pid}: starttime identity is unverified: {exc}") from exc
-            if current_start_ns is None or current_start_ns != start_time_ns:
-                raise PermissionError(f"Refusing to signal PID {pid}: starttime mismatch (PID reuse detected)")
-            sig = getattr(signal, "SIGKILL", getattr(signal, "SIGTERM", 9))
-            try:
-                if hasattr(os, "killpg"):
+                is_leader = hasattr(os, "killpg") and hasattr(os, "getpgid") and os.getpgid(pid) == pid
+            except OSError:
+                is_leader = False
+            if is_leader:
+                try:
                     os.killpg(pid, sig)
-                else:
-                    os.kill(pid, sig)
-            except ProcessLookupError:
-                pass
-            except OSError as exc:
-                raise BoundaryUnavailable(f"failed to signal PID {pid}: {exc}") from exc
+                except ProcessLookupError:
+                    if not self._is_pid_confirmed_absent(pid):
+                        os.kill(pid, sig)
+            else:
+                os.kill(pid, sig)
+        except ProcessLookupError:
+            pass
+        except OSError as exc:
+            msg = f"failed to signal PID {pid}: {exc}"
+            self._cancel_errors[request_id] = msg
+            raise BoundaryUnavailable(msg) from exc
+        for _ in range(20):
+            if self._is_pid_confirmed_absent(pid):
+                self._cancel_errors.pop(request_id, None)
+                self._cancelled_requests.add(request_id)
+                return
+            time.sleep(0.01)
+        self._cancel_errors[request_id] = f"PID {pid} still alive or unverified after signal"
 
-    def heartbeat(self, request_id: str) -> WorkerHealth:
-        if request_id in self._cancelled_requests:
-            return WorkerHealth.EXITED
+    def cancel(self, request_id: str, reason: str) -> None:
+        self._cancel_requested.add(request_id)
         entry = self._running_pids.get(request_id)
         if entry is None:
+            # No active OS PID registered; record cancel request only (never mark confirmed cancelled).
+            return
+        self._kill_and_confirm(request_id, entry)
+
+    def heartbeat(self, request_id: str) -> WorkerHealth:
+        entry = self._running_pids.get(request_id)
+        if entry is None:
+            if request_id in self._cancel_errors:
+                return WorkerHealth.UNRESPONSIVE
+            if request_id in self._cancelled_requests:
+                return WorkerHealth.EXITED
+            if request_id in self._cancel_requested:
+                # Pending cancel with no registered PID and not yet started: never report EXITED.
+                return WorkerHealth.ALIVE
             return WorkerHealth.ALIVE
         if isinstance(entry, tuple):
             pid, start_time_ns = entry
@@ -3064,20 +3127,28 @@ class SubprocessWorker(WorkerContract):
                 return WorkerHealth.UNRESPONSIVE
             except Exception:
                 return WorkerHealth.UNRESPONSIVE
+        if request_id in self._cancel_errors:
+            return WorkerHealth.UNRESPONSIVE
         try:
-            if hasattr(os, "killpg"):
+            try:
+                is_leader = hasattr(os, "killpg") and hasattr(os, "getpgid") and os.getpgid(pid) == pid
+            except OSError:
+                is_leader = False
+            if is_leader:
                 os.killpg(pid, 0)
             else:
                 os.kill(pid, 0)
-            return WorkerHealth.ALIVE
         except ProcessLookupError:
-            return WorkerHealth.EXITED
+            return WorkerHealth.EXITED if self._is_pid_confirmed_absent(pid) else WorkerHealth.ALIVE
         except PermissionError:
             return WorkerHealth.ALIVE
         except OSError as e:
             if getattr(e, "errno", None) == errno.ESRCH:
-                return WorkerHealth.EXITED
+                return WorkerHealth.EXITED if self._is_pid_confirmed_absent(pid) else WorkerHealth.ALIVE
             return WorkerHealth.ALIVE
+        if self._is_pid_confirmed_absent(pid):
+            return WorkerHealth.EXITED
+        return WorkerHealth.ALIVE
 
     def execute(self, request: AuthorizedWorkRequest, boundary: BoundaryContext,
                 handle: WorkspaceSnapshotHandle, *, _gate_capability=None,
@@ -3100,13 +3171,15 @@ class SubprocessWorker(WorkerContract):
             raise PermissionError("Execution boundary is not configured on worker")
         if _gate_capability is None or type(_gate_capability) is not object or _gate_capability is not getattr(self._boundary, "_gate_capability", None):
             raise PermissionError("WorkerContract.execute cannot be invoked outside ExecutionGate; gate capability missing or invalid")
-        if request.request_id in self._cancelled_requests:
+        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
             raise PermissionError("execution request was cancelled")
         if argv is None:
             specs = getattr(request.requested_effect, "subprocess", ()) if request.requested_effect else ()
             if not specs:
                 raise ValueError("no subprocess spec provided for execution")
             raise ValueError("argv must be provided or derived")
+        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
+            raise PermissionError("execution request was cancelled")
         result = self._boundary._run_from_gate(
             _gate_capability,
             argv,
@@ -3123,6 +3196,19 @@ class SubprocessWorker(WorkerContract):
         self._last_result = result
         if result.process_id and result.process_start_time_ns:
             self._running_pids[request.request_id] = (result.process_id, result.process_start_time_ns)
+        if request.request_id in self._cancel_requested:
+            entry = self._running_pids.get(request.request_id)
+            if entry is not None:
+                self._kill_and_confirm(request.request_id, entry)
+            elif result.process_id:
+                self._kill_and_confirm(request.request_id, (result.process_id, result.process_start_time_ns))
+            if request.request_id not in self._cancelled_requests:
+                if request.request_id not in self._cancel_errors:
+                    self._cancel_errors[request.request_id] = (
+                        "cancellation requested during launch but process absence not confirmed"
+                    )
+                raise BoundaryUnavailable(self._cancel_errors[request.request_id])
+            raise PermissionError("execution request was cancelled")
         claim_status = (
             WorkerClaimStatus.CLAIMED_COMPLETE
             if result.returncode == 0 and not result.timed_out

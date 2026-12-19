@@ -49,14 +49,14 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Rejects zero-digest request_content_digest and target_snapshot_digest fail-closed.",
         quoted_code='if not req_content_digest or req_content_digest == Digest("sha256:" + "0" * 64):',
-        file_sha256="68da28977e3ddfba4dfa42f01d983ba7e88e7442df968dab918ce3dd94ad5048",
+        file_sha256="0cc720c9b4f9c209258aa1f6be203e2188f36aece01010da855f3deff78722ab",
     ),
     AllowlistEntry(
         rel_path="src/sclass/reference_impl/worker.py",
         classification="REJECTION-CHECK",
         justification="Rejects zero-digest target_digest fail-closed before executing patch step.",
         quoted_code='if not target_digest or target_digest == Digest("sha256:" + "0" * 64):',
-        file_sha256="68da28977e3ddfba4dfa42f01d983ba7e88e7442df968dab918ce3dd94ad5048",
+        file_sha256="0cc720c9b4f9c209258aa1f6be203e2188f36aece01010da855f3deff78722ab",
     ),
     AllowlistEntry(
         rel_path="src/sclass/client.py",

@@ -78,10 +78,12 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         },
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-        "erratum_id": "E-RUN-1",
-        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind)",
+        "erratum_id": "E-RUN-2",
+        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + execute _cancel_requested & post-launch race kill)",
         "authorized_hashes": {
-            "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4",  # PR-K1 E-RUN-1 runtime baseline
+            "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9",  # X1 E-RUN-2 amended runtime baseline
+            "f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72",  # Superseded X1 E-RUN-2 initial runtime baseline
+            "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4",  # Superseded PR-K1 E-RUN-1 runtime baseline
             "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4",  # Superseded Block 4 E-RT-8..E-RT-16 runtime baseline
         },
     },
