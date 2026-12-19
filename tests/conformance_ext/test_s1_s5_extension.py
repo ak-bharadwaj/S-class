@@ -414,7 +414,8 @@ def test_flagship_continuity_worker_replacement():
     prof_a = semantics.WorkerProfile("worker-a", semantics.WorkerKind.OPENHANDS, (), None, semantics.IsolationLevel.PROCESS)
     worker_a = ReferenceWorker(prof_a)
     worker_a.cancel("req-worker-a", "worker crashed")
-    assert worker_a.heartbeat("req-worker-a") is semantics.WorkerHealth.EXITED
+    # MF-03b: without a registered OS PID, cancellation marks intent but cannot confirm EXITED.
+    assert worker_a.heartbeat("req-worker-a") is semantics.WorkerHealth.ALIVE
 
     compiler = ReferenceHandoffCompiler()
     pkg = compiler.compile(state, "obl-2", lineage_id="lineage-1", generation=1)
