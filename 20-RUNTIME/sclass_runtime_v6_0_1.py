@@ -3038,12 +3038,7 @@ class SubprocessWorker(WorkerContract):
     def profile(self) -> WorkerProfile:
         return self._profile
 
-    def cancel(self, request_id: str, reason: str) -> None:
-        self._cancel_requested.add(request_id)
-        entry = self._running_pids.get(request_id)
-        if entry is None:
-            # No active OS PID registered; record cancel request only (never mark confirmed cancelled).
-            return
+    def _kill_and_confirm(self, request_id: str, entry: object) -> None:
         if isinstance(entry, tuple):
             pid, start_time_ns = entry
         else:
@@ -3095,6 +3090,14 @@ class SubprocessWorker(WorkerContract):
             time.sleep(0.01)
         self._cancel_errors[request_id] = f"PID {pid} still alive or unverified after signal"
 
+    def cancel(self, request_id: str, reason: str) -> None:
+        self._cancel_requested.add(request_id)
+        entry = self._running_pids.get(request_id)
+        if entry is None:
+            # No active OS PID registered; record cancel request only (never mark confirmed cancelled).
+            return
+        self._kill_and_confirm(request_id, entry)
+
     def heartbeat(self, request_id: str) -> WorkerHealth:
         entry = self._running_pids.get(request_id)
         if entry is None:
@@ -3102,6 +3105,9 @@ class SubprocessWorker(WorkerContract):
                 return WorkerHealth.UNRESPONSIVE
             if request_id in self._cancelled_requests:
                 return WorkerHealth.EXITED
+            if request_id in self._cancel_requested:
+                # Pending cancel with no registered PID and not yet started: never report EXITED.
+                return WorkerHealth.ALIVE
             return WorkerHealth.ALIVE
         if isinstance(entry, tuple):
             pid, start_time_ns = entry
@@ -3165,13 +3171,15 @@ class SubprocessWorker(WorkerContract):
             raise PermissionError("Execution boundary is not configured on worker")
         if _gate_capability is None or type(_gate_capability) is not object or _gate_capability is not getattr(self._boundary, "_gate_capability", None):
             raise PermissionError("WorkerContract.execute cannot be invoked outside ExecutionGate; gate capability missing or invalid")
-        if request.request_id in self._cancelled_requests:
+        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
             raise PermissionError("execution request was cancelled")
         if argv is None:
             specs = getattr(request.requested_effect, "subprocess", ()) if request.requested_effect else ()
             if not specs:
                 raise ValueError("no subprocess spec provided for execution")
             raise ValueError("argv must be provided or derived")
+        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
+            raise PermissionError("execution request was cancelled")
         result = self._boundary._run_from_gate(
             _gate_capability,
             argv,
@@ -3188,6 +3196,19 @@ class SubprocessWorker(WorkerContract):
         self._last_result = result
         if result.process_id and result.process_start_time_ns:
             self._running_pids[request.request_id] = (result.process_id, result.process_start_time_ns)
+        if request.request_id in self._cancel_requested:
+            entry = self._running_pids.get(request.request_id)
+            if entry is not None:
+                self._kill_and_confirm(request.request_id, entry)
+            elif result.process_id:
+                self._kill_and_confirm(request.request_id, (result.process_id, result.process_start_time_ns))
+            if request.request_id not in self._cancelled_requests:
+                if request.request_id not in self._cancel_errors:
+                    self._cancel_errors[request.request_id] = (
+                        "cancellation requested during launch but process absence not confirmed"
+                    )
+                raise BoundaryUnavailable(self._cancel_errors[request.request_id])
+            raise PermissionError("execution request was cancelled")
         claim_status = (
             WorkerClaimStatus.CLAIMED_COMPLETE
             if result.returncode == 0 and not result.timed_out

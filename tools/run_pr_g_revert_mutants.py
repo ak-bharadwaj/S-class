@@ -14,7 +14,7 @@ from typing import Tuple
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 COPY_DIRS = ("src", "tests", "tools", "10-CONFORMANCE", "20-RUNTIME", "product", "governance", "docs")
-EXPECTED_REVERT_MUTANTS = 7
+EXPECTED_REVERT_MUTANTS = 11
 
 
 @dataclass(frozen=True)
@@ -123,6 +123,74 @@ MUTANTS: Tuple[RevertMutant, ...] = (
         "            return True",
         "tests/remediation/test_pr_g_state_truth_and_gate.py::test_mf03c_worktree_remove_returns_false_when_dir_still_exists",
         "Re-introduce MF-03c ignore_errors=True return True in WorktreeManager.remove_worktree",
+    ),
+    RevertMutant(
+        "X1-RM01",
+        "20-RUNTIME/sclass_runtime_v6_0_1.py",
+        "        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:\n"
+        '            raise PermissionError("execution request was cancelled")\n'
+        "        if argv is None:\n"
+        '            specs = getattr(request.requested_effect, "subprocess", ()) if request.requested_effect else ()\n'
+        "            if not specs:\n"
+        '                raise ValueError("no subprocess spec provided for execution")\n'
+        '            raise ValueError("argv must be provided or derived")\n'
+        "        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:\n"
+        '            raise PermissionError("execution request was cancelled")',
+        "        if request.request_id in self._cancelled_requests:\n"
+        '            raise PermissionError("execution request was cancelled")\n'
+        "        if argv is None:\n"
+        '            specs = getattr(request.requested_effect, "subprocess", ()) if request.requested_effect else ()\n'
+        "            if not specs:\n"
+        '                raise ValueError("no subprocess spec provided for execution")\n'
+        '            raise ValueError("argv must be provided or derived")',
+        "tests/remediation/test_x1_kernel_erun2_esem3.py::test_erun2_cancel_before_start_refuses_execute_and_never_invokes_boundary",
+        "Drop _cancel_requested check in SubprocessWorker.execute (E-RUN-2)",
+    ),
+    RevertMutant(
+        "X1-RM02",
+        "20-RUNTIME/sclass_runtime_v6_0_1.py",
+        "        if request.request_id in self._cancel_requested:\n"
+        "            entry = self._running_pids.get(request.request_id)\n"
+        "            if entry is not None:\n"
+        "                self._kill_and_confirm(request.request_id, entry)\n"
+        "            elif result.process_id:\n"
+        "                self._kill_and_confirm(request.request_id, (result.process_id, result.process_start_time_ns))\n"
+        "            if request.request_id not in self._cancelled_requests:\n"
+        "                if request.request_id not in self._cancel_errors:\n"
+        "                    self._cancel_errors[request.request_id] = (\n"
+        '                        "cancellation requested during launch but process absence not confirmed"\n'
+        "                    )\n"
+        "                raise BoundaryUnavailable(self._cancel_errors[request.request_id])\n"
+        '            raise PermissionError("execution request was cancelled")',
+        "        pass",
+        "tests/remediation/test_x1_kernel_erun2_esem3.py::test_erun2_cancel_during_launch_kills_process_and_confirms_absence",
+        "Drop post-launch _cancel_requested confirmed kill check in SubprocessWorker.execute (E-RUN-2)",
+    ),
+    RevertMutant(
+        "X1-RM03",
+        "20-RUNTIME/sclass_runtime_v6_0_1.py",
+        "            if request_id in self._cancel_requested:\n"
+        "                # Pending cancel with no registered PID and not yet started: never report EXITED.\n"
+        "                return WorkerHealth.ALIVE",
+        "            if request_id in self._cancel_requested:\n"
+        "                return WorkerHealth.EXITED",
+        "tests/remediation/test_x1_kernel_erun2_esem3.py::test_erun2_cancel_before_start_refuses_execute_and_never_invokes_boundary",
+        "Return EXITED for _cancel_requested without confirmation in SubprocessWorker.heartbeat (E-RUN-2)",
+    ),
+    RevertMutant(
+        "X1-RM04",
+        "20-RUNTIME/sclass_runtime_v6_0_1.py",
+        "        for _ in range(20):\n"
+        "            if self._is_pid_confirmed_absent(pid):\n"
+        "                self._cancel_errors.pop(request_id, None)\n"
+        "                self._cancelled_requests.add(request_id)\n"
+        "                return\n"
+        "            time.sleep(0.01)",
+        "        self._cancel_errors.pop(request_id, None)\n"
+        "        self._cancelled_requests.add(request_id)\n"
+        "        return",
+        "tests/remediation/test_x1_kernel_erun2_esem3.py::test_erun2_cancel_during_launch_kills_process_and_confirms_absence",
+        "Mark _cancelled_requests confirmed after signal without polling OS absence (E-RUN-2)",
     ),
 )
 

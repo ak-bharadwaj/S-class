@@ -18,8 +18,25 @@ for _p in (REPO_ROOT, REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME", RE
 
 import sclass_runtime_v6_0_1 as R  # noqa: E402
 import sclass_semantics_v6_0_1 as S  # noqa: E402
+from sclass.reference_impl.worker import ReferenceWorker  # noqa: E402
 from sclass.workers.harness import GuardedSubprocessWorker  # noqa: E402
+from tests.workers.test_worker_harness import _make_sample_authorized_request  # noqa: E402
 from tools.audit_state_truth import verify_state_truth_audit  # noqa: E402
+
+
+class _RecordingBoundary(R.LinuxExecutionBoundary):
+    """External boundary double that records _run_from_gate invocations."""
+
+    def __init__(self, workspace_root: pathlib.Path, on_run=None) -> None:
+        super().__init__(workspace_root)
+        self.run_calls: list[tuple[tuple[str, ...], dict]] = []
+        self._on_run = on_run
+
+    def _run_from_gate(self, _gate_capability, argv, **kwargs):
+        self.run_calls.append((tuple(argv), dict(kwargs)))
+        if self._on_run is not None:
+            return self._on_run(argv, kwargs)
+        raise AssertionError("_run_from_gate must not be invoked when request is cancelled")
 
 
 # -----------------------------------------------------------------------------
@@ -104,7 +121,9 @@ def test_erun2_failed_kill_leaves_non_terminal_and_unresponsive(
             w.cancel("r-eperm", "test")
         assert "r-eperm" not in w._cancelled_requests
         assert "r-eperm" in w._cancel_errors
+        assert w._running_pids["r-eperm"] == (p.pid, start_ns)
         assert w.heartbeat("r-eperm") is S.WorkerHealth.UNRESPONSIVE
+        assert w.heartbeat("r-eperm") is not S.WorkerHealth.EXITED
         assert p.poll() is None
     finally:
         monkeypatch.undo()
@@ -130,6 +149,217 @@ def test_erun2_confirmed_kill_nonleader_marks_cancelled_and_exited(tmp_path: pat
         if p.poll() is None:
             os.kill(p.pid, signal.SIGKILL)
             p.wait()
+
+
+def test_erun2_cancel_before_start_refuses_execute_and_never_invokes_boundary(tmp_path: pathlib.Path) -> None:
+    """(a)+(e): Cancel with no PID then execute -> PermissionError and boundary is never invoked."""
+    b = _RecordingBoundary(tmp_path)
+    w = GuardedSubprocessWorker(boundary=b)
+    req = _make_sample_authorized_request(request_id="r-pre-cancel", fencing_token=100)
+    ctx = S.BoundaryContext("b1", S.IsolationLevel.PROCESS, "h1", 100)
+    h = R.LocalWorkspaceSnapshotHandle(tmp_path, "ws1", "snap-1", 100)
+
+    w.cancel(req.request_id, "user abort before start")
+    assert req.request_id in w._cancel_requested
+    assert req.request_id not in w._cancelled_requests
+    assert req.request_id not in w._cancel_errors
+    assert w.heartbeat(req.request_id) is S.WorkerHealth.ALIVE
+    assert w.heartbeat(req.request_id) is not S.WorkerHealth.EXITED
+
+    with pytest.raises(PermissionError, match="execution request was cancelled"):
+        w.execute(
+            req,
+            ctx,
+            h,
+            _gate_capability=b._gate_capability,
+            argv=[sys.executable, "-c", "print('must-not-run')"],
+        )
+    assert len(b.run_calls) == 0
+    assert req.request_id in w._cancel_requested
+    assert req.request_id not in w._cancelled_requests
+    assert w.heartbeat(req.request_id) is S.WorkerHealth.ALIVE
+    assert w.heartbeat(req.request_id) is not S.WorkerHealth.EXITED
+
+
+def test_erun2_cancel_during_launch_kills_process_and_confirms_absence(tmp_path: pathlib.Path) -> None:
+    """(b)+(e): Cancel arrives during _run_from_gate -> process killed and absence confirmed before EXITED."""
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], start_new_session=False)
+    try:
+        start_ns = R.LinuxExecutionBoundary._proc_start_time_ns(p.pid)
+        assert start_ns is not None
+        req = _make_sample_authorized_request(request_id="r-mid-launch", fencing_token=100)
+        ctx = S.BoundaryContext("b1", S.IsolationLevel.PROCESS, "h1", 100)
+        h = R.LocalWorkspaceSnapshotHandle(tmp_path, "ws1", "snap-1", 100)
+        mid_launch_state: dict[str, object] = {}
+
+        def _on_run(_argv, _kwargs):
+            w.cancel(req.request_id, "abort during launch")
+            mid_launch_state["in_requested"] = req.request_id in w._cancel_requested
+            mid_launch_state["in_cancelled"] = req.request_id in w._cancelled_requests
+            mid_launch_state["hb"] = w.heartbeat(req.request_id)
+            return R.BoundaryRunResult(
+                isolation=R.BoundaryIsolation.BUBBLEWRAP,
+                returncode=0,
+                stdout=b"",
+                stderr=b"",
+                timed_out=False,
+                duration_ms=10,
+                process_id=p.pid,
+                process_start_time_ns=start_ns,
+            )
+
+        b = _RecordingBoundary(tmp_path, on_run=_on_run)
+        w = GuardedSubprocessWorker(boundary=b)
+        confirm_events: list[tuple[bool, bool]] = []
+        orig_confirm = w._is_pid_confirmed_absent
+
+        def _tracked_confirm(pid: int) -> bool:
+            absent = orig_confirm(pid)
+            confirm_events.append((absent, req.request_id in w._cancelled_requests))
+            return absent
+
+        w._is_pid_confirmed_absent = _tracked_confirm  # type: ignore[method-assign]
+
+        with pytest.raises(PermissionError, match="execution request was cancelled"):
+            w.execute(
+                req,
+                ctx,
+                h,
+                _gate_capability=b._gate_capability,
+                argv=[sys.executable, "-c", "print('launched')"],
+            )
+        assert len(b.run_calls) == 1
+        assert mid_launch_state["in_requested"] is True
+        assert mid_launch_state["in_cancelled"] is False
+        assert mid_launch_state["hb"] is S.WorkerHealth.ALIVE
+        assert len(confirm_events) >= 1
+        assert confirm_events[-1] == (True, False)
+        assert req.request_id in w._cancelled_requests
+        assert req.request_id not in w._cancel_errors
+        assert p.wait(timeout=5) is not None
+        assert w.heartbeat(req.request_id) is S.WorkerHealth.EXITED
+    finally:
+        if p.poll() is None:
+            os.kill(p.pid, signal.SIGKILL)
+            p.wait()
+
+
+def test_erun2_cancel_then_execute_after_confirmed_termination_refused(tmp_path: pathlib.Path) -> None:
+    """(c)+(e): Cancel then execute after confirmed termination is refused without invoking boundary."""
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], start_new_session=False)
+    try:
+        start_ns = R.LinuxExecutionBoundary._proc_start_time_ns(p.pid)
+        assert start_ns is not None
+        b = _RecordingBoundary(tmp_path)
+        w = R.SubprocessWorker(boundary=b)
+        req = _make_sample_authorized_request(request_id="r-after-term", fencing_token=100)
+        ctx = S.BoundaryContext("b1", S.IsolationLevel.PROCESS, "h1", 100)
+        h = R.LocalWorkspaceSnapshotHandle(tmp_path, "ws1", "snap-1", 100)
+
+        w._running_pids[req.request_id] = (p.pid, start_ns)
+        w.cancel(req.request_id, "confirmed abort")
+        assert req.request_id in w._cancelled_requests
+        assert req.request_id not in w._cancel_errors
+        assert p.wait(timeout=5) is not None
+        assert w.heartbeat(req.request_id) is S.WorkerHealth.EXITED
+
+        with pytest.raises(PermissionError, match="execution request was cancelled"):
+            w.execute(
+                req,
+                ctx,
+                h,
+                _gate_capability=b._gate_capability,
+                argv=[sys.executable, "-c", "print('must-not-run')"],
+            )
+        assert len(b.run_calls) == 0
+        assert w.heartbeat(req.request_id) is S.WorkerHealth.EXITED
+    finally:
+        if p.poll() is None:
+            os.kill(p.pid, signal.SIGKILL)
+            p.wait()
+
+
+def test_erun2_cancel_during_launch_failed_kill_stays_non_terminal_and_retains_pid(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """(d)+(e): Failed kill during mid-launch cancel leaves request non-terminal, UNRESPONSIVE, and PID retained."""
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], start_new_session=False)
+    try:
+        start_ns = R.LinuxExecutionBoundary._proc_start_time_ns(p.pid)
+        assert start_ns is not None
+        req = _make_sample_authorized_request(request_id="r-mid-eperm", fencing_token=100)
+        ctx = S.BoundaryContext("b1", S.IsolationLevel.PROCESS, "h1", 100)
+        h = R.LocalWorkspaceSnapshotHandle(tmp_path, "ws1", "snap-1", 100)
+
+        def _deny(pid: int, sig: int) -> None:
+            if sig != 0:
+                raise PermissionError(1, "Operation not permitted")
+
+        monkeypatch.setattr(os, "kill", _deny)
+        if hasattr(os, "killpg"):
+            monkeypatch.setattr(os, "killpg", _deny)
+
+        def _on_run(_argv, _kwargs):
+            w.cancel(req.request_id, "mid-launch abort")
+            return R.BoundaryRunResult(
+                isolation=R.BoundaryIsolation.BUBBLEWRAP,
+                returncode=0,
+                stdout=b"",
+                stderr=b"",
+                timed_out=False,
+                duration_ms=10,
+                process_id=p.pid,
+                process_start_time_ns=start_ns,
+            )
+
+        b = _RecordingBoundary(tmp_path, on_run=_on_run)
+        w = R.SubprocessWorker(boundary=b)
+        with pytest.raises(R.BoundaryUnavailable, match="failed to signal PID"):
+            w.execute(
+                req,
+                ctx,
+                h,
+                _gate_capability=b._gate_capability,
+                argv=[sys.executable, "-c", "print('launched')"],
+            )
+        assert len(b.run_calls) == 1
+        assert req.request_id in w._cancel_requested
+        assert req.request_id not in w._cancelled_requests
+        assert req.request_id in w._cancel_errors
+        assert w._running_pids[req.request_id] == (p.pid, start_ns)
+        assert w.heartbeat(req.request_id) is S.WorkerHealth.UNRESPONSIVE
+        assert w.heartbeat(req.request_id) is not S.WorkerHealth.EXITED
+        assert p.poll() is None
+    finally:
+        monkeypatch.undo()
+        os.kill(p.pid, signal.SIGKILL)
+        p.wait()
+
+
+def test_erun2_reference_worker_cancel_before_and_during_callback() -> None:
+    """Mirror check: ReferenceWorker honors _cancel_requested before and during callback execution."""
+    prof = S.WorkerProfile("ref", S.WorkerKind.SUBPROCESS, (), None, S.IsolationLevel.PROCESS)
+    calls: list[str] = []
+
+    def _cb(request, _boundary, _handle):
+        calls.append(request.request_id)
+        rw.cancel(request.request_id, "mid-callback abort")
+        return S.WorkerClaimStatus.CLAIMED_COMPLETE
+
+    rw = ReferenceWorker(prof, execution_callback=_cb)
+    req_pre = _make_sample_authorized_request(request_id="ref-pre", fencing_token=100)
+    rw.cancel(req_pre.request_id, "pre-start abort")
+    res_pre = rw.execute(req_pre)
+    assert res_pre.claim_status is S.WorkerClaimStatus.CANCELLED
+    assert calls == []
+    assert rw.heartbeat(req_pre.request_id) is S.WorkerHealth.ALIVE
+
+    req_mid = _make_sample_authorized_request(request_id="ref-mid", fencing_token=100)
+    res_mid = rw.execute(req_mid)
+    assert calls == ["ref-mid"]
+    assert res_mid.claim_status is S.WorkerClaimStatus.CLAIMED_FAILED
+    assert req_mid.request_id not in rw._cancelled_requests
+    assert rw.heartbeat(req_mid.request_id) is S.WorkerHealth.ALIVE
 
 
 # -----------------------------------------------------------------------------

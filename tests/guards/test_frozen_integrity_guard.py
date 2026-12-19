@@ -37,7 +37,7 @@ ACCEPTED_ERRATA_SPEC_INTEGRITY_HASH = "c3c68772e2b4ae2a945d88c9cb71e2609d5626541
 PRIOR_E_RT_16_RUNTIME_HASH = "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4"
 PRIOR_E_RUN_1_RUNTIME_HASH = "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72",  # X1 E-RUN-2 confirmed cancel/heartbeat baseline
+    "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9",  # X1 E-RUN-2 confirmed cancel/heartbeat baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -172,12 +172,7 @@ E_RUN_2_NEW_HUNK = '''        self._boundary = boundary
     def profile(self) -> WorkerProfile:
         return self._profile
 
-    def cancel(self, request_id: str, reason: str) -> None:
-        self._cancel_requested.add(request_id)
-        entry = self._running_pids.get(request_id)
-        if entry is None:
-            # No active OS PID registered; record cancel request only (never mark confirmed cancelled).
-            return
+    def _kill_and_confirm(self, request_id: str, entry: object) -> None:
         if isinstance(entry, tuple):
             pid, start_time_ns = entry
         else:
@@ -229,6 +224,14 @@ E_RUN_2_NEW_HUNK = '''        self._boundary = boundary
             time.sleep(0.01)
         self._cancel_errors[request_id] = f"PID {pid} still alive or unverified after signal"
 
+    def cancel(self, request_id: str, reason: str) -> None:
+        self._cancel_requested.add(request_id)
+        entry = self._running_pids.get(request_id)
+        if entry is None:
+            # No active OS PID registered; record cancel request only (never mark confirmed cancelled).
+            return
+        self._kill_and_confirm(request_id, entry)
+
     def heartbeat(self, request_id: str) -> WorkerHealth:
         entry = self._running_pids.get(request_id)
         if entry is None:
@@ -236,6 +239,9 @@ E_RUN_2_NEW_HUNK = '''        self._boundary = boundary
                 return WorkerHealth.UNRESPONSIVE
             if request_id in self._cancelled_requests:
                 return WorkerHealth.EXITED
+            if request_id in self._cancel_requested:
+                # Pending cancel with no registered PID and not yet started: never report EXITED.
+                return WorkerHealth.ALIVE
             return WorkerHealth.ALIVE
         if isinstance(entry, tuple):
             pid, start_time_ns = entry
@@ -276,7 +282,67 @@ E_RUN_2_NEW_HUNK = '''        self._boundary = boundary
             return WorkerHealth.ALIVE
         if self._is_pid_confirmed_absent(pid):
             return WorkerHealth.EXITED
-        return WorkerHealth.ALIVE'''
+        return WorkerHealth.ALIVE
+
+    def execute(self, request: AuthorizedWorkRequest, boundary: BoundaryContext,
+                handle: WorkspaceSnapshotHandle, *, _gate_capability=None,
+                argv: Optional[Sequence[str]] = None, allow_write: bool = False,
+                allow_network: bool = False, env: Optional[Mapping[str, str]] = None,
+                timeout_ms: int = 30_000, max_output_bytes: int = 1_000_000,
+                budget: Optional[ResourceBudget] = None, write_paths: Sequence[str] = (),
+                filesystem_accesses: Sequence[FilesystemAccess] = ()) -> WorkResult:
+        if isinstance(request, (WorkProposal, WorkNode)):
+            raise PermissionError("WorkerContract.execute accepts only AuthorizedWorkRequest; WorkProposal/WorkNode execution is prohibited")
+        if type(request) is not AuthorizedWorkRequest:
+            raise PermissionError("WorkerContract.execute accepts only AuthorizedWorkRequest; WorkProposal/WorkNode execution is prohibited")
+        if type(boundary) is not BoundaryContext:
+            raise PermissionError("WorkerContract.execute requires an authentic BoundaryContext; direct execution outside ExecutionGate is prohibited")
+        if handle is None:
+            raise PermissionError("WorkspaceSnapshotHandle is required")
+        if boundary.fencing_token != request.execution_lease.fencing_token:
+            raise PermissionError("boundary fencing token does not match execution lease")
+        if self._boundary is None:
+            raise PermissionError("Execution boundary is not configured on worker")
+        if _gate_capability is None or type(_gate_capability) is not object or _gate_capability is not getattr(self._boundary, "_gate_capability", None):
+            raise PermissionError("WorkerContract.execute cannot be invoked outside ExecutionGate; gate capability missing or invalid")
+        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
+            raise PermissionError("execution request was cancelled")
+        if argv is None:
+            specs = getattr(request.requested_effect, "subprocess", ()) if request.requested_effect else ()
+            if not specs:
+                raise ValueError("no subprocess spec provided for execution")
+            raise ValueError("argv must be provided or derived")
+        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
+            raise PermissionError("execution request was cancelled")
+        result = self._boundary._run_from_gate(
+            _gate_capability,
+            argv,
+            allow_write=allow_write,
+            allow_network=allow_network,
+            env=env,
+            timeout_ms=timeout_ms,
+            max_output_bytes=max_output_bytes,
+            budget=budget,
+            expected_executable_digest=request.execution_lease.executable_identity.digest,
+            write_paths=write_paths,
+            filesystem_accesses=filesystem_accesses,
+        )
+        self._last_result = result
+        if result.process_id and result.process_start_time_ns:
+            self._running_pids[request.request_id] = (result.process_id, result.process_start_time_ns)
+        if request.request_id in self._cancel_requested:
+            entry = self._running_pids.get(request.request_id)
+            if entry is not None:
+                self._kill_and_confirm(request.request_id, entry)
+            elif result.process_id:
+                self._kill_and_confirm(request.request_id, (result.process_id, result.process_start_time_ns))
+            if request.request_id not in self._cancelled_requests:
+                if request.request_id not in self._cancel_errors:
+                    self._cancel_errors[request.request_id] = (
+                        "cancellation requested during launch but process absence not confirmed"
+                    )
+                raise BoundaryUnavailable(self._cancel_errors[request.request_id])
+            raise PermissionError("execution request was cancelled")'''
 
 E_RUN_2_OLD_HUNK = '''        self._boundary = boundary
         self._cancelled_requests: set[str] = set()
@@ -350,7 +416,52 @@ E_RUN_2_OLD_HUNK = '''        self._boundary = boundary
         except OSError as e:
             if getattr(e, "errno", None) == errno.ESRCH:
                 return WorkerHealth.EXITED
-            return WorkerHealth.ALIVE'''
+            return WorkerHealth.ALIVE
+
+    def execute(self, request: AuthorizedWorkRequest, boundary: BoundaryContext,
+                handle: WorkspaceSnapshotHandle, *, _gate_capability=None,
+                argv: Optional[Sequence[str]] = None, allow_write: bool = False,
+                allow_network: bool = False, env: Optional[Mapping[str, str]] = None,
+                timeout_ms: int = 30_000, max_output_bytes: int = 1_000_000,
+                budget: Optional[ResourceBudget] = None, write_paths: Sequence[str] = (),
+                filesystem_accesses: Sequence[FilesystemAccess] = ()) -> WorkResult:
+        if isinstance(request, (WorkProposal, WorkNode)):
+            raise PermissionError("WorkerContract.execute accepts only AuthorizedWorkRequest; WorkProposal/WorkNode execution is prohibited")
+        if type(request) is not AuthorizedWorkRequest:
+            raise PermissionError("WorkerContract.execute accepts only AuthorizedWorkRequest; WorkProposal/WorkNode execution is prohibited")
+        if type(boundary) is not BoundaryContext:
+            raise PermissionError("WorkerContract.execute requires an authentic BoundaryContext; direct execution outside ExecutionGate is prohibited")
+        if handle is None:
+            raise PermissionError("WorkspaceSnapshotHandle is required")
+        if boundary.fencing_token != request.execution_lease.fencing_token:
+            raise PermissionError("boundary fencing token does not match execution lease")
+        if self._boundary is None:
+            raise PermissionError("Execution boundary is not configured on worker")
+        if _gate_capability is None or type(_gate_capability) is not object or _gate_capability is not getattr(self._boundary, "_gate_capability", None):
+            raise PermissionError("WorkerContract.execute cannot be invoked outside ExecutionGate; gate capability missing or invalid")
+        if request.request_id in self._cancelled_requests:
+            raise PermissionError("execution request was cancelled")
+        if argv is None:
+            specs = getattr(request.requested_effect, "subprocess", ()) if request.requested_effect else ()
+            if not specs:
+                raise ValueError("no subprocess spec provided for execution")
+            raise ValueError("argv must be provided or derived")
+        result = self._boundary._run_from_gate(
+            _gate_capability,
+            argv,
+            allow_write=allow_write,
+            allow_network=allow_network,
+            env=env,
+            timeout_ms=timeout_ms,
+            max_output_bytes=max_output_bytes,
+            budget=budget,
+            expected_executable_digest=request.execution_lease.executable_identity.digest,
+            write_paths=write_paths,
+            filesystem_accesses=filesystem_accesses,
+        )
+        self._last_result = result
+        if result.process_id and result.process_start_time_ns:
+            self._running_pids[request.request_id] = (result.process_id, result.process_start_time_ns)'''
 
 def sha256_lf(path: Path) -> str:
     raw = path.read_bytes()

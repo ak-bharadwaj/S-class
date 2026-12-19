@@ -15,10 +15,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176` | Accepted Erratum E-SM-1 (TD-23 ObligationStatus -> WAIVED edges) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72
+BASELINE_20_RUNTIME_SHA256: 3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -781,10 +781,11 @@ Under `NEON — Blocks 0–5 one-shot fix order` (2026-12-17, owner-merged PR-K1
 
 Under `NEON — Blocks 0–5 CLOSURE order` (2026-12-19, owner-merged X1), `E-RUN-2` fixes `SubprocessWorker.cancel`/`heartbeat` directly in `20-RUNTIME/sclass_runtime_v6_0_1.py` so termination is reported `EXITED` only after OS-level confirmation.
 
-### Hunk 30 (E-RUN-2 / MF-03a): `20-RUNTIME/sclass_runtime_v6_0_1.py`
-- **Lines**: `3008–3145` (`SubprocessWorker.__init__`, `_is_pid_confirmed_absent`, `cancel`, `heartbeat`; replacing former `3008–3080`)
+### Hunk 30 (E-RUN-2 / MF-03a, amended): `20-RUNTIME/sclass_runtime_v6_0_1.py`
+- **Lines**: `3008–3211` (`SubprocessWorker.__init__`, `_is_pid_confirmed_absent`, `_kill_and_confirm`, `cancel`, `heartbeat`, `execute`; replacing former `3008–3125`)
+- **Superseded Hash (E-RUN-2 initial)**: `f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72`
 - **Superseded Hash (E-RUN-1)**: `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`
 - **Prior Hash (E-RT-8..E-RT-16)**: `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4`
-- **New Accepted Hash (E-RUN-2)**: `f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72`
-- **Changes**: Added `_cancel_requested` and `_cancel_errors` tracking and `_is_pid_confirmed_absent(pid)` (probing `os.kill(pid, 0)` and `/proc/<pid>/stat` state `Z`/`X`). `cancel()` records cancel intent in `_cancel_requested` (never `_cancelled_requests`) until OS absence is proven; records `_cancel_errors` and leaves non-terminal on missing/mismatched `start_time_ns`, `PermissionError`, or kill failure; handles non-leader PIDs via `os.getpgid(pid) == pid` with targeted `os.kill` fallback; polls bounded confirmation before adding to `_cancelled_requests`. `heartbeat()` checks PID reuse/absence before `_cancel_errors`, returns `UNRESPONSIVE` on cancel error, returns `EXITED` only on confirmed absence/PID reuse/confirmed cancel, and guards `os.getpgid` for non-leader/unmocked PIDs.
+- **New Accepted Hash (E-RUN-2)**: `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9`
+- **Changes**: Added `_cancel_requested` and `_cancel_errors` tracking, `_is_pid_confirmed_absent(pid)` (probing `os.kill(pid, 0)` and `/proc/<pid>/stat` state `Z`/`X`), and shared `_kill_and_confirm(request_id, entry)`. `cancel()` records cancel intent in `_cancel_requested` (never `_cancelled_requests`) until OS absence is proven; records `_cancel_errors` and leaves non-terminal on missing/mismatched `start_time_ns`, `PermissionError`, or kill failure; handles non-leader PIDs via `os.getpgid(pid) == pid` with targeted `os.kill` fallback; polls bounded confirmation before adding to `_cancelled_requests`. `heartbeat()` checks PID reuse/absence before `_cancel_errors`, returns `UNRESPONSIVE` on cancel error, returns `EXITED` only on confirmed absence/PID reuse/confirmed cancel, explicitly returns non-terminal `ALIVE` for pending `_cancel_requested` with no registered PID (consistent with `ReferenceWorker.heartbeat` and state-truth audit), and guards `os.getpgid` for non-leader/unmocked PIDs. `execute()` refuses (`PermissionError("execution request was cancelled")`) when `request_id` is in `_cancelled_requests` OR `_cancel_requested` both at entry and immediately before `_boundary._run_from_gate`; after `_run_from_gate` returns and registers `_running_pids[request_id]`, if `request_id in _cancel_requested` it runs `_kill_and_confirm` and raises `PermissionError("execution request was cancelled")` only after OS absence is confirmed (otherwise records `_cancel_errors`, retains PID, and raises `BoundaryUnavailable`).
 - **Diff Invariant**: Reverting `E_RUN_2_NEW_HUNK` back to `E_RUN_2_OLD_HUNK` reproduces `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`, and further reverting `E_RUN_1_NEW_HUNK` back to `E_RUN_1_OLD_HUNK` reproduces `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4` (`test_frozen_integrity_guard.py::test_runtime_baseline_errata_integrity`).
