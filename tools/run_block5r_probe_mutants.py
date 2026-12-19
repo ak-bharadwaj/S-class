@@ -180,6 +180,81 @@ PROBE_REVERT_MUTANTS: Tuple[ProbeRevertMutant, ...] = (
         ),
         description="Disable central find_zero_digest_evidence_path guard in registry.evaluate",
     ),
+    ProbeRevertMutant(
+        finding_id="C1-a",
+        probe_id="C1-STR-SUBCLASS",
+        rel_path="src/sclass/product/registry.py",
+        action="replace",
+        old_text=(
+            "    if isinstance(obj, str):\n"
+            "        is_zero = is_zero_digest(str.__str__(obj))"
+        ),
+        new_text=(
+            "    if type(obj) is str:\n"
+            "        is_zero = is_zero_digest(obj)"
+        ),
+        test_targets=(
+            "tests/remediation/test_central_zero_digest_guard_c1.py::test_c1a_str_subclass_rejected_by_guard_and_evaluate",
+        ),
+        description="Revert isinstance(obj, str) back to type(obj) is str in find_zero_digest_evidence_path",
+    ),
+    ProbeRevertMutant(
+        finding_id="C1-b",
+        probe_id="C1-MAPPING-KEYS",
+        rel_path="src/sclass/product/registry.py",
+        action="replace",
+        old_text=(
+            "            key_hit = find_zero_digest_evidence_path(\n"
+            '                k, must_id=must_id, exemptions=exemptions, path=f"{sub}#key"\n'
+            "            )\n"
+            "            if key_hit is not None:\n"
+            "                return key_hit"
+        ),
+        new_text="            key_hit = None  # C1-b revert: skip mapping key scan",
+        test_targets=(
+            "tests/remediation/test_central_zero_digest_guard_c1.py::test_c1b_mapping_keys_rejected_by_guard_and_evaluate",
+            "tests/remediation/test_central_zero_digest_guard_c1.py::test_c1b_top_level_str_subclass_key_and_exemption_on_key",
+        ),
+        description="Revert mapping key zero-digest scan in find_zero_digest_evidence_path",
+    ),
+    ProbeRevertMutant(
+        finding_id="C1-c",
+        probe_id="C1-BYTES-BYTEARRAY",
+        rel_path="src/sclass/product/registry.py",
+        action="replace",
+        old_text=(
+            "    elif isinstance(obj, (bytes, bytearray)):\n"
+            "        is_zero = _is_zero_bytes_digest(obj)"
+        ),
+        new_text=(
+            "    elif False:\n"
+            "        is_zero = False  # C1-c revert: disable bytes/bytearray zero-digest check"
+        ),
+        test_targets=(
+            "tests/remediation/test_central_zero_digest_guard_c1.py::test_c1c_bytes_and_bytearray_zero_digests_rejected",
+        ),
+        description="Revert bytes/bytearray zero-digest check in find_zero_digest_evidence_path",
+    ),
+    ProbeRevertMutant(
+        finding_id="C1-d",
+        probe_id="C1-PHASE-AGGREGATE",
+        rel_path="src/sclass/product/registry.py",
+        action="replace",
+        old_text=(
+            "    zero_hit = find_zero_digest_evidence_path(\n"
+            "        payload,\n"
+            "        must_id=phase_group,\n"
+            "        exemptions=load_zero_digest_exemptions_set(),\n"
+            "    )\n"
+            "    if zero_hit is not None:\n"
+            '        return _missing(phase_group, f"ZERO_DIGEST_EVIDENCE:{zero_hit}")'
+        ),
+        new_text="    zero_hit = None  # C1-d revert: disable zero-digest guard in evaluate_phase_aggregate_gate",
+        test_targets=(
+            "tests/remediation/test_central_zero_digest_guard_c1.py::test_c1d_phase_aggregate_gate_positive_and_all_c1_variants",
+        ),
+        description="Disable central find_zero_digest_evidence_path guard in evaluate_phase_aggregate_gate",
+    ),
 )
 
 

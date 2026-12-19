@@ -235,6 +235,21 @@ def test_ch3_017_gaming_policy_digest_mismatch():
     assert "without corresponding policy revision" in out.detail
 
 
+def test_ch3_017_invalid_threshold_unit():
+    out = evaluate_pd_ch3_017_predicate_measurable_thresholds(
+        predicate="test_coverage",
+        threshold_value=0.95,
+        threshold_unit="furlongs",
+        policy_digest="sha256:pol123",
+        policy_revision="pol-rev-1",
+        expected_policy_digest="sha256:pol123",
+        authority=AUTH,
+    )
+    assert out.state == GateState.MISSING
+    assert out.must_id == "PD-CH3-017"
+    assert "Invalid threshold_unit" in out.detail
+
+
 # -----------------------------------------------------------------------------
 # PD-CH3-018
 # -----------------------------------------------------------------------------

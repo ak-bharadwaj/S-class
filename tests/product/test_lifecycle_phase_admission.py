@@ -63,6 +63,19 @@ def test_ch3_001_gaming_mismatched_objective_or_anchor_digest():
     assert out_anc.state == GateState.MISSING
 
 
+def test_ch3_001_mismatched_objective_revision_with_matching_anchors():
+    out = evaluate_pd_ch3_001_phase_artifact_anchors(
+        objective_revision="rev-02",
+        spec_anchor_digests=["sha256:anchor1"],
+        expected_objective_revision="rev-01",
+        expected_anchor_digests=["sha256:anchor1"],
+        authority=AUTH,
+    )
+    assert out.state == GateState.MISSING
+    assert out.must_id == "PD-CH3-001"
+    assert "Mismatched objective revision" in out.detail
+
+
 def test_ch3_001_no_authority_and_empty():
     assert evaluate_pd_ch3_001_phase_artifact_anchors("r", ["a"], authority=None).state == GateState.MISSING
     assert evaluate_pd_ch3_001_phase_artifact_anchors(None, None, authority=AUTH).state == GateState.MISSING

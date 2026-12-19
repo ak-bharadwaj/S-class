@@ -213,6 +213,26 @@ def load_zero_digest_exemptions_set(
     return frozen
 
 
+def _is_zero_bytes_digest(obj: bytes | bytearray) -> bool:
+    """Return True iff bytes/bytearray is 32 zero bytes, 64 ASCII zeros, or 'sha256:'+64 ASCII zeros."""
+    raw = bytes(obj)
+    if len(raw) == 32 and not any(raw):
+        return True
+    try:
+        return is_zero_digest(raw.decode("ascii"))
+    except UnicodeDecodeError:
+        return False
+
+
+def _is_zero_leaf_exempt(
+    must_id: str,
+    path: str,
+    exemptions: frozenset[Tuple[str, str]],
+) -> bool:
+    dot_alias = re.sub(r"\[(\d+)\]", r".\1", path)
+    return (must_id, path) in exemptions or (must_id, dot_alias) in exemptions
+
+
 def find_zero_digest_evidence_path(
     obj: object,
     *,
@@ -220,16 +240,29 @@ def find_zero_digest_evidence_path(
     exemptions: frozenset[Tuple[str, str]] = frozenset(),
     path: str = "",
 ) -> Optional[str]:
-    """Recursively return the dotted/indexed path of the first unexempted zero digest string."""
-    if type(obj) is str and is_zero_digest(obj):
-        dot_alias = re.sub(r"\[(\d+)\]", r".\1", path)
-        if (must_id, path) in exemptions or (must_id, dot_alias) in exemptions:
+    """Recursively return the dotted/indexed path of the first unexempted zero digest (str, bytes, or key)."""
+    is_zero = False
+    if isinstance(obj, str):
+        is_zero = is_zero_digest(str.__str__(obj))
+    elif isinstance(obj, (bytes, bytearray)):
+        is_zero = _is_zero_bytes_digest(obj)
+    if is_zero:
+        if _is_zero_leaf_exempt(must_id, path, exemptions):
             return None
         return path or "<root>"
     if isinstance(obj, Mapping):
         for k, v in obj.items():
-            key_str = str(k)
+            key_str = (
+                str.__str__(k)
+                if isinstance(k, str)
+                else (repr(bytes(k)) if isinstance(k, (bytes, bytearray)) else str(k))
+            )
             sub = f"{path}.{key_str}" if path else key_str
+            key_hit = find_zero_digest_evidence_path(
+                k, must_id=must_id, exemptions=exemptions, path=f"{sub}#key"
+            )
+            if key_hit is not None:
+                return key_hit
             hit = find_zero_digest_evidence_path(
                 v, must_id=must_id, exemptions=exemptions, path=sub
             )
