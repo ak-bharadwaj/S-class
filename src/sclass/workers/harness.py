@@ -121,92 +121,9 @@ def _is_pid_confirmed_absent(pid: int) -> bool:
     return False
 
 
-class GuardedSubprocessWorker(SubprocessWorker):
-    """src/ wrapper around frozen SubprocessWorker enforcing state-truth on cancel/heartbeat (G1 / MF-03a)."""
-
-    def __init__(self, boundary: LinuxExecutionBoundary | None = None, profile: WorkerProfile | None = None):
-        super().__init__(boundary=boundary, profile=profile)
-        self._cancel_requested: set[str] = set()
-        self._cancel_errors: dict[str, str] = {}
-
-    def cancel(self, request_id: str, reason: str) -> None:
-        self._cancel_requested.add(request_id)
-        entry = self._running_pids.get(request_id)
-        if entry is None:
-            # No active OS PID registered; record cancellation intent only (do not claim EXITED).
-            return
-        if isinstance(entry, tuple):
-            pid, start_time_ns = entry
-        else:
-            pid, start_time_ns = entry, None
-        if start_time_ns is None:
-            msg = f"Refusing to signal PID {pid}: starttime identity is unverified"
-            self._cancel_errors[request_id] = msg
-            raise PermissionError(msg)
-        try:
-            current_start_ns = LinuxExecutionBoundary._proc_start_time_ns(pid)
-        except PermissionError as exc:
-            msg = f"Refusing to signal PID {pid}: starttime identity is unverified: {exc}"
-            self._cancel_errors[request_id] = msg
-            raise PermissionError(msg) from exc
-        if current_start_ns is None:
-            self._cancel_errors.pop(request_id, None)
-            self._cancelled_requests.add(request_id)
-            return
-        if current_start_ns != start_time_ns:
-            msg = f"Refusing to signal PID {pid}: starttime mismatch (PID reuse detected)"
-            self._cancel_errors[request_id] = msg
-            raise PermissionError(msg)
-        sig = getattr(signal, "SIGKILL", getattr(signal, "SIGTERM", 9))
-        try:
-            is_leader = hasattr(os, "killpg") and hasattr(os, "getpgid") and os.getpgid(pid) == pid
-            if is_leader:
-                try:
-                    os.killpg(pid, sig)
-                except ProcessLookupError:
-                    if not _is_pid_confirmed_absent(pid):
-                        os.kill(pid, sig)
-            else:
-                os.kill(pid, sig)
-        except ProcessLookupError:
-            pass
-        except OSError as exc:
-            msg = f"failed to signal PID {pid}: {exc}"
-            self._cancel_errors[request_id] = msg
-            raise BoundaryUnavailable(msg) from exc
-        for _ in range(20):
-            if _is_pid_confirmed_absent(pid):
-                self._cancel_errors.pop(request_id, None)
-                self._cancelled_requests.add(request_id)
-                return
-            time.sleep(0.01)
-        self._cancel_errors[request_id] = f"PID {pid} still alive or unverified after signal"
-
-    def heartbeat(self, request_id: str) -> WorkerHealth:
-        if request_id in self._cancel_errors:
-            return WorkerHealth.UNRESPONSIVE
-        entry = self._running_pids.get(request_id)
-        if entry is None:
-            if request_id in self._cancelled_requests:
-                return WorkerHealth.EXITED
-            return WorkerHealth.ALIVE
-        if isinstance(entry, tuple):
-            pid, start_time_ns = entry
-        else:
-            pid, start_time_ns = entry, None
-        if start_time_ns is not None:
-            try:
-                current_start_ns = LinuxExecutionBoundary._proc_start_time_ns(pid)
-                if current_start_ns is None or current_start_ns != start_time_ns:
-                    return WorkerHealth.EXITED
-            except PermissionError:
-                return WorkerHealth.UNRESPONSIVE
-            except Exception:
-                return WorkerHealth.UNRESPONSIVE
-            if _is_pid_confirmed_absent(pid):
-                return WorkerHealth.EXITED
-            return WorkerHealth.ALIVE
-        return WorkerHealth.UNRESPONSIVE
+# X1 E-RUN-2 fixed SubprocessWorker.cancel/heartbeat directly in 20-RUNTIME/sclass_runtime_v6_0_1.py.
+# Keep GuardedSubprocessWorker as a thin alias for backwards compatibility.
+GuardedSubprocessWorker = SubprocessWorker
 
 
 class WorkerHarness(ABC, WorkerContract):

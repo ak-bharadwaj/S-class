@@ -91,7 +91,7 @@ MUTANTS: Tuple[RevertMutant, ...] = (
     ),
     RevertMutant(
         "PRG-RM05",
-        "src/sclass/workers/harness.py",
+        "20-RUNTIME/sclass_runtime_v6_0_1.py",
         "    def cancel(self, request_id: str, reason: str) -> None:\n"
         "        self._cancel_requested.add(request_id)\n"
         "        entry = self._running_pids.get(request_id)",
@@ -99,7 +99,7 @@ MUTANTS: Tuple[RevertMutant, ...] = (
         "        self._cancelled_requests.add(request_id)\n"
         "        entry = self._running_pids.get(request_id)",
         "tests/remediation/test_pr_g_state_truth_and_gate.py::test_g1_guarded_subprocess_worker_unverified_starttime_not_exited",
-        "Re-introduce premature _cancelled_requests mutation in GuardedSubprocessWorker.cancel",
+        "Re-introduce premature _cancelled_requests mutation in SubprocessWorker.cancel (E-RUN-2)",
     ),
     RevertMutant(
         "PRG-RM06",
