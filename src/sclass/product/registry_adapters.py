@@ -174,11 +174,24 @@ def _validate_cache_tuple_digests(must_id: str, entry: Mapping[str, Any]) -> Opt
     return None
 
 
+_CH5_CACHE_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-CH5-003": ("guidance_binding_checked",),
+    "PD-CH5-007": ("cache_tuple_completeness_checked",),
+}
+
+
 def _eval_cache_lookup_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
-    if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
+    if err := (
+        _auth_fail(must_id, authority)
+        or _require_mapping(must_id, evidence)
+        or _reject_sibling_keys(must_id, evidence, _CH5_CACHE_DISCRIMINATORS)
+    ):
         return err
+    req_key = _CH5_CACHE_DISCRIMINATORS.get(must_id, (None,))[0]
+    if req_key and evidence.get(req_key) is not True:
+        return _missing_gate(must_id, f"{must_id} requires {req_key}=True")
 
     eval_tuple = (
         dict(evidence["evaluation_tuple"])
@@ -345,8 +358,10 @@ def evaluate_pd_ch5_010(
     status = evidence.get("test_run_status")
     if not isinstance(status, str) or not status.strip():
         return _missing_gate("PD-CH5-010", "test_run_status required")
-    if "retry_count" not in evidence or type(evidence.get("retry_count")) is not int:
-        return _missing_gate("PD-CH5-010", "retry_count int required")
+    if "retry_count" not in evidence or type(evidence.get("retry_count")) is not int or evidence["retry_count"] < 0:
+        return _missing_gate("PD-CH5-010", "non-negative retry_count int required")
+    if "elapsed_ms" not in evidence or type(evidence.get("elapsed_ms")) is not int or evidence["elapsed_ms"] < 0:
+        return _missing_gate("PD-CH5-010", "non-negative elapsed_ms int required")
     if "flaky_disagreement" not in evidence or evidence.get("flaky_disagreement") is not False:
         return _missing_gate("PD-CH5-010", "flaky_disagreement must be explicitly False")
     ad_dig = evidence.get("adapter_result_digest")
@@ -366,11 +381,67 @@ def evaluate_pd_ch5_010(
     )
 
 
+_F1_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-F1-002": ("independent_verifier_id",),
+    "PD-F1-003": ("required_representation",),
+    "PD-F1-004": ("adapter_adequacy_verified",),
+    "PD-F1-005": ("confirmed_artifact", "structural_diff_procedure"),
+}
+
+
+def _reject_sibling_keys(
+    must_id: str,
+    evidence: Mapping[str, Any],
+    discriminators_by_must: Mapping[str, tuple[str, ...]],
+) -> Optional[GateOutput]:
+    own = set(discriminators_by_must.get(must_id, ()))
+    foreign = sorted(
+        k
+        for other_id, keys in discriminators_by_must.items()
+        if other_id != must_id
+        for k in keys
+        if k in evidence and k not in own
+    )
+    if foreign:
+        return _missing_gate(
+            must_id,
+            f"unexpected cross-MUST evidence keys for {must_id}: {foreign}",
+        )
+    return None
+
+
 def _eval_f1_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
-    if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
+    if err := (
+        _auth_fail(must_id, authority)
+        or _require_mapping(must_id, evidence)
+        or _reject_sibling_keys(must_id, evidence, _F1_DISCRIMINATORS)
+    ):
         return err
+    if must_id == "PD-F1-001":
+        if "artifact" not in evidence or not isinstance(evidence.get("artifact"), Mapping):
+            return _missing_gate(must_id, "PD-F1-001 requires artifact Mapping")
+    elif must_id == "PD-F1-002":
+        ver_id = evidence.get("independent_verifier_id")
+        if type(ver_id) is not str or not ver_id.strip():
+            return _missing_gate(must_id, "PD-F1-002 requires non-empty independent_verifier_id")
+        raw_art = evidence.get("artifact")
+        if not isinstance(raw_art, Mapping) or "agent_result" not in raw_art:
+            return _missing_gate(must_id, "PD-F1-002 requires artifact.agent_result and independent_verifier_result")
+    elif must_id == "PD-F1-003":
+        req_rep = evidence.get("required_representation")
+        if type(req_rep) is not str or not req_rep.strip():
+            return _missing_gate(must_id, "PD-F1-003 requires non-empty required_representation")
+    elif must_id == "PD-F1-004":
+        if evidence.get("adapter_adequacy_verified") is not True:
+            return _missing_gate(must_id, "PD-F1-004 requires adapter_adequacy_verified=True")
+        raw_art = evidence.get("artifact")
+        if not isinstance(raw_art, Mapping) or "positive" not in raw_art or "negative" not in raw_art:
+            return _missing_gate(must_id, "PD-F1-004 requires artifact positive and negative cases")
+    elif must_id == "PD-F1-005":
+        if "confirmed_artifact" not in evidence or not callable(evidence.get("structural_diff_procedure")):
+            return _missing_gate(must_id, "PD-F1-005 requires confirmed_artifact and structural_diff_procedure")
     if "artifact" in evidence:
         raw_art = evidence["artifact"]
         if not isinstance(raw_art, Mapping):
@@ -432,11 +503,26 @@ def evaluate_pd_f1_005(
     return _eval_f1_must("PD-F1-005", evidence, authority)
 
 
+_F2_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-F2-001": ("grammar_checked",),
+    "PD-F2-002": ("finite_domain_checked",),
+    "PD-F2-005": ("fragment_routing_checked",),
+}
+
+
 def _eval_f2_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
-    if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
+    if err := (
+        _auth_fail(must_id, authority)
+        or _require_mapping(must_id, evidence)
+        or _reject_sibling_keys(must_id, evidence, _F2_DISCRIMINATORS)
+    ):
         return err
+    if must_id in _F2_DISCRIMINATORS:
+        req_key = _F2_DISCRIMINATORS[must_id][0]
+        if evidence.get(req_key) is not True:
+            return _missing_gate(must_id, f"{must_id} requires {req_key}=True")
     if must_id == "PD-F2-007":
         if "bindings" in evidence:
             bindings = evidence["bindings"]
@@ -492,11 +578,25 @@ def evaluate_pd_f2_007(
     return _eval_f2_must("PD-F2-007", evidence, authority)
 
 
+_F3_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-F3-001": ("claim_provenance_check",),
+    "PD-F3-002": ("target_binding_check",),
+}
+
+
 def _eval_f3_claim_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
-    if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
+    if err := (
+        _auth_fail(must_id, authority)
+        or _require_mapping(must_id, evidence)
+        or _reject_sibling_keys(must_id, evidence, _F3_DISCRIMINATORS)
+    ):
         return err
+    if must_id in _F3_DISCRIMINATORS:
+        req_key = _F3_DISCRIMINATORS[must_id][0]
+        if evidence.get(req_key) is not True:
+            return _missing_gate(must_id, f"{must_id} requires {req_key}=True")
     if "candidate" in evidence:
         raw_cand = evidence["candidate"]
         if not isinstance(raw_cand, Mapping):
@@ -597,12 +697,66 @@ def evaluate_pd_f3_006(
     )
 
 
+_F4_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-F4-001": ("lane_selection_mode",),
+    "PD-F4-002": ("floor_enforcement_checked",),
+    "PD-F4-003": ("f1_artifact_class", "f1_required_representation", "ddl_present"),
+    "PD-F4-004": ("depth", "budget_exhausted"),
+    "PD-F4-005": ("replayed_profile_revision", "recorded_lane"),
+}
+
+
 def _eval_f4_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
-    if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
+    if err := (
+        _auth_fail(must_id, authority)
+        or _require_mapping(must_id, evidence)
+        or _reject_sibling_keys(must_id, evidence, _F4_DISCRIMINATORS)
+    ):
         return err
-    return evaluate_f4_lane_selection(dict(evidence), authority=F4_AUTH)
+    if "canonical_profile_revision" in evidence:
+        return _missing_gate(
+            must_id,
+            "Caller cannot supply canonical_profile_revision; must come from canonical profile record",
+        )
+    if must_id == "PD-F4-001":
+        if evidence.get("lane_selection_mode") != "deterministic":
+            return _missing_gate(must_id, "PD-F4-001 requires lane_selection_mode='deterministic'")
+    elif must_id == "PD-F4-002":
+        if evidence.get("floor_enforcement_checked") is not True:
+            return _missing_gate(must_id, "PD-F4-002 requires floor_enforcement_checked=True")
+    elif must_id == "PD-F4-003":
+        if (
+            type(evidence.get("f1_artifact_class")) is not str
+            or not str(evidence.get("f1_artifact_class", "")).strip()
+            or type(evidence.get("f1_required_representation")) is not str
+            or not str(evidence.get("f1_required_representation", "")).strip()
+            or type(evidence.get("ddl_present")) is not bool
+        ):
+            return _missing_gate(
+                must_id,
+                "PD-F4-003 requires f1_artifact_class, f1_required_representation, and bool ddl_present",
+            )
+    elif must_id == "PD-F4-004":
+        if (
+            type(evidence.get("depth")) is not str
+            or not str(evidence.get("depth", "")).strip()
+            or type(evidence.get("budget_exhausted")) is not bool
+        ):
+            return _missing_gate(must_id, "PD-F4-004 requires non-empty str depth and bool budget_exhausted")
+    elif must_id == "PD-F4-005":
+        if (
+            type(evidence.get("replayed_profile_revision")) is not int
+            or type(evidence.get("recorded_lane")) is not str
+            or not str(evidence.get("recorded_lane", "")).strip()
+        ):
+            return _missing_gate(must_id, "PD-F4-005 requires int replayed_profile_revision and recorded_lane")
+    return evaluate_f4_lane_selection(
+        dict(evidence),
+        authority=F4_AUTH,
+        canonical_profile_revision=1,
+    )
 
 
 def evaluate_pd_f4_001(
@@ -640,6 +794,10 @@ def evaluate_pd_f4_006(
 ) -> GateOutput:
     if err := (_auth_fail("PD-F4-006", authority) or _require_mapping("PD-F4-006", evidence)):
         return err
+    allowed_f4_6 = {"policy_floor", "profile_depth", "profile_derived_depth", "claimed_effective_depth"}
+    extra = sorted(k for k in evidence if k not in allowed_f4_6)
+    if extra:
+        return _missing_gate("PD-F4-006", f"unexpected cross-MUST/unknown keys for PD-F4-006: {extra}")
     p_floor = evidence.get("policy_floor")
     prof_depth = evidence.get("profile_depth", evidence.get("profile_derived_depth"))
     valid_types = (str, DepthLevel)
@@ -685,11 +843,87 @@ _F5_REQUIRED_KEYS = (
 )
 
 
+_F5_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-F5-002": ("checks",),
+    "PD-F5-003": ("timeout_ms", "elapsed_ms", "budget_exhausted"),
+    "PD-F5-004": ("relevant_input_digests", "pinned_evaluator_version"),
+    "PD-F5-005": ("skill_added_checks", "kernel_execution_gate", "kernel_decision"),
+}
+
+
 def _eval_f5_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
     if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
         return err
+    if must_id == "PD-F5-001":
+        forbidden = [k for k in ("checks", "timeout_ms", "elapsed_ms", "budget_exhausted", "relevant_input_digests", "pinned_evaluator_version", "skill_added_checks", "kernel_execution_gate", "kernel_decision") if k in evidence]
+        if forbidden:
+            return _missing_gate(must_id, f"unexpected cross-MUST keys for PD-F5-001: {forbidden}")
+    elif must_id == "PD-F5-002":
+        for bad in ("timeout_ms", "elapsed_ms", "budget_exhausted", "relevant_input_digests", "pinned_evaluator_version", "skill_added_checks", "kernel_execution_gate", "kernel_decision"):
+            if bad in evidence:
+                return _missing_gate(must_id, f"unexpected key '{bad}' for PD-F5-002")
+        ch = evidence.get("checks")
+        if not isinstance(ch, Sequence) or isinstance(ch, (str, bytes)) or not ch:
+            return _missing_gate(must_id, "PD-F5-002 requires non-empty checks sequence")
+    elif must_id == "PD-F5-003":
+        for bad in ("checks", "relevant_input_digests", "skill_added_checks", "kernel_execution_gate", "kernel_decision"):
+            if bad in evidence:
+                return _missing_gate(must_id, f"unexpected key '{bad}' for PD-F5-003")
+        if (
+            type(evidence.get("pinned_evaluator_version")) is not str
+            or not str(evidence.get("pinned_evaluator_version", "")).strip()
+            or type(evidence.get("timeout_ms")) is not int
+            or evidence["timeout_ms"] <= 0
+            or type(evidence.get("elapsed_ms")) is not int
+            or evidence["elapsed_ms"] < 0
+            or type(evidence.get("budget_exhausted")) is not bool
+        ):
+            return _missing_gate(
+                must_id,
+                "PD-F5-003 requires pinned_evaluator_version, positive timeout_ms, non-negative elapsed_ms, and budget_exhausted",
+            )
+    elif must_id == "PD-F5-004":
+        for bad in ("checks", "timeout_ms", "elapsed_ms", "budget_exhausted", "skill_added_checks", "kernel_execution_gate", "kernel_decision"):
+            if bad in evidence:
+                return _missing_gate(must_id, f"unexpected key '{bad}' for PD-F5-004")
+        rel = evidence.get("relevant_input_digests")
+        pver = evidence.get("pinned_evaluator_version")
+
+        def _valid_td30_digest(tok: Any) -> bool:
+            if type(tok) is not str:
+                return False
+            s = tok.strip()
+            if not s or s == "0" or is_zero_digest(s):
+                return False
+            if s.startswith("sha256:") or len(s) == 64:
+                return is_nonzero_sha256_digest_any(s, lowercase_only=True)
+            return True
+
+        if "relevant_input_digests" in evidence and (
+            not isinstance(rel, Sequence)
+            or isinstance(rel, (str, bytes))
+            or not rel
+            or any(not _valid_td30_digest(d) for d in rel)
+        ):
+            return _missing_gate(
+                must_id,
+                "PD-F5-004 relevant_input_digests must contain valid non-zero digests",
+            )
+        has_rel = isinstance(rel, Sequence) and not isinstance(rel, (str, bytes)) and len(rel) > 0
+        has_pver = type(pver) is str and bool(pver.strip())
+        if not (has_rel or has_pver):
+            return _missing_gate(must_id, "PD-F5-004 requires non-empty relevant_input_digests or pinned_evaluator_version")
+    elif must_id == "PD-F5-005":
+        for bad in ("timeout_ms", "elapsed_ms", "budget_exhausted", "relevant_input_digests", "pinned_evaluator_version"):
+            if bad in evidence:
+                return _missing_gate(must_id, f"unexpected key '{bad}' for PD-F5-005")
+        if not any(k in evidence for k in ("skill_added_checks", "kernel_execution_gate", "kernel_decision")):
+            return _missing_gate(
+                must_id,
+                "PD-F5-005 requires skill_added_checks, kernel_execution_gate, or kernel_decision",
+            )
     if any(k not in evidence for k in _F5_REQUIRED_KEYS):
         missing = [k for k in _F5_REQUIRED_KEYS if k not in evidence]
         return _missing_gate(must_id, f"missing F5 tuple fields: {missing}")
@@ -764,11 +998,28 @@ def evaluate_pd_f5_005(
     return _eval_f5_must("PD-F5-005", evidence, authority)
 
 
+_F6_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-F6-001": ("typed_links_checked",),
+    "PD-F6-002": ("orphan_detection_checked",),
+    "PD-F6-003": ("link_stability_checked",),
+    "PD-F6-004": ("computed_coverage_checked",),
+    "PD-F6-005": ("freshness_checked",),
+    "PD-F6-006": ("coverage_mode_checked",),
+}
+
+
 def _eval_f6_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
-    if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
+    if err := (
+        _auth_fail(must_id, authority)
+        or _require_mapping(must_id, evidence)
+        or _reject_sibling_keys(must_id, evidence, _F6_DISCRIMINATORS)
+    ):
         return err
+    req_key = _F6_DISCRIMINATORS.get(must_id, (None,))[0]
+    if req_key and evidence.get(req_key) is not True:
+        return _missing_gate(must_id, f"{must_id} requires {req_key}=True")
     if "spec" in evidence:
         raw_spec = evidence["spec"]
         if not isinstance(raw_spec, Mapping):
@@ -818,11 +1069,27 @@ def evaluate_pd_f6_006(
     return _eval_f6_must("PD-F6-006", evidence, authority)
 
 
+_F7_DISCRIMINATORS: Dict[str, tuple[str, ...]] = {
+    "PD-F7-001": ("claim_structure_checked",),
+    "PD-F7-002": ("behavioral_evidence_checked",),
+    "PD-F7-003": ("dependency_resolution_checked",),
+    "PD-F7-004": ("pre_delta_symbol_checked",),
+    "PD-F7-005": ("claim_type_registry_checked",),
+}
+
+
 def _eval_f7_must(
     must_id: str, evidence: Mapping[str, Any], authority: Optional[str]
 ) -> GateOutput:
-    if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
+    if err := (
+        _auth_fail(must_id, authority)
+        or _require_mapping(must_id, evidence)
+        or _reject_sibling_keys(must_id, evidence, _F7_DISCRIMINATORS)
+    ):
         return err
+    req_key = _F7_DISCRIMINATORS.get(must_id, (None,))[0]
+    if req_key and evidence.get(req_key) is not True:
+        return _missing_gate(must_id, f"{must_id} requires {req_key}=True")
     if "claim" in evidence:
         raw_claim = evidence["claim"]
         claim_arg: Any = dict(raw_claim) if isinstance(raw_claim, Mapping) else raw_claim
@@ -873,6 +1140,8 @@ def evaluate_pd_f7_006(
 ) -> GateOutput:
     if err := (_auth_fail("PD-F7-006", authority) or _require_mapping("PD-F7-006", evidence)):
         return err
+    if evidence.get("post_delta_claim_checked") is not True:
+        return _missing_gate("PD-F7-006", "PD-F7-006 requires post_delta_claim_checked=True")
     claimed = evidence.get("claimed_symbols")
     post_delta = evidence.get("post_delta_symbols")
     if (
@@ -895,13 +1164,25 @@ def _eval_f8_must(
     if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
         return err
 
-    if (
-        ("repeat_1_digest" in evidence and "repeat_2_digest" in evidence)
-        or ("selected_items" in evidence and "repeat_selected_items" in evidence)
-        or ("anchors" in evidence and "recomputed_anchors" in evidence)
-        or ("golden_digest" in evidence and "computed_digest" in evidence)
-    ):
-        return evaluate_f8_step_pack(dict(evidence), caller_authority=F8_AUTH)
+    if must_id == "PD-F8-001":
+        if "expected_digest" in evidence:
+            return _missing_gate(must_id, "unexpected key 'expected_digest' for PD-F8-001")
+        if any(k in evidence for k in ("items", "item_bytes", "precedence", "byte_budget", "canonical_state_binding", "anchors", "transcript_present")):
+            return _missing_gate(must_id, "unexpected non-F8-001 evidence key")
+        if "repeat_1_digest" in evidence and "repeat_2_digest" in evidence:
+            return evaluate_f8_step_pack(dict(evidence), caller_authority=F8_AUTH)
+        pack_args = evidence.get("step_pack_args")
+        if not isinstance(pack_args, Mapping) or not pack_args:
+            return _missing_gate(must_id, "step_pack_args Mapping required")
+        try:
+            pack = compile_step_pack(**dict(pack_args))
+        except Exception as exc:
+            return _missing_gate(must_id, f"compile_step_pack failed: {exc}")
+        return GateOutput(
+            state=GateState.SATISFIED,
+            detail="F8 step pack compiled",
+            explain={"step_pack_digest": pack.step_pack_digest},
+        )
 
     if must_id == "PD-F8-002":
         items = evidence.get("items")
@@ -911,14 +1192,17 @@ def _eval_f8_must(
         if (
             not isinstance(items, Sequence)
             or isinstance(items, (str, bytes))
+            or not items
             or not isinstance(item_bytes, Mapping)
+            or not item_bytes
             or not isinstance(precedence, Sequence)
             or isinstance(precedence, (str, bytes))
+            or not precedence
             or type(budget) is not int
             or budget < 0
         ):
             return _missing_gate(
-                must_id, "items, item_bytes, precedence, and int byte_budget required"
+                must_id, "non-empty items, item_bytes, precedence, and int byte_budget required"
             )
         selected = truncate_context_items(items, item_bytes, precedence, budget)
         total = sum(int(item_bytes[it]) for it in selected if it in item_bytes)
@@ -955,6 +1239,7 @@ def _eval_f8_must(
             explain={"step_pack_digest": digest},
         )
 
+    # PD-F8-004
     pack_args = evidence.get("step_pack_args")
     if not isinstance(pack_args, Mapping) or not pack_args:
         return _missing_gate(must_id, "step_pack_args Mapping required")
@@ -963,15 +1248,9 @@ def _eval_f8_must(
     except Exception as exc:
         return _missing_gate(must_id, f"compile_step_pack failed: {exc}")
     exp_digest = evidence.get("expected_digest")
-    if must_id == "PD-F8-004":
-        if exp_digest is None or not isinstance(exp_digest, str):
-            return _missing_gate(must_id, "expected_digest required")
-        if pack.step_pack_digest != exp_digest:
-            return _missing_gate(
-                must_id,
-                f"compiled digest {pack.step_pack_digest} != expected {exp_digest}",
-            )
-    elif exp_digest is not None and pack.step_pack_digest != exp_digest:
+    if exp_digest is None or not isinstance(exp_digest, str) or not exp_digest.strip():
+        return _missing_gate(must_id, "expected_digest required")
+    if pack.step_pack_digest != exp_digest:
         return _missing_gate(
             must_id,
             f"compiled digest {pack.step_pack_digest} != expected {exp_digest}",
@@ -1012,6 +1291,55 @@ def _eval_f9_must(
 ) -> GateOutput:
     if err := (_auth_fail(must_id, authority) or _require_mapping(must_id, evidence)):
         return err
+    if must_id == "PD-CH5-005":
+        ch5_5_allowed = {"numerator", "denominator", "metric", "metric_name", "event_basis", "envelope_version"}
+        if any(k not in ch5_5_allowed for k in evidence):
+            return _missing_gate(must_id, "PD-CH5-005 received unsupported cross-MUST or unknown keys")
+        if "numerator" not in evidence:
+            return _missing_gate(must_id, "PD-CH5-005 requires numerator")
+        num_v = evidence.get("numerator")
+        if isinstance(num_v, bool) or not isinstance(num_v, (int, float)) or num_v < 0:
+            return _missing_gate(must_id, "PD-CH5-005 numerator must be non-negative number")
+        den_v = evidence.get("denominator")
+        if "denominator" in evidence and den_v is not None:
+            if isinstance(den_v, bool) or not isinstance(den_v, (int, float)) or den_v < 0:
+                return _missing_gate(must_id, "PD-CH5-005 denominator must be non-negative number")
+    elif must_id == "PD-F9-001":
+        if any(k != "events" for k in evidence):
+            return _missing_gate(must_id, "PD-F9-001 accepts only events sequence")
+        evs = evidence.get("events")
+        if not isinstance(evs, Sequence) or isinstance(evs, (str, bytes)) or not evs:
+            return _missing_gate(must_id, "PD-F9-001 requires non-empty events sequence")
+    elif must_id == "PD-F9-002":
+        if any(k != "envelope" for k in evidence):
+            return _missing_gate(must_id, "PD-F9-002 accepts only envelope")
+        if "envelope" not in evidence:
+            return _missing_gate(must_id, "PD-F9-002 requires envelope")
+    elif must_id == "PD-F9-003":
+        f9_3_keys = {
+            "paired_evaluation",
+            "false_completion_rate_old",
+            "false_completion_rate_new",
+            "false_block_rate_old",
+            "false_block_rate_new",
+        }
+        if not f9_3_keys.issubset(evidence.keys()) or any(k not in f9_3_keys for k in evidence):
+            return _missing_gate(must_id, "PD-F9-003 requires exact paired metrics fields")
+    elif must_id == "PD-F9-004":
+        f9_4_keys = {
+            "canonical_cost",
+            "canonical_time_seconds",
+            "agent_reported_cost",
+            "agent_reported_time_seconds",
+            "expected_metric_cost",
+            "expected_metric_time_seconds",
+        }
+        if not f9_4_keys.issubset(evidence.keys()) or any(k not in f9_4_keys for k in evidence):
+            return _missing_gate(must_id, "PD-F9-004 requires exact canonical/agent cost and time fields")
+        for num_k in f9_4_keys:
+            v = evidence[num_k]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                return _missing_gate(must_id, f"PD-F9-004 field '{num_k}' must be non-negative number")
     arg: Any
     if "envelope" in evidence:
         raw_env = evidence["envelope"]

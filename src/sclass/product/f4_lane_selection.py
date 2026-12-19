@@ -290,6 +290,7 @@ def evaluate_f4_lane_selection(
     caller_authority: Optional[str] = None,
     *,
     authority: Optional[str] = None,
+    canonical_profile_revision: Optional[int] = None,
 ) -> GateOutput:
     """Evaluates lane selection gate conformance (PD-F4-001..PD-F4-006)."""
     effective_authority = authority if authority is not None else caller_authority
@@ -309,16 +310,57 @@ def evaluate_f4_lane_selection(
             failures=["MISSING[PD-F4-001]"],
         )
 
-    # 1. Escalation replay: canonical EngineeringProfile revision replay (PD-F4-005)
+    # 1. Always compute lane deterministically from canonical inputs; compare replay/recorded fields (PD-F4-005).
+    computed = compute_lane(payload)
+    pinned_rev = (
+        canonical_profile_revision
+        if canonical_profile_revision is not None
+        else payload.get("canonical_profile_revision")
+    )
     if "replayed_profile_revision" in payload:
-        rec_rev = payload.get("canonical_profile_revision")
         rep_rev = payload.get("replayed_profile_revision")
-        if rec_rev and rec_rev == rep_rev and "recorded_lane" in payload:
-            computed = Lane(payload["recorded_lane"])
-        else:
-            computed = compute_lane(payload)
-    else:
-        computed = compute_lane(payload)
+        if type(rep_rev) is not int or rep_rev <= 0:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-F4-005",
+                detail="replayed_profile_revision must be a positive int",
+                failures=["MISSING[PD-F4-005]"],
+            )
+        if pinned_rev is not None and (type(pinned_rev) is not int or rep_rev != pinned_rev):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-F4-005",
+                detail=f"Replayed profile revision {rep_rev} does not match canonical profile revision {pinned_rev}",
+                failures=["MISSING[PD-F4-005]"],
+            )
+        if "recorded_lane" in payload:
+            rec_lane_raw = payload.get("recorded_lane")
+            if not isinstance(rec_lane_raw, str) or not rec_lane_raw.strip():
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-F4-005",
+                    detail="recorded_lane must be a non-empty lane string",
+                    failures=["MISSING[PD-F4-005]"],
+                )
+            try:
+                recorded_lane = Lane(rec_lane_raw.upper())
+            except ValueError:
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-F4-005",
+                    detail=f"Unknown recorded lane: {rec_lane_raw}",
+                    failures=["MISSING[PD-F4-005]"],
+                )
+            if recorded_lane != computed:
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-F4-005",
+                    detail=(
+                        f"Recorded lane {recorded_lane.value} contradicts computed canonical lane "
+                        f"{computed.value}"
+                    ),
+                    failures=["MISSING[PD-F4-005]"],
+                )
 
     # 2. Check requested lane vs computed lane (PD-F4-002)
     requested_str = payload.get("requested_lane")
@@ -403,8 +445,8 @@ def evaluate_f4_lane_selection(
             "interruption_budget": budget.interruption_budget,
         },
     }
-    if "canonical_profile_revision" in payload:
-        explain["canonical_profile_revision"] = payload["canonical_profile_revision"]
+    if pinned_rev is not None:
+        explain["canonical_profile_revision"] = pinned_rev
     if "replayed_profile_revision" in payload:
         explain["replayed_profile_revision"] = payload["replayed_profile_revision"]
 

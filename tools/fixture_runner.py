@@ -475,7 +475,9 @@ def execute_binding(binding: FixtureBinding) -> Any:
         elif binding.fixture_id == "CH5-T18":
             fixture = {
                 "must_id": "PD-CH5-012",
+                "numerator": 10,
                 "denominator": 100,
+                "event_refs": ["E-01"],
                 "observation_window": {"start_event_ref": "E-01", "end_event_ref": "E-99"},
                 "unknown_telemetry_disclosure": "UNAVAILABLE",
                 "telemetry_status": "UNAVAILABLE",

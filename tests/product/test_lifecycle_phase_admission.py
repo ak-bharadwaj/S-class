@@ -142,13 +142,14 @@ def test_ch3_003_happy_path_confirmed():
 
 
 def test_ch3_003_happy_no_scope_change():
+    # Caller-supplied scope_changed=False cannot bypass PD-CH3-003.
     out = evaluate_pd_ch3_003_clarification_scope_entry(
         scope_changed=False,
         canonical_decision_recorded=False,
         human_confirmed=False,
         authority=AUTH,
     )
-    assert out.state == GateState.SATISFIED
+    assert out.state == GateState.MISSING
 
 
 def test_ch3_003_gaming_agent_claims_confirmation_no_human():
@@ -315,7 +316,9 @@ def test_evaluate_b4_c_gate_aggregate():
         "expected_anchor_digests": ["sha256:1"],
         "requirements": [{"id": "R1", "acceptance_links": ["t1"]}],
         "non_goals": ["ng1"],
-        "scope_changed": False,
+        "scope_changed": True,
+        "human_confirmed": True,
+        "canonical_decision_recorded": True,
         "tool_identity": "tool1",
         "qualification_recorded": True,
         "claimed_authoritative": True,

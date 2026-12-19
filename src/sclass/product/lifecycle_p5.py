@@ -42,6 +42,19 @@ def evaluate_pd_ch2_033_delta_sequence(
             detail="Caller lacks qualified evaluator authority",
         )
 
+    if isinstance(test_delta_seq, (list, tuple)) or isinstance(impl_delta_seq, (list, tuple)):
+        if (
+            not isinstance(test_delta_seq, (list, tuple))
+            or not isinstance(impl_delta_seq, (list, tuple))
+            or not test_delta_seq
+            or not impl_delta_seq
+        ):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-033",
+                detail="test_delta_seq and impl_delta_seq sequences must be non-empty",
+            )
+
     if impl_delta_seq <= test_delta_seq:
         return GateOutput(
             state=GateState.MISSING,
@@ -181,6 +194,7 @@ def evaluate_pd_ch2_036_adapter_qualification(
     adapter_digest: Optional[str] = None,
     category: Optional[str] = None,
     is_f10_qualified: bool = False,
+    phase: Optional[str] = None,
     authority: Optional[str] = None,
 ) -> GateOutput:
     """PD-CH2-036: Required test adapters MUST be qualified under F10."""
@@ -194,16 +208,27 @@ def evaluate_pd_ch2_036_adapter_qualification(
     if err := require_bool_field("PD-CH2-036", "is_f10_qualified", is_f10_qualified):
         return err
 
-    if qualified_adapters is not None:
-        in_registry = isinstance(adapter_name, str) and adapter_name in qualified_adapters
-    else:
-        from sclass.qualification.adapter_registry import is_adapter_qualified
-
-        in_registry = is_adapter_qualified(
-            adapter_name,
-            adapter_digest=adapter_digest,
-            category=category,
+    if phase != "P5":
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-036",
+            detail=f"PD-CH2-036 requires phase='P5', got {phase!r}",
         )
+
+    if qualified_adapters is not None:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-036",
+            detail="Caller override of qualified_adapters is forbidden; authority must come from qualified registry",
+        )
+
+    from sclass.qualification.adapter_registry import is_adapter_qualified
+
+    in_registry = is_adapter_qualified(
+        adapter_name,
+        adapter_digest=adapter_digest,
+        category=category,
+    )
 
     if not is_f10_qualified or not in_registry:
         return GateOutput(
@@ -360,6 +385,7 @@ def evaluate_p5_gate(
     r036 = evaluate_pd_ch2_036_adapter_qualification(
         adapter_name=manifest.get("adapter_name"),
         is_f10_qualified=(manifest.get("adapter_qualified") is True),
+        phase="P5",
         authority=authority,
     )
     if r036.state != GateState.SATISFIED:

@@ -411,7 +411,9 @@ def test_w4_scenario_pd_ch2_012():
     assert unauth != GateState.SATISFIED
     assert unauth.state in (GateState.MISSING, GateState.BLOCKED_ON_HUMAN)
 
-    auth = p0b.evaluate_pd_ch2_012_mandatory_floor_human_waiver(waiver_requested=False, authority=AUTH)
+    auth = p0b.evaluate_pd_ch2_012_mandatory_floor_human_waiver(
+        waiver_requested=True, has_authorized_waiver_path=True, authority=AUTH
+    )
     assert isinstance(auth, GateOutput)
     assert auth.state == GateState.SATISFIED
 
@@ -786,11 +788,11 @@ def test_w4_scenario_pd_ch2_036():
     assert unauth.state == GateState.MISSING
     assert unauth.must_id == "PD-CH2-036"
 
-    unqualified = p5.evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority=AUTH)
+    unqualified = p5.evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P5", authority=AUTH)
     assert unqualified.state == GateState.MISSING
 
     with use_test_only_qualified_registry():
-        auth = p5.evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority=AUTH)
+        auth = p5.evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P5", authority=AUTH)
     assert isinstance(auth, GateOutput)
     assert auth.state == GateState.SATISFIED
 
@@ -933,11 +935,11 @@ def test_w4_scenario_pd_ch2_042():
     assert unauth.state == GateState.MISSING
     assert unauth.must_id == "PD-CH2-042"
 
-    unqualified = p7.evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority=AUTH)
+    unqualified = p7.evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P7", authority=AUTH)
     assert unqualified.state == GateState.MISSING
 
     with use_test_only_qualified_registry():
-        auth = p7.evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority=AUTH)
+        auth = p7.evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P7", authority=AUTH)
     assert isinstance(auth, GateOutput)
     assert auth.state == GateState.SATISFIED
 

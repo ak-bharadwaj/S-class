@@ -92,6 +92,7 @@ def run_p5_fixtures(master_path: Path) -> List[P5FixtureExecution]:
             lambda: evaluate_pd_ch2_036_adapter_qualification(
                 adapter_name="unverified-custom",
                 is_f10_qualified=False,
+                phase="P5",
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),
             "Gaming: unqualified adapter -> MISSING[PD-CH2-036]",

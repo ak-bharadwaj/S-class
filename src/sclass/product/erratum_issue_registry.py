@@ -111,6 +111,13 @@ def evaluate_pd_ch10_013_open_issue_schema(
     issue_id = str(issue.get("id", "")).upper()
     status = str(issue.get("status", "")).upper()
 
+    if type(oi_008_owner_reviews_count) is not int or oi_008_owner_reviews_count < 0 or oi_008_owner_reviews_count > 2:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH10-013",
+            detail=f"oi_008_owner_reviews_count must be an integer in [0, 2], got {oi_008_owner_reviews_count!r}",
+        )
+
     if "OI-008" in issue_id and status == "CLOSED":
         if oi_008_owner_reviews_count < 2:
             return GateOutput(

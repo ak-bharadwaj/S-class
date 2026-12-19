@@ -16,6 +16,8 @@ from tools.closure.audit_completeness_v4 import audit_completeness_v4  # noqa: E
 from tools.closure.audit_duplicate_constants import audit_duplicate_constants  # noqa: E402
 from tools.closure.audit_import_dag import audit_import_dag  # noqa: E402
 from tools.closure.audit_schema_map import audit_schema_map  # noqa: E402
+from tools.cross_must_scan import scan_cross_must_aliasing  # noqa: E402
+from tools.public_gaming_scan import scan_public_gaming  # noqa: E402
 
 
 def run_closure_suite() -> int:
@@ -25,6 +27,8 @@ def run_closure_suite() -> int:
         ("schema_map", audit_schema_map()),
         ("duplicate_constants", audit_duplicate_constants()),
         ("bypass_symbols", audit_bypass_symbols()),
+        ("cross_must_scan", scan_cross_must_aliasing()),
+        ("public_gaming_scan", scan_public_gaming()),
     ]
     all_ok = True
     for name, res in checks:

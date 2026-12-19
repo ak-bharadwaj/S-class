@@ -1540,8 +1540,15 @@ def evaluate_pd_f2_006_f2_adapter_differential_match(
             )
         return GateOutput(GateState.SATISFIED, must_id="PD-F2-006", detail="Adapter correctly returned INCONCLUSIVE on budget exhaustion")
 
-    if adapter_outputs is None or reference_outputs is None:
-        return GateOutput(GateState.MISSING, must_id="PD-F2-006", detail="Omitted adapter or reference outputs")
+    if (
+        adapter_outputs is None
+        or reference_outputs is None
+        or not isinstance(adapter_outputs, (list, tuple))
+        or not isinstance(reference_outputs, (list, tuple))
+        or not adapter_outputs
+        or not reference_outputs
+    ):
+        return GateOutput(GateState.MISSING, must_id="PD-F2-006", detail="Omitted or empty adapter or reference outputs")
 
     if adapter_outputs != reference_outputs:
         return GateOutput(

@@ -384,12 +384,13 @@ def test_f10_006_gaming_contradiction_missing():
 
 
 def test_f10_006_non_critical_lane_satisfied():
+    # Caller-supplied is_critical_lane=False cannot bypass PD-F10-006.
     out = evaluate_pd_f10_006_independent_verification(
         is_critical_lane=False,
         qualified_independent_verifier=None,
         authority=AUTH,
     )
-    assert out.state == GateState.SATISFIED
+    assert out.state == GateState.MISSING
 
 
 def test_f10_006_no_authority():

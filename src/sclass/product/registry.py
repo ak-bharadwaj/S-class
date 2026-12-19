@@ -26,6 +26,7 @@ from typing import Any, Callable, Dict, Iterable, Mapping, Optional, Tuple
 
 from sclass.config.canonical import is_zero_digest
 from sclass.product.gate import GateOutput, GateState
+from sclass.product.registry_single_dict_keys import SINGLE_DICT_ALLOWED_KEYS
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.qualification.trust_keys import (
     SignatureBlock,
@@ -351,6 +352,11 @@ def evaluate(
         }
 
         if row["single_dict_param"]:
+            allowed_sd = SINGLE_DICT_ALLOWED_KEYS.get(must_id)
+            if allowed_sd is not None:
+                extra_keys = set(eval_evidence.keys()) - allowed_sd
+                if extra_keys:
+                    return _missing(must_id, f"unexpected evidence key: {sorted(extra_keys)}")
             param_name = row["pos_names"][0]
             ro_ev = MappingProxyType(eval_evidence)
             if "authority" in row["kw_names"] or "authority" in row["pos_names"]:

@@ -41,7 +41,7 @@ def evaluate_pd_ch2_013_requirement_coverage(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-013", "requirements", requirements, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-013", "requirements", requirements, allow_empty=False):
         return err
 
     for req in requirements:
@@ -74,7 +74,7 @@ def evaluate_pd_ch2_014_domain_invariants(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-014", "domain_entities", domain_entities, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-014", "domain_entities", domain_entities, allow_empty=False):
         return err
 
     for entity in domain_entities:
@@ -106,7 +106,7 @@ def evaluate_pd_ch2_015_architecture_provenance(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-015", "architecture_elements", architecture_elements, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-015", "architecture_elements", architecture_elements, allow_empty=False):
         return err
 
     for elem in architecture_elements:
@@ -149,7 +149,10 @@ def evaluate_pd_ch2_016_dependency_relationships(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-016", "material_dependencies", material_dependencies, allow_empty=True):
+    if err := (
+        require_sequence_field("PD-CH2-016", "material_dependencies", material_dependencies, allow_empty=False)
+        or require_sequence_field("PD-CH2-016", "represented_edges", represented_edges, allow_empty=False)
+    ):
         return err
 
     represented_set = {(src, dst) for src, dst in represented_edges}

@@ -21,9 +21,12 @@ DEFAULT_POLICY_CAPS: Dict[str, Dict[str, int]] = {
     "EXPANDED": {"max_task_count": 64, "max_task_units": 32, "max_total_units": 512},
 }
 
+PINNED_MIN_INDEX_COVERAGE: float = 0.8
+
 __all__ = [
     "QUALIFIED_EVALUATOR_BOUNDARY",
     "DEFAULT_POLICY_CAPS",
+    "PINNED_MIN_INDEX_COVERAGE",
     "evaluate_pd_ch2_056_discovery_completeness",
     "evaluate_pd_ch2_057_skill_depth_precedence",
     "evaluate_pd_ch2_029_task_caps",
@@ -68,6 +71,13 @@ def evaluate_pd_ch2_056_discovery_completeness(
             state=GateState.MISSING,
             must_id="PD-CH2-056",
             detail="Unresolvable target snapshot classified as MISSING",
+        )
+
+    if min_index_coverage < PINNED_MIN_INDEX_COVERAGE or min_index_coverage > 1.0:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-056",
+            detail=f"Caller min_index_coverage {min_index_coverage} violates pinned policy floor {PINNED_MIN_INDEX_COVERAGE}",
         )
 
     if index_coverage_ratio < min_index_coverage:
@@ -157,7 +167,21 @@ def evaluate_pd_ch2_029_task_caps(
             detail="lane_type must be str and task_units/task_count must be exact ints",
         )
 
-    caps = custom_caps or DEFAULT_POLICY_CAPS
+    if custom_caps is not None:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-029",
+            detail="Caller custom_caps override is forbidden; caps must come from pinned DEFAULT_POLICY_CAPS",
+        )
+
+    if task_units <= 0 or task_count <= 0:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-029",
+            detail=f"task_units ({task_units}) and task_count ({task_count}) must be positive integers",
+        )
+
+    caps = DEFAULT_POLICY_CAPS
     if lane_type.upper() not in caps:
         return GateOutput(
             state=GateState.MISSING,
@@ -248,7 +272,7 @@ def evaluate_pd_ch2_032_write_set_overlap(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if err := require_sequence_field("PD-CH2-032", "tasks", tasks, allow_empty=True):
+    if err := require_sequence_field("PD-CH2-032", "tasks", tasks, allow_empty=False):
         return err
 
     for task in tasks:

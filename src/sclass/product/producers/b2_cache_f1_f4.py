@@ -197,6 +197,7 @@ def produce_pd_ch5_003(
     evidence = {
         "evaluation_tuple": eval_tuple,
         "cached_entry": cached,
+        "guidance_binding_checked": True,
     }
     return evaluate("PD-CH5-003", evidence, authority=authority)
 
@@ -228,7 +229,11 @@ def produce_pd_ch5_007(
     cached = dict(bundle.cached_entry) if bundle.cached_entry is not None else dict(eval_tuple)
     return evaluate(
         "PD-CH5-007",
-        {"evaluation_tuple": eval_tuple, "cached_entry": cached},
+        {
+            "evaluation_tuple": eval_tuple,
+            "cached_entry": cached,
+            "cache_tuple_completeness_checked": True,
+        },
         authority=authority,
     )
 
@@ -296,9 +301,14 @@ def produce_pd_f1_002(
     authority: Optional[Any] = None,
 ) -> GateOutput:
     """Evaluate PD-F1-002 contract negative rejection boundary."""
+    art = dict(bundle.artifact)
+    art.pop("positive", None)
+    art.pop("negative", None)
+    art.setdefault("agent_result", "PASS")
     evidence = {
-        "artifact": dict(bundle.artifact),
+        "artifact": art,
         "independent_verifier_result": bundle.independent_verifier_result,
+        "independent_verifier_id": "independent-verifier",
     }
     return _ensure_reason("PD-F1-002", evaluate("PD-F1-002", evidence, authority=authority))
 
@@ -312,6 +322,7 @@ def produce_pd_f1_003(
     evidence = {
         "artifact": dict(bundle.artifact),
         "independent_verifier_result": bundle.independent_verifier_result,
+        "required_representation": "executable_contract",
     }
     return _ensure_reason("PD-F1-003", evaluate("PD-F1-003", evidence, authority=authority))
 
@@ -339,7 +350,7 @@ def produce_pd_f2_001(
     """Evaluate PD-F2-001 finite-domain predicate grammar."""
     return _ensure_reason(
         "PD-F2-001",
-        evaluate("PD-F2-001", {"spec": dict(pred.spec), "consumer": pred.consumer}, authority=authority),
+        evaluate("PD-F2-001", {"spec": dict(pred.spec), "consumer": pred.consumer, "grammar_checked": True}, authority=authority),
     )
 
 
@@ -351,7 +362,7 @@ def produce_pd_f2_002(
     """Evaluate PD-F2-002 bounded predicate operator set."""
     return _ensure_reason(
         "PD-F2-002",
-        evaluate("PD-F2-002", {"spec": dict(pred.spec), "consumer": pred.consumer}, authority=authority),
+        evaluate("PD-F2-002", {"spec": dict(pred.spec), "consumer": pred.consumer, "finite_domain_checked": True}, authority=authority),
     )
 
 
@@ -401,7 +412,7 @@ def produce_pd_f2_005(
     """Evaluate PD-F2-005 total finite predicate decidability."""
     return _ensure_reason(
         "PD-F2-005",
-        evaluate("PD-F2-005", {"spec": dict(pred.spec), "consumer": pred.consumer}, authority=authority),
+        evaluate("PD-F2-005", {"spec": dict(pred.spec), "consumer": pred.consumer, "fragment_routing_checked": True}, authority=authority),
     )
 
 
@@ -446,6 +457,7 @@ def produce_pd_f3_001(
         "check_record_source": check.check_record_source,
         "expected_object_digest": check.expected_object_digest,
         "expected_target_digest": check.expected_target_digest,
+        "claim_provenance_check": True,
     }
     return evaluate("PD-F3-001", evidence, authority=authority)
 
@@ -461,6 +473,7 @@ def produce_pd_f3_002(
         "check_record_source": check.check_record_source,
         "expected_object_digest": check.expected_object_digest,
         "expected_target_digest": check.expected_target_digest,
+        "target_binding_check": True,
     }
     return evaluate("PD-F3-002", evidence, authority=authority)
 

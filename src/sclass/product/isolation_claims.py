@@ -55,13 +55,15 @@ def evaluate_pd_ch4_010_test_input_write_isolation(
     if (
         not isinstance(implementation_write_paths, Sequence)
         or isinstance(implementation_write_paths, (str, bytes, Mapping))
+        or not implementation_write_paths
         or not isinstance(test_input_paths, Sequence)
         or isinstance(test_input_paths, (str, bytes, Mapping))
+        or not test_input_paths
     ):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH4-010",
-            detail="Write paths and test input paths must be path sequences (not str/Mapping)",
+            detail="Write paths and test input paths must be non-empty path sequences (not str/Mapping)",
         )
 
     overlap = set(implementation_write_paths) & set(test_input_paths)
@@ -103,13 +105,15 @@ def evaluate_pd_ch4_014_authorized_delta_scope(
     if (
         not isinstance(observed_delta_paths, Sequence)
         or isinstance(observed_delta_paths, (str, bytes))
+        or not observed_delta_paths
         or not isinstance(authorized_write_paths, Sequence)
         or isinstance(authorized_write_paths, (str, bytes))
+        or not authorized_write_paths
     ):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH4-014",
-            detail="observed_delta_paths and authorized_write_paths must be path sequences",
+            detail="observed_delta_paths and authorized_write_paths must be non-empty path sequences",
         )
 
     unauthorized = set(observed_delta_paths) - set(authorized_write_paths)

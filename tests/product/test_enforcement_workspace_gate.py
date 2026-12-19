@@ -60,13 +60,14 @@ class TestPDCH8008PreventionBoundary:
         assert res.state == GateState.SATISFIED
 
     def test_no_prevention_claimed(self):
+        # Caller-supplied prevention_claimed=False cannot bypass PD-CH8-008.
         res = evaluate_pd_ch8_008_prevention_boundary(
             prevention_claimed=False,
             inside_qualified_enforcement_boundary=False,
             is_native_ide_activity=False,
             authority=AUTH,
         )
-        assert res.state == GateState.SATISFIED
+        assert res.state == GateState.MISSING
 
 
 class TestPDCH8009WorkspacePromotion:

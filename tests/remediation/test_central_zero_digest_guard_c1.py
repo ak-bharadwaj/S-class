@@ -60,7 +60,12 @@ def _happy_p0a_payload() -> Dict[str, Any]:
             "missing_dimension": False,
         },
         "PD-CH2-003": {"earlier_phase_status": {"P0": "VALID"}},
-        "PD-CH2-005": {"skipped_phases": []},
+        "PD-CH2-005": {
+            "skipped_phases": ["P2"],
+            "applicability_declarations": {
+                "P2": {"evaluator_checkable": True, "skip_reason": "SPIKE_RESEARCH_NO_FORMAL_SPEC"}
+            },
+        },
         "PD-CH2-006": {
             "defect_found_in": "P6",
             "earliest_affected_phase": "P2",

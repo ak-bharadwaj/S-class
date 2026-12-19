@@ -120,8 +120,12 @@ def evaluate_pd_ch1_001_control_plane_thesis(
                 detail=f"Component declared with forbidden role: '{norm_role}'",
             )
 
-    if responsibilities is None or not isinstance(responsibilities, (list, tuple, set, frozenset)):
-        return GateOutput(GateState.MISSING, must_id="PD-CH1-001", detail="Missing or invalid responsibilities structure")
+    if (
+        responsibilities is None
+        or not isinstance(responsibilities, (list, tuple, set, frozenset))
+        or not responsibilities
+    ):
+        return GateOutput(GateState.MISSING, must_id="PD-CH1-001", detail="Missing or empty responsibilities structure")
 
     for r in responsibilities:
         norm_r = str(r).strip().lower()

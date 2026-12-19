@@ -809,7 +809,34 @@ def _evaluate_ch5_012(
             detail=f"Malformed outcome metric payload: expected Mapping, got {type(data).__name__}",
         )
 
-    # 1. Validate denominator: must be present, positive numeric, not bool
+    # 1. Validate numerator, event_refs, and denominator: all required
+    if "numerator" not in data:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH5-012",
+            detail="Outcome metric missing required numerator",
+        )
+    num = data.get("numerator")
+    if num is None or isinstance(num, bool) or not isinstance(num, (int, float)) or math.isnan(num) or num < 0:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH5-012",
+            detail="Outcome metric numerator must be a non-negative number",
+        )
+    if "event_refs" not in data:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH5-012",
+            detail="Outcome metric missing required event_refs",
+        )
+    ev_refs = data.get("event_refs")
+    if not isinstance(ev_refs, (list, tuple)) or not ev_refs:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH5-012",
+            detail="Outcome metric event_refs must be a non-empty sequence",
+        )
+
     denom = data.get("denominator")
     if denom is None or isinstance(denom, bool):
         return GateOutput(

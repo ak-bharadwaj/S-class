@@ -184,18 +184,18 @@ def test_11_needs_engine_musts_missing_by_default_even_with_caller_boolean() -> 
 
 
 def test_lifecycle_p5_p7_reject_unregistered_and_allow_test_only_registry() -> None:
-    out5 = evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority="QUALIFIED_EVALUATOR")
+    out5 = evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P5", authority="QUALIFIED_EVALUATOR")
     assert out5.state == GateState.MISSING
     assert out5.must_id == "PD-CH2-036"
 
-    out7 = evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority="QUALIFIED_EVALUATOR")
+    out7 = evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P7", authority="QUALIFIED_EVALUATOR")
     assert out7.state == GateState.MISSING
     assert out7.must_id == "PD-CH2-042"
 
     with use_test_only_qualified_registry():
-        ok5 = evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority="QUALIFIED_EVALUATOR")
+        ok5 = evaluate_pd_ch2_036_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P5", authority="QUALIFIED_EVALUATOR")
         assert ok5.state == GateState.SATISFIED
-        ok7 = evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, authority="QUALIFIED_EVALUATOR")
+        ok7 = evaluate_pd_ch2_042_adapter_qualification("pytest-sclass", is_f10_qualified=True, phase="P7", authority="QUALIFIED_EVALUATOR")
         assert ok7.state == GateState.SATISFIED
 
 

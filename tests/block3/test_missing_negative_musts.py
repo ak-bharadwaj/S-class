@@ -476,7 +476,11 @@ def test_negative_pd_ch5_003() -> None:
     }
     changed = dict(base)
     changed["pinned_guidance"] = _sha256_hex("G2")
-    neg, twin = _twin_pair({"cached_entry": base, "evaluation_tuple": changed}, "evaluation_tuple", dict(base))
+    neg, twin = _twin_pair(
+        {"cached_entry": base, "evaluation_tuple": changed, "guidance_binding_checked": True},
+        "evaluation_tuple",
+        dict(base),
+    )
     _assert_negative_domain_failure(
         "PD-CH5-003", neg, twin_payload=twin, violated_field="evaluation_tuple",
         expected_reason="guidance mismatch", master_line="L3639",
@@ -679,7 +683,7 @@ def test_negative_pd_f10_005() -> None:
 
 def test_negative_pd_f2_001() -> None:
     bad_spec = dict(_PRED_OK, input_tokens=["IDENT(x)", "UNKNOWN_OP", "INTEGER(5)"], predicate="x @@ INVALID_TOKEN 5")
-    neg, twin = _twin_pair({"spec": bad_spec, "consumer": "p3_invariant"}, "spec", dict(_PRED_OK))
+    neg, twin = _twin_pair({"spec": bad_spec, "consumer": "p3_invariant", "grammar_checked": True}, "spec", dict(_PRED_OK))
     _assert_negative_domain_failure(
         "PD-F2-001", neg, twin_payload=twin, violated_field="spec",
         expected_reason="MISSING[PD-F2-001]", master_line="L373",
@@ -687,7 +691,7 @@ def test_negative_pd_f2_001() -> None:
 
 
 def test_negative_pd_f2_002() -> None:
-    neg, twin = _twin_pair({"spec": {"predicate": "x GREATER_THAN 1"}, "consumer": "p3_invariant"}, "spec", dict(_PRED_OK))
+    neg, twin = _twin_pair({"spec": {"predicate": "x GREATER_THAN 1"}, "consumer": "p3_invariant", "finite_domain_checked": True}, "spec", dict(_PRED_OK))
     _assert_negative_domain_failure(
         "PD-F2-002", neg, twin_payload=twin, violated_field="spec",
         expected_reason="MISSING[PD-F2-002]", master_line="L374",
@@ -719,7 +723,7 @@ def test_negative_pd_f2_004() -> None:
 
 
 def test_negative_pd_f2_005() -> None:
-    neg, twin = _twin_pair({"spec": {"predicate": "ALWAYS EVENTUALLY x EQUALS 1"}, "consumer": "p3_invariant"}, "spec", dict(_PRED_OK))
+    neg, twin = _twin_pair({"spec": {"predicate": "ALWAYS EVENTUALLY x EQUALS 1"}, "consumer": "p3_invariant", "fragment_routing_checked": True}, "spec", dict(_PRED_OK))
     _assert_negative_domain_failure(
         "PD-F2-005", neg, twin_payload=twin, violated_field="spec",
         expected_reason="BLOCKED_ON_HUMAN[PD-F2-005]", master_line="L377", needs_engine=True,
@@ -835,7 +839,7 @@ def test_negative_pd_f5_005() -> None:
 def test_negative_pd_f6_002() -> None:
     spec = dict(_F6_CHAIN_SPEC, orphan_nodes=["REQ-ORPHAN"])
     neg, twin = _twin_pair(
-        {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized"},
+        {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized", "orphan_detection_checked": True},
         "spec",
         dict(_F6_CHAIN_SPEC),
     )
@@ -848,7 +852,7 @@ def test_negative_pd_f6_002() -> None:
 def test_negative_pd_f6_003() -> None:
     spec = dict(_F6_CHAIN_SPEC, links=[])
     neg, twin = _twin_pair(
-        {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized"},
+        {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized", "link_stability_checked": True},
         "spec",
         dict(_F6_CHAIN_SPEC),
     )
@@ -866,7 +870,7 @@ def test_negative_pd_f6_006() -> None:
         "links": _F6_CHAIN_SPEC["links"][:3],
     }
     neg, twin = _twin_pair(
-        {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized"},
+        {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized", "coverage_mode_checked": True},
         "spec",
         dict(_F6_CHAIN_SPEC),
     )
