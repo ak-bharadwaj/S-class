@@ -100,7 +100,7 @@ def test_format_date_time_validation_enforced():
     for instant in valid_instants:
         sample = dict(base_release, evaluation_instant=instant)
         res = registry.validate(sample, "urn:sclass:v6.0.2:release-summary")
-        assert res.is_valid, f"Expected valid RFC 3339 date-time '{instant}' to pass: {res.errors}"
+        assert res.is_valid is True, f"Expected valid RFC 3339 date-time '{instant}' to pass: {res.errors}"
 
     # 2. Required negative tests:
     # a. No timezone offset
@@ -137,8 +137,8 @@ def test_format_date_time_validation_enforced():
     for instant in invalid_instants:
         sample = dict(base_release, evaluation_instant=instant)
         res = registry.validate(sample, "urn:sclass:v6.0.2:release-summary")
-        assert not res.is_valid, f"Expected invalid RFC 3339 date-time '{instant}' to fail validation"
-        assert any("evaluation_instant" in e or "date-time" in e for e in res.errors), (
+        assert res.is_valid is False, f"Expected invalid RFC 3339 date-time '{instant}' to fail validation"
+        assert any("evaluation_instant" in e or "date-time" in e for e in res.errors) is True, (
             f"Expected error for '{instant}' to mention evaluation_instant or date-time: {res.errors}"
         )
 
@@ -278,8 +278,8 @@ def test_invalid_schema_reference_returns_error():
     """Negative test: querying an unknown schema returns invalid result."""
     registry = get_registry()
     res = registry.validate({"foo": "bar"}, "urn:sclass:v6.0.2:nonexistent-schema")
-    assert not res.is_valid
-    assert any("Unknown schema reference" in e for e in res.errors)
+    assert res.is_valid is False
+    assert any("Unknown schema reference" in e for e in res.errors) is True
 
 
 # =============================================================================
@@ -316,7 +316,7 @@ def test_common_phase_artifact_positive():
     }
     art_dict = _build_valid_artifact_envelope("ChangeSurfaceAnalysis", valid_payload)
     res = validate_artifact(art_dict)
-    assert res.is_valid, f"Validation failed: {res.errors}"
+    assert res.is_valid is True, f"Validation failed: {res.errors}"
 
 
 def test_common_phase_artifact_missing_required_fields():
@@ -335,8 +335,8 @@ def test_common_phase_artifact_missing_required_fields():
         bad_art = copy.deepcopy(art_dict)
         del bad_art[required_prop]
         res = validate_artifact(bad_art, check_digest=False)
-        assert not res.is_valid, f"Expected failure when missing {required_prop}"
-        assert any(required_prop in e for e in res.errors)
+        assert res.is_valid is False, f"Expected failure when missing {required_prop}"
+        assert any(required_prop in e for e in res.errors) is True
 
 
 def test_common_phase_artifact_invalid_types():
@@ -355,15 +355,15 @@ def test_common_phase_artifact_invalid_types():
     bad_art = copy.deepcopy(art_dict)
     bad_art["objective_revision"] = "not-an-int"
     res = validate_artifact(bad_art, check_digest=False)
-    assert not res.is_valid
-    assert any("objective_revision" in e or "integer" in e for e in res.errors)
+    assert res.is_valid is False
+    assert any("objective_revision" in e or "integer" in e for e in res.errors) is True
 
     # invalid enum
     bad_art2 = copy.deepcopy(art_dict)
     bad_art2["phase"] = "P99_INVALID"
     res2 = validate_artifact(bad_art2, check_digest=False)
-    assert not res2.is_valid
-    assert any("phase" in e or "P99_INVALID" in e for e in res2.errors)
+    assert res2.is_valid is False
+    assert any("phase" in e or "P99_INVALID" in e for e in res2.errors) is True
 
 
 def test_common_phase_artifact_strict_unknown_fields_rejection():
@@ -381,8 +381,8 @@ def test_common_phase_artifact_strict_unknown_fields_rejection():
     # Agent attempts to sneak in an undeclared trust or self-qualification field
     art_dict["self_asserted_trust"] = "UNCONDITIONAL"
     res = validate_artifact(art_dict, check_digest=False)
-    assert not res.is_valid
-    assert any("self_asserted_trust" in e for e in res.errors)
+    assert res.is_valid is False
+    assert any("self_asserted_trust" in e for e in res.errors) is True
 
 
 def test_common_phase_artifact_digest_mismatch_fails():
@@ -399,8 +399,8 @@ def test_common_phase_artifact_digest_mismatch_fails():
     # Tamper with task_ref without updating content_digest
     art_dict["task_ref"] = "TASK-TAMPERED-999"
     res = validate_artifact(art_dict, check_digest=True)
-    assert not res.is_valid
-    assert any("content_digest mismatch" in e for e in res.errors)
+    assert res.is_valid is False
+    assert any("content_digest mismatch" in e for e in res.errors) is True
 
 
 # =============================================================================
@@ -513,7 +513,7 @@ def test_all_9_payload_schemas_positive(payload_type: str, valid_payload: Dict[s
     """Positive test: each of the 9 Appendix A payload types passes validation in CommonPhaseArtifact."""
     art_dict = _build_valid_artifact_envelope(payload_type, valid_payload)
     res = validate_artifact(art_dict)
-    assert res.is_valid, f"{payload_type} validation failed: {res.errors}"
+    assert res.is_valid is True, f"{payload_type} validation failed: {res.errors}"
 
 
 @pytest.mark.parametrize("payload_type, valid_payload", list(PAYLOAD_FIXTURES.items()))
@@ -524,8 +524,8 @@ def test_all_9_payload_schemas_negative_unknown_field(payload_type: str, valid_p
 
     art_dict = _build_valid_artifact_envelope(payload_type, bad_payload)
     res = validate_artifact(art_dict, check_digest=False)
-    assert not res.is_valid, f"{payload_type} unexpectedly passed with undeclared field"
-    assert any("undeclared_injected_field" in e for e in res.errors)
+    assert res.is_valid is False, f"{payload_type} unexpectedly passed with undeclared field"
+    assert any("undeclared_injected_field" in e for e in res.errors) is True
 
 
 # =============================================================================

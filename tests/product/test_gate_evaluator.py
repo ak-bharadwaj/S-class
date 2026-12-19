@@ -352,11 +352,11 @@ def test_f5_t7_triggering_record_carries_no_evaluation_instant() -> None:
 def test_frozen_kernel_authorization_state_enum_members_present() -> None:
     """Guard test: validates named frozen kernel enum and members exist verbatim in sclass_semantics_v6_0_1."""
     import sclass_semantics_v6_0_1 as sem
-    assert hasattr(sem, "AuthorizationState"), "Frozen kernel AuthorizationState enum is missing"
+    assert hasattr(sem, "AuthorizationState") is True, "Frozen kernel AuthorizationState enum is missing"
     AuthState = getattr(sem, "AuthorizationState")
-    assert hasattr(AuthState, "ALLOW"), "AuthorizationState.ALLOW is missing"
-    assert hasattr(AuthState, "DENY"), "AuthorizationState.DENY is missing"
-    assert not hasattr(AuthState, "DENIED"), "AuthorizationState.DENIED must not exist in frozen kernel"
+    assert hasattr(AuthState, "ALLOW") is True, "AuthorizationState.ALLOW is missing"
+    assert hasattr(AuthState, "DENY") is True, "AuthorizationState.DENY is missing"
+    assert hasattr(AuthState, "DENIED") is False, "AuthorizationState.DENIED must not exist in frozen kernel"
 
 
 def test_caller_authority_omitted_returns_missing() -> None:

@@ -656,7 +656,7 @@ def test_tampered_spec_integrity_fails_guard():
 def test_table1_accounts_for_all_monitored_files():
     """Verify Table 1 has zero unapproved DIFFERS entries (every file is MATCH or has an authorized errata row)."""
     table1_path = ROOT / "governance" / "BASELINE-HASHES.txt"
-    assert table1_path.exists(), "BASELINE-HASHES.txt missing"
+    assert table1_path.exists() is True, "BASELINE-HASHES.txt missing"
     content = table1_path.read_text(encoding="utf-8")
 
     in_table1 = False
@@ -686,7 +686,7 @@ def test_table1_accounts_for_all_monitored_files():
                 if not has_errata:
                     unaccounted_differs.append(f)
 
-    assert not unaccounted_differs, (
+    assert unaccounted_differs == [], (
         f"INTEGRITY VIOLATION: Unaccounted DIFFERS rows in Table 1: {unaccounted_differs}. "
         f"Every differing file must have an authorized errata row."
     )

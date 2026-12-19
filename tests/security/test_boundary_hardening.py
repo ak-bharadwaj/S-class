@@ -122,7 +122,7 @@ def test_shipped_modules_never_import_from_tests():
             check=True,
         )
         wheels = list(dist_dir.glob("*.whl"))
-        assert wheels, "No wheel built"
+        assert len(wheels) >= 1, "No wheel built"
         with zipfile.ZipFile(wheels[0]) as z:
             for member in z.namelist():
                 if member.endswith(".py"):
@@ -140,15 +140,15 @@ def test_shipped_modules_never_import_from_tests():
                             if node.module and (node.module == "tests" or node.module.startswith("tests.")):
                                 violations.append((f"wheel:{member}", node.lineno, node.module))
 
-    assert not violations, f"SECURITY VIOLATION: Shipped code imports from tests/: {violations}"
+    assert violations == [], f"SECURITY VIOLATION: Shipped code imports from tests/: {violations}"
 
 
 def test_linux_execution_boundary_has_no_run_for_test(tmp_path):
     """F1 (a): LinuxExecutionBoundary must have no run_for_test method."""
     from sclass_runtime_v6_0_1 import LinuxExecutionBoundary
     b = LinuxExecutionBoundary(str(tmp_path), require_sandbox=False)
-    assert not hasattr(b, "run_for_test")
-    assert not hasattr(LinuxExecutionBoundary, "run_for_test")
+    assert hasattr(b, "run_for_test") is False
+    assert hasattr(LinuxExecutionBoundary, "run_for_test") is False
 
 
 def test_production_boundary_rejects_test_only_attestor_at_preflight(tmp_path):
@@ -976,9 +976,8 @@ def test_m3_protected_pin_file_permissions_and_ownership(tmp_path, monkeypatch, 
     target_pin_path = None
 
     if case.startswith("0") or case == "wrong_owner":
-        monkeypatch.setattr("sclass_runtime_v6_0_1.sys.platform", "linux")
-        monkeypatch.setattr("sclass_runtime_v6_0_1.os.getuid", lambda: 1000, raising=False)
-        monkeypatch.setattr("os.getuid", lambda: 1000, raising=False)
+        monkeypatch.setattr(sys, "platform", "linux")
+        monkeypatch.setattr(os, "getuid", lambda: 1000, raising=False)
 
     if case.startswith("0"):
         mode_val = int(case, 8)
@@ -999,7 +998,6 @@ def test_m3_protected_pin_file_permissions_and_ownership(tmp_path, monkeypatch, 
                 st.st_atime, st.st_mtime, st.st_ctime
             ))
         monkeypatch.setattr(os, "fstat", fake_fstat)
-        monkeypatch.setattr("sclass_runtime_v6_0_1.os.fstat", fake_fstat)
         orig_lstat = os.lstat
         def fake_lstat(path, *args, **kwargs):
             st = orig_lstat(path, *args, **kwargs)
@@ -1012,7 +1010,6 @@ def test_m3_protected_pin_file_permissions_and_ownership(tmp_path, monkeypatch, 
                 ))
             return st
         monkeypatch.setattr(os, "lstat", fake_lstat)
-        monkeypatch.setattr("sclass_runtime_v6_0_1.os.lstat", fake_lstat)
         target_pin_path = pin_file
 
     elif case == "symlink":
@@ -1035,7 +1032,6 @@ def test_m3_protected_pin_file_permissions_and_ownership(tmp_path, monkeypatch, 
                     ))
                 return st
             monkeypatch.setattr(os, "lstat", fake_symlink_lstat)
-            monkeypatch.setattr("sclass_runtime_v6_0_1.os.lstat", fake_symlink_lstat)
             monkeypatch.setattr(Path, "is_symlink", lambda self: str(self) == str(symlink_file))
         target_pin_path = symlink_file
 
@@ -1057,7 +1053,6 @@ def test_m3_protected_pin_file_permissions_and_ownership(tmp_path, monkeypatch, 
                 ))
             return st
         monkeypatch.setattr(os, "lstat", fake_lstat)
-        monkeypatch.setattr("sclass_runtime_v6_0_1.os.lstat", fake_lstat)
 
         orig_stat = os.stat
         def fake_stat(path, *args, **kwargs):
@@ -1070,7 +1065,6 @@ def test_m3_protected_pin_file_permissions_and_ownership(tmp_path, monkeypatch, 
                 ))
             return st
         monkeypatch.setattr(os, "stat", fake_stat)
-        monkeypatch.setattr("sclass_runtime_v6_0_1.os.stat", fake_stat)
 
         orig_fstat = os.fstat
         def fake_fstat(fd, *args, **kwargs):
@@ -1081,7 +1075,6 @@ def test_m3_protected_pin_file_permissions_and_ownership(tmp_path, monkeypatch, 
                 st.st_atime, st.st_mtime, st.st_ctime
             ))
         monkeypatch.setattr(os, "fstat", fake_fstat)
-        monkeypatch.setattr("sclass_runtime_v6_0_1.os.fstat", fake_fstat)
 
     elif case == "missing_file":
         target_pin_path = tmp_path / "non_existent_pins.json"

@@ -11,7 +11,7 @@ EXPECTED_SHA256 = "30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4
 EXPECTED_SIZE_BYTES = 699486
 
 def test_master_design_file_exists():
-    assert MASTER_DESIGN_PATH.exists(), f"Master design file missing at {MASTER_DESIGN_PATH}"
+    assert MASTER_DESIGN_PATH.is_file() is True, f"Master design file missing at {MASTER_DESIGN_PATH}"
 
 def test_master_design_size_bytes():
     assert MASTER_DESIGN_PATH.exists()

@@ -52,7 +52,7 @@ def test_empty_ledger_reconciliation_with_clean_report():
         ]
     }
     ok, errors = parse_and_reconcile_audit_report(mock_report, {}, Path("governance/VULN-LEDGER.json"))
-    assert ok, f"Expected reconciliation to pass with 0 findings, got: {errors}"
+    assert ok is True, f"Expected reconciliation to pass with 0 findings, got: {errors}"
 
 
 def test_negative_missing_ledger_fails():
@@ -223,9 +223,9 @@ def test_negative_stale_ledger_entry_fails():
     }
 
     ok, errors = parse_and_reconcile_audit_report(mock_report, ledger_entries, Path("governance/VULN-LEDGER.json"))
-    assert not ok, "Expected gate reconciliation to fail on stale ledger entry"
-    assert any("STALE LEDGER ENTRY" in e for e in errors), f"Expected 'STALE LEDGER ENTRY' in errors: {errors}"
-    assert any("CVE-2026-123817" in e for e in errors)
+    assert ok is False, "Expected gate reconciliation to fail on stale ledger entry"
+    assert any("STALE LEDGER ENTRY" in e for e in errors) is True, f"Expected 'STALE LEDGER ENTRY' in errors: {errors}"
+    assert any("CVE-2026-123817" in e for e in errors) is True
 
 
 def test_negative_fix_version_mismatch_fails():
@@ -262,8 +262,8 @@ def test_negative_fix_version_mismatch_fails():
     }
 
     ok, errors = parse_and_reconcile_audit_report(mock_report, ledger_entries, Path("governance/VULN-LEDGER.json"))
-    assert not ok, "Expected gate reconciliation to fail on fix-version mismatch"
-    assert any("FIX-VERSION MISMATCH" in e for e in errors), f"Expected 'FIX-VERSION MISMATCH' in errors: {errors}"
+    assert ok is False, "Expected gate reconciliation to fail on fix-version mismatch"
+    assert any("FIX-VERSION MISMATCH" in e for e in errors) is True, f"Expected 'FIX-VERSION MISMATCH' in errors: {errors}"
 
 
 def test_boundary_hardening_no_fallback_fails_on_empty_or_missing_ledger():

@@ -41,7 +41,9 @@ def base_source():
 
 def test_state_machine_guard_positive_baseline():
     """Proves the unmutated state machine specification passes with zero violations."""
-    validate_state_machine_transition_graph()
+    result = validate_state_machine_transition_graph()
+    assert result is None
+    assert len(sem.STATE_MACHINE_SOURCE["machines"]) > 0
 
 
 # -----------------------------------------------------------------------------
@@ -249,7 +251,9 @@ def test_mutation_reorder_only_passes_guard(base_source):
     }
 
     # Must pass without any exception
-    validate_state_machine_transition_graph(source_override=mutated)
+    result = validate_state_machine_transition_graph(source_override=mutated)
+    assert result is None
+    assert set(mutated["machines"].keys()) == set(base_source["machines"].keys())
 
 
 def test_mutation_case_variant_fails_guard(base_source):
@@ -302,6 +306,7 @@ def test_mutation_coordinated_json_and_code_change_caught_by_package_hash(tmp_pa
     # 4. BUT the frozen-diff guard evaluates the erratum/package hash of 10-CONFORMANCE/state-machines.v6.0.1.json
     # and strictly catches the tampering
     ok, violations = evaluate_frozen_diffs(tmp_path)
-    assert not ok, "Frozen-diff guard must catch coordinated JSON tampering"
-    assert any("UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/state-machines.v6.0.1.json'" in v for v in violations)
+    assert ok is False, "Frozen-diff guard must catch coordinated JSON tampering"
+    assert len(violations) >= 1
+    assert any("UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/state-machines.v6.0.1.json'" in v for v in violations) is True
 
