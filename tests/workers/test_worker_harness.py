@@ -158,7 +158,13 @@ def test_patch_agent_worker_mutation_and_authorization():
         handle = LocalWorkspaceSnapshotHandle(ws_path, "ws", "snap-1", 42)
 
         # Execute
-        result = worker.execute(req, boundary_ctx, handle, write_paths=("src/math.py",))
+        result = worker.execute(
+            req,
+            boundary_ctx,
+            handle,
+            _gate_capability=boundary._gate_capability,
+            write_paths=("src/math.py",),
+        )
 
         assert result.claim_status is S.WorkerClaimStatus.CLAIMED_COMPLETE
         assert "src/math.py" in result.produced_artifacts
@@ -170,7 +176,13 @@ def test_patch_agent_worker_mutation_and_authorization():
         # Test unauthorized path rejection
         worker.stage_file_mutation("unauthorized.py", "secret = 1\n")
         with pytest.raises(PermissionError, match="not permitted"):
-            worker.execute(req, boundary_ctx, handle, write_paths=("src/math.py",))
+            worker.execute(
+                req,
+                boundary_ctx,
+                handle,
+                _gate_capability=boundary._gate_capability,
+                write_paths=("src/math.py",),
+            )
 
 
 def test_subprocess_tool_worker_execution():
@@ -228,5 +240,11 @@ def test_patch_agent_worker_traversal_and_fail_closed():
         generator_escaping = lambda req, ctx: {"../../escape_gen.py": "x = 1\n"}
         worker_gen = PatchAgentWorker(boundary=boundary, patch_generator=generator_escaping)
         with pytest.raises(PermissionError, match="escapes workspace"):
-            worker_gen.execute(req_empty, boundary_ctx, handle, write_paths=("escape_gen.py",))
+            worker_gen.execute(
+                req_empty,
+                boundary_ctx,
+                handle,
+                _gate_capability=boundary._gate_capability,
+                write_paths=("escape_gen.py",),
+            )
 

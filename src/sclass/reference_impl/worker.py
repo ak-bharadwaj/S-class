@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import os
 import signal
+import time
+from pathlib import Path
 from typing import Callable, Optional, Sequence
 
 from sclass_semantics_v6_0_1 import (
@@ -37,9 +39,32 @@ class ReferenceWorker(WorkerContract):
         self._profile = profile
         self._callback = execution_callback
         self._cancelled_requests: set[str] = set()
+        self._cancel_requested: set[str] = set()
         self._running_pids: dict[str, int] = {}
         self._last_result = None
         self._last_kill_error: Optional[Exception] = None
+
+    @staticmethod
+    def _is_pid_terminated(pid: int) -> bool:
+        """Return True only when OS proves pid is absent or zombie/dead (never on PermissionError)."""
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        except (PermissionError, OSError):
+            return False
+        stat_path = Path(f"/proc/{pid}/stat")
+        if stat_path.exists():
+            try:
+                content = stat_path.read_text(encoding="utf-8")
+                rparen = content.rfind(")")
+                if rparen != -1:
+                    fields = content[rparen + 2 :].split()
+                    if fields and fields[0] in ("Z", "X"):
+                        return True
+            except OSError:
+                return False
+        return False
 
     def profile(self) -> WorkerProfile:
         return self._profile
@@ -49,24 +74,48 @@ class ReferenceWorker(WorkerContract):
         self._running_pids[request_id] = pid
 
     def cancel(self, request_id: str, reason: str) -> None:
-        """A6-R1: A cancellation request marks intent but does not itself establish termination."""
-        self._cancelled_requests.add(request_id)
+        """A6-R1 / MF-03b: Cancellation marks intent; termination requires confirmed OS absence."""
+        self._cancel_requested.add(request_id)
         pid = self._running_pids.get(request_id)
-        if pid is not None:
-            try:
-                if hasattr(os, "killpg"):
-                    os.killpg(pid, signal.SIGKILL)
+        if pid is None:
+            # No OS PID registered: cannot confirm termination; do not add to _cancelled_requests.
+            return
+        try:
+            if hasattr(os, "killpg") and hasattr(os, "getpgid"):
+                try:
+                    is_leader = os.getpgid(pid) == pid
+                except ProcessLookupError:
+                    self._last_kill_error = None
+                    self._cancelled_requests.add(request_id)
+                    return
+                if is_leader:
+                    try:
+                        os.killpg(pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        if not self._is_pid_terminated(pid):
+                            os.kill(pid, signal.SIGKILL)
                 else:
                     os.kill(pid, signal.SIGKILL)
-            except Exception as e:
-                self._last_kill_error = e
+            else:
+                os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        except Exception as e:
+            self._last_kill_error = e
+            return
+        for _ in range(20):
+            if self._is_pid_terminated(pid):
+                self._last_kill_error = None
+                self._cancelled_requests.add(request_id)
+                return
+            time.sleep(0.01)
+        self._last_kill_error = RuntimeError(f"PID {pid} still alive after SIGKILL")
 
     def heartbeat(self, request_id: str) -> WorkerHealth:
-        """A6-R1: Heartbeat verification.
+        """A6-R1 / MF-03b: Heartbeat verification.
 
         Only verified process absence for the gate-owned PID identity can establish EXITED.
-        PermissionError and other unverified OS errors must not be treated as process absence.
-        Failed termination must remain unresolved / ALIVE.
+        PermissionError, unverified OS errors, and no-PID cancellations must not report EXITED.
         """
         pid = self._running_pids.get(request_id)
         if pid is not None:
@@ -75,19 +124,20 @@ class ReferenceWorker(WorkerContract):
                     os.killpg(pid, 0)
                 else:
                     os.kill(pid, 0)
-                # If kill(0) succeeds without exception, process is STILL ALIVE.
+                # Process or group still visible: check whether the specific pid is zombie/dead.
+                if self._is_pid_terminated(pid):
+                    return WorkerHealth.EXITED
                 return WorkerHealth.ALIVE
             except ProcessLookupError:
-                # Verified process absence: PID no longer exists in OS process table.
-                return WorkerHealth.EXITED
+                # killpg raises ESRCH if pid is not a group leader; verify the pid directly.
+                if self._is_pid_terminated(pid):
+                    return WorkerHealth.EXITED
+                return WorkerHealth.ALIVE
             except (PermissionError, OSError):
                 # PermissionError or unverified OS error: CANNOT prove process absence.
-                # Must fail closed: do NOT report EXITED.
                 return WorkerHealth.ALIVE
 
-        # When no PID was registered (e.g. in-memory test scaffold without OS process)
-        if request_id in self._cancelled_requests:
-            return WorkerHealth.EXITED
+        # No PID was registered: cannot prove process absence -> never report EXITED (MF-03b).
         return WorkerHealth.ALIVE
 
     def execute(
@@ -105,7 +155,7 @@ class ReferenceWorker(WorkerContract):
         measured_tokens: Optional[int] = None
         measured_duration_ms: Optional[int] = None
 
-        if request.request_id in self._cancelled_requests:
+        if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
             claim_status = WorkerClaimStatus.CANCELLED
         elif self._callback:
             cb_out = self._callback(request, boundary, handle)

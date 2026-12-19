@@ -372,7 +372,7 @@ class SClassClient:
                 reason_code="INVALID_AUTHORIZED_WORK_REQUEST",
             )
 
-        from sclass.reference_impl.gate import ReferenceExecutionGate
+        from sclass_runtime_v6_0_1 import ExecutionGate
         from sclass.workers.harness import PatchAgentWorker
 
         ws_path = Path(workspace_dir).resolve()
@@ -386,13 +386,12 @@ class SClassClient:
             goal = program.objective.revisions[0].structured_intent.goal
             mutations = _synthesize_dynamic_patch(goal, target_paths)
 
-        # Execute mutations strictly through ReferenceExecutionGate and worker boundary (F-05: capability stays inside ExecutionGate)
+        # Execute mutations strictly through canonical ExecutionGate.execute() with full preflight/attestation/budget (B6-01 / F-05).
         if boundary is not None:
-            gate = ReferenceExecutionGate(boundary, self.control_plane)
+            gate = ExecutionGate(boundary, self.control_plane)
             worker = PatchAgentWorker(boundary=boundary)
         else:
-            default_boundary = self.control_plane.execution_gate_factory(str(ws_path)).boundary
-            gate = ReferenceExecutionGate(default_boundary, self.control_plane)
+            gate = self.control_plane.execution_gate_factory(str(ws_path))
             worker = PatchAgentWorker(boundary=gate.boundary)
 
         for rel_file, content in mutations.items():
@@ -400,17 +399,19 @@ class SClassClient:
 
         all_paths = tuple(sorted(mutations.keys()))
         req = authorized_request
-        handle = LocalWorkspaceSnapshotHandle(ws_path, workspace_id, "snap-1", 100)
-        boundary_ctx = S.BoundaryContext("boundary-1", S.IsolationLevel.PROCESS, handle.handle_id, 100)
+        py_files = [f for f in all_paths if f.endswith(".py")]
+        if py_files:
+            exec_argv = [sys.executable, "-m", "py_compile"] + [str(ws_path / f) for f in py_files]
+        else:
+            exec_argv = [sys.executable, "-c", "import sys; sys.exit(0)"]
 
         # Gate passes its internal capability inside ExecutionGate; caller never accesses internal gate capability
-        gate.execute_worker_with_gate(
-            worker,
+        gate.execute(
             req,
-            boundary_ctx,
-            handle,
-            write_paths=all_paths,
-            filesystem_accesses=req.requested_effect.filesystem,
+            worker=worker,
+            argv=exec_argv,
+            allow_write=bool(all_paths),
+            allow_network=False,
         )
 
     def verify_obligations(

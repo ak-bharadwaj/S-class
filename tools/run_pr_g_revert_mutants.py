@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""PR-G Revert-Mutant Verification Tool (sound baseline + rc==1 failed>0 rule)."""
+from __future__ import annotations
+
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass
+from typing import Tuple
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+COPY_DIRS = ("src", "tests", "tools", "10-CONFORMANCE", "20-RUNTIME", "product", "governance", "docs")
+EXPECTED_REVERT_MUTANTS = 7
+
+
+@dataclass(frozen=True)
+class RevertMutant:
+    mutant_id: str
+    rel_path: str
+    old_text: str
+    new_text: str
+    test_target: str
+    description: str
+
+
+MUTANTS: Tuple[RevertMutant, ...] = (
+    RevertMutant(
+        "PRG-RM01",
+        "src/sclass/workers/harness.py",
+        "        if _gate_capability is None or self._boundary is None:\n"
+        '            raise PermissionError("PatchAgentWorker requires authentic ExecutionGate capability; direct boundary execution is prohibited")',
+        "        _gate_capability = _gate_capability if _gate_capability is not None else getattr(self._boundary, '_gate_capability', None)",
+        "tests/remediation/test_pr_g_state_truth_and_gate.py::test_b601_direct_patch_agent_worker_bypass_rejected",
+        "Re-introduce direct boundary._gate_capability bypass in PatchAgentWorker.execute",
+    ),
+    RevertMutant(
+        "PRG-RM02",
+        "src/sclass/client.py",
+        "        gate.execute(\n"
+        "            req,\n"
+        "            worker=worker,\n"
+        "            argv=exec_argv,\n"
+        "            allow_write=bool(all_paths),\n"
+        "            allow_network=False,\n"
+        "        )",
+        "        from sclass.reference_impl.gate import ReferenceExecutionGate\n"
+        "        handle = LocalWorkspaceSnapshotHandle(ws_path, workspace_id, 'snap-1', 100)\n"
+        "        bctx = S.BoundaryContext('boundary-1', S.IsolationLevel.PROCESS, handle.handle_id, 100)\n"
+        "        rg = ReferenceExecutionGate(gate.boundary, self.control_plane)\n"
+        "        rg.execute_worker_without_retry(worker, req, bctx, handle, _gate_capability=gate._gate_capability, write_paths=all_paths, filesystem_accesses=req.requested_effect.filesystem)",
+        "tests/remediation/test_pr_g_state_truth_and_gate.py::test_b601_client_run_autonomous_cycle_rejects_forged_request",
+        "Re-introduce ReferenceExecutionGate bypass in SClassClient.run_autonomous_cycle",
+    ),
+    RevertMutant(
+        "PRG-RM03",
+        "src/sclass/reference_impl/gate.py",
+        "        return self.execute(\n"
+        "            request,\n"
+        "            worker=worker_instance,\n"
+        "            argv=argv,\n"
+        "            allow_write=allow_write,\n"
+        "            allow_network=allow_network,\n"
+        "            env=env,\n"
+        "            timeout_ms=timeout_ms,\n"
+        "            max_output_bytes=max_output_bytes,\n"
+        "        )",
+        "        return self.execute_worker_without_retry(worker_instance, request, ctx, handle, _gate_capability=self._gate_capability, **kwargs)",
+        "tests/remediation/test_pr_g_state_truth_and_gate.py::test_b601_reference_gate_execute_worker_with_gate_enforces_preflight",
+        "Re-introduce preflight bypass in ReferenceExecutionGate.execute_worker_with_gate",
+    ),
+    RevertMutant(
+        "PRG-RM04",
+        "src/sclass/workers/harness.py",
+        "                # Do NOT mark CANCELLED or add to _cancelled_requests when kill failed (G1).\n"
+        "                prev_state = rec.state if rec is not None else WorkerLifecycleState.RUNNING\n"
+        "                self._set_lifecycle(\n"
+        "                    request_id,\n"
+        "                    prev_state,\n"
+        "                    error_detail=err_msg,\n"
+        "                )\n"
+        "                return",
+        "                self._cancelled_requests.add(request_id)\n"
+        "                self._set_lifecycle(request_id, WorkerLifecycleState.CANCELLED, error_detail=err_msg)\n"
+        "                return",
+        "tests/remediation/test_pr_g_state_truth_and_gate.py::test_g1_harness_cancel_kill_failure_stays_non_terminal_and_unresponsive",
+        "Re-introduce G1 false CANCELLED/EXITED on boundary.kill exception",
+    ),
+    RevertMutant(
+        "PRG-RM05",
+        "src/sclass/workers/harness.py",
+        "    def cancel(self, request_id: str, reason: str) -> None:\n"
+        "        self._cancel_requested.add(request_id)\n"
+        "        entry = self._running_pids.get(request_id)",
+        "    def cancel(self, request_id: str, reason: str) -> None:\n"
+        "        self._cancelled_requests.add(request_id)\n"
+        "        entry = self._running_pids.get(request_id)",
+        "tests/remediation/test_pr_g_state_truth_and_gate.py::test_g1_guarded_subprocess_worker_unverified_starttime_not_exited",
+        "Re-introduce premature _cancelled_requests mutation in GuardedSubprocessWorker.cancel",
+    ),
+    RevertMutant(
+        "PRG-RM06",
+        "src/sclass/reference_impl/worker.py",
+        "        # No PID was registered: cannot prove process absence -> never report EXITED (MF-03b).\n"
+        "        return WorkerHealth.ALIVE",
+        "        if request_id in self._cancel_requested:\n"
+        "            return WorkerHealth.EXITED\n"
+        "        return WorkerHealth.ALIVE",
+        "tests/remediation/test_pr_g_state_truth_and_gate.py::test_mf03b_reference_worker_nonleader_kill_and_nopid_not_exited",
+        "Re-introduce MF-03b no-PID EXITED short-circuit in ReferenceWorker.heartbeat",
+    ),
+    RevertMutant(
+        "PRG-RM07",
+        "src/sclass/workspace/worktrees.py",
+        "        if not self.is_git_repo():\n"
+        "            _try_rmtree()\n"
+        "            return not target_path.exists()",
+        "        if not self.is_git_repo():\n"
+        "            shutil.rmtree(target_path, ignore_errors=True)\n"
+        "            return True",
+        "tests/remediation/test_pr_g_state_truth_and_gate.py::test_mf03c_worktree_remove_returns_false_when_dir_still_exists",
+        "Re-introduce MF-03c ignore_errors=True return True in WorktreeManager.remove_worktree",
+    ),
+)
+
+
+def _parse_counts(output: str) -> Tuple[int, int, int]:
+    passed = failed = errors = 0
+    for m in re.finditer(r"(\d+)\s+passed", output):
+        passed = int(m.group(1))
+    for m in re.finditer(r"(\d+)\s+failed", output):
+        failed = int(m.group(1))
+    for m in re.finditer(r"(\d+)\s+errors?", output):
+        errors = int(m.group(1))
+    return passed, failed, errors
+
+
+def _run_pytest(cwd: pathlib.Path, target: str) -> Tuple[int, int, int, int]:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(
+        str(cwd / p) for p in ("src", "10-CONFORMANCE", "20-RUNTIME", "tools", "tests/block2", ".")
+    )
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", target],
+        cwd=str(cwd),
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    passed, failed, errors = _parse_counts(proc.stdout + "\n" + proc.stderr)
+    return proc.returncode, passed, failed, errors
+
+
+def main() -> int:
+    assert len(MUTANTS) == EXPECTED_REVERT_MUTANTS
+    print(f"EXPECTED_REVERT_MUTANTS={EXPECTED_REVERT_MUTANTS}")
+
+    targets = sorted({m.test_target for m in MUTANTS})
+    for t in targets:
+        rc, p, f, e = _run_pytest(REPO_ROOT, t)
+        print(f"BASELINE {t}: rc={rc} passed={p} failed={f} errors={e}")
+        if rc != 0 or p < 1:
+            print(f"INVALID_BASELINE for {t}")
+            return 2
+
+    killed = survived = invalid = 0
+    with tempfile.TemporaryDirectory(prefix="prg_mut_") as td:
+        work = pathlib.Path(td) / "repo"
+        work.mkdir()
+        for d in COPY_DIRS:
+            src_d = REPO_ROOT / d
+            if src_d.exists():
+                shutil.copytree(src_d, work / d)
+
+        for m in MUTANTS:
+            fpath = work / m.rel_path
+            orig = fpath.read_text(encoding="utf-8")
+            occ = orig.count(m.old_text)
+            if occ != 1:
+                print(f"{m.mutant_id} | INVALID | occurrences={occ} in {m.rel_path}")
+                invalid += 1
+                continue
+            fpath.write_text(orig.replace(m.old_text, m.new_text, 1), encoding="utf-8")
+            try:
+                rc, p, f, e = _run_pytest(work, m.test_target)
+            finally:
+                fpath.write_text(orig, encoding="utf-8")
+            if rc == 1 and f > 0 and e == 0:
+                status = "KILLED"
+                killed += 1
+            elif rc == 0:
+                status = "SURVIVED"
+                survived += 1
+            else:
+                status = "INVALID"
+                invalid += 1
+            print(f"{m.mutant_id} | {status} | rc={rc} passed={p} failed={f} errors={e}")
+
+    print(f"SUMMARY | Total={len(MUTANTS)} | Killed={killed} | Survived={survived} | Invalid={invalid}")
+    return 0 if (killed == EXPECTED_REVERT_MUTANTS and survived == 0 and invalid == 0) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
