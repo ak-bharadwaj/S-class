@@ -12,7 +12,6 @@ Supported tools:
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -486,14 +485,14 @@ def main() -> None:
     parser.add_argument('--db', default='sclass.sqlite', help='Path to authority database')
     parser.add_argument(
         '--workspace-id',
-        default=os.environ.get('SCLASS_WORKSPACE_ID', 'default'),
-        help='Canonical workspace ID bound to MCPWireRouter (env: SCLASS_WORKSPACE_ID)',
+        default='default',
+        help='Canonical workspace ID bound to MCPWireRouter',
     )
     parser.add_argument(
         '--expose-v1-tools',
         action='store_true',
-        default=os.environ.get('SCLASS_EXPOSE_V1_TOOLS', '').strip().lower() in ('1', 'true', 'yes'),
-        help='Expose Appendix D v1 MCP wire methods in default tools/list (env: SCLASS_EXPOSE_V1_TOOLS)',
+        default=False,
+        help='Expose Appendix D v1 MCP wire methods in default tools/list',
     )
     args = parser.parse_args()
     server = SClassMCPServer(
