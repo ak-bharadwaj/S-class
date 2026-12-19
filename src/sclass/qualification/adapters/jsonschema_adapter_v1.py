@@ -73,8 +73,23 @@ def handle_request_text(raw_stdin: str) -> Dict[str, Any]:
     tracemalloc.start()
     try:
         raw_req_dig = hashlib.sha256(raw_stdin.encode("utf-8", errors="replace")).hexdigest()
+        def _no_dup_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            out: dict[str, Any] = {}
+            for k, v in pairs:
+                if k in out:
+                    raise ValueError(f"Duplicate JSON object key rejected: {k!r}")
+                out[k] = v
+            return out
+
+        def _no_json_const(token: str) -> Any:
+            raise ValueError(f"Non-standard JSON constant rejected: {token!r}")
+
         try:
-            req = json.loads(raw_stdin)
+            req = json.loads(
+                raw_stdin,
+                object_pairs_hook=_no_dup_keys,
+                parse_constant=_no_json_const,
+            )
         except Exception:
             return _make_response(
                 request_id="malformed-request",

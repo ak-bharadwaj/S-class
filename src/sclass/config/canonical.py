@@ -32,6 +32,7 @@ __all__ = [
     "is_zero_digest",
     "canonical_json_bytes",
     "canonical_json_str",
+    "strict_json_loads",
     "sha256_hex_bytes",
     "compute_sha256_json",
 ]
@@ -178,11 +179,65 @@ def is_zero_digest(value: Any) -> bool:
     return cleaned == "0" * 64 or cleaned == "sha256:" + "0" * 64
 
 
+def _reject_json_constant(token: str) -> Any:
+    raise ValueError(f"Non-standard JSON constant rejected: {token!r}")
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"Duplicate JSON object key rejected: {k!r}")
+        out[k] = v
+    return out
+
+
+def strict_json_loads(raw: str | bytes) -> Any:
+    """Parse JSON strictly: reject duplicate object keys and NaN/Infinity constants (MF-04)."""
+    if isinstance(raw, (bytes, bytearray)):
+        text = raw.decode("utf-8")
+    elif isinstance(raw, str):
+        text = raw
+    else:
+        raise TypeError(f"strict_json_loads expects str or bytes, got {type(raw).__name__}")
+    return json.loads(
+        text,
+        object_pairs_hook=_reject_duplicate_keys,
+        parse_constant=_reject_json_constant,
+    )
+
+
+def _validate_canonical_json_keys(obj: Any) -> None:
+    """Recursively reject non-str dict keys (int, bool, float, None, etc.) before canonical JSON encoding (MF-04)."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if type(k) is not str:
+                raise TypeError(f"Canonical JSON object key must be str, got {type(k).__name__}: {k!r}")
+            _validate_canonical_json_keys(v)
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            _validate_canonical_json_keys(item)
+
+
 def canonical_json_str(obj: Any, *, default_str: bool = False) -> str:
-    """Deterministic UTF-8 canonical JSON string with sorted keys and compact separators."""
+    """Deterministic UTF-8 canonical JSON string with sorted keys, compact separators, and allow_nan=False."""
+    _validate_canonical_json_keys(obj)
     if default_str:
-        return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return json.dumps(
+            obj,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+            default=str,
+        )
+    return json.dumps(
+        obj,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    )
 
 
 def canonical_json_bytes(obj: Any, *, default_str: bool = False) -> bytes:

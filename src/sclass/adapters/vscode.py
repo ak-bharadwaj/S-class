@@ -11,6 +11,21 @@ from pathlib import Path
 from typing import Any
 
 
+def _strict_json_loads(raw: str) -> Any:
+    def _no_dup(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError(f"Duplicate JSON object key rejected: {k!r}")
+            out[k] = v
+        return out
+
+    def _no_const(tok: str) -> Any:
+        raise ValueError(f"Non-standard JSON constant rejected: {tok!r}")
+
+    return json.loads(raw, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
+
 class VSCodeAdapter:
     """Configures VS Code workspace settings and MCP server registrations."""
 
@@ -32,8 +47,8 @@ class VSCodeAdapter:
         settings: dict[str, Any] = {}
         if self.settings_file.exists():
             try:
-                settings = json.loads(self.settings_file.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
+                settings = _strict_json_loads(self.settings_file.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError, ValueError):
                 settings = {}
 
         settings["sclass.enabled"] = True

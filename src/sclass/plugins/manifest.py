@@ -7,6 +7,7 @@ autonomous execution authority.
 from __future__ import annotations
 
 import json
+from sclass.config.canonical import strict_json_loads
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -53,10 +54,10 @@ class PluginRegistry:
         for p_file in candidates:
             if p_file.exists():
                 try:
-                    data = json.loads(p_file.read_text(encoding="utf-8"))
+                    data = strict_json_loads(p_file.read_text(encoding="utf-8"))
                     manifest = PluginManifest.from_dict(data)
                     self._plugins[manifest.name] = manifest
-                except (json.JSONDecodeError, KeyError, OSError, TypeError):
+                except (json.JSONDecodeError, KeyError, OSError, TypeError, ValueError):
                     continue
 
         return dict(self._plugins)

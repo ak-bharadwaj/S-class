@@ -19,6 +19,7 @@ import re
 from typing import Any, Dict, List, Optional, Set, Tuple, Union
 import unicodedata
 
+from sclass.config.canonical import strict_json_loads
 import jsonschema
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
@@ -243,7 +244,7 @@ class SchemaRegistry:
             return
         for json_file in sorted(self.schemas_dir.glob("*.json")):
             try:
-                content = json.loads(json_file.read_text(encoding="utf-8"))
+                content = strict_json_loads(json_file.read_text(encoding="utf-8"))
                 # Meta-schema validation: verify against Draft 2020-12
                 Draft202012Validator.check_schema(content)
                 self.schemas_by_file[json_file.name] = content

@@ -21,22 +21,58 @@ TRANSPORT_AUTHORITY_CLAIM_KEYS = frozenset(
         "phase_status",
         "approved",
         "approval",
+        "is_approved",
+        "authoritative",
+        "is_authoritative",
+        "canonical_authority",
         "canonical_approval",
         "canonical_phase_status",
         "authority_override",
         "transport_claims_canonical_authority",
         "state_binding_override",
+        "phase_override",
+        "binding_override",
+        "approval_override",
+        "decision_override",
+        "role_override",
+        "bypass_gate",
+        "skip_gate",
+        "override_gate",
+        "force_satisfied",
+        "mark_satisfied",
+        "grant_approval",
+        "trusted",
+        "verified",
+    }
+)
+
+ALLOWED_TRANSPORT_METADATA_KEYS = frozenset(
+    {
+        "transport_session_uuid",
+        "client_name",
+        "client_version",
+        "ide_name",
+        "ide_version",
+        "request_timestamp_hint",
+        "trace_id",
+        "correlation_id",
     }
 )
 
 
-def detect_transport_authority_claim(obj: Any) -> Optional[str]:
-    """Recursively detect any transport key attempting to assert canonical phase/approval authority."""
+def detect_transport_authority_claim(obj: Any, *, allow_only_transport_keys: bool = False) -> Optional[str]:
+    """Recursively detect any transport key attempting to assert canonical phase/approval authority.
+
+    When allow_only_transport_keys=True (for top-level transport_metadata dicts), any unlisted
+    key is rejected fail-closed (MF-05).
+    """
     if isinstance(obj, Mapping):
         for key, val in obj.items():
             k_lower = str(key).strip().lower()
             if k_lower in TRANSPORT_AUTHORITY_CLAIM_KEYS:
                 return f"Transport metadata key {key!r} cannot claim canonical authority"
+            if allow_only_transport_keys and k_lower not in ALLOWED_TRANSPORT_METADATA_KEYS:
+                return f"Unlisted transport metadata key {key!r} rejected fail-closed"
             nested = detect_transport_authority_claim(val)
             if nested is not None:
                 return nested

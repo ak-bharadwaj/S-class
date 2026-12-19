@@ -12,7 +12,7 @@ import os
 import pathlib
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from sclass.config.canonical import canonical_json_str, compute_sha256_json
+from sclass.config.canonical import canonical_json_str, compute_sha256_json, strict_json_loads
 from sclass.product.gate import GateOutput
 from sclass.product.registry import RegistryAuthority, evaluate, list_musts
 
@@ -344,7 +344,7 @@ def open_bundle_readonly(bundle_path: pathlib.Path) -> tuple[int, Dict[str, Any]
                 break
             chunks.append(buf)
         raw = b"".join(chunks).decode("utf-8")
-        data = json.loads(raw)
+        data = strict_json_loads(raw)
         verified = verify_and_load_bundle_dict(data)
         return fd, verified
     except Exception:

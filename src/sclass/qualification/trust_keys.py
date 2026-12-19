@@ -22,7 +22,7 @@ for _p in (_REPO_ROOT / "10-CONFORMANCE", _REPO_ROOT / "20-RUNTIME"):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from sclass.config.canonical import is_valid_sha256_hex
+from sclass.config.canonical import is_valid_sha256_hex, strict_json_loads
 from sclass_runtime_v6_0_1 import (  # noqa: E402
     PinnedKey,
     SQLiteKeyDirectory,
@@ -64,7 +64,7 @@ def load_trusted_registry_keys(
         return ()
 
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = strict_json_loads(p.read_text(encoding="utf-8"))
     except Exception:
         return ()
 

@@ -39,7 +39,7 @@ Per specification §8.6, §18, and Milestone M8, this document inventories and j
 | `20-RUNTIME/sclass_runtime_v6_0_1.py` | 2409 | `ExecutionGate._preflight` | `ROLLBACK_AND_RERAISE` | Preflight failure aborts lease reservation, re-raises `PermissionError`. |
 | `20-RUNTIME/sclass_runtime_v6_0_1.py` | 2672, 2696 | `ExecutionGate.execute_lifecycle` | `ROLLBACK_AND_RERAISE` | Boundary run failure initiates budget release and marks attempt `FAILED`, then re-raises. |
 | `20-RUNTIME/sclass_runtime_v6_0_1.py` | 2839, 2842, 2857 | `ExecutionGate` cleanup | `CLEANUP_FINALLY` | Quiescence check finalizers, closing descriptors. |
-| `src/sclass/mcp/__init__.py` | 415 | `MCPProtocolHandler.dispatch` | `PROTOCOL_ERROR_RESPONSE` | Catches unhandled tool errors to format as JSON-RPC error response object, preventing server process crash. |
+| `src/sclass/mcp/__init__.py` | 371 | `SClassMCPServer.handle_jsonrpc` | `PROTOCOL_ERROR_RESPONSE` | Catches unhandled tool errors to format as JSON-RPC error response object, preventing server process crash. |
 | `tools/gates/gate_env_vars.py` | 118, 155, 184 | AST file scanning | `PROBE_FALLBACK` | Skips unparseable or binary files during static analysis. |
 
 ---

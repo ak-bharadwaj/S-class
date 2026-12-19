@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, ClassVar
 
+from sclass.config.canonical import strict_json_loads
+
 
 @dataclass(frozen=True)
 class ProjectConfig:
@@ -47,16 +49,16 @@ class ConfigPolicyLoader:
         raw_cfg: dict[str, Any] = {}
         if cfg_file.exists():
             try:
-                raw_cfg = json.loads(cfg_file.read_text(encoding="utf-8"))
-            except (json.JSONDecodeError, OSError):
+                raw_cfg = strict_json_loads(cfg_file.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError, ValueError):
                 raw_cfg = {}
 
         verification_policies: dict[str, Any] = {}
         if policies_file.exists():
             try:
-                p_data = json.loads(policies_file.read_text(encoding="utf-8"))
+                p_data = strict_json_loads(policies_file.read_text(encoding="utf-8"))
                 verification_policies = p_data.get("verification_policies", {})
-            except (json.JSONDecodeError, OSError):
+            except (json.JSONDecodeError, OSError, ValueError):
                 verification_policies = {}
 
         # Validate non-weakening

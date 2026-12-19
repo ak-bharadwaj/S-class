@@ -661,10 +661,12 @@ def test_a6_4_fault_injection_inert_when_none(tmp_path: Path):
     """A6.4: Fault injection must be inert when fault_injector is None."""
     db_path = str(tmp_path / "fault_inert.db")
     store = ReferenceSQLiteStore(db_path, fault_injector=None)
-    # Calling internal fault triggers does not raise or fail
-    store._fault("K1_BEFORE_DURABLE_INTENT")
-    store._fault("K8_DURING_VERIFICATION")
-    store._fault("NONEXISTENT_STAGE")
+    head_before = store.head("ws-inert")
+    # Calling internal fault triggers does not raise, fail, or mutate event store state
+    assert store._fault("K1_BEFORE_DURABLE_INTENT") is None
+    assert store._fault("K8_DURING_VERIFICATION") is None
+    assert store._fault("NONEXISTENT_STAGE") is None
+    assert store.head("ws-inert") == head_before
     store.close()
 
 
