@@ -24,7 +24,8 @@ FROZEN_MANIFEST = ROOT / "governance" / "FROZEN-MANIFEST.sha256"
 
 PACKAGE_SEMANTICS_HASH = "66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76"
 E_SEM_1_SEMANTICS_HASH = "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592"
-ACCEPTED_ERRATA_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
+E_SEM_2_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
+ACCEPTED_ERRATA_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
 
 PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
 ACCEPTED_ERRATA_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
@@ -33,8 +34,9 @@ E_SM_1_SOURCE_STATES = ("PENDING", "READY", "BLOCKED", "FAILED", "REPAIR_REQUIRE
 PACKAGE_SPEC_INTEGRITY_HASH = "86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5"
 ACCEPTED_ERRATA_SPEC_INTEGRITY_HASH = "c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932"
 
+PRIOR_E_RT_16_RUNTIME_HASH = "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4",  # Block 4 E-RT-8..E-RT-16 runtime baseline
+    "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4",  # PR-K1 E-RUN-1 minimal /etc sandbox baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -94,6 +96,48 @@ E_SEM_2_VALIDATE_WAIVER_STATUS_HUNK = """
     ):
         return False"""
 
+E_SEM_3_MOVED_HUNK = """        def apply_machine(machine, aggregate, target):
+            if target is None: return
+            m=machine_maps[machine]; old=facts.get(machine, FrozenMap.from_items()).get(aggregate)
+            creation = event.event_type in (EventType.OBJECTIVE_CREATED, EventType.OBLIGATION_CREATED, EventType.REQUIREMENT_DISCOVERED, EventType.LEASE_ISSUED)
+            if old is None and not creation:
+                raise ValueError(f"unknown aggregate for {machine}: {aggregate}")
+            if old is not None and not _machine_transition(machine, old, target):
+                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
+            m[aggregate]=target
+        machine=rule.get("machine")
+        target=_event_target(event,rule,payload)
+        if machine and target is not None: apply_machine(machine,event.aggregate_id,target)
+        optional_machine=rule.get("optional_work_node_target")
+        node_id=payload.get("node_id")
+        if optional_machine and node_id is not None: apply_machine("WorkNodeStatus",node_id,optional_machine)
+"""
+
+E_SEM_3_ORIG_HUNK = """        def apply_machine(machine, aggregate, target):
+            if target is None: return
+            m=machine_maps[machine]; old=m.get(aggregate)
+            creation = event.event_type in (EventType.OBJECTIVE_CREATED, EventType.OBLIGATION_CREATED, EventType.REQUIREMENT_DISCOVERED, EventType.LEASE_ISSUED)
+            if old is None and not creation:
+                raise ValueError(f"unknown aggregate for {machine}: {aggregate}")
+            if old is not None and old != target and not _machine_transition(machine, old, target):
+                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
+            m[aggregate]=target
+        machine=rule.get("machine")
+        target=_event_target(event,rule,payload)
+        if machine and target is not None: apply_machine(machine,event.aggregate_id,target)
+        optional_machine=rule.get("optional_work_node_target")
+        node_id=payload.get("node_id")
+        if optional_machine and node_id is not None: apply_machine("WorkNodeStatus",node_id,optional_machine)
+"""
+
+E_RUN_1_NEW_HUNK = """        if Path("/etc").exists():
+            cmd += ["--tmpfs","/etc"]
+            for _etc_p in ("/etc/ld.so.cache","/etc/ssl/certs/ca-certificates.crt","/etc/localtime"):
+                if Path(_etc_p).exists(): cmd += ["--ro-bind",_etc_p,_etc_p]
+            cmd += ["--remount-ro","/etc"]"""
+
+E_RUN_1_OLD_HUNK = '        if Path("/etc").exists(): cmd += ["--ro-bind","/etc","/etc"]'
+
 def sha256_lf(path: Path) -> str:
     raw = path.read_bytes()
     return hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
@@ -112,7 +156,7 @@ def test_frozen_file_sha256_exact(rel_path: str, expected_hash: str):
 
 
 def test_semantics_file_errata_integrity():
-    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1 and E-SEM-2."""
+    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1..E-SEM-3."""
     sem_path = ROOT / "10-CONFORMANCE" / "sclass_semantics_v6_0_1.py"
     assert sem_path.exists(), "Semantics file is missing"
 
@@ -124,14 +168,26 @@ def test_semantics_file_errata_integrity():
         f"Actual:                {actual_hash}"
     )
 
-    # 2. Stripping E-SEM-2 hunks reproduces E-SEM-1 hash; stripping E-SEM-1 reproduces original package hash
+    # 2. Stripping E-SEM-3 reproduces E-SEM-2 hash; E-SEM-2 -> E-SEM-1 -> package hash
     raw = sem_path.read_text(encoding="utf-8").replace("\r\n", "\n")
     assert E_SEM_1_HUNK in raw, "Authorized E-SEM-1 hunk missing from sclass_semantics_v6_0_1.py"
     assert E_SEM_2_OBJECT_FIELDS_HUNK in raw, "Authorized E-SEM-2 object_fields hunk missing"
     assert E_SEM_2_VALIDATE_WAIVER_RATIONALE_HUNK in raw, "Authorized E-SEM-2 validate_waiver rationale hunk missing"
     assert E_SEM_2_VALIDATE_WAIVER_STATUS_HUNK in raw, "Authorized E-SEM-2 validate_waiver status hunk missing"
+    assert E_SEM_3_MOVED_HUNK in raw, "Authorized E-SEM-3 apply_machine hunk missing"
+    assert "        _MISSING=object()\n" in raw, "Expected anchor _MISSING=object() missing"
 
-    without_sem2 = raw.replace(E_SEM_2_OBJECT_FIELDS_HUNK, "", 1)
+    without_sem3 = raw.replace(E_SEM_3_MOVED_HUNK, "", 1).replace(
+        "        _MISSING=object()\n", E_SEM_3_ORIG_HUNK + "        _MISSING=object()\n", 1
+    )
+    without_sem3_hash = hashlib.sha256(without_sem3.encode("utf-8")).hexdigest()
+    assert without_sem3_hash == E_SEM_2_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-3.\n"
+        f"Expected E-SEM-2 hash: {E_SEM_2_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem3_hash}"
+    )
+
+    without_sem2 = without_sem3.replace(E_SEM_2_OBJECT_FIELDS_HUNK, "", 1)
     assert '"waiver":"obligation_id"' in without_sem2, "Authorized E-SEM-2 waiver id hunk missing"
     without_sem2 = without_sem2.replace('"waiver":"obligation_id"', '"waiver":"waiver_id"', 1)
     without_sem2 = without_sem2.replace(E_SEM_2_VALIDATE_WAIVER_RATIONALE_HUNK, "", 1)
@@ -146,7 +202,7 @@ def test_semantics_file_errata_integrity():
     reverted = without_sem2.replace(E_SEM_1_HUNK, "", 1)
     reverted_hash = hashlib.sha256(reverted.encode("utf-8")).hexdigest()
     assert reverted_hash == PACKAGE_SEMANTICS_HASH, (
-        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-1 + E-SEM-2.\n"
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-1..E-SEM-3.\n"
         f"Expected package hash: {PACKAGE_SEMANTICS_HASH}\n"
         f"Actual reverted hash: {reverted_hash}"
     )
@@ -209,7 +265,7 @@ def test_spec_integrity_file_errata_integrity():
 
 
 def test_runtime_baseline_errata_integrity():
-    """Verify runtime baseline and test baseline hashes match accepted errata rows."""
+    """Verify runtime baseline and test baseline hashes match accepted errata rows and diff-bound E-RUN-1."""
     rt_path = ROOT / "20-RUNTIME" / "sclass_runtime_v6_0_1.py"
     rt_test_path = ROOT / "20-RUNTIME" / "test_sclass_runtime_v6_0_1.py"
     assert rt_path.exists(), "sclass_runtime_v6_0_1.py is missing"
@@ -217,6 +273,16 @@ def test_runtime_baseline_errata_integrity():
 
     assert sha256_lf(rt_path) in ACCEPTED_ERRATA_RUNTIME_HASHES, f"Runtime baseline hash mismatch: {sha256_lf(rt_path)}"
     assert sha256_lf(rt_test_path) in ACCEPTED_ERRATA_RUNTIME_TEST_HASHES, "Runtime test baseline hash mismatch"
+
+    raw_rt = rt_path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert E_RUN_1_NEW_HUNK in raw_rt, "Authorized E-RUN-1 minimal /etc hunk missing from sclass_runtime_v6_0_1.py"
+    reverted_rt = raw_rt.replace(E_RUN_1_NEW_HUNK, E_RUN_1_OLD_HUNK, 1)
+    reverted_rt_hash = hashlib.sha256(reverted_rt.encode("utf-8")).hexdigest()
+    assert reverted_rt_hash == PRIOR_E_RT_16_RUNTIME_HASH, (
+        f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-1.\n"
+        f"Expected prior E-RT-16 hash: {PRIOR_E_RT_16_RUNTIME_HASH}\n"
+        f"Actual reverted hash:         {reverted_rt_hash}"
+    )
 
 
 def test_frozen_directories_contain_no_untracked_files():

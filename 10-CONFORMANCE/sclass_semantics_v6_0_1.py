@@ -3359,21 +3359,6 @@ class ReferenceReducer:
                       for name in ("WorkNodeStatus","ObligationStatus","RequirementStatus","LeaseState")}
         rule=EVENT_TRANSITION_SOURCE.get(event.event_type.name)
         if rule is None: raise ValueError(f"missing event transition source for {event.event_type.name}")
-        def apply_machine(machine, aggregate, target):
-            if target is None: return
-            m=machine_maps[machine]; old=m.get(aggregate)
-            creation = event.event_type in (EventType.OBJECTIVE_CREATED, EventType.OBLIGATION_CREATED, EventType.REQUIREMENT_DISCOVERED, EventType.LEASE_ISSUED)
-            if old is None and not creation:
-                raise ValueError(f"unknown aggregate for {machine}: {aggregate}")
-            if old is not None and old != target and not _machine_transition(machine, old, target):
-                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
-            m[aggregate]=target
-        machine=rule.get("machine")
-        target=_event_target(event,rule,payload)
-        if machine and target is not None: apply_machine(machine,event.aggregate_id,target)
-        optional_machine=rule.get("optional_work_node_target")
-        node_id=payload.get("node_id")
-        if optional_machine and node_id is not None: apply_machine("WorkNodeStatus",node_id,optional_machine)
         _MISSING=object()
         def fmap_update(m, key, value):
             d=dict(m.items()) if isinstance(m, FrozenMap) else {}
@@ -3829,6 +3814,21 @@ class ReferenceReducer:
         frontier=payload.get("causal_frontier")
         if frontier is not None:
             updates["causal_frontier"]=frontier; updates["causal_frontiers"]=fmap_update(s.causal_frontiers,payload.get("decision_id",event.aggregate_id),frontier)
+        def apply_machine(machine, aggregate, target):
+            if target is None: return
+            m=machine_maps[machine]; old=facts.get(machine, FrozenMap.from_items()).get(aggregate)
+            creation = event.event_type in (EventType.OBJECTIVE_CREATED, EventType.OBLIGATION_CREATED, EventType.REQUIREMENT_DISCOVERED, EventType.LEASE_ISSUED)
+            if old is None and not creation:
+                raise ValueError(f"unknown aggregate for {machine}: {aggregate}")
+            if old is not None and not _machine_transition(machine, old, target):
+                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
+            m[aggregate]=target
+        machine=rule.get("machine")
+        target=_event_target(event,rule,payload)
+        if machine and target is not None: apply_machine(machine,event.aggregate_id,target)
+        optional_machine=rule.get("optional_work_node_target")
+        node_id=payload.get("node_id")
+        if optional_machine and node_id is not None: apply_machine("WorkNodeStatus",node_id,optional_machine)
         # Materialize lifecycle truth back into the canonical domain objects before persisting the
         # derived indexes. This makes the invariant bidirectional: indexes are a projection of domain
         # objects, never an independent state machine.
