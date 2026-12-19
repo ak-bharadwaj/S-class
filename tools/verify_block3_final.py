@@ -22,7 +22,7 @@ from sclass.qualification.adapter_registry import load_qualified_adapters
 from sclass.qualification.record_generator import verify_qualification_record
 from tests.guards.test_no_personal_paths_guard import FORBIDDEN_PATTERNS
 
-EXPECTED_MASTER_SHA256 = "340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff"
+EXPECTED_MASTER_SHA256 = "30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60"
 
 FROZEN_13: Dict[str, str] = {
     "00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md": "53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1",

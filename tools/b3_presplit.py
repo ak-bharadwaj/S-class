@@ -17,7 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
-EXPECTED_MASTER_SHA256 = "340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff"
+EXPECTED_MASTER_SHA256 = "30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60"
 
 
 def compute_sha256(path: Path) -> str:

@@ -29,7 +29,7 @@ from verify_s3_oss_decisions import verify_s3_decisions_file  # noqa: E402
 from qualify_mcp_sdk import check_lock_not_referenced  # noqa: E402
 
 BASE_SHA = "0da34a84f8569acf938ad0cdeb972050d031c92a"
-EXPECTED_MASTER_SHA256 = "340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff"
+EXPECTED_MASTER_SHA256 = "30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60"
 
 PROTECTED_PREFIXES = (
     ".github/workflows/ci.yml",

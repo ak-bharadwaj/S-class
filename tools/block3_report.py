@@ -153,7 +153,7 @@ def generate_report(master_path: Path) -> str:
 
     # Disclaimer
     lines.append("> [!NOTE] **Audit Integrity Disclaimer**")
-    lines.append("> This report is 100% machine-generated from committed git objects, hash-audited Master Product Design document (SHA-256: 340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff), and verified raw logs. Zero numbers, line numbers, counts, or expected values are hand-typed. Every figure is machine-validated by `tools/block3_audit.py`.")
+    lines.append("> This report is 100% machine-generated from committed git objects, hash-audited Master Product Design document (SHA-256: 30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60), and verified raw logs. Zero numbers, line numbers, counts, or expected values are hand-typed. Every figure is machine-validated by `tools/block3_audit.py`.")
     lines.append("")
 
     # Section 1: What Changed

@@ -2,7 +2,7 @@
 """Shared Authoritative Master Fixture Parser for S-Class.
 
 Parses fixture rows and expected gate outputs directly from the hash-verified
-Master Product Design document (SHA-256: 340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff).
+Master Product Design document (SHA-256: 30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60).
 
 Rules:
 1. Zero hardcoding of line numbers or expected values.
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 EXPECTED_MASTER_SHA256 = (
-    "340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff"
+    "30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60"
 )
 
 GATE_STATES_RE = re.compile(
