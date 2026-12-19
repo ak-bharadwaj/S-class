@@ -23,7 +23,7 @@ _PKG_DESCRIPTIONS: Dict[str, str] = {
     "guidance": "S3 StepPack compiler, provenance map, developer actions, zero-digest guard",
     "integrations": "Open-Source Bridges (ACP, OpenTelemetry, SCIP, SQLGlot)",
     "intelligence": "IntentCompiler & EngineeringWorldModelBuilder",
-    "mcp": "SClassMCPServer & Appendix D JSON-RPC / FastMCP wire contract",
+    "mcp": "SClassMCPServer & Appendix D kernel JSON-RPC stdio wire contract",
     "plugins": "Extension plugin manifest & registry",
     "product": "Gate evaluators (195 MUSTs), Draft 2020-12 schemas, & Block 2-3 producers",
     "qualification": "F10 adapter qualification factory, sandbox runner, & trust keys",

@@ -1,0 +1,644 @@
+{
+  "schema": "sclass/mcp-sdk-pip-audit/v1",
+  "tool_version": "pip-audit 2.10.1",
+  "lock_file": "product/qualification/locks/mcp-sdk.lock",
+  "package_count_total": 28,
+  "transitive_package_count": 27,
+  "mcp_sdk_record_status": "UNVERIFIED",
+  "native_pip_resolver_command": "python -m pip_audit -r product/qualification/locks/mcp-sdk.lock --require-hashes",
+  "native_pip_resolver_note": "Failed under Python 3.14 because mcp-sdk.lock pins single cp313-manylinux hashes (e.g. cffi==2.1.1); ran nearest equivalent --disable-pip --require-hashes against PyPI and OSV databases without altering mcp-sdk.lock.",
+  "equivalent_commands": [
+    "python -m pip_audit --disable-pip --require-hashes -r product/qualification/locks/mcp-sdk.lock --aliases on --format json",
+    "python -m pip_audit --disable-pip --require-hashes -s osv -r product/qualification/locks/mcp-sdk.lock --aliases on --format json"
+  ],
+  "vulnerabilities_found_pypi": 0,
+  "vulnerabilities_found_osv": 0,
+  "pypi_raw": {
+    "dependencies": [
+      {
+        "name": "annotated-types",
+        "version": "0.8.0",
+        "vulns": []
+      },
+      {
+        "name": "anyio",
+        "version": "4.16.0",
+        "vulns": []
+      },
+      {
+        "name": "attrs",
+        "version": "26.1.0",
+        "vulns": []
+      },
+      {
+        "name": "cffi",
+        "version": "2.1.1",
+        "vulns": []
+      },
+      {
+        "name": "click",
+        "version": "8.5.1",
+        "vulns": []
+      },
+      {
+        "name": "cryptography",
+        "version": "51.0.1",
+        "vulns": []
+      },
+      {
+        "name": "h11",
+        "version": "0.16.0",
+        "vulns": []
+      },
+      {
+        "name": "httpcore2",
+        "version": "2.18.1",
+        "vulns": []
+      },
+      {
+        "name": "httpx2",
+        "version": "2.18.1",
+        "vulns": []
+      },
+      {
+        "name": "idna",
+        "version": "3.21",
+        "vulns": []
+      },
+      {
+        "name": "jsonschema",
+        "version": "4.26.0",
+        "vulns": []
+      },
+      {
+        "name": "jsonschema-specifications",
+        "version": "2025.9.1",
+        "vulns": []
+      },
+      {
+        "name": "mcp",
+        "version": "2.3.0",
+        "vulns": []
+      },
+      {
+        "name": "mcp-types",
+        "version": "2.3.0",
+        "vulns": []
+      },
+      {
+        "name": "opentelemetry-api",
+        "version": "1.46.1",
+        "vulns": []
+      },
+      {
+        "name": "pycparser",
+        "version": "3.12",
+        "vulns": []
+      },
+      {
+        "name": "pydantic",
+        "version": "2.14.4",
+        "vulns": []
+      },
+      {
+        "name": "pydantic-core",
+        "version": "2.50.5",
+        "vulns": []
+      },
+      {
+        "name": "pyjwt",
+        "version": "2.15.1",
+        "vulns": []
+      },
+      {
+        "name": "python-multipart",
+        "version": "0.0.34",
+        "vulns": []
+      },
+      {
+        "name": "referencing",
+        "version": "0.37.0",
+        "vulns": []
+      },
+      {
+        "name": "rpds-py",
+        "version": "2026.9.1",
+        "vulns": []
+      },
+      {
+        "name": "sse-starlette",
+        "version": "3.7.1",
+        "vulns": []
+      },
+      {
+        "name": "starlette",
+        "version": "1.10.0",
+        "vulns": []
+      },
+      {
+        "name": "truststore",
+        "version": "0.10.5",
+        "vulns": []
+      },
+      {
+        "name": "typing-extensions",
+        "version": "4.16.0",
+        "vulns": []
+      },
+      {
+        "name": "typing-inspection",
+        "version": "0.4.5",
+        "vulns": []
+      },
+      {
+        "name": "uvicorn",
+        "version": "0.56.0",
+        "vulns": []
+      }
+    ],
+    "fixes": []
+  },
+  "osv_raw": {
+    "dependencies": [
+      {
+        "name": "annotated-types",
+        "version": "0.8.0",
+        "vulns": []
+      },
+      {
+        "name": "anyio",
+        "version": "4.16.0",
+        "vulns": []
+      },
+      {
+        "name": "attrs",
+        "version": "26.1.0",
+        "vulns": []
+      },
+      {
+        "name": "cffi",
+        "version": "2.1.1",
+        "vulns": []
+      },
+      {
+        "name": "click",
+        "version": "8.5.1",
+        "vulns": []
+      },
+      {
+        "name": "cryptography",
+        "version": "51.0.1",
+        "vulns": []
+      },
+      {
+        "name": "h11",
+        "version": "0.16.0",
+        "vulns": []
+      },
+      {
+        "name": "httpcore2",
+        "version": "2.18.1",
+        "vulns": []
+      },
+      {
+        "name": "httpx2",
+        "version": "2.18.1",
+        "vulns": []
+      },
+      {
+        "name": "idna",
+        "version": "3.21",
+        "vulns": []
+      },
+      {
+        "name": "jsonschema",
+        "version": "4.26.0",
+        "vulns": []
+      },
+      {
+        "name": "jsonschema-specifications",
+        "version": "2025.9.1",
+        "vulns": []
+      },
+      {
+        "name": "mcp",
+        "version": "2.3.0",
+        "vulns": []
+      },
+      {
+        "name": "mcp-types",
+        "version": "2.3.0",
+        "vulns": []
+      },
+      {
+        "name": "opentelemetry-api",
+        "version": "1.46.1",
+        "vulns": []
+      },
+      {
+        "name": "pycparser",
+        "version": "3.12",
+        "vulns": []
+      },
+      {
+        "name": "pydantic",
+        "version": "2.14.4",
+        "vulns": []
+      },
+      {
+        "name": "pydantic-core",
+        "version": "2.50.5",
+        "vulns": []
+      },
+      {
+        "name": "pyjwt",
+        "version": "2.15.1",
+        "vulns": []
+      },
+      {
+        "name": "python-multipart",
+        "version": "0.0.34",
+        "vulns": []
+      },
+      {
+        "name": "referencing",
+        "version": "0.37.0",
+        "vulns": []
+      },
+      {
+        "name": "rpds-py",
+        "version": "2026.9.1",
+        "vulns": []
+      },
+      {
+        "name": "sse-starlette",
+        "version": "3.7.1",
+        "vulns": []
+      },
+      {
+        "name": "starlette",
+        "version": "1.10.0",
+        "vulns": []
+      },
+      {
+        "name": "truststore",
+        "version": "0.10.5",
+        "vulns": []
+      },
+      {
+        "name": "typing-extensions",
+        "version": "4.16.0",
+        "vulns": []
+      },
+      {
+        "name": "typing-inspection",
+        "version": "0.4.5",
+        "vulns": []
+      },
+      {
+        "name": "uvicorn",
+        "version": "0.56.0",
+        "vulns": []
+      }
+    ],
+    "fixes": []
+  },
+  "per_package_summary": [
+    {
+      "package": "annotated-types",
+      "version": "0.8.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "anyio",
+      "version": "4.16.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "attrs",
+      "version": "26.1.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Transitive dependency of core runtime package (cryptography/jsonschema) in requirements-linux.txt (attrs==26.1.0, mcp-sdk.lock has 26.1.0); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "cffi",
+      "version": "2.1.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Transitive dependency of core runtime package (cryptography/jsonschema) in requirements-linux.txt (cffi==2.1.1, mcp-sdk.lock has 2.1.1); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "Present in dev/test lock (requirements-linux.txt click==8.5.0) for verifier/audit tooling only, never imported in src/sclass; mcp SDK retired (TD-25)."
+    },
+    {
+      "package": "cryptography",
+      "version": "51.0.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Core S-Class runtime dependency imported in src/sclass (requirements-linux.txt pins cryptography==50.0.2, mcp-sdk.lock has 51.0.1); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "h11",
+      "version": "0.16.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "httpcore2",
+      "version": "2.18.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "httpx2",
+      "version": "2.18.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "idna",
+      "version": "3.21",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "Present in dev/test lock (requirements-linux.txt idna==3.20) for verifier/audit tooling only, never imported in src/sclass; mcp SDK retired (TD-25)."
+    },
+    {
+      "package": "jsonschema",
+      "version": "4.26.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Core S-Class runtime dependency imported in src/sclass (requirements-linux.txt pins jsonschema==4.26.0, mcp-sdk.lock has 4.26.0); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Transitive dependency of core runtime package (cryptography/jsonschema) in requirements-linux.txt (jsonschema-specifications==2025.9.1, mcp-sdk.lock has 2025.9.1); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "mcp",
+      "version": "2.3.0",
+      "is_transitive": false,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "Not in pyproject.toml or requirements*.txt; create_mcp_app and all mcp SDK paths retired from src/ (TD-25); lock kept isolated/UNVERIFIED."
+    },
+    {
+      "package": "mcp-types",
+      "version": "2.3.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "opentelemetry-api",
+      "version": "1.46.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "pycparser",
+      "version": "3.12",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Transitive dependency of core runtime package (cryptography/jsonschema) in requirements-linux.txt (pycparser==3.0, mcp-sdk.lock has 3.12); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "pydantic",
+      "version": "2.14.4",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "pydantic-core",
+      "version": "2.50.5",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "pyjwt",
+      "version": "2.15.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "python-multipart",
+      "version": "0.0.34",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "referencing",
+      "version": "0.37.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Core S-Class runtime dependency imported in src/sclass (requirements-linux.txt pins referencing==0.37.0, mcp-sdk.lock has 0.37.0); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "rpds-py",
+      "version": "2026.9.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Transitive dependency of core runtime package (cryptography/jsonschema) in requirements-linux.txt (rpds-py==0.30.0, mcp-sdk.lock has 2026.9.1); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "sse-starlette",
+      "version": "3.7.1",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "starlette",
+      "version": "1.10.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "truststore",
+      "version": "0.10.5",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "typing-extensions",
+      "version": "4.16.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "yes",
+      "reason": "Transitive dependency of core runtime package (cryptography/jsonschema) in requirements-linux.txt (typing-extensions==4.16.0, mcp-sdk.lock has 4.16.0); mcp SDK copy itself is not installed/imported (TD-25); 0 advisories reported."
+    },
+    {
+      "package": "typing-inspection",
+      "version": "0.4.5",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    },
+    {
+      "package": "uvicorn",
+      "version": "0.56.0",
+      "is_transitive": true,
+      "advisory_ids": [
+        "NONE"
+      ],
+      "severity": "NONE",
+      "fixed_in": "N/A",
+      "reachable_in_sclass": "no",
+      "reason": "MCP SDK transitive dependency only; not imported in src/sclass, not in requirements*.txt, and mcp SDK is retired/isolated (TD-25)."
+    }
+  ]
+}

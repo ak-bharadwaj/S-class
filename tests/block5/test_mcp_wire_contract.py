@@ -1,6 +1,7 @@
 """Tests for WI-121 Qualified MCP Wire Contract (PR 5b)."""
 from __future__ import annotations
 
+import io
 import json
 import pathlib
 import random
@@ -18,7 +19,7 @@ for _p in (REPO_ROOT, REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE", REPO_ROOT
 
 import sclass_semantics_v6_0_1 as S  # noqa: E402
 from sclass_runtime_v6_0_1 import SClassControlPlane, SQLiteEventStore  # noqa: E402
-from sclass.mcp import SClassMCPServer, create_mcp_app  # noqa: E402
+from sclass.mcp import SClassMCPServer  # noqa: E402
 from sclass.mcp.wire import (  # noqa: E402
     DEFAULT_PAGE_SIZE,
     MAX_PAGE_SIZE,
@@ -248,9 +249,10 @@ def _make_deterministic_conformance_state(ws_id: str = "ws-c0") -> tuple[S.Engin
 
 
 def test_wire_conformance_transcript_byte_identical_replay(tmp_path: pathlib.Path) -> None:
-    """Replay every golden method & error pair from mcp_v1_conformance.jsonl across two separate tmp dirs."""
+    """Replay every golden method & error pair from mcp_v1_conformance.jsonl through kernel SClassMCPServer stdio."""
     state, lineage = _make_deterministic_conformance_state(ws_id="ws-c0")
     lines = [ln for ln in CONFORMANCE_JSONL.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(lines) == 17
     assert len(lines) >= len(WIRE_METHODS) + len(WireErrorCode)
 
     per_dir_bytes: list[list[bytes]] = []
@@ -262,42 +264,113 @@ def test_wire_conformance_transcript_byte_identical_replay(tmp_path: pathlib.Pat
         est = SQLiteEventStore(str(empty_db))
         est.close()
 
-        router = MCPWireRouter(db_path=db_file, workspace_id="ws-c0")
-        empty_router = MCPWireRouter(db_path=empty_db, workspace_id="ws-c0")
+        srv = SClassMCPServer(workspace_root=sub_dir, db_path=str(db_file))
+        srv.wire_router.workspace_id = "ws-c0"
+        empty_srv = SClassMCPServer(workspace_root=sub_dir, db_path=str(empty_db))
+        empty_srv.wire_router.workspace_id = "ws-c0"
         captured: list[bytes] = []
         try:
             seen_methods = set()
             seen_errors = set()
             for raw_line in lines:
                 entry = json.loads(raw_line)
+                cid = entry["case_id"]
                 req = entry["request"]
                 exp_resp_bytes = canonical_json_bytes(entry["response"])
-                active_router = empty_router if entry.get("use_empty_state") else router
-                if entry.get("case_id") == "err_internal_error":
-                    active_router.set_step_pack_compiler(lambda **kw: (_ for _ in ()).throw(RuntimeError("simulated compiler fault")))
+                use_empty = bool(entry.get("use_empty_state"))
+                active_srv = empty_srv if use_empty else srv
+                if cid == "err_internal_error":
+                    active_srv.wire_router.set_step_pack_compiler(
+                        lambda **kw: (_ for _ in ()).throw(RuntimeError("simulated compiler fault"))
+                    )
                 else:
-                    active_router.set_step_pack_compiler(None)
-                outcome = active_router.handle_request(
-                    req,
-                    canonical_state=None if entry.get("use_empty_state") else state,
-                    governing_budget_lineage_id=None if entry.get("use_empty_state") else lineage.lineage_id,
+                    active_srv.wire_router.set_step_pack_compiler(None)
+
+                # Exercise the kernel stdio JSON-RPC loop directly (TD-25)
+                rpc_in = io.StringIO(
+                    json.dumps({"jsonrpc": "2.0", "id": cid, "method": req["method"], "params": req}) + "\n"
                 )
-                assert outcome.canonical_bytes == exp_resp_bytes, f"Mismatch on {entry['case_id']}"
-                captured.append(outcome.canonical_bytes)
-                ok_resp, msg = validate_wire_response(outcome.envelope)
+                rpc_out = io.StringIO()
+                active_srv.run_stdio(
+                    stdin=rpc_in,
+                    stdout=rpc_out,
+                    canonical_state=None if use_empty else state,
+                    governing_budget_lineage_id=None if use_empty else lineage.lineage_id,
+                )
+                out_lines = [json.loads(ln) for ln in rpc_out.getvalue().splitlines() if ln.strip()]
+                assert len(out_lines) == 1, f"Expected 1 JSON-RPC response on {cid}"
+                rpc_resp = out_lines[0]
+                assert rpc_resp["jsonrpc"] == "2.0"
+                assert rpc_resp["id"] == cid
+                envelope = rpc_resp["result"]
+                got_bytes = canonical_json_bytes(envelope)
+                assert got_bytes == exp_resp_bytes, f"Mismatch on {cid}"
+                captured.append(got_bytes)
+
+                ok_resp, msg = validate_wire_response(envelope)
                 assert ok_resp, msg
-                if isinstance(req, Mapping) and req.get("method") in WIRE_METHODS and outcome.envelope["error"] is None:
+                if isinstance(req, Mapping) and req.get("method") in WIRE_METHODS and envelope["error"] is None:
                     seen_methods.add(req["method"])
-                if outcome.envelope["error"] is not None:
-                    seen_errors.add(outcome.envelope["error"]["code"])
+                if envelope["error"] is not None:
+                    seen_errors.add(envelope["error"]["code"])
+            assert len(captured) == 17
             assert seen_methods == set(WIRE_METHODS)
             assert seen_errors == {e.value for e in WireErrorCode}
         finally:
-            router.close()
-            empty_router.close()
+            srv.wire_router.close()
+            empty_srv.wire_router.close()
         per_dir_bytes.append(captured)
 
     assert per_dir_bytes[0] == per_dir_bytes[1]
+
+    # Also verify tools/call JSON-RPC framing across all 17 cases through SClassMCPServer.run_stdio
+    tc_dir = tmp_path / "tools_call"
+    tc_dir.mkdir()
+    tc_db = _seed_store_with_retry_budget(tc_dir / "wire_tc.sqlite", ws_id="ws-c0")
+    tc_empty_db = tc_dir / "empty_tc.sqlite"
+    est_tc = SQLiteEventStore(str(tc_empty_db))
+    est_tc.close()
+    tc_srv = SClassMCPServer(workspace_root=tc_dir, db_path=str(tc_db))
+    tc_srv.wire_router.workspace_id = "ws-c0"
+    tc_empty_srv = SClassMCPServer(workspace_root=tc_dir, db_path=str(tc_empty_db))
+    tc_empty_srv.wire_router.workspace_id = "ws-c0"
+    try:
+        for raw_line in lines:
+            entry = json.loads(raw_line)
+            cid = entry["case_id"]
+            req = entry["request"]
+            use_empty = bool(entry.get("use_empty_state"))
+            active_srv = tc_empty_srv if use_empty else tc_srv
+            if cid == "err_internal_error":
+                active_srv.wire_router.set_step_pack_compiler(
+                    lambda **kw: (_ for _ in ()).throw(RuntimeError("simulated compiler fault"))
+                )
+            else:
+                active_srv.wire_router.set_step_pack_compiler(None)
+            tc_in = io.StringIO(
+                json.dumps(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": f"tc-{cid}",
+                        "method": "tools/call",
+                        "params": {"name": req["method"], "arguments": req},
+                    }
+                )
+                + "\n"
+            )
+            tc_out = io.StringIO()
+            active_srv.run_stdio(
+                stdin=tc_in,
+                stdout=tc_out,
+                canonical_state=None if use_empty else state,
+                governing_budget_lineage_id=None if use_empty else lineage.lineage_id,
+            )
+            parsed = json.loads(tc_out.getvalue().splitlines()[0])
+            tool_env = json.loads(parsed["result"]["content"][0]["text"])
+            assert canonical_json_bytes(tool_env) == canonical_json_bytes(entry["response"])
+    finally:
+        tc_srv.wire_router.close()
+        tc_empty_srv.wire_router.close()
 
 
 def test_wire_stdio_subprocess_roundtrip(tmp_path: pathlib.Path) -> None:

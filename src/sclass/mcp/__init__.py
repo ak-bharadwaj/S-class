@@ -262,7 +262,13 @@ class SClassMCPServer:
             for method_name in WIRE_METHODS
         ]
 
-    def handle_jsonrpc(self, request: dict[str, Any]) -> dict[str, Any] | None:
+    def handle_jsonrpc(
+        self,
+        request: dict[str, Any],
+        *,
+        canonical_state: Any | None = None,
+        governing_budget_lineage_id: str | None = None,
+    ) -> dict[str, Any] | None:
         """Handle incoming MCP JSON-RPC 2.0 request."""
         method = request.get("method")
         req_id = request.get("id")
@@ -301,7 +307,11 @@ class SClassMCPServer:
             }
 
         if method in WIRE_METHODS:
-            outcome = self.wire_router.handle_request(params)
+            outcome = self.wire_router.handle_request(
+                params,
+                canonical_state=canonical_state,
+                governing_budget_lineage_id=governing_budget_lineage_id,
+            )
             return {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -330,7 +340,11 @@ class SClassMCPServer:
                         workspace_id=tool_args.get("workspace_id", "default"),
                     )
                 elif tool_name in WIRE_METHODS:
-                    outcome = self.wire_router.handle_request(tool_args)
+                    outcome = self.wire_router.handle_request(
+                        tool_args,
+                        canonical_state=canonical_state,
+                        governing_budget_lineage_id=governing_budget_lineage_id,
+                    )
                     res = outcome.envelope
                 else:
                     return {
@@ -378,9 +392,18 @@ class SClassMCPServer:
             },
         }
 
-    def run_stdio(self) -> None:
+    def run_stdio(
+        self,
+        *,
+        stdin: Any | None = None,
+        stdout: Any | None = None,
+        canonical_state: Any | None = None,
+        governing_budget_lineage_id: str | None = None,
+    ) -> None:
         """Run line-delimited JSON-RPC loop over stdio."""
-        for line in sys.stdin:
+        in_stream = sys.stdin if stdin is None else stdin
+        out_stream = sys.stdout if stdout is None else stdout
+        for line in in_stream:
             line = line.strip()
             if not line:
                 continue
@@ -392,58 +415,18 @@ class SClassMCPServer:
                     "id": None,
                     "error": {"code": -32700, "message": f"Parse error: {exc}"},
                 }
-                sys.stdout.write(json.dumps(err_resp) + "\n")
-                sys.stdout.flush()
+                out_stream.write(json.dumps(err_resp) + "\n")
+                out_stream.flush()
                 continue
 
-            resp = self.handle_jsonrpc(req)
+            resp = self.handle_jsonrpc(
+                req,
+                canonical_state=canonical_state,
+                governing_budget_lineage_id=governing_budget_lineage_id,
+            )
             if resp is not None:
-                sys.stdout.write(json.dumps(resp) + "\n")
-                sys.stdout.flush()
-
-
-def create_mcp_app(server: SClassMCPServer | None = None):
-    """Factory creating an MCPServer instance from the mcp library if available."""
-    try:
-        from mcp.server.mcpserver import MCPServer
-
-        srv = server or SClassMCPServer()
-        app = MCPServer(srv.SERVER_NAME)
-
-        @app.tool()
-        def sclass_guide_task(intent: str, workspace_id: str = "default") -> str:
-            """Run world model indexing and intent compilation."""
-            res = srv.sclass_guide_task(intent, workspace_id=workspace_id)
-            return json.dumps(res, indent=2)
-
-        @app.tool()
-        def sclass_validate_patch(
-            patch: str, target_file: str, workspace_id: str = "default", restore: bool = False
-        ) -> str:
-            """Stage a patch and execute MultiEngineVerificationPlane."""
-            res = srv.sclass_validate_patch(patch, target_file, workspace_id=workspace_id, restore=restore)
-            return json.dumps(res, indent=2)
-
-        @app.tool()
-        def sclass_get_status(workspace_id: str = "default") -> str:
-            """Query canonical status, obligations, budget, and release readiness."""
-            res = srv.sclass_get_status(workspace_id=workspace_id)
-            return json.dumps(res, indent=2)
-
-        for _method_name in WIRE_METHODS:
-            def _make_wire_tool(mname: str):
-                def _wire_fn(envelope: dict[str, Any]) -> str:
-                    outcome = srv.wire_router.handle_request(envelope)
-                    return outcome.canonical_bytes.decode("utf-8")
-                _wire_fn.__name__ = mname
-                _wire_fn.__doc__ = f"Qualified MCP v1 wire method {mname}."
-                return _wire_fn
-
-            app.tool()(_make_wire_tool(_method_name))
-
-        return app
-    except ImportError:
-        return None
+                out_stream.write(json.dumps(resp) + "\n")
+                out_stream.flush()
 
 
 def main() -> None:
