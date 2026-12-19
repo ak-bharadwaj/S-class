@@ -108,16 +108,23 @@ class WorktreeManager:
             return {"success": False, "error": str(exc)}
 
     def remove_worktree(self, task_id: str, force: bool = True) -> bool:
-        """Deletes a worktree and cleans up directory resources."""
+        """Deletes a worktree and confirms the directory no longer exists before returning True (MF-03c)."""
         clean_task_id = task_id.replace("/", "_").replace("\\", "_")
         target_path = self.worktrees_dir / clean_task_id
+        self.last_remove_error: str | None = None
 
         if not target_path.exists():
             return True
 
+        def _try_rmtree() -> None:
+            try:
+                shutil.rmtree(target_path, ignore_errors=False)
+            except OSError as exc:
+                self.last_remove_error = f"{type(exc).__name__}: {exc}"
+
         if not self.is_git_repo():
-            shutil.rmtree(target_path, ignore_errors=True)
-            return True
+            _try_rmtree()
+            return not target_path.exists()
 
         cmd = ["git", "-c", "core.hooksPath=/dev/null", "worktree", "remove", str(target_path)]
         if force:
@@ -125,12 +132,14 @@ class WorktreeManager:
 
         try:
             res = subprocess.run(cmd, cwd=str(self.repo_dir), env=self._git_env, capture_output=True, text=True, timeout=15, check=False)
-            if res.returncode != 0:
-                shutil.rmtree(target_path, ignore_errors=True)
-            return True
-        except (subprocess.SubprocessError, OSError):
-            shutil.rmtree(target_path, ignore_errors=True)
-            return True
+            if res.returncode != 0 and target_path.exists():
+                self.last_remove_error = res.stderr.strip() or f"git worktree remove exited {res.returncode}"
+                _try_rmtree()
+        except (subprocess.SubprocessError, OSError) as exc:
+            self.last_remove_error = f"{type(exc).__name__}: {exc}"
+            if target_path.exists():
+                _try_rmtree()
+        return not target_path.exists()
 
     @staticmethod
     def _link_dependencies(source_dir: str, target_dir: str) -> None:

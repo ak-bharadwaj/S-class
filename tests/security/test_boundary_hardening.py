@@ -1506,7 +1506,7 @@ def test_m4_minimal_allowlisted_env_scrubs_parent_secrets(tmp_path, monkeypatch,
             "-c",
             f"import os, json, pathlib; pathlib.Path(r'{out_file}').write_text(json.dumps(dict(os.environ)))",
         ]
-        worker.execute(req, b_ctx, handle, argv=cmd)
+        worker.execute(req, b_ctx, handle, _gate_capability=boundary._gate_capability, argv=cmd)
 
     elif target == "verification_engine":
         from sclass.verification.engine import PytestVerifier

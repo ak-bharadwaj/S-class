@@ -58,6 +58,7 @@ from sclass_semantics_v6_0_1 import (
 from sclass_runtime_v6_0_1 import (
     ExecutionGate,
     LinuxExecutionBoundary,
+    MANDATORY_CONTRACT_PARAMS,
     RuntimeDisposition,
     SubprocessWorker,
     _now,
@@ -171,7 +172,7 @@ class ReferenceExecutionGate(ExecutionGate):
         )
         param_names = set(sig.parameters.keys())
 
-        if accepts_kwargs or "_gate_capability" in param_names:
+        if accepts_kwargs or MANDATORY_CONTRACT_PARAMS.issubset(param_names):
             return worker_instance.execute(request, ctx, handle, **kwargs)
         else:
             return worker_instance.execute(request, ctx, handle)
@@ -184,12 +185,20 @@ class ReferenceExecutionGate(ExecutionGate):
         handle: Any,
         **kwargs: Any,
     ) -> Any:
-        """Invoke worker inside ExecutionGate, passing internal capability without exposing it to SDK/workers."""
-        return self.execute_worker_without_retry(
-            worker_instance,
+        """Thin adapter to canonical ExecutionGate.execute() with full preflight, admission, attestation, and budget checks (B6-01)."""
+        argv = kwargs.get("argv")
+        allow_write = bool(kwargs.get("allow_write", False) or kwargs.get("write_paths"))
+        allow_network = bool(kwargs.get("allow_network", False))
+        env = kwargs.get("env")
+        timeout_ms = int(kwargs.get("timeout_ms", 30_000))
+        max_output_bytes = int(kwargs.get("max_output_bytes", 1_000_000))
+        return self.execute(
             request,
-            ctx,
-            handle,
-            _gate_capability=self._gate_capability,
-            **kwargs,
+            worker=worker_instance,
+            argv=argv,
+            allow_write=allow_write,
+            allow_network=allow_network,
+            env=env,
+            timeout_ms=timeout_ms,
+            max_output_bytes=max_output_bytes,
         )

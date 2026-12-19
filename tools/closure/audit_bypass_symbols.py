@@ -2,11 +2,30 @@
 """Closure Audit: Authority / Bypass Symbol Scan in src/sclass (W4)."""
 from __future__ import annotations
 
+import ast
 import pathlib
 from typing import Dict, List
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC_SCLASS_DIR = REPO_ROOT / "src" / "sclass"
+_FORBIDDEN_CAP_ATTRS = frozenset({"_gate_capability", "_run_from_gate"})
+
+
+def _scan_ast_gate_capability_access(tree: ast.AST, rel: str) -> List[str]:
+    found: List[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in _FORBIDDEN_CAP_ATTRS:
+            found.append(f"{rel}:{node.lineno}: AST attribute access .{node.attr}")
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in ("getattr", "hasattr", "setattr")
+            and len(node.args) >= 2
+            and isinstance(node.args[1], ast.Constant)
+            and node.args[1].value in _FORBIDDEN_CAP_ATTRS
+        ):
+            found.append(f"{rel}:{node.lineno}: AST {node.func.id}(..., {node.args[1].value!r})")
+    return found
 
 
 def audit_bypass_symbols() -> Dict[str, object]:
@@ -20,10 +39,11 @@ def audit_bypass_symbols() -> Dict[str, object]:
             violations.append(f"{rel}: Ed25519PrivateKey.generate")
         if "_submit_internal" in txt:
             violations.append(f"{rel}: _submit_internal")
-        if "_gate_capability" in txt and rel not in (
-            "src/sclass/reference_impl/gate.py",
-            "src/sclass/workers/harness.py",
-        ):
+        if "_run_from_gate" in txt:
+            violations.append(f"{rel}: _run_from_gate")
+        tree = ast.parse(txt, filename=rel)
+        violations.extend(_scan_ast_gate_capability_access(tree, rel))
+        if "_gate_capability" in txt and rel != "src/sclass/workers/harness.py":
             violations.append(f"{rel}: _gate_capability")
 
     return {"ok": not violations, "violations": violations}

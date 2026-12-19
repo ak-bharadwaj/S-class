@@ -8,6 +8,7 @@ verified code mutations under the 14-step ExecutionGate).
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -21,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 from sclass_runtime_v6_0_1 import (
     BoundaryIsolation,
     BoundaryRunResult,
+    BoundaryUnavailable,
     LinuxExecutionBoundary,
     RecoveryDecision,
     RuntimeDisposition,
@@ -97,6 +99,116 @@ class WorkerLifecycleRecord:
     error_detail: str | None = None
 
 
+def _is_pid_confirmed_absent(pid: int) -> bool:
+    """Return True only when OS proves pid is absent or zombie/dead (never on PermissionError)."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    except (PermissionError, OSError):
+        return False
+    stat_path = Path(f"/proc/{pid}/stat")
+    if stat_path.exists():
+        try:
+            content = stat_path.read_text(encoding="utf-8")
+            rparen = content.rfind(")")
+            if rparen != -1:
+                fields = content[rparen + 2 :].split()
+                if fields and fields[0] in ("Z", "X"):
+                    return True
+        except OSError:
+            return False
+    return False
+
+
+class GuardedSubprocessWorker(SubprocessWorker):
+    """src/ wrapper around frozen SubprocessWorker enforcing state-truth on cancel/heartbeat (G1 / MF-03a)."""
+
+    def __init__(self, boundary: LinuxExecutionBoundary | None = None, profile: WorkerProfile | None = None):
+        super().__init__(boundary=boundary, profile=profile)
+        self._cancel_requested: set[str] = set()
+        self._cancel_errors: dict[str, str] = {}
+
+    def cancel(self, request_id: str, reason: str) -> None:
+        self._cancel_requested.add(request_id)
+        entry = self._running_pids.get(request_id)
+        if entry is None:
+            # No active OS PID registered; record cancellation intent only (do not claim EXITED).
+            return
+        if isinstance(entry, tuple):
+            pid, start_time_ns = entry
+        else:
+            pid, start_time_ns = entry, None
+        if start_time_ns is None:
+            msg = f"Refusing to signal PID {pid}: starttime identity is unverified"
+            self._cancel_errors[request_id] = msg
+            raise PermissionError(msg)
+        try:
+            current_start_ns = LinuxExecutionBoundary._proc_start_time_ns(pid)
+        except PermissionError as exc:
+            msg = f"Refusing to signal PID {pid}: starttime identity is unverified: {exc}"
+            self._cancel_errors[request_id] = msg
+            raise PermissionError(msg) from exc
+        if current_start_ns is None:
+            self._cancel_errors.pop(request_id, None)
+            self._cancelled_requests.add(request_id)
+            return
+        if current_start_ns != start_time_ns:
+            msg = f"Refusing to signal PID {pid}: starttime mismatch (PID reuse detected)"
+            self._cancel_errors[request_id] = msg
+            raise PermissionError(msg)
+        sig = getattr(signal, "SIGKILL", getattr(signal, "SIGTERM", 9))
+        try:
+            is_leader = hasattr(os, "killpg") and hasattr(os, "getpgid") and os.getpgid(pid) == pid
+            if is_leader:
+                try:
+                    os.killpg(pid, sig)
+                except ProcessLookupError:
+                    if not _is_pid_confirmed_absent(pid):
+                        os.kill(pid, sig)
+            else:
+                os.kill(pid, sig)
+        except ProcessLookupError:
+            pass
+        except OSError as exc:
+            msg = f"failed to signal PID {pid}: {exc}"
+            self._cancel_errors[request_id] = msg
+            raise BoundaryUnavailable(msg) from exc
+        for _ in range(20):
+            if _is_pid_confirmed_absent(pid):
+                self._cancel_errors.pop(request_id, None)
+                self._cancelled_requests.add(request_id)
+                return
+            time.sleep(0.01)
+        self._cancel_errors[request_id] = f"PID {pid} still alive or unverified after signal"
+
+    def heartbeat(self, request_id: str) -> WorkerHealth:
+        if request_id in self._cancel_errors:
+            return WorkerHealth.UNRESPONSIVE
+        entry = self._running_pids.get(request_id)
+        if entry is None:
+            if request_id in self._cancelled_requests:
+                return WorkerHealth.EXITED
+            return WorkerHealth.ALIVE
+        if isinstance(entry, tuple):
+            pid, start_time_ns = entry
+        else:
+            pid, start_time_ns = entry, None
+        if start_time_ns is not None:
+            try:
+                current_start_ns = LinuxExecutionBoundary._proc_start_time_ns(pid)
+                if current_start_ns is None or current_start_ns != start_time_ns:
+                    return WorkerHealth.EXITED
+            except PermissionError:
+                return WorkerHealth.UNRESPONSIVE
+            except Exception:
+                return WorkerHealth.UNRESPONSIVE
+            if _is_pid_confirmed_absent(pid):
+                return WorkerHealth.EXITED
+            return WorkerHealth.ALIVE
+        return WorkerHealth.UNRESPONSIVE
+
+
 class WorkerHarness(ABC, WorkerContract):
     """Abstract Base Class defining the S-Class worker execution boundary harness."""
 
@@ -116,6 +228,7 @@ class WorkerHarness(ABC, WorkerContract):
             max_isolation=IsolationLevel.PROCESS,
         )
         self._cancelled_requests: set[str] = set()
+        self._cancel_errors: dict[str, str] = {}
         self._active_contexts: dict[str, BoundaryContext] = {}
         self._lifecycle: dict[str, WorkerLifecycleRecord] = {}
         self._last_result: BoundaryRunResult | None = None
@@ -143,19 +256,41 @@ class WorkerHarness(ABC, WorkerContract):
         return rec
 
     def cancel(self, request_id: str, reason: str) -> None:
-        self._cancelled_requests.add(request_id)
         ctx = self._active_contexts.get(request_id)
+        rec = self._lifecycle.get(request_id)
         if ctx is not None and hasattr(self._boundary, "kill"):
             try:
                 self._boundary.kill(ctx, reason)
             except Exception as exc:
+                err_msg = f"cancel kill raised {type(exc).__name__}: {exc}"
+                self._cancel_errors[request_id] = err_msg
+                # Do NOT mark CANCELLED or add to _cancelled_requests when kill failed (G1).
+                prev_state = rec.state if rec is not None else WorkerLifecycleState.RUNNING
                 self._set_lifecycle(
                     request_id,
-                    WorkerLifecycleState.CANCELLED,
-                    finished_ns=time.time_ns(),
-                    error_detail=f"cancel kill raised {type(exc).__name__}: {exc}",
+                    prev_state,
+                    error_detail=err_msg,
                 )
                 return
+        if rec is not None and rec.child_pid is not None:
+            pid = rec.child_pid
+            confirmed = False
+            for _ in range(20):
+                if _is_pid_confirmed_absent(pid):
+                    confirmed = True
+                    break
+                time.sleep(0.01)
+            if not confirmed:
+                err_msg = f"cancel unconfirmed: PID {pid} still alive or unverified"
+                self._cancel_errors[request_id] = err_msg
+                self._set_lifecycle(
+                    request_id,
+                    rec.state,
+                    error_detail=err_msg,
+                )
+                return
+        self._cancel_errors.pop(request_id, None)
+        self._cancelled_requests.add(request_id)
         self._set_lifecycle(
             request_id,
             WorkerLifecycleState.CANCELLED,
@@ -164,17 +299,22 @@ class WorkerHarness(ABC, WorkerContract):
         )
 
     def heartbeat(self, request_id: str) -> WorkerHealth:
-        if request_id in self._cancelled_requests:
-            return WorkerHealth.EXITED
+        if request_id in self._cancel_errors:
+            return WorkerHealth.UNRESPONSIVE
         rec = self._lifecycle.get(request_id)
-        if rec is not None and rec.child_pid is not None and rec.state in (
-            WorkerLifecycleState.RUNNING,
-            WorkerLifecycleState.HEARTBEAT_OK,
-        ):
+        if rec is not None and rec.child_pid is not None:
             try:
                 os.kill(rec.child_pid, 0)
-            except OSError:
+            except ProcessLookupError:
                 return WorkerHealth.EXITED
+            except (PermissionError, OSError):
+                # Cannot prove absence on PermissionError/unverified OS error (G1).
+                return WorkerHealth.UNRESPONSIVE
+            if _is_pid_confirmed_absent(rec.child_pid):
+                return WorkerHealth.EXITED
+            return WorkerHealth.ALIVE
+        if request_id in self._cancelled_requests:
+            return WorkerHealth.EXITED
         self._set_lifecycle(
             request_id,
             WorkerLifecycleState.HEARTBEAT_OK if rec and rec.state is WorkerLifecycleState.RUNNING else (rec.state if rec else WorkerLifecycleState.ADMITTED),
@@ -244,6 +384,7 @@ class WorkerHarness(ABC, WorkerContract):
         handle: WorkspaceSnapshotHandle,
         *,
         argv: Sequence[str],
+        _gate_capability: object = None,
         control_plane: Any = None,
         workspace_id: str = "ws",
         retry_budget_id: str | None = None,
@@ -284,7 +425,7 @@ class WorkerHarness(ABC, WorkerContract):
                 request,
                 boundary_context,
                 handle,
-                _gate_capability=getattr(self._boundary, "_gate_capability", None),
+                _gate_capability=_gate_capability,
                 argv=argv,
                 allow_write=allow_write,
                 allow_network=allow_network,
@@ -530,7 +671,7 @@ class SubprocessToolWorker(WorkerHarness):
                 max_isolation=IsolationLevel.PROCESS,
             ),
         )
-        self._inner_worker = SubprocessWorker(profile=self._profile, boundary=self._boundary)
+        self._inner_worker = GuardedSubprocessWorker(profile=self._profile, boundary=self._boundary)
 
     def execute(
         self,
@@ -608,6 +749,7 @@ class PatchAgentWorker(WorkerHarness):
         )
         self.patch_generator = patch_generator
         self.staged_patches: dict[str, str] = {}
+        self._inner_worker = GuardedSubprocessWorker(profile=self._profile, boundary=self._boundary)
 
     def stage_file_mutation(self, rel_path: str, content: str) -> None:
         """Stage an explicit file mutation for the worker to apply on next execution."""
@@ -663,16 +805,12 @@ class PatchAgentWorker(WorkerHarness):
         applied_log: list[str] = []
         env = make_minimal_environment(ws_path, extra=env)
 
-        # 3. Authentic OS process boundary execution and gate capability validation
-        gate_cap = _gate_capability if _gate_capability is not None else getattr(self._boundary, "_gate_capability", None)
-        if (
-            self._boundary is None
-            or not hasattr(self._boundary, "_run_from_gate")
-            or gate_cap is None
-        ):
-            raise PermissionError("PatchAgentWorker requires authentic LinuxExecutionBoundary with gate capability")
+        # 3. Authentic ExecutionGate capability required; never read boundary._gate_capability directly (B6-01).
+        if _gate_capability is None or self._boundary is None:
+            raise PermissionError("PatchAgentWorker requires authentic ExecutionGate capability; direct boundary execution is prohibited")
 
-        start_time_ns = time.time_ns()
+        # Validate mutation paths before writing anything
+        validated_writes: list[tuple[Path, str, str, bytes | None]] = []
         for rel_file, content in sorted(mutations_to_apply.items()):
             raw_path = Path(rel_file)
             if raw_path.is_absolute() or raw_path.drive or ".." in raw_path.parts or "\x00" in rel_file:
@@ -700,8 +838,15 @@ class PatchAgentWorker(WorkerHarness):
             if not allowed:
                 raise PermissionError(f"mutation path '{norm_rel}' is not permitted by authorized effect scope")
 
+            prev_bytes = target_file.read_bytes() if target_file.exists() else None
+            validated_writes.append((target_file, norm_rel, content, prev_bytes))
+
+        start_time_ns = time.time_ns()
+        written_records: list[tuple[Path, bytes | None]] = []
+        for target_file, norm_rel, content, prev_bytes in validated_writes:
             target_file.parent.mkdir(parents=True, exist_ok=True)
             target_file.write_text(content, encoding="utf-8")
+            written_records.append((target_file, prev_bytes))
             applied_log.append(f"MUTATED: {norm_rel} ({len(content)} bytes)")
 
         if argv:
@@ -713,18 +858,32 @@ class PatchAgentWorker(WorkerHarness):
             else:
                 exec_argv = [sys.executable, "-c", "import sys; sys.exit(0)"]
 
-        boundary_result = self._boundary._run_from_gate(
-            gate_cap,
-            exec_argv,
-            allow_write=allow_write,
-            allow_network=allow_network,
-            env=env,
-            timeout_ms=timeout_ms,
-            max_output_bytes=max_output_bytes,
-            budget=budget,
-            write_paths=tuple(sorted(allowed_write_paths)),
-            filesystem_accesses=filesystem_accesses,
-        )
+        try:
+            self._inner_worker.execute(
+                request,
+                boundary,
+                handle,
+                _gate_capability=_gate_capability,
+                argv=exec_argv,
+                allow_write=allow_write,
+                allow_network=allow_network,
+                env=env,
+                timeout_ms=timeout_ms,
+                max_output_bytes=max_output_bytes,
+                budget=budget,
+                write_paths=tuple(sorted(allowed_write_paths)),
+                filesystem_accesses=filesystem_accesses,
+            )
+        except BaseException:
+            # Roll back workspace writes if ExecutionGate/kernel worker rejected execution (e.g. bad capability).
+            for target_file, prev_bytes in reversed(written_records):
+                if prev_bytes is None:
+                    target_file.unlink(missing_ok=True)
+                else:
+                    target_file.write_bytes(prev_bytes)
+            raise
+        boundary_result = self._inner_worker._last_result
+        assert boundary_result is not None
         self._last_result = boundary_result
         pid = boundary_result.process_id or 0
         duration_ms = boundary_result.duration_ms

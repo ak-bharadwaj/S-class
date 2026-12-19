@@ -1,0 +1,32 @@
+file,line,kind,symbol,disposition,reason
+src/sclass/cli/__init__.py,146,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
+src/sclass/cli/__init__.py,147,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
+src/sclass/client.py,480,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict enum return value variable (not a lease/resource release)
+src/sclass/guidance/developer_actions.py,183,except_terminal_or_ok,SATISFIED,SAFE-FAIL-CLOSED,Checks g.state != GateState.SATISFIED and returns authorized=False FROZEN_REDUCER_REJECTED
+src/sclass/product/workspace_producers.py,141,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict field name in producer dict (not a lease/resource release)
+src/sclass/reference_impl/gate.py,143,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe only; PermissionError returns False (not quiescent)
+src/sclass/reference_impl/gate.py,145,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe fallback only; PermissionError returns False (not quiescent)
+src/sclass/reference_impl/gate.py,148,except_terminal_or_ok,return True,SAFE-CONFIRMED,ProcessLookupError from signal 0 proves PID absence from OS process table
+src/sclass/reference_impl/worker.py,51,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in _is_pid_terminated; PermissionError returns False
+src/sclass/reference_impl/worker.py,52,except_terminal_or_ok,return True,SAFE-CONFIRMED,ProcessLookupError from signal 0 in _is_pid_terminated proves PID absence
+src/sclass/reference_impl/worker.py,93,release_or_kill,killpg,FIXED-PR-G,Checks os.getpgid(pid)==pid before killpg; verifies _is_pid_terminated before adding to _cancelled_requests
+src/sclass/reference_impl/worker.py,96,release_or_kill,kill,FIXED-PR-G,Targeted kill fallback if killpg raises ProcessLookupError while PID still alive
+src/sclass/reference_impl/worker.py,98,release_or_kill,kill,FIXED-PR-G,Targeted kill for non-leader PID (MF-03b fix)
+src/sclass/reference_impl/worker.py,100,release_or_kill,kill,FIXED-PR-G,Targeted kill when os.killpg unavailable
+src/sclass/reference_impl/worker.py,124,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe in ReferenceWorker.heartbeat
+src/sclass/reference_impl/worker.py,126,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe fallback in ReferenceWorker.heartbeat
+src/sclass/reference_impl/worker.py,131,except_terminal_or_ok,EXITED,FIXED-PR-G,Checks _is_pid_terminated(pid) after killpg ESRCH before returning EXITED (never assumes exited)
+src/sclass/version.py,104,release_or_kill,release_file,BENIGN-NAME,Version metadata JSON file path variable (not a lease/resource release)
+src/sclass/version.py,105,release_or_kill,release_file,BENIGN-NAME,Version metadata JSON file path variable (not a lease/resource release)
+src/sclass/version.py,107,release_or_kill,release_file,BENIGN-NAME,Version metadata JSON file path variable (not a lease/resource release)
+src/sclass/workers/harness.py,105,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in _is_pid_confirmed_absent; PermissionError returns False
+src/sclass/workers/harness.py,106,except_terminal_or_ok,return True,SAFE-CONFIRMED,ProcessLookupError from signal 0 in _is_pid_confirmed_absent proves PID absence
+src/sclass/workers/harness.py,165,release_or_kill,killpg,FIXED-PR-G,GuardedSubprocessWorker.cancel checks os.getpgid(pid)==pid before killpg and verifies absence
+src/sclass/workers/harness.py,168,release_or_kill,kill,FIXED-PR-G,GuardedSubprocessWorker.cancel fallback kill if killpg ESRCH while PID alive
+src/sclass/workers/harness.py,170,release_or_kill,kill,FIXED-PR-G,GuardedSubprocessWorker.cancel targeted kill for non-leader PID
+src/sclass/workers/harness.py,263,release_or_kill,kill,FIXED-PR-G,WorkerHarness.cancel leaves state non-terminal and records _cancel_errors on exception (G1 fix)
+src/sclass/workers/harness.py,307,release_or_kill,kill,FIXED-PR-G,WorkerHarness.heartbeat probes OS PID; PermissionError returns UNRESPONSIVE (G1 fix)
+src/sclass/workers/harness.py,308,except_terminal_or_ok,EXITED,SAFE-CONFIRMED,ProcessLookupError from signal 0 in WorkerHarness.heartbeat proves PID absence
+src/sclass/workers/harness.py,547,release_or_kill,revoked_leases,SAFE-READ-ONLY,Read-only filter over canonical EventStore state.leases during recovery
+src/sclass/workers/harness.py,568,release_or_kill,revoked_leases,SAFE-READ-ONLY,Read-only check of canonical revoked leases to classify recovered worker state
+src/sclass/workspace/worktrees.py,121,release_or_kill,rmtree,FIXED-PR-G,Removes ignore_errors=True and returns not target_path.exists() (MF-03c fix)
