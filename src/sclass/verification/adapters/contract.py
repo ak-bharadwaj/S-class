@@ -17,6 +17,8 @@ import json
 import re
 from typing import Any, Dict, List, Tuple
 
+from sclass.config.canonical import strict_json_loads
+
 
 def _is_pos_num(val: Any) -> bool:
     """Returns True if val is a positive number (int or float) and NOT a bool or str."""
@@ -179,8 +181,8 @@ def validate_adapter_structured_output(
 
     if is_json_candidate:
         try:
-            parsed = json.loads(text)
-        except json.JSONDecodeError as exc:
+            parsed = strict_json_loads(text)
+        except (json.JSONDecodeError, ValueError) as exc:
             return False, f"JSON parse error in verifier stream: {exc}"
 
         # D8 Finding 2: Reject entire list if even one item fails structured contract

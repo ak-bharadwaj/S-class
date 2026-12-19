@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from sclass.config.canonical import SHA256_HEX_RE
+from sclass.config.canonical import SHA256_HEX_RE, strict_json_loads
 from sclass.qualification.facts import parse_spdx_expression
 
 _PINNED_REQ_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*==\s*([A-Za-z0-9.+!_-]+)$")
@@ -426,7 +426,7 @@ def _parse_json_payload(payload: Any, err_code: str) -> Tuple[Optional[Any], Opt
         return payload, None
     if type(payload) is str and payload.strip():
         try:
-            return json.loads(payload), None
+            return strict_json_loads(payload), None
         except Exception:
             return None, err_code
     return None, err_code

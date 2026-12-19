@@ -11,6 +11,8 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from sclass.config.canonical import strict_json_loads
+
 
 @dataclass(frozen=True)
 class ACPMessage:
@@ -46,7 +48,7 @@ class ACPBridge:
 
     @staticmethod
     def parse_message(raw_json: str) -> ACPMessage:
-        data = json.loads(raw_json)
+        data = strict_json_loads(raw_json)
         return ACPMessage(
             jsonrpc=data.get("jsonrpc", "2.0"),
             id=data.get("id"),

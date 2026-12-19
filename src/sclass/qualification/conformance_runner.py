@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 import jsonschema
 
-from sclass.config.canonical import PROTOCOL_VERSION
+from sclass.config.canonical import PROTOCOL_VERSION, strict_json_loads
 from sclass.qualification.contract_constants import (
     ADDITIONAL_PRODUCT_TESTS,
     DECLARED_ADAPTER_CATEGORIES,
@@ -95,7 +95,7 @@ class ConformanceSuiteResult:
 
 
 def _load_protocol_schema() -> Dict[str, Any]:
-    return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+    return strict_json_loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
 
 def _build_validators() -> Tuple[jsonschema.Draft202012Validator, jsonschema.Draft202012Validator]:
@@ -168,7 +168,7 @@ def _invoke_adapter_process(
         }
 
     try:
-        resp = json.loads(lines[0])
+        resp = strict_json_loads(lines[0])
     except Exception:
         return {
             "status": "MISSING",

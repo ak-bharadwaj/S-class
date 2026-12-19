@@ -327,7 +327,7 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 66,
+      "authoritative_source_line": 73,
       "authoritative_symbol": "store = SQLiteEventStore(self.db_path)",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer.sclass_guide_task, sclass_get_status, load_state_binding_provenance",
@@ -339,7 +339,7 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/__init__.py",
-      "authoritative_source_line": 49,
+      "authoritative_source_line": 51,
       "authoritative_symbol": "self.db_path =",
       "category": "MCPSQLiteLineage",
       "consumed_by": "SClassMCPServer tools and wire router",
@@ -351,7 +351,7 @@
     },
     {
       "authoritative_source_file": "src/sclass/mcp/wire/idempotency.py",
-      "authoritative_source_line": 31,
+      "authoritative_source_line": 32,
       "authoritative_symbol": "class TransportIdempotencyStore:",
       "category": "MCPSQLiteLineage",
       "consumed_by": "MCPWireRouter.handle_request (PD-CH7-009 idempotent replay / VERSION_CONFLICT detection)",

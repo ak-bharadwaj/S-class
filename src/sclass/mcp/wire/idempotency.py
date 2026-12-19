@@ -9,6 +9,7 @@ import hashlib
 import json
 import pathlib
 import sqlite3
+import threading
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -46,12 +47,15 @@ class TransportIdempotencyStore:
 
     def __init__(self, transport_db_path: str | pathlib.Path) -> None:
         self.db_path = str(transport_db_path)
-        self._conn = sqlite3.connect(self.db_path)
-        self._conn.execute(self.SCHEMA_SQL)
-        self._conn.commit()
+        self._lock = threading.RLock()
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        with self._lock:
+            self._conn.execute(self.SCHEMA_SQL)
+            self._conn.commit()
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()
 
     @staticmethod
     def compute_identity_digest(
@@ -92,10 +96,11 @@ class TransportIdempotencyStore:
             session_binding_ref=session_binding_ref,
             idempotency_key=idempotency_key,
         )
-        row = self._conn.execute(
-            "SELECT request_digest, response_bytes FROM mcp_transport_idempotency WHERE identity_digest = ?",
-            (identity_dig,),
-        ).fetchone()
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT request_digest, response_bytes FROM mcp_transport_idempotency WHERE identity_digest = ?",
+                (identity_dig,),
+            ).fetchone()
         if row is None:
             return IdempotencyLookup(
                 status="MISS",
@@ -138,25 +143,26 @@ class TransportIdempotencyStore:
             idempotency_key=idempotency_key,
         )
         resp_bytes = response if isinstance(response, bytes) else canonical_json_bytes(response)
-        self._conn.execute(
-            """
-            INSERT INTO mcp_transport_idempotency (
-                identity_digest, principal_ref, method, task_ref,
-                session_binding_ref, idempotency_key, request_digest, response_bytes
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                identity_dig,
-                principal_ref,
-                method,
-                task_ref or "",
-                session_binding_ref,
-                idempotency_key,
-                request_digest,
-                resp_bytes,
-            ),
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO mcp_transport_idempotency (
+                    identity_digest, principal_ref, method, task_ref,
+                    session_binding_ref, idempotency_key, request_digest, response_bytes
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    identity_dig,
+                    principal_ref,
+                    method,
+                    task_ref or "",
+                    session_binding_ref,
+                    idempotency_key,
+                    request_digest,
+                    resp_bytes,
+                ),
+            )
+            self._conn.commit()
         return resp_bytes
 
     def count(self) -> int:

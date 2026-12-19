@@ -8,7 +8,7 @@ import pathlib
 import re
 from typing import Any, Dict, Mapping, Optional, Tuple
 
-from sclass.config.canonical import SHA256_HEX_RE, is_valid_sha256_hex
+from sclass.config.canonical import SHA256_HEX_RE, is_valid_sha256_hex, strict_json_loads
 from sclass.qualification.contract_constants import (
     DECLARED_ADAPTER_CATEGORIES,
     EXTENSION_CATEGORIES,
@@ -112,7 +112,7 @@ def load_qualified_adapters(
     if not p.is_file():
         return {}
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = strict_json_loads(p.read_text(encoding="utf-8"))
     except Exception:
         return {}
 

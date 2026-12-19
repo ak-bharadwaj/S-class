@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import pathlib
+import threading
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import sclass_semantics_v6_0_1 as S
 from sclass_runtime_v6_0_1 import SClassControlPlane, SQLiteEventStore
 
+from sclass.config.canonical import strict_json_loads
 from sclass.guidance.provenance import (
     StateBindingProvenance,
     is_nonzero_canonical_digest,
@@ -55,6 +57,16 @@ class WireCallOutcome:
     transport_claim_rejected: bool = False
     session_record: Optional[SessionBindingRecord] = None
     resource_data: Optional[Dict[str, Any]] = None
+
+
+def _safe_request_id(raw: Any) -> str:
+    """Bound echoed request_id so oversized IDs (>256 bytes) cannot break MAX_RESPONSE_BYTES (MF-05)."""
+    if not isinstance(raw, str) or not raw:
+        return "invalid-request"
+    encoded = raw.encode("utf-8", errors="replace")
+    if len(encoded) > 256:
+        return f"oversized-request-id-sha256:{hashlib.sha256(encoded).hexdigest()[:16]}"
+    return raw
 
 
 def _make_envelope(
@@ -133,6 +145,7 @@ class MCPWireRouter:
         self._pinned_pack_digests = tuple(pinned_pack_digests)
         self._resources: Dict[str, Dict[str, Any]] = {}
         self._step_pack_compiler = step_pack_compiler
+        self._lock = threading.RLock()
 
     def close(self) -> None:
         self.idempotency.close()
@@ -179,7 +192,7 @@ class MCPWireRouter:
         if not ok:
             fallback = _make_envelope(
                 protocol_version=str(envelope.get("protocol_version") or "1.0"),
-                request_id=str(envelope.get("request_id") or "unknown"),
+                request_id=_safe_request_id(envelope.get("request_id")),
                 result="REJECTED",
                 next_action="FIX_RESPONSE_ENVELOPE",
                 resource_refs=[],
@@ -216,7 +229,23 @@ class MCPWireRouter:
         transport_metadata: Optional[Mapping[str, Any]] = None,
     ) -> WireCallOutcome:
         """Validate envelope, check idempotency and session/transport authority, and dispatch."""
-        req_id = str(raw_request.get("request_id") or "invalid-request") if isinstance(raw_request, Mapping) else "invalid-request"
+        with self._lock:
+            return self._handle_request_locked(
+                raw_request,
+                canonical_state=canonical_state,
+                governing_budget_lineage_id=governing_budget_lineage_id,
+                transport_metadata=transport_metadata,
+            )
+
+    def _handle_request_locked(
+        self,
+        raw_request: Any,
+        *,
+        canonical_state: Optional[S.EngineeringState] = None,
+        governing_budget_lineage_id: Optional[str] = None,
+        transport_metadata: Optional[Mapping[str, Any]] = None,
+    ) -> WireCallOutcome:
+        req_id = _safe_request_id(raw_request.get("request_id")) if isinstance(raw_request, Mapping) else "invalid-request"
         raw_proto = (
             str(raw_request.get("protocol_version") or "1.0")
             if isinstance(raw_request, Mapping)
@@ -245,8 +274,12 @@ class MCPWireRouter:
                 )
             )
 
-        # 2. Transport session metadata cannot assert canonical authority (PD-CH7-012)
-        claim_err = detect_transport_authority_claim(raw_request) or detect_transport_authority_claim(transport_metadata)
+        # 2. Transport session metadata cannot assert canonical authority (PD-CH7-012 / MF-05)
+        claim_err = detect_transport_authority_claim(raw_request) or (
+            detect_transport_authority_claim(transport_metadata, allow_only_transport_keys=True)
+            if transport_metadata is not None
+            else None
+        )
         if claim_err is not None:
             return self._finalize(
                 _make_envelope(
@@ -284,9 +317,7 @@ class MCPWireRouter:
                 request_digest=req_digest,
             )
             if lookup.status == "REPLAY" and lookup.stored_response_bytes is not None:
-                import json
-
-                replayed_env = json.loads(lookup.stored_response_bytes.decode("utf-8"))
+                replayed_env = strict_json_loads(lookup.stored_response_bytes)
                 return WireCallOutcome(
                     envelope=replayed_env,
                     canonical_bytes=lookup.stored_response_bytes,

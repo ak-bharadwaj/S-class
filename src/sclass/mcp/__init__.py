@@ -18,6 +18,7 @@ from typing import Any
 
 from sclass_runtime_v6_0_1 import SQLiteEventStore
 from sclass_semantics_v6_0_1 import ChainStatus
+from sclass.config.canonical import strict_json_loads
 from sclass.guidance.steppack import compile_step_pack_for_mcp
 from sclass.intelligence.compiler import IntentCompiler
 from sclass.intelligence.world_model import (
@@ -44,13 +45,19 @@ class SClassMCPServer:
         boundary: Any | None = None,
         verification_plane: MultiEngineVerificationPlane | None = None,
         expose_v1_tools: bool = False,
+        workspace_id: str = "default",
     ):
         self.workspace_root = Path(workspace_root).resolve()
         self.db_path = str(self.workspace_root / db_path) if not Path(db_path).is_absolute() else db_path
+        self.workspace_id = workspace_id
         self._verification_plane = verification_plane
         self.boundary = boundary
         self.expose_v1_tools = expose_v1_tools
-        self.wire_router = MCPWireRouter(db_path=self.db_path, step_pack_compiler=compile_step_pack_for_mcp)
+        self.wire_router = MCPWireRouter(
+            db_path=self.db_path,
+            workspace_id=workspace_id,
+            step_pack_compiler=compile_step_pack_for_mcp,
+        )
 
     # -------------------------------------------------------------------------
     # Core Tools
@@ -270,9 +277,30 @@ class SClassMCPServer:
         governing_budget_lineage_id: str | None = None,
     ) -> dict[str, Any] | None:
         """Handle incoming MCP JSON-RPC 2.0 request."""
+        if not isinstance(request, dict):
+            return {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {
+                    "code": -32600,
+                    "message": f"Invalid Request: expected JSON object, got {type(request).__name__}",
+                },
+            }
         method = request.get("method")
         req_id = request.get("id")
-        params = request.get("params", {})
+        if "params" not in request:
+            params: dict[str, Any] = {}
+        elif isinstance(request["params"], dict):
+            params = request["params"]
+        else:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {
+                    "code": -32602,
+                    "message": f"Invalid params: expected object, got {type(request['params']).__name__}",
+                },
+            }
 
         if method == "initialize":
             return {
@@ -340,6 +368,27 @@ class SClassMCPServer:
                         workspace_id=tool_args.get("workspace_id", "default"),
                     )
                 elif tool_name in WIRE_METHODS:
+                    if not isinstance(tool_args, dict):
+                        return {
+                            "jsonrpc": "2.0",
+                            "id": req_id,
+                            "error": {
+                                "code": -32602,
+                                "message": f"Invalid arguments for tool '{tool_name}': expected object",
+                            },
+                        }
+                    if tool_args.get("method") != tool_name:
+                        return {
+                            "jsonrpc": "2.0",
+                            "id": req_id,
+                            "error": {
+                                "code": -32602,
+                                "message": (
+                                    f"tools/call method mismatch: tool={tool_name!r} "
+                                    f"!= envelope.method={tool_args.get('method')!r}"
+                                ),
+                            },
+                        }
                     outcome = self.wire_router.handle_request(
                         tool_args,
                         canonical_state=canonical_state,
@@ -408,8 +457,8 @@ class SClassMCPServer:
             if not line:
                 continue
             try:
-                req = json.loads(line)
-            except json.JSONDecodeError as exc:
+                req = strict_json_loads(line)
+            except (json.JSONDecodeError, ValueError, TypeError) as exc:
                 err_resp = {
                     "jsonrpc": "2.0",
                     "id": None,
@@ -434,8 +483,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description='S-Class Model Context Protocol (MCP) Server')
     parser.add_argument('--workspace', default='.', help='Path to workspace root')
     parser.add_argument('--db', default='sclass.sqlite', help='Path to authority database')
+    parser.add_argument(
+        '--workspace-id',
+        default='default',
+        help='Canonical workspace ID bound to MCPWireRouter',
+    )
+    parser.add_argument(
+        '--expose-v1-tools',
+        action='store_true',
+        default=False,
+        help='Expose Appendix D v1 MCP wire methods in default tools/list',
+    )
     args = parser.parse_args()
-    server = SClassMCPServer(workspace_root=args.workspace, db_path=args.db)
+    server = SClassMCPServer(
+        workspace_root=args.workspace,
+        db_path=args.db,
+        workspace_id=args.workspace_id,
+        expose_v1_tools=args.expose_v1_tools,
+    )
     server.run_stdio()
 
 if __name__ == '__main__':
