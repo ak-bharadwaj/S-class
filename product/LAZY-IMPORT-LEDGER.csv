@@ -5,7 +5,6 @@ src/sclass/cli/__init__.py,cmd_audit_view,sclass.product.audit_export,Defer audi
 src/sclass/cli/__init__.py,cmd_release,sclass.product.registry,Defer registry load until CLI release subcommand runs
 src/sclass/client.py,compile_and_submit_intent,sclass.intelligence.compiler,Defer compiler load until intent compilation is invoked
 src/sclass/client.py,compile_and_submit_intent,sclass.intelligence.world_model,Defer world-model scanner until intent compilation is invoked
-src/sclass/client.py,run_autonomous_cycle,sclass.reference_impl.gate,Defer execution gate import until autonomous cycle execution
 src/sclass/client.py,run_autonomous_cycle,sclass.workers.harness,Defer worker harness import until autonomous cycle execution
 src/sclass/client.py,verify_obligations,sclass.verification.engine,Defer verification engine import until verify_obligations runs
 src/sclass/client.py,evaluate_and_release,sclass.product.registry,Defer registry import until release evaluation is requested

@@ -760,7 +760,7 @@ def test_boundary_permission_error_trigger_strings_propagate_fail_closed_no_proc
     handle = LocalWorkspaceSnapshotHandle(tmp_path, "ws", "snap-1", 1)
 
     with pytest.raises(PermissionError) as exc_info:
-        worker.execute(req, boundary_ctx, handle, argv=cmd)
+        worker.execute(req, boundary_ctx, handle, _gate_capability=boundary._gate_capability, argv=cmd)
 
     # The exception must be the original error containing the trigger string
     assert trigger in str(exc_info.value)
@@ -1320,7 +1320,7 @@ def test_m10_worker_boundary_without_gate_capability_fails_closed(tmp_path):
     # 1. PatchAgentWorker fails closed
     patch_worker = PatchAgentWorker(boundary=boundary)
     patch_worker.stage_file_mutation("leaked_mutation.py", "print('EXPLOITED')\n")
-    with pytest.raises(PermissionError, match="requires authentic LinuxExecutionBoundary with gate capability"):
+    with pytest.raises(PermissionError, match="requires authentic ExecutionGate capability"):
         patch_worker.execute(req, b_ctx, handle, argv=cmd, write_paths=["leaked_mutation.py"])
 
     assert not sentinel.exists(), "SECURITY VIOLATION: Worker process spawned despite missing gate capability!"
