@@ -1187,6 +1187,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             f"survived={summary['survived']:>4} (uncov={summary['uncovered']:>3}) | "
             f"timeouts={summary['timeouts']:>3} | invalid={summary['invalid']:>3} | base_rc={summary['baseline_rc']}"
         )
+        if summary.get("baseline_detail"):
+            print(f"  BASELINE_FAIL_DETAIL: {summary['baseline_detail']}")
 
     tot = sum(s["total"] for s in summaries)
     kil = sum(s["killed"] for s in summaries)

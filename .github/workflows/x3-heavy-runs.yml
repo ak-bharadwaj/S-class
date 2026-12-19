@@ -78,14 +78,14 @@ jobs:
           if-no-files-found: error
 
   c3-mutation-sweep:
-    name: C3 AST Mutation Sweep Shard ${{ matrix.shard }}/15
+    name: C3 AST Mutation Sweep Shard ${{ matrix.shard }}/20
     needs: c11-coverage-and-covmap
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     env:
       SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
     steps:
@@ -102,20 +102,33 @@ jobs:
           pip install --require-hashes -r requirements-linux.txt
           pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
 
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+
       - name: Download C3 cov_map.json
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: x3-c11-coverage
           path: x3_in
 
-      - name: Run C3 AST mutation sweep shard ${{ matrix.shard }}/15
+      - name: Run C3 AST mutation sweep shard ${{ matrix.shard }}/20
         run: |
           mkdir -p x3_out/c3
           set +e
           python tools/mutation_sweep.py \
             --cov-map x3_in/cov_map.json \
             --shard-index "${{ matrix.shard }}" \
-            --shard-count 15 \
+            --shard-count 20 \
             --workers 4 \
             --timeout 90 \
             --csv "x3_out/c3/summary_s${{ matrix.shard }}.csv" \
@@ -174,17 +187,28 @@ jobs:
 
       - name: Run full suite (${{ matrix.mode }})
         run: |
+          set -euo pipefail
           mkdir -p x3_out/c6
           MODE="${{ matrix.mode }}"
           if [[ "$MODE" == normal-* ]]; then
             python -m pytest -p no:randomly -q --junitxml="x3_out/c6/${MODE}.xml" 2>&1 | tee "x3_out/c6/${MODE}.log"
+            RC="${PIPESTATUS[0]}"
           elif [[ "$MODE" == "reverse" ]]; then
             mkdir -p /tmp/revplug
             printf 'def pytest_collection_modifyitems(session, config, items):\n    items.reverse()\n' > /tmp/revplug/revorder.py
             PYTHONPATH="/tmp/revplug:${PYTHONPATH:-}" python -m pytest -p no:randomly -p revorder -q --junitxml="x3_out/c6/${MODE}.xml" 2>&1 | tee "x3_out/c6/${MODE}.log"
+            RC="${PIPESTATUS[0]}"
           elif [[ "$MODE" == "random" ]]; then
-            python -m pytest --randomly-seed=20261219 -q --junitxml="x3_out/c6/${MODE}.xml" 2>&1 | tee "x3_out/c6/${MODE}.log"
+            mkdir -p /tmp/randplug
+            printf 'import random\ndef pytest_collection_modifyitems(session, config, items):\n    rng = random.Random(20261219)\n    rng.shuffle(items)\n    print("C6_RANDOM_ORDER_SEED=20261219 items=%d" % len(items))\n' > /tmp/randplug/randorder.py
+            PYTHONPATH="/tmp/randplug:${PYTHONPATH:-}" python -m pytest -p no:randomly -p randorder -q --junitxml="x3_out/c6/${MODE}.xml" 2>&1 | tee "x3_out/c6/${MODE}.log"
+            RC="${PIPESTATUS[0]}"
+          else
+            echo "Unknown C6 mode: $MODE" >&2
+            exit 2
           fi
+          echo "C6_EXIT_CODE=$RC" >> "x3_out/c6/${MODE}.log"
+          exit "$RC"
 
       - name: Upload C6 log & JUnit XML
         if: always()
@@ -219,7 +243,7 @@ jobs:
 
           # Merge per-mutant results
           res_rows = []
-          for i in range(15):
+          for i in range(20):
               p = root / f"x3-c3-shard-{i}" / f"results_s{i}.csv"
               if p.exists():
                   with p.open(encoding="utf-8") as fh:
