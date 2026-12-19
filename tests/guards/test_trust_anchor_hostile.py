@@ -69,7 +69,7 @@ def test_hostile_candidate_modifies_protected_file_fails_closed(monkeypatch, bas
     monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: b"BASE_CONTENT" if "base" in ref or "origin" in ref else b"FORGED_PR_CONTENT")
 
     violations = verify_pr_head_as_data("origin/integration-r30-b1", "candidate-head", base_anchors)
-    assert any("UNAUTHORIZED PROTECTED FILE MODIFICATION" in v and protected_file in v for v in violations)
+    assert any("UNAUTHORIZED PROTECTED FILE MODIFICATION" in v and protected_file in v for v in violations) is True
 
 
 def test_hostile_candidate_tampered_anchor_ignored_by_base_reader(tmp_path, monkeypatch):
@@ -99,7 +99,7 @@ def test_hostile_candidate_modifies_frozen_spec_fails_closed(monkeypatch, base_a
     monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: b"TAMPERED_SPEC_CONTENT\n")
 
     violations = verify_pr_head_as_data("origin/integration-r30-b1", "candidate-head", base_anchors)
-    assert any("UNAUTHORIZED MODIFICATION in '00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md'" in v for v in violations)
+    assert any("UNAUTHORIZED MODIFICATION in '00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md'" in v for v in violations) is True
 
 
 def test_hostile_candidate_unauthorized_errata_drift_fails_closed(monkeypatch, base_anchors):
@@ -109,7 +109,7 @@ def test_hostile_candidate_unauthorized_errata_drift_fails_closed(monkeypatch, b
     monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: b"UNAUTHORIZED_SEMANTICS_CODE\n")
 
     violations = verify_pr_head_as_data("origin/integration-r30-b1", "candidate-head", base_anchors)
-    assert any("UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/sclass_semantics_v6_0_1.py'" in v for v in violations)
+    assert any("UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/sclass_semantics_v6_0_1.py'" in v for v in violations) is True
 
 
 def test_hostile_candidate_deletes_frozen_file_fails_closed(monkeypatch, base_anchors):
@@ -118,7 +118,7 @@ def test_hostile_candidate_deletes_frozen_file_fails_closed(monkeypatch, base_an
     monkeypatch.setattr("tools.gates.gate_trust_anchor.git_diff_raw", lambda *a, **kw: fake_diff)
 
     violations = verify_pr_head_as_data("origin/integration-r30-b1", "candidate-head", base_anchors)
-    assert any("UNAUTHORIZED DELETION: Protected file '10-CONFORMANCE/sclass_kernel_v6_0_1.py'" in v for v in violations)
+    assert any("UNAUTHORIZED DELETION: Protected file '10-CONFORMANCE/sclass_kernel_v6_0_1.py'" in v for v in violations) is True
 
 
 # -----------------------------------------------------------------------------
@@ -153,7 +153,7 @@ def test_hostile_gate_fallback_detected(monkeypatch, base_anchors):
     monkeypatch.setattr("tools.gates.gate_trust_anchor.git_show", lambda ref, path, *a, **kw: bad_gate_code)
 
     violations = verify_pr_head_as_data("origin/integration-r30-b1", "candidate-head", base_anchors)
-    assert any("GATE CONTRACT VIOLATION: gate.py contains unhardened signature fallback" in v for v in violations)
+    assert any("GATE CONTRACT VIOLATION: gate.py contains unhardened signature fallback" in v for v in violations) is True
 
 
 # -----------------------------------------------------------------------------
@@ -368,9 +368,9 @@ def test_gate_reads_pr_head_as_data():
 def test_no_stale_branch_baseline_references():
     """Proves obsolete generate_branch_baseline.py is deleted and replaced by evaluate_branch_baselines.py."""
     old_script = ROOT / "tools" / "generate_branch_baseline.py"
-    assert not old_script.exists(), "Obsolete tools/generate_branch_baseline.py must not exist"
+    assert old_script.exists() is False, "Obsolete tools/generate_branch_baseline.py must not exist"
     active_script = ROOT / "tools" / "evaluate_branch_baselines.py"
-    assert active_script.exists(), "Authoritative tools/evaluate_branch_baselines.py must exist"
+    assert active_script.exists() is True, "Authoritative tools/evaluate_branch_baselines.py must exist"
 
 
 # -----------------------------------------------------------------------------

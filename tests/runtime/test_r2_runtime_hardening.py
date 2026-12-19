@@ -114,21 +114,21 @@ def test_permission_error_does_not_prove_absence():
         raise PermissionError("Access denied")
     except (ProcessLookupError, PermissionError) as exc:
         is_absent = isinstance(exc, ProcessLookupError) or (isinstance(exc, OSError) and getattr(exc, "errno", None) == errno.ESRCH)
-        assert not is_absent
+        assert is_absent is False
 
 
 def test_eperm_does_not_prove_absence():
     """E-RT-2: EPERM must never be treated as quiescence proven."""
     exc = OSError(errno.EPERM, "Operation not permitted")
     is_absent = (exc.errno == errno.ESRCH)
-    assert not is_absent
+    assert is_absent is False
 
 
 def test_einval_does_not_prove_absence():
     """E-RT-2: EINVAL must never be treated as quiescence proven."""
     exc = OSError(errno.EINVAL, "Invalid argument")
     is_absent = (exc.errno == errno.ESRCH)
-    assert not is_absent
+    assert is_absent is False
 
 
 def test_pid_reuse_is_rejected(monkeypatch):
@@ -250,7 +250,7 @@ class FullContractKeywordOnlyWorker(R.WorkerContract):
 def test_duck_typed_worker_is_rejected():
     """E-RT-3: Duck-typed object with hasattr(execute) is rejected if not WorkerContract."""
     duck = DuckTypedWorker()
-    assert not isinstance(duck, R.WorkerContract)
+    assert isinstance(duck, R.WorkerContract) is False
 
 
 def test_worker_missing_each_mandatory_parameter_is_rejected():
@@ -258,7 +258,7 @@ def test_worker_missing_each_mandatory_parameter_is_rejected():
     inc = IncompleteSignatureWorker()
     sig = inspect.signature(inc.execute)
     param_names = set(sig.parameters.keys())
-    assert not R.MANDATORY_CONTRACT_PARAMS.issubset(param_names)
+    assert R.MANDATORY_CONTRACT_PARAMS.issubset(param_names) is False
 
 
 def test_worker_positional_or_keyword_signature_is_accepted():
@@ -266,7 +266,7 @@ def test_worker_positional_or_keyword_signature_is_accepted():
     w = FullContractPositionalWorker()
     sig = inspect.signature(w.execute)
     param_names = set(sig.parameters.keys())
-    assert R.MANDATORY_CONTRACT_PARAMS.issubset(param_names)
+    assert R.MANDATORY_CONTRACT_PARAMS.issubset(param_names) is True
 
 
 def test_worker_keyword_only_signature_is_accepted():
@@ -274,7 +274,7 @@ def test_worker_keyword_only_signature_is_accepted():
     w = FullContractKeywordOnlyWorker()
     sig = inspect.signature(w.execute)
     param_names = set(sig.parameters.keys())
-    assert R.MANDATORY_CONTRACT_PARAMS.issubset(param_names)
+    assert R.MANDATORY_CONTRACT_PARAMS.issubset(param_names) is True
     for p_name in R.MANDATORY_CONTRACT_PARAMS:
         assert sig.parameters[p_name].default is inspect.Parameter.empty
 
@@ -301,7 +301,7 @@ def test_runtime_and_reference_worker_contracts_match():
     """E-RT-3: Validate that runtime SubprocessWorker matches the mandatory parameter set."""
     sig_runtime = inspect.signature(R.SubprocessWorker.execute)
     runtime_params = set(sig_runtime.parameters.keys())
-    assert R.MANDATORY_CONTRACT_PARAMS.issubset(runtime_params)
+    assert R.MANDATORY_CONTRACT_PARAMS.issubset(runtime_params) is True
 
 
 # =============================================================================
@@ -340,7 +340,7 @@ def test_executable_digest_tampering_rejected_by_actual_launch_path(tmp_path):
 
 def test_boundary_unavailable_exception_class_defined():
     """E-RT-4: BoundaryUnavailable exception class defined and is Exception subclass."""
-    assert issubclass(R.BoundaryUnavailable, Exception)
+    assert issubclass(R.BoundaryUnavailable, Exception) is True
 
 
 def test_revocation_lease_record_data_structure_state():
@@ -576,7 +576,7 @@ def test_test_only_subclass_supports_fault_injection(tmp_path):
     """E-RT-6: Test-only subclass TestSQLiteEventStore supports fault injection."""
     db_path = str(tmp_path / "test_store.sqlite")
     ts = R.TestSQLiteEventStore(db_path, fault_injector=lambda: None)
-    assert hasattr(ts, "_fault_injector")
+    assert hasattr(ts, "_fault_injector") is True
 
 
 def test_production_store_has_no_fault_injection_surface():

@@ -535,7 +535,8 @@ def run_adversarial_linux_matrix(base_dir: pathlib.Path) -> List[Dict[str, str]]
 @pytest.mark.parametrize("name,fn", ADVERSARIAL_VECTORS, ids=[n for n, _ in ADVERSARIAL_VECTORS])
 def test_adversarial_linux_vector(tmp_path: pathlib.Path, name: str, fn: Callable[[pathlib.Path], Tuple[str, str]]) -> None:
     expected, observed = fn(tmp_path)
-    assert observed
+    assert isinstance(expected, str) and len(expected.strip()) > 0
+    assert isinstance(observed, str) and len(observed.strip()) > 0
 
 
 def test_adversarial_linux_matrix_prints_table(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -607,7 +608,17 @@ def test_unavailable_missing_cgroup_v2_fails_closed(tmp_path: pathlib.Path, monk
 def test_unavailable_blocked_userns_fails_closed(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     sentinel = tmp_path / "blocked_userns.txt"
     b = LinuxExecutionBoundary(str(tmp_path))
-    monkeypatch.setattr(LinuxExecutionBoundary, "_is_bwrap_functional", staticmethod(lambda _p: False))
+    if b.bwrap:
+        monkeypatch.setitem(LinuxExecutionBoundary._bwrap_functional_cache, b.bwrap, None)
+        LinuxExecutionBoundary._bwrap_functional_cache.pop(b.bwrap, None)
+    orig_run = subprocess.run
+
+    def fake_run(cmd, *args, **kwargs):
+        if isinstance(cmd, (list, tuple)) and "--unshare-user" in cmd and "--ro-bind" in cmd:
+            return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"user namespaces disabled")
+        return orig_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
     with pytest.raises(BoundaryUnavailable, match="user"):
         b._run_from_gate(b._gate_capability, [sys.executable, "-c", f"import pathlib; pathlib.Path({sentinel.as_posix()!r}).write_text('X')"])
     assert not sentinel.exists()

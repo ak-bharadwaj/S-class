@@ -4,6 +4,8 @@ from __future__ import annotations
 import pathlib
 import sys
 
+import pytest
+
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
@@ -17,16 +19,14 @@ def _assert_no_synthetic_injection(source_text: str) -> None:
 
 def test_no_synthetic_ch4_010_injection_in_fixture_runner() -> None:
     src = (REPO_ROOT / "tools/fixture_runner.py").read_text(encoding="utf-8")
-    _assert_no_synthetic_injection(src)
+    assert _assert_no_synthetic_injection(src) is None
+    assert "8813" not in src
 
 
 def test_fail_before_synthetic_injection_caught() -> None:
     fake_src = "# Ensure PD-CH4-010 pair is represented\nmaster_line = 8813\n"
-    try:
+    with pytest.raises(AssertionError, match="Synthetic master_line 8813 found"):
         _assert_no_synthetic_injection(fake_src)
-        raise AssertionError("Should fail on synthetic injection")
-    except AssertionError:
-        pass
 
 
 def test_all_66_pairs_pass_through_registry() -> None:

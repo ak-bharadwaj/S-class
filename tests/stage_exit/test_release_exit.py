@@ -1,7 +1,7 @@
 import sys
-import types
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace as N
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "20-RUNTIME"))
 sys.path.insert(0, str(Path(__file__).parents[2] / "10-CONFORMANCE"))
@@ -10,77 +10,176 @@ import sclass_semantics_v6_0_1 as S
 from test_sclass_v6_0_1_conformance import _assessment_release_fixture
 
 
-def test_release_evaluation_produces_signed_ready_certificate(monkeypatch):
-    """Release Evaluation gate: verifies evaluate_release generates signed READY release certificate."""
+def _build_ready_release_state():
+    """Build a canonical-shaped fixture with a real signed receipt, contract, and assessment (no UUT patches)."""
     state, rel, policy = _assessment_release_fixture(1, 1)
+    ts = state.target_snapshot
+    ts_digest = S.target_snapshot_digest(ts)
+    now = S.UtcInstant(100)
+    dep_map_digest = S.dependency_map_digest(ts.dependency_digests)
 
-    monkeypatch.setattr(
-        "sclass_semantics_v6_0_1.evaluate_evidence_composition",
-        lambda *a, **k: types.SimpleNamespace(verdict=S.ClosureVerdict.SATISFIED),
+    verifier_profile = S.IndependenceProfile(
+        model=S.IndependenceLevel.STRONG,
+        context=S.IndependenceLevel.STRONG,
+        execution=S.IndependenceLevel.STRONG,
+        verifier=S.IndependenceLevel.STRONG,
+        configuration=S.IndependenceLevel.STRONG,
     )
-
-    input_dig = S.Digest("sha256:" + "a" * 64)
-    monkeypatch.setattr(
-        "sclass_semantics_v6_0_1.assessment_input_digest",
-        lambda a, s: input_dig,
+    req = S.RequiredEvidence(
+        requirement_key="req-0",
+        evidence_kind=S.EvidenceKind.BEHAVIORAL,
+        verifier_id="verifier-1",
+        min_independence=verifier_profile,
+        freshness=S.FRESHNESS_FLOOR,
+        mandatory=True,
+        min_receipts=1,
     )
-
-    a = state.assessments["a0"]
-    a.input_digest = input_dig
-    sig = S.SignatureBlock("ed25519", "key-1", "root-1", "c1", b"sigbytes")
-    a.signature = sig
-    signed_payload = S.Digest("sha256:" + "b" * 64)
-    monkeypatch.setattr(
-        "sclass_semantics_v6_0_1.assessment_signed_payload_digest",
-        lambda a: signed_payload,
+    contract = S.AcceptanceContract(
+        contract_id="ac",
+        obligation_id="o0",
+        revision=1,
+        required_evidence=(req,),
+        composition=S.EvidenceComposition(S.CompositionMode.ALL_OF, 0),
+        waiver_rules=S.WaiverRules((S.Authority.USER,), 60_000, True),
+        authored_by="system",
     )
+    rc_payload = S.SignedEvidencePayload(
+        serialization_version="1",
+        signer_identity="verifier-1",
+        verification_step_id="step-0",
+        evidence_kind=S.EvidenceKind.BEHAVIORAL,
+        obligation_id="o0",
+        requirement_key="req-0",
+        observation_id="obs-0",
+        target_snapshot_digest=ts_digest,
+        objective_revision="o",
+        acceptance_contract_revision=1,
+        verification_plan_revision=1,
+        dependency_set_digest=dep_map_digest,
+        result_status=S.VerificationStatus.PASS,
+        input_digest=S.Digest("sha256:" + "1" * 64),
+        policy_digest=S.Digest("sha256:" + "2" * 64),
+        artifact_digest=rel.artifact_digest,
+        environment_digest=ts.environment_digest,
+        tool_identity="pytest",
+        tool_version="1.0",
+        issued_at=now,
+        dependency_entries=(),
+    )
+    rc_sig = S.SignatureBlock("ed25519", "key-v1", "root-1", "c1", b"receipt-sig")
+    receipt_prov = S.EvidenceReceipt("rc-tmp", S.EvidenceKind.BEHAVIORAL, rc_payload, rc_sig)
+    receipt = replace(receipt_prov, receipt_id=str(S.evidence_receipt_identity(receipt_prov)))
 
-    rec = S.SignatureVerificationRecord(
+    ev0 = S.EvidenceClosure(
+        evidence_id="e0",
+        obligation_id="o0",
+        observation_ids=("obs-0",),
+        workspace_snapshot_id="s",
+        target_snapshot_digest=ts_digest,
+        workspace_hash=S.Digest("sha256:" + "1" * 64),
+        event_sequence=1,
+        policy_version="p",
+        objective_revision="o",
+        world_model_revision="wm",
+        verification_plan_revision=1,
+        acceptance_contract_revision=1,
+        verifier_config_digest=S.Digest("sha256:" + "6" * 64),
+        environment_digest=ts.environment_digest,
+        dependency_set=S.EvidenceDependencySet((), (), True),
+        evidence_receipts=(receipt,),
+        requirement_results=(S.RequirementResult("req-0", (receipt.receipt_id,), S.Admissibility.ADMISSIBLE, True),),
+        composition=contract.composition,
+        verdict=S.ClosureVerdict.SATISFIED,
+    )
+    state.evidence = S.FrozenMap.from_items([("e0", ev0)])
+
+    state.acceptance_contracts = S.FrozenMap.from_items([("ac", contract)])
+    state.reducer_facts = S.FrozenMap.from_items([
+        ("verifier_profiles", S.FrozenMap.from_items([("verifier-1", verifier_profile)])),
+    ])
+
+    actor = S.ActorIdentity("assessor-1", S.ActorKind.HUMAN, None)
+    a_prov = S.IndependentAssessment(
+        assessment_id="a0",
+        evidence_id="e0",
+        policy_version="p",
+        workspace_snapshot_id="s",
+        assessment_version="1",
+        assessor=actor,
+        independence_profile=verifier_profile,
+        assessor_attestation_digest=S.Digest("sha256:" + "e" * 64),
+        assessment_method="REVIEW",
+        input_digest=S.Digest("sha256:" + "a" * 64),
+        target_snapshot_digest=ts_digest,
+        artifact_digest=rel.artifact_digest,
+        decision_policy_id="dp-1",
+        verdict=S.AssessmentVerdict.ACCEPT,
+        rationale="All evidence verified",
+        created_at=now,
+        signature=S.SignatureBlock("ed25519", "key-1", "root-1", "c1", b"sigbytes"),
+    )
+    real_input_dig = S.assessment_input_digest(a_prov, state)
+    a = replace(a_prov, input_digest=real_input_dig)
+    state.assessments = S.FrozenMap.from_items([("a0", a)])
+
+    real_signed_payload = S.assessment_signed_payload_digest(a)
+    rec_a = S.SignatureVerificationRecord(
         "a0",
-        signed_payload,
-        S.signature_block_digest(sig),
+        real_signed_payload,
+        S.signature_block_digest(a.signature),
         "key-1",
         S.SignatureVerificationResult.VALID,
-        S.UtcInstant(100),
+        now,
     )
-    state.signature_verification_records = S.FrozenMap.from_items([("a0", rec)])
+    rec_rc = S.SignatureVerificationRecord(
+        receipt.receipt_id,
+        S.signed_payload_digest("sclass/evidence-receipt-signed-payload/v1", receipt),
+        S.signature_block_digest(rc_sig),
+        "key-v1",
+        S.SignatureVerificationResult.VALID,
+        now,
+    )
+    state.signature_verification_records = S.FrozenMap.from_items([
+        ("a0", rec_a),
+        (receipt.receipt_id, rec_rc),
+    ])
+    return state, rel, policy, now
 
-    # Evaluate release
-    eval_result = S.evaluate_release(state, rel, policy, S.UtcInstant(100))
+
+def test_release_evaluation_produces_signed_ready_certificate():
+    """Release Evaluation gate: verifies evaluate_release generates signed READY release certificate."""
+    state, rel, policy, now = _build_ready_release_state()
+
+    # Evaluate release end-to-end with zero monkeypatching
+    eval_result = S.evaluate_release(state, rel, policy, now)
 
     # Assert formal READY certificate
     assert eval_result.verdict is S.ReleaseVerdict.READY
     assert eval_result.release_id == rel.release_id
     assert eval_result.evaluation_digest is not None
     assert str(eval_result.evaluation_digest).startswith("sha256:")
-    assert eval_result.evaluated_at == S.UtcInstant(100)
+    assert eval_result.evaluated_at == now
     assert "o0" in eval_result.derived_obligation_results
     assert eval_result.derived_obligation_results["o0"] == "SATISFIED"
     assert "a0" in eval_result.derived_assessment_results
+    assert eval_result.derived_assessment_results["a0"] == "ACCEPT"
 
 
-def test_release_evaluation_blocks_unsatisfied_obligation(monkeypatch):
+def test_release_evaluation_blocks_unsatisfied_obligation():
     """Release Evaluation gate: blocks release when an obligation is not SATISFIED."""
     state, rel, policy = _assessment_release_fixture(1, 1)
-    monkeypatch.setattr(
-        "sclass_semantics_v6_0_1.evaluate_evidence_composition",
-        lambda *a, **k: types.SimpleNamespace(verdict=S.ClosureVerdict.SATISFIED),
-    )
 
     # Set obligation to PENDING
     state.obligations._obligations["o0"].status = S.ObligationStatus.PENDING
 
     eval_result = S.evaluate_release(state, rel, policy, S.UtcInstant(100))
     assert eval_result.verdict is S.ReleaseVerdict.BLOCKED
+    assert eval_result.evaluation_digest is not None
 
 
-def test_release_evaluation_blocks_unsatisfied_evidence(monkeypatch):
+def test_release_evaluation_blocks_unsatisfied_evidence():
     """Release Evaluation gate: blocks release when evidence closure verdict is not SATISFIED."""
     state, rel, policy = _assessment_release_fixture(1, 1)
-    monkeypatch.setattr(
-        "sclass_semantics_v6_0_1.evaluate_evidence_composition",
-        lambda *a, **k: types.SimpleNamespace(verdict=S.ClosureVerdict.SATISFIED),
-    )
 
     # Set evidence verdict to UNSATISFIED
     ev = state.evidence["e0"]
@@ -88,6 +187,7 @@ def test_release_evaluation_blocks_unsatisfied_evidence(monkeypatch):
 
     eval_result = S.evaluate_release(state, rel, policy, S.UtcInstant(100))
     assert eval_result.verdict is S.ReleaseVerdict.BLOCKED
+    assert eval_result.evaluation_digest is not None
 
 
 def test_release_evaluation_rejects_snapshot_mismatch_as_not_evaluable():

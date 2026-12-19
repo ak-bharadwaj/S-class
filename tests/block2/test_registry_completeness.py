@@ -6,6 +6,8 @@ import concurrent.futures
 import pathlib
 import sys
 
+import pytest
+
 from sclass.product import (
     evaluate,
     list_musts,
@@ -29,33 +31,27 @@ def _load_195_ids() -> list[str]:
     return ids
 
 
-def _check_completeness(entries) -> None:
+def _check_completeness(entries) -> int:
     expected = _load_195_ids()
     got = [e.must_id for e in entries]
     assert len(got) == 195, f"Expected 195, got {len(got)}"
     assert len(set(got)) == 195, "Duplicate MUST IDs in registry"
     assert set(got) == set(expected), f"Mismatch: {set(got) ^ set(expected)}"
     assert "PD-CH4-013" not in set(got)
+    return len(got)
 
 
 def test_registry_completeness_195_and_no_retired() -> None:
-    _check_completeness(list_musts())
+    count = _check_completeness(list_musts())
+    assert count == 195
 
 
 def test_registry_completeness_fail_before_remove_and_duplicate() -> None:
     entries = list(list_musts())
-    # Remove one
-    try:
+    with pytest.raises(AssertionError, match="Expected 195, got 194"):
         _check_completeness(entries[:-1])
-        raise AssertionError("Should fail when 1 ID removed")
-    except AssertionError:
-        pass
-    # Duplicate one
-    try:
+    with pytest.raises(AssertionError, match="Duplicate MUST IDs in registry"):
         _check_completeness(entries[:-1] + [entries[0]])
-        raise AssertionError("Should fail when 1 ID duplicated")
-    except AssertionError:
-        pass
 
 
 def test_registry_table_reproducible_byte_for_byte() -> None:
@@ -151,7 +147,8 @@ def test_concurrent_calls_thread_safe() -> None:
             for _ in range(32)
         ]
         results = [f.result().state for f in futs]
-    assert all(s == results[0] for s in results)
+    assert len(results) == 32
+    assert set(results) == {GateState.MISSING}
 
 
 def test_release_verdict_semantics() -> None:

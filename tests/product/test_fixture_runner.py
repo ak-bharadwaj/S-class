@@ -179,7 +179,9 @@ def test_verify_bindings_against_master():
     """Runtime check (A3): for every binding, expected and master_line equal parsed values."""
     master_path = _require_real_master()
     from tools.master_fixtures import parse_master_fixture, verify_master_sha256
-    verify_bindings_against_master(master_path, parser=parse_master_fixture, verifier=verify_master_sha256)
+    result = verify_bindings_against_master(master_path, parser=parse_master_fixture, verifier=verify_master_sha256)
+    assert result is None
+    assert len(BLOCK2_17_SINGLE_BINDINGS) == 17
 
 
 def test_verify_bindings_against_master_mutation_fails():

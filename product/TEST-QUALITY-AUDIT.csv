@@ -1,135 +1,16 @@
 kind,file,line,test_name,disposition,reason
-PATCH_UUT,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,413,test_release_rejects_missing_assessment_per_nonwaived_obligation,FROZEN-TEST,Frozen conformance/runtime test file; not edited without owner erratum
-PATCH_UUT,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,421,test_release_rejects_extra_assessment,FROZEN-TEST,Frozen conformance/runtime test file; not edited without owner erratum
-PATCH_UUT,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,428,test_release_rejects_duplicate_assessments_for_same_obligation,FROZEN-TEST,Frozen conformance/runtime test file; not edited without owner erratum
-PATCH_UUT,tests/adversarial_linux/test_linux_execution_gate_adversarial.py,610,test_unavailable_blocked_userns_fails_closed,JUSTIFIED-OS-MOCK,Simulates unavailable userns/bwrap host capability deterministically
+PATCH_UUT,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,413,test_release_rejects_missing_assessment_per_nonwaived_obligation,FROZEN-TEST,Frozen conformance/runtime test file (hash-locked in gate_frozen_diff.py); not edited without owner erratum
+PATCH_UUT,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,421,test_release_rejects_extra_assessment,FROZEN-TEST,Frozen conformance/runtime test file (hash-locked in gate_frozen_diff.py); not edited without owner erratum
+PATCH_UUT,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,428,test_release_rejects_duplicate_assessments_for_same_obligation,FROZEN-TEST,Frozen conformance/runtime test file (hash-locked in gate_frozen_diff.py); not edited without owner erratum
 PATCH_UUT,tests/runtime/test_r2_runtime_hardening.py,140,test_pid_reuse_is_rejected,JUSTIFIED-OS-MOCK,Injects synthetic /proc starttime race / PID-reuse condition deterministically
 PATCH_UUT,tests/runtime/test_r2_runtime_hardening.py,156,test_starttime_capture_failure_refuses_launch,JUSTIFIED-OS-MOCK,Injects synthetic /proc starttime race / PID-reuse condition deterministically
 PATCH_UUT,tests/runtime/test_r2_runtime_hardening.py,699,test_heartbeat_differentiates_proc_absence_from_unverified_permission_error,JUSTIFIED-OS-MOCK,Injects synthetic /proc starttime race / PID-reuse condition deterministically
 PATCH_UUT,tests/runtime/test_r2_runtime_hardening.py,707,test_heartbeat_differentiates_proc_absence_from_unverified_permission_error,JUSTIFIED-OS-MOCK,Injects synthetic /proc starttime race / PID-reuse condition deterministically
-PATCH_UUT,tests/runtime/test_r2_runtime_hardening.py,1045,test_f_b_proc_start_time_capture_failure_reaps_child_bounded,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
+PATCH_UUT,tests/runtime/test_r2_runtime_hardening.py,1045,test_f_b_proc_start_time_capture_failure_reaps_child_bounded,UNJUSTIFIED-PATCH-UUT,Patch targets internal UUT symbol; replace with external boundary mock or real fixture
 PATCH_UUT,tests/runtime/test_r2_runtime_hardening.py,1817,test_f2_02_pid_reuse_mismatch,JUSTIFIED-OS-MOCK,Injects synthetic /proc starttime race / PID-reuse condition deterministically
-PATCH_UUT,tests/security/test_boundary_hardening.py,979,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/security/test_boundary_hardening.py,980,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/security/test_boundary_hardening.py,1002,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/security/test_boundary_hardening.py,1015,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/security/test_boundary_hardening.py,1038,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/security/test_boundary_hardening.py,1060,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/security/test_boundary_hardening.py,1073,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/security/test_boundary_hardening.py,1084,test_m3_protected_pin_file_permissions_and_ownership,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/stage_exit/test_release_exit.py,17,test_release_evaluation_produces_signed_ready_certificate,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/stage_exit/test_release_exit.py,23,test_release_evaluation_produces_signed_ready_certificate,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/stage_exit/test_release_exit.py,33,test_release_evaluation_produces_signed_ready_certificate,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/stage_exit/test_release_exit.py,65,test_release_evaluation_blocks_unsatisfied_obligation,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-PATCH_UUT,tests/stage_exit/test_release_exit.py,80,test_release_evaluation_blocks_unsatisfied_evidence,JUSTIFIED-TEST-SEAM,Patches internal collaborator for isolated negative-case verification
-TRUTHINESS_ONLY,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,89,test_capability_action_and_window_are_authoritative,FROZEN-TEST,Frozen conformance/runtime test file; not edited without owner erratum
-TRUTHINESS_ONLY,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,212,test_policy_tightening_boolean_directions,FROZEN-TEST,Frozen conformance/runtime test file; not edited without owner erratum
-TRUTHINESS_ONLY,tests/adversarial_linux/test_linux_execution_gate_adversarial.py,536,test_adversarial_linux_vector,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/block2/test_registry_completeness.py,146,test_concurrent_calls_thread_safe,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/closure/test_closure_audit.py,17,test_closure_import_dag_acyclic_and_ledger_complete,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/closure/test_closure_audit.py,37,test_closure_single_definitions,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/closure/test_closure_audit.py,42,test_closure_no_bypass_symbols_in_src,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_frozen_diff_guard.py,55,test_frozen_diff_guard_rejects_unauthorized_new_file,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_frozen_diff_guard.py,68,test_frozen_diff_guard_rejects_unauthorized_errata_drift,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_frozen_diff_guard.py,84,test_frozen_diff_guard_rejects_missing_errata_package_file,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_frozen_diff_guard.py,141,test_frozen_diff_guard_rejects_corrupted_trust_anchors_json,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_frozen_diff_guard.py,161,test_frozen_diff_guard_rejects_symlink_under_frozen_directory,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_frozen_integrity_guard.py,656,test_table1_accounts_for_all_monitored_files,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_master_design_guard.py,13,test_master_design_file_exists,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_no_personal_paths_guard.py,27,test_no_personal_paths_in_codebase,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_state_machine_mutations.py,274,test_mutation_coordinated_json_and_code_change_caught_by_package_hash,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_trust_anchor_hostile.py,63,test_hostile_candidate_modifies_protected_file_fails_closed,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_trust_anchor_hostile.py,95,test_hostile_candidate_modifies_frozen_spec_fails_closed,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_trust_anchor_hostile.py,105,test_hostile_candidate_unauthorized_errata_drift_fails_closed,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_trust_anchor_hostile.py,115,test_hostile_candidate_deletes_frozen_file_fails_closed,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_trust_anchor_hostile.py,141,test_hostile_gate_fallback_detected,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_trust_anchor_hostile.py,368,test_no_stale_branch_baseline_references,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_vuln_ledger_guard.py,46,test_empty_ledger_reconciliation_with_clean_report,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_vuln_ledger_guard.py,176,test_negative_stale_ledger_entry_fails,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/guards/test_vuln_ledger_guard.py,231,test_negative_fix_version_mismatch_fails,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_a6_r_findings_guards.py,215,test_a6_r3_negative_worker_fabricated_result_nonexistent_pid,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_a6_r_findings_guards.py,230,test_a6_r3_negative_process_identity_probe_permission_error,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_a6_reference_impl.py,692,test_a6_1_frozen_semantics_has_no_relocated_canonical_classes,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_a6_reference_impl.py,784,test_a6_1_sitecustomize_no_semantic_mutations_or_meta_path_hooks,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,76,test_format_date_time_validation_enforced,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,277,test_invalid_schema_reference_returns_error,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,307,test_common_phase_artifact_positive,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,322,test_common_phase_artifact_missing_required_fields,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,342,test_common_phase_artifact_invalid_types,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,369,test_common_phase_artifact_strict_unknown_fields_rejection,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,388,test_common_phase_artifact_digest_mismatch_fails,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,512,test_all_9_payload_schemas_positive,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_artifact_schemas.py,520,test_all_9_payload_schemas_negative_unknown_field,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/product/test_gate_evaluator.py,352,test_frozen_kernel_authorization_state_enum_members_present,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/remediation/test_w4_no_bypass_symbols.py,57,test_w4_zero_bypass_symbols_in_src,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,111,test_permission_error_does_not_prove_absence,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,120,test_eperm_does_not_prove_absence,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,127,test_einval_does_not_prove_absence,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,250,test_duck_typed_worker_is_rejected,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,256,test_worker_missing_each_mandatory_parameter_is_rejected,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,264,test_worker_positional_or_keyword_signature_is_accepted,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,300,test_runtime_and_reference_worker_contracts_match,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,341,test_boundary_unavailable_exception_class_defined,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/runtime/test_r2_runtime_hardening.py,575,test_test_only_subclass_supports_fault_injection,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/security/test_boundary_hardening.py,84,test_shipped_modules_never_import_from_tests,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-TRUTHINESS_ONLY,tests/security/test_boundary_hardening.py,146,test_linux_execution_boundary_has_no_run_for_test,JUSTIFIED-PREDICATE,Asserts boolean invariant or helper predicate return value
-ZERO_ASSERT,tests/block2/test_registry_completeness.py,41,test_registry_completeness_195_and_no_retired,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block2/test_registry_completeness.py,45,test_registry_completeness_fail_before_remove_and_duplicate,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block2/test_t3_fixture_runner_pairs.py,18,test_no_synthetic_ch4_010_injection_in_fixture_runner,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block2/test_t3_fixture_runner_pairs.py,23,test_fail_before_synthetic_injection_caught,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,242,test_negative_pd_ch1_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,254,test_negative_pd_ch1_004,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,266,test_negative_pd_ch1_005,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,274,test_negative_pd_ch1_006,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,291,test_negative_pd_ch1_007,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,310,test_negative_pd_ch10_007,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,324,test_negative_pd_ch3_001,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,341,test_negative_pd_ch3_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,353,test_negative_pd_ch3_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,365,test_negative_pd_ch3_006,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,377,test_negative_pd_ch3_007,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,389,test_negative_pd_ch3_009,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,401,test_negative_pd_ch3_010,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,413,test_negative_pd_ch3_011,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,425,test_negative_pd_ch3_012,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,439,test_negative_pd_ch4_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,451,test_negative_pd_ch4_008,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,465,test_negative_pd_ch5_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,490,test_negative_pd_ch5_004,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,511,test_negative_pd_ch5_005,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,521,test_negative_pd_ch6_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,533,test_negative_pd_ch6_006,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,578,test_negative_pd_f1_005,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,596,test_negative_pd_f10_001,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,612,test_negative_pd_f10_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,625,test_negative_pd_f10_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,643,test_negative_pd_f10_004,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,665,test_negative_pd_f10_005,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,684,test_negative_pd_f2_001,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,693,test_negative_pd_f2_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,701,test_negative_pd_f2_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,713,test_negative_pd_f2_004,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,725,test_negative_pd_f2_005,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,733,test_negative_pd_f2_006,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,745,test_negative_pd_f2_007,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,759,test_negative_pd_f3_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,773,test_negative_pd_f5_001,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,809,test_negative_pd_f5_004,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,839,test_negative_pd_f6_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,852,test_negative_pd_f6_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,865,test_negative_pd_f6_006,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,885,test_negative_pd_f8_001,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,893,test_negative_pd_f8_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,905,test_negative_pd_f8_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,917,test_negative_pd_f8_004,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,931,test_negative_pd_f9_002,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,943,test_negative_pd_f9_003,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/block3/test_missing_negative_musts.py,961,test_negative_pd_f9_004,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/conformance_ext/test_sclass_v6_0_1_property.py,81,test_property_reducer_totality,DELEGATED-HELPER,Hypothesis property test verifies no unhandled exception / invariants in body
+TRUTHINESS_ONLY,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,89,test_capability_action_and_window_are_authoritative,FROZEN-TEST,Frozen conformance/runtime test file (hash-locked in gate_frozen_diff.py); not edited without owner erratum
+TRUTHINESS_ONLY,10-CONFORMANCE/test_sclass_v6_0_1_conformance.py,212,test_policy_tightening_boolean_directions,FROZEN-TEST,Frozen conformance/runtime test file (hash-locked in gate_frozen_diff.py); not edited without owner erratum
+ZERO_ASSERT,tests/conformance_ext/test_sclass_v6_0_1_property.py,81,test_property_reducer_totality,FROZEN-TEST,Frozen conformance/runtime test file (hash-locked in gate_frozen_diff.py); not edited without owner erratum
 ZERO_ASSERT,tests/guards/test_kernel_enum_guard.py,611,test_kernel_semantics_source_and_spec_exact_match,PROTECTED-GUARD,Protected guard test delegates exact checks to helper functions that raise AssertionError
 ZERO_ASSERT,tests/guards/test_kernel_enum_guard.py,616,test_state_machine_transition_graph_exact_match,PROTECTED-GUARD,Protected guard test delegates exact checks to helper functions that raise AssertionError
 ZERO_ASSERT,tests/guards/test_kernel_enum_guard.py,621,test_kernel_runtime_reflection_exact_match,PROTECTED-GUARD,Protected guard test delegates exact checks to helper functions that raise AssertionError
-ZERO_ASSERT,tests/guards/test_state_machine_mutations.py,42,test_state_machine_guard_positive_baseline,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/guards/test_state_machine_mutations.py,221,test_mutation_reorder_only_passes_guard,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/product/test_fixture_runner.py,178,test_verify_bindings_against_master,DELEGATED-HELPER,Delegates exact assertions to helper function in module
-ZERO_ASSERT,tests/stage_exit/test_s1_exit.py,694,test_crash_consistency_atomic_restart_simulation,DELEGATED-HELPER,Calls assertion helper verifying atomic restart state

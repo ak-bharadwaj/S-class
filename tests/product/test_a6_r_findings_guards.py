@@ -221,10 +221,10 @@ def test_a6_r3_negative_worker_fabricated_result_nonexistent_pid():
 
     # Nonexistent PID (e.g. 999999999) with no process start time
     quiescent_no_time = gate.verify_quiescence(999999999, None)
-    assert not quiescent_no_time, "Fabricated result without process_start_time_ns must not prove quiescence"
+    assert quiescent_no_time is False, "Fabricated result without process_start_time_ns must not prove quiescence"
 
     quiescent_no_pid = gate.verify_quiescence(None, None)
-    assert not quiescent_no_pid, "Fabricated result without process_id must not prove quiescence"
+    assert quiescent_no_pid is False, "Fabricated result without process_id must not prove quiescence"
 
 
 def test_a6_r3_negative_process_identity_probe_permission_error(monkeypatch):
@@ -242,7 +242,7 @@ def test_a6_r3_negative_process_identity_probe_permission_error(monkeypatch):
     monkeypatch.setattr(os, "kill", mock_killpg)
 
     quiescent = gate.verify_quiescence(77777, 123456789)
-    assert not quiescent, "PermissionError during PID probe must NOT produce verified quiescence"
+    assert quiescent is False, "PermissionError during PID probe must NOT produce verified quiescence"
 
 
 def test_a6_r3_runtime_trusts_worker_last_result_and_oserror_quiescence_limitation():

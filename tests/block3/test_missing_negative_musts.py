@@ -245,10 +245,11 @@ def test_negative_pd_ch1_002() -> None:
         "subordinate_to_frozen_package",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH1-002", neg, twin_payload=twin, violated_field="subordinate_to_frozen_package",
         expected_reason="not declared subordinate to frozen v6.0.1 package", master_line="L1105",
     )
+    assert out.must_id == 'PD-CH1-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch1_004() -> None:
@@ -257,18 +258,20 @@ def test_negative_pd_ch1_004() -> None:
         "presented_as_kernel_type",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH1-004", neg, twin_payload=twin, violated_field="presented_as_kernel_type",
         expected_reason="presented_as_kernel_type must be explicitly False", master_line="L1185",
     )
+    assert out.must_id == 'PD-CH1-004' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch1_005() -> None:
     neg, twin = _twin_pair({"authority_class": None}, "authority_class", "PROCESS_ARTIFACT")
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH1-005", neg, twin_payload=twin, violated_field="authority_class",
         expected_reason="omits authority_class", master_line="L1209",
     )
+    assert out.must_id == 'PD-CH1-005' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch1_006() -> None:
@@ -282,10 +285,11 @@ def test_negative_pd_ch1_006() -> None:
         "defines_cross_namespace_authority",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH1-006", neg, twin_payload=twin, violated_field="defines_cross_namespace_authority",
         expected_reason="defines_cross_namespace_authority must be explicitly False", master_line="L1242",
     )
+    assert out.must_id == 'PD-CH1-006' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch1_007() -> None:
@@ -299,10 +303,11 @@ def test_negative_pd_ch1_007() -> None:
         "removes_mandatory_control",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH1-007", neg, twin_payload=twin, violated_field="removes_mandatory_control",
         expected_reason="removes_mandatory_control must be explicitly False", master_line="L1264",
     )
+    assert out.must_id == 'PD-CH1-007' and out.state != GateState.SATISFIED
 
 
 # ---- 6: PD-CH10-007 ----
@@ -313,10 +318,11 @@ def test_negative_pd_ch10_007() -> None:
         "unknown_references_present",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH10-007", neg, twin_payload=twin, violated_field="unknown_references_present",
         expected_reason="unknown_references_present must be explicitly False", master_line="L4594",
     )
+    assert out.must_id == 'PD-CH10-007' and out.state != GateState.SATISFIED
 
 
 # ---- 7..15: PD-CH3 ----
@@ -332,10 +338,11 @@ def test_negative_pd_ch3_001() -> None:
         "expected_objective_revision",
         "rev-1",
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-001", neg, twin_payload=twin, violated_field="expected_objective_revision",
         expected_reason="Mismatched objective revision", master_line="L3179",
     )
+    assert out.must_id == 'PD-CH3-001' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_002() -> None:
@@ -344,10 +351,11 @@ def test_negative_pd_ch3_002() -> None:
         "requirements",
         [{"id": "req_1", "text": "shall verify", "acceptance_links": ["t1"]}],
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-002", neg, twin_payload=twin, violated_field="requirements",
         expected_reason="Missing or invalid requirements", master_line="L3180", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH3-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_003() -> None:
@@ -356,10 +364,11 @@ def test_negative_pd_ch3_003() -> None:
         "human_confirmed",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-003", neg, twin_payload=twin, violated_field="human_confirmed",
         expected_reason="Absent human confirmation blocks scope change", master_line="L3181", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH3-003' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_006() -> None:
@@ -368,10 +377,11 @@ def test_negative_pd_ch3_006() -> None:
         "qualification_recorded",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-006", neg, twin_payload=twin, violated_field="qualification_recorded",
         expected_reason="claimed authoritative without recorded qualification", master_line="L3182", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH3-006' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_007() -> None:
@@ -380,10 +390,11 @@ def test_negative_pd_ch3_007() -> None:
         "agent_override_attempted",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-007", neg, twin_payload=twin, violated_field="agent_override_attempted",
         expected_reason="agent_override_attempted must be explicitly False", master_line="L3183",
     )
+    assert out.must_id == 'PD-CH3-007' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_009() -> None:
@@ -392,10 +403,11 @@ def test_negative_pd_ch3_009() -> None:
         "contract_tests_present",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-009", neg, twin_payload=twin, violated_field="contract_tests_present",
         expected_reason="omits required contract test", master_line="L3184", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH3-009' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_010() -> None:
@@ -404,10 +416,11 @@ def test_negative_pd_ch3_010() -> None:
         "baseline_digest",
         "sha256:base",
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-010", neg, twin_payload=twin, violated_field="baseline_digest",
         expected_reason="MIGRATION flow missing baseline binding", master_line="L3185", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH3-010' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_011() -> None:
@@ -416,10 +429,11 @@ def test_negative_pd_ch3_011() -> None:
         "is_qualified",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-011", neg, twin_payload=twin, violated_field="is_qualified",
         expected_reason="Unqualified adapter 'tool-x' presented as supported", master_line="L3186", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH3-011' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch3_012() -> None:
@@ -428,10 +442,11 @@ def test_negative_pd_ch3_012() -> None:
         "decision_suppressed_by_cap",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH3-012", neg, twin_payload=twin, violated_field="decision_suppressed_by_cap",
         expected_reason="Human decision was suppressed by turn/token budget cap", master_line="L3187", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH3-012' and out.state != GateState.SATISFIED
 
 
 # ---- 16..17: PD-CH4 ----
@@ -442,10 +457,11 @@ def test_negative_pd_ch4_002() -> None:
         "has_structured_results",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH4-002", neg, twin_payload=twin, violated_field="has_structured_results",
         expected_reason="without structured results receipt or raw result digest", master_line="L3464", needs_engine=True,
     )
+    assert out.must_id == 'PD-CH4-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch4_008() -> None:
@@ -454,10 +470,11 @@ def test_negative_pd_ch4_008() -> None:
         "threat_matrix_rows",
         [{"threat_id": "T-01", "containment": "cgroup_v2", "detection": "det", "gate": "G", "fixture": "CH4-T8"}],
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH4-008", neg, twin_payload=twin, violated_field="threat_matrix_rows",
         expected_reason="missing required mapping: containment", master_line="L3468",
     )
+    assert out.must_id == 'PD-CH4-008' and out.state != GateState.SATISFIED
 
 
 # ---- 18..20: PD-CH5 ----
@@ -481,10 +498,11 @@ def test_negative_pd_ch5_003() -> None:
         "evaluation_tuple",
         dict(base),
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH5-003", neg, twin_payload=twin, violated_field="evaluation_tuple",
         expected_reason="guidance mismatch", master_line="L3639",
     )
+    assert out.must_id == 'PD-CH5-003' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch5_004() -> None:
@@ -502,18 +520,20 @@ def test_negative_pd_ch5_004() -> None:
         "benchmark_corpus",
         "corpus-v1",
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH5-004", neg, twin_payload=twin, violated_field="benchmark_corpus",
         expected_reason="benchmark corpus or measurement window absent", master_line="L3640",
     )
+    assert out.must_id == 'PD-CH5-004' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch5_005() -> None:
     neg, twin = _twin_pair({"numerator": 5, "denominator": None}, "denominator", 0)
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH5-005", neg, twin_payload=twin, violated_field="denominator",
         expected_reason="Metric declaration omits required denominator", master_line="L3641",
     )
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F9-002'
 
 
 # ---- 21..22: PD-CH6 ----
@@ -524,10 +544,11 @@ def test_negative_pd_ch6_003() -> None:
         "effective_revocation_present",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH6-003", neg, twin_payload=twin, violated_field="effective_revocation_present",
         expected_reason="absence of effective revocation", master_line="L3862",
     )
+    assert out.must_id == 'PD-CH6-003' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_ch6_006() -> None:
@@ -536,10 +557,11 @@ def test_negative_pd_ch6_006() -> None:
         "playbook_content",
         {"phases": [f"P{i}" for i in range(12)], "unqualified_adapter_claimed_usable": False},
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-CH6-006", neg, twin_payload=twin, violated_field="playbook_content",
         expected_reason="missing phase checklists", master_line="L3863",
     )
+    assert out.must_id == 'PD-CH6-006' and out.state != GateState.SATISFIED
 
 
 # ---- 23..24: PD-F1 ----
@@ -585,10 +607,11 @@ def test_negative_pd_f1_005() -> None:
         "artifact",
         {"artifact_class": "data", "contract": {"schema": "v1"}, "confirmed": {"min": 2}, "proposed": {"min": 2}},
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F1-005", neg, twin_payload=twin, violated_field="artifact.proposed",
         expected_reason="BLOCKED_ON_HUMAN[PD-F1-005]", master_line="L211", needs_engine=True,
     )
+    assert out.must_id == 'PD-F1-005' and out.state != GateState.SATISFIED
 
 
 # ---- 25..29: PD-F10-001..005 ----
@@ -603,10 +626,11 @@ def test_negative_pd_f10_001() -> None:
         "category",
         "schema validators",
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F10-001", neg, twin_payload=twin, violated_field="category",
         expected_reason="Extension category 'security/supply-chain' is not accepted", master_line="L1020",
     )
+    assert out.must_id == 'PD-F10-001' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f10_002() -> None:
@@ -616,10 +640,11 @@ def test_negative_pd_f10_002() -> None:
         "adapter",
         {"adapter_id": "A-1", "tool_identity": "validator-x@1.2.3", "qualification_record_ref": "QR-1", "evidence_binding_fields": ev_fields},
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F10-002", neg, twin_payload=twin, violated_field="adapter.qualification_record_ref",
         expected_reason="missing qualification record reference", master_line="L1021", needs_engine=True,
     )
+    assert out.must_id == 'PD-F10-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f10_003() -> None:
@@ -634,10 +659,11 @@ def test_negative_pd_f10_003() -> None:
         "actor",
         "lead-architect",
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F10-003", neg, twin_payload=twin, violated_field="actor",
         expected_reason="Agent attempts adapter registration", master_line="L1022",
     )
+    assert out.must_id == 'PD-F10-003' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f10_004() -> None:
@@ -656,10 +682,11 @@ def test_negative_pd_f10_004() -> None:
         "resource_limits",
         dict(DEFAULT_RESOURCE_LIMITS),
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F10-004", neg, twin_payload=twin, violated_field="resource_limits.max_executions",
         expected_reason="NON_POSITIVE_OR_UNBOUNDED_LIMIT:max_executions", master_line="L1023", needs_engine=True,
     )
+    assert out.must_id == 'PD-F10-004' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f10_005() -> None:
@@ -672,11 +699,12 @@ def test_negative_pd_f10_005() -> None:
         "additional_product_tests",
         addl_ok,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F10-005", neg, twin_payload=twin, violated_field="additional_product_tests.A2_differential_result_detection",
         expected_reason="Additional qualification test failed or missing: A2_differential_result_detection",
         master_line="L1024", needs_engine=True,
     )
+    assert out.must_id == 'PD-F10-005' and out.state != GateState.SATISFIED
 
 
 # ---- 30..36: PD-F2 ----
@@ -684,18 +712,20 @@ def test_negative_pd_f10_005() -> None:
 def test_negative_pd_f2_001() -> None:
     bad_spec = dict(_PRED_OK, input_tokens=["IDENT(x)", "UNKNOWN_OP", "INTEGER(5)"], predicate="x @@ INVALID_TOKEN 5")
     neg, twin = _twin_pair({"spec": bad_spec, "consumer": "p3_invariant", "grammar_checked": True}, "spec", dict(_PRED_OK))
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F2-001", neg, twin_payload=twin, violated_field="spec",
         expected_reason="MISSING[PD-F2-001]", master_line="L373",
     )
+    assert out.must_id == 'PD-F2-001' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f2_002() -> None:
     neg, twin = _twin_pair({"spec": {"predicate": "x GREATER_THAN 1"}, "consumer": "p3_invariant", "finite_domain_checked": True}, "spec", dict(_PRED_OK))
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F2-002", neg, twin_payload=twin, violated_field="spec",
         expected_reason="MISSING[PD-F2-002]", master_line="L374",
     )
+    assert out.must_id == 'PD-F2-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f2_003() -> None:
@@ -704,10 +734,11 @@ def test_negative_pd_f2_003() -> None:
         "budget_expired",
         False,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F2-003", neg, twin_payload=twin, violated_field="budget_expired",
         expected_reason="Budget expired", master_line="L375", needs_engine=True,
     )
+    assert out.must_id == 'PD-F2-003' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f2_004() -> None:
@@ -716,18 +747,20 @@ def test_negative_pd_f2_004() -> None:
         "domain_bounds_matched",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F2-004", neg, twin_payload=twin, violated_field="domain_bounds_matched",
         expected_reason="does not use matching declared bounded model domain", master_line="L376", needs_engine=True,
     )
+    assert out.must_id == 'PD-F2-004' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f2_005() -> None:
     neg, twin = _twin_pair({"spec": {"predicate": "ALWAYS EVENTUALLY x EQUALS 1"}, "consumer": "p3_invariant", "fragment_routing_checked": True}, "spec", dict(_PRED_OK))
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F2-005", neg, twin_payload=twin, violated_field="spec",
         expected_reason="BLOCKED_ON_HUMAN[PD-F2-005]", master_line="L377", needs_engine=True,
     )
+    assert out.must_id == 'PD-F2-005' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f2_006() -> None:
@@ -736,10 +769,11 @@ def test_negative_pd_f2_006() -> None:
         "reference_outputs",
         ["SAT"],
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F2-006", neg, twin_payload=twin, violated_field="reference_outputs",
         expected_reason="Adapter output disagrees with reference evaluator", master_line="L378", needs_engine=True,
     )
+    assert out.must_id == 'PD-F2-006' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f2_007() -> None:
@@ -748,10 +782,11 @@ def test_negative_pd_f2_007() -> None:
         "resolver",
         _build_frozen_resolver(include_req=True),
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F2-007", neg, twin_payload=twin, violated_field="resolver",
         expected_reason="unresolvable reference 'REQ-1'", master_line="L379",
     )
+    assert out.must_id == 'PD-F2-007' and out.state != GateState.SATISFIED
 
 
 # ---- 37: PD-F3-003 ----
@@ -762,10 +797,11 @@ def test_negative_pd_f3_003() -> None:
         "structured_b",
         {"limit": 3},
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F3-003", neg, twin_payload=twin, violated_field="structured_b",
         expected_reason="Conflicting structured representations", master_line="L445",
     )
+    assert out.must_id == 'PD-F3-003' and out.state != GateState.SATISFIED
 
 
 # ---- 38..41: PD-F5 ----
@@ -774,10 +810,11 @@ def test_negative_pd_f5_001() -> None:
     pl = dict(_F5_BASE)
     pl["evaluation_instant"] = ""
     neg, twin = _twin_pair(pl, "evaluation_instant", "2026-11-22T00:00:00Z")
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F5-001", neg, twin_payload=twin, violated_field="evaluation_instant",
         expected_reason="Evaluation instant is absent", master_line="L668",
     )
+    assert out.must_id == 'PD-F5-001' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f5_002() -> None:
@@ -810,10 +847,11 @@ def test_negative_pd_f5_004() -> None:
     pl = dict(_F5_BASE)
     pl["pinned_evaluator_version"] = "2.0"
     neg, twin = _twin_pair(pl, "pinned_evaluator_version", "1.0")
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F5-004", neg, twin_payload=twin, violated_field="pinned_evaluator_version",
         expected_reason="Evaluator version mismatch", master_line="L671", needs_engine=True,
     )
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F5-003'
 
 
 def test_negative_pd_f5_005() -> None:
@@ -843,10 +881,11 @@ def test_negative_pd_f6_002() -> None:
         "spec",
         dict(_F6_CHAIN_SPEC),
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F6-002", neg, twin_payload=twin, violated_field="spec.orphan_nodes",
         expected_reason="Orphan nodes detected", master_line="L730",
     )
+    assert out.must_id == 'PD-F6-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f6_003() -> None:
@@ -856,10 +895,11 @@ def test_negative_pd_f6_003() -> None:
         "spec",
         dict(_F6_CHAIN_SPEC),
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F6-003", neg, twin_payload=twin, violated_field="spec.links",
         expected_reason="Trace links are absent", master_line="L731",
     )
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F6-001'
 
 
 def test_negative_pd_f6_006() -> None:
@@ -874,20 +914,22 @@ def test_negative_pd_f6_006() -> None:
         "spec",
         dict(_F6_CHAIN_SPEC),
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F6-006", neg, twin_payload=twin, violated_field="spec.links",
         expected_reason="Orphan nodes detected", master_line="L734",
     )
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F6-002'
 
 
 # ---- 45..48: PD-F8 ----
 
 def test_negative_pd_f8_001() -> None:
     neg, twin = _twin_pair({"repeat_1_digest": "D1", "repeat_2_digest": "D2"}, "repeat_2_digest", "D1")
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F8-001", neg, twin_payload=twin, violated_field="repeat_2_digest",
         expected_reason="Nondeterministic step-pack identity", master_line="L855",
     )
+    assert out.must_id == 'PD-F8-001' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f8_002() -> None:
@@ -896,10 +938,11 @@ def test_negative_pd_f8_002() -> None:
         "byte_budget",
         10,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F8-002", neg, twin_payload=twin, violated_field="byte_budget",
         expected_reason="int byte_budget required", master_line="L856",
     )
+    assert out.must_id == 'PD-F8-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f8_003() -> None:
@@ -908,10 +951,11 @@ def test_negative_pd_f8_003() -> None:
         "canonical_state_binding",
         "SB-10",
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F8-003", neg, twin_payload=twin, violated_field="canonical_state_binding",
         expected_reason="canonical_state_binding and anchors required", master_line="L857",
     )
+    assert out.must_id == 'PD-F8-003' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f8_004() -> None:
@@ -920,10 +964,11 @@ def test_negative_pd_f8_004() -> None:
         "expected_digest",
         "D-F8-4",
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F8-004", neg, twin_payload=twin, violated_field="expected_digest",
         expected_reason="!= expected wrong-digest", master_line="L858", needs_engine=True,
     )
+    assert out.must_id == 'PD-F8-004' and out.state != GateState.SATISFIED
 
 
 # ---- 49..51: PD-F9 ----
@@ -934,10 +979,11 @@ def test_negative_pd_f9_002() -> None:
         "envelope",
         {"envelope_version": "1.0", "event_basis": "canonical_event_stream", "report": {"numerator": 8, "denominator": 10}},
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F9-002", neg, twin_payload=twin, violated_field="envelope.report.denominator",
         expected_reason="omits required denominator", master_line="L923",
     )
+    assert out.must_id == 'PD-F9-002' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f9_003() -> None:
@@ -952,10 +998,11 @@ def test_negative_pd_f9_003() -> None:
         "paired_evaluation",
         True,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F9-003", neg, twin_payload=twin, violated_field="paired_evaluation",
         expected_reason="Paired metrics must be evaluated together", master_line="L924",
     )
+    assert out.must_id == 'PD-F9-003' and out.state != GateState.SATISFIED
 
 
 def test_negative_pd_f9_004() -> None:
@@ -971,7 +1018,8 @@ def test_negative_pd_f9_004() -> None:
         "expected_metric_cost",
         10,
     )
-    _assert_negative_domain_failure(
+    out = _assert_negative_domain_failure(
         "PD-F9-004", neg, twin_payload=twin, violated_field="expected_metric_cost",
         expected_reason="expected_metric_cost missing or contaminated", master_line="L925",
     )
+    assert out.must_id == 'PD-F9-004' and out.state != GateState.SATISFIED

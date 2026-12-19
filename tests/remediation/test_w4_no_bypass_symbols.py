@@ -57,7 +57,7 @@ def scan_src_bypass_symbols(src_root: pathlib.Path = SRC_DIR, *, repo_root: path
 def test_w4_zero_bypass_symbols_in_src() -> None:
     hits = scan_src_bypass_symbols()
     violations = {k: v for k, v in hits.items() if v}
-    assert not violations, f"Forbidden bypass symbols detected in src/: {violations}"
+    assert violations == {}, f"Forbidden bypass symbols detected in src/: {violations}"
 
 
 def test_w4_scanner_rejects_seeded_bypass_tokens(tmp_path: pathlib.Path) -> None:

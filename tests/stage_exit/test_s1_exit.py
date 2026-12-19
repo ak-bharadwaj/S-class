@@ -693,10 +693,14 @@ store.append_batch(batch, cm, S.GENESIS_EVENT_HASH)
 
 def test_crash_consistency_atomic_restart_simulation(tmp_path):
     """Backward compatibility alias verifying atomic restart under real process death."""
+    completed = []
     for stage in CrashHarness.STAGES:
         sub_tmp = tmp_path / f"alias_{stage}"
         sub_tmp.mkdir(parents=True, exist_ok=True)
         test_s1_exit_crash_consistency_k1_to_k6_real_process_death(sub_tmp, stage)
+        completed.append(stage)
+    assert completed == list(CrashHarness.STAGES)
+    assert len(completed) == len(CrashHarness.STAGES)
 
 
 # -----------------------------------------------------------------------------

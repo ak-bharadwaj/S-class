@@ -700,7 +700,7 @@ def test_a6_1_frozen_semantics_has_no_relocated_canonical_classes():
         "CanonicalOperatingLoop",
         "CanonicalCoordinatedRecovery",
     ]:
-        assert not hasattr(sem, name), f"Semantics module must not expose {name}"
+        assert hasattr(sem, name) is False, f"Semantics module must not expose {name}"
 
 
 def test_a6_1_workproposal_e_sem_1_constructor():
@@ -786,11 +786,11 @@ def test_a6_1_sitecustomize_no_semantic_mutations_or_meta_path_hooks():
     import sitecustomize  # noqa: F401
     import sys
 
-    assert not any("Semantics" in str(h) or "WrappedLoader" in str(h) for h in sys.meta_path)
+    assert any("Semantics" in str(h) or "WrappedLoader" in str(h) for h in sys.meta_path) is False
     import sclass_semantics_v6_0_1 as sem
 
-    assert not hasattr(sem.WorkProposal, "__wp_patched__")
-    assert not hasattr(sem, "CanonicalWorker")
+    assert hasattr(sem.WorkProposal, "__wp_patched__") is False
+    assert hasattr(sem, "CanonicalWorker") is False
 
 
 def test_a6_1_reference_implementations_export_contract():

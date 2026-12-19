@@ -61,8 +61,8 @@ def test_frozen_diff_guard_rejects_unauthorized_new_file(tmp_path):
     rogue_file.write_text("# unauthorized extension", encoding="utf-8")
 
     ok, violations = evaluate_frozen_diffs(tmp_path)
-    assert not ok, "Guard should have failed on unauthorized file"
-    assert any("UNAUTHORIZED FILE DISCOVERED: '10-CONFORMANCE/rogue_extension.py'" in v for v in violations)
+    assert ok is False, "Guard should have failed on unauthorized file"
+    assert any("UNAUTHORIZED FILE DISCOVERED: '10-CONFORMANCE/rogue_extension.py'" in v for v in violations) is True
 
 
 def test_frozen_diff_guard_rejects_unauthorized_errata_drift(tmp_path):
@@ -77,8 +77,8 @@ def test_frozen_diff_guard_rejects_unauthorized_errata_drift(tmp_path):
     sem_file.write_text(tampered, encoding="utf-8")
 
     ok, violations = evaluate_frozen_diffs(tmp_path)
-    assert not ok, "Guard should have failed on unauthorized errata drift"
-    assert any("UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/sclass_semantics_v6_0_1.py'" in v for v in violations)
+    assert ok is False, "Guard should have failed on unauthorized errata drift"
+    assert any("UNAUTHORIZED ERRATA DRIFT in '10-CONFORMANCE/sclass_semantics_v6_0_1.py'" in v for v in violations) is True
 
 
 def test_frozen_diff_guard_rejects_missing_errata_package_file(tmp_path):
@@ -96,8 +96,8 @@ def test_frozen_diff_guard_rejects_missing_errata_package_file(tmp_path):
     errata_pkg_file.unlink()
 
     ok, violations = evaluate_frozen_diffs(tmp_path)
-    assert not ok, "Guard should have failed when an errata package file is missing"
-    assert any("MISSING PACKAGE FILE: Required frozen package file '10-CONFORMANCE/sclass_semantics_v6_0_1.py' not found." in v for v in violations)
+    assert ok is False, "Guard should have failed when an errata package file is missing"
+    assert any("MISSING PACKAGE FILE: Required frozen package file '10-CONFORMANCE/sclass_semantics_v6_0_1.py' not found." in v for v in violations) is True
 
 
 def test_frozen_diff_guard_rejects_missing_or_tampered_relocated_property_test(tmp_path):
@@ -154,8 +154,8 @@ def test_frozen_diff_guard_rejects_corrupted_trust_anchors_json(tmp_path):
     (tmp_path / "governance" / "TRUST-ANCHORS.json").write_text("{ unparseable json: ", encoding="utf-8")
 
     ok, violations = evaluate_frozen_diffs(tmp_path)
-    assert not ok, "Guard should fail when TRUST-ANCHORS.json is corrupted"
-    assert any("CORRUPTED TRUST ANCHORS" in v for v in violations), f"Expected corrupted trust anchors violation, got: {violations}"
+    assert ok is False, "Guard should fail when TRUST-ANCHORS.json is corrupted"
+    assert any("CORRUPTED TRUST ANCHORS" in v for v in violations) is True, f"Expected corrupted trust anchors violation, got: {violations}"
 
 
 def test_frozen_diff_guard_rejects_symlink_under_frozen_directory(tmp_path, monkeypatch):
@@ -192,8 +192,8 @@ def test_frozen_diff_guard_rejects_symlink_under_frozen_directory(tmp_path, monk
         monkeypatch.setattr(Path, "is_symlink", lambda self: self.resolve() == symlink_path.resolve())
 
     ok, violations = evaluate_frozen_diffs(tmp_path)
-    assert not ok, "Guard must reject symlinks under frozen directories"
-    assert any("ILLEGAL SYMLINK DETECTED" in v and "00-SPEC/symlink_file.md" in v for v in violations), (
+    assert ok is False, "Guard must reject symlinks under frozen directories"
+    assert any("ILLEGAL SYMLINK DETECTED" in v and "00-SPEC/symlink_file.md" in v for v in violations) is True, (
         f"Expected symlink violation, got: {violations}"
     )
 

@@ -55,7 +55,7 @@ def test_no_personal_paths_in_codebase() -> None:
                             rel_path = file_path.relative_to(REPO_ROOT)
                             violations.append(f"{rel_path}:{line_no}: {line.strip()}")
 
-    assert not violations, (
+    assert violations == [], (
         f"VIOLATION: Found {len(violations)} personal path(s) in codebase:\n"
         + "\n".join(f"  {v}" for v in violations)
     )

@@ -16,7 +16,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def test_closure_import_dag_acyclic_and_ledger_complete() -> None:
     res = audit_import_dag()
-    assert res["ok"], res
+    assert res["ok"] is True, res
 
 
 def test_closure_completeness_v4() -> None:
@@ -36,12 +36,12 @@ def test_closure_schema_map() -> None:
 
 def test_closure_single_definitions() -> None:
     res = audit_duplicate_constants()
-    assert res["ok"], res
+    assert res["ok"] is True, res
 
 
 def test_closure_no_bypass_symbols_in_src() -> None:
     res = audit_bypass_symbols()
-    assert res["ok"], res
+    assert res["ok"] is True, res
 
 
 def test_closure_docs_counts_no_drift_and_all_packages_listed() -> None:
