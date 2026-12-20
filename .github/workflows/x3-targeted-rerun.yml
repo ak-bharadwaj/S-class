@@ -2,9 +2,6 @@ name: X3 Targeted Re-Run (14 Invalid Mods + Timeouts + Constants + C6 Random + C
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'block5r-x3-c3-c11-c6'
 
 permissions:
   contents: read
