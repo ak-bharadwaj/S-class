@@ -842,10 +842,18 @@ def run_module_sweep(
     mod_imports: Optional[Dict[str, Set[str]]] = None,
     cov_map: Optional[Dict[str, Dict[str, List[str]]]] = None,
     baseline_cache: Optional[Dict[Tuple[str, ...], Tuple[bool, int, str]]] = None,
+    only_ids: Optional[Set[str]] = None,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]], List[SkippedProseSite]]:
     rel = mod_path.relative_to(REPO_ROOT).as_posix()
     mod_dotted = ".".join(mod_path.relative_to(REPO_ROOT / "src").with_suffix("").parts)
     muts, skipped = generate_mutants_for_file(rel, mod_path.read_text(encoding="utf-8"), skip_prose=skip_prose)
+    if only_ids is not None:
+        muts = [m for m in muts if m.mutant_id in only_ids]
+        if not muts:
+            return {
+                "module": rel, "tests": 0, "total": 0, "killed": 0, "survived": 0,
+                "uncovered": 0, "timeouts": 0, "invalid": 0, "baseline_rc": 0,
+            }, [], [], []
     fallback_tests = tuple(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
 
     if not fallback_tests and not (cov_map and cov_map.get(rel)):
@@ -1106,6 +1114,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--equivalents-csv", default="", help="Optional MUTATION-EQUIVALENTS.csv for --verify-results")
     parser.add_argument("--sample-size", type=int, default=100, help="Sample size for --verify-results")
     parser.add_argument("--seed", type=int, default=20261219, help="Random seed for --verify-results")
+    parser.add_argument("--only-ids-file", default="", help="Optional newline-separated mutant_id filter file")
+    parser.add_argument("--use-import-fallback", action="store_true", help="Ignore --cov-map and use AST import test selection")
     args = parser.parse_args(argv)
 
     if args.verify_results:
@@ -1147,8 +1157,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
 
     cov_map: Optional[Dict[str, Dict[str, List[str]]]] = None
-    if args.cov_map:
+    if args.cov_map and not args.use_import_fallback:
         cov_map = json.loads(pathlib.Path(args.cov_map).read_text(encoding="utf-8"))
+    only_ids: Optional[Set[str]] = None
+    if args.only_ids_file:
+        only_ids = {
+            ln.strip()
+            for ln in pathlib.Path(args.only_ids_file).read_text(encoding="utf-8").splitlines()
+            if ln.strip()
+        }
+        print(f"ONLY_IDS_FILTER={len(only_ids)}")
 
     tool_sha = hashlib.sha256(pathlib.Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     cmd_str = " ".join(sys.argv)
@@ -1175,6 +1193,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             mod_imports=mod_imports,
             cov_map=cov_map,
             baseline_cache=baseline_cache,
+            only_ids=only_ids,
         )
         summaries.append(summary)
         all_results.extend(mod_results)

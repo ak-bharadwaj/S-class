@@ -222,17 +222,20 @@ def _make_scratch_repo(tmp_dir: pathlib.Path) -> pathlib.Path:
         "src",
         "tests",
         "tools",
+        "00-SPEC",
         "10-CONFORMANCE",
         "20-RUNTIME",
         "product",
+        "packs",
         "docs",
         "governance",
         "delivery-1-03",
+        "delivery-1-04",
     ):
         src_sub = REPO_ROOT / sub
         if src_sub.exists():
             shutil.copytree(src_sub, scratch / sub, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    for fname in ("pyproject.toml", "conftest.py", "sitecustomize.py"):
+    for fname in ("pyproject.toml", "conftest.py", "sitecustomize.py", "README.md", "PRODUCT-STRUCTURE.md", "sclass.config.json", "policies.json"):
         fsrc = REPO_ROOT / fname
         if fsrc.exists():
             shutil.copy2(fsrc, scratch / fname)

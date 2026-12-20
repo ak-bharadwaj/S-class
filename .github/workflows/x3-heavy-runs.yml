@@ -2,9 +2,6 @@ name: X3 Heavy Runs (C3, C11, C6)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'block5r-x3*'
 
 permissions:
   contents: read
@@ -200,7 +197,7 @@ jobs:
             RC="${PIPESTATUS[0]}"
           elif [[ "$MODE" == "random" ]]; then
             mkdir -p /tmp/randplug
-            printf 'import random\ndef pytest_collection_modifyitems(session, config, items):\n    rng = random.Random(20261219)\n    rng.shuffle(items)\n    print("C6_RANDOM_ORDER_SEED=20261219 items=%d" % len(items))\n' > /tmp/randplug/randorder.py
+            printf '%s\n' 'import random' 'def pytest_collection_modifyitems(session, config, items):' '    rng = random.Random(20261219)' '    rng.shuffle(items)' '    print(f"C6_RANDOM_ORDER_SEED=20261219 items={len(items)}")' > /tmp/randplug/randorder.py
             PYTHONPATH="/tmp/randplug:${PYTHONPATH:-}" python -m pytest -p no:randomly -p randorder -q --junitxml="x3_out/c6/${MODE}.xml" 2>&1 | tee "x3_out/c6/${MODE}.log"
             RC="${PIPESTATUS[0]}"
           else

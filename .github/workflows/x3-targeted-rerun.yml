@@ -1,0 +1,245 @@
+name: X3 Targeted Re-Run (14 Invalid Mods + Timeouts + Constants + C6 Random + C11)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'block5r-x3-c3-c11-c6'
+
+permissions:
+  contents: read
+
+jobs:
+  c11-coverage-and-covmap:
+    name: C11 Branch Coverage & Cov-Map (Py3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps + coverage
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --require-hashes -r requirements-coverage.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run full suite with branch coverage & dynamic contexts
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/c11
+          export COVERAGE_FILE="$PWD/x3_out/c11/.coverage"
+          python -m pytest \
+            --cov=src/sclass \
+            --cov-branch \
+            --cov-context=test \
+            --cov-report=json:x3_out/c11/coverage.json \
+            --cov-report=term-missing \
+            -p no:randomly \
+            --junitxml=x3_out/c11/junit.xml \
+            | tee x3_out/c11/c11_pytest.log
+          python tools/mutation_sweep.py --build-cov-map x3_out/c11/cov_map.json --cov-file x3_out/c11/.coverage
+          python tools/c11_coverage_report.py --coverage-json x3_out/c11/coverage.json --out-csv x3_out/c11/uncovered_branches.csv --out-summary x3_out/c11/c11_summary.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3r-c11-coverage
+          path: x3_out/c11/
+          if-no-files-found: error
+
+  c6-random:
+    name: C6 Full Suite Flake Check (random, seed=20261219)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run full suite in deterministic random order (seed=20261219)
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/c6 /tmp/randplug
+          printf '%s\n' 'import random' 'def pytest_collection_modifyitems(session, config, items):' '    rng = random.Random(20261219)' '    rng.shuffle(items)' '    print(f"C6_RANDOM_ORDER_SEED=20261219 items={len(items)}")' > /tmp/randplug/randorder.py
+          PYTHONPATH="/tmp/randplug:${PYTHONPATH:-}" python -m pytest -p no:randomly -p randorder -q --junitxml=x3_out/c6/random.xml 2>&1 | tee x3_out/c6/random.log
+          RC="${PIPESTATUS[0]}"
+          echo "C6_EXIT_CODE=$RC" >> x3_out/c6/random.log
+          exit "$RC"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3r-c6-random
+          path: x3_out/c6/
+          if-no-files-found: error
+
+  c3-rerun-14-invalid:
+    name: C3 Re-Run 14 Fixed-Baseline Mods (${{ matrix.group }})
+    needs: c11-coverage-and-covmap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: g0
+            args: "--module src/sclass/qualification/conformance_runner.py"
+          - group: g1
+            args: "--module src/sclass/qualification/facts.py"
+          - group: g2
+            args: "--module src/sclass/qualification/sandbox_runner.py"
+          - group: g3
+            args: "--module src/sclass/qualification/adapter_registry.py --module src/sclass/qualification/contract_constants.py"
+          - group: g4
+            args: "--module src/sclass/qualification/record_generator.py --module src/sclass/qualification/trust_keys.py"
+          - group: g5
+            args: "--module src/sclass/qualification/f10_validation.py --module src/sclass/product/gate.py"
+          - group: g6
+            args: "--module src/sclass/guidance/steppack.py --module src/sclass/guidance/provenance.py"
+          - group: g7
+            args: "--module src/sclass/guidance/developer_actions.py --module src/sclass/guidance/producers.py --module src/sclass/guidance/wire_producers.py"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3r-c11-coverage
+          path: x3_in
+      - name: Run C3 re-sweep (${{ matrix.group }})
+        run: |
+          mkdir -p x3_out/c3r
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            ${{ matrix.args }} \
+            --workers 4 \
+            --timeout 120 \
+            --csv "x3_out/c3r/summary_${{ matrix.group }}.csv" \
+            --results-csv "x3_out/c3r/results_${{ matrix.group }}.csv" \
+            2>&1 | tee "x3_out/c3r/${{ matrix.group }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3r-c3-${{ matrix.group }}
+          path: x3_out/c3r/
+          if-no-files-found: error
+
+  c3-recheck-timeouts-and-constants:
+    name: C3 Re-Check ${{ matrix.label }}
+    needs: c11-coverage-and-covmap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: timeouts
+            args: "--only-ids-file product/evidence/x3_timeout_ids.txt --timeout 240 --workers 4"
+          - label: constants_reg_keys
+            args: "--module src/sclass/product/registry_single_dict_keys.py --use-import-fallback --timeout 180 --workers 4"
+          - label: constants_schemas
+            args: "--module src/sclass/mcp/wire/schemas.py --use-import-fallback --timeout 120 --workers 4"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3r-c11-coverage
+          path: x3_in
+      - name: Run C3 re-check (${{ matrix.label }})
+        run: |
+          mkdir -p x3_out/c3x
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            ${{ matrix.args }} \
+            --csv "x3_out/c3x/summary_${{ matrix.label }}.csv" \
+            --results-csv "x3_out/c3x/results_${{ matrix.label }}.csv" \
+            2>&1 | tee "x3_out/c3x/${{ matrix.label }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3r-c3-${{ matrix.label }}
+          path: x3_out/c3x/
+          if-no-files-found: error
