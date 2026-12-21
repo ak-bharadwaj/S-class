@@ -2,12 +2,22 @@ name: X3 Targeted Re-Run (14 Invalid Mods + Timeouts + Constants + C6 Random + C
 
 on:
   workflow_dispatch:
+    inputs:
+      batch:
+        description: "Targeted sweep batch (legacy or b1)"
+        required: false
+        default: "legacy"
+        type: choice
+        options:
+          - legacy
+          - b1
 
 permissions:
   contents: read
 
 jobs:
   c11-coverage-and-covmap:
+    if: inputs.batch != 'b1'
     name: C11 Branch Coverage & Cov-Map (Py3.12)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -61,6 +71,7 @@ jobs:
           if-no-files-found: error
 
   c6-random:
+    if: inputs.batch != 'b1'
     name: C6 Full Suite Flake Check (random, seed=20261219)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -106,6 +117,7 @@ jobs:
           if-no-files-found: error
 
   c3-rerun-14-invalid:
+    if: inputs.batch != 'b1'
     name: C3 Re-Run 14 Fixed-Baseline Mods (${{ matrix.group }})
     needs: c11-coverage-and-covmap
     runs-on: ubuntu-24.04
@@ -180,6 +192,7 @@ jobs:
           if-no-files-found: error
 
   c3-recheck-timeouts-and-constants:
+    if: inputs.batch != 'b1'
     name: C3 Re-Check ${{ matrix.label }}
     needs: c11-coverage-and-covmap
     runs-on: ubuntu-24.04
@@ -239,4 +252,128 @@ jobs:
         with:
           name: x3r-c3-${{ matrix.label }}
           path: x3_out/c3x/
+          if-no-files-found: error
+
+  b1-c11-coverage:
+    if: inputs.batch == 'b1'
+    name: B1 C11 Branch Coverage & Cov-Map (Py3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps + coverage
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --require-hashes -r requirements-coverage.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run full suite with branch coverage & dynamic contexts
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/b1_c11
+          export COVERAGE_FILE="$PWD/x3_out/b1_c11/.coverage"
+          python -m pytest \
+            --cov=src/sclass \
+            --cov-branch \
+            --cov-context=test \
+            --cov-report=json:x3_out/b1_c11/coverage.json \
+            --cov-report=term-missing \
+            -p no:randomly \
+            --junitxml=x3_out/b1_c11/junit.xml \
+            | tee x3_out/b1_c11/c11_pytest.log
+          python tools/mutation_sweep.py --build-cov-map x3_out/b1_c11/cov_map.json --cov-file x3_out/b1_c11/.coverage
+          python tools/c11_coverage_report.py --coverage-json x3_out/b1_c11/coverage.json --out-csv x3_out/b1_c11/uncovered_branches.csv --out-summary x3_out/b1_c11/c11_summary.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-b1-c11-coverage
+          path: x3_out/b1_c11/
+          if-no-files-found: error
+
+  b1-c3-sweep:
+    if: inputs.batch == 'b1'
+    name: B1 C3 Sweep (${{ matrix.group }})
+    needs: b1-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: gate_and_cache
+            args: "--module src/sclass/product/gate.py --module src/sclass/product/gate_cache.py --module src/sclass/product/gate_evaluator.py --timeout 180 --workers 4"
+          - group: registry
+            args: "--module src/sclass/product/registry.py --timeout 180 --workers 4"
+          - group: registry_adapters
+            args: "--module src/sclass/product/registry_adapters.py --timeout 180 --workers 4"
+          - group: registry_keys
+            args: "--module src/sclass/product/registry_single_dict_keys.py --use-import-fallback --timeout 180 --workers 4"
+          - group: zero_digest_and_ref_gate
+            args: "--module src/sclass/guidance/zero_digest_guard.py --module src/sclass/reference_impl/gate.py --timeout 180 --workers 4"
+          - group: f4_lane_selection
+            args: "--module src/sclass/product/f4_lane_selection.py --timeout 180 --workers 4"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-b1-c11-coverage
+          path: x3_in
+      - name: Run B1 C3 sweep (${{ matrix.group }})
+        run: |
+          mkdir -p x3_out/b1_c3
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            ${{ matrix.args }} \
+            --csv "x3_out/b1_c3/summary_${{ matrix.group }}.csv" \
+            --results-csv "x3_out/b1_c3/results_${{ matrix.group }}.csv" \
+            --survivors-csv "x3_out/b1_c3/survivors_${{ matrix.group }}.csv" \
+            2>&1 | tee "x3_out/b1_c3/${{ matrix.group }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-b1-c3-${{ matrix.group }}
+          path: x3_out/b1_c3/
           if-no-files-found: error

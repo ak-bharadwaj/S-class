@@ -194,3 +194,139 @@ def test_registry_single_dict_keys_cross_check_against_public_gaming_scan() -> N
         assert mid.startswith("PD-")
         assert len(keys) >= 1
         assert all(type(k) is str and len(k) >= 1 for k in keys) is True
+
+
+def test_registry_remaining_survivors_and_dispatch_branches(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import types
+
+    import sclass.product.registry as reg
+
+    # L120: invalid Ed25519 signature raises PermissionError with exact message
+    base_att = test_only_registry_authority()._attestation
+    monkeypatch.setattr(reg, "verify_ed25519_with_runtime", lambda sig, msg: (False, "bad-sig-reason"))
+    with pytest.raises(PermissionError, match=r"^RegistryAuthority Ed25519 verification failed: bad-sig-reason$"):
+        reg.RegistryAuthority(base_att)
+
+    # L282 & L286: set/frozenset recursion with hit at root, nested path, and clean set
+    zd = "sha256:" + "0" * 64
+    assert find_zero_digest_evidence_path({zd}) == "[0]"
+    assert find_zero_digest_evidence_path({"bag": frozenset([zd])}) == "bag[0]"
+    assert find_zero_digest_evidence_path({"bag": {("clean", 1)}}) is None
+
+    # Dispatch branches L313, L356->360, L367, L376, L385, L390, L393 using isolated fake index entries
+    auth = test_only_registry_authority()
+    orig_index = reg._INDEX_BY_ID
+    orig_sd = reg.SINGLE_DICT_ALLOWED_KEYS
+
+    fake_mod_name = "_fake_x3_b1_reg_dispatch_mod"
+    fake_mod = types.ModuleType(fake_mod_name)
+    fake_mod.QUALIFIED_EVALUATOR_BOUNDARY = "AUTH-TEST"
+
+    def _sd_no_auth(ev):
+        return GateOutput(state=GateState.SATISFIED, detail="sd-no-auth")
+
+    def _pos_auth(authority, x):
+        assert authority == "AUTH-TEST"
+        return GateOutput(state=GateState.SATISFIED, detail=f"pos:{x}")
+
+    def _kw_caller_auth(x, *, caller_authority):
+        assert caller_authority == "AUTH-TEST"
+        return GateOutput(state=GateState.SATISFIED, detail=f"kw:{x}")
+
+    def _raises_boom(ev):
+        raise RuntimeError("boom")
+
+    def _bad_return(ev):
+        return "not-a-gate-output"
+
+    fake_mod.sd_no_auth = _sd_no_auth
+    fake_mod.pos_auth = _pos_auth
+    fake_mod.kw_caller_auth = _kw_caller_auth
+    fake_mod.raises_boom = _raises_boom
+    fake_mod.bad_return = _bad_return
+
+    import sys
+
+    monkeypatch.setitem(sys.modules, fake_mod_name, fake_mod)
+    fake_index = dict(orig_index)
+    fake_index["PD-TEST-UNIMPL"] = {"status_in_registry": "DEFERRED", "needs_engine": False}
+    fake_index["PD-TEST-SD-NOAUTH"] = {
+        "status_in_registry": "IMPLEMENTED",
+        "needs_engine": False,
+        "module": fake_mod_name,
+        "function_name": "sd_no_auth",
+        "single_dict_param": True,
+        "pos_names": ("ev",),
+        "kw_names": (),
+        "param_names": ("ev",),
+    }
+    fake_index["PD-TEST-POS-AUTH"] = {
+        "status_in_registry": "IMPLEMENTED",
+        "needs_engine": False,
+        "module": fake_mod_name,
+        "function_name": "pos_auth",
+        "single_dict_param": False,
+        "pos_names": ("authority", "x"),
+        "kw_names": (),
+        "param_names": ("authority", "x"),
+    }
+    fake_index["PD-TEST-KW-CALLER"] = {
+        "status_in_registry": "IMPLEMENTED",
+        "needs_engine": False,
+        "module": fake_mod_name,
+        "function_name": "kw_caller_auth",
+        "single_dict_param": False,
+        "pos_names": ("x",),
+        "kw_names": ("caller_authority",),
+        "param_names": ("x", "caller_authority"),
+    }
+    fake_index["PD-TEST-BOOM"] = {
+        "status_in_registry": "IMPLEMENTED",
+        "needs_engine": False,
+        "module": fake_mod_name,
+        "function_name": "raises_boom",
+        "single_dict_param": True,
+        "pos_names": ("ev",),
+        "kw_names": (),
+        "param_names": ("ev",),
+    }
+    fake_index["PD-TEST-BADRET"] = {
+        "status_in_registry": "IMPLEMENTED",
+        "needs_engine": False,
+        "module": fake_mod_name,
+        "function_name": "bad_return",
+        "single_dict_param": True,
+        "pos_names": ("ev",),
+        "kw_names": (),
+        "param_names": ("ev",),
+    }
+    monkeypatch.setattr(reg, "_INDEX_BY_ID", fake_index)
+    monkeypatch.setattr(reg, "SINGLE_DICT_ALLOWED_KEYS", dict(orig_sd))
+
+    unimpl = evaluate("PD-TEST-UNIMPL", {}, authority=auth)
+    assert unimpl.state is GateState.MISSING
+    assert unimpl.detail == "not_implemented"
+
+    sd_res = evaluate("PD-TEST-SD-NOAUTH", {"any": 1}, authority=auth)
+    assert sd_res.state is GateState.SATISFIED
+    assert sd_res.detail == "sd-no-auth"
+
+    pos_res = evaluate("PD-TEST-POS-AUTH", {"x": 7}, authority=auth)
+    assert pos_res.state is GateState.SATISFIED
+    assert pos_res.detail == "pos:7"
+
+    kw_res = evaluate("PD-TEST-KW-CALLER", {"x": 9}, authority=auth)
+    assert kw_res.state is GateState.SATISFIED
+    assert kw_res.detail == "kw:9"
+
+    boom = evaluate("PD-TEST-BOOM", {}, authority=auth)
+    assert boom.state is GateState.MISSING
+    assert boom.must_id == "PD-TEST-BOOM"
+    assert boom.detail == "evaluator_exception:RuntimeError"
+
+    badret = evaluate("PD-TEST-BADRET", {}, authority=auth)
+    assert badret.state is GateState.MISSING
+    assert badret.must_id == "PD-TEST-BADRET"
+    assert badret.detail == "invalid_evaluator_output"

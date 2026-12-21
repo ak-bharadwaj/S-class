@@ -390,62 +390,115 @@ def test_gate_evaluator_all_fail_closed_payloads_exact() -> None:
     assert ok_copy.combined == "SATISFIED"
     assert ok_copy.action_result == "ALLOWED"
 
+    # Helper to assert exact fail-closed F5Result shape (kills L231/239/255/263/294/302/317/325/339/340/348/370/371/379/385/398/399/407/430/431/439)
+    def _assert_f5_fail(
+        res: ge.F5Result,
+        must_id: str,
+        check_id: str,
+        inputs_digest: str,
+        detail: str,
+        *,
+        expect_empty_cache_key: bool,
+    ) -> None:
+        fe = ge.FailureEntry(must_id, check_id, inputs_digest)
+        assert res.product_gate.state is GateState.MISSING
+        assert res.product_gate.must_id == must_id
+        assert res.product_gate.detail == detail
+        assert res.product_gate.failures == [must_id]
+        assert res.product_gate.explain == {"failure_entries": [fe.to_dict()]}
+        assert res.combined == f"MISSING[{must_id}]"
+        assert res.action_result == "BLOCKED"
+        assert res.failures == (fe,)
+        assert res.explain == {"blocked": []}
+        if expect_empty_cache_key:
+            assert res.cache_key == ""
+        else:
+            assert len(res.cache_key) == 64
+
     # Bad authority
-    bad_auth = _eval_f5(caller_authority="forged")
-    assert bad_auth.product_gate.detail == "Missing or unauthorized caller_authority; actual trust boundary is caller wiring"
-    assert bad_auth.product_gate.failures == ["PD-F5-001"]
-    assert bad_auth.combined == "MISSING[PD-F5-001]"
-    assert bad_auth.action_result == "BLOCKED"
-    assert bad_auth.failures == (ge.FailureEntry("PD-F5-001", "CALLER_AUTHORITY_CHECK", "NO_AUTHORITY"),)
+    _assert_f5_fail(
+        _eval_f5(caller_authority="forged"),
+        "PD-F5-001",
+        "CALLER_AUTHORITY_CHECK",
+        "NO_AUTHORITY",
+        "Missing or unauthorized caller_authority; actual trust boundary is caller wiring",
+        expect_empty_cache_key=True,
+    )
 
     # Missing instant
-    bad_inst = _eval_f5(evaluation_instant="   ")
-    assert bad_inst.product_gate.detail == "Evaluation instant is absent from triggering record; live clock reads are forbidden"
-    assert bad_inst.combined == "MISSING[PD-F5-001]"
-    assert bad_inst.action_result == "BLOCKED"
-    assert bad_inst.failures == (ge.FailureEntry("PD-F5-001", "EVAL_INSTANT_CHECK", "MISSING_INSTANT"),)
+    _assert_f5_fail(
+        _eval_f5(evaluation_instant="   "),
+        "PD-F5-001",
+        "EVAL_INSTANT_CHECK",
+        "MISSING_INSTANT",
+        "Evaluation instant is absent from triggering record; live clock reads are forbidden",
+        expect_empty_cache_key=True,
+    )
 
     # Version mismatch
-    bad_ver = _eval_f5(pinned_evaluator_version="ev2")
-    assert bad_ver.product_gate.detail == "Evaluator version mismatch: pinned ev2 vs executing ev1"
-    assert bad_ver.combined == "MISSING[PD-F5-003]"
-    assert bad_ver.action_result == "BLOCKED"
-    assert bad_ver.failures == (ge.FailureEntry("PD-F5-003", "VERSION_PIN_CHECK", "executing:ev1_pinned:ev2"),)
+    _assert_f5_fail(
+        _eval_f5(pinned_evaluator_version="ev2"),
+        "PD-F5-003",
+        "VERSION_PIN_CHECK",
+        "executing:ev1_pinned:ev2",
+        "Evaluator version mismatch: pinned ev2 vs executing ev1",
+        expect_empty_cache_key=False,
+    )
 
     # Timeout
-    bad_to = _eval_f5(timeout_ms=100, elapsed_ms=101)
-    assert bad_to.product_gate.detail == "Evaluator execution timed out: elapsed 101ms exceeded budget 100ms"
-    assert bad_to.combined == "MISSING[PD-F5-003]"
-    assert bad_to.action_result == "BLOCKED"
-    assert bad_to.failures == (ge.FailureEntry("PD-F5-003", "TIMEOUT_CHECK", "elapsed_ms:101_timeout_ms:100"),)
+    _assert_f5_fail(
+        _eval_f5(timeout_ms=100, elapsed_ms=101),
+        "PD-F5-003",
+        "TIMEOUT_CHECK",
+        "elapsed_ms:101_timeout_ms:100",
+        "Evaluator execution timed out: elapsed 101ms exceeded budget 100ms",
+        expect_empty_cache_key=False,
+    )
 
     # Budget exhausted
-    bad_b = _eval_f5(budget_exhausted=True)
-    assert bad_b.product_gate.detail == "Evaluator computational budget exhausted"
-    assert bad_b.combined == "MISSING[PD-F5-003]"
-    assert bad_b.action_result == "BLOCKED"
-    assert bad_b.failures == (ge.FailureEntry("PD-F5-003", "BUDGET_CHECK", "BUDGET_EXHAUSTED"),)
+    _assert_f5_fail(
+        _eval_f5(budget_exhausted=True),
+        "PD-F5-003",
+        "BUDGET_CHECK",
+        "BUDGET_EXHAUSTED",
+        "Evaluator computational budget exhausted",
+        expect_empty_cache_key=False,
+    )
 
     # Non-dict check
-    bad_nd = _eval_f5(checks=["not-a-dict"])  # type: ignore[list-item]
-    assert bad_nd.product_gate.detail == "Malformed check specification input: check must be a dictionary"
-    assert bad_nd.combined == "MISSING[PD-F5-003]"
-    assert bad_nd.action_result == "BLOCKED"
-    assert bad_nd.failures == (ge.FailureEntry("PD-F5-003", "MALFORMED_CHECK_INPUT", "NON_DICT_CHECK"),)
+    _assert_f5_fail(
+        _eval_f5(checks=["not-a-dict"]),  # type: ignore[list-item]
+        "PD-F5-003",
+        "MALFORMED_CHECK_INPUT",
+        "NON_DICT_CHECK",
+        "Malformed check specification input: check must be a dictionary",
+        expect_empty_cache_key=False,
+    )
 
     # Invalid check id
-    bad_cid = _eval_f5(checks=[{"check_id": "", "status": "MISSING"}])
-    assert bad_cid.product_gate.detail == "Malformed check entry: missing or non-string check_id"
-    assert bad_cid.combined == "MISSING[PD-F5-003]"
-    assert bad_cid.action_result == "BLOCKED"
-    assert bad_cid.failures == (ge.FailureEntry("PD-F5-003", "INVALID_CHECK_ID", "MISSING_ID"),)
+    _assert_f5_fail(
+        _eval_f5(checks=[{"check_id": "", "status": "MISSING"}]),
+        "PD-F5-003",
+        "INVALID_CHECK_ID",
+        "MISSING_ID",
+        "Malformed check entry: missing or non-string check_id",
+        expect_empty_cache_key=False,
+    )
 
     # Malformed failure entry (empty must_id raises ValueError inside FailureEntry)
-    bad_fe = _eval_f5(checks=[{"check_id": "C-1", "status": "MISSING", "must_id": "   "}])
-    assert bad_fe.product_gate.detail == "Malformed failure entry: FailureEntry.must_id must be a non-empty string"
-    assert bad_fe.combined == "MISSING[PD-F5-003]"
-    assert bad_fe.action_result == "BLOCKED"
-    assert bad_fe.failures == (ge.FailureEntry("PD-F5-003", "C-1", "MALFORMED_ENTRY"),)
+    _assert_f5_fail(
+        _eval_f5(checks=[{"check_id": "C-1", "status": "MISSING", "must_id": "   "}]),
+        "PD-F5-003",
+        "C-1",
+        "MALFORMED_ENTRY",
+        "Malformed failure entry: FailureEntry.must_id must be a non-empty string",
+        expect_empty_cache_key=False,
+    )
+
+    # Default check must_id/inputs_digest when omitted on MISSING check (kills L385/L386)
+    def_chk = _eval_f5(checks=[{"check_id": "C-DEF", "status": "MISSING"}])
+    assert def_chk.product_gate.must_id == "PD-F5-002"
+    assert def_chk.failures == (ge.FailureEntry("PD-F5-002", "C-DEF", "D_DEFAULT"),)
 
     # Duplicate must_id dedup in failures + MISSING overrides BLOCKED
     dup = _eval_f5(
@@ -461,7 +514,7 @@ def test_gate_evaluator_all_fail_closed_payloads_exact() -> None:
     assert dup.combined == "MISSING[PD-X-1]"
     assert dup.action_result == "BLOCKED"
 
-    # Skill-added checks: BLOCKED default keys & SATISFIED cannot clear prior block
+    # Skill-added checks: BLOCKED & MISSING default keys & SATISFIED cannot clear prior block (kills L450/451/452)
     sk = _eval_f5(
         skill_added_checks=[
             {"status": "BLOCKED"},
@@ -474,6 +527,13 @@ def test_gate_evaluator_all_fail_closed_payloads_exact() -> None:
     assert sk.explain["blocked"] == ["SKILL_CHECK"]
     assert sk.combined == "BLOCKED_ON_HUMAN[PD-F5-005]"
     assert sk.action_result == "BLOCKED"
+
+    sk_miss = _eval_f5(skill_added_checks=[{"status": "MISSING"}])
+    assert sk_miss.product_gate.state is GateState.MISSING
+    assert sk_miss.product_gate.must_id == "PD-F5-005"
+    assert sk_miss.failures == (ge.FailureEntry("PD-F5-005", "SKILL_CHECK", "D_SKILL"),)
+    assert sk_miss.combined == "MISSING[PD-F5-005]"
+    assert sk_miss.action_result == "BLOCKED"
 
     # Kernel DENY overrides product SATISFIED
     deny = _eval_f5(kernel_decision="DENIED")
@@ -490,6 +550,11 @@ def test_gate_evaluator_all_fail_closed_payloads_exact() -> None:
 
 
 def test_gate_evaluator_extract_helpers_exact() -> None:
+    import dataclasses
+
+    from sclass_semantics_v6_0_1 import canonical_c1
+    from sclass.product.artifacts import freeze_to_c1_compatible
+
     class _HasNonCallableStr:
         digest = "not-callable"
 
@@ -500,12 +565,27 @@ def test_gate_evaluator_extract_helpers_exact() -> None:
         def __str__(self) -> str:
             return "opaque-exact"
 
+    @dataclasses.dataclass(frozen=True)
+    class _BindingDC:
+        target: str
+        rev: int
+
+    sample_dict = {"b": 2, "a": 1}
+    expected_dict = hashlib.sha256(canonical_c1(freeze_to_c1_compatible(sample_dict))).hexdigest()
+    sample_dc = _BindingDC(target="t1", rev=3)
+    expected_dc = hashlib.sha256(
+        canonical_c1(freeze_to_c1_compatible({"target": "t1", "rev": 3}))
+    ).hexdigest()
+
     expected = hashlib.sha256(b"opaque-exact").hexdigest()
     assert ge._extract_state_binding_digest(None) == "SB_NONE"
     assert ge._extract_state_binding_digest("sb-1") == "sb-1"
+    assert ge._extract_state_binding_digest(sample_dict) == expected_dict
+    assert ge._extract_state_binding_digest(sample_dc) == expected_dc
     assert ge._extract_state_binding_digest(_HasNonCallableStr()) == expected
     assert ge._extract_guidance_digest(None) == "G_NONE"
     assert ge._extract_guidance_digest("g-1") == "g-1"
+    assert ge._extract_guidance_digest(sample_dict) == expected_dict
     assert ge._extract_guidance_digest(_HasNonCallableStr()) == expected
     assert ge._extract_guidance_digest(_Opaque()) == expected
 
@@ -515,7 +595,16 @@ def test_gate_evaluator_extract_helpers_exact() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_zero_digest_guard_line_numbers_and_exact_violation_reason(tmp_path: pathlib.Path) -> None:
+def test_zero_digest_guard_line_numbers_and_exact_violation_reason(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sclass.guidance.zero_digest_guard as zdg
+
+    # Missing root returns empty list (kills L135/136)
+    missing_root = tmp_path / "does_not_exist"
+    assert zdg.scan_zero_digests(missing_root, repo_root=tmp_path) == []
+
     bad = tmp_path / "src" / "sclass" / "sample.py"
     bad.parent.mkdir(parents=True, exist_ok=True)
     bad.write_text('ok = 1\nbad = "0" * 64\n', encoding="utf-8")
@@ -539,13 +628,55 @@ def test_zero_digest_guard_line_numbers_and_exact_violation_reason(tmp_path: pat
     assert unmatched[0].status == "VIOLATION"
     assert unmatched[0].reason == "Unallowlisted zero-digest / zero-signature placeholder pattern"
 
+    # Allowlisted entry SHA-256 mismatch & missing justification (kills L177, L180, covers L181)
+    sample_code = 'bad = "0" * 64\n'
+    sample_sha = hashlib.sha256(sample_code.encode("utf-8")).hexdigest()
+    target = tmp_path / "src" / "sclass" / "allow_case.py"
+    target.write_text(sample_code, encoding="utf-8")
+
+    monkeypatch.setattr(
+        zdg,
+        "ZERO_DIGEST_ALLOWLIST",
+        (
+            zdg.AllowlistEntry(
+                rel_path="src/sclass/allow_case.py",
+                quoted_code='bad = "0" * 64',
+                classification="TEST_FIXTURE",
+                file_sha256="a" * 64,
+                justification="valid justification",
+            ),
+        ),
+    )
+    mm = [x for x in zdg.scan_zero_digests(tmp_path / "src" / "sclass", repo_root=tmp_path) if x.rel_path == "src/sclass/allow_case.py"]
+    assert len(mm) == 1
+    assert mm[0].status == "VIOLATION"
+    assert mm[0].reason == f"Allowlisted file SHA-256 mismatch: expected {'a' * 64}, got {sample_sha}"
+
+    monkeypatch.setattr(
+        zdg,
+        "ZERO_DIGEST_ALLOWLIST",
+        (
+            zdg.AllowlistEntry(
+                rel_path="src/sclass/allow_case.py",
+                quoted_code='bad = "0" * 64',
+                classification="TEST_FIXTURE",
+                file_sha256=sample_sha,
+                justification="   ",
+            ),
+        ),
+    )
+    no_just = [x for x in zdg.scan_zero_digests(tmp_path / "src" / "sclass", repo_root=tmp_path) if x.rel_path == "src/sclass/allow_case.py"]
+    assert len(no_just) == 1
+    assert no_just[0].status == "VIOLATION"
+    assert no_just[0].reason == "Allowlist entry missing justification"
+
 
 # ---------------------------------------------------------------------------
 # src/sclass/reference_impl/gate.py
 # ---------------------------------------------------------------------------
 
 
-def test_reference_gate_remaining_branches() -> None:
+def test_reference_gate_remaining_branches(monkeypatch: pytest.MonkeyPatch) -> None:
     from sclass.reference_impl.gate import ReferenceExecutionGate
     from sclass_semantics_v6_0_1 import ActionType, AssessmentVerdict, DeltaMatchVerdict
 
@@ -553,22 +684,31 @@ def test_reference_gate_remaining_branches() -> None:
     ok_res = N(returncode=0, timed_out=False)
     obs_empty = N(mutations=(), requirement_results=(), receipts=())
 
-    # L101-103: APPLY_DELTA MATCH & MISMATCH using real apply_delta_observation_matches
-    import sclass.reference_impl.gate as rg_mod
+    # L101-103 and L108-110: APPLY_DELTA and non-APPLY_DELTA with delta_digest (MATCH & MISMATCH)
     real_delta = N(
         delta_digest="sha256:" + "4" * 64,
-        affected_artifacts=(),
-        expected_mutations=(),
-        declared_mutations=(),
+        expected_post_workspace_digest="sha256:" + "5" * 64,
     )
-    # Test non-matching observation returns REJECT cleanly for APPLY_DELTA and non-APPLY_DELTA
+    obs_match = N(
+        after_workspace_digest="sha256:" + "5" * 64,
+        quiescence_proof="proof-1",
+        post_expiry=False,
+    )
+    obs_mismatch = N(
+        after_workspace_digest="sha256:" + "6" * 64,
+        quiescence_proof="proof-1",
+        post_expiry=False,
+    )
     req_ad = N(action_type=ActionType.APPLY_DELTA, requested_effect=N(delta_digest=real_delta.delta_digest))
     req_other = N(action_type=ActionType.CODE_EDIT, requested_effect=N(delta_digest=real_delta.delta_digest))
     st_with_delta = N(verified_deltas={"d1": real_delta})
-    # Build minimal real VerifiedDelta-compatible object if possible; else verify helper rejects mismatch
-    assert callable(rg_mod.apply_delta_observation_matches)
+
     assert gate._evaluate_verification_verdict(req_ad, N(verified_deltas={}), ok_res, obs_empty) is AssessmentVerdict.REJECT
+    assert gate._evaluate_verification_verdict(req_ad, st_with_delta, ok_res, obs_mismatch) is AssessmentVerdict.REJECT
+    assert gate._evaluate_verification_verdict(req_ad, st_with_delta, ok_res, obs_match) is AssessmentVerdict.ACCEPT
     assert gate._evaluate_verification_verdict(req_other, N(verified_deltas={}), ok_res, obs_empty) is AssessmentVerdict.REJECT
+    assert gate._evaluate_verification_verdict(req_other, st_with_delta, ok_res, obs_mismatch) is AssessmentVerdict.REJECT
+    assert gate._evaluate_verification_verdict(req_other, st_with_delta, ok_res, obs_match) is AssessmentVerdict.ACCEPT
 
     # L139-150: verify_quiescence fail-closed for None, live pgid, and absent pgid
     assert gate.verify_quiescence(None, 1) is False
@@ -579,6 +719,21 @@ def test_reference_gate_remaining_branches() -> None:
         assert gate.verify_quiescence(os.getpgrp(), 1) is False
         # Non-existent high PID -> True (ProcessLookupError)
         assert gate.verify_quiescence(2_000_000_001, 1) is True
+
+    # L145: fallback os.kill branch when os.killpg is absent (pure fake os module, never invokes real os.kill)
+    import sclass.reference_impl.gate as rg_mod
+
+    fake_calls: list[tuple[int, int]] = []
+
+    class _FakeOS:
+        @staticmethod
+        def kill(pid: int, sig: int) -> None:
+            fake_calls.append((pid, sig))
+            raise ProcessLookupError()
+
+    monkeypatch.setattr(rg_mod, "os", _FakeOS)
+    assert gate.verify_quiescence(42, 100) is True
+    assert fake_calls == [(42, 0)]
 
     # L175->178: execute_worker_without_retry with worker lacking **kwargs and mandatory contract params
     seen_calls: list[tuple[object, object, object]] = []

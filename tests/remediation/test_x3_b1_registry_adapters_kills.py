@@ -464,3 +464,220 @@ def test_f4_f5_f6_f7_f8_f9_ch2_053_adapters_exact_and_missing_branches() -> None
     _assert_missing(ra.evaluate_pd_ch2_053({"kernel_release_evaluation": "  "}, authority=AUTH), "PD-CH2-053", "kernel_release_evaluation must be a non-empty string")
     _assert_missing(ra.evaluate_pd_ch2_053({"kernel_release_evaluation": "READY"}, authority=AUTH), "PD-CH2-053", "product_checks_pass is required and cannot be omitted")
     _assert_missing(ra.evaluate_pd_ch2_053({"kernel_release_evaluation": "READY", "product_checks_pass": "yes"}, authority=AUTH), "PD-CH2-053", "product_checks_pass must be an exact boolean")
+
+
+def test_registry_adapters_remaining_shard0_survivors_and_uncovered() -> None:
+    # _with_explain_detail exact branches (L135-146)
+    d_keep = GateOutput(state=GateState.MISSING, must_id="M", detail="already", explain={"error": "inner"})
+    assert ra._with_explain_detail(d_keep) is d_keep
+    d_err = GateOutput(state=GateState.MISSING, must_id="M", detail="", explain={"error": "from-error"})
+    d_err_out = ra._with_explain_detail(d_err)
+    assert d_err_out.detail == "from-error"
+    d_rsn = GateOutput(state=GateState.MISSING, must_id="M", detail="", explain={"reason": "from-reason"})
+    d_rsn_out = ra._with_explain_detail(d_rsn)
+    assert d_rsn_out.detail == "from-reason"
+    d_none = GateOutput(state=GateState.MISSING, must_id="M", detail="", explain={"other": 1})
+    assert ra._with_explain_detail(d_none) is d_none
+    d_empty = GateOutput(state=GateState.MISSING, must_id="M", detail="", explain={"error": ""})
+    assert ra._with_explain_detail(d_empty) is d_empty
+
+    # _validate_cache_tuple_digests uppercase & zero & malformed pinned_guidance (L151, 159, 169-171)
+    assert ra._validate_cache_tuple_digests("M", {"spec_anchor_digest": _DIG_1.upper()}) is not None
+    assert ra._validate_cache_tuple_digests("M", {"input_digests": [_DIG_1.upper()]}) is not None
+    assert ra._validate_cache_tuple_digests("M", {"pinned_guidance": "sha256:" + "0" * 64}) is not None
+    assert ra._validate_cache_tuple_digests("M", {"pinned_guidance": "sha256:" + "A" * 64}) is not None
+    assert ra._validate_cache_tuple_digests("M", {"pinned_guidance": "0" * 64}) is not None
+    assert ra._validate_cache_tuple_digests("M", {"pinned_guidance": "plain-guide-v1"}) is None
+
+    # F4-006 invalid claimed_effective_depth string triggers except branch (L841-842)
+    _assert_missing(
+        ra.evaluate_pd_f4_006(
+            {"policy_floor": "D2", "profile_depth": "D3", "claimed_effective_depth": "NOT_A_DEPTH"},
+            authority=AUTH,
+        ),
+        "PD-F4-006",
+        "claimed effective depth NOT_A_DEPTH != resolved D3",
+    )
+
+    # F3-003 structured_a / structured_b vs representations exact (L630, L639, L643)
+    f3_ab = ra.evaluate_pd_f3_003({"structured_a": {"k": 1}, "structured_b": {"k": 2}}, authority=AUTH)
+    assert f3_ab.state is GateState.BLOCKED_ON_HUMAN
+    assert f3_ab.must_id == "PD-F3-003"
+    assert f3_ab.explain == {"reason": "structured_representation_mismatch", "prose_mechanically_compared": False}
+    f3_sa_only = ra.evaluate_pd_f3_003({"structured_a": {"k": 1}}, authority=AUTH)
+    assert f3_sa_only.state is GateState.MISSING
+    f3_rep_diff = ra.evaluate_pd_f3_003({"representations": [{"k": 1}, {"k": 2}]}, authority=AUTH)
+    assert f3_rep_diff.state is GateState.BLOCKED_ON_HUMAN
+    assert f3_rep_diff.must_id == "PD-F3-003"
+    assert f3_rep_diff.explain == {"reason": "structured_representation_mismatch", "prose_mechanically_compared": False}
+
+    # F3-004 confirmation_event / requirement_confirmation (L655-656)
+    f3_4_ev = ra.evaluate_pd_f3_004(
+        {"canonical_structured_form_digest": _DIG_1, "confirmation_event": {"confirmed": False}},
+        authority=AUTH,
+    )
+    assert f3_4_ev.state is GateState.BLOCKED_ON_HUMAN
+    assert f3_4_ev.must_id == "PD-F3-004"
+    assert f3_4_ev.explain == {"reason": "missing_or_empty_source_provenance"}
+
+    # F3-005 matching duplicate digest keys & content mapping copy (L673, L675-677)
+    f3_5_match = ra.evaluate_pd_f3_005(
+        {"claimed_content_digest": _DIG_1, "expected_digest": _DIG_1, "artifact": {"k": "v"}},
+        authority=AUTH,
+    )
+    assert f3_5_match.state is GateState.MISSING
+    assert f3_5_match.must_id == "PD-F3-005"
+
+    # F4 depth key missing & bad type exact (L724-733)
+    _assert_missing(
+        ra.evaluate_pd_f4_001({"policy_floor": "D1", "lane_selection_mode": "deterministic"}, authority=AUTH),
+        "PD-F4-001",
+        "PD-F4-001 requires 'profile_derived_depth' (str or DepthLevel)",
+    )
+    _assert_missing(
+        ra.evaluate_pd_f4_001(
+            {"profile_derived_depth": 1, "policy_floor": "D1", "lane_selection_mode": "deterministic"},
+            authority=AUTH,
+        ),
+        "PD-F4-001",
+        "PD-F4-001 'profile_derived_depth' must be str or DepthLevel, got int",
+    )
+    # F4 depth boundary D0..D5 accepted by adapter (kills L736 str_empty for each value)
+    for d in ("D0", "D1", "D2", "D3", "D4", "D5"):
+        res_d = ra.evaluate_pd_f4_001(
+            {
+                "profile_derived_depth": d,
+                "policy_floor": d,
+                "lane_selection_mode": "deterministic",
+                "requested_lane": "CRITICAL",
+            },
+            authority=AUTH,
+        )
+        assert res_d.state is GateState.SATISFIED, d
+    # F4-006 policy_floor/profile_depth boundary D0..D5
+    for d in ("D0", "D1", "D2", "D3", "D4", "D5"):
+        res_f6 = ra.evaluate_pd_f4_006(
+            {"policy_floor": d, "profile_depth": d, "claimed_effective_depth": d},
+            authority=AUTH,
+        )
+        assert res_f6.state is GateState.SATISFIED, d
+
+    # F8-001 & F8-004 compile_step_pack failure exact (covers L1197-1198 and L1266-1267)
+    _assert_missing(
+        ra.evaluate_pd_f8_001({"step_pack_args": {"unexpected_kw": 1}}, authority=AUTH),
+        "PD-F8-001",
+        "compile_step_pack failed: compile_step_pack() got an unexpected keyword argument 'unexpected_kw'",
+    )
+    _assert_missing(
+        ra.evaluate_pd_f8_004({"step_pack_args": {"unexpected_kw": 1}, "expected_digest": _DIG_1}, authority=AUTH),
+        "PD-F8-004",
+        "compile_step_pack failed: compile_step_pack() got an unexpected keyword argument 'unexpected_kw'",
+    )
+
+    # F8-003 exact explain & digest on SATISFIED (kills L1257)
+    f8_3_ok = ra.evaluate_pd_f8_003(
+        {"canonical_state_binding": "b1", "anchors": ["a1", "a2"], "transcript_present": False},
+        authority=AUTH,
+    )
+    assert f8_3_ok.state is GateState.SATISFIED
+    assert f8_3_ok.detail == "F8 canonical resume valid"
+    assert f8_3_ok.explain["step_pack_digest"].startswith("sha256:")
+    assert len(f8_3_ok.explain["step_pack_digest"]) == 71
+
+    # F8-004 digest mismatch exact detail (kills L1274)
+    pack_args = {
+        "phase": "P1",
+        "task_ref": "t1",
+        "canonical_state_binding": "b",
+        "pinned_skills": ["s1"],
+        "context_budget_bytes": 100,
+        "context_items": ["a"],
+        "item_bytes": {"a": 1},
+        "precedence": ["a"],
+    }
+    f8_4_mm = ra.evaluate_pd_f8_004({"step_pack_args": pack_args, "expected_digest": _DIG_1}, authority=AUTH)
+    assert f8_4_mm.state is GateState.MISSING
+    assert f8_4_mm.must_id == "PD-F8-004"
+    assert f"!= expected {_DIG_1}" in (f8_4_mm.detail or "")
+
+    # F9-002 invalid mapping envelope raises inside ProductMetricEnvelope (kills L1375)
+    f9_2_bad_env = ra.evaluate_pd_f9_002({"envelope": {"report": "not-a-dict", "event_basis": ""}}, authority=AUTH)
+    assert f9_2_bad_env.state is GateState.MISSING
+    assert f9_2_bad_env.must_id == "PD-F9-002"
+    assert f9_2_bad_env.detail is not None
+
+    # F9-004 negative field exact message (kills L1360)
+    _assert_missing(
+        ra.evaluate_pd_f9_004(
+            {
+                "canonical_cost": -1,
+                "canonical_time_seconds": 0,
+                "agent_reported_cost": 0,
+                "agent_reported_time_seconds": 0,
+                "expected_metric_cost": 0,
+                "expected_metric_time_seconds": 0,
+            },
+            authority=AUTH,
+        ),
+        "PD-F9-004",
+        "PD-F9-004 field 'canonical_cost' must be non-negative number",
+    )
+
+    # PD-F5-004 with pinned_evaluator_version only (no relevant_input_digests)
+    f5_base = {
+        "phase": "P1",
+        "canonical_state_binding": {"target": "t1"},
+        "pinned_guidance": "guide-v1",
+        "policy_version": "p1",
+        "evaluator_version": "e1",
+        "evaluation_instant": "2026-12-21T00:00:00Z",
+    }
+    f5_4_pv = ra.evaluate_pd_f5_004(dict(f5_base, pinned_evaluator_version="e1"), authority=AUTH)
+    assert f5_4_pv.state is GateState.SATISFIED
+    _assert_missing(
+        ra.evaluate_pd_f5_004(dict(f5_base, pinned_evaluator_version="   "), authority=AUTH),
+        "PD-F5-004",
+        "PD-F5-004 requires non-empty relevant_input_digests or pinned_evaluator_version",
+    )
+    _assert_missing(
+        ra.evaluate_pd_f5_005(f5_base, authority=AUTH),
+        "PD-F5-005",
+        "PD-F5-005 requires skill_added_checks, kernel_execution_gate, or kernel_decision",
+    )
+
+    # F8-002 exact detail on SATISFIED (kills L1232)
+    f8_2_s = ra.evaluate_pd_f8_002(
+        {"items": ["a"], "item_bytes": {"a": 1}, "precedence": ["a"], "byte_budget": 1},
+        authority=AUTH,
+    )
+    assert f8_2_s.state is GateState.SATISFIED
+    assert f8_2_s.detail == "F8 truncation bounded"
+
+    # F8-001 exact detail on SATISFIED (kills L1202)
+    f8_1_s = ra.evaluate_pd_f8_001({"step_pack_args": pack_args}, authority=AUTH)
+    assert f8_1_s.state is GateState.SATISFIED
+    assert f8_1_s.detail == "F8 step pack compiled"
+
+    # F8-004 exact detail on SATISFIED (kills L1279)
+    f8_4_s = ra.evaluate_pd_f8_004(
+        {"step_pack_args": pack_args, "expected_digest": f8_1_s.explain["step_pack_digest"]},
+        authority=AUTH,
+    )
+    assert f8_4_s.state is GateState.SATISFIED
+    assert f8_4_s.detail == "F8 step pack compiled"
+
+    # _try_cache_key with non-str pinned_guidance dict & exception fallback (kills L122)
+    ck = ra._try_cache_key(
+        {
+            "phase": "P1",
+            "canonical_state_binding": {"target": "t1"},
+            "task_ref": "t1",
+            "spec_anchor_digest": _DIG_1,
+            "input_digests": [_DIG_1],
+            "pinned_guidance": {"skill": "s1"},
+            "policy_version": "p1",
+            "evaluator_version": "e1",
+            "evaluation_instant": "2026-12-21T00:00:00Z",
+        }
+    )
+    assert isinstance(ck, str) and len(ck) == 64
