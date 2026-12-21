@@ -171,9 +171,9 @@ class TestOnlyUnsandboxedBoundary:
                 env=run_env,
             )
             self._active_pids.add(proc.pid)
+            start_ns = self._proc_start_time_ns(proc.pid) or start_ns
             if on_spawn is not None:
                 on_spawn(proc.pid, start_ns)
-            start_ns = self._proc_start_time_ns(proc.pid) or start_ns
             observed_lineage = (ProcessLineageEntry(proc.pid, start_ns, exe_digest, argv_digest),)
 
             # Deterministic process tree monitoring while running and upon completion
