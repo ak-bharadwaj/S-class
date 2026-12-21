@@ -520,6 +520,13 @@ def evaluate_f6_traceability(
                 )
             links.append(link)
         except Exception as e:
+            err_msg = str(e)
+            if "Tampered or mismatched link_id" in err_msg:
+                return GateOutput(
+                    GateState.MISSING,
+                    must_id="PD-F6-003",
+                    detail=f"Link identity mismatch (PD-F6-003): {err_msg}",
+                )
             return GateOutput(
                 GateState.MISSING,
                 must_id="PD-F6-001",
@@ -604,6 +611,25 @@ def evaluate_f6_traceability(
                 detail=f"Trace link endpoint '{link.destination}' is stale under freshness predicate: {dst_err}",
             )
 
+    # 4b. PD-F6-006: When a valid planned chain (zero planned orphans) lacks obligations/evidence in realized mode, report PD-F6-006 before PD-F6-002.
+    requirements = [n for n in node_ids if infer_node_kind_from_id(n) == NodeKind.REQUIREMENT]
+    obligations = [n for n in node_ids if infer_node_kind_from_id(n) == NodeKind.OBLIGATION]
+    if not obligations:
+        obligations = spec.get("obligations") or []
+    evidence_nodes = [n for n in node_ids if infer_node_kind_from_id(n) == NodeKind.EVIDENCE]
+    if (
+        eval_mode == "realized"
+        and not obligations
+        and not evidence_nodes
+        and not spec.get("orphan_nodes")
+        and not detect_orphan_nodes(node_ids, links, mode="planned")
+    ):
+        return GateOutput(
+            GateState.MISSING,
+            must_id="PD-F6-006",
+            detail="Realized coverage requires at least one target obligation",
+        )
+
     # 5. PD-F6-002: Detect Orphan Nodes
     orphans = detect_orphan_nodes(node_ids, links, mode=eval_mode)
     declared_orphans = spec.get("orphan_nodes")
@@ -616,12 +642,6 @@ def evaluate_f6_traceability(
         )
 
     # 6. PD-F6-006: Compute Realized vs Planned Coverage
-    requirements = [n for n in node_ids if infer_node_kind_from_id(n) == NodeKind.REQUIREMENT]
-    obligations = [n for n in node_ids if infer_node_kind_from_id(n) == NodeKind.OBLIGATION]
-    if not obligations:
-        obligations = spec.get("obligations") or []
-
-    # In realized mode, there must be at least one requirement and one obligation
     if eval_mode == "realized" and not obligations:
         return GateOutput(
             GateState.MISSING,

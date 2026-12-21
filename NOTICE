@@ -1,0 +1,117 @@
+S-Class
+Copyright 2026 the S-Class authors
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file at the repository root for the full unmodified license text.
+
+================================================================================
+Third-Party Dependencies (verified from PyPI metadata for repository lockfiles)
+================================================================================
+
+Lockfiles scanned:
+  - requirements.txt
+  - requirements-linux.txt
+  - requirements-audit.txt
+  - requirements-coverage.txt
+  - product/qualification/locks/mcp-sdk.lock
+
+Total unique packages: 86 (0 PyPI metadata lookup errors)
+
+FLAGGED NON-PERMISSIVE / COPYLEFT LICENSES:
+  - [FLAGGED] certifi (2026.10.23) | MPL-2.0 | lockfiles: requirements-audit.txt
+  - [FLAGGED] hypothesis (6.168.3) | MPL-2.0 | lockfiles: requirements-linux.txt, requirements.txt
+  - [FLAGGED] yattag (1.16.1) | GNU Library or Lesser General Public License (LGPL) | lockfiles: requirements-linux.txt, requirements.txt
+
+Note: `certifi` (MPL-2.0) is in the CI audit-only lockfile (requirements-audit.txt).
+`hypothesis` (MPL-2.0) and `yattag` (LGPL) are dev/test/mutation tooling dependencies,
+not runtime dependencies of the core `sclass` package (`pyproject.toml` runtime deps:
+`cryptography` and `jsonschema`).
+
+Full Verified Package License Inventory:
+
+  - aiohappyeyeballs==2.7.1 | PSF-2.0 | requirements-linux.txt, requirements.txt
+  - aiohttp==3.14.4 | Apache-2.0 AND MIT | requirements-linux.txt, requirements.txt | https://github.com/aio-libs/aiohttp
+  - aiosignal==1.4.0 | Apache 2.0 | requirements-linux.txt, requirements.txt | https://github.com/aio-libs/aiosignal
+  - annotated-types==0.8.0 | MIT | product/qualification/locks/mcp-sdk.lock | https://github.com/annotated-types/annotated-types
+  - anybadge==1.16.0 | MIT License | requirements-linux.txt, requirements.txt | https://github.com/jongracecox/anybadge
+  - anyio==4.16.0 | MIT | product/qualification/locks/mcp-sdk.lock
+  - async-timeout==5.0.1 | Apache 2 | requirements-linux.txt, requirements.txt | https://github.com/aio-libs/async-timeout
+  - attrs==26.1.0 | MIT | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt
+  - boolean-py==5.0 | BSD-2-Clause | requirements-audit.txt | https://github.com/bastikr/boolean.py
+  - cachecontrol==0.15.0 | Apache-2.0 | requirements-audit.txt | https://pypi.org/project/CacheControl/
+  - certifi==2026.10.23 | MPL-2.0 [FLAGGED] | requirements-audit.txt | https://github.com/certifi/python-certifi
+  - cffi==2.1.1 | MIT-0 | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt
+  - charset-normalizer==3.5.2 | MIT | requirements-audit.txt
+  - click==8.5.0,8.5.1 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt | https://github.com/pallets/click/
+  - cosmic-ray==8.7.0 | Copyright (c) 2015-2017 Sixty North AS | requirements-linux.txt, requirements.txt
+  - coverage==7.16.2,7.18.0 | Apache-2.0 | requirements-coverage.txt | https://github.com/coveragepy/coveragepy
+  - cryptography==50.0.2,51.0.1 | Apache-2.0 OR BSD-3-Clause | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt
+  - cyclonedx-python-lib==9.1.0 | Apache-2.0 | requirements-audit.txt | https://github.com/CycloneDX/cyclonedx-python-lib/#readme
+  - decorator==5.3.1 | BSD-2-Clause | requirements-linux.txt, requirements.txt
+  - defusedxml==0.7.1 | PSFL | requirements-audit.txt | https://github.com/tiran/defusedxml
+  - exceptiongroup==1.3.1 | MIT License | requirements-linux.txt, requirements.txt
+  - exit-codes==1.3.0 | MIT | requirements-linux.txt, requirements.txt | http://github.com/sixty-north/exit-codes
+  - filelock==3.18.0 | Unlicense | requirements-audit.txt | https://github.com/tox-dev/py-filelock
+  - frozenlist==1.8.0 | Apache-2.0 | requirements-linux.txt, requirements.txt | https://github.com/aio-libs/frozenlist
+  - gitdb==4.0.12 | BSD License | requirements-linux.txt, requirements.txt | https://github.com/gitpython-developers/gitdb
+  - gitpython==3.2.1 | BSD-3-Clause | requirements-linux.txt, requirements.txt
+  - greenlet==3.5.6 | MIT AND PSF-2.0 | requirements-linux.txt, requirements.txt | https://greenlet.readthedocs.io
+  - h11==0.16.0 | MIT | product/qualification/locks/mcp-sdk.lock | https://github.com/python-hyper/h11
+  - httpcore2==2.18.1 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock | https://github.com/pydantic/httpx2
+  - httpx2==2.18.1 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock | https://github.com/pydantic/httpx2
+  - hypothesis==6.168.3 | MPL-2.0 [FLAGGED] | requirements-linux.txt, requirements.txt
+  - idna==3.20,3.21 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock, requirements-audit.txt, requirements-linux.txt, requirements.txt | https://github.com/kjd/idna
+  - iniconfig==2.3.0 | MIT | requirements-linux.txt, requirements.txt | https://github.com/pytest-dev/iniconfig
+  - jsonschema==4.26.0 | MIT | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt | https://github.com/python-jsonschema/jsonschema
+  - jsonschema-specifications==2025.9.1 | MIT | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt | https://github.com/python-jsonschema/jsonschema-specifications
+  - license-expression==30.4.4 | Apache-2.0 | requirements-audit.txt | https://github.com/aboutcode-org/license-expression
+  - markdown-it-py==4.2.0,4.3.0 | MIT License | requirements-audit.txt, requirements-linux.txt, requirements.txt | https://github.com/executablebooks/markdown-it-py
+  - mcp==2.3.0 | MIT | product/qualification/locks/mcp-sdk.lock | https://modelcontextprotocol.io
+  - mcp-types==2.3.0 | MIT | product/qualification/locks/mcp-sdk.lock | https://modelcontextprotocol.io
+  - mdurl==0.1.2 | MIT License | requirements-audit.txt, requirements-linux.txt, requirements.txt | https://github.com/executablebooks/mdurl
+  - msgpack==1.2.4 | Apache-2.0 | requirements-audit.txt | https://msgpack.org/
+  - multidict==6.9.1 | Apache License 2.0 | requirements-linux.txt, requirements.txt | https://github.com/aio-libs/multidict
+  - opentelemetry-api==1.46.1 | Apache-2.0 | product/qualification/locks/mcp-sdk.lock | https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
+  - packageurl-python==0.17.6 | MIT | requirements-audit.txt | https://github.com/package-url/packageurl-python
+  - packaging==26.3 | Apache-2.0 OR BSD-2-Clause | requirements-audit.txt, requirements-linux.txt, requirements.txt | https://github.com/pypa/packaging
+  - parso==0.8.7 | MIT | requirements-linux.txt, requirements.txt | https://github.com/davidhalter/parso
+  - pip==26.3 | MIT | requirements-audit.txt | https://pip.pypa.io/
+  - pip-api==0.0.35 | Apache License | requirements-audit.txt | https://pypi.org/project/pip-api/
+  - pip-audit==2.9.0 | Apache Software License | requirements-audit.txt | https://pypi.org/project/pip-audit/
+  - pip-requirements-parser==32.0.1 | MIT | requirements-audit.txt | https://github.com/nexB/pip-requirements-parser
+  - platformdirs==4.12.4 | MIT | requirements-audit.txt | https://github.com/tox-dev/platformdirs
+  - pluggy==1.6.0 | MIT | requirements-linux.txt, requirements.txt
+  - propcache==0.5.4 | Apache-2.0 | requirements-linux.txt, requirements.txt | https://github.com/aio-libs/propcache
+  - py-serializable==2.2.0 | Apache-2.0 | requirements-audit.txt | https://github.com/madpah/serializable#readme
+  - pycparser==3.0,3.12 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt | https://github.com/eliben/pycparser
+  - pydantic==2.14.4 | MIT | product/qualification/locks/mcp-sdk.lock | https://github.com/pydantic/pydantic
+  - pydantic-core==2.50.5 | MIT | product/qualification/locks/mcp-sdk.lock | https://github.com/pydantic/pydantic
+  - pygments==2.21.0 | BSD-2-Clause | requirements-audit.txt, requirements-linux.txt, requirements.txt | https://pygments.org
+  - pyjwt==2.15.1 | MIT | product/qualification/locks/mcp-sdk.lock | https://github.com/jpadilla/pyjwt
+  - pyparsing==3.3.3 | MIT | requirements-audit.txt | https://github.com/pyparsing/pyparsing/
+  - pytest==9.1.1 | MIT | requirements-linux.txt, requirements.txt | https://docs.pytest.org/en/latest/
+  - pytest-cov==7.1.0 | MIT | requirements-coverage.txt
+  - python-multipart==0.0.34 | Apache-2.0 | product/qualification/locks/mcp-sdk.lock | https://github.com/Kludex/python-multipart
+  - PyYAML==6.0.2 | MIT | requirements-linux.txt | https://pyyaml.org/
+  - referencing==0.37.0 | MIT | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt | https://github.com/python-jsonschema/referencing
+  - requests==2.34.2 | Apache-2.0 | requirements-audit.txt | https://github.com/psf/requests
+  - rich==15.0.0 | MIT | requirements-audit.txt, requirements-linux.txt, requirements.txt | https://github.com/Textualize/rich
+  - rpds-py==0.30.0,2026.9.1 | MIT | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt | https://github.com/crate-py/rpds
+  - ruff==0.16.10 | MIT | requirements-linux.txt, requirements.txt | https://docs.astral.sh/ruff
+  - setuptools==84.2.1 | MIT | requirements-audit.txt, requirements-linux.txt | https://github.com/pypa/setuptools
+  - smmap==5.0.3 | BSD-3-Clause | requirements-linux.txt, requirements.txt | https://github.com/gitpython-developers/smmap
+  - sortedcontainers==2.4.0 | Apache 2.0 | requirements-audit.txt, requirements-linux.txt, requirements.txt | http://www.grantjenks.com/docs/sortedcontainers/
+  - SQLAlchemy==2.0.44 | MIT | requirements-linux.txt, requirements.txt | https://www.sqlalchemy.org
+  - sse-starlette==3.7.1 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock | https://github.com/sysid/sse-starlette
+  - starlette==1.10.0 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock | https://github.com/Kludex/starlette
+  - stevedore==5.8.0 | Apache-2.0 | requirements-linux.txt, requirements.txt | https://docs.openstack.org/stevedore
+  - toml==0.10.2 | MIT | requirements-audit.txt, requirements-linux.txt, requirements.txt | https://github.com/uiri/toml
+  - tomli==2.4.1 | MIT | requirements-linux.txt, requirements.txt | https://github.com/hukkin/tomli
+  - truststore==0.10.5 | MIT | product/qualification/locks/mcp-sdk.lock | https://github.com/sethmlarson/truststore
+  - typing-extensions==4.16.0 | PSF-2.0 | product/qualification/locks/mcp-sdk.lock, requirements-linux.txt, requirements.txt
+  - typing-inspection==0.4.5 | MIT | product/qualification/locks/mcp-sdk.lock | https://github.com/pydantic/typing-inspection
+  - urllib3==2.8.0 | MIT | requirements-audit.txt
+  - uvicorn==0.56.0 | BSD-3-Clause | product/qualification/locks/mcp-sdk.lock | https://uvicorn.dev/
+  - wheel==0.48.0 | MIT | requirements-audit.txt, requirements-linux.txt | https://github.com/pypa/wheel
+  - yarl==1.25.1 | Apache-2.0 | requirements-linux.txt, requirements.txt | https://github.com/aio-libs/yarl
+  - yattag==1.16.1 | GNU Library or Lesser General Public License (LGPL) [FLAGGED] | requirements-linux.txt, requirements.txt | https://www.yattag.org

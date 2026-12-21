@@ -182,9 +182,9 @@ def test_must_matrix_pd_f4_004_no_authority():
 
 
 def test_must_matrix_pd_f4_004_malformed():
-    """PD-F4-004 malformed: Out of range depth string clamps safely to valid range."""
-    b = get_depth_budget("D999")
-    assert b.depth == "D5"
+    """PD-F4-004 malformed: Out of range depth string fails closed with ValueError (Addendum E)."""
+    with pytest.raises(ValueError, match="out of range D0..D5"):
+        get_depth_budget("D999")
 
 
 # --- PD-F4-005: Escalation Storage & Replay ---

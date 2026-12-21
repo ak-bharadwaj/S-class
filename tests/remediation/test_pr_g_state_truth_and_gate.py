@@ -90,7 +90,7 @@ def test_b601_client_run_autonomous_cycle_rejects_forged_request(tmp_path: pathl
             fencing_token=100,
             filesystem_accesses=(S.FsAccess("app.py", S.FsMode.WRITE),),
         )
-        with pytest.raises((PermissionError, ValueError)):
+        with pytest.raises(PermissionError, match="WorkerContract|ExecutionGate"):
             client.run_autonomous_cycle(
                 workspace_id="ws1",
                 workspace_dir=str(tmp_path),
@@ -120,7 +120,7 @@ def test_b601_reference_gate_execute_worker_with_gate_enforces_preflight(tmp_pat
         )
         ctx = S.BoundaryContext("b1", S.IsolationLevel.PROCESS, "h1", 100)
         h = R.LocalWorkspaceSnapshotHandle(tmp_path, "ws1", "snap-1", 100)
-        with pytest.raises((PermissionError, ValueError)):
+        with pytest.raises(PermissionError, match="WorkerContract|ExecutionGate"):
             gate.execute_worker_with_gate(
                 w,
                 awr,
@@ -197,26 +197,34 @@ def test_mf03b_reference_worker_nonleader_kill_and_nopid_not_exited() -> None:
         p.wait()
 
 
-def test_mf03c_worktree_remove_returns_false_when_dir_still_exists() -> None:
-    """MF-03c: WorktreeManager.remove_worktree must return False if directory still exists."""
+def test_mf03c_worktree_remove_returns_false_when_dir_still_exists(monkeypatch: pytest.MonkeyPatch) -> None:
+    """MF-03c: WorktreeManager.remove_worktree must return False if directory still exists (never passes vacuously)."""
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="test_mf03c_"))
     try:
         repo = tmp / "repo"
         wt_dir = repo / ".agents" / "worktrees" / "t1"
         wt_dir.mkdir(parents=True)
         (wt_dir / "locked.txt").write_text("hi", encoding="utf-8")
-        wt_dir.chmod(0o555)
-        try:
-            mgr = WorktreeManager(repo)
-            ret = mgr.remove_worktree("t1")
-            if wt_dir.exists():
-                assert ret is False, "remove_worktree returned True while directory still exists"
-                assert mgr.last_remove_error
-            else:
-                assert ret is True
-        finally:
-            if wt_dir.exists():
-                wt_dir.chmod(0o755)
+
+        real_rmtree = shutil.rmtree
+
+        def _failing_rmtree(path, ignore_errors=False, *args, **kwargs):
+            # Simulate non-removable directory (e.g., EACCES) deterministically even as root or on Windows.
+            # When mutated to ignore_errors=True (PRG-RM07), the error is swallowed and dir stays present.
+            if pathlib.Path(path).resolve() == wt_dir.resolve():
+                if not ignore_errors:
+                    raise PermissionError("simulated EACCES removing worktree")
+                return None
+            return real_rmtree(path, ignore_errors=ignore_errors, *args, **kwargs)
+
+        monkeypatch.setattr(shutil, "rmtree", _failing_rmtree)
+        mgr = WorktreeManager(repo)
+        ret = mgr.remove_worktree("t1")
+        assert wt_dir.exists(), "Test fault injector failed to keep worktree directory present"
+        assert ret is False, "remove_worktree returned True while directory still exists"
+        assert mgr.last_remove_error and "simulated EACCES" in mgr.last_remove_error
+
+        monkeypatch.setattr(shutil, "rmtree", real_rmtree)
         assert WorktreeManager(repo).remove_worktree("t1") is True
         assert not wt_dir.exists()
     finally:
