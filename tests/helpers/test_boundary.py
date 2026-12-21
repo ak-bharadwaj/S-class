@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 from sclass_runtime_v6_0_1 import (
     BoundaryContext,
@@ -138,6 +138,7 @@ class TestOnlyUnsandboxedBoundary:
         expected_executable_digest: Optional[Digest] = None,
         write_paths: Sequence[str] = (),
         filesystem_accesses: Sequence[Any] = (),
+        on_spawn: Optional[Callable[[int, int], None]] = None,
     ) -> BoundaryRunResult:
         if capability is not self._gate_capability:
             raise PermissionError("OS execution is callable only through ExecutionGate")
@@ -170,6 +171,8 @@ class TestOnlyUnsandboxedBoundary:
                 env=run_env,
             )
             self._active_pids.add(proc.pid)
+            if on_spawn is not None:
+                on_spawn(proc.pid, start_ns)
             start_ns = self._proc_start_time_ns(proc.pid) or start_ns
             observed_lineage = (ProcessLineageEntry(proc.pid, start_ns, exe_digest, argv_digest),)
 

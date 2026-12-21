@@ -36,8 +36,9 @@ ACCEPTED_ERRATA_SPEC_INTEGRITY_HASH = "c3c68772e2b4ae2a945d88c9cb71e2609d5626541
 
 PRIOR_E_RT_16_RUNTIME_HASH = "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4"
 PRIOR_E_RUN_1_RUNTIME_HASH = "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4"
+PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9",  # X1 E-RUN-2 confirmed cancel/heartbeat baseline
+    "eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7",  # X4 E-RUN-3 on_spawn mid-run cancel baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -138,6 +139,58 @@ E_RUN_1_NEW_HUNK = """        if Path("/etc").exists():
             cmd += ["--remount-ro","/etc"]"""
 
 E_RUN_1_OLD_HUNK = '        if Path("/etc").exists(): cmd += ["--ro-bind","/etc","/etc"]'
+
+E_RUN_3_HUNKS = (
+    (
+        "from typing import Optional, Sequence, Mapping, Any, Callable",
+        "from typing import Optional, Sequence, Mapping, Any",
+    ),
+    (
+        "    def _run_from_gate(self, capability: object, argv: Sequence[str], *, allow_write: bool=False, allow_network: bool=False, env: Optional[Mapping[str,str]]=None, timeout_ms: int=30_000, max_output_bytes: int=1_000_000, budget: Optional[ResourceBudget]=None, expected_executable_digest: Optional[Digest]=None, write_paths: Sequence[str] = (), filesystem_accesses: Sequence[Any] = (), on_spawn: Optional[Callable[[int, int], None]] = None) -> BoundaryRunResult:",
+        "    def _run_from_gate(self, capability: object, argv: Sequence[str], *, allow_write: bool=False, allow_network: bool=False, env: Optional[Mapping[str,str]]=None, timeout_ms: int=30_000, max_output_bytes: int=1_000_000, budget: Optional[ResourceBudget]=None, expected_executable_digest: Optional[Digest]=None, write_paths: Sequence[str] = (), filesystem_accesses: Sequence[Any] = ()) -> BoundaryRunResult:",
+    ),
+    (
+        "                        raise BoundaryUnavailable(f\"failed to attach process {proc.pid} to cgroup: {exc}\") from exc\n"
+        "                if on_spawn is not None:\n"
+        "                    on_spawn(proc.pid, process_start_time_ns)\n"
+        "                # Seed the lineage with the independently checked leader identity; very short-lived processes may exit before /proc polling.",
+        "                        raise BoundaryUnavailable(f\"failed to attach process {proc.pid} to cgroup: {exc}\") from exc\n"
+        "                # Seed the lineage with the independently checked leader identity; very short-lived processes may exit before /proc polling.",
+    ),
+    (
+        "        def _on_spawn(pid: int, start_ns: int) -> None:\n"
+        "            self._running_pids[request.request_id] = (pid, start_ns)\n"
+        "            if request.request_id in self._cancel_requested:\n"
+        "                self._kill_and_confirm(request.request_id, (pid, start_ns))\n"
+        "        result = self._boundary._run_from_gate(\n"
+        "            _gate_capability,\n"
+        "            argv,\n"
+        "            allow_write=allow_write,\n"
+        "            allow_network=allow_network,\n"
+        "            env=env,\n"
+        "            timeout_ms=timeout_ms,\n"
+        "            max_output_bytes=max_output_bytes,\n"
+        "            budget=budget,\n"
+        "            expected_executable_digest=request.execution_lease.executable_identity.digest,\n"
+        "            write_paths=write_paths,\n"
+        "            filesystem_accesses=filesystem_accesses,\n"
+        "            on_spawn=_on_spawn,\n"
+        "        )",
+        "        result = self._boundary._run_from_gate(\n"
+        "            _gate_capability,\n"
+        "            argv,\n"
+        "            allow_write=allow_write,\n"
+        "            allow_network=allow_network,\n"
+        "            env=env,\n"
+        "            timeout_ms=timeout_ms,\n"
+        "            max_output_bytes=max_output_bytes,\n"
+        "            budget=budget,\n"
+        "            expected_executable_digest=request.execution_lease.executable_identity.digest,\n"
+        "            write_paths=write_paths,\n"
+        "            filesystem_accesses=filesystem_accesses,\n"
+        "        )",
+    ),
+)
 
 E_RUN_2_NEW_HUNK = '''        self._boundary = boundary
         self._cancel_requested: set[str] = set()
@@ -600,8 +653,19 @@ def test_runtime_baseline_errata_integrity():
     assert sha256_lf(rt_test_path) in ACCEPTED_ERRATA_RUNTIME_TEST_HASHES, "Runtime test baseline hash mismatch"
 
     raw_rt = rt_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert E_RUN_2_NEW_HUNK in raw_rt, "Authorized E-RUN-2 cancel/heartbeat hunk missing from sclass_runtime_v6_0_1.py"
-    reverted_run2 = raw_rt.replace(E_RUN_2_NEW_HUNK, E_RUN_2_OLD_HUNK, 1)
+    reverted_run3 = raw_rt
+    for idx, (new_h, old_h) in enumerate(E_RUN_3_HUNKS, 1):
+        assert new_h in reverted_run3, f"Authorized E-RUN-3 hunk {idx} missing from sclass_runtime_v6_0_1.py"
+        reverted_run3 = reverted_run3.replace(new_h, old_h, 1)
+    reverted_run3_hash = hashlib.sha256(reverted_run3.encode("utf-8")).hexdigest()
+    assert reverted_run3_hash == PRIOR_E_RUN_2_RUNTIME_HASH, (
+        f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-3.\n"
+        f"Expected prior E-RUN-2 hash: {PRIOR_E_RUN_2_RUNTIME_HASH}\n"
+        f"Actual reverted hash:        {reverted_run3_hash}"
+    )
+
+    assert E_RUN_2_NEW_HUNK in reverted_run3, "Authorized E-RUN-2 cancel/heartbeat hunk missing from sclass_runtime_v6_0_1.py"
+    reverted_run2 = reverted_run3.replace(E_RUN_2_NEW_HUNK, E_RUN_2_OLD_HUNK, 1)
     reverted_run2_hash = hashlib.sha256(reverted_run2.encode("utf-8")).hexdigest()
     assert reverted_run2_hash == PRIOR_E_RUN_1_RUNTIME_HASH, (
         f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-2.\n"

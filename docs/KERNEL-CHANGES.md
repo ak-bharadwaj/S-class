@@ -15,10 +15,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176` | Accepted Erratum E-SM-1 (TD-23 ObligationStatus -> WAIVED edges) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: 3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9
+BASELINE_20_RUNTIME_SHA256: eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -789,3 +789,14 @@ Under `NEON — Blocks 0–5 CLOSURE order` (2026-12-19, owner-merged X1), `E-RU
 - **New Accepted Hash (E-RUN-2)**: `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9`
 - **Changes**: Added `_cancel_requested` and `_cancel_errors` tracking, `_is_pid_confirmed_absent(pid)` (probing `os.kill(pid, 0)` and `/proc/<pid>/stat` state `Z`/`X`), and shared `_kill_and_confirm(request_id, entry)`. `cancel()` records cancel intent in `_cancel_requested` (never `_cancelled_requests`) until OS absence is proven; records `_cancel_errors` and leaves non-terminal on missing/mismatched `start_time_ns`, `PermissionError`, or kill failure; handles non-leader PIDs via `os.getpgid(pid) == pid` with targeted `os.kill` fallback; polls bounded confirmation before adding to `_cancelled_requests`. `heartbeat()` checks PID reuse/absence before `_cancel_errors`, returns `UNRESPONSIVE` on cancel error, returns `EXITED` only on confirmed absence/PID reuse/confirmed cancel, explicitly returns non-terminal `ALIVE` for pending `_cancel_requested` with no registered PID (consistent with `ReferenceWorker.heartbeat` and state-truth audit), and guards `os.getpgid` for non-leader/unmocked PIDs. `execute()` refuses (`PermissionError("execution request was cancelled")`) when `request_id` is in `_cancelled_requests` OR `_cancel_requested` both at entry and immediately before `_boundary._run_from_gate`; after `_run_from_gate` returns and registers `_running_pids[request_id]`, if `request_id in _cancel_requested` it runs `_kill_and_confirm` and raises `PermissionError("execution request was cancelled")` only after OS absence is confirmed (otherwise records `_cancel_errors`, retains PID, and raises `BoundaryUnavailable`).
 - **Diff Invariant**: Reverting `E_RUN_2_NEW_HUNK` back to `E_RUN_2_OLD_HUNK` reproduces `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`, and further reverting `E_RUN_1_NEW_HUNK` back to `E_RUN_1_OLD_HUNK` reproduces `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4` (`test_frozen_integrity_guard.py::test_runtime_baseline_errata_integrity`).
+
+## 15. X4 Addendum D Runtime Erratum E-RUN-3 (Mid-Run Worker Cancel PID Registration)
+
+Under `NEON — X4 order + addendum` (2026-12-21, Addendum D Option (a)), `E-RUN-3` eliminates the blocking-run cancellation blind spot in `20-RUNTIME/sclass_runtime_v6_0_1.py` by registering the child PID immediately at spawn via an optional `on_spawn` callback instead of waiting for `_run_from_gate()` to return.
+
+### Hunk 31 (E-RUN-3 / Addendum D): `20-RUNTIME/sclass_runtime_v6_0_1.py`
+- **Prior Exposure Window**: Previously bounded by `min(timeout_ms, budget.wall_time_ms)` (default `30_000` ms at `L2207`, `L2212-2213`) plus `2_000` ms reap timeout in `_reap_popen_child` (`L2350`), because `SubprocessWorker._running_pids` was populated only after `_run_from_gate()` returned (`L3197-3198`).
+- **Prior Hash (E-RUN-2 amended)**: `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9`
+- **New Accepted Hash (E-RUN-3)**: `eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7`
+- **Changes**: Imported `Callable`; added optional `on_spawn: Optional[Callable[[int, int], None]] = None` parameter to `LinuxExecutionBoundary._run_from_gate()` and invoked it immediately after `self._active_pids.add(proc.pid)` and cgroup attachment succeed (before entering the wait loop); wired `SubprocessWorker.execute()` to pass `_on_spawn` which records `self._running_pids[request.request_id] = (pid, start_ns)` and immediately triggers `_kill_and_confirm` if `request.request_id` is already in `_cancel_requested`. `heartbeat()` continues returning `EXITED` only after confirmed OS absence or PID reuse.
+- **Diff Invariant**: Reverting the 4 `E_RUN_3_HUNKS` reproduces `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9`, then reverting `E_RUN_2_NEW_HUNK` reproduces `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`, then reverting `E_RUN_1_NEW_HUNK` reproduces `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4`.

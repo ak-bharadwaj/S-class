@@ -528,12 +528,16 @@ def test_negative_pd_ch5_004() -> None:
 
 
 def test_negative_pd_ch5_005() -> None:
-    neg, twin = _twin_pair({"numerator": 5, "denominator": None}, "denominator", 0)
+    neg, twin = _twin_pair({"numerator": -1, "denominator": 0}, "numerator", 5)
     out = _assert_negative_domain_failure(
-        "PD-CH5-005", neg, twin_payload=twin, violated_field="denominator",
-        expected_reason="Metric declaration omits required denominator", master_line="L3641",
+        "PD-CH5-005", neg, twin_payload=twin, violated_field="numerator",
+        expected_reason="numerator must be non-negative number", master_line="L3641",
     )
-    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F9-002'
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-CH5-005'
+    # Verify PD-CH5-005 zero-denominator twin classifies as NOT_APPLICABLE
+    zero_out = evaluate("PD-CH5-005", twin, authority=test_only_registry_authority())
+    assert zero_out.state == GateState.SATISFIED
+    assert zero_out.explain.get("state") == "NOT_APPLICABLE"
 
 
 # ---- 21..22: PD-CH6 ----
@@ -845,13 +849,13 @@ def test_negative_pd_f5_002() -> None:
 
 def test_negative_pd_f5_004() -> None:
     pl = dict(_F5_BASE)
-    pl["pinned_evaluator_version"] = "2.0"
-    neg, twin = _twin_pair(pl, "pinned_evaluator_version", "1.0")
+    pl["relevant_input_digests"] = []
+    neg, twin = _twin_pair(pl, "relevant_input_digests", [_sha256_hex("input-1")])
     out = _assert_negative_domain_failure(
-        "PD-F5-004", neg, twin_payload=twin, violated_field="pinned_evaluator_version",
-        expected_reason="Evaluator version mismatch", master_line="L671", needs_engine=True,
+        "PD-F5-004", neg, twin_payload=twin, violated_field="relevant_input_digests",
+        expected_reason="relevant_input_digests must contain valid non-zero digests", master_line="L671", needs_engine=True,
     )
-    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F5-003'
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F5-004'
 
 
 def test_negative_pd_f5_005() -> None:
@@ -889,7 +893,8 @@ def test_negative_pd_f6_002() -> None:
 
 
 def test_negative_pd_f6_003() -> None:
-    spec = dict(_F6_CHAIN_SPEC, links=[])
+    tampered_links = [dict(_F6_CHAIN_SPEC["links"][0], link_id="tampered-unstable-id"), *_F6_CHAIN_SPEC["links"][1:]]
+    spec = dict(_F6_CHAIN_SPEC, links=tampered_links)
     neg, twin = _twin_pair(
         {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized", "link_stability_checked": True},
         "spec",
@@ -897,28 +902,28 @@ def test_negative_pd_f6_003() -> None:
     )
     out = _assert_negative_domain_failure(
         "PD-F6-003", neg, twin_payload=twin, violated_field="spec.links",
-        expected_reason="Trace links are absent", master_line="L731",
+        expected_reason="Tampered or mismatched link_id", master_line="L731",
     )
-    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F6-001'
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F6-003'
 
 
 def test_negative_pd_f6_006() -> None:
     spec = {
         "nodes": ["REQ-1", "ACC-1", "VER-1", "TEST-1"],
-        "obligations": ["OBL-1"],
+        "obligations": [],
         "source_refs": ["REQ-1"],
         "links": _F6_CHAIN_SPEC["links"][:3],
     }
     neg, twin = _twin_pair(
         {"spec": spec, "resolver": _F6_RESOLVER_OK, "freshness_predicate": lambda _n: True, "mode": "realized", "coverage_mode_checked": True},
-        "spec",
-        dict(_F6_CHAIN_SPEC),
+        "mode",
+        "planned",
     )
     out = _assert_negative_domain_failure(
-        "PD-F6-006", neg, twin_payload=twin, violated_field="spec.links",
-        expected_reason="Orphan nodes detected", master_line="L734",
+        "PD-F6-006", neg, twin_payload=twin, violated_field="mode",
+        expected_reason="Realized coverage requires at least one target obligation", master_line="L734",
     )
-    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F6-002'
+    assert out.state != GateState.SATISFIED and out.must_id == 'PD-F6-006'
 
 
 # ---- 45..48: PD-F8 ----
