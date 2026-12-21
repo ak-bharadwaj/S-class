@@ -665,7 +665,7 @@ def _translate_48_case(
         ]
         return (
             [
-                (f"{fid}:product_check_under_kernel_deny", pl_a, "SATISFIED"),
+                (f"{fid}:product_check_under_kernel_deny", pl_a, "NON_SATISFIED"),
                 (f"{fid}:skill_blocking_conjunction", pl_b, "NON_SATISFIED"),
             ],
             None,

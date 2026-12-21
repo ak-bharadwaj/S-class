@@ -2761,10 +2761,10 @@
       "subcase_count": 2,
       "subcases": [
         {
-          "actual_code": "SATISFIED",
-          "actual_detail": "F5 pure deterministic gate evaluation result",
-          "actual_state": "SATISFIED",
-          "expected_class": "SATISFIED",
+          "actual_code": "MISSING[PD-F5-005]",
+          "actual_detail": "F5 kernel composition blocked: DENIED",
+          "actual_state": "MISSING",
+          "expected_class": "NON_SATISFIED",
           "expected_code": "DENIED",
           "expected_mode": "PROSE",
           "label": "F5-T5a:product_check_under_kernel_deny",
