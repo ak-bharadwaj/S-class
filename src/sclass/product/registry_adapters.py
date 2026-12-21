@@ -720,6 +720,24 @@ def _eval_f4_must(
             must_id,
             "Caller cannot supply canonical_profile_revision; must come from canonical profile record",
         )
+    for depth_key in ("profile_derived_depth", "policy_floor"):
+        if depth_key not in evidence:
+            return _missing_gate(
+                must_id,
+                f"{must_id} requires '{depth_key}' (str or DepthLevel)",
+            )
+        dv = evidence.get(depth_key)
+        if not isinstance(dv, (str, DepthLevel)):
+            return _missing_gate(
+                must_id,
+                f"{must_id} '{depth_key}' must be str or DepthLevel, got {type(dv).__name__}",
+            )
+        dv_s = dv.value if isinstance(dv, DepthLevel) else dv.strip().upper()
+        if not dv_s or not (dv_s.startswith("D") and dv_s[1:].isdigit()):
+            return _missing_gate(
+                must_id,
+                f"{must_id} '{depth_key}' has invalid depth value: {dv!r}",
+            )
     if must_id == "PD-F4-001":
         if evidence.get("lane_selection_mode") != "deterministic":
             return _missing_gate(must_id, "PD-F4-001 requires lane_selection_mode='deterministic'")
@@ -813,7 +831,7 @@ def evaluate_pd_f4_006(
             "PD-F4-006", f"invalid depth level: policy_floor={p_floor!r}, profile_depth={prof_depth!r}"
         )
     try:
-        eff_depth, ind_floor = resolve_effective_depth(prof_depth, p_floor)
+        eff_depth, ind_floor = resolve_effective_depth(prof_s, p_floor_s)
     except Exception as exc:
         return _missing_gate("PD-F4-006", f"invalid depth: {exc}")
     claimed = evidence.get("claimed_effective_depth")

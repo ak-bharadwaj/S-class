@@ -251,9 +251,9 @@ def test_must_matrix_pd_f4_006_no_authority():
 
 
 def test_must_matrix_pd_f4_006_malformed():
-    """PD-F4-006 malformed: Invalid non-numeric depth string defaults to D0 gracefully."""
-    eff_depth, _ = resolve_effective_depth("NON_EXISTENT", "INVALID")
-    assert eff_depth == "D0"
+    """PD-F4-006 malformed: Invalid non-numeric depth string fails closed with ValueError (X3-F1)."""
+    with pytest.raises(ValueError, match="Invalid depth value"):
+        resolve_effective_depth("NON_EXISTENT", "INVALID")
 
 
 # =============================================================================
