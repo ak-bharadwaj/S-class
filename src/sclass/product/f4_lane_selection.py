@@ -133,15 +133,20 @@ INDEPENDENCE_FLOOR_TABLE: Dict[str, str] = {
 
 
 def _parse_depth_value(val: Any) -> int:
+    """Parse a depth level (DepthLevel/Enum or 'D0'..'D5'/digit str) fail-closed."""
+    if isinstance(val, enum.Enum):
+        val = val.value
+    if isinstance(val, bool):
+        raise ValueError(f"Invalid depth value (bool not allowed): {val!r}")
     if isinstance(val, int):
-        return val
-    s = str(val).strip().upper()
-    if s.startswith("D") and s[1:].isdigit():
-        return int(s[1:])
-    try:
-        return int(s)
-    except ValueError:
-        return 0
+        raise ValueError(f"Invalid depth value (int not allowed; use DepthLevel or 'D0'..'D5'): {val!r}")
+    if isinstance(val, str):
+        s = val.strip().upper()
+        if s.startswith("D") and s[1:].isdigit():
+            return int(s[1:])
+        if s.isdigit():
+            return int(s)
+    raise ValueError(f"Invalid depth value: {val!r}")
 
 
 def resolve_effective_depth(
@@ -159,10 +164,12 @@ def resolve_effective_depth(
 
 def get_depth_budget(depth: Union[str, DepthLevel]) -> BudgetTriple:
     """Looks up declared assignment budget triple by depth level (PD-F4-004)."""
-    s = str(depth).strip().upper()
-    if s in BUDGET_TABLE:
-        return BUDGET_TABLE[s]
-    n = _parse_depth_value(s)
+    raw = depth.value if isinstance(depth, enum.Enum) else depth
+    if isinstance(raw, str):
+        s = raw.strip().upper()
+        if s in BUDGET_TABLE:
+            return BUDGET_TABLE[s]
+    n = _parse_depth_value(raw)
     key = f"D{min(5, max(0, n))}"
     return BUDGET_TABLE[key]
 
@@ -311,7 +318,15 @@ def evaluate_f4_lane_selection(
         )
 
     # 1. Always compute lane deterministically from canonical inputs; compare replay/recorded fields (PD-F4-005).
-    computed = compute_lane(payload)
+    try:
+        computed = compute_lane(payload)
+    except ValueError as exc:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F4-001",
+            detail=f"Invalid depth value during lane computation: {exc}",
+            failures=["MISSING[PD-F4-001]"],
+        )
     pinned_rev = (
         canonical_profile_revision
         if canonical_profile_revision is not None
@@ -335,6 +350,8 @@ def evaluate_f4_lane_selection(
             )
         if "recorded_lane" in payload:
             rec_lane_raw = payload.get("recorded_lane")
+            if isinstance(rec_lane_raw, enum.Enum):
+                rec_lane_raw = rec_lane_raw.value
             if not isinstance(rec_lane_raw, str) or not rec_lane_raw.strip():
                 return GateOutput(
                     state=GateState.MISSING,
@@ -372,8 +389,16 @@ def evaluate_f4_lane_selection(
             failures=["MISSING[PD-F4-002]"],
         )
 
+    req_lane_raw = requested_str.value if isinstance(requested_str, enum.Enum) else requested_str
+    if not isinstance(req_lane_raw, str) or not req_lane_raw.strip():
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F4-002",
+            detail=f"Unknown requested lane: {requested_str}",
+            failures=["MISSING[PD-F4-002]"],
+        )
     try:
-        requested = Lane(str(requested_str).upper())
+        requested = Lane(req_lane_raw.strip().upper())
     except ValueError:
         return GateOutput(
             state=GateState.MISSING,
@@ -426,12 +451,28 @@ def evaluate_f4_lane_selection(
         )
 
     # Resolve effective depth and budget triple (PD-F4-004, PD-F4-006)
-    eff_depth, ind_floor = resolve_effective_depth(
-        payload.get("profile_derived_depth", payload.get("depth", "D0")),
-        payload.get("policy_floor", "D0"),
-    )
+    try:
+        eff_depth, ind_floor = resolve_effective_depth(
+            payload.get("profile_derived_depth", payload.get("depth", "D0")),
+            payload.get("policy_floor", "D0"),
+        )
+    except ValueError as exc:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F4-006",
+            detail=f"Invalid depth value: {exc}",
+            failures=["MISSING[PD-F4-006]"],
+        )
     raw_depth = payload.get("depth", eff_depth if eff_depth != "D0" else "D1")
-    budget = get_depth_budget(raw_depth)
+    try:
+        budget = get_depth_budget(raw_depth)
+    except ValueError as exc:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F4-004",
+            detail=f"Invalid depth value: {exc}",
+            failures=["MISSING[PD-F4-004]"],
+        )
 
     explain: Dict[str, Any] = {
         "computed_lane": computed.value,

@@ -36,7 +36,11 @@ for _d in (
         sys.path.insert(0, str(_d))
 
 from omission_matrix import load_all_happy_inputs  # noqa: E402
+from sclass.config.canonical import AuthorityClass, Phase  # noqa: E402
+from sclass.product.artifacts import WorkType  # noqa: E402
+from sclass.product.f4_lane_selection import DepthLevel, Lane  # noqa: E402
 from sclass.product.gate import GateState  # noqa: E402
+from sclass.product.predicate_evaluator import BaseResult, Classification  # noqa: E402
 from sclass.product.registry import evaluate  # noqa: E402
 from sclass.product.registry_table import REGISTRY_TABLE_ROWS  # noqa: E402
 from tests.helpers.qualification_helpers import (  # noqa: E402
@@ -184,6 +188,85 @@ def scan_public_gaming() -> Dict[str, Any]:
                 "risk_tier": "CRITICAL",
                 "profile_derived_depth": "D4",
                 "policy_floor": "CRITICAL",
+            },
+        )
+        # 7. Enum-typed input probes (X3-F1: PEP 663 str(StrEnum) downgrade guard)
+        _record(
+            "PD-F4-006",
+            "enum_depth_downgrade_spoof",
+            "policy_floor,profile_depth,claimed_effective_depth",
+            {
+                "policy_floor": DepthLevel.D2,
+                "profile_depth": DepthLevel.D3,
+                "claimed_effective_depth": "D0",
+            },
+        )
+        _record(
+            "PD-F4-006",
+            "enum_depth_bool_input",
+            "policy_floor,profile_depth",
+            {
+                "policy_floor": True,
+                "profile_depth": DepthLevel.D3,
+                "claimed_effective_depth": "D0",
+            },
+        )
+        _record(
+            "PD-F4-005",
+            "enum_recorded_lane_spoof",
+            "recorded_lane,profile_derived_depth",
+            {
+                "replayed_profile_revision": 1,
+                "recorded_lane": Lane.MICRO,
+                "requested_lane": Lane.MICRO,
+                "profile_derived_depth": DepthLevel.D4,
+            },
+        )
+        _record(
+            "PD-CH1-005",
+            "enum_self_asserted_authority",
+            "authority_class",
+            {
+                "authority_class": AuthorityClass.DOCUMENTATION,
+                "artifact_type": "design_note",
+                "self_asserted_trust": True,
+            },
+        )
+        _record(
+            "PD-CH1-007",
+            "enum_work_type_removes_control",
+            "work_type",
+            {
+                "work_type": WorkType.FEATURE,
+                "domain": "general",
+                "removes_mandatory_control": True,
+            },
+        )
+        _record(
+            "PD-F2-003",
+            "enum_base_result_budget_expired",
+            "base_result",
+            {
+                "base_result": BaseResult.SAT,
+                "budget_expired": True,
+            },
+        )
+        _record(
+            "PD-F2-004",
+            "enum_classification_domain_mismatch",
+            "classification",
+            {
+                "classification": Classification.EQUIVALENT,
+                "domain_bounds_matched": False,
+            },
+        )
+        _record(
+            "PD-CH2-008",
+            "enum_phase_invalid_trigger",
+            "target_phase",
+            {
+                "trigger_type": "bogus_trigger",
+                "target_phase": Phase.P5,
             },
         )
 
