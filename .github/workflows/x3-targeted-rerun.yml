@@ -11,13 +11,14 @@ on:
         options:
           - legacy
           - b1
+          - b1_zdg_ref
 
 permissions:
   contents: read
 
 jobs:
   c11-coverage-and-covmap:
-    if: inputs.batch != 'b1'
+    if: inputs.batch == 'legacy'
     name: C11 Branch Coverage & Cov-Map (Py3.12)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -71,7 +72,7 @@ jobs:
           if-no-files-found: error
 
   c6-random:
-    if: inputs.batch != 'b1'
+    if: inputs.batch == 'legacy'
     name: C6 Full Suite Flake Check (random, seed=20261219)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -117,7 +118,7 @@ jobs:
           if-no-files-found: error
 
   c3-rerun-14-invalid:
-    if: inputs.batch != 'b1'
+    if: inputs.batch == 'legacy'
     name: C3 Re-Run 14 Fixed-Baseline Mods (${{ matrix.group }})
     needs: c11-coverage-and-covmap
     runs-on: ubuntu-24.04
@@ -192,7 +193,7 @@ jobs:
           if-no-files-found: error
 
   c3-recheck-timeouts-and-constants:
-    if: inputs.batch != 'b1'
+    if: inputs.batch == 'legacy'
     name: C3 Re-Check ${{ matrix.label }}
     needs: c11-coverage-and-covmap
     runs-on: ubuntu-24.04
@@ -399,4 +400,56 @@ jobs:
         with:
           name: x3-b1-c3-${{ matrix.group }}
           path: x3_out/b1_c3/
+          if-no-files-found: error
+
+  b1-zdg-ref-only:
+    if: inputs.batch == 'b1_zdg_ref'
+    name: B1 C3 Sweep (zero_digest_guard + reference_impl/gate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run zero_digest_guard + reference_impl/gate C3 sweep
+        run: |
+          mkdir -p x3_out/b1_zdg_ref
+          set +e
+          python tools/mutation_sweep.py \
+            --use-import-fallback \
+            --module src/sclass/guidance/zero_digest_guard.py \
+            --module src/sclass/reference_impl/gate.py \
+            --workers 4 \
+            --timeout 60 \
+            --csv x3_out/b1_zdg_ref/summary_zero_digest_and_ref_gate.csv \
+            --results-csv x3_out/b1_zdg_ref/results_zero_digest_and_ref_gate.csv \
+            --survivors-csv x3_out/b1_zdg_ref/survivors_zero_digest_and_ref_gate.csv \
+            2>&1 | tee x3_out/b1_zdg_ref/zero_digest_and_ref_gate.log
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-b1-c3-zero_digest_and_ref_gate
+          path: x3_out/b1_zdg_ref/
           if-no-files-found: error

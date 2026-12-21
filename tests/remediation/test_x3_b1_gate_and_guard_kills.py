@@ -715,8 +715,23 @@ def test_reference_gate_remaining_branches(monkeypatch: pytest.MonkeyPatch) -> N
     assert gate.verify_quiescence(os.getpid(), None) is False
     # Never invoke os.kill(pid, 0) on Windows (0 == CTRL_C_EVENT).
     if hasattr(os, "killpg") and hasattr(os, "getpgrp"):
-        # Current process group is guaranteed alive -> False
-        assert gate.verify_quiescence(os.getpgrp(), 1) is False
+        import subprocess
+        import sys
+        import time
+
+        # Use an isolated child session so mutating signal 0 -> 1 (SIGHUP) never kills the runner process group
+        child = subprocess.Popen(
+            [sys.executable, "-c", "import time; time.sleep(30)"],
+            start_new_session=True,
+        )
+        try:
+            assert gate.verify_quiescence(child.pid, 1) is False
+            time.sleep(0.1)
+            assert child.poll() is None, "verify_quiescence must send signal 0 only, not terminate the process group"
+        finally:
+            if child.poll() is None:
+                child.kill()
+            child.wait(timeout=5)
         # Non-existent high PID -> True (ProcessLookupError)
         assert gate.verify_quiescence(2_000_000_001, 1) is True
 
