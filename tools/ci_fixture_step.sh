@@ -35,6 +35,9 @@ python tools/block3_audit.py --master-path "$SCLASS_MASTER_PATH" --run-mutations
 echo "--> [8/8] Running Blocks 4-9 Claims Auditor (Mutation Tests)..."
 python tools/block4_9_audit.py --master-path "$SCLASS_MASTER_PATH" --run-mutations
 
+echo "--> [9/9] Running Registry-Routed Fixture Parity Scan..."
+python tools/fixture_parity_scan.py --master-path "$SCLASS_MASTER_PATH" --quiet
+
 echo "================================================================================"
-echo "SUCCESS: All 8 fixture runners and mutation-tested auditors passed."
+echo "SUCCESS: All 9 fixture runners, parity scan, and mutation-tested auditors passed."
 echo "================================================================================"

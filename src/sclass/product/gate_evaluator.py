@@ -181,6 +181,26 @@ def evaluate_f5_gate(
     return res
 
 
+_KERNEL_ALLOW_STRINGS = frozenset({"ALLOW", "ALLOWED"})
+_KERNEL_DENY_STRINGS = frozenset({"DENY", "DENIED"})
+
+
+def _classify_kernel_value(value: Any) -> Optional[str]:
+    """Classify kernel decision using exact closed-set types; anything else returns None."""
+    if type(value) is AuthorizationState:
+        if value is AuthorizationState.ALLOW:
+            return "ALLOW"
+        if value is AuthorizationState.DENY:
+            return "DENY"
+        return None
+    if type(value) is str:
+        if value in _KERNEL_ALLOW_STRINGS:
+            return "ALLOW"
+        if value in _KERNEL_DENY_STRINGS:
+            return "DENY"
+    return None
+
+
 def _evaluate_f5_gate_impl(
     *,
     phase: str,
@@ -214,7 +234,17 @@ def _evaluate_f5_gate_impl(
     - PD-F5-004 (E): Cache key and explain-why derived from canonical digest tuple.
     - PD-F5-005 (M): Kernel ExecutionGate composition and skill checks can only add blocking conjunctions.
     """
-    eff_kernel = kernel_decision if kernel_decision is not None else kernel_execution_gate
+    if kernel_decision is not None and kernel_execution_gate is not None:
+        c_kd = _classify_kernel_value(kernel_decision)
+        c_kg = _classify_kernel_value(kernel_execution_gate)
+        if c_kd is None or c_kg is None or c_kd != c_kg:
+            kernel_class: Optional[str] = None
+        else:
+            kernel_class = c_kd
+        eff_kernel = kernel_decision
+    else:
+        eff_kernel = kernel_decision if kernel_decision is not None else kernel_execution_gate
+        kernel_class = _classify_kernel_value(eff_kernel)
 
     # 0. Caller authority validation under closed-set ruling
     if caller_authority is not QUALIFIED_EVALUATOR_BOUNDARY and caller_authority != QUALIFIED_EVALUATOR_BOUNDARY:
@@ -506,10 +536,10 @@ def _evaluate_f5_gate_impl(
         explain=explain_dict,
     )
 
-    if eff_kernel is AuthorizationState.DENY or eff_kernel in ("DENIED", "DENY"):
+    if kernel_class == "DENY":
         combined_res = "DENIED"
         action_res = "BLOCKED"
-    elif eff_kernel is AuthorizationState.ALLOW or eff_kernel in ("ALLOWED", "ALLOW"):
+    elif kernel_class == "ALLOW":
         if product_state == GateState.SATISFIED:
             combined_res = "SATISFIED"
             action_res = "ALLOWED"
@@ -520,7 +550,7 @@ def _evaluate_f5_gate_impl(
             combined_res = f"BLOCKED_ON_HUMAN[{product_must_id or 'PD-F5-005'}]"
             action_res = "BLOCKED"
     else:
-        # Missing or unreadable kernel decision -> MISSING[PD-F5-005]; never combined success
+        # Missing, unreadable, or conflicting kernel decision -> MISSING[PD-F5-005]; never combined success
         combined_res = "MISSING[PD-F5-005]"
         action_res = "BLOCKED"
 
