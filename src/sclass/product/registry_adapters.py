@@ -733,7 +733,7 @@ def _eval_f4_must(
                 f"{must_id} '{depth_key}' must be str or DepthLevel, got {type(dv).__name__}",
             )
         dv_s = dv.value if isinstance(dv, DepthLevel) else dv.strip().upper()
-        if not dv_s or not (dv_s.startswith("D") and dv_s[1:].isdigit()):
+        if dv_s not in {"D0", "D1", "D2", "D3", "D4", "D5"}:
             return _missing_gate(
                 must_id,
                 f"{must_id} '{depth_key}' has invalid depth value: {dv!r}",

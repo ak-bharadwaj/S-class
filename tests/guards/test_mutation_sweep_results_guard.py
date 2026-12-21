@@ -18,9 +18,9 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     assert RESULTS_CSV.is_file() is True
     assert EQUIV_CSV.is_file() is True
     rows = list(csv.DictReader(RESULTS_CSV.open(encoding="utf-8")))
-    assert len(rows) == 20362
+    assert len(rows) == 20526
     mods = {r["module"] for r in rows}
-    assert len(mods) == 60
+    assert len(mods) == 61
     assert all(r["status"] in VALID_STATUSES for r in rows) is True
     baseline_fails = [r for r in rows if r["status"] == "INVALID" and "baseline-fail" in r["description"]]
     assert baseline_fails == []
