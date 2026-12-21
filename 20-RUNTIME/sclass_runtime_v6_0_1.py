@@ -2379,7 +2379,12 @@ class LinuxExecutionBoundary:
                         _reap_popen_child(proc)
                         raise BoundaryUnavailable(f"failed to attach process {proc.pid} to cgroup: {exc}") from exc
                 if on_spawn is not None:
-                    on_spawn(proc.pid, process_start_time_ns)
+                    try:
+                        on_spawn(proc.pid, process_start_time_ns)
+                    except BaseException:
+                        _kill_group(proc.pid, process_start_time_ns)
+                        _reap_popen_child(proc)
+                        raise
                 # Seed the lineage with the independently checked leader identity; very short-lived processes may exit before /proc polling.
                 observed_lineage=(ProcessLineageEntry(proc.pid,process_start_time_ns,exe_digest,argv_digest),)
                 observed_lineage=tuple({(x.pid,x.start_time_ns):x for x in observed_lineage+_snapshot_tree(proc.pid)}.values())

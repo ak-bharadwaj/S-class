@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, ubuntu-24.04]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     env:
       SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
@@ -329,17 +329,17 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Set up Python 3.10
+    - name: Set up Python 3.11
       uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
       with:
-        python-version: "3.10"
+        python-version: "3.11"
 
-    - name: Run replay-from-genesis on Python 3.10 (B04)
+    - name: Run replay-from-genesis on Python 3.11 (B04)
       run: |
-        python -m venv /tmp/venv-3.10
-        /tmp/venv-3.10/bin/pip install --require-hashes -r requirements-linux.txt
-        /tmp/venv-3.10/bin/pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
-        /tmp/venv-3.10/bin/python tools/replay_genesis_digest.py --output delivery-evidence/replay_digest_py3.10.json
+        python -m venv /tmp/venv-3.11
+        /tmp/venv-3.11/bin/pip install --require-hashes -r requirements-linux.txt
+        /tmp/venv-3.11/bin/pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+        /tmp/venv-3.11/bin/python tools/replay_genesis_digest.py --output delivery-evidence/replay_digest_py3.11.json
 
     - name: Set up Python 3.12
       uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -355,7 +355,7 @@ jobs:
 
     - name: Assert Cross-Python Replay Digest Equality (B04)
       run: |
-        /tmp/venv-3.12/bin/python tools/replay_genesis_digest.py --compare delivery-evidence/replay_digest_py3.10.json delivery-evidence/replay_digest_py3.12.json
+        /tmp/venv-3.12/bin/python tools/replay_genesis_digest.py --compare delivery-evidence/replay_digest_py3.11.json delivery-evidence/replay_digest_py3.12.json
 
     - name: Verify B01 Baseline Hashes Lock
       run: |
@@ -410,7 +410,7 @@ jobs:
         path: |
           governance/BASELINE-HASHES.txt
           governance/FROZEN-MANIFEST.sha256
-          delivery-evidence/replay_digest_py3.10.json
+          delivery-evidence/replay_digest_py3.11.json
           delivery-evidence/replay_digest_py3.12.json
           delivery-evidence/test_classification_report.json
           delivery-evidence/test_classification_report.md

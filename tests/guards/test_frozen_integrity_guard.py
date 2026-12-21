@@ -38,7 +38,7 @@ PRIOR_E_RT_16_RUNTIME_HASH = "cf8199ca836d547b8375063335191325394feb1cf74644f981
 PRIOR_E_RUN_1_RUNTIME_HASH = "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4"
 PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7",  # X4 E-RUN-3 on_spawn mid-run cancel baseline
+    "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # X4 E-RUN-3 amended on_spawn exception-safe baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -152,7 +152,12 @@ E_RUN_3_HUNKS = (
     (
         "                        raise BoundaryUnavailable(f\"failed to attach process {proc.pid} to cgroup: {exc}\") from exc\n"
         "                if on_spawn is not None:\n"
-        "                    on_spawn(proc.pid, process_start_time_ns)\n"
+        "                    try:\n"
+        "                        on_spawn(proc.pid, process_start_time_ns)\n"
+        "                    except BaseException:\n"
+        "                        _kill_group(proc.pid, process_start_time_ns)\n"
+        "                        _reap_popen_child(proc)\n"
+        "                        raise\n"
         "                # Seed the lineage with the independently checked leader identity; very short-lived processes may exit before /proc polling.",
         "                        raise BoundaryUnavailable(f\"failed to attach process {proc.pid} to cgroup: {exc}\") from exc\n"
         "                # Seed the lineage with the independently checked leader identity; very short-lived processes may exit before /proc polling.",

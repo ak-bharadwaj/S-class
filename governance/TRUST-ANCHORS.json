@@ -40,9 +40,9 @@
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
       "erratum_id": "E-RUN-3",
-      "description": "Authorized runtime baseline (H1b X1-X3 + Block 4 E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration)",
+      "description": "Authorized runtime baseline (H1b X1-X3 + Block 4 E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration with exception-safe kill/reap)",
       "authorized_hashes": [
-        "eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7"
+        "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
       ]
     },
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": {

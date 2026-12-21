@@ -10,7 +10,7 @@ MF-03,audit,FIXED,PR-G (#78) + X1 (#81 E-RUN-2) + X4 (E-RUN-3),"MF-03a/b/c fixed
 MF-04,audit,FIXED,PR-W (#79),"Strict canonical JSON rejects duplicate keys; repro: tests/regression/repro_mf04_duplicate_json_key.py"
 MF-05,audit,FIXED,PR-W (#79),"MCP wire hardening and --workspace-id/--expose-v1-tools contract enforced (tests/remediation/test_pr_w_canonical_and_wire.py)"
 MF-06,audit,DEBT,TD-32 / docs/design-notes/BLOCK6-INHERITED-INTEGRATION.md,"BP-1 honest Path-2 BLOCKED (MISSING_CANONICAL_TARGET_SNAPSHOT) until Block 6 canonical snapshot/frontier/lineage collectors emit real records"
-MF-07,audit,PARTIAL,X4 (requirements-audit.txt; owner merge),"Python>=3.11 pinned to filelock==4.7.0 (0 OSV advisories); requirements.txt/linux/coverage have 0 advisories; Py3.10 residual filelock==3.18.0 (33 OSV advisories, no clean Py3.10 release exists)"
+MF-07,audit,FIXED,X4 / D1 (requirements-audit.txt; owner merge),"D1 raised requires-python >=3.11; removed py<3.11 filelock==3.18.0 branch; filelock==4.7.0 pinned for all; 0 OSV advisories across requirements-audit/linux/txt/coverage"
 DEBT-01,debt,FIXED,X4 (LICENSE + NOTICE),"Unmodified Apache-2.0 LICENSE (sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30) + verified PyPI NOTICE (86 pkgs, 0 errors; flagged certifi/hypothesis MPL-2.0, yattag LGPL)"
 DEBT-02,debt,FIXED,PR-W (#79),"Updated stale symbol MCPProtocolHandler.dispatch to SClassMCPServer.handle_jsonrpc in docs/EXCEPTION-TRIAGE.md:42"
 DEBT-03,debt,FIXED,PR-F3 (#80) + X4 (owner merge),"All 6 CRLF files normalized to LF including tests/guards/test_kernel_enum_guard.py (786 -> 0 CRLF)"

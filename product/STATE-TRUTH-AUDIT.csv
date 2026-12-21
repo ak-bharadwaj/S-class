@@ -1,13 +1,13 @@
 file,line,kind,symbol,disposition,reason
-20-RUNTIME/sclass_runtime_v6_0_1.py,3020,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in SubprocessWorker._is_pid_confirmed_absent (E-RUN-2); PermissionError returns False
-20-RUNTIME/sclass_runtime_v6_0_1.py,3021,except_terminal_or_ok,return True,SAFE-CONFIRMED,ProcessLookupError from signal 0 in SubprocessWorker._is_pid_confirmed_absent proves PID absence (E-RUN-2)
-20-RUNTIME/sclass_runtime_v6_0_1.py,3075,release_or_kill,killpg,FIXED-E-RUN-2,SubprocessWorker._kill_and_confirm checks os.getpgid(pid)==pid before killpg and confirms OS absence before _cancelled_requests
-20-RUNTIME/sclass_runtime_v6_0_1.py,3078,release_or_kill,kill,FIXED-E-RUN-2,SubprocessWorker._kill_and_confirm fallback kill if killpg ESRCH while PID still alive
-20-RUNTIME/sclass_runtime_v6_0_1.py,3080,release_or_kill,kill,FIXED-E-RUN-2,SubprocessWorker._kill_and_confirm targeted kill for non-leader PID
-20-RUNTIME/sclass_runtime_v6_0_1.py,3140,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe in SubprocessWorker.heartbeat for process-group leader (E-RUN-2)
-20-RUNTIME/sclass_runtime_v6_0_1.py,3142,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in SubprocessWorker.heartbeat for non-leader PID (E-RUN-2)
-20-RUNTIME/sclass_runtime_v6_0_1.py,3143,except_terminal_or_ok,EXITED,FIXED-E-RUN-2,ProcessLookupError in SubprocessWorker.heartbeat gated by _is_pid_confirmed_absent before returning EXITED
-20-RUNTIME/sclass_runtime_v6_0_1.py,3147,except_terminal_or_ok,EXITED,FIXED-E-RUN-2,ESRCH in SubprocessWorker.heartbeat gated by _is_pid_confirmed_absent before returning EXITED
+20-RUNTIME/sclass_runtime_v6_0_1.py,3025,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in SubprocessWorker._is_pid_confirmed_absent (E-RUN-2); PermissionError returns False
+20-RUNTIME/sclass_runtime_v6_0_1.py,3026,except_terminal_or_ok,return True,SAFE-CONFIRMED,ProcessLookupError from signal 0 in SubprocessWorker._is_pid_confirmed_absent proves PID absence (E-RUN-2)
+20-RUNTIME/sclass_runtime_v6_0_1.py,3080,release_or_kill,killpg,FIXED-E-RUN-2,SubprocessWorker._kill_and_confirm checks os.getpgid(pid)==pid before killpg and confirms OS absence before _cancelled_requests
+20-RUNTIME/sclass_runtime_v6_0_1.py,3083,release_or_kill,kill,FIXED-E-RUN-2,SubprocessWorker._kill_and_confirm fallback kill if killpg ESRCH while PID still alive
+20-RUNTIME/sclass_runtime_v6_0_1.py,3085,release_or_kill,kill,FIXED-E-RUN-2,SubprocessWorker._kill_and_confirm targeted kill for non-leader PID
+20-RUNTIME/sclass_runtime_v6_0_1.py,3145,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe in SubprocessWorker.heartbeat for process-group leader (E-RUN-2)
+20-RUNTIME/sclass_runtime_v6_0_1.py,3147,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in SubprocessWorker.heartbeat for non-leader PID (E-RUN-2)
+20-RUNTIME/sclass_runtime_v6_0_1.py,3148,except_terminal_or_ok,EXITED,FIXED-E-RUN-2,ProcessLookupError in SubprocessWorker.heartbeat gated by _is_pid_confirmed_absent before returning EXITED
+20-RUNTIME/sclass_runtime_v6_0_1.py,3152,except_terminal_or_ok,EXITED,FIXED-E-RUN-2,ESRCH in SubprocessWorker.heartbeat gated by _is_pid_confirmed_absent before returning EXITED
 src/sclass/cli/__init__.py,146,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
 src/sclass/cli/__init__.py,147,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
 src/sclass/client.py,480,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict enum return value variable (not a lease/resource release)

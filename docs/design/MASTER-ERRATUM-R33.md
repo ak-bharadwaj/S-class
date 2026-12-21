@@ -1,7 +1,7 @@
 # Master Product Design Erratum — R33 (PR-K0)
 
 Authorized erratum applied strictly in-place (1-line-for-1-line, `0` lines added or removed) to
-[S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md](file:///C:/Users/dorni/OneDrive/Desktop/driving%20scl/sclass-fresh/docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md)
+[S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md](S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md)
 resolving every mechanical and spec-consistency item (`D1–D3`, `M1–M3`, `SD-01..SD-10`) from `audit/TRIAGE-1/REPORT.md`.
 
 - **Previous Master LF SHA-256**: `340db97857a7716b1aac2c1b44bc60b32642e3d8074d02720c2333cea278b4ff` (`699827` bytes)
