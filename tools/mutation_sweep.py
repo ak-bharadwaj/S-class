@@ -843,6 +843,7 @@ def run_module_sweep(
     cov_map: Optional[Dict[str, Dict[str, List[str]]]] = None,
     baseline_cache: Optional[Dict[Tuple[str, ...], Tuple[bool, int, str]]] = None,
     only_ids: Optional[Set[str]] = None,
+    fallback_for_uncovered: bool = False,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]], List[SkippedProseSite]]:
     rel = mod_path.relative_to(REPO_ROOT).as_posix()
     mod_dotted = ".".join(mod_path.relative_to(REPO_ROOT / "src").with_suffix("").parts)
@@ -922,6 +923,8 @@ def run_module_sweep(
     for m in muts:
         if mod_cov is not None:
             line_tests = tuple(mod_cov.get(str(m.line), ()))
+            if not line_tests and fallback_for_uncovered:
+                line_tests = fallback_tests
             work_items.append((m, line_tests))
         else:
             work_items.append((m, fallback_tests))
@@ -1104,6 +1107,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--module", action="append", default=[], help="Relative module path(s) to sweep")
     parser.add_argument("--shard-index", type=int, default=-1, help="0-based shard index for parallel CI sweeps")
     parser.add_argument("--shard-count", type=int, default=1, help="Total shard count for parallel CI sweeps")
+    parser.add_argument("--mutant-shard-index", type=int, default=-1, help="0-based per-mutant shard index (within selected modules)")
+    parser.add_argument("--mutant-shard-count", type=int, default=1, help="Total per-mutant shard count")
     parser.add_argument("--workers", type=int, default=8, help="Parallel worker scratch processes")
     parser.add_argument("--timeout", type=int, default=60, help="Per-mutant pytest timeout seconds")
     parser.add_argument("--csv", default="", help="Optional CSV path to write summary results")
@@ -1116,6 +1121,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--seed", type=int, default=20261219, help="Random seed for --verify-results")
     parser.add_argument("--only-ids-file", default="", help="Optional newline-separated mutant_id filter file")
     parser.add_argument("--use-import-fallback", action="store_true", help="Ignore --cov-map and use AST import test selection")
+    parser.add_argument("--fallback-for-uncovered", action="store_true", help="Use AST import fallback tests for lines with 0 dynamic cov_map hits (e.g. import-time constants)")
     args = parser.parse_args(argv)
 
     if args.verify_results:
@@ -1131,7 +1137,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     all_mods = discover_scope_modules(REPO_ROOT)
     if args.module:
         wanted = {m.replace("\\", "/") for m in args.module}
-        mods = [m for m in all_mods if m.relative_to(REPO_ROOT).as_posix() in wanted]
+        known = {m.relative_to(REPO_ROOT).as_posix(): m for m in all_mods}
+        mods = []
+        for rel in sorted(wanted):
+            if rel in known:
+                mods.append(known[rel])
+            else:
+                cand = (REPO_ROOT / rel).resolve()
+                if not cand.is_file():
+                    raise FileNotFoundError(f"--module path not found: {rel}")
+                mods.append(cand)
     else:
         mods = all_mods
 
@@ -1167,6 +1182,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if ln.strip()
         }
         print(f"ONLY_IDS_FILTER={len(only_ids)}")
+    if args.mutant_shard_index >= 0:
+        if not (0 <= args.mutant_shard_index < args.mutant_shard_count):
+            raise ValueError(f"mutant-shard-index {args.mutant_shard_index} out of range [0, {args.mutant_shard_count})")
+        shard_ids: Set[str] = set()
+        for mod in mods:
+            rel = mod.relative_to(REPO_ROOT).as_posix()
+            gen_muts, _ = generate_mutants_for_file(rel, mod.read_text(encoding="utf-8"), skip_prose=skip_prose)
+            for idx, m in enumerate(gen_muts):
+                if idx % args.mutant_shard_count == args.mutant_shard_index:
+                    if only_ids is None or m.mutant_id in only_ids:
+                        shard_ids.add(m.mutant_id)
+        only_ids = shard_ids
+        print(f"MUTANT_SHARD={args.mutant_shard_index}/{args.mutant_shard_count} selected_mutants={len(only_ids)}")
 
     tool_sha = hashlib.sha256(pathlib.Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     cmd_str = " ".join(sys.argv)
@@ -1194,6 +1222,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             cov_map=cov_map,
             baseline_cache=baseline_cache,
             only_ids=only_ids,
+            fallback_for_uncovered=args.fallback_for_uncovered,
         )
         summaries.append(summary)
         all_results.extend(mod_results)

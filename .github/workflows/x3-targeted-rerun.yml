@@ -299,7 +299,16 @@ jobs:
             -p no:randomly \
             --junitxml=x3_out/b1_c11/junit.xml \
             | tee x3_out/b1_c11/c11_pytest.log
-          python tools/mutation_sweep.py --build-cov-map x3_out/b1_c11/cov_map.json --cov-file x3_out/b1_c11/.coverage
+          python tools/mutation_sweep.py --build-cov-map x3_out/b1_c11/cov_map.json --cov-file x3_out/b1_c11/.coverage \
+            --module src/sclass/product/gate.py \
+            --module src/sclass/product/gate_cache.py \
+            --module src/sclass/product/gate_evaluator.py \
+            --module src/sclass/product/registry.py \
+            --module src/sclass/product/registry_adapters.py \
+            --module src/sclass/product/registry_single_dict_keys.py \
+            --module src/sclass/guidance/zero_digest_guard.py \
+            --module src/sclass/reference_impl/gate.py \
+            --module src/sclass/product/f4_lane_selection.py
           python tools/c11_coverage_report.py --coverage-json x3_out/b1_c11/coverage.json --out-csv x3_out/b1_c11/uncovered_branches.csv --out-summary x3_out/b1_c11/c11_summary.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
@@ -319,17 +328,31 @@ jobs:
       matrix:
         include:
           - group: gate_and_cache
-            args: "--module src/sclass/product/gate.py --module src/sclass/product/gate_cache.py --module src/sclass/product/gate_evaluator.py --timeout 180 --workers 4"
+            args: "--module src/sclass/product/gate.py --module src/sclass/product/gate_cache.py --module src/sclass/product/gate_evaluator.py --fallback-for-uncovered --timeout 180 --workers 4"
           - group: registry
-            args: "--module src/sclass/product/registry.py --timeout 180 --workers 4"
-          - group: registry_adapters
-            args: "--module src/sclass/product/registry_adapters.py --timeout 180 --workers 4"
+            args: "--module src/sclass/product/registry.py --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s0
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 0 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s1
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 1 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s2
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 2 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s3
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 3 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s4
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 4 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s5
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 5 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s6
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 6 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
+          - group: registry_adapters_s7
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 7 --mutant-shard-count 8 --fallback-for-uncovered --timeout 180 --workers 4"
           - group: registry_keys
             args: "--module src/sclass/product/registry_single_dict_keys.py --use-import-fallback --timeout 180 --workers 4"
           - group: zero_digest_and_ref_gate
-            args: "--module src/sclass/guidance/zero_digest_guard.py --module src/sclass/reference_impl/gate.py --timeout 180 --workers 4"
+            args: "--module src/sclass/guidance/zero_digest_guard.py --module src/sclass/reference_impl/gate.py --fallback-for-uncovered --timeout 180 --workers 4"
           - group: f4_lane_selection
-            args: "--module src/sclass/product/f4_lane_selection.py --timeout 180 --workers 4"
+            args: "--module src/sclass/product/f4_lane_selection.py --fallback-for-uncovered --timeout 180 --workers 4"
     env:
       SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
     steps:

@@ -84,3 +84,14 @@ def test_classify_mutated_run_rejects_non_failure_exit_codes() -> None:
     assert rhm.classify_mutated_run(1, 0, 0, 0) == "INVALID"
     assert rhm.classify_mutated_run(1, 3, 0, 1) == "INVALID"
     assert rhm.classify_mutated_run(0, 0, 0, 0) == "INVALID"
+
+
+def test_parse_pytest_counts_ignores_error_text_in_assertion_output() -> None:
+    """Assertion lines containing '1 error' must not corrupt summary counts into INVALID."""
+    noisy = (
+        "FAILED tests/block5/test_zero_digest_guard.py::test_x - AssertionError: got 1 error and 2 passed\n"
+        "1 failed, 1 passed in 0.42s\n"
+    )
+    passed, failed, errors = rhm._parse_pytest_counts(noisy)
+    assert (passed, failed, errors) == (1, 1, 0)
+    assert rhm.classify_mutated_run(1, passed, failed, errors) == "KILLED"

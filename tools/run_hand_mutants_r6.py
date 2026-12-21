@@ -183,10 +183,23 @@ _RE_ERRORS = re.compile(r"(\d+)\s+errors?\b")
 
 
 def _parse_pytest_counts(output: str) -> Tuple[int, int, int]:
-    """Extract (passed, failed, errors) counts from pytest -q output."""
-    passed_m = _RE_PASSED.search(output)
-    failed_m = _RE_FAILED.search(output)
-    errors_m = _RE_ERRORS.search(output)
+    """Extract (passed, failed, errors) counts from the pytest summary line."""
+    # Prefer the final pytest summary line so assertion messages like "0 errors" cannot corrupt counts.
+    summary = ""
+    for line in reversed(output.splitlines()):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if (
+            (_RE_PASSED.search(stripped) or _RE_FAILED.search(stripped) or _RE_ERRORS.search(stripped))
+            and re.search(r"\bin\s+\d+(?:\.\d+)?s\b", stripped)
+        ):
+            summary = stripped
+            break
+    target = summary or output
+    passed_m = _RE_PASSED.search(target)
+    failed_m = _RE_FAILED.search(target)
+    errors_m = _RE_ERRORS.search(target)
     passed = int(passed_m.group(1)) if passed_m else 0
     failed = int(failed_m.group(1)) if failed_m else 0
     errors = int(errors_m.group(1)) if errors_m else 0
