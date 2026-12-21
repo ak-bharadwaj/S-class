@@ -198,6 +198,8 @@ def test_erun3_on_spawn_exception_kills_and_reaps_child(tmp_path: pathlib.Path) 
     pid = seen[0]
     assert elapsed < 10.0, f"on_spawn exception waited instead of killing child ({elapsed:.2f}s)"
     assert R.SubprocessWorker._is_pid_confirmed_absent(pid), f"Orphan child PID {pid} survived on_spawn exception"
+    # Must be REAPED (no unreaped zombie left behind in /proc/<pid>/stat — kills X4-RM01 even under cgroup.kill)
+    assert not pathlib.Path(f"/proc/{pid}/stat").exists(), f"Child PID {pid} left as unreaped zombie after on_spawn exception"
     assert pid not in boundary._active_pids
 
 

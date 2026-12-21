@@ -221,7 +221,7 @@ To use S-Class as an autonomous Senior Staff co-pilot in **VS Code**, **Cursor**
 | Windows / macOS hosts | NOT CI-TESTED | Out of scope for current CI matrix; host-specific runs are ENV only |
 | Frozen kernel (`00-SPEC/`, `10-CONFORMANCE/`, `20-RUNTIME/`) | HASH-CHECKED | Diff-bound errata (`E-SEM-1`, `E-SEM-2`, `E-SEM-3`, `E-SM-1`, `E-RUN-1`, `E-RUN-2`, `E-RUN-3`) enforced by `gate_frozen_diff.py` and `tests/guards/` |
 | Registry signing keys (`governance/REGISTRY-TRUSTED-KEYS.json`) | EMPTY (FAIL-CLOSED) | Owner key custody pending (`OWNER-DECISION I`); `product/qualification/qualified_adapters.json` ships `{}` |
-| Root `LICENSE` / `NOTICE` files | PRESENT (`DEBT-01` FIXED) | Unmodified Apache-2.0 `LICENSE` + PyPI-verified `NOTICE` (`Copyright 2026 the S-Class authors`; flagged `certifi`/`hypothesis` MPL-2.0, `yattag` LGPL) |
+| Root `LICENSE` / `NOTICE` files | PRESENT (`DEBT-01` FIXED) | Unmodified Apache-2.0 `LICENSE` + PyPI-metadata `NOTICE` (`Copyright 2026 the S-Class authors`; flagged `certifi`/`hypothesis` MPL-2.0, `yattag` LGPL) |
 | `requirements-audit.txt` (`filelock==4.7.0`) | CLEAN (`MF-07` FIXED) | 0 OSV advisories across all lockfiles under `requires-python >=3.11` (Python 3.10 dropped per Decision D1) |
 
 ---
