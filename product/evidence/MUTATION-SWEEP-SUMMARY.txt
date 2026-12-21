@@ -70,3 +70,15 @@ src/sclass/qualification/sandbox_runner.py              |  509 |  228 |  147 |  
 src/sclass/qualification/trust_keys.py                  |  135 |   81 |    2 |   28 |  24 |    0
 ------------------------------------------------------------------------------------------------
 TOTAL                                                   | 20362 | 10842 | 5515 | 3366 | 629 |   10
+
+# X3-B1 Core Gates/Registry Overlay (2026-12-21, runs 50762345676 + 50784980118)
+# Total rows after overlay: 20526 across 61 modules (added reference_impl/gate.py)
+B1_OVERLAY | src/sclass/product/gate.py                       | total=  77 | killed=  77 | survived=  0 | uncovered= 0 | timeout= 0 | invalid= 0
+B1_OVERLAY | src/sclass/product/gate_cache.py                 | total= 198 | killed= 196 | survived=  2 | uncovered= 0 | timeout= 0 | invalid= 0
+B1_OVERLAY | src/sclass/product/gate_evaluator.py             | total= 275 | killed= 268 | survived=  7 | uncovered= 0 | timeout= 0 | invalid= 0
+B1_OVERLAY | src/sclass/product/registry.py                   | total= 379 | killed= 338 | survived= 26 | uncovered= 0 | timeout= 0 | invalid=15
+B1_OVERLAY | src/sclass/product/registry_adapters.py          | total=1580 | killed=1441 | survived=139 | uncovered= 0 | timeout= 0 | invalid= 0
+B1_OVERLAY | src/sclass/product/registry_single_dict_keys.py  | total= 447 | killed= 447 | survived=  0 | uncovered= 0 | timeout= 0 | invalid= 0
+B1_OVERLAY | src/sclass/guidance/zero_digest_guard.py         | total= 105 | killed=  75 | survived= 30 | uncovered= 0 | timeout= 0 | invalid= 0
+B1_OVERLAY | src/sclass/reference_impl/gate.py                | total=  98 | killed=  98 | survived=  0 | uncovered= 0 | timeout= 0 | invalid= 0
+B1_OVERLAY | src/sclass/product/f4_lane_selection.py          | total= 485 | killed= 462 | survived= 23 | uncovered= 0 | timeout= 0 | invalid= 0

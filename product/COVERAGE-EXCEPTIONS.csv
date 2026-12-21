@@ -110,7 +110,7 @@ src/sclass/guidance/wire_producers.py,114,115,OPEN-FOLLOWUP,Uncovered branch rec
 src/sclass/guidance/wire_producers.py,121,122,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/guidance/zero_digest_guard.py,135,136,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_zero_digest_guard_missing_root_and_allowlist_violations
 src/sclass/guidance/zero_digest_guard.py,168,169,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_zero_digest_guard_missing_root_and_allowlist_violations
-src/sclass/guidance/zero_digest_guard.py,180,181,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/guidance/zero_digest_guard.py,180,181,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/integrations/opentelemetry_bridge.py,29,31,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/integrations/opentelemetry_bridge.py,31,32,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/integrations/opentelemetry_bridge.py,31,34,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -291,41 +291,41 @@ src/sclass/product/enforcement_workspace_gate.py,276,280,OPEN-FOLLOWUP,Uncovered
 src/sclass/product/enforcement_workspace_gate.py,311,312,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/execution_flow_testinput.py,90,105,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/execution_flow_testinput.py,329,330,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,54,56,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,56,57,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,56,58,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,61,62,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,61,63,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,63,64,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,63,65,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,68,69,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,68,70,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,70,71,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,70,72,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,75,76,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,75,77,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,77,78,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,77,79,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,191,192,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,209,210,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,213,214,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,217,218,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,221,222,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,224,225,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,233,234,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,237,238,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,241,245,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,249,253,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,250,251,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,282,283,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,283,282,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,283,284,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,305,306,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,329,330,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,336,366,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,338,339,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,397,398,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f4_lane_selection.py,413,414,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/f4_lane_selection.py,54,56,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,56,57,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,56,58,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,61,62,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,61,63,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,63,64,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,63,65,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,68,69,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,68,70,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,70,71,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,70,72,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,75,76,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,75,77,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,77,78,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,77,79,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,191,192,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,209,210,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,213,214,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,217,218,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,221,222,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,224,225,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,233,234,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,237,238,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,241,245,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,249,253,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,250,251,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,282,283,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,283,282,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,283,284,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,305,306,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,329,330,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,336,366,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,338,339,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,397,398,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/f4_lane_selection.py,413,414,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/f8_step_pack.py,102,103,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/f8_step_pack.py,178,179,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/f8_step_pack.py,214,215,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -639,54 +639,54 @@ src/sclass/product/registry.py,198,199,FIXED-IN-X3-BRANCH,Covered by tests/remed
 src/sclass/product/registry.py,207,208,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
 src/sclass/product/registry.py,210,207,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
 src/sclass/product/registry.py,210,211,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
-src/sclass/product/registry.py,286,287,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry.py,312,313,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry.py,356,360,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry.py,364,367,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry.py,375,376,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry.py,384,385,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry.py,392,393,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/registry.py,286,287,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry.py,312,313,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry.py,356,360,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry.py,364,367,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry.py,375,376,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry.py,384,385,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry.py,392,393,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry.py,411,412,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
-src/sclass/product/registry.py,423,424,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry.py,430,431,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/registry.py,423,424,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry.py,430,431,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry.py,467,468,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
 src/sclass/product/registry.py,471,472,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
-src/sclass/product/registry_adapters.py,99,100,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,220,225,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,229,232,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,405,406,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,442,445,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,450,451,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,596,600,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,630,634,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,635,636,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,635,639,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,673,674,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,688,689,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,718,719,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,748,755,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,799,800,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,825,830,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,861,862,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,865,866,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,872,873,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,889,890,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,918,927,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,920,921,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,937,938,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,945,946,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1141,1142,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1168,1169,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1170,1171,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1209,1210,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1234,1235,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1296,1297,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1308,1309,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1316,1317,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1328,1344,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1346,1347,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1363,1364,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,1399,1400,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/registry_adapters.py,99,100,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,220,225,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,229,232,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,405,406,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,442,445,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f1_001..005 (L468,485,491,497,503) only ever pass PD-F1-001..005 into _eval_f1_must; the final elif must_id == 'PD-F1-005' false branch is unreachable via the public API."
+src/sclass/product/registry_adapters.py,450,451,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,596,600,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f3_001..002 (L616,622) only ever pass PD-F3-001/002 into _eval_f3_claim_must, and both keys are in _F3_DISCRIMINATORS; the false branch is unreachable via the public API."
+src/sclass/product/registry_adapters.py,630,634,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,635,636,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,635,639,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,673,674,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,688,689,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,718,719,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,748,755,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,799,800,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,825,830,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,861,862,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,865,866,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,872,873,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,889,890,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,918,927,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,920,921,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,937,938,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,945,946,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1141,1142,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1168,1169,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1170,1171,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1209,1210,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1234,1235,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1296,1297,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1308,1309,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1316,1317,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1328,1344,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1346,1347,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1363,1364,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1399,1400,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/replay.py,39,40,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/replay.py,140,141,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/replay.py,151,160,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -998,19 +998,19 @@ src/sclass/reference_impl/gate.py,96,97,FIXED-IN-X3-BRANCH,Covered by tests/reme
 src/sclass/reference_impl/gate.py,96,98,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,99,100,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,99,101,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
-src/sclass/reference_impl/gate.py,101,102,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/reference_impl/gate.py,101,103,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/reference_impl/gate.py,101,102,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/reference_impl/gate.py,101,103,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/reference_impl/gate.py,104,105,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,106,107,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,106,108,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
-src/sclass/reference_impl/gate.py,108,109,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/reference_impl/gate.py,108,110,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/reference_impl/gate.py,108,109,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/reference_impl/gate.py,108,110,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/reference_impl/gate.py,114,115,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,119,120,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,122,123,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,128,131,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
-src/sclass/reference_impl/gate.py,142,145,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/reference_impl/gate.py,175,178,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/reference_impl/gate.py,142,145,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/reference_impl/gate.py,175,178,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/reference_impl/handoff.py,37,38,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/reference_impl/handoff.py,42,43,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/reference_impl/handoff.py,56,57,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -1229,3 +1229,8 @@ src/sclass/workspace/worktrees.py,150,151,OPEN-FOLLOWUP,Uncovered branch recorde
 src/sclass/workspace/worktrees.py,152,153,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/workspace/worktrees.py,152,160,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/workspace/worktrees.py,172,-164,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/registry_adapters.py,766,773,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f4_001..005 (L783,789,795,801,807) only ever pass PD-F4-001..005 into _eval_f4_must; the final elif must_id == 'PD-F4-005' false branch is unreachable via the public API."
+src/sclass/product/registry_adapters.py,936,945,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f5_001..005 (L992,998,1004,1010,1016) only ever pass PD-F5-001..005 into _eval_f5_must; the final elif must_id == 'PD-F5-005' false branch is unreachable via the public API."
+src/sclass/product/registry_adapters.py,955,956,PROVEN-UNREACHABLE,"PD-F5-001 (L878), PD-F5-002 (L882), PD-F5-004 (L906), and PD-F5-005 (L937) reject budget_exhausted before L955; PD-F5-003 (L899) rejects non-bool budget_exhausted before L955. L956 is unreachable."
+src/sclass/product/registry_adapters.py,1334,1335,PROVEN-UNREACHABLE,_require_mapping rejects empty dicts and L1332 rejects any key != 'envelope' for PD-F9-002; thus 'envelope' not in evidence at L1334-1335 is mathematically unreachable.
+src/sclass/product/registry_adapters.py,1346,1362,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_ch5_005 (L263) and evaluate_pd_f9_001..004 (L1389,1395,1401,1407) only pass those 5 IDs into _eval_f9_must; the final elif must_id == 'PD-F9-004' false branch is unreachable via the public API."
