@@ -133,7 +133,7 @@ INDEPENDENCE_FLOOR_TABLE: Dict[str, str] = {
 
 
 def _parse_depth_value(val: Any) -> int:
-    """Parse a depth level (DepthLevel/Enum or 'D0'..'D5'/digit str) fail-closed."""
+    """Parse a depth level (DepthLevel/Enum or 'D0'..'D5'/digit str '0'..'5') fail-closed."""
     if isinstance(val, enum.Enum):
         val = val.value
     if isinstance(val, bool):
@@ -143,9 +143,14 @@ def _parse_depth_value(val: Any) -> int:
     if isinstance(val, str):
         s = val.strip().upper()
         if s.startswith("D") and s[1:].isdigit():
-            return int(s[1:])
-        if s.isdigit():
-            return int(s)
+            n = int(s[1:])
+        elif s.isdigit():
+            n = int(s)
+        else:
+            raise ValueError(f"Invalid depth value: {val!r}")
+        if not (0 <= n <= 5):
+            raise ValueError(f"Invalid depth value (out of range D0..D5): {val!r}")
+        return n
     raise ValueError(f"Invalid depth value: {val!r}")
 
 

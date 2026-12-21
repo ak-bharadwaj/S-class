@@ -14,7 +14,7 @@ from typing import Tuple
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 COPY_DIRS = ("src", "tests", "tools", "10-CONFORMANCE", "20-RUNTIME", "product", "governance", "docs")
-EXPECTED_REVERT_MUTANTS = 11
+EXPECTED_REVERT_MUTANTS = 12
 
 
 @dataclass(frozen=True)
@@ -191,6 +191,21 @@ MUTANTS: Tuple[RevertMutant, ...] = (
         "        return",
         "tests/remediation/test_x1_kernel_erun2_esem3.py::test_erun2_cancel_during_launch_kills_process_and_confirms_absence",
         "Mark _cancelled_requests confirmed after signal without polling OS absence (E-RUN-2)",
+    ),
+    RevertMutant(
+        "X4-RM01",
+        "20-RUNTIME/sclass_runtime_v6_0_1.py",
+        "                if on_spawn is not None:\n"
+        "                    try:\n"
+        "                        on_spawn(proc.pid, process_start_time_ns)\n"
+        "                    except BaseException:\n"
+        "                        _kill_group(proc.pid, process_start_time_ns)\n"
+        "                        _reap_popen_child(proc)\n"
+        "                        raise",
+        "                if on_spawn is not None:\n"
+        "                    on_spawn(proc.pid, process_start_time_ns)",
+        "tests/remediation/test_x4_midrun_cancel.py::test_erun3_on_spawn_exception_kills_and_reaps_child",
+        "Drop try/except kill+reap around on_spawn in LinuxExecutionBoundary._run_from_gate (E-RUN-3)",
     ),
 )
 

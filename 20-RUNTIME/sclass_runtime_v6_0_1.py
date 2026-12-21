@@ -44,7 +44,7 @@ import inspect
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Optional, Sequence, Mapping, Any
+from typing import Optional, Sequence, Mapping, Any, Callable
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey, Ed25519PrivateKey
 from cryptography.hazmat.primitives import serialization
@@ -2204,7 +2204,7 @@ class LinuxExecutionBoundary:
                     queue.append(child)
         return tuple(sorted(rows, key=lambda x: (x.pid, x.start_time_ns)))
 
-    def _run_from_gate(self, capability: object, argv: Sequence[str], *, allow_write: bool=False, allow_network: bool=False, env: Optional[Mapping[str,str]]=None, timeout_ms: int=30_000, max_output_bytes: int=1_000_000, budget: Optional[ResourceBudget]=None, expected_executable_digest: Optional[Digest]=None, write_paths: Sequence[str] = (), filesystem_accesses: Sequence[Any] = ()) -> BoundaryRunResult:
+    def _run_from_gate(self, capability: object, argv: Sequence[str], *, allow_write: bool=False, allow_network: bool=False, env: Optional[Mapping[str,str]]=None, timeout_ms: int=30_000, max_output_bytes: int=1_000_000, budget: Optional[ResourceBudget]=None, expected_executable_digest: Optional[Digest]=None, write_paths: Sequence[str] = (), filesystem_accesses: Sequence[Any] = (), on_spawn: Optional[Callable[[int, int], None]] = None) -> BoundaryRunResult:
         if capability is not self._gate_capability:
             raise PermissionError("OS execution is callable only through ExecutionGate")
         if timeout_ms < 1 or max_output_bytes < 1: raise ValueError("invalid execution limits")
@@ -2378,6 +2378,13 @@ class LinuxExecutionBoundary:
                         self._active_pids.discard(proc.pid)
                         _reap_popen_child(proc)
                         raise BoundaryUnavailable(f"failed to attach process {proc.pid} to cgroup: {exc}") from exc
+                if on_spawn is not None:
+                    try:
+                        on_spawn(proc.pid, process_start_time_ns)
+                    except BaseException:
+                        _kill_group(proc.pid, process_start_time_ns)
+                        _reap_popen_child(proc)
+                        raise
                 # Seed the lineage with the independently checked leader identity; very short-lived processes may exit before /proc polling.
                 observed_lineage=(ProcessLineageEntry(proc.pid,process_start_time_ns,exe_digest,argv_digest),)
                 observed_lineage=tuple({(x.pid,x.start_time_ns):x for x in observed_lineage+_snapshot_tree(proc.pid)}.values())
@@ -3180,6 +3187,10 @@ class SubprocessWorker(WorkerContract):
             raise ValueError("argv must be provided or derived")
         if request.request_id in self._cancelled_requests or request.request_id in self._cancel_requested:
             raise PermissionError("execution request was cancelled")
+        def _on_spawn(pid: int, start_ns: int) -> None:
+            self._running_pids[request.request_id] = (pid, start_ns)
+            if request.request_id in self._cancel_requested:
+                self._kill_and_confirm(request.request_id, (pid, start_ns))
         result = self._boundary._run_from_gate(
             _gate_capability,
             argv,
@@ -3192,6 +3203,7 @@ class SubprocessWorker(WorkerContract):
             expected_executable_digest=request.execution_lease.executable_identity.digest,
             write_paths=write_paths,
             filesystem_accesses=filesystem_accesses,
+            on_spawn=_on_spawn,
         )
         self._last_result = result
         if result.process_id and result.process_start_time_ns:

@@ -98,7 +98,7 @@ def test_pd_f4_006_rejects_claimed_d0_when_floor_d2_and_profile_d3() -> None:
     assert honest_enum.explain["independence_floor"] == honest_str.explain["independence_floor"]
 
 
-@pytest.mark.parametrize("bad_val", [True, False, -1, "D-1", "NON_EXISTENT", "INVALID", "", "   ", None, 1.5, []])
+@pytest.mark.parametrize("bad_val", [True, False, -1, "D-1", "D6", "D99", "6", "99", "NON_EXISTENT", "INVALID", "", "   ", None, 1.5, []])
 def test_depth_helpers_fail_closed_on_bool_and_unparseable_values(bad_val: object) -> None:
     """Reject booleans, negative ints, and unparseable values fail-closed (never silent 0)."""
     with pytest.raises(ValueError, match="Invalid depth value"):
