@@ -178,8 +178,22 @@ def test_erun3_on_spawn_exception_kills_and_reaps_child(tmp_path: pathlib.Path) 
         assert seen[0] not in boundary._active_pids
         return
 
-    boundary = R.LinuxExecutionBoundary(tmp_path)
     seen = []
+    alive_at_cgroup_remove: list[bool] = []
+    zombie_at_cgroup_remove: list[bool] = []
+
+    class _ObservedBoundary(R.LinuxExecutionBoundary):
+        @staticmethod
+        def _remove_cgroup(group):
+            # Verify try/except BaseException killed & reaped proc BEFORE finally:_remove_cgroup ran
+            # (proves on_spawn exception safety does not rely on cgroup.kill; kills X4-RM01 deterministically).
+            if seen:
+                p = seen[0]
+                alive_at_cgroup_remove.append(not R.SubprocessWorker._is_pid_confirmed_absent(p))
+                zombie_at_cgroup_remove.append(pathlib.Path(f"/proc/{p}/stat").exists())
+            R.LinuxExecutionBoundary._remove_cgroup(group)
+
+    boundary = _ObservedBoundary(tmp_path)
 
     def _boom(pid: int, start_ns: int) -> None:
         seen.append(pid)
@@ -197,8 +211,9 @@ def test_erun3_on_spawn_exception_kills_and_reaps_child(tmp_path: pathlib.Path) 
     assert len(seen) == 1 and seen[0] > 0
     pid = seen[0]
     assert elapsed < 10.0, f"on_spawn exception waited instead of killing child ({elapsed:.2f}s)"
+    assert alive_at_cgroup_remove == [False], f"Child PID {pid} was still alive when _remove_cgroup entered (on_spawn guard missing)"
+    assert zombie_at_cgroup_remove == [False], f"Child PID {pid} was not yet reaped when _remove_cgroup entered"
     assert R.SubprocessWorker._is_pid_confirmed_absent(pid), f"Orphan child PID {pid} survived on_spawn exception"
-    # Must be REAPED (no unreaped zombie left behind in /proc/<pid>/stat — kills X4-RM01 even under cgroup.kill)
     assert not pathlib.Path(f"/proc/{pid}/stat").exists(), f"Child PID {pid} left as unreaped zombie after on_spawn exception"
     assert pid not in boundary._active_pids
 
