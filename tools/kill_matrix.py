@@ -516,17 +516,27 @@ def _run_stage_until_sigkill(db_path: pathlib.Path, ws_dir: pathlib.Path, stage:
         pid_file = stage_dir / "worker_pid.txt"
 
         def _killer() -> None:
-            deadline = time.monotonic() + 2.0
+            deadline = time.monotonic() + 10.0
             while time.monotonic() < deadline:
-                time.sleep(0.05)
-                if b._active_pids:
-                    pid_file.write_text(str(sorted(b._active_pids)[0]), encoding="utf-8")
+                time.sleep(0.01)
+                pids = sorted(list(b._active_pids))
+                if pids:
+                    tmp_pid = pid_file.with_suffix(".txt.tmp")
+                    with tmp_pid.open("w", encoding="utf-8") as fh:
+                        fh.write(str(pids[0]))
+                        fh.flush()
+                        os.fsync(fh.fileno())
+                    os.replace(tmp_pid, pid_file)
                     sigkill_now()
             sigkill_now()
 
         t = threading.Thread(target=_killer, daemon=True)
         t.start()
-        b._run_from_gate(b._gate_capability, [sys.executable, "-c", "import time; time.sleep(5)"], budget=amt, timeout_ms=5000)
+        # Use a 30s execution budget strictly for the unkilled child (does not alter canonical `amt`
+        # or state digest; K4 SIGKILLs before K5). An unkilled worker therefore remains alive well
+        # past the 10s teardown observation deadline in _observe_liveness.
+        k4_budget = S.replace(amt, wall_time_ms=30_000)
+        b._run_from_gate(b._gate_capability, [sys.executable, "-c", "import time; time.sleep(30)"], budget=k4_budget, timeout_ms=30_000)
         sigkill_now()
 
     rres = b._run_from_gate(b._gate_capability, [sys.executable, "-c", "print('km-stage-ok')"], budget=amt)
@@ -609,7 +619,7 @@ def _observe_liveness(stage_dir: pathlib.Path, replayed_state: S.EngineeringStat
     pid_file = stage_dir / "worker_pid.txt"
     if pid_file.exists():
         pid = int(pid_file.read_text(encoding="utf-8").strip())
-        deadline = time.monotonic() + 1.0
+        deadline = time.monotonic() + 10.0
         while True:
             try:
                 os.kill(pid, 0)
@@ -617,20 +627,19 @@ def _observe_liveness(stage_dir: pathlib.Path, replayed_state: S.EngineeringStat
                 return "SPAWNED_KILLED_ESRCH"
             except OSError as exc:
                 return "SPAWNED_KILLED_ESRCH" if exc.errno == errno.ESRCH else f"SPAWNED_ERR({exc.errno})"
-            # Bounded wait for kernel --die-with-parent teardown / PID-1 zombie reap
-            # (an unkilled K4 worker sleeps 5000ms).
+            # Bounded wait (10s, vs 30s unkilled child lifetime) for kernel --die-with-parent
+            # teardown, namespace unmount, and PID-1 zombie reap under loaded CI runners.
             proc_stat = pathlib.Path(f"/proc/{pid}/stat")
-            if proc_stat.exists():
-                try:
-                    stat_text = proc_stat.read_text(encoding="utf-8", errors="replace")
-                    rparen = stat_text.rfind(")")
-                    if rparen != -1 and stat_text[rparen + 2 : rparen + 3] in ("Z", "X", "x"):
-                        return "SPAWNED_KILLED_ESRCH"
-                except OSError:
+            try:
+                stat_text = proc_stat.read_text(encoding="utf-8", errors="replace")
+                rparen = stat_text.rfind(")")
+                if rparen != -1 and stat_text[rparen + 2 : rparen + 3] in ("Z", "X", "x"):
                     return "SPAWNED_KILLED_ESRCH"
+            except (FileNotFoundError, ProcessLookupError, OSError):
+                return "SPAWNED_KILLED_ESRCH"
             if time.monotonic() >= deadline:
                 return f"SPAWNED_STILL_ALIVE({pid})"
-            time.sleep(0.01)
+            time.sleep(0.02)
     if (stage_dir / "boundary_ctx.json").exists():
         return "BOUNDARY_ENTERED_NO_PID"
     return "NOT_SPAWNED"
