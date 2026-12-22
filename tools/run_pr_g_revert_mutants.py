@@ -14,7 +14,7 @@ from typing import Tuple
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 COPY_DIRS = ("src", "tests", "tools", "10-CONFORMANCE", "20-RUNTIME", "product", "governance", "docs")
-EXPECTED_REVERT_MUTANTS = 12
+EXPECTED_REVERT_MUTANTS = 15
 
 
 @dataclass(frozen=True)
@@ -206,6 +206,39 @@ MUTANTS: Tuple[RevertMutant, ...] = (
         "                    on_spawn(proc.pid, process_start_time_ns)",
         "tests/remediation/test_x4_midrun_cancel.py::test_erun3_on_spawn_exception_kills_and_reaps_child",
         "Drop try/except kill+reap around on_spawn in LinuxExecutionBoundary._run_from_gate (E-RUN-3)",
+    ),
+    RevertMutant(
+        "X3F2-RM01",
+        "src/sclass/product/registry_adapters.py",
+        "        if kernel_err_reason is not None or res.combined != \"SATISFIED\":",
+        "        if False:",
+        "tests/remediation/test_x3_f2_pd_f5_005_and_parity.py::test_f5_t5a_t5b_t5c_through_registry_evaluate",
+        "Return res.product_gate unconditionally in PD-F5-005 (discard kernel composition result)",
+    ),
+    RevertMutant(
+        "X3F2-RM02",
+        "src/sclass/product/registry_adapters.py",
+        "        has_kd = \"kernel_decision\" in evidence",
+        "        has_kd = False",
+        "tests/remediation/test_x3_f2_pd_f5_005_and_parity.py::test_pd_f5_005_both_keys_agreement_disagreement_and_missing_both",
+        "Ignore kernel_decision key when checking PD-F5-005 agreement/readability",
+    ),
+    RevertMutant(
+        "X3F2-RM03",
+        "src/sclass/product/gate_evaluator.py",
+        "    if type(value) is str:\n"
+        "        if value in _KERNEL_ALLOW_STRINGS:\n"
+        "            return \"ALLOW\"\n"
+        "        if value in _KERNEL_DENY_STRINGS:\n"
+        "            return \"DENY\"",
+        "    if type(value) is str:\n"
+        "        up = value.upper()\n"
+        "        if up in _KERNEL_ALLOW_STRINGS:\n"
+        "            return \"ALLOW\"\n"
+        "        if up in _KERNEL_DENY_STRINGS:\n"
+        "            return \"DENY\"",
+        "tests/remediation/test_x3_f2_pd_f5_005_and_parity.py::test_pd_f5_005_rejects_every_non_allow_value_and_subclass",
+        "Accept lowercase kernel decision strings via value.upper() in _classify_kernel_value",
     ),
 )
 

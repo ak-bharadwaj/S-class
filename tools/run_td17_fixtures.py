@@ -181,7 +181,6 @@ _EXACT_GATE_TOKEN_RE = re.compile(
 
 _TRANSLATED_PROSE_MUSTS = frozenset({
     "PD-CH5-005",
-    "PD-F5-005",
     "PD-F6-006",
     "PD-F2-003",
     "PD-F2-004",
@@ -197,8 +196,6 @@ def _extract_48_expected(must_id: str, label: str, yd: Mapping[str, Any]) -> Tup
     if must_id in _TRANSLATED_PROSE_MUSTS:
         if must_id == "PD-CH5-005":
             return ("PROSE", str(yd.get("expected_metric", "NOT_APPLICABLE")))
-        if must_id == "PD-F5-005":
-            return ("PROSE", str(yd.get("expected_combined_result", "DENIED")))
         if must_id == "PD-F6-006":
             if label.endswith(":planned"):
                 p = yd.get("planned", {})
@@ -224,6 +221,10 @@ def _extract_48_expected(must_id: str, label: str, yd: Mapping[str, Any]) -> Tup
         eg = yd.get("expected_gate_output")
         if isinstance(eg, Mapping) and eg.get("failures"):
             raw = f"{eg.get('state', 'MISSING')}[{eg['failures'][0]['must_id']}]"
+    elif must_id == "PD-F5-005":
+        if label.endswith(":product_check_under_kernel_deny"):
+            return ("EXACT", "MISSING[PD-F5-005]|combined=DENIED|action_result=BLOCKED")
+        return ("EXACT", "MISSING[PD-F5-005]")
     elif must_id == "PD-F7-005":
         if label.endswith(":reference"):
             raw = yd.get("expected_reference_result")
@@ -665,7 +666,7 @@ def _translate_48_case(
         ]
         return (
             [
-                (f"{fid}:product_check_under_kernel_deny", pl_a, "SATISFIED"),
+                (f"{fid}:product_check_under_kernel_deny", pl_a, "NON_SATISFIED"),
                 (f"{fid}:skill_blocking_conjunction", pl_b, "NON_SATISFIED"),
             ],
             None,
@@ -1196,12 +1197,24 @@ def run_td17_fixtures(
                     actual_code = str(out)
                     sub_mode, exp_code = _extract_48_expected(mid, label, yb["data"])
                     if sub_mode == "EXACT":
-                        matched = (actual_cls == exp_cls) and (actual_code == exp_code)
+                        if "|combined=" in exp_code:
+                            base_exp, rest = exp_code.split("|", 1)
+                            kv = dict(part.split("=", 1) for part in rest.split("|"))
+                            matched = (
+                                actual_code == base_exp
+                                and out.state is GateState.MISSING
+                                and out.must_id == "PD-F5-005"
+                                and all(out.explain.get(k) == v for k, v in kv.items())
+                            )
+                            exp_cls_chk = "NON_SATISFIED"
+                        else:
+                            exp_cls_chk = exp_cls
+                            matched = (actual_cls == exp_cls_chk) and (actual_code == exp_code)
                         if not matched:
                             all_ok = False
                             exact_mismatch_count += 1
                             mismatches.append(
-                                f"{mid}/{label}: expected exact {exp_code!r} ({exp_cls}), got {actual_code!r} ({out.detail})"
+                                f"{mid}/{label}: expected exact {exp_code!r} ({exp_cls_chk}), got {actual_code!r} explain={out.explain!r} ({out.detail})"
                             )
                     else:
                         all_exact = False

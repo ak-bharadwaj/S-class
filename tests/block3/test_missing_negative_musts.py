@@ -860,8 +860,8 @@ def test_negative_pd_f5_004() -> None:
 
 def test_negative_pd_f5_005() -> None:
     # Master L672 / F5-T5c: skill-added SATISFIED check cannot override BLOCKED_ON_HUMAN[PD-F5-005];
-    # also F5-T5a blocking conjunction on skill-added MISSING check -> MISSING[PD-F5-005].
-    pl = dict(_F5_BASE)
+    # also F5-T5b blocking conjunction on skill-added MISSING check -> MISSING[PD-F5-005].
+    pl = dict(_F5_BASE, kernel_execution_gate="ALLOWED")
     pl["checks"] = [{"check_id": "B-1", "must_id": "PD-F5-005", "status": "BLOCKED"}]
     pl["skill_added_checks"] = [{"check_id": "SK-1", "must_id": "PD-F5-005", "status": "SATISFIED"}]
     neg, twin = _twin_pair(pl, "checks", [{"check_id": "B-1", "must_id": "PD-F5-005", "status": "SATISFIED"}])
@@ -869,7 +869,7 @@ def test_negative_pd_f5_005() -> None:
         "PD-F5-005", neg, twin_payload=twin, violated_field="checks",
         expected_reason="BLOCKED_ON_HUMAN[PD-F5-005]", master_line="L672",
     )
-    pl_conj = dict(_F5_BASE)
+    pl_conj = dict(_F5_BASE, kernel_execution_gate="ALLOWED")
     pl_conj["skill_added_checks"] = [{"check_id": "SK-1", "must_id": "PD-F5-005", "status": "MISSING"}]
     conj_out = evaluate("PD-F5-005", pl_conj, authority=test_only_registry_authority())
     assert conj_out.state == GateState.MISSING

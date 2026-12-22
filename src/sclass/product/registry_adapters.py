@@ -39,6 +39,7 @@ from sclass.product.gate_cache import (
 )
 from sclass.product.gate_evaluator import (
     QUALIFIED_EVALUATOR_BOUNDARY as F5_AUTH,
+    _classify_kernel_value,
     evaluate_f5_gate,
 )
 from sclass.product.lifecycle_p6 import (
@@ -983,6 +984,42 @@ def _eval_f5_must(
         skill_added_checks=evidence.get("skill_added_checks"),
         caller_authority=F5_AUTH,
     )
+    if must_id == "PD-F5-005":
+        # Enforce PD-F5-005 (Master L672, L684, F5-T5a/T5b/T5c): kernel decision must be an
+        # explicit closed-set ALLOW; product blocks (MISSING/BLOCKED_ON_HUMAN) always propagate;
+        # unreadable, missing, or conflicting kernel_decision/kernel_execution_gate fails closed.
+        has_kd = "kernel_decision" in evidence
+        has_kg = "kernel_execution_gate" in evidence
+        c_kd = _classify_kernel_value(evidence["kernel_decision"]) if has_kd else None
+        c_kg = _classify_kernel_value(evidence["kernel_execution_gate"]) if has_kg else None
+        kernel_err_reason: Optional[str] = None
+        if has_kd and has_kg:
+            if c_kd is None or c_kg is None:
+                kernel_err_reason = "unreadable_kernel_decision"
+            elif c_kd != c_kg:
+                kernel_err_reason = "conflicting_kernel_decisions"
+        elif has_kd and c_kd is None:
+            kernel_err_reason = "unreadable_kernel_decision"
+        elif has_kg and c_kg is None:
+            kernel_err_reason = "unreadable_kernel_decision"
+        elif not has_kd and not has_kg:
+            kernel_err_reason = "missing_kernel_decision"
+
+        if res.product_gate.state is not GateState.SATISFIED:
+            return res.product_gate
+        if kernel_err_reason is not None or res.combined != "SATISFIED":
+            combined = "MISSING[PD-F5-005]" if kernel_err_reason in ("unreadable_kernel_decision", "conflicting_kernel_decisions", "missing_kernel_decision") else res.combined
+            action_res = "BLOCKED"
+            explain = {"combined": combined, "action_result": action_res}
+            if kernel_err_reason is not None:
+                explain["reason"] = kernel_err_reason
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-F5-005",
+                detail=f"F5 kernel composition blocked: {combined}",
+                failures=["MISSING[PD-F5-005]"],
+                explain=explain,
+            )
     return res.product_gate
 
 
@@ -1451,10 +1488,14 @@ def evaluate_pd_ch2_053(
             must_id="PD-CH2-053",
             detail=res.detail,
         )
+    explain_out: Dict[str, Any] = {}
+    if res.status == "DENIED":
+        explain_out = {"combined": "DENIED", "action_result": "BLOCKED"}
     return GateOutput(
         state=GateState.MISSING,
         must_id="PD-CH2-053",
         detail=res.detail,
         failures=list(res.failures) if res.failures else [f"MISSING[PD-CH2-053]"],
+        explain=explain_out,
     )
 
