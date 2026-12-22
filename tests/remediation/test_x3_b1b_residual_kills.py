@@ -105,6 +105,11 @@ def test_gate_evaluator_immutability_default_and_skill_check_overrides() -> None
     assert res_sk.failures[0].inputs_digest == "CUSTOM-DIGEST"
     assert res_sk.failures[0].must_id == "PD-F5-002"
 
+    # Post-PR #87 (X3-F2): M0063, M0068, M0069 dual kernel decision/gate conflict & closed-set rules
+    assert ge.evaluate_f5_gate(**_BASE_F5, kernel_decision="ALLOW", kernel_execution_gate="DENY", caller_authority=AUTH).combined == "MISSING[PD-F5-005]"
+    assert ge.evaluate_f5_gate(**_BASE_F5, kernel_decision="DENY", kernel_execution_gate="DENY", caller_authority=AUTH).combined == "DENIED"
+    assert ge.evaluate_f5_gate(**_BASE_F5, kernel_decision="MAYBE", kernel_execution_gate="ALLOW", caller_authority=AUTH).combined == "MISSING[PD-F5-005]"
+
 
 # =========================================================================
 # 3. registry.py (constants, frozen dataclasses, defaults, dispatch, map, slots/index)
@@ -343,13 +348,16 @@ def test_ra_cache_helpers_and_uppercase_digest_rejections() -> None:
     non_str_err = GateOutput(state=GateState.MISSING, must_id="PD-CH5-003", explain={"error": 123})
     assert ra._with_explain_detail(non_str_err).detail is None
 
-    # M0025, M0030, M0031: _try_cache_key with absent input_digests (defaults to ()) vs populated pinned_guidance
+    # M0025, M0030, M0031: _try_cache_key with absent input_digests vs distinct input_digests & pinned_guidance
     e1 = dict(_BASE_CACHE_TUPLE)
     e1.pop("input_digests", None)
     k_empty = ra._try_cache_key(e1)
     assert isinstance(k_empty, str) and len(k_empty) == 64
     e2 = dict(e1, pinned_guidance="different-guidance")
     assert ra._try_cache_key(e2) != k_empty
+    k_d1 = ra._try_cache_key(dict(e1, input_digests=[_DIG_1]))
+    k_d2 = ra._try_cache_key(dict(e1, input_digests=[_DIG_2]))
+    assert k_d1 != k_empty and k_d1 != k_d2
 
     # M0054, M0072: uppercase sha256 rejected in cached_entry spec_anchor_digest and input_digests
     r_up_spec = ra.evaluate_pd_ch5_003(
@@ -379,9 +387,9 @@ def test_ra_cache_helpers_and_uppercase_digest_rejections() -> None:
     no_pg.pop("pinned_guidance")
     assert ra._validate_cache_tuple_digests("PD-CH5-003", no_pg) is None
 
-    # M0124: non-mapping cached_entry ignored cleanly -> cache miss
+    # M0124: non-mapping cached_entry ignored cleanly -> cache miss (even when string contains tuple key names)
     r_nonmap = ra.evaluate_pd_ch5_003(
-        {"guidance_binding_checked": True, "evaluation_tuple": _BASE_CACHE_TUPLE, "cached_entry": "bad"},
+        {"guidance_binding_checked": True, "evaluation_tuple": _BASE_CACHE_TUPLE, "cached_entry": "spec_anchor_digest"},
         authority=AUTH,
     )
     assert r_nonmap.state is GateState.MISSING and r_nonmap.must_id == "PD-CH5-003"
@@ -430,8 +438,13 @@ def test_ra_cache_helpers_and_uppercase_digest_rejections() -> None:
         "dependency_index_completeness": "COMPLETE",
         "cached_result_digest": _DIG_2,
     }
-    assert ra.evaluate_pd_ch5_009(dict(base_ch59, declared_key_digests=[_DIG_UPPER]), authority=AUTH).state is GateState.MISSING
-    assert ra.evaluate_pd_ch5_009(dict(base_ch59, lookup_digests=[_DIG_UPPER]), authority=AUTH).state is GateState.MISSING
+    expected_ch59_detail = "declared_key_digests, lookup_digests, cached_result_digest (non-zero lowercase sha256), and dependency_index_completeness required"
+    r_ch59_up1 = ra.evaluate_pd_ch5_009(dict(base_ch59, declared_key_digests=[_DIG_UPPER], lookup_digests=[_DIG_UPPER]), authority=AUTH)
+    assert r_ch59_up1.state is GateState.MISSING and r_ch59_up1.detail == expected_ch59_detail
+    r_ch59_up2 = ra.evaluate_pd_ch5_009(dict(base_ch59, declared_key_digests=[_DIG_UPPER]), authority=AUTH)
+    assert r_ch59_up2.state is GateState.MISSING and r_ch59_up2.detail == expected_ch59_detail
+    r_ch59_up3 = ra.evaluate_pd_ch5_009(dict(base_ch59, lookup_digests=[_DIG_UPPER]), authority=AUTH)
+    assert r_ch59_up3.state is GateState.MISSING and r_ch59_up3.detail == expected_ch59_detail
 
     # M0306: PD-CH5-010 forwards elapsed_ms into explain
     r_ch510 = ra.evaluate_pd_ch5_010(
@@ -450,11 +463,15 @@ def test_ra_cache_helpers_and_uppercase_digest_rejections() -> None:
 
 
 def test_ra_f1_f2_f3_f4_residual_kills() -> None:
-    # M0335, M0410, M0419: PD-F1-001 missing artifact vs non-mapping artifact
+    # M0335, M0410, M0419, M0420: PD-F1-001 missing/non-mapping artifact vs PD-F1-003 without artifact
     r_no_art = ra.evaluate_pd_f1_001({"other": 1}, authority=AUTH)
     assert r_no_art.state is GateState.MISSING and r_no_art.detail == "PD-F1-001 requires artifact Mapping"
+    r_f1_str_art = ra.evaluate_pd_f1_001({"artifact": "not-a-map"}, authority=AUTH)
+    assert r_f1_str_art.state is GateState.MISSING and r_f1_str_art.detail == "PD-F1-001 requires artifact Mapping"
     r_bad_art = ra.evaluate_pd_f1_003({"required_representation": "DDL", "artifact": "not-a-map"}, authority=AUTH)
     assert r_bad_art.state is GateState.MISSING and r_bad_art.detail == "artifact must be a Mapping"
+    r_f1_3_no_art = ra.evaluate_pd_f1_003({"required_representation": "DDL"}, authority=AUTH)
+    assert r_f1_3_no_art.state is GateState.MISSING and r_f1_3_no_art.must_id == "PD-F1-003"
 
     # M0421, M0422, M0423: PD-F1-002 with nested MappingProxyType artifact.artifact is normalized to dict
     r_f1_nested = ra.evaluate_pd_f1_002(
@@ -473,7 +490,20 @@ def test_ra_f1_f2_f3_f4_residual_kills() -> None:
     assert r_f1_nested.must_id is None
     assert r_f1_nested.failures == []
 
-    # M0425, M0429: PD-F1-005 forwards confirmed_artifact and authoritative_approval
+    # M0402, M0405, M0406, M0407, M0425, M0429: PD-F1-005 missing confirmed_artifact, matching, diff, and None proc
+    r_f1_5_no_conf = ra.evaluate_pd_f1_005(
+        {"artifact": {"a": 1}, "structural_diff_procedure": lambda a, b: False},
+        authority=AUTH,
+    )
+    assert r_f1_5_no_conf.state is GateState.MISSING
+    assert r_f1_5_no_conf.must_id == "PD-F1-005"
+    assert r_f1_5_no_conf.detail == "PD-F1-005 requires confirmed_artifact and structural_diff_procedure"
+    r_f1_5_ok = ra.evaluate_pd_f1_005(
+        {"artifact": {"a": 1}, "confirmed_artifact": {"a": 1}, "structural_diff_procedure": lambda a, b: False},
+        authority=AUTH,
+    )
+    assert r_f1_5_ok.state is GateState.SATISFIED
+    assert r_f1_5_ok.must_id is None
     r_f1_5 = ra.evaluate_pd_f1_005(
         {
             "artifact": {"schema": "v2"},
@@ -485,6 +515,20 @@ def test_ra_f1_f2_f3_f4_residual_kills() -> None:
     )
     assert r_f1_5.state is GateState.BLOCKED_ON_HUMAN
     assert r_f1_5.must_id == "PD-F1-005"
+    r_f1_5_none_proc = ra.evaluate_pd_f1_005(
+        {"artifact": {"a": 1}, "confirmed_artifact": {"a": 1}, "structural_diff_procedure": None},
+        authority=AUTH,
+    )
+    assert r_f1_5_none_proc.state is GateState.BLOCKED_ON_HUMAN
+    assert r_f1_5_none_proc.must_id == "PD-F1-005"
+    # M0407: non-callable non-None structural_diff_procedure is rejected as MISSING (not treated as None)
+    r_f1_5_bad_proc = ra.evaluate_pd_f1_005(
+        {"artifact": {"a": 1}, "confirmed_artifact": {"a": 1}, "structural_diff_procedure": "bad"},
+        authority=AUTH,
+    )
+    assert r_f1_5_bad_proc.state is GateState.MISSING
+    assert r_f1_5_bad_proc.must_id == "PD-F1-005"
+    assert r_f1_5_bad_proc.detail == "PD-F1-005 requires confirmed_artifact and structural_diff_procedure"
 
     # M0439, M0441, M0444, M0448, M0449: PD-F1-001 prose-only vs prose+contract
     r_prose = ra.evaluate_pd_f1_001({"artifact": {"prose": "must be fast"}}, authority=AUTH)
@@ -527,9 +571,15 @@ def test_ra_f1_f2_f3_f4_residual_kills() -> None:
     assert r_f2_res.must_id == "PD-F2-007"
     assert r_f2_res.detail == "Unknown or unresolvable reference 'req-1' for 'requirement_ref'"
 
-    # M0541, M0550: PD-F3-001 with non-mapping candidate
+    # M0509: PD-F2-001 without spec returns clean MISSING (no KeyError)
+    r_f2_no_spec = ra.evaluate_pd_f2_001({"grammar_checked": True}, authority=AUTH)
+    assert r_f2_no_spec.state is GateState.MISSING and r_f2_no_spec.must_id == "PD-F2-001"
+
+    # M0541, M0550, M0551: PD-F3-001 with non-mapping candidate vs without candidate
     r_f3_bad_c = ra.evaluate_pd_f3_001({"claim_provenance_check": True, "candidate": "bad"}, authority=AUTH)
     assert r_f3_bad_c.state is GateState.MISSING and r_f3_bad_c.detail == "candidate must be a Mapping"
+    r_f3_no_c = ra.evaluate_pd_f3_001({"claim_provenance_check": True}, authority=AUTH)
+    assert r_f3_no_c.state is GateState.MISSING and r_f3_no_c.must_id == "PD-F3-002"
 
     # M0565, M0567, M0569, M0586: PD-F3-003 structured_a alone, structured_b alone, and prose conflict
     assert ra.evaluate_pd_f3_003({"structured_a": {"k": 1}}, authority=AUTH).detail != "structured_a/structured_b or two representations required"
@@ -558,8 +608,36 @@ def test_ra_f1_f2_f3_f4_residual_kills() -> None:
     assert r_f3_4_bare.state is GateState.BLOCKED_ON_HUMAN
     assert r_f3_4_bare.must_id == "PD-F3-004"
     assert r_f3_4_bare.explain == {"reason": "missing_or_empty_source_provenance"}
+    # M0612, M0617, M0618, M0621: distinct requirement_confirmation payload is selected over outer evidence
+    r_f3_4_nested = ra.evaluate_pd_f3_004(
+        {
+            "canonical_structured_form_digest": _DIG_1,
+            "event_type": "REQUIREMENT_CONFIRMED",
+            "source_provenance": "outer",
+            "requirement_confirmation": {
+                "event_type": "WRONG_NESTED",
+                "source_provenance": "inner",
+            },
+        },
+        authority=AUTH,
+    )
+    assert r_f3_4_nested.state is GateState.BLOCKED_ON_HUMAN
+    assert r_f3_4_nested.must_id == "PD-F3-004"
+    assert r_f3_4_nested.explain == {"reason": "invalid_event_type", "event_type": "WRONG_NESTED"}
+    # When neither confirmation_event nor requirement_confirmation is present, outer evidence is used
+    r_f3_4_outer = ra.evaluate_pd_f3_004(
+        {
+            "canonical_structured_form_digest": _DIG_1,
+            "event_type": "OUTER_WRONG",
+            "source_provenance": "outer",
+        },
+        authority=AUTH,
+    )
+    assert r_f3_4_outer.state is GateState.BLOCKED_ON_HUMAN
+    assert r_f3_4_outer.must_id == "PD-F3-004"
+    assert r_f3_4_outer.explain == {"reason": "invalid_event_type", "event_type": "OUTER_WRONG"}
 
-    # M0627, M0628, M0633, M0637, M0638, M0639: PD-F3-005 conflict, expected_digest only, content Mapping/non-Mapping
+    # M0627, M0628, M0633, M0637, M0638, M0639, M0649: PD-F3-005 conflict, expected_digest only, matching, and non-Mapping
     r_f3_5_conf = ra.evaluate_pd_f3_005(
         {"claimed_content_digest": _DIG_1, "expected_digest": _DIG_2, "content": {"a": 1}},
         authority=AUTH,
@@ -570,16 +648,40 @@ def test_ra_f1_f2_f3_f4_residual_kills() -> None:
     assert r_f3_5_exp.state is GateState.MISSING
     assert r_f3_5_exp.must_id == "PD-F3-005"
     assert r_f3_5_exp.explain["reason"] == "content_digest_mismatch"
+    recomp = r_f3_5_exp.explain["recomputed_content_digest"]
+    r_f3_5_ok = ra.evaluate_pd_f3_005(
+        {"expected_digest": recomp, "claimed_content_digest": recomp, "content": MappingProxyType({"a": 1})},
+        authority=AUTH,
+    )
+    assert r_f3_5_ok.state is GateState.SATISFIED
+    assert r_f3_5_ok.must_id is None
+    assert r_f3_5_ok.explain == {"content_digest": recomp}
     assert r_f3_5_str.state is GateState.MISSING
     assert r_f3_5_str.must_id == "PD-F3-005"
     assert r_f3_5_str.explain == {"reason": "missing_artifact_for_recomputation"}
 
-    # M0795, M0805, M0829, M0830: PD-F4-006 accepts profile_derived_depth and rejects invalid depth with exact prefix
+    # M0795, M0805, M0845: PD-F4-006 accepts profile_derived_depth, string claimed_effective_depth, rejects spoofed .value obj
     r_f4_pdd = ra.evaluate_pd_f4_006(
         {"policy_floor": "D1", "profile_derived_depth": "D3", "claimed_effective_depth": DepthLevel.D3},
         authority=AUTH,
     )
     assert r_f4_pdd.state is GateState.SATISFIED
+    r_f4_str = ra.evaluate_pd_f4_006(
+        {"policy_floor": "D1", "profile_derived_depth": "D3", "claimed_effective_depth": "D3"},
+        authority=AUTH,
+    )
+    assert r_f4_str.state is GateState.SATISFIED
+
+    class _FakeDepth:
+        value = "D3"
+
+    r_f4_spoof = ra.evaluate_pd_f4_006(
+        {"policy_floor": "D1", "profile_derived_depth": "D3", "claimed_effective_depth": _FakeDepth()},
+        authority=AUTH,
+    )
+    assert r_f4_spoof.state is GateState.MISSING
+    assert r_f4_spoof.must_id == "PD-F4-006"
+    assert "!= resolved D3" in (r_f4_spoof.detail or "")
 
 
 @pytest.mark.parametrize(
@@ -628,12 +730,33 @@ def test_ra_f1_f2_f3_f4_residual_kills() -> None:
     ],
 )
 def test_ra_cross_must_forbidden_keys_exact(fn, must_id: str, base: dict, bad_key: str) -> None:
+    _typed_vals = {
+        "timeout_ms": 100,
+        "elapsed_ms": 10,
+        "budget_exhausted": False,
+        "relevant_input_digests": [_DIG_1],
+        "pinned_evaluator_version": "1.0",
+        "skill_added_checks": [],
+        "checks": [{"check_id": "c1", "status": "SATISFIED"}],
+        "kernel_execution_gate": "ALLOW",
+        "kernel_decision": "ALLOW",
+        "item_bytes": {"a": 1},
+        "precedence": ["a"],
+        "byte_budget": 10,
+        "canonical_state_binding": "SB-1",
+        "anchors": ["REQ-1"],
+        "transcript_present": True,
+    }
     ev = dict(base)
-    ev[bad_key] = 1
+    ev[bad_key] = _typed_vals[bad_key]
     out = fn(ev, authority=AUTH)
     assert out.state is GateState.MISSING
     assert out.must_id == must_id
     assert out.failures == [f"MISSING[{must_id}]"]
+    if must_id == "PD-F8-001":
+        assert out.detail == "unexpected non-F8-001 evidence key"
+    else:
+        assert "unexpected cross-MUST" in (out.detail or "") or f"unexpected key '{bad_key}'" in (out.detail or "")
 
 
 def test_ra_f5_f6_f7_f8_f9_ch2_053_residual_kills() -> None:
@@ -651,11 +774,19 @@ def test_ra_f5_f6_f7_f8_f9_ch2_053_residual_kills() -> None:
     r_f5_4_one = ra.evaluate_pd_f5_004({**_BASE_F5, "relevant_input_digests": [_DIG_1]}, authority=AUTH)
     assert r_f5_4_one.state is GateState.SATISFIED
 
-    # M1037, M1084: PD-F5-005 with kernel_decision only; skill_added_checks non-sequence rejected
+    # M1037, M1084, M1094, M1175, M1176: PD-F5-005 kernel_decision only; non-sequence checks/skill_added_checks; conflict & missing
     r_f5_5_kd = ra.evaluate_pd_f5_005({**_BASE_F5, "kernel_decision": "ALLOW"}, authority=AUTH)
     assert r_f5_5_kd.state is GateState.SATISFIED
     r_f5_5_seq = ra.evaluate_pd_f5_005({**_BASE_F5, "kernel_decision": "ALLOW", "skill_added_checks": "bad"}, authority=AUTH)
     assert r_f5_5_seq.state is GateState.MISSING and "skill_added_checks" in (r_f5_5_seq.detail or "")
+    r_f5_5_chk_seq = ra.evaluate_pd_f5_005({**_BASE_F5, "kernel_decision": "ALLOW", "checks": "bad"}, authority=AUTH)
+    assert r_f5_5_chk_seq.state is GateState.MISSING and "checks" in (r_f5_5_chk_seq.detail or "")
+    r_f5_5_conf = ra.evaluate_pd_f5_005({**_BASE_F5, "kernel_decision": "ALLOW", "kernel_execution_gate": "DENY"}, authority=AUTH)
+    assert r_f5_5_conf.state is GateState.MISSING
+    assert r_f5_5_conf.explain == {"combined": "MISSING[PD-F5-005]", "action_result": "BLOCKED", "reason": "conflicting_kernel_decisions"}
+    r_f5_5_miss = ra.evaluate_pd_f5_005({**_BASE_F5, "skill_added_checks": []}, authority=AUTH)
+    assert r_f5_5_miss.state is GateState.MISSING
+    assert r_f5_5_miss.explain == {"combined": "MISSING[PD-F5-005]", "action_result": "BLOCKED", "reason": "missing_kernel_decision"}
 
     # M1070: canonical_state_binding="false" rejected
     r_f5_false = ra.evaluate_pd_f5_001({**_BASE_F5, "canonical_state_binding": "false"}, authority=AUTH)
@@ -678,6 +809,12 @@ def test_ra_f5_f6_f7_f8_f9_ch2_053_residual_kills() -> None:
     assert r_f5_5_keg_deny.state is GateState.MISSING
     assert r_f5_5_keg_deny.must_id == "PD-F5-005"
     assert r_f5_5_keg_deny.explain == {"combined": "DENIED", "action_result": "BLOCKED"}
+
+    # M1219, M1233: PD-F6-001 without spec returns clean MISSING (no KeyError)
+    r_f6_no_spec = ra.evaluate_pd_f6_001({"typed_links_checked": True}, authority=AUTH)
+    assert r_f6_no_spec.state is GateState.MISSING
+    assert r_f6_no_spec.must_id == "PD-F6-001"
+    assert r_f6_no_spec.detail == "SourceRefResolver must be caller-injected; candidate-embedded resolvers are rejected"
 
     # M1144, M1158: PD-F6-001 without spec; with spec + mode="planned"
     assert ra.evaluate_pd_f6_001({"requirement_id": "R1"}, authority=AUTH).state is GateState.MISSING
@@ -711,24 +848,25 @@ def test_ra_f5_f6_f7_f8_f9_ch2_053_residual_kills() -> None:
     )
     assert r_f8_3.state is GateState.MISSING and r_f8_3.detail == "transcript_present boolean required"
 
-    # M1364, M1366: PD-F8-004 compiled digest mismatch detail + satisfied explain key
+    # M1439, M1441: PD-F8-004 compiled digest mismatch detail + satisfied explain key (unconditional)
     pack_args = {
-        "canonical_state_binding": "SB-1",
-        "anchors": ["REQ-1"],
-        "role": "verifier",
         "phase": "P5",
-        "items": ["a"],
+        "task_ref": "t1",
+        "canonical_state_binding": "SB-1",
+        "pinned_skills": ["s1"],
+        "context_budget_bytes": 100,
+        "context_items": ["a"],
         "item_bytes": {"a": 1},
         "precedence": ["a"],
-        "byte_budget": 10,
+        "anchors": ["REQ-1"],
     }
     r_f8_4_bad = ra.evaluate_pd_f8_004({"step_pack_args": pack_args, "expected_digest": _DIG_1}, authority=AUTH)
-    if "compiled digest " in (r_f8_4_bad.detail or ""):
-        assert r_f8_4_bad.state is GateState.MISSING
-        real_dig = r_f8_4_bad.detail.split("compiled digest ", 1)[1].split(" != ", 1)[0]
-        r_f8_4_ok = ra.evaluate_pd_f8_004({"step_pack_args": pack_args, "expected_digest": real_dig}, authority=AUTH)
-        assert r_f8_4_ok.state is GateState.SATISFIED
-        assert r_f8_4_ok.explain == {"step_pack_digest": real_dig}
+    assert r_f8_4_bad.state is GateState.MISSING
+    assert (r_f8_4_bad.detail or "").startswith("compiled digest ")
+    real_dig = r_f8_4_bad.detail.split("compiled digest ", 1)[1].split(" != ", 1)[0]
+    r_f8_4_ok = ra.evaluate_pd_f8_004({"step_pack_args": pack_args, "expected_digest": real_dig}, authority=AUTH)
+    assert r_f8_4_ok.state is GateState.SATISFIED
+    assert r_f8_4_ok.explain == {"step_pack_digest": real_dig}
 
     # M1382-1384, M1406, M1408: PD-CH5-005 allowed keys + explicit denominator=None
     for extra in ({"metric_name": "m"}, {"event_basis": "ev"}, {"envelope_version": "1.0"}, {"denominator": None}):
@@ -755,11 +893,36 @@ def test_ra_f5_f6_f7_f8_f9_ch2_053_residual_kills() -> None:
     )
     r_env_obj = ra.evaluate_pd_f9_002({"envelope": env_obj}, authority=AUTH)
     assert r_env_obj.state is GateState.SATISFIED
-    r_env_ver = ra.evaluate_pd_f9_002(
-        {"envelope": {"envelope_version": "2.0", "report": {"numerator": 1, "denominator": 2}, "event_basis": "ev", "pair_id": "p2"}},
+    r_env_v1 = ra.evaluate_pd_f9_002(
+        {"envelope": {"report": {"numerator": 1, "denominator": 2}, "event_basis": "ev"}},
         authority=AUTH,
     )
+    r_env_ver = ra.evaluate_pd_f9_002(
+        {"envelope": {"envelope_version": "2.0", "report": {"numerator": 1, "denominator": 2}, "event_basis": "ev"}},
+        authority=AUTH,
+    )
+    r_env_proxy = ra.evaluate_pd_f9_002(
+        {"envelope": {"report": MappingProxyType({"numerator": 1, "denominator": 2}), "event_basis": "ev"}},
+        authority=AUTH,
+    )
+    r_env_r2 = ra.evaluate_pd_f9_002(
+        {"envelope": {"report": {"numerator": 2, "denominator": 2}, "event_basis": "ev"}},
+        authority=AUTH,
+    )
+    r_env_p2 = ra.evaluate_pd_f9_002(
+        {"envelope": {"report": {"numerator": 1, "denominator": 2}, "event_basis": "ev", "pair_id": "p2"}},
+        authority=AUTH,
+    )
+    assert r_env_v1.state is GateState.SATISFIED
     assert r_env_ver.state is GateState.SATISFIED
+    assert r_env_proxy.state is GateState.SATISFIED
+    assert r_env_proxy.explain["envelope_digest"] == r_env_v1.explain["envelope_digest"]
+    assert r_env_r2.state is GateState.SATISFIED
+    assert r_env_p2.state is GateState.SATISFIED
+    assert r_env_v1.explain["envelope_digest"] != r_env_ver.explain["envelope_digest"]
+    assert r_env_v1.explain["envelope_digest"] != r_env_r2.explain["envelope_digest"]
+    assert r_env_v1.explain["envelope_digest"] != r_env_p2.explain["envelope_digest"]
+    assert r_env_p2.explain["pair_id"] == "p2"
     r_env_bad = ra.evaluate_pd_f9_002(
         {"envelope": {"report": "not-a-map", "event_basis": "ev"}},
         authority=AUTH,
@@ -784,3 +947,12 @@ def test_ra_f5_f6_f7_f8_f9_ch2_053_residual_kills() -> None:
     assert r_053_deny.must_id == "PD-CH2-053"
     assert r_053_deny.failures == ["MISSING[PD-CH2-053]"]
     assert r_053_deny.explain == {"combined": "DENIED", "action_result": "BLOCKED"}
+
+    # M1654: PD-CH2-053 non-DENY unrecognized state has empty explain
+    r_053_unk = ra.evaluate_pd_ch2_053(
+        {"kernel_release_evaluation": "UNKNOWN", "product_checks_pass": True},
+        authority=AUTH,
+    )
+    assert r_053_unk.state is GateState.MISSING
+    assert r_053_unk.must_id == "PD-CH2-053"
+    assert r_053_unk.explain == {}
