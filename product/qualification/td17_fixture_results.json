@@ -1,11 +1,11 @@
 {
-  "exact_match_count": 120,
+  "exact_match_count": 121,
   "exact_mismatch_count": 0,
   "executed_count": 129,
   "master_sha256": "30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60",
   "mismatches": [],
   "not_executable_count": 0,
-  "prose_only_count": 9,
+  "prose_only_count": 8,
   "results": [
     {
       "all_matched": true,
@@ -2753,7 +2753,7 @@
       "all_matched": true,
       "execution_path": "master_yaml_to_registry_evaluate",
       "execution_status": "EXECUTED",
-      "expected_mode": "PROSE",
+      "expected_mode": "EXACT",
       "master_line": 9561,
       "matched_fixture_id": "F5-T5a",
       "must_id": "PD-F5-005",
@@ -2765,8 +2765,8 @@
           "actual_detail": "F5 kernel composition blocked: DENIED",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
-          "expected_code": "DENIED",
-          "expected_mode": "PROSE",
+          "expected_code": "MISSING[PD-F5-005]|combined=DENIED|action_result=BLOCKED",
+          "expected_mode": "EXACT",
           "label": "F5-T5a:product_check_under_kernel_deny",
           "matched": true
         },
@@ -2775,8 +2775,8 @@
           "actual_detail": "F5 pure deterministic gate evaluation result",
           "actual_state": "MISSING",
           "expected_class": "NON_SATISFIED",
-          "expected_code": "DENIED",
-          "expected_mode": "PROSE",
+          "expected_code": "MISSING[PD-F5-005]",
+          "expected_mode": "EXACT",
           "label": "F5-T5a:skill_blocking_conjunction",
           "matched": true
         }

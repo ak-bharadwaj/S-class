@@ -1488,10 +1488,14 @@ def evaluate_pd_ch2_053(
             must_id="PD-CH2-053",
             detail=res.detail,
         )
+    explain_out: Dict[str, Any] = {}
+    if res.status == "DENIED":
+        explain_out = {"combined": "DENIED", "action_result": "BLOCKED"}
     return GateOutput(
         state=GateState.MISSING,
         must_id="PD-CH2-053",
         detail=res.detail,
         failures=list(res.failures) if res.failures else [f"MISSING[PD-CH2-053]"],
+        explain=explain_out,
     )
 
