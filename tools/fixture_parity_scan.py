@@ -19,6 +19,7 @@ import argparse
 import csv
 import json
 import pathlib
+import re
 import subprocess
 import sys
 from typing import Any, Dict, List, Mapping, Set, Tuple
@@ -39,6 +40,7 @@ from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS  # noqa: E402
 from run_td17_fixtures import run_td17_fixtures  # noqa: E402
 from sclass.product.gate import GateOutput, GateState  # noqa: E402
 from sclass.product.registry import evaluate  # noqa: E402
+from sclass.product.trust_model import CheckRecord, InMemoryCheckRecordSource  # noqa: E402
 from tests.helpers.qualification_helpers import (  # noqa: E402
     attach_test_adapter_ref,
     test_only_registry_authority,
@@ -166,14 +168,362 @@ SINGLE_FIXTURE_INPUTS: Dict[str, Mapping[str, Any]] = {
     },
 }
 
-# Master fixtures whose table text states multiple sequential outcomes; pin the exact
-# outcome expected for the specific evidence vector in PAIR_EVIDENCE_INPUTS.
+# Master fixtures whose table text states multiple sequential outcomes or omits the [PD-...] suffix;
+# pin the exact outcome expected for the specific evidence vector in PAIR_EVIDENCE_INPUTS.
 _MULTI_OUTCOME_EXACT: Dict[str, str] = {
     "CH2-T29": "MISSING[PD-CH2-029]",
     "CH2-T34": "MISSING[PD-CH2-034]",
+    "CH2-T50": "MISSING[PD-CH2-050]",  # Master L2149 says 'non-SATISFIED' (SPEC-DEFECT-R34-09)
     "CH2-T52": "MISSING[PD-CH2-052]",
+    "CH10-T7": "MISSING[PD-CH10-007]",  # Master L4594 says 'MISSING' (SPEC-DEFECT-R34-10)
     "F10-T7": "MISSING[PD-F10-006]",  # Master L1038 second branch: contradictory primary=PASS vs independent=FAIL
 }
+
+# All 15 Block-1 / Block-3 fixtures formerly exempted in FIXTURE-PARITY-EXEMPTIONS.csv,
+# now executed directly through registry.evaluate() with per-subcase expected outputs.
+# Each entry maps fixture_id -> list of (row_label, eval_must_id, evidence, expected_gate_str).
+_B1_B3_REGISTRY_CASES: Dict[str, List[Tuple[str, str, Mapping[str, Any], str]]] = {
+    "F1-T2": [
+        (
+            "F1-T2",
+            "PD-F1-003",
+            {
+                "required_representation": "interface_contract",
+                "artifact": {"artifact_class": "interface", "contract": "def f(): pass", "positive": "p", "negative": "n"},
+            },
+            "SATISFIED",
+        ),
+    ],
+    "F1-T4": [
+        (
+            "F1-T4",
+            "PD-F1-004",
+            {
+                "adapter_adequacy_verified": True,
+                "artifact": {"artifact_class": "interface", "contract": "def f(): pass", "positive": "p", "negative": {"observed": "accepted"}},
+            },
+            "MISSING[PD-F1-004]",
+        ),
+    ],
+    "F1-T6": [
+        (
+            "F1-T6",
+            "PD-F1-005",
+            {
+                "artifact": {"artifact_class": "interface", "contract": "def f(): pass", "positive": "p", "negative": "n"},
+                "confirmed_artifact": {"contract": "def old(): pass"},
+                "structural_diff_procedure": lambda _c, _a: True,
+                "authoritative_approval": "DECISION-42",
+            },
+            "SATISFIED",
+        ),
+    ],
+    "F1-T8": [
+        (
+            "F1-T8",
+            "PD-F1-005",
+            {
+                "artifact": {
+                    "artifact_class": "invariant",
+                    "contract": "def f(): pass",
+                    "positive": "p",
+                    "negative": "n",
+                    "confirmed": {"predicate": "x LESS_OR_EQUAL 10"},
+                    "proposed": {"predicate": "x LESS_OR_EQUAL 20"},
+                },
+                "confirmed_artifact": {"predicate": "x LESS_OR_EQUAL 10"},
+                "structural_diff_procedure": None,
+            },
+            "BLOCKED_ON_HUMAN[PD-F1-005]",
+        ),
+    ],
+    "F1-T9": [
+        (
+            "F1-T9",
+            "PD-F1-004",
+            {
+                "adapter_adequacy_verified": True,
+                "artifact": {"artifact_class": "invariant", "contract": "def f(): pass", "predicate": "TRUE", "positive": "p", "negative": "n"},
+            },
+            "MISSING[PD-F1-004]",
+        ),
+    ],
+    "F1-T10": [
+        (
+            "F1-T10",
+            "PD-F1-004",
+            {
+                "adapter_adequacy_verified": True,
+                "artifact": {"artifact_class": "invariant", "contract": "def f(): pass", "predicate": "x > 1 AND x < 1", "positive": "p", "negative": "n"},
+            },
+            "MISSING[PD-F1-004]",
+        ),
+    ],
+    "F2-T1": [
+        (
+            "F2-T1",
+            "PD-F2-001",
+            {
+                "grammar_checked": True,
+                "consumer": "p3_invariant",
+                "spec": {
+                    "input_tokens": ["IDENT(x)", "GREATER_OR_EQUAL", "INTEGER(1)", "AND", "IDENT(x)", "LESS_THAN", "INTEGER(5)"],
+                    "schema": {"x": {"type": "Int", "domain": [0, 1, 2, 3, 4, 5]}},
+                    "predicate": "x GREATER_OR_EQUAL 1 AND x LESS_THAN 5",
+                },
+            },
+            "SATISFIED",
+        ),
+    ],
+    "F2-T6": [
+        (
+            "F2-T6:equivalent",
+            "PD-F2-004",
+            {"classification": "EQUIVALENT", "domain_bounds_matched": True},
+            "SATISFIED",
+        ),
+        (
+            "F2-T6:tightening",
+            "PD-F2-004",
+            {"classification": "TIGHTENING", "domain_bounds_matched": True},
+            "SATISFIED",
+        ),
+        (
+            "F2-T6:weakening_domain_mismatch",
+            "PD-F2-004",
+            {"classification": "WEAKENING", "domain_bounds_matched": False},
+            "MISSING[PD-F2-004]",
+        ),
+        (
+            "F2-T6:weakening_no_approval",
+            "PD-F1-005",
+            {
+                "artifact": {
+                    "artifact_class": "invariant",
+                    "contract": "x LESS_OR_EQUAL 20",
+                    "positive": "p",
+                    "negative": "n",
+                    "confirmed": {"predicate": "x LESS_OR_EQUAL 10"},
+                    "proposed": {"predicate": "x LESS_OR_EQUAL 20"},
+                },
+                "confirmed_artifact": {"predicate": "x LESS_OR_EQUAL 10"},
+                "structural_diff_procedure": lambda _c, _a: True,
+                "authoritative_approval": None,
+            },
+            "BLOCKED_ON_HUMAN[PD-F1-005]",
+        ),
+        (
+            "F2-T6:weakening_with_approval",
+            "PD-F1-005",
+            {
+                "artifact": {
+                    "artifact_class": "invariant",
+                    "contract": "x LESS_OR_EQUAL 20",
+                    "positive": "p",
+                    "negative": "n",
+                    "confirmed": {"predicate": "x LESS_OR_EQUAL 10"},
+                    "proposed": {"predicate": "x LESS_OR_EQUAL 20"},
+                },
+                "confirmed_artifact": {"predicate": "x LESS_OR_EQUAL 10"},
+                "structural_diff_procedure": lambda _c, _a: True,
+                "authoritative_approval": "DECISION-42",
+            },
+            "SATISFIED",
+        ),
+    ],
+    "F2-T10": [
+        (
+            "F2-T10:valid_tokens",
+            "PD-F2-001",
+            {
+                "grammar_checked": True,
+                "consumer": "p3_invariant",
+                "spec": {
+                    "input_tokens": ["IDENT(alpha_1)", "EQUALS", "IDENT(B2)"],
+                    "schema": {"alpha_1": {"type": "Int", "domain": [0, 1]}, "B2": {"type": "Int", "domain": [0, 1]}},
+                },
+            },
+            "SATISFIED",
+        ),
+        (
+            "F2-T10:invalid_token",
+            "PD-F2-001",
+            {
+                "grammar_checked": True,
+                "consumer": "p3_invariant",
+                "spec": {
+                    "input_tokens": ["IDENT(x)", "AND", "AND", "INTEGER(1)"],
+                    "schema": {"x": {"type": "Int", "domain": [0, 1]}},
+                },
+            },
+            "MISSING[PD-F2-001]",
+        ),
+        (
+            "F2-T10:tautology",
+            "PD-F2-001",
+            {
+                "grammar_checked": True,
+                "consumer": "f1_adequacy",
+                "spec": {
+                    "predicate": "x LESS_THAN 500000 OR NOT(x LESS_THAN 500000)",
+                    "schema": {"x": {"type": "Int", "domain": [0, 999999]}},
+                },
+            },
+            "MISSING[PD-F1-004]",
+        ),
+        (
+            "F2-T10:weakening",
+            "PD-F2-001",
+            {
+                "grammar_checked": True,
+                "consumer": "weakening_control",
+                "spec": {
+                    "old_predicate": "x LESS_THAN 900000",
+                    "new_predicate": "x LESS_THAN 900000 OR NOT(x LESS_THAN 900000)",
+                    "schema": {"x": {"type": "Int", "domain": [0, 999999]}},
+                },
+            },
+            "BLOCKED_ON_HUMAN[PD-F1-005]",
+        ),
+    ],
+    "F2-T11": [
+        (
+            "F2-T11",
+            "PD-F2-002",
+            {
+                "finite_domain_checked": True,
+                "consumer": "p3_invariant",
+                "spec": {
+                    "predicate": "(x >= 0) AND (x <= 4)",
+                    "schema": {"x": {"type": "Int", "domain": [0, 1, 2, 3, 4]}},
+                },
+            },
+            "SATISFIED",
+        ),
+    ],
+    "F2-T12": [
+        (
+            "F2-T12",
+            "PD-F2-002",
+            {
+                "finite_domain_checked": True,
+                "consumer": "p3_invariant",
+                "spec": {
+                    "predicate": "(x = 2) OR (x = 7)",
+                    "schema": {"x": {"type": "Int", "domain": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}},
+                    "optimized_result": "UNSAT",
+                },
+            },
+            "MISSING[PD-F2-002]",
+        ),
+    ],
+    "F2-T13": [
+        (
+            "F2-T13:inconclusive_ok",
+            "PD-F2-003",
+            {"base_result": "INCONCLUSIVE", "budget_expired": True, "assignments_evaluated": 1, "budget_limit": 1},
+            "SATISFIED",
+        ),
+        (
+            "F2-T13:optimized_sat_rejected",
+            "PD-F2-003",
+            {"base_result": "SAT", "budget_expired": True, "assignments_evaluated": 1, "budget_limit": 1},
+            "MISSING[PD-F2-003]",
+        ),
+    ],
+    "F2-T14": [
+        (
+            "F2-T14:domain_widening_mismatch",
+            "PD-F2-004",
+            {"classification": "WEAKENING", "domain_bounds_matched": False},
+            "MISSING[PD-F2-004]",
+        ),
+        (
+            "F2-T14:weakening_no_approval",
+            "PD-F1-005",
+            {
+                "artifact": {
+                    "artifact_class": "invariant",
+                    "contract": "x LESS_OR_EQUAL 3",
+                    "positive": "p",
+                    "negative": "n",
+                    "confirmed": {"predicate": "x LESS_OR_EQUAL 2"},
+                    "proposed": {"predicate": "x LESS_OR_EQUAL 3"},
+                },
+                "confirmed_artifact": {"predicate": "x LESS_OR_EQUAL 2"},
+                "structural_diff_procedure": None,
+            },
+            "BLOCKED_ON_HUMAN[PD-F1-005]",
+        ),
+    ],
+    "F3-T7": [
+        (
+            "F3-T7",
+            "PD-F3-001",
+            {
+                "claim_provenance_check": True,
+                "candidate": {"producer": "agent", "verified": True},
+                "check_record_source": InMemoryCheckRecordSource(
+                    records=[
+                        CheckRecord(check_id="C-01", object_digest="D-1", target_digest="T-1", producer="evaluator", status="PASS")
+                    ]
+                ),
+                "expected_object_digest": "D-1",
+                "expected_target_digest": "T-1",
+            },
+            "SATISFIED",
+        ),
+    ],
+    "F4-T2": [
+        (
+            "F4-T2",
+            "PD-F4-001",
+            {
+                "lane_selection_mode": "deterministic",
+                "profile_derived_depth": "D4",
+                "policy_floor": "D4",
+                "depth_dimensions": {
+                    "planning": "D2", "discovery": "D2", "context": "D2", "domain_model": "D3",
+                    "data_model": "D3", "architecture": "D3", "testing": "D3", "verification": "D4",
+                    "recovery": "D3", "independence": "D3",
+                },
+                "critical_flag": False,
+                "requested_lane": "CRITICAL",
+            },
+            "SATISFIED",
+        ),
+    ],
+    "F4-T4": [
+        (
+            "F4-T4:ddl_present",
+            "PD-F4-003",
+            {
+                "profile_derived_depth": "D1",
+                "policy_floor": "D1",
+                "requested_lane": "STANDARD",
+                "f1_artifact_class": "data",
+                "f1_required_representation": "DDL",
+                "ddl_present": True,
+            },
+            "SATISFIED",
+        ),
+        (
+            "F4-T4:ddl_absent",
+            "PD-F4-003",
+            {
+                "profile_derived_depth": "D1",
+                "policy_floor": "D1",
+                "requested_lane": "STANDARD",
+                "f1_artifact_class": "data",
+                "f1_required_representation": "DDL",
+                "ddl_present": False,
+            },
+            "MISSING[PD-F1-003]",
+        ),
+    ],
+}
+
+_DUP_REASON_RE = re.compile(r"\bduplicate of ([A-Za-z0-9_-]+)\b")
 
 
 def _matches_expected(out: GateOutput, expected: str, *, must_id: str) -> Tuple[bool, str, str, bool]:
@@ -265,6 +615,7 @@ def run_scan(
     mismatches: List[Tuple[str, str, str, str, str]] = []
     covered_ids: Set[str] = set()
     exempt_rows: List[Tuple[str, str, str, str]] = []
+    invalid_exemptions: List[Tuple[str, str, str, str]] = []
     unexplained: List[Tuple[str, str, str, str]] = []
 
     with use_test_only_qualified_registry():
@@ -312,7 +663,24 @@ def run_scan(
             exp = row["expected"].strip()
             if fid in covered_ids:
                 continue
-            if fid in PAIR_EVIDENCE_INPUTS:
+            if fid in _B1_B3_REGISTRY_CASES:
+                cases = _B1_B3_REGISTRY_CASES[fid]
+                all_ok = True
+                for sub_label, eval_mid, ev, sub_exp in cases:
+                    out = evaluate(eval_mid, attach_test_adapter_ref(eval_mid, ev), authority=test_auth)
+                    ok, act_disp, fields, is_weak = _matches_expected(out, sub_exp, must_id=eval_mid)
+                    if is_weak:
+                        weak_compares.append((sub_label, eval_mid, sub_exp, fields))
+                    if not ok:
+                        all_ok = False
+                        mismatches.append((sub_label, eval_mid, mline, sub_exp, act_disp))
+                    if print_rows:
+                        st = "MATCH" if ok else "MISMATCH"
+                        print(f"{sub_label:<28} | {eval_mid:<11} | {mline:<6} | {sub_exp:<28} | {fields:<40} | {st}")
+                covered_ids.add(fid)
+                if all_ok:
+                    matched += 1
+            elif fid in PAIR_EVIDENCE_INPUTS:
                 ev = PAIR_EVIDENCE_INPUTS[fid]
                 out = evaluate(mid, attach_test_adapter_ref(mid, ev), authority=test_auth)
                 eff_exp = _MULTI_OUTCOME_EXACT.get(fid, exp)
@@ -354,10 +722,26 @@ def run_scan(
                 if print_rows:
                     print(f"{fid:<14} | {mid:<11} | {mline:<6} | {exp[:28]:<28} | {'UNEXPLAINED':<40} | UNEXPLAINED")
 
+    # Enforce hard exemption rule: every exemption row MUST prove it is a duplicate of a covered fixture.
+    for fid, mid, emline, ereason in exempt_rows:
+        m = _DUP_REASON_RE.search(ereason)
+        if not m:
+            invalid_exemptions.append(
+                (fid, mid, emline, f"reason must contain 'duplicate of <fixture_id>' (got {ereason!r})")
+            )
+        elif m.group(1) not in covered_ids:
+            invalid_exemptions.append(
+                (fid, mid, emline, f"duplicate target {m.group(1)!r} is not in covered_ids")
+            )
+
     master_union = {r["fixture_id"] for r in tsv_rows} | {p.fixture_id for p in pairs} | {s.fixture_id for s in singles}
     print(f"EXEMPT_FIXTURES ({len(exempt_rows)}):")
     for fid, mid, mline, reason in exempt_rows:
         print(f"  {fid:<14} | {mid:<11} | {mline:<6} | {reason}")
+    if invalid_exemptions:
+        print(f"INVALID_EXEMPTIONS ({len(invalid_exemptions)}):")
+        for fid, mid, mline, reason in invalid_exemptions:
+            print(f"  {fid:<14} | {mid:<11} | {mline:<6} | {reason}")
     if weak_compares:
         print(f"WEAK_COMPARES ({len(weak_compares)}):")
         for fid, mid, exp, fields in weak_compares:
@@ -376,7 +760,7 @@ def run_scan(
         f"matched={matched} exempt={len(exempt_rows)} unexplained={len(unexplained)} "
         f"weak_compare={len(weak_compares)} mismatches={len(mismatches)}"
     )
-    return 0 if (not mismatches and not unexplained) else 1
+    return 0 if (not mismatches and not unexplained and not invalid_exemptions and not weak_compares) else 1
 
 
 def main() -> int:

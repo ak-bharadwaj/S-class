@@ -306,6 +306,8 @@ SINGLE_DICT_ALLOWED_KEYS: Dict[str, FrozenSet[str]] = {
         "confirmation",
     }),
     "PD-F4-001": frozenset({
+        "critical_flag",
+        "depth_dimensions",
         "lane_selection_mode",
         "policy_floor",
         "profile_derived_depth",

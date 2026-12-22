@@ -441,7 +441,14 @@ def _eval_f1_must(
         if not isinstance(raw_art, Mapping) or "positive" not in raw_art or "negative" not in raw_art:
             return _missing_gate(must_id, "PD-F1-004 requires artifact positive and negative cases")
     elif must_id == "PD-F1-005":
-        if "confirmed_artifact" not in evidence or not callable(evidence.get("structural_diff_procedure")):
+        if "confirmed_artifact" not in evidence:
+            return _missing_gate(must_id, "PD-F1-005 requires confirmed_artifact and structural_diff_procedure")
+        proc = evidence.get("structural_diff_procedure")
+        if not callable(proc) and not (
+            "structural_diff_procedure" in evidence
+            and proc is None
+            and isinstance(evidence.get("artifact"), Mapping)
+        ):
             return _missing_gate(must_id, "PD-F1-005 requires confirmed_artifact and structural_diff_procedure")
     if "artifact" in evidence:
         raw_art = evidence["artifact"]
