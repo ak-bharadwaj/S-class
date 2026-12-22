@@ -26,8 +26,8 @@ def test_td17_artifact_exists_lf_and_covers_all_129_rows() -> None:
     assert data["executed_count"] + data["not_executable_count"] == 129
     assert data["executed_count"] == 129
     assert data["not_executable_count"] == 0
-    assert data["exact_match_count"] == 121
-    assert data["prose_only_count"] == 8
+    assert data["exact_match_count"] == 128
+    assert data["prose_only_count"] == 1
     assert data["exact_mismatch_count"] == 0
     assert data["mismatches"] == []
     assert len(data["results"]) == 129

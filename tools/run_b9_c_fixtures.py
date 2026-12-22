@@ -114,7 +114,7 @@ def run_b9_c_fixtures(master_path: Path) -> List[B9CFixtureExecution]:
         fixture = parse_master_fixture(master_path, fid)
         expected_str = fixture.expected_gate_strings[exp_idx]
         out: GateOutput = fn()
-        if expected_str == "MISSING" and out.state == GateState.MISSING:
+        if expected_str == "MISSING" and out.state == GateState.MISSING and out.must_id == mid:
             actual_str = "MISSING"
         elif out.state != GateState.SATISFIED:
             actual_str = f"{out.state.value}[{out.must_id}]"

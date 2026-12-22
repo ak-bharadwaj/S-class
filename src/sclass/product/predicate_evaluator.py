@@ -1322,6 +1322,45 @@ def evaluate_predicate_input(
                 classification=cl_eval,
                 gate_output=gate,
             )
+        # Check if it's an old/new predicate classification comparison (F2-T10 weakening)
+        if "old_predicate" in spec and "new_predicate" in spec:
+            raw_cmp_schema = spec.get("schema", spec.get("bounded_domain"))
+            if raw_cmp_schema is None:
+                return EvaluationResult(
+                    outcome=EvaluationOutcome.UNVERIFIED,
+                    gate_output=GateOutput(GateState.MISSING, must_id="PD-F2-002"),
+                    error="Predicate comparison requires declared finite schema",
+                )
+            cmp_schema: dict[str, VariableType] = {}
+            try:
+                for k, v in raw_cmp_schema.items():
+                    if isinstance(v, (list, tuple)):
+                        cmp_schema[k] = VariableType.from_dict(k, {"type": "Int", "domain": v})
+                    else:
+                        cmp_schema[k] = VariableType.from_dict(k, v)
+            except Exception as e:
+                return EvaluationResult(
+                    outcome=EvaluationOutcome.UNVERIFIED,
+                    gate_output=GateOutput(GateState.MISSING, must_id="PD-F2-002"),
+                    error=f"Schema finite domain error: {e}",
+                )
+            budget = int(spec.get("evaluation_budget_assignments", PredicateEvaluator.DEFAULT_BUDGET))
+            cl_eval = PredicateEvaluator.classify(
+                spec["old_predicate"],
+                spec["new_predicate"],
+                cmp_schema,
+                budget=budget,
+            )
+            gate = map_to_gate_output(
+                class_res=cl_eval,
+                consumer=consumer,
+                authoritative_approval=spec.get("authoritative_approval"),
+            )
+            return EvaluationResult(
+                outcome=EvaluationOutcome.VERIFIED,
+                classification=cl_eval,
+                gate_output=gate,
+            )
         return EvaluationResult(
             outcome=EvaluationOutcome.UNVERIFIED,
             gate_output=GateOutput(GateState.MISSING, must_id="PD-F2-001"),
@@ -1378,6 +1417,21 @@ def evaluate_predicate_input(
 
     base_eval = PredicateEvaluator.evaluate_base(ast, schema_types, budget=budget)
 
+    # Check optimized vs reference differential mismatch (F2-T12 / PD-F2-002)
+    opt_res = spec.get("optimized_result")
+    if opt_res is not None:
+        if not isinstance(opt_res, str) or opt_res.strip().upper() != base_eval.base_result.value:
+            return EvaluationResult(
+                outcome=EvaluationOutcome.UNVERIFIED,
+                base=base_eval,
+                gate_output=GateOutput(
+                    GateState.MISSING,
+                    must_id="PD-F2-002",
+                    detail=f"Optimized result {opt_res!r} disagrees with reference result {base_eval.base_result.value!r}",
+                ),
+                error="Optimized/reference evaluation mismatch",
+            )
+
     # Check for tautology / contradiction classification
     cl_eval: ClassificationEvaluation | None = None
     if str(raw_pred).strip().upper() == "TRUE":
@@ -1390,6 +1444,10 @@ def evaluate_predicate_input(
             classification=Classification.CONTRADICTORY,
             queries=({"query": ast.canonical(), "base_result": "UNSAT"},),
         )
+    elif consumer == "f1_adequacy" and base_eval.base_result == BaseResult.SAT:
+        taut_check = PredicateEvaluator.classify(None, ast, schema_types, budget=budget)
+        if taut_check.classification == Classification.TAUTOLOGY:
+            cl_eval = taut_check
 
     # 6. Map to gate output
     approval = spec.get("authoritative_approval")
