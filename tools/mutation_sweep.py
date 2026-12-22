@@ -1514,17 +1514,19 @@ def _shard_modules_lpt(
 
 
 def _changed_src_since(base_commit: str = BASE_SWEEP_COMMIT) -> Set[str]:
-    """Return src/ paths changed between base_commit and HEAD via git diff."""
-    try:
-        out = subprocess.check_output(
-            ["git", "diff", "--name-only", f"{base_commit}..HEAD", "--", "src/"],
-            cwd=str(REPO_ROOT),
-            text=True,
-            stderr=subprocess.DEVNULL,
+    """Return src/ paths changed between base_commit and HEAD via git diff; fail loudly on git error."""
+    proc = subprocess.run(
+        ["git", "diff", "--name-only", f"{base_commit}..HEAD", "--", "src/"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout or "").strip()
+        raise RuntimeError(
+            f"git diff --name-only {base_commit}..HEAD -- src/ failed (rc={proc.returncode}): {err}"
         )
-        return {ln.strip().replace("\\", "/") for ln in out.splitlines() if ln.strip()}
-    except Exception:
-        return set()
+    return {ln.strip().replace("\\", "/") for ln in proc.stdout.splitlines() if ln.strip()}
 
 
 def _last_commit_for(rel_path: str) -> str:

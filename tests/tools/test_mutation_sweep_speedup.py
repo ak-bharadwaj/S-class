@@ -198,3 +198,8 @@ def test_parse_junit_durations(tmp_path: pathlib.Path, monkeypatch: pytest.Monke
     assert durs["tests/product/test_demo.py::test_one"] == pytest.approx(0.25)
     assert durs["tests/product/test_demo.py::test_two"] == pytest.approx(1.75)
     assert durs["tests/product/test_demo.py"] == pytest.approx(2.0)
+
+
+def test_changed_src_since_raises_on_git_error() -> None:
+    with pytest.raises(RuntimeError, match="git diff --name-only"):
+        ms._changed_src_since("nonexistent-commit-sha-0000000")
