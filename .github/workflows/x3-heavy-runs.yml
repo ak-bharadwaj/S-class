@@ -2,6 +2,12 @@ name: X3 Heavy Runs (C3, C11, C6)
 
 on:
   workflow_dispatch:
+    inputs:
+      only_shard:
+        description: "Optional single C3 shard index (0-19) to re-run independently (blank = all)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -24,14 +30,34 @@ jobs:
 
       - name: Install hash-locked dependencies + coverage
         run: |
-          pip install --require-hashes -r requirements-linux.txt
-          pip install --require-hashes -r requirements-coverage.txt
-          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --require-hashes -r requirements-coverage.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
 
       - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
           sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
           if [ -d /sys/fs/cgroup ]; then
             sudo mkdir -p /sys/fs/cgroup/sclass
@@ -57,7 +83,7 @@ jobs:
 
       - name: Build C3 per-line coverage map and C11 branch report
         run: |
-          python tools/mutation_sweep.py --build-cov-map x3_out/c11/cov_map.json --cov-file x3_out/c11/.coverage
+          python tools/mutation_sweep.py --build-cov-map x3_out/c11/cov_map.json --cov-file x3_out/c11/.coverage --junit-xml x3_out/c11/junit.xml --durations-out x3_out/c11/durations.json
           python tools/c11_coverage_report.py --coverage-json x3_out/c11/coverage.json --out-csv x3_out/c11/uncovered_branches.csv --out-summary x3_out/c11/c11_summary.txt
 
       - name: Upload C11 coverage & cov_map artifacts
@@ -68,6 +94,7 @@ jobs:
           path: |
             x3_out/c11/coverage.json
             x3_out/c11/cov_map.json
+            x3_out/c11/durations.json
             x3_out/c11/uncovered_branches.csv
             x3_out/c11/c11_summary.txt
             x3_out/c11/c11_pytest.log
@@ -95,14 +122,36 @@ jobs:
           python-version: "3.12"
 
       - name: Install hash-locked dependencies
+        if: inputs.only_shard == '' || inputs.only_shard == format('{0}', matrix.shard)
         run: |
-          pip install --require-hashes -r requirements-linux.txt
-          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
 
       - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        if: inputs.only_shard == '' || inputs.only_shard == format('{0}', matrix.shard)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
           sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
           if [ -d /sys/fs/cgroup ]; then
             sudo mkdir -p /sys/fs/cgroup/sclass
@@ -113,20 +162,25 @@ jobs:
           fi
 
       - name: Download C3 cov_map.json
+        if: inputs.only_shard == '' || inputs.only_shard == format('{0}', matrix.shard)
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: x3-c11-coverage
           path: x3_in
 
       - name: Run C3 AST mutation sweep shard ${{ matrix.shard }}/20
+        if: inputs.only_shard == '' || inputs.only_shard == format('{0}', matrix.shard)
         run: |
           mkdir -p x3_out/c3
           set +e
           python tools/mutation_sweep.py \
             --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
             --shard-index "${{ matrix.shard }}" \
             --shard-count 20 \
-            --workers 4 \
+            --workers 0 \
             --timeout 90 \
             --csv "x3_out/c3/summary_s${{ matrix.shard }}.csv" \
             --results-csv "x3_out/c3/results_s${{ matrix.shard }}.csv" \
@@ -138,7 +192,7 @@ jobs:
           exit 0
 
       - name: Upload shard ${{ matrix.shard }} results
-        if: always()
+        if: always() && (inputs.only_shard == '' || inputs.only_shard == format('{0}', matrix.shard))
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: x3-c3-shard-${{ matrix.shard }}
@@ -166,13 +220,33 @@ jobs:
 
       - name: Install hash-locked dependencies
         run: |
-          pip install --require-hashes -r requirements-linux.txt
-          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
 
       - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
           sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
           if [ -d /sys/fs/cgroup ]; then
             sudo mkdir -p /sys/fs/cgroup/sclass

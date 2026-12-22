@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       batch:
-        description: "Targeted sweep batch (legacy or b1)"
+        description: "Targeted sweep batch (legacy, b1, b1_zdg_ref, or x3t_verify)"
         required: false
         default: "legacy"
         type: choice
@@ -12,6 +12,12 @@ on:
           - legacy
           - b1
           - b1_zdg_ref
+          - x3t_verify
+      only_shard:
+        description: "Optional single matrix group/shard to re-run independently (blank = all)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -424,11 +430,16 @@ jobs:
           name: x3-b1-c11-coverage
           path: x3_in
       - name: Run B1 C3 sweep (${{ matrix.group }})
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
         run: |
           mkdir -p x3_out/b1_c3
           set +e
           python tools/mutation_sweep.py \
             --cov-map x3_in/cov_map.json \
+            --durations x3_in/junit.xml \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers 0 \
             ${{ matrix.args }} \
             --csv "x3_out/b1_c3/summary_${{ matrix.group }}.csv" \
             --results-csv "x3_out/b1_c3/results_${{ matrix.group }}.csv" \
@@ -436,7 +447,7 @@ jobs:
             2>&1 | tee "x3_out/b1_c3/${{ matrix.group }}.log"
           exit 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+        if: always() && (inputs.only_shard == '' || inputs.only_shard == matrix.group)
         with:
           name: x3-b1-c3-${{ matrix.group }}
           path: x3_out/b1_c3/
@@ -458,12 +469,32 @@ jobs:
           python-version: "3.12"
       - name: Install hash-locked deps
         run: |
-          pip install --require-hashes -r requirements-linux.txt
-          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
       - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
           sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
           if [ -d /sys/fs/cgroup ]; then
             sudo mkdir -p /sys/fs/cgroup/sclass
@@ -480,7 +511,9 @@ jobs:
             --use-import-fallback \
             --module src/sclass/guidance/zero_digest_guard.py \
             --module src/sclass/reference_impl/gate.py \
-            --workers 4 \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers 0 \
             --timeout 60 \
             --csv x3_out/b1_zdg_ref/summary_zero_digest_and_ref_gate.csv \
             --results-csv x3_out/b1_zdg_ref/results_zero_digest_and_ref_gate.csv \
@@ -492,4 +525,265 @@ jobs:
         with:
           name: x3-b1-c3-zero_digest_and_ref_gate
           path: x3_out/b1_zdg_ref/
+          if-no-files-found: error
+
+  x3t-c11-coverage:
+    if: inputs.batch == 'x3t_verify'
+    name: X3-T C11 Branch Coverage, Cov-Map & Durations (Py3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps + coverage
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --require-hashes -r requirements-coverage.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run full suite with branch coverage, dynamic contexts & durations
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/x3t_c11
+          export COVERAGE_FILE="$PWD/x3_out/x3t_c11/.coverage"
+          python -m pytest \
+            --cov=src/sclass \
+            --cov-branch \
+            --cov-context=test \
+            --cov-report=json:x3_out/x3t_c11/coverage.json \
+            --cov-report=term-missing \
+            -p no:randomly \
+            --junitxml=x3_out/x3t_c11/junit.xml \
+            | tee x3_out/x3t_c11/c11_pytest.log
+          python tools/mutation_sweep.py \
+            --build-cov-map x3_out/x3t_c11/cov_map.json \
+            --cov-file x3_out/x3t_c11/.coverage \
+            --junit-xml x3_out/x3t_c11/junit.xml \
+            --durations-out x3_out/x3t_c11/durations.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3t-c11-coverage
+          path: x3_out/x3t_c11/
+          if-no-files-found: error
+
+  x3t-v1-validate:
+    if: inputs.batch == 'x3t_verify' && (inputs.only_shard == '' || inputs.only_shard == 'v1')
+    name: X3-T V1 300-Mutant Verdict-Identity Validation (seed=20261222)
+    needs: x3t-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3t-c11-coverage
+          path: x3_in
+      - name: Run V1 300-mutant validation
+        run: |
+          mkdir -p x3_out/x3t_v1
+          set +e
+          python tools/mutation_sweep.py \
+            --validate-v1 product/MUTATION-SWEEP-RESULTS.csv \
+            --seed 20261222 \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers 0 \
+            --timeout 90 \
+            --results-csv x3_out/x3t_v1/v1_results.csv \
+            2>&1 | tee x3_out/x3t_v1/v1_validate.log
+          RC="${PIPESTATUS[0]}"
+          echo "V1_EXIT_CODE=$RC" >> x3_out/x3t_v1/v1_validate.log
+          exit "$RC"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3t-v1-validate
+          path: x3_out/x3t_v1/
+          if-no-files-found: error
+
+  x3t-v2-benchmark:
+    if: inputs.batch == 'x3t_verify'
+    name: X3-T V2 Benchmark (${{ matrix.group }})
+    needs: x3t-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: registry_adapters_s0
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 0 --mutant-shard-count 4 --fallback-for-uncovered --timeout 180"
+          - group: registry_adapters_s1
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 1 --mutant-shard-count 4 --fallback-for-uncovered --timeout 180"
+          - group: registry_adapters_s2
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 2 --mutant-shard-count 4 --fallback-for-uncovered --timeout 180"
+          - group: registry_adapters_s3
+            args: "--module src/sclass/product/registry_adapters.py --mutant-shard-index 3 --mutant-shard-count 4 --fallback-for-uncovered --timeout 180"
+          - group: registry_single_dict_keys
+            args: "--module src/sclass/product/registry_single_dict_keys.py --use-import-fallback --timeout 180"
+          - group: registry
+            args: "--module src/sclass/product/registry.py --fallback-for-uncovered --timeout 180"
+          - group: gate
+            args: "--module src/sclass/product/gate.py --fallback-for-uncovered --timeout 180"
+          - group: predicate_evaluator
+            args: "--module src/sclass/product/predicate_evaluator.py --fallback-for-uncovered --timeout 180"
+          - group: mcp_wire_schemas
+            args: "--module src/sclass/mcp/wire/schemas.py --use-import-fallback --timeout 120"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        with:
+          name: x3t-c11-coverage
+          path: x3_in
+      - name: Run V2 benchmark (${{ matrix.group }})
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          mkdir -p x3_out/x3t_v2
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers 0 \
+            ${{ matrix.args }} \
+            --csv "x3_out/x3t_v2/summary_${{ matrix.group }}.csv" \
+            --results-csv "x3_out/x3t_v2/results_${{ matrix.group }}.csv" \
+            --survivors-csv "x3_out/x3t_v2/survivors_${{ matrix.group }}.csv" \
+            2>&1 | tee "x3_out/x3t_v2/${{ matrix.group }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && (inputs.only_shard == '' || inputs.only_shard == matrix.group)
+        with:
+          name: x3t-v2-${{ matrix.group }}
+          path: x3_out/x3t_v2/
           if-no-files-found: error
