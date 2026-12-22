@@ -40,18 +40,45 @@ def test_collapse_targets_fastest_first_and_superset() -> None:
     assert collapsed == ["tests/b.py", "tests/a.py"]
 
 
-def test_filter_cov_nodeids_never_drops_covered_line_to_empty() -> None:
-    collected = {"tests/a.py::test_live"}
-    # Keeps live nodeid, drops stale nodeid
-    assert ms._filter_cov_nodeids_with_collected(
-        ["tests/a.py::test_live", "tests/a.py::test_stale"], collected
-    ) == ("tests/a.py::test_live",)
-    # If all nodeids appear stale, falls back to file superset (Invariant I2)
-    assert ms._filter_cov_nodeids_with_collected(
-        ["tests/a.py::test_old1", "tests/b.py::test_old2"], collected
-    ) == ("tests/a.py", "tests/b.py")
-    # Truly empty stays empty
-    assert ms._filter_cov_nodeids_with_collected([], collected) == ()
+def test_cov_map_nodeid_outside_fallback_tests_is_preserved_and_run(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod_file = tmp_path / "src" / "sclass" / "product" / "demo.py"
+    mod_file.parent.mkdir(parents=True)
+    mod_file.write_text("VALUE = 1\n", encoding="utf-8")
+    monkeypatch.setattr(ms, "REPO_ROOT", tmp_path)
+
+    dynamic_nodeid = "tests/block2/test_omission_matrix.py::test_dynamic_kill"
+    cov_map = {"src/sclass/product/demo.py": {"1": [dynamic_nodeid]}}
+    seen_targets: list[tuple[str, ...]] = []
+
+    def _fake_run(scratch, test_targets, timeout_s, *, fail_fast=False, durations=None, max_output_bytes=65536):
+        seen_targets.append(tuple(test_targets))
+        if not fail_fast:
+            # Baseline on fallback_tests passes
+            return 0, 1, 0, 0, "1 passed in 0.01s", ""
+        # Mutant run must include the dynamic cov_map nodeid outside fallback_tests
+        assert dynamic_nodeid in test_targets
+        return 1, 0, 1, 0, "1 failed in 0.01s", dynamic_nodeid
+
+    with (
+        mock.patch.object(ms, "select_tests_for_module", return_value=["tests/product/test_unit.py"]),
+        mock.patch.object(ms, "_make_scratch_repo", return_value=tmp_path),
+        mock.patch.object(ms, "_run_pytest_with_timeout", side_effect=_fake_run),
+        mock.patch.object(ms, "_prewarm_collected_nodeids", return_value={"tests/product/test_unit.py::test_only"}),
+    ):
+        summary, rows, _, _ = ms.run_module_sweep(
+            mod_file,
+            workers=1,
+            timeout_s=30,
+            cov_map=cov_map,
+            fallback_for_uncovered=False,
+        )
+
+    assert summary["total"] >= 1
+    assert summary["killed"] == summary["total"]
+    assert all(r["killing_test"] == dynamic_nodeid for r in rows)
+    assert any(dynamic_nodeid in t for t in seen_targets)
 
 
 def test_run_subprocess_capped_preserves_head_and_tail_and_handles_timeout() -> None:

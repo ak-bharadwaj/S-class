@@ -684,6 +684,167 @@ jobs:
           path: x3_out/x3t_v1/
           if-no-files-found: error
 
+  x3t-v1-validate-seed2:
+    if: inputs.batch == 'x3t_verify' && (inputs.only_shard == '' || inputs.only_shard == 'v1' || inputs.only_shard == 'v1_seed2')
+    name: X3-T V1 300-Mutant Verdict-Identity Validation (seed=20261223)
+    needs: x3t-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3t-c11-coverage
+          path: x3_in
+      - name: Run V1 300-mutant validation (seed=20261223)
+        run: |
+          mkdir -p x3_out/x3t_v1_s2
+          set +e
+          python tools/mutation_sweep.py \
+            --validate-v1 product/MUTATION-SWEEP-RESULTS.csv \
+            --seed 20261223 \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers 0 \
+            --timeout 90 \
+            --results-csv x3_out/x3t_v1_s2/v1_results_20261223.csv \
+            2>&1 | tee x3_out/x3t_v1_s2/v1_validate_20261223.log
+          RC="${PIPESTATUS[0]}"
+          echo "V1_SEED2_EXIT_CODE=$RC" >> x3_out/x3t_v1_s2/v1_validate_20261223.log
+          exit "$RC"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3t-v1-validate-seed2
+          path: x3_out/x3t_v1_s2/
+          if-no-files-found: error
+
+  x3t-v1b-validate:
+    if: inputs.batch == 'x3t_verify' && (inputs.only_shard == '' || inputs.only_shard == 'v1' || inputs.only_shard == 'v1b')
+    name: X3-T V1b 100 Non-Fallback KILLED Validation (seed=20261222)
+    needs: x3t-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3t-c11-coverage
+          path: x3_in
+      - name: Run V1b 100 non-fallback KILLED validation
+        run: |
+          mkdir -p x3_out/x3t_v1b
+          set +e
+          python tools/mutation_sweep.py \
+            --validate-v1b product/MUTATION-SWEEP-RESULTS.csv \
+            --sample-size 100 \
+            --seed 20261222 \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers 0 \
+            --timeout 90 \
+            --results-csv x3_out/x3t_v1b/v1b_results.csv \
+            2>&1 | tee x3_out/x3t_v1b/v1b_validate.log
+          RC="${PIPESTATUS[0]}"
+          echo "V1B_EXIT_CODE=$RC" >> x3_out/x3t_v1b/v1b_validate.log
+          exit "$RC"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3t-v1b-validate
+          path: x3_out/x3t_v1b/
+          if-no-files-found: error
+
   x3t-v2-benchmark:
     if: inputs.batch == 'x3t_verify'
     name: X3-T V2 Benchmark (${{ matrix.group }})

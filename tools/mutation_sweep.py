@@ -858,22 +858,6 @@ def _prewarm_collected_nodeids(
     return collected if collected else None
 
 
-def _filter_cov_nodeids_with_collected(
-    line_tests: Sequence[str],
-    collected_nodeids: Optional[Set[str]],
-) -> Tuple[str, ...]:
-    """Prune stale nodeids only when verified absent; fall back to file superset if all dropped (I2)."""
-    if not line_tests:
-        return ()
-    if not collected_nodeids:
-        return tuple(line_tests)
-    kept = [t for t in line_tests if "::" not in t or t in collected_nodeids]
-    if kept:
-        return tuple(kept)
-    # Never drop a covered line to empty (I2): escalate to unique file paths (strict superset).
-    return tuple(sorted({t.split("::", 1)[0] for t in line_tests}))
-
-
 def _build_stage_a_ranking(
     prior_results_csv: Optional[pathlib.Path],
     rel_path: str,
@@ -1329,6 +1313,10 @@ def run_module_sweep(
             "stage_b_escalations": 0,
         }, inv_rows, [], skipped
 
+    stage_a_for_fallback = _build_stage_a_ranking(
+        prior_results_csv, rel, fallback_tests, durations=durations, top_k=stage_a_top_k
+    )
+
     collected_nodeids: Optional[Set[str]] = None
     if baseline_cache is not None and fallback_tests in baseline_cache:
         base_ok, b_rc, b_tail = baseline_cache[fallback_tests]
@@ -1346,11 +1334,11 @@ def run_module_sweep(
                 max_output_bytes=max_output_bytes,
             )
             base_ok = b_rc == 0 and b_p > 0 and b_f == 0 and b_e == 0
-            if base_ok and cov_map is not None:
+            if base_ok and stage_a_for_fallback:
                 collected_nodeids = _prewarm_collected_nodeids(scratch, fallback_tests, timeout_s)
         if baseline_cache is not None:
             baseline_cache[fallback_tests] = (base_ok, b_rc, b_tail)
-        if collect_cache is not None and cov_map is not None:
+        if collect_cache is not None and stage_a_for_fallback:
             collect_cache[fallback_tests] = collected_nodeids
 
     if not base_ok:
@@ -1383,9 +1371,6 @@ def run_module_sweep(
             "stage_b_escalations": 0,
         }, inv_rows, [], skipped
 
-    stage_a_for_fallback = _build_stage_a_ranking(
-        prior_results_csv, rel, fallback_tests, durations=durations, top_k=stage_a_top_k
-    )
     if stage_a_for_fallback and collected_nodeids:
         stage_a_for_fallback = tuple(
             t for t in stage_a_for_fallback if "::" not in t or t in collected_nodeids
@@ -1395,8 +1380,9 @@ def run_module_sweep(
     work_items: List[Tuple[AstMutant, Tuple[str, ...], Tuple[str, ...]]] = []
     for m in muts:
         if mod_cov is not None:
-            raw_line_tests = mod_cov.get(str(m.line), ())
-            line_tests = _filter_cov_nodeids_with_collected(raw_line_tests, collected_nodeids)
+            # Never prune cov_map nodeids against fallback_tests collection:
+            # dynamically-dispatching test files appear in cov_map but not in AST-import fallback_tests.
+            line_tests = tuple(mod_cov.get(str(m.line), ()))
             if not line_tests and fallback_for_uncovered:
                 work_items.append((m, fallback_tests, stage_a_for_fallback))
             else:
@@ -1766,6 +1752,173 @@ def validate_v1_sample(
     return 0 if tot_d == 0 else 1
 
 
+def validate_v1b_sample(
+    results_csv: pathlib.Path,
+    *,
+    seed: int = 20261222,
+    sample_size: int = 100,
+    cov_map_path: Optional[pathlib.Path] = None,
+    durations_path: Optional[pathlib.Path] = None,
+    prior_results_path: Optional[pathlib.Path] = None,
+    workers: int = 0,
+    timeout_s: int = 90,
+    max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
+    stage_a_top_k: int = DEFAULT_STAGE_A_TOP_K,
+    out_csv: str = "",
+) -> int:
+    """V1b validation: sample 100 eligible KILLED rows whose killing_test file is outside fallback_tests."""
+    t_start = time.perf_counter()
+    rows = list(csv.DictReader(results_csv.open(encoding="utf-8")))
+    changed_src = _changed_src_since(BASE_SWEEP_COMMIT)
+    b1_set = set(B1_MODULES)
+    all_mods = {r["module"] for r in rows}
+    eligible_mods = b1_set | (all_mods - changed_src)
+    print(f"V1B_SEED={seed}")
+    print(f"V1B_BASE_SWEEP_COMMIT={BASE_SWEEP_COMMIT}")
+    print(f"V1B_CHANGED_SRC_SINCE_BASE={sorted(changed_src)}")
+    print(f"V1B_ELIGIBLE_MODULES={len(eligible_mods)}/{len(all_mods)} (B1={len(b1_set)}, unchanged_non_B1={len(eligible_mods - b1_set)})")
+
+    cov_map = json.loads(cov_map_path.read_text(encoding="utf-8")) if (cov_map_path and cov_map_path.is_file()) else None
+    durations = _load_test_durations(durations_path) if durations_path else {}
+    reexports, mod_imports = _build_import_graph(REPO_ROOT)
+
+    fallback_cache: Dict[str, Set[str]] = {}
+    mod_muts_cache: Dict[str, Dict[str, AstMutant]] = {}
+    pool: List[Dict[str, str]] = []
+    skipped_stale = 0
+    for r in rows:
+        rel = r["module"]
+        if rel not in eligible_mods:
+            continue
+        if r["status"] != "KILLED":
+            continue
+        kt = (r.get("killing_test") or "").strip()
+        if not kt:
+            continue
+        if rel not in mod_muts_cache:
+            mp = REPO_ROOT / rel
+            if not mp.is_file():
+                mod_muts_cache[rel] = {}
+            else:
+                muts, _ = generate_mutants_for_file(rel, mp.read_text(encoding="utf-8"), skip_prose=True)
+                mod_muts_cache[rel] = {m.mutant_id: m for m in muts}
+        m = mod_muts_cache[rel].get(r["mutant_id"])
+        if m is None or str(m.line) != str(r["line"]) or m.operator != r["operator"]:
+            skipped_stale += 1
+            continue
+        if rel not in fallback_cache:
+            mod_dotted = ".".join((REPO_ROOT / rel).relative_to(REPO_ROOT / "src").with_suffix("").parts)
+            fallback_cache[rel] = set(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
+        if kt.split("::", 1)[0] not in fallback_cache[rel]:
+            pool.append(r)
+
+    pool.sort(key=lambda x: x["mutant_id"])
+    rng = random.Random(seed)
+    q = min(sample_size, len(pool))
+    sampled = rng.sample(pool, q)
+    print(f"V1B_SKIPPED_STALE_MISMATCH={skipped_stale}")
+    print(f"V1B_BUCKET NON_FALLBACK_KILLED available={len(pool):>5} sampled={q:>3}")
+
+    by_mod: Dict[str, List[Dict[str, str]]] = collections.defaultdict(list)
+    for r in sampled:
+        by_mod[r["module"]].append(r)
+
+    baseline_cache: Dict[Tuple[str, ...], Tuple[bool, int, str]] = {}
+    collect_cache: Dict[Tuple[str, ...], Optional[Set[str]]] = {}
+    actual_map: Dict[str, Dict[str, Any]] = {}
+    for rel in sorted(by_mod.keys()):
+        ids = {r["mutant_id"] for r in by_mod[rel]}
+        _, res_rows, _, _ = run_module_sweep(
+            REPO_ROOT / rel,
+            workers=workers,
+            timeout_s=timeout_s,
+            skip_prose=True,
+            reexports=reexports,
+            mod_imports=mod_imports,
+            cov_map=cov_map,
+            baseline_cache=baseline_cache,
+            collect_cache=collect_cache,
+            only_ids=ids,
+            fallback_for_uncovered=False,
+            durations=durations,
+            prior_results_csv=prior_results_path,
+            stage_a_top_k=stage_a_top_k,
+            max_output_bytes=max_output_bytes,
+        )
+        for rr in res_rows:
+            actual_map[rr["mutant_id"]] = rr
+
+    matched_cnt = diff_cnt = 0
+    diffs: List[Dict[str, str]] = []
+    out_rows: List[Dict[str, str]] = []
+    for r in sampled:
+        mid = r["mutant_id"]
+        old_st = r["status"]
+        rr = actual_map.get(mid, {})
+        new_st = rr.get("status", "MISSING")
+        new_kt = rr.get("killing_test", "")
+        matched = old_st == new_st
+        if matched:
+            matched_cnt += 1
+        else:
+            diff_cnt += 1
+            diffs.append(
+                {
+                    "mutant_id": mid,
+                    "module": r["module"],
+                    "line": str(r["line"]),
+                    "old_status": old_st,
+                    "new_status": new_st,
+                    "old_killing_test": r.get("killing_test", ""),
+                    "new_killing_test": new_kt,
+                    "module_last_commit": _last_commit_for(r["module"]),
+                }
+            )
+        out_rows.append(
+            {
+                "category": "NON_FALLBACK_KILLED",
+                "mutant_id": mid,
+                "module": r["module"],
+                "line": str(r["line"]),
+                "old_status": old_st,
+                "new_status": new_st,
+                "match": "YES" if matched else "NO",
+                "old_killing_test": r.get("killing_test", ""),
+                "new_killing_test": new_kt,
+            }
+        )
+
+    print(f"{'CATEGORY':<20} | {'SAMPLED':>7} | {'MATCH':>7} | {'DIFF':>7}")
+    print("-" * 50)
+    print(f"{'NON_FALLBACK_KILLED':<20} | {q:>7} | {matched_cnt:>7} | {diff_cnt:>7}")
+    print("-" * 50)
+    print(f"V1B_ELAPSED_S={time.perf_counter() - t_start:.1f}")
+    if diffs:
+        print("V1B_DIFFERENCES:")
+        for d in diffs:
+            print(
+                f"  DIFF [NON_FALLBACK_KILLED] {d['mutant_id']} {d['module']}:{d['line']} "
+                f"old={d['old_status']} new={d['new_status']} "
+                f"old_kt={d['old_killing_test']} new_kt={d['new_killing_test']} "
+                f"last_commit={d['module_last_commit']}"
+            )
+    else:
+        print("V1B_DIFFERENCES: NONE")
+
+    if out_csv:
+        op = pathlib.Path(out_csv)
+        op.parent.mkdir(parents=True, exist_ok=True)
+        with op.open("w", encoding="utf-8", newline="\n") as fh:
+            w = csv.DictWriter(
+                fh,
+                fieldnames=["category", "mutant_id", "module", "line", "old_status", "new_status", "match", "old_killing_test", "new_killing_test"],
+                lineterminator="\n",
+            )
+            w.writeheader()
+            w.writerows(out_rows)
+    return 0 if diff_cnt == 0 else 1
+
+
 def verify_results_csv(
     results_csv: pathlib.Path,
     *,
@@ -1852,6 +2005,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--cost-map", default="", help="Optional JSON map {module_rel: avg_sec_per_mutant} for cost-balanced sharding")
     parser.add_argument("--plan-shards", type=int, default=0, help="With --estimate, print deterministic balanced shard plan for N shards")
     parser.add_argument("--validate-v1", default="", help="Run V1 300-mutant verdict-identity validation against a results CSV")
+    parser.add_argument("--validate-v1b", default="", help="Run V1b 100-mutant validation on KILLED rows whose killing_test file is outside fallback_tests")
     parser.add_argument("--no-skip-prose", action="store_true", help="Disable free-text prose str_empty narrowing")
     parser.add_argument("--module", action="append", default=[], help="Relative module path(s) to sweep")
     parser.add_argument("--shard-index", type=int, default=-1, help="0-based shard index for parallel CI sweeps")
@@ -1877,6 +2031,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return validate_v1_sample(
             pathlib.Path(args.validate_v1),
             seed=args.seed,
+            cov_map_path=pathlib.Path(args.cov_map) if args.cov_map else None,
+            durations_path=pathlib.Path(args.durations) if args.durations else None,
+            prior_results_path=pathlib.Path(args.prior_results) if args.prior_results else None,
+            workers=args.workers,
+            timeout_s=args.timeout,
+            max_output_bytes=args.max_output_bytes,
+            stage_a_top_k=args.stage_a_top_k,
+            out_csv=args.results_csv,
+        )
+
+    if args.validate_v1b:
+        return validate_v1b_sample(
+            pathlib.Path(args.validate_v1b),
+            seed=args.seed,
+            sample_size=args.sample_size,
             cov_map_path=pathlib.Path(args.cov_map) if args.cov_map else None,
             durations_path=pathlib.Path(args.durations) if args.durations else None,
             prior_results_path=pathlib.Path(args.prior_results) if args.prior_results else None,
