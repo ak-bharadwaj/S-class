@@ -331,6 +331,7 @@ src/sclass/product/f8_step_pack.py,178,179,OPEN-FOLLOWUP,Uncovered branch record
 src/sclass/product/f8_step_pack.py,214,215,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/gate_cache.py,52,56,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_cache_key_accepts_binding_without_policy_version
 src/sclass/product/gate_evaluator.py,179,180,DEFENSIVE-UNREACHABLE,Internal schema self-check on F5Result.to_f5_dict() only fires if evaluator emits invalid schema
+src/sclass/product/gate_evaluator.py,193,195,DEFENSIVE-UNREACHABLE,"AuthorizationState is a closed 2-member Enum {ALLOW, DENY}; after checking ALLOW (L191) and DENY (L193), L195 return None is unreachable (added in PR #87 X3-F2)"
 src/sclass/product/gate_evaluator.py,461,462,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_evaluator_digest_helpers_and_skill_blocked_branch
 src/sclass/product/gate_evaluator.py,541,542,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_evaluator_digest_helpers_and_skill_blocked_branch
 src/sclass/product/gate_evaluator.py,545,546,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_evaluator_digest_helpers_and_skill_blocked_branch
@@ -665,6 +666,7 @@ src/sclass/product/registry_adapters.py,673,674,FIXED-IN-X3-B1,Covered in X3-B1 
 src/sclass/product/registry_adapters.py,688,689,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,718,719,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,748,755,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,766,773,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f4_001..005 (L783,789,795,801,807) only ever pass PD-F4-001..005 into _eval_f4_must; the final elif must_id == 'PD-F4-005' false branch is unreachable via the public API."
 src/sclass/product/registry_adapters.py,799,800,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,825,830,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,861,862,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
@@ -673,8 +675,10 @@ src/sclass/product/registry_adapters.py,872,873,FIXED-IN-X3-B1,Covered in X3-B1 
 src/sclass/product/registry_adapters.py,889,890,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,918,927,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,920,921,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,936,945,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f5_001..005 (L992,998,1004,1010,1016) only ever pass PD-F5-001..005 into _eval_f5_must; the final elif must_id == 'PD-F5-005' false branch is unreachable via the public API."
 src/sclass/product/registry_adapters.py,937,938,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,945,946,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,955,956,PROVEN-UNREACHABLE,"PD-F5-001 (L878), PD-F5-002 (L882), PD-F5-004 (L906), and PD-F5-005 (L937) reject budget_exhausted before L955; PD-F5-003 (L899) rejects non-bool budget_exhausted before L955. L956 is unreachable."
 src/sclass/product/registry_adapters.py,1141,1142,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,1168,1169,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,1170,1171,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
@@ -684,7 +688,9 @@ src/sclass/product/registry_adapters.py,1296,1297,FIXED-IN-X3-B1,Covered in X3-B
 src/sclass/product/registry_adapters.py,1308,1309,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,1316,1317,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,1328,1344,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1334,1335,PROVEN-UNREACHABLE,_require_mapping rejects empty dicts and L1332 rejects any key != 'envelope' for PD-F9-002; thus 'envelope' not in evidence at L1334-1335 is mathematically unreachable.
 src/sclass/product/registry_adapters.py,1346,1347,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
+src/sclass/product/registry_adapters.py,1346,1362,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_ch5_005 (L263) and evaluate_pd_f9_001..004 (L1389,1395,1401,1407) only pass those 5 IDs into _eval_f9_must; the final elif must_id == 'PD-F9-004' false branch is unreachable via the public API."
 src/sclass/product/registry_adapters.py,1363,1364,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,1399,1400,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/replay.py,39,40,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -1229,8 +1235,3 @@ src/sclass/workspace/worktrees.py,150,151,OPEN-FOLLOWUP,Uncovered branch recorde
 src/sclass/workspace/worktrees.py,152,153,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/workspace/worktrees.py,152,160,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/workspace/worktrees.py,172,-164,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/registry_adapters.py,766,773,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f4_001..005 (L783,789,795,801,807) only ever pass PD-F4-001..005 into _eval_f4_must; the final elif must_id == 'PD-F4-005' false branch is unreachable via the public API."
-src/sclass/product/registry_adapters.py,936,945,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_f5_001..005 (L992,998,1004,1010,1016) only ever pass PD-F5-001..005 into _eval_f5_must; the final elif must_id == 'PD-F5-005' false branch is unreachable via the public API."
-src/sclass/product/registry_adapters.py,955,956,PROVEN-UNREACHABLE,"PD-F5-001 (L878), PD-F5-002 (L882), PD-F5-004 (L906), and PD-F5-005 (L937) reject budget_exhausted before L955; PD-F5-003 (L899) rejects non-bool budget_exhausted before L955. L956 is unreachable."
-src/sclass/product/registry_adapters.py,1334,1335,PROVEN-UNREACHABLE,_require_mapping rejects empty dicts and L1332 rejects any key != 'envelope' for PD-F9-002; thus 'envelope' not in evidence at L1334-1335 is mathematically unreachable.
-src/sclass/product/registry_adapters.py,1346,1362,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_ch5_005 (L263) and evaluate_pd_f9_001..004 (L1389,1395,1401,1407) only pass those 5 IDs into _eval_f9_must; the final elif must_id == 'PD-F9-004' false branch is unreachable via the public API."

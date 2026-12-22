@@ -18,12 +18,36 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     assert RESULTS_CSV.is_file() is True
     assert EQUIV_CSV.is_file() is True
     rows = list(csv.DictReader(RESULTS_CSV.open(encoding="utf-8")))
-    assert len(rows) == 20526
+    assert len(rows) == 20647
     mods = {r["module"] for r in rows}
     assert len(mods) == 61
     assert all(r["status"] in VALID_STATUSES for r in rows) is True
     baseline_fails = [r for r in rows if r["status"] == "INVALID" and "baseline-fail" in r["description"]]
     assert baseline_fails == []
+
+    # Batch B1b closure guard: all 9 B1 modules have 0 unexplained non-KILLED mutants.
+    b1_mods = frozenset({
+        "src/sclass/product/gate.py",
+        "src/sclass/product/gate_cache.py",
+        "src/sclass/product/gate_evaluator.py",
+        "src/sclass/product/registry.py",
+        "src/sclass/product/registry_adapters.py",
+        "src/sclass/product/registry_single_dict_keys.py",
+        "src/sclass/guidance/zero_digest_guard.py",
+        "src/sclass/reference_impl/gate.py",
+        "src/sclass/product/f4_lane_selection.py",
+    })
+    eq_rows = list(csv.DictReader(EQUIV_CSV.open(encoding="utf-8")))
+    assert all(r["proof"].strip() != "" for r in eq_rows) is True
+    eq_keys = {(r["module"], r["mutant_id"]) for r in eq_rows}
+    b1_unexplained = [
+        (r["module"], r["mutant_id"], r["status"])
+        for r in rows
+        if r["module"] in b1_mods
+        and r["status"] != "KILLED"
+        and not (r["status"] == "SURVIVED" and (r["module"], r["mutant_id"]) in eq_keys)
+    ]
+    assert b1_unexplained == []
 
 
 def test_x3_coverage_json_and_exceptions_consistent() -> None:
