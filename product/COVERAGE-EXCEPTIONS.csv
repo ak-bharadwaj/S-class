@@ -450,14 +450,14 @@ src/sclass/product/metrics.py,374,376,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 co
 src/sclass/product/metrics.py,376,379,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/metrics.py,522,523,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/metrics.py,560,566,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
-src/sclass/product/metrics.py,589,590,PROVEN-UNREACHABLE,ProductMetricEnvelope.__post_init__ (metrics.py:258-259) rejects non-dict report at construction.
+src/sclass/product/metrics.py,589,590,FIXED-IN-X3-S3,Covered in X3-S3 diff-harness CI run 51359456088 (was: ProductMetricEnvelope.__post_init__ (metrics.py:258-259) rejects non-dict report at construction.)
 src/sclass/product/metrics.py,622,623,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
-src/sclass/product/metrics.py,643,644,PROVEN-UNREACHABLE,PairedMetric.__post_init__ (metrics.py:303-306) rejects None fc/fb at construction.
+src/sclass/product/metrics.py,643,644,FIXED-IN-X3-S3,Covered in X3-S3 diff-harness CI run 51359456088 (was: PairedMetric.__post_init__ (metrics.py:303-306) rejects None fc/fb at construction.)
 src/sclass/product/metrics.py,677,678,DEFENSIVE-UNREACHABLE,Pure deterministic replay invokes project_metrics_from_events twice with identical args (metrics.py:671-677).
 src/sclass/product/metrics.py,759,760,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/metrics.py,805,806,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/metrics.py,847,848,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
-src/sclass/product/metrics.py,865,866,PROVEN-UNREACHABLE,"Empty mapping {} already rejected at metrics.py:858 before isinstance(obs_win, Mapping) check."
+src/sclass/product/metrics.py,865,866,FIXED-IN-X3-S3,"Covered in X3-S3 diff-harness CI run 51359456088 (was: Empty mapping {} already rejected at metrics.py:858 before isinstance(obs_win, Mapping) check.)"
 src/sclass/product/oss_qualification_playbook.py,57,58,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/performance_claims.py,51,52,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/performance_claims.py,70,73,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -937,7 +937,7 @@ src/sclass/qualification/sandbox_runner.py,158,159,FIXED-IN-X3-S3,"Covered in X3
 src/sclass/qualification/sandbox_runner.py,160,161,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/qualification/sandbox_runner.py,163,164,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/qualification/sandbox_runner.py,172,173,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
-src/sclass/qualification/sandbox_runner.py,175,174,PROVEN-UNREACHABLE,venv_dir.glob('lib/python*/site-packages') only yields existing directories (sandbox_runner.py:174).
+src/sclass/qualification/sandbox_runner.py,175,174,FIXED-IN-X3-S3,Covered in X3-S3 diff-harness CI run 51359456088 (was: venv_dir.glob('lib/python*/site-packages') only yields existing directories (sandbox_runner.py:174).)
 src/sclass/qualification/sandbox_runner.py,182,183,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/qualification/sandbox_runner.py,182,191,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/qualification/sandbox_runner.py,183,182,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."

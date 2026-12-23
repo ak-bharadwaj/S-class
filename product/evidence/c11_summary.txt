@@ -1,8 +1,8 @@
 C11_BRANCH_COVERAGE_SUMMARY
 MODULES=133
-STATEMENTS=13377/14425 (92.73%)
-BRANCHES=5736/6486 (88.44%)
-MISSING_BRANCH_EDGES=750
+STATEMENTS=13380/14425 (92.76%)
+BRANCHES=5740/6486 (88.50%)
+MISSING_BRANCH_EDGES=746
 ----------------------------------------------------------------------------------------------------
 src/sclass/__init__.py                                       | stmt=  22/  40 ( 55.0%) | branch=   2/   8 ( 25.0%)
 src/sclass/adapters/__init__.py                              | stmt=   5/   5 (100.0%) | branch=   0/   0 (100.0%)
@@ -74,7 +74,7 @@ src/sclass/product/lifecycle_p5.py                           | stmt=  94/ 101 ( 
 src/sclass/product/lifecycle_p6.py                           | stmt=  78/  84 ( 92.9%) | branch=  58/  64 ( 90.6%)
 src/sclass/product/lifecycle_p7.py                           | stmt=  83/  91 ( 91.2%) | branch=  54/  62 ( 87.1%)
 src/sclass/product/lifecycle_phase_admission.py              | stmt= 105/ 106 ( 99.1%) | branch=  79/  80 ( 98.8%)
-src/sclass/product/metrics.py                                | stmt= 352/ 356 ( 98.9%) | branch= 192/ 196 ( 98.0%)
+src/sclass/product/metrics.py                                | stmt= 355/ 356 ( 99.7%) | branch= 195/ 196 ( 99.5%)
 src/sclass/product/notification_skill_normalization.py       | stmt=  27/  27 (100.0%) | branch=  16/  16 (100.0%)
 src/sclass/product/oss_qualification_playbook.py             | stmt=  59/  60 ( 98.3%) | branch=  37/  38 ( 97.4%)
 src/sclass/product/performance_claims.py                     | stmt= 104/ 108 ( 96.3%) | branch=  52/  58 ( 89.7%)
@@ -107,7 +107,7 @@ src/sclass/qualification/contract_constants.py               | stmt=   9/   9 (1
 src/sclass/qualification/f10_validation.py                   | stmt= 112/ 112 (100.0%) | branch=  53/  54 ( 98.1%)
 src/sclass/qualification/facts.py                            | stmt= 258/ 258 (100.0%) | branch= 164/ 164 (100.0%)
 src/sclass/qualification/record_generator.py                 | stmt= 153/ 153 (100.0%) | branch=  94/  94 (100.0%)
-src/sclass/qualification/sandbox_runner.py                   | stmt= 345/ 347 ( 99.4%) | branch= 174/ 178 ( 97.8%)
+src/sclass/qualification/sandbox_runner.py                   | stmt= 345/ 347 ( 99.4%) | branch= 175/ 178 ( 98.3%)
 src/sclass/qualification/trust_keys.py                       | stmt= 102/ 102 (100.0%) | branch=  36/  36 (100.0%)
 src/sclass/reference_impl/__init__.py                        | stmt=  10/  10 (100.0%) | branch=   0/   0 (100.0%)
 src/sclass/reference_impl/gate.py                            | stmt=  71/  71 (100.0%) | branch=  30/  30 (100.0%)
