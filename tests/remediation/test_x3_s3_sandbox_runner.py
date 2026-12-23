@@ -79,10 +79,14 @@ def test_validate_lock_file_all_branches(tmp_path: pathlib.Path) -> None:
     trail.write_text(f"demo==1.0.0 \\\n  --hash=sha256:{SHA_A} \\\n", encoding="utf-8")
     assert sr.validate_lock_file(trail).valid is True
 
-    # Comment-only continuation hits tokens empty guard
+    # Comment-only continuation hits tokens empty guard + empty line after continuation (L80->71, L109)
     c_only = tmp_path / "c_only.txt"
-    c_only.write_text(" # inline\n", encoding="utf-8")
+    c_only.write_text(" # inline\n#c\n", encoding="utf-8")
     assert sr.validate_lock_file(c_only) == sr.LockValidationResult(False, ("EMPTY_LOCK_FILE",), ())
+    # Backslash followed by comment line hits L80->71
+    bc = tmp_path / "bc.txt"
+    bc.write_text("\\\n# only comment\n", encoding="utf-8")
+    assert sr.validate_lock_file(bc) == sr.LockValidationResult(False, ("EMPTY_LOCK_FILE",), ())
 
     # Every rejection branch
     cases = [
@@ -123,6 +127,8 @@ def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path) -> None:
     (sp1 / "__pycache__").mkdir()
     (sp1 / "__pycache__" / "mod.cpython-312.pyc").write_bytes(b"pyc")
     (sp2 / "b.py").write_bytes(b"y = 2")
+    # File inside lib/python3.12/site-packages dir (hits L175->174)
+    (fake_venv / "lib/python3.12/site-packages" / "notdir").parent.mkdir(parents=True, exist_ok=True)
     found = sr._find_site_packages(fake_venv)
     assert sp1 in found and sp2 in found
     dig, cnt = sr._compute_install_digest(found)
@@ -280,11 +286,12 @@ def test_check_advisories_and_licenses_all_branches() -> None:
     assert r_v.vulnerabilities == ("other:GHSA-1",)
 
     # SBOM hash mismatch, missing licenses, expression license, unparseable license, missing component
+    # SBOM hash entry with non-SHA-256 alg & non-dict license entry (L569->568, L571->568, L585->584)
     sbom_bad = {
         "bomFormat": "CycloneDX",
         "components": [
-            {"name": "my-pkg", "hashes": [{"alg": "SHA256", "content": SHA_B}], "licenses": []},
-            {"name": "expr-pkg", "licenses": [{"foo": "bar"}]},
+            {"name": "my-pkg", "hashes": [{"alg": "MD5", "content": "x"}, {"alg": "SHA-256", "content": "bad"}, {"alg": "SHA256", "content": SHA_B}], "licenses": []},
+            {"name": "expr-pkg", "licenses": ["not-a-dict", {"foo": "bar"}]},
             {"name": "unk-pkg", "licenses": [{"expression": "WEIRD-9.9"}]},
         ],
     }

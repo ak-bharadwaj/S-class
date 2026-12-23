@@ -93,6 +93,7 @@ def test_records_sources_and_confirmation_scope_all_branches() -> None:
     assert tm.InMemoryConfirmationEventSource().get_confirmation() is None
     cs = tm.InMemoryConfirmationEventSource({"event_type": "REQUIREMENT_CONFIRMED"}, {"x": 1})
     assert cs.get_confirmation_event() == {"event": {"event_type": "REQUIREMENT_CONFIRMED"}, "canonical_structured_form": {"x": 1}}
+    assert tm.InMemoryHostAttestationSource().get_attestation()["confirmation_surface"] == "host_native"
 
     # ConfirmationScope optional fields
     assert tm.ConfirmationScope("r1", "SPEC").to_dict() == {"artifact_type": "SPEC", "objective_revision": "r1"}
@@ -182,6 +183,15 @@ def test_check_structured_conflict_all_branches() -> None:
     # Admin + authority payload rejection (in structured_a or structured_b)
     assert "Payload claiming authority" in tm.check_structured_conflict({"admin": True, "authority": "x"}, {"a": 1}).detail
     assert "Payload claiming authority" in tm.check_structured_conflict({"a": 1}, {"admin": True, "authority": "x"}).detail
+
+    # Raising membership test in check_structured_conflict (L529-530) & circular dict (L541-542)
+    class _ExplodingDict(dict):
+        def __contains__(self, key: object) -> bool:
+            raise RuntimeError("boom")
+    assert tm.check_structured_conflict(_ExplodingDict({"a": 1}), {"a": 1}).detail == "Malformed structured representation keys"
+    circ: dict[str, object] = {}
+    circ["self"] = circ
+    assert "Malformed or circular" in tm.check_structured_conflict(circ, {"a": 1}).detail
 
     # Conflict ignores prose
     r_conf = tm.check_structured_conflict({"a": 1}, {"a": 2}, prose="matches")
@@ -321,3 +331,14 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
     )
     assert r_pdc.state == GateState.BLOCKED_ON_HUMAN
     assert r_pdc.explain["reason"] == "payload_canonical_structured_form_digest_conflict"
+    # Matching payload digest (L1221->1223)
+    assert tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}, "canonical_structured_form_digest": dig},
+        confirmation_event_source=tm.InMemoryConfirmationEventSource(evt_ok, form),
+    ).state == GateState.SATISFIED
+    # Equal top_d and req_d (L1088->1098)
+    assert tm.evaluate_f3_trust({
+        "requirement_confirmation": {"canonical_structured_form_digest": dig},
+        "canonical_structured_form_digest": dig,
+        "canonical_structured_form": form,
+    }).explain["reason"] == "missing_confirmation_event_source"

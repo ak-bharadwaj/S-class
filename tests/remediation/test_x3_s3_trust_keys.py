@@ -59,16 +59,21 @@ def test_trust_keys_import_time_constants_and_probe() -> None:
     proc = subprocess.run([sys.executable, "-B", "-c", code], cwd=str(REPO_ROOT), env=env, capture_output=True, text=True, check=False)
     assert proc.returncode == 0, f"{proc.stdout}\n{proc.stderr}"
 
-    # Isolated exec_module probe for C11 dynamic coverage on import-time lines (L20-L45).
+    # Isolated exec_module probe with 10-CONFORMANCE & 20-RUNTIME absent from sys.path covers L23 in C11.
     probe_name = "_sclass_trust_keys_cov_probe"
+    orig_path = list(sys.path)
+    conf_str = str(REPO_ROOT / "10-CONFORMANCE")
+    rt_str = str(REPO_ROOT / "20-RUNTIME")
     spec = importlib.util.spec_from_file_location(probe_name, MOD_PATH)
     assert spec is not None and spec.loader is not None
     probe = importlib.util.module_from_spec(spec)
     sys.modules[probe_name] = probe
     try:
+        sys.path[:] = [p for p in sys.path if p not in (conf_str, rt_str)]
         spec.loader.exec_module(probe)
         assert probe.DEFAULT_TRUSTED_KEYS_PATH == expected_default
     finally:
+        sys.path[:] = orig_path
         sys.modules.pop(probe_name, None)
 
 

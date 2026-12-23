@@ -200,6 +200,24 @@ def test_generate_qualification_record_all_paths() -> None:
     assert "UNVERIFIED_FIELD:fallback" in rec_miss2["_header"]["reasons"]
     assert "UNVERIFIED_FIELD:reviewer_reference" not in rec_miss2["_header"]["reasons"]
 
+    # Reviewer verified while another field is missing (covers 219->221)
+    vals_rev_only, refs_rev_only = _all_field_vals_and_refs(include_reviewer=True)
+    vals_rev_only.pop("fallback")
+    refs_rev_only.pop("fallback")
+    rec_rev_only = rg.generate_qualification_record(
+        tool_id="demo",
+        category="schema validators",
+        as_of="2026-12-23",
+        facts_result=_facts_ok(),
+        sandbox_result=_sandbox_ok(),
+        conformance_result=_conf_ok(),
+        field_values=vals_rev_only,
+        field_evidence_refs=refs_rev_only,
+    )
+    assert rec_rev_only["qualification_status"] == "UNVERIFIED"
+    assert "PENDING_REVIEWER_REFERENCE" not in rec_rev_only["_header"]["reasons"]
+    assert "UNVERIFIED_FIELD:fallback" in rec_rev_only["_header"]["reasons"]
+
     # Full QUALIFIED
     vals_full, refs_full = _all_field_vals_and_refs(include_reviewer=True)
     rec_full = rg.generate_qualification_record(

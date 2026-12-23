@@ -200,12 +200,14 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
     assert empty_proj[0].denominator == "0"
     assert empty_proj[0].observation_window.to_dict() == {"start_event_ref": "EVENT-START", "end_event_ref": "EVENT-END"}
 
-    # Full projection with cost, time, UNAVAILABLE telemetry
+    # Full projection with cost, time, UNAVAILABLE telemetry, explicit window & stratum (374->376, 376->379)
     proj = mt.project_metrics_from_events(
         ["e1", "e2"],
         caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
         agent_reported={"cost": 999},
         telemetry_status="UNAVAILABLE",
+        window=_win(),
+        stratum=_strat(),
         canonical_cost=5,
         canonical_time_seconds=12,
     )

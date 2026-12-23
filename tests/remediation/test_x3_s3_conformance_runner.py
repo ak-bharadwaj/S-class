@@ -324,3 +324,36 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     # Check A3 oracle when disabled
     r_no_a3 = _run_with_behavior("ok", check_flags=cr.ConformanceCheckFlags(enforce_a3_digest_pinning=False))
     assert r_no_a3.additional_results["A3_stale_evidence_invalidation_after_adapter_change"]["detail"] == "CHECK_DISABLED"
+
+    # A2 secondary invoke failure (L432)
+    def _fail_a2_run(cmd: list[str], input: str = "", **kw: object) -> subprocess.CompletedProcess[str]:
+        try:
+            req = json.loads(input)
+        except Exception:
+            return subprocess.CompletedProcess(cmd, 1, "", "")
+        if req.get("test_name") == "A2_differential_result_detection":
+            return subprocess.CompletedProcess(cmd, 1, "", "")
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req)) + "\n", "")
+    monkeypatch.setattr(cr.subprocess, "run", _fail_a2_run)
+    r_a2_fail = cr.run_conformance_suite(
+        command=["fake"], adapter_id="adp", adapter_version="1.0.0", adapter_digest=DIG_A,
+        category="schema validators", reference_fixtures=[fix],
+    )
+    assert "SECONDARY_INVOKE_FAILED:" in r_a2_fail.additional_results["A2_differential_result_detection"]["detail"]
+
+    # A2 synthetic oracle failure (L451) & A3 oracle failure (L472) via monkeypatch
+    def _ok_run(cmd: list[str], input: str = "", **kw: object) -> subprocess.CompletedProcess[str]:
+        try:
+            req = json.loads(input)
+        except Exception:
+            return subprocess.CompletedProcess(cmd, 1, "", "")
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req)) + "\n", "")
+    monkeypatch.setattr(cr.subprocess, "run", _ok_run)
+    monkeypatch.setattr(cr, "detect_differential_disagreement", lambda *a, **kw: (True, "forced"))
+    monkeypatch.setattr(cr, "check_stale_evidence", lambda *a, **kw: (True, "forced"))
+    r_oracles = cr.run_conformance_suite(
+        command=["fake"], adapter_id="adp", adapter_version="1.0.0", adapter_digest=DIG_A,
+        category="schema validators", reference_fixtures=[fix],
+    )
+    assert "DIFFERENTIAL_ORACLE_FAILED_TO_DETECT_MISMATCH" in r_oracles.additional_results["A2_differential_result_detection"]["detail"]
+    assert r_oracles.additional_results["A3_stale_evidence_invalidation_after_adapter_change"]["detail"] == "A3_ORACLE_FAILED_TO_INVALIDATE"

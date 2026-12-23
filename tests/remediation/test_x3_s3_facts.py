@@ -172,6 +172,7 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
 
     # Date checks: invalid format, future date, exact boundary 730d & 365d
     assert "INVALID_DATE:retrieved_at" in facts.verify_facts_row(_valid_row(retrieved_at="bad"), as_of="2026-12-23").reasons
+    assert "INVALID_DATE:retrieved_at" in facts.verify_facts_row(_valid_row(retrieved_at="2026-02-30"), as_of="2026-12-23").reasons
     assert "FUTURE_RETRIEVED_AT" in facts.verify_facts_row(_valid_row(retrieved_at="2026-12-24"), as_of="2026-12-23").reasons
     assert "FACTS_STALE" in facts.verify_facts_row(_valid_row(retrieved_at="2026-11-22"), as_of="2026-12-23", freshness_days=30).reasons
     assert facts.verify_facts_row(_valid_row(retrieved_at="2026-11-23"), as_of="2026-12-23", freshness_days=30).verdict == facts.FactsVerdict.VERIFIED

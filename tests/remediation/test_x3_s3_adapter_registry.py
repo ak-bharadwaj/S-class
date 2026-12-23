@@ -317,10 +317,19 @@ def test_is_adapter_qualified_direct_branches(tmp_path: pathlib.Path, monkeypatc
 
 
 def test_is_extension_must_and_extract_category_missing_csv(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Ensure missing CSV branch returns {} safely without touching global cache permanently.
+    # _is_valid_digest non-str branch (L89)
+    assert ar._is_valid_digest(None) is False
+    assert ar._is_valid_digest(123) is False
+
+    # _extract_f10_category_for_must on extension MUST (L64)
     orig_cache = ar._MUST_NEEDS_ENGINE_RAW_CACHE
     orig_root = ar.REPO_ROOT
     try:
+        ar._MUST_NEEDS_ENGINE_RAW_CACHE = {"EXT-MUST": "EXTENSION: security/supply-chain"}
+        assert ar._is_extension_must("EXT-MUST") is True
+        assert ar._extract_f10_category_for_must("EXT-MUST") is None
+
+        # Ensure missing CSV branch returns {} safely without touching global cache permanently.
         ar._MUST_NEEDS_ENGINE_RAW_CACHE = None
         ar.REPO_ROOT = pathlib.Path("/nonexistent-sclass-dir-for-test")
         assert ar._get_must_engine_raw_map() == {}

@@ -225,8 +225,8 @@ def test_tokenize_and_parser_all_branches() -> None:
     assert any(t.value == "\\" for t in seq_toks)
     assert any(t.type == pe.TokenType.FORALL for t in seq_toks)
 
-    # String escapes & all word operators
-    toks = pe.tokenize(r'a == "line\n\r\t\"\\x" AND b NOT_EXISTS AND c NOT_IN {1, 2} AND d GREATER_OR_EQUAL 0 AND e LESS_OR_EQUAL 5 AND f GREATER_THAN -1 AND g LESS_THAN 9 AND h NOT_EQUALS 3 AND i EQUALS 4')
+    # String escapes including unknown escape (\q -> q, L742) & all word operators
+    toks = pe.tokenize(r'a == "line\n\r\t\"\\\qx" AND b NOT_EXISTS AND c NOT_IN {1, 2} AND d GREATER_OR_EQUAL 0 AND e LESS_OR_EQUAL 5 AND f GREATER_THAN -1 AND g LESS_THAN 9 AND h NOT_EQUALS 3 AND i EQUALS 4')
     types = [t.type for t in toks]
     for needed in (
         pe.TokenType.NOT_EXISTS, pe.TokenType.NOT_IN, pe.TokenType.GREATER_OR_EQUAL,
@@ -234,7 +234,15 @@ def test_tokenize_and_parser_all_branches() -> None:
         pe.TokenType.NOT_EQUALS, pe.TokenType.EQUALS,
     ):
         assert needed in types
-    assert toks[2].value == 'line\n\r\t"\\x'
+    assert toks[2].value == 'line\n\r\t"\\qx'
+    # FORALL token in string input (L771)
+    assert pe.tokenize("FORALL x")[0].type == pe.TokenType.FORALL
+    # Consume wrong expected token (L800)
+    with pytest.raises(ValueError, match="Expected token"):
+        pe.PredicateEvaluator.parse("CARD x")
+    # Integer immediately followed by ident char falls through to unrecognized (L759->765)
+    with pytest.raises(ValueError, match="Unrecognized token"):
+        pe.tokenize("1abc")
 
     # Unterminated string & unrecognized char
     with pytest.raises(ValueError, match="Unterminated quoted string"):
@@ -305,7 +313,27 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
         pe.PredicateEvaluator.classify(new_pred=None)
     assert pe.PredicateEvaluator.classify("TRUE", "TRUE", old_schema={"x": {"type": "Int", "domain": [1]}}, new_schema={}).classification == pe.Classification.WEAKENING
     assert pe.PredicateEvaluator.classify("TRUE", "TRUE", old_schema={"x": {"type": "Int", "domain": [1]}}, new_schema={"x": {"type": "Bool"}}).classification == pe.Classification.WEAKENING
+    # Base Node ABC methods raise NotImplementedError (L292, L295, L298)
+    base_node = pe.Node()
+    with pytest.raises(NotImplementedError):
+        base_node.canonical()
+    with pytest.raises(NotImplementedError):
+        base_node.free_variables()
+    with pytest.raises(NotImplementedError):
+        base_node.evaluate({})
+
+    # Classify with widened and equal schema domains (L1099->1115, L1108->1099)
     assert pe.PredicateEvaluator.classify("TRUE", "TRUE", old_schema={"x": {"type": "Int", "domain": [1]}}, new_schema={"x": {"type": "Int", "domain": [1, 2]}}).classification == pe.Classification.WEAKENING
+    assert pe.PredicateEvaluator.classify("TRUE", "TRUE", old_schema={"x": {"type": "Int", "domain": [1]}}, new_schema={"x": {"type": "Int", "domain": [1]}}).classification == pe.Classification.EQUIVALENT
+    # evaluate_base single-var CmpLiteralNode with empty domain (L994->1007)
+    # and cross-variable OrNode with CmpLiteralNode (L973->970)
+    assert pe.PredicateEvaluator.evaluate_base(
+        pe.PredicateEvaluator.parse("x == 1 AND y == 2"),
+        {"x": {"type": "Int", "domain": [1]}, "y": {"type": "Int", "domain": [2]}},
+    ).base_result == pe.BaseResult.SAT
+    # evaluate_predicate_input f1_adequacy SAT non-tautology (L1449->1453)
+    r_f1_sat = pe.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": [1, 2]}}, consumer="f1_adequacy")
+    assert r_f1_sat.classification is None and r_f1_sat.gate_output.state == GateState.SATISFIED
 
     # Single-predicate TAUTOLOGY, CONTRADICTORY, UNCLASSIFIED (contingent & inconclusive)
     s_int = {"x": {"type": "Int", "domain": [1, 2]}}
