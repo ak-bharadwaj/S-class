@@ -18,14 +18,14 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     assert RESULTS_CSV.is_file() is True
     assert EQUIV_CSV.is_file() is True
     rows = list(csv.DictReader(RESULTS_CSV.open(encoding="utf-8")))
-    assert len(rows) == 20647
+    assert len(rows) == 20698
     mods = {r["module"] for r in rows}
     assert len(mods) == 61
     assert all(r["status"] in VALID_STATUSES for r in rows) is True
     baseline_fails = [r for r in rows if r["status"] == "INVALID" and "baseline-fail" in r["description"]]
     assert baseline_fails == []
 
-    # Batch B1b closure guard: all 9 B1 modules have 0 unexplained non-KILLED mutants.
+    # Batch B1b + Session S3 (B2) closure guard: all 20 modules have 0 unexplained non-KILLED mutants.
     b1_mods = frozenset({
         "src/sclass/product/gate.py",
         "src/sclass/product/gate_cache.py",
@@ -37,17 +37,49 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
         "src/sclass/reference_impl/gate.py",
         "src/sclass/product/f4_lane_selection.py",
     })
+    s3_mods = frozenset({
+        "src/sclass/product/predicate_evaluator.py",
+        "src/sclass/product/trust_model.py",
+        "src/sclass/qualification/conformance_runner.py",
+        "src/sclass/product/metrics.py",
+        "src/sclass/qualification/sandbox_runner.py",
+        "src/sclass/qualification/facts.py",
+        "src/sclass/qualification/f10_validation.py",
+        "src/sclass/qualification/adapter_registry.py",
+        "src/sclass/qualification/record_generator.py",
+        "src/sclass/qualification/trust_keys.py",
+        "src/sclass/qualification/contract_constants.py",
+    })
+    nonterminating_allowlist = frozenset({
+        # Infinite loop: re.match('', text[pos:]) matches 0 chars forever so pos never advances in while pos < n:.
+        ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
+    })
+    closed_mods = b1_mods | s3_mods
     eq_rows = list(csv.DictReader(EQUIV_CSV.open(encoding="utf-8")))
     assert all(r["proof"].strip() != "" for r in eq_rows) is True
     eq_keys = {(r["module"], r["mutant_id"]) for r in eq_rows}
-    b1_unexplained = [
+    unexplained = [
         (r["module"], r["mutant_id"], r["status"])
         for r in rows
-        if r["module"] in b1_mods
+        if r["module"] in closed_mods
         and r["status"] != "KILLED"
         and not (r["status"] == "SURVIVED" and (r["module"], r["mutant_id"]) in eq_keys)
+        and not (
+            r["status"] == "TIMEOUT"
+            and (r["module"], r["mutant_id"]) in nonterminating_allowlist
+            and "TIMEOUT-NONTERMINATING" in r["description"]
+        )
     ]
-    assert b1_unexplained == []
+    assert unexplained == []
+
+    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 20 closed B1 + S3 modules.
+    exc_rows = list(csv.DictReader(COV_EXC_CSV.open(encoding="utf-8")))
+    open_closed_exc = [
+        (r["module"], r["from_line"], r["to_line"])
+        for r in exc_rows
+        if r["module"] in closed_mods and r["disposition"] == "OPEN-FOLLOWUP"
+    ]
+    assert open_closed_exc == []
 
 
 def test_x3_coverage_json_and_exceptions_consistent() -> None:

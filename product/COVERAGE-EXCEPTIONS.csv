@@ -410,54 +410,54 @@ src/sclass/product/lifecycle_p7.py,348,349,OPEN-FOLLOWUP,Uncovered branch record
 src/sclass/product/lifecycle_p7.py,357,358,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/lifecycle_p7.py,365,366,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/lifecycle_phase_admission.py,347,348,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,46,47,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,48,49,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,69,70,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,71,72,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,78,79,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,86,87,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,88,89,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,90,91,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,105,106,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,107,-104,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,108,109,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,110,111,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,115,117,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,117,119,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,119,121,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,121,123,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,165,166,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,167,168,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,169,170,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,171,172,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,173,174,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,175,176,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,177,178,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,179,180,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,181,182,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,183,184,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,185,186,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,187,188,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,189,190,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,256,257,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,262,263,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,264,265,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,301,302,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,323,324,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,323,325,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,367,368,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,374,376,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,376,379,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,522,523,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,560,566,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,589,590,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,622,623,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,643,644,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,677,678,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,759,760,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,805,806,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,847,848,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/metrics.py,865,866,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/metrics.py,46,47,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,48,49,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,69,70,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,71,72,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,78,79,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,86,87,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,88,89,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,90,91,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,105,106,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,107,-104,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,108,109,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,110,111,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,115,117,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,117,119,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,119,121,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,121,123,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,165,166,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,167,168,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,169,170,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,171,172,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,173,174,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,175,176,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,177,178,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,179,180,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,181,182,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,183,184,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,185,186,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,187,188,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,189,190,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,256,257,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,262,263,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,264,265,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,301,302,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,323,324,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,323,325,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,367,368,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,374,376,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,376,379,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,522,523,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,560,566,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,589,590,PROVEN-UNREACHABLE,ProductMetricEnvelope.__post_init__ (metrics.py:258-259) rejects non-dict report at construction.
+src/sclass/product/metrics.py,622,623,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,643,644,PROVEN-UNREACHABLE,PairedMetric.__post_init__ (metrics.py:303-306) rejects None fc/fb at construction.
+src/sclass/product/metrics.py,677,678,DEFENSIVE-UNREACHABLE,Pure deterministic replay invokes project_metrics_from_events twice with identical args (metrics.py:671-677).
+src/sclass/product/metrics.py,759,760,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,805,806,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,847,848,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/metrics.py,865,866,PROVEN-UNREACHABLE,"Empty mapping {} already rejected at metrics.py:858 before isinstance(obs_win, Mapping) check."
 src/sclass/product/oss_qualification_playbook.py,57,58,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/performance_claims.py,51,52,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/performance_claims.py,70,73,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -465,121 +465,121 @@ src/sclass/product/performance_claims.py,71,72,OPEN-FOLLOWUP,Uncovered branch re
 src/sclass/product/performance_claims.py,73,-69,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/performance_claims.py,74,75,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/performance_claims.py,246,247,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,39,40,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,39,41,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,149,150,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,155,156,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,172,173,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,185,188,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,244,255,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,245,247,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,256,257,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,260,261,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,267,283,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,270,277,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,278,279,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,278,281,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,279,278,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,279,280,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,330,331,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,330,335,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,331,332,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,331,334,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,355,356,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,361,362,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,369,372,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,388,389,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,392,393,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,394,396,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,396,397,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,396,398,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,398,399,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,398,400,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,400,401,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,400,402,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,402,403,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,402,405,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,424,425,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,444,445,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,449,450,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,451,452,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,453,455,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,455,456,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,455,457,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,457,458,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,457,459,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,459,460,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,459,462,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,484,485,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,486,487,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,505,506,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,507,508,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,668,669,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,735,736,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,737,738,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,737,743,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,738,739,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,738,743,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,739,740,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,739,743,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,740,741,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,740,743,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,741,742,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,741,743,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,747,748,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,759,765,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,766,779,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,770,771,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,772,773,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,797,798,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,799,800,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,812,813,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,847,848,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,853,854,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,864,868,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,873,912,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,876,877,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,879,880,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,882,883,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,907,910,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,951,952,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,973,970,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,994,1007,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,997,1007,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1027,1031,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1040,1049,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1082,1083,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1084,1085,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1099,1115,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1108,1099,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1127,1132,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1132,1133,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1132,1137,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1158,1159,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1167,1170,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1205,1208,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1213,1214,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1215,1218,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1220,1231,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1221,1222,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1231,1259,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1238,1241,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1243,1253,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1244,1245,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1246,1247,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1248,1251,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1253,1254,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1253,1259,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1254,1255,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1254,1256,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1351,1357,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1476,1481,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1526,1527,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1579,1580,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1589,1590,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1592,1597,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1598,1588,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/predicate_evaluator.py,1598,1599,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/predicate_evaluator.py,39,40,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,39,41,DEFENSIVE-UNREACHABLE,Import-time except ImportError sys.path fallback executes only when 10-CONFORMANCE is absent from sys.path (predicate_evaluator.py:37-40).
+src/sclass/product/predicate_evaluator.py,149,150,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,155,156,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,172,173,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,185,188,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,244,255,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,245,247,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,256,257,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,260,261,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,267,283,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,270,277,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,278,279,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,278,281,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,279,278,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,279,280,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,330,331,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,330,335,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,331,332,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,331,334,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,355,356,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,361,362,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,369,372,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,388,389,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,392,393,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,394,396,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,396,397,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,396,398,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,398,399,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,398,400,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,400,401,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,400,402,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,402,403,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,402,405,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,424,425,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,444,445,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,449,450,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,451,452,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,453,455,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,455,456,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,455,457,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,457,458,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,457,459,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,459,460,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,459,462,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,484,485,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,486,487,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,505,506,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,507,508,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,668,669,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,735,736,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,737,738,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,737,743,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,738,739,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,738,743,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,739,740,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,739,743,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,740,741,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,740,743,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,741,742,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,741,743,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,747,748,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,759,765,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,766,779,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,770,771,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,772,773,PROVEN-UNREACHABLE,Early regex scan at predicate_evaluator.py:651-653 intercepts all _TEMPORAL_KEYWORDS before the loop runs.
+src/sclass/product/predicate_evaluator.py,797,798,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,799,800,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,812,813,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,847,848,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,853,854,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,864,868,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,873,912,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,876,877,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,879,880,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,882,883,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,907,910,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,951,952,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,973,970,PROVEN-UNREACHABLE,candidate_domains is populated from node.free_variables() (predicate_evaluator.py:960-962); every CmpLiteralNode.path is always present.
+src/sclass/product/predicate_evaluator.py,994,1007,PROVEN-UNREACHABLE,predicate_evaluator.py:979-986 returns UNSAT whenever any candidate_domains[fv] is empty.
+src/sclass/product/predicate_evaluator.py,997,1007,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1027,1031,PROVEN-UNREACHABLE,"L1031 returns immediately on the first satisfying assignment, so witness is always None at L1027."
+src/sclass/product/predicate_evaluator.py,1040,1049,PROVEN-UNREACHABLE,"L1031 returns inside `if node.evaluate(env):`, so satisfying_count is always 0 at L1040."
+src/sclass/product/predicate_evaluator.py,1082,1083,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1084,1085,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1099,1115,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1108,1099,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1127,1132,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1132,1133,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1132,1137,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1158,1159,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1167,1170,PROVEN-UNREACHABLE,Exhaustive over closed 3-member BaseResult enum after predicate_evaluator.py:1158-1166.
+src/sclass/product/predicate_evaluator.py,1205,1208,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1213,1214,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1215,1218,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1220,1231,PROVEN-UNREACHABLE,"consumer is validated against {'weakening_control','f1_adequacy','p3_invariant'} at predicate_evaluator.py:1189."
+src/sclass/product/predicate_evaluator.py,1221,1222,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1231,1259,PROVEN-UNREACHABLE,predicate_evaluator.py:1192 rejects both-None and L1196 handles class_res is not None exhaustively.
+src/sclass/product/predicate_evaluator.py,1238,1241,PROVEN-UNREACHABLE,Exhaustive over closed 3-member BaseResult enum after predicate_evaluator.py:1234-1236.
+src/sclass/product/predicate_evaluator.py,1243,1253,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1244,1245,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1246,1247,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1248,1251,PROVEN-UNREACHABLE,Exhaustive over closed 3-member BaseResult enum after predicate_evaluator.py:1244-1246.
+src/sclass/product/predicate_evaluator.py,1253,1254,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1253,1259,PROVEN-UNREACHABLE,"consumer is validated against {'weakening_control','f1_adequacy','p3_invariant'} at predicate_evaluator.py:1189."
+src/sclass/product/predicate_evaluator.py,1254,1255,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1254,1256,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1351,1357,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1476,1481,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1526,1527,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1579,1580,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1589,1590,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1592,1597,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1598,1588,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/predicate_evaluator.py,1598,1599,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/producers/b2_cache_f1_f4.py,276,277,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/producers/b2_cache_f1_f4.py,278,279,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/producers/b2_cache_f1_f4.py,280,281,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -738,42 +738,43 @@ src/sclass/product/traceability.py,659,660,OPEN-FOLLOWUP,Uncovered branch record
 src/sclass/product/traceability.py,665,666,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/traceability.py,671,680,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/traceability.py,673,674,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,75,77,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,77,79,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,79,81,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,81,83,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,83,84,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,114,-109,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,117,116,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,119,-109,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,123,120,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,216,219,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,241,243,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,243,244,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,434,435,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,442,454,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,484,485,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,657,658,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,926,928,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,928,929,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,928,931,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,978,979,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1017,1026,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1027,1040,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1029,1030,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1041,1042,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1041,1050,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1078,1079,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1087,1097,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1100,1101,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1116,1120,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1122,1123,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1152,1154,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1154,1155,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1154,1157,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1179,1180,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1182,1186,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/trust_model.py,1220,1222,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/trust_model.py,75,77,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,77,79,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,79,81,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,81,83,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,83,84,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,114,-109,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,117,116,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,119,-109,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,123,120,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,216,219,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,241,243,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,243,244,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,434,435,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,442,454,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,443,455,PROVEN-UNREACHABLE,trust_model.py:347-362 rejects empty expected_object_digest/expected_target_digest before L443.
+src/sclass/product/trust_model.py,484,485,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,657,658,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,926,928,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,928,929,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,928,931,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,978,979,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1017,1026,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1027,1040,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1029,1030,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1041,1042,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1041,1050,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1078,1079,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1087,1097,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1100,1101,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1116,1120,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1122,1123,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1152,1154,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1154,1155,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1154,1157,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1179,1180,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1182,1186,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/product/trust_model.py,1220,1222,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/workspace_producers.py,118,119,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/workspace_producers.py,124,125,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/workspace_producers.py,156,160,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -787,30 +788,30 @@ src/sclass/product/workspace_producers.py,299,297,OPEN-FOLLOWUP,Uncovered branch
 src/sclass/product/workspace_producers.py,301,302,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/workspace_producers.py,331,332,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/workspace_producers.py,487,503,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,49,53,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,63,64,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,88,89,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,119,120,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,124,129,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,147,148,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,149,150,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,151,152,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,154,155,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,156,157,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,158,159,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,195,196,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,197,198,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,201,202,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,207,214,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,219,220,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,221,222,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,229,230,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,232,233,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,268,269,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,300,301,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,329,330,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,331,332,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/adapter_registry.py,333,334,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/qualification/adapter_registry.py,49,53,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,63,64,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,88,89,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,119,120,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,124,129,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,147,148,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,149,150,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,151,152,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,154,155,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,156,157,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,158,159,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,195,196,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,197,198,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,201,202,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,207,214,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,219,220,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,221,222,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,229,230,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,232,233,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,268,269,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,300,301,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,329,330,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,331,332,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/adapter_registry.py,333,334,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/qualification/adapters/jsonschema_adapter_v1.py,105,106,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/qualification/adapters/jsonschema_adapter_v1.py,123,124,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/qualification/adapters/jsonschema_adapter_v1.py,139,140,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -839,165 +840,165 @@ src/sclass/qualification/adapters/jsonschema_reference.py,54,57,OPEN-FOLLOWUP,Un
 src/sclass/qualification/adapters/jsonschema_reference.py,58,59,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/qualification/adapters/jsonschema_reference.py,60,61,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/qualification/adapters/jsonschema_reference.py,63,64,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,153,154,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,162,163,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,180,181,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,200,201,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,208,209,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,216,217,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,227,232,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,283,284,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,286,287,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,342,343,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,344,345,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,346,347,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,396,397,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,431,432,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,441,442,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,450,451,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,461,467,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,471,472,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,536,537,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,548,549,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/conformance_runner.py,548,551,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,25,26,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,25,27,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,80,81,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,84,85,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,87,88,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,167,168,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,176,177,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,179,180,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,182,183,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,222,223,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,268,269,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,278,279,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/f10_validation.py,280,282,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,107,108,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,127,128,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,133,134,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,141,142,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,146,147,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,151,152,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,164,165,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,175,177,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,178,179,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,180,181,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,180,182,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,213,214,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,225,226,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,229,230,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,254,255,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,283,286,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,288,289,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,302,303,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,309,310,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,314,315,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,316,317,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,318,319,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,332,338,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,366,367,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,370,371,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,377,378,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,381,382,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,388,389,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,392,393,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/facts.py,401,402,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,66,70,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,67,68,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,76,77,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,78,79,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,80,81,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,82,83,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,113,114,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,122,132,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,217,225,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,219,221,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,222,223,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,258,259,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,266,267,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,275,276,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,284,286,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,290,291,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,292,293,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,294,295,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,296,297,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/record_generator.py,298,299,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,75,76,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,80,71,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,82,83,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,90,91,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,98,99,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,108,109,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,113,114,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,127,128,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,145,146,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,158,159,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,160,161,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,163,164,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,172,173,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,175,174,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,182,183,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,182,191,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,183,182,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,183,184,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,184,185,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,184,186,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,187,188,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,187,189,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,191,192,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,191,193,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,199,202,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,263,264,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,299,301,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,302,304,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,307,308,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,323,324,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,323,325,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,325,326,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,325,327,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,327,328,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,327,329,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,388,390,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,398,411,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,425,426,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,427,432,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,443,444,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,453,454,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,462,463,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,480,482,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,482,483,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,482,485,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,487,488,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,504,505,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,518,519,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,528,529,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,541,542,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,548,549,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,560,561,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,569,568,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,571,568,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,573,578,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,579,580,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,585,584,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,586,588,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,588,584,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,588,589,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,590,591,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,597,598,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,599,600,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,601,602,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,605,606,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/sandbox_runner.py,617,618,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,22,23,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,61,62,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,71,72,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,79,80,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,86,97,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,120,132,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,151,152,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,164,165,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/qualification/trust_keys.py,174,177,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/qualification/conformance_runner.py,153,154,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,162,163,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,180,181,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,200,201,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,208,209,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,216,217,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,227,232,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,283,284,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,286,287,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,342,343,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,344,345,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,346,347,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,396,397,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,431,432,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,441,442,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,450,451,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,461,467,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,471,472,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,536,537,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,548,549,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/conformance_runner.py,548,551,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,25,26,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,25,27,DEFENSIVE-UNREACHABLE,Import-time except ImportError sys.path fallback when 10-CONFORMANCE is already on sys.path (f10_validation.py:23-26).
+src/sclass/qualification/f10_validation.py,80,81,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,84,85,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,87,88,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,167,168,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,176,177,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,179,180,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,182,183,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,222,223,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,268,269,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,278,279,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/f10_validation.py,280,282,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,107,108,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,127,128,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,133,134,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,141,142,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,146,147,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,151,152,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,164,165,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,175,177,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,178,179,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,180,181,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,180,182,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,213,214,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,225,226,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,229,230,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,254,255,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,283,286,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,288,289,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,302,303,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,309,310,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,314,315,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,316,317,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,318,319,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,332,338,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,366,367,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,370,371,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,377,378,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,381,382,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,388,389,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,392,393,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/facts.py,401,402,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,66,70,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,67,68,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,76,77,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,78,79,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,80,81,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,82,83,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,113,114,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,122,132,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,217,225,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,219,221,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,222,223,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,258,259,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,266,267,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,275,276,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,284,286,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,290,291,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,292,293,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,294,295,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,296,297,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/record_generator.py,298,299,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,75,76,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,80,71,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,82,83,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,90,91,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,98,99,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,108,109,PROVEN-UNREACHABLE,_parse_logical_lock_lines (sandbox_runner.py:78-81) yields only non-empty stripped lines not starting with '#'.
+src/sclass/qualification/sandbox_runner.py,113,114,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,127,128,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,145,146,PROVEN-UNREACHABLE,sandbox_runner.py:98-99 handles empty lines; every non-empty logical line appends to parsed_reqs or reasons.
+src/sclass/qualification/sandbox_runner.py,158,159,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,160,161,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,163,164,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,172,173,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,175,174,PROVEN-UNREACHABLE,venv_dir.glob('lib/python*/site-packages') only yields existing directories (sandbox_runner.py:174).
+src/sclass/qualification/sandbox_runner.py,182,183,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,182,191,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,183,182,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,183,184,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,184,185,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,184,186,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,187,188,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,187,189,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,191,192,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,191,193,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,199,202,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,263,264,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,299,301,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,302,304,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,307,308,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,323,324,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,323,325,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,325,326,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,325,327,PROVEN-UNREACHABLE,"lock_path is an external file outside the freshly created TemporaryDirectory (sandbox_runner.py:258, 304, 325)."
+src/sclass/qualification/sandbox_runner.py,327,328,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,327,329,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,388,390,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,398,411,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,425,426,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,427,432,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,443,444,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,453,454,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,462,463,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,480,482,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,482,483,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,482,485,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,487,488,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,504,505,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,518,519,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,528,529,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,541,542,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,548,549,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,560,561,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,569,568,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,571,568,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,573,578,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,579,580,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,585,584,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,586,588,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,588,584,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,588,589,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,590,591,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,597,598,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,599,600,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,601,602,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,605,606,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/sandbox_runner.py,617,618,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,22,23,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,61,62,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,71,72,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,79,80,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,86,97,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,120,132,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,151,152,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,164,165,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
+src/sclass/qualification/trust_keys.py,174,177,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/reference_impl/gate.py,90,91,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,95,96,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
 src/sclass/reference_impl/gate.py,96,97,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_reference_gate_evaluate_verification_verdict_branches
