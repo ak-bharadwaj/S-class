@@ -273,6 +273,7 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     assert r_lim.frozen_results["resource_exhaustion"] == {"result": "FAIL", "detail": "MISSING_RESOURCE_LIMITS"}
     r_lim_rep = r_lim.to_report_dict()
     assert r_lim_rep["latency_breaches"] == [] and r_lim_rep["adapter_id"] == "adp" and r_lim_rep["adapter_digest"] == DIG_A and r_lim_rep["failures"] == list(r_lim.failure_reasons)
+    assert r_lim.report_digest == cr.compute_sha256_json({"adapter_id": "adp", "adapter_digest": DIG_A, "failures": list(r_lim.failure_reasons)})
 
     # Helper mocked subprocess runner so suite runs in <10ms
     def _run_with_behavior(behavior: str, *, fixtures: list[cr.ReferenceFixture] | None = None, **extra: object) -> cr.ConformanceSuiteResult:
@@ -367,10 +368,13 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     assert pb0["adapter_version"] == "1.0.0"
     assert pb0["adapter_digest"] == DIG_A
     assert len(pb0["input_digest"]) == 64
-    assert len(pb0["limits_digest"]) == 64
+    assert pb0["limits_digest"] == cr.compute_sha256_json({k: cr.DEFAULT_RESOURCE_LIMITS[k] for k in ("latency_soft_s", "cpu_s", "memory_bytes", "tokens", "max_executions", "hard_stop_s")})
     assert pb0["result_id"] == "res-req-0001"
     assert pb0["verdict"] == "PASS"
     assert r_ok.failure_reasons == ()
+    # Exact failure_reasons strings (kills M0720-M0729)
+    assert any(f.startswith("UNDECLARED_OR_EXTENSION_CATEGORY:") for f in r_lim.failure_reasons)
+    assert "MISSING_RESOURCE_LIMITS" in r_lim.failure_reasons
     # replacement_command without replacement_adapter_id falls back to stale-evidence oracle (kills M0602)
     r_partial_rep = _run_with_behavior("ok", replacement_command=["fake-rep"])
     assert r_partial_rep.verdict == cr.ConformanceVerdict.QUALIFIED
@@ -400,6 +404,7 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     r_dup = _run_with_behavior("dup")
     assert r_dup.frozen_results["duplicate_output"]["result"] == "FAIL"
     assert "DUP" in r_dup.frozen_results["duplicate_output"]["detail"]
+    assert any(f.startswith("duplicate_output:") and "DUP" in f for f in r_dup.failure_reasons)
     r_idm = _run_with_behavior("id_mismatch")
     assert r_idm.frozen_results["identity_version_mismatch"]["result"] == "FAIL"
     assert "9.9.9@" in r_idm.frozen_results["identity_version_mismatch"]["detail"]

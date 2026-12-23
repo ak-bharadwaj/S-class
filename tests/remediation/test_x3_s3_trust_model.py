@@ -389,6 +389,17 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
     )
     assert r_has_nm.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
     assert r_has_nm.explain == {"reason": "host_attestation_non_mapping", "value": "not-a-map"}
+    # Inadmissible host attestation fails closed (kills M0617)
+    r_has_inadm = tm.evaluate_f3_trust(
+        {"confirmation_surface": "host_native"},
+        host_attestation_source=SimpleNamespace(get_host_attestation=lambda: {
+            "confirmation_surface": "host_native",
+            "principal_key_accessible_to_agent": True,
+            "approval_forwarding_tool_available": False,
+            "user_presence_required": True,
+        }),
+    )
+    assert r_has_inadm.state == GateState.BLOCKED_ON_HUMAN and r_has_inadm.explain == {"reason": "principal_key_accessible_to_agent"}
 
     # Payload strict conflict on user_presence_required=False (L978-979) and other flags
     for bad_spec in (
@@ -404,15 +415,22 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
 
     # PD-F3-005: both keys equal, both keys conflicting, claimed_content_digest empty, claimed_digest empty/valid
     assert tm.evaluate_f3_trust({"claimed_content_digest": dig, "claimed_digest": dig, "artifact": form}).state == GateState.SATISFIED
+    r_b_ec = tm.evaluate_f3_trust({"claimed_content_digest": "", "claimed_digest": dig, "artifact": form})
+    assert r_b_ec.must_id == "PD-F3-005" and r_b_ec.failures == ["MISSING[PD-F3-005]"] and r_b_ec.explain["reason"] == "empty_claimed_content_digest"
+    r_b_ed = tm.evaluate_f3_trust({"claimed_content_digest": dig, "claimed_digest": "", "artifact": form})
+    assert r_b_ed.must_id == "PD-F3-005" and r_b_ed.failures == ["MISSING[PD-F3-005]"] and r_b_ed.explain["reason"] == "empty_claimed_digest"
     r_ck = tm.evaluate_f3_trust({"claimed_content_digest": dig, "claimed_digest": "other", "artifact": form})
     assert r_ck.must_id == "PD-F3-005" and r_ck.failures == ["MISSING[PD-F3-005]"]
     assert r_ck.detail == f"Conflicting claimed digest keys supplied: claimed_content_digest={dig!r} != claimed_digest='other'"
     assert r_ck.explain == {"reason": "conflicting_claimed_digest_keys", "claimed_content_digest": dig, "claimed_digest": "other"}
     r_ec = tm.evaluate_f3_trust({"claimed_content_digest": " ", "artifact": form})
-    assert r_ec.failures == ["MISSING[PD-F3-005]"] and r_ec.explain["reason"] == "empty_claimed_content_digest"
+    assert r_ec.must_id == "PD-F3-005" and r_ec.failures == ["MISSING[PD-F3-005]"] and r_ec.explain["reason"] == "empty_claimed_content_digest"
     r_ed = tm.evaluate_f3_trust({"claimed_digest": " ", "artifact": form})
-    assert r_ed.failures == ["MISSING[PD-F3-005]"] and r_ed.explain["reason"] == "empty_claimed_digest"
+    assert r_ed.must_id == "PD-F3-005" and r_ed.failures == ["MISSING[PD-F3-005]"] and r_ed.explain["reason"] == "empty_claimed_digest"
     assert tm.evaluate_f3_trust({"claimed_digest": dig, "artifact": form}).state == GateState.SATISFIED
+    # Digest-only requirement_confirmation (kills M0741)
+    r_do = tm.evaluate_f3_trust({"requirement_confirmation": {"canonical_structured_form_digest": dig}})
+    assert r_do.must_id == "PD-F3-004" and r_do.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"] and r_do.explain["reason"] == "canonical_structured_form_required_digest_only_rejected"
 
     # PD-F3-004 without source: empty digests, conflicting digests, source_provenance mismatch, non-mapping form
     r_e1 = tm.evaluate_f3_trust({
@@ -469,10 +487,17 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
         {"requirement_confirmation": {}},
         confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: (evt_ok,)),
     ).explain["reason"] == "non_exact_confirmation_event_shape"
+    class _HashVal:
+        def __init__(self, value: str) -> None:
+            self.value = value
     assert tm.evaluate_f3_trust(
         {"requirement_confirmation": {}},
         confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: SimpleNamespace(
-            requirement_confirmation={"event_type": EventType.REQUIREMENT_CONFIRMED, "authority": Authority.USER, "source_provenance": dig},
+            requirement_confirmation=SimpleNamespace(
+                event_type=EventType.REQUIREMENT_CONFIRMED,
+                authority=Authority.USER,
+                source_provenance=dig,
+            ),
             form=form,
         )),
     ).state == GateState.SATISFIED

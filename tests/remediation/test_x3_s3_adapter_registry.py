@@ -173,8 +173,9 @@ def test_load_qualified_adapters_rejects_every_tamper_variant(tmp_path: pathlib.
     arr_json.write_text("[]", encoding="utf-8")
     assert ar.load_qualified_adapters(arr_json, trusted_keys_path=kf) == {}
 
-    # Bad schema_version / non-dict adapters / zero registry_digest
-    assert ar.load_qualified_adapters(_write_store(tmp_path / "sv.json", {}, schema_version="2.0"), trusted_keys_path=kf) == {}
+    # Bad schema_version with a REAL valid signed entry (kills M0081, M0082, M0087)
+    ok_e = _valid_entry(priv, aid="good")
+    assert ar.load_qualified_adapters(_write_store(tmp_path / "sv.json", {"good": ok_e}, schema_version="2.0"), trusted_keys_path=kf) == {}
     bad_adp = tmp_path / "bad_adp.json"
     bad_adp.write_text(json.dumps({"schema_version": "1.0", "adapters": [], "registry_digest": SHA_C}), encoding="utf-8")
     assert ar.load_qualified_adapters(bad_adp, trusted_keys_path=kf) == {}
@@ -182,7 +183,6 @@ def test_load_qualified_adapters_rejects_every_tamper_variant(tmp_path: pathlib.
     assert ar.load_qualified_adapters(_write_store(tmp_path / "mdig.json", {}, digest_override=SHA_C), trusted_keys_path=kf) == {}
 
     # Valid entry mixed with every single invalid entry type (kills M0103 non-dict entry, missing required_str, mismatched id, bad cat, status, digest, sig)
-    ok_e = _valid_entry(priv, aid="good")
     adapters_mix: dict[str, object] = {
         "good": ok_e,
         "non_dict": "not-a-dict",

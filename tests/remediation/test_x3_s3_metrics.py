@@ -385,6 +385,9 @@ def test_evaluate_ch5_012_all_branches_and_carry_forwards() -> None:
     p_sub = {k: v for k, v in base.items() if k != "unknown_telemetry_disclosure"}
     p_sub["unknown_telemetry"] = "marked unavailable by source"
     assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_sub, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
+    # unknown_telemetry_disclosure="other" with unknown_telemetry="UNAVAILABLE" hits L901 specifically (kills M0684)
+    p_l901 = {**base, "unknown_telemetry_disclosure": "other", "unknown_telemetry": "marked UNAVAILABLE"}
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_l901, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
 
     # Test disclose_unknown_telemetry_as == UNAVAILABLE
     p_as = {k: v for k, v in base.items() if k != "unknown_telemetry_disclosure"}
