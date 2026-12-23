@@ -1,0 +1,314 @@
+"""X3 Session S3: Exact-outcome mutation-kill & branch-closure tests for sclass.qualification.sandbox_runner."""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+from sclass.qualification import sandbox_runner as sr
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+MOD_PATH = REPO_ROOT / "src" / "sclass" / "qualification" / "sandbox_runner.py"
+SHA_A = "a" * 64
+SHA_B = "b" * 64
+
+
+def test_sandbox_runner_import_time_constants_and_probe() -> None:
+    assert sr._PINNED_REQ_RE.match("pkg_a==1.2.3") is not None
+    assert sr._PINNED_REQ_RE.match("pkg_a>=1.2.3") is None
+    assert sr._HASH_OPT_RE.match(f"--hash=sha256:{SHA_A}") is not None
+    assert sr._HASH_OPT_RE.match("--hash=sha256:short") is None
+    assert sr.SandboxVerdict.VERIFIED.value == "VERIFIED"
+    assert sr.SandboxVerdict.UNVERIFIED.value == "UNVERIFIED"
+    assert sr.SandboxVerdict.BLOCKED.value == "BLOCKED"
+    assert sr.LockValidationResult.__dataclass_params__.frozen is True
+    assert sr.SandboxInstallResult.__dataclass_params__.frozen is True
+    assert sr.AdvisoryLicenseResult.__dataclass_params__.frozen is True
+
+    env = dict(os.environ)
+    src_path = str(REPO_ROOT / "src")
+    env["PYTHONPATH"] = f"{src_path}{os.pathsep}{env['PYTHONPATH']}" if env.get("PYTHONPATH") else src_path
+    code = (
+        "import sclass.qualification.sandbox_runner as sr\n"
+        f"assert sr._PINNED_REQ_RE.match('pkg==1.0').groups() == ('pkg', '1.0')\n"
+        f"assert sr._HASH_OPT_RE.match('--hash=sha256:{SHA_A}').group(1) == '{SHA_A}'\n"
+        "assert sr.SandboxVerdict.VERIFIED.value == 'VERIFIED'\n"
+        "assert sr.SandboxVerdict.UNVERIFIED.value == 'UNVERIFIED'\n"
+        "assert sr.SandboxVerdict.BLOCKED.value == 'BLOCKED'\n"
+    )
+    proc = subprocess.run([sys.executable, "-B", "-c", code], cwd=str(REPO_ROOT), env=env, capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, f"{proc.stdout}\n{proc.stderr}"
+
+    probe_name = "_sclass_sandbox_runner_cov_probe"
+    spec = importlib.util.spec_from_file_location(probe_name, MOD_PATH)
+    assert spec is not None and spec.loader is not None
+    probe = importlib.util.module_from_spec(spec)
+    sys.modules[probe_name] = probe
+    try:
+        spec.loader.exec_module(probe)
+        assert probe.SandboxVerdict.BLOCKED.value == "BLOCKED"
+    finally:
+        sys.modules.pop(probe_name, None)
+
+
+def test_validate_lock_file_all_branches(tmp_path: pathlib.Path) -> None:
+    assert sr.validate_lock_file(tmp_path / "missing.txt") == sr.LockValidationResult(False, ("LOCK_FILE_NOT_FOUND",), ())
+
+    bad_utf8 = tmp_path / "bad_utf8.txt"
+    bad_utf8.write_bytes(b"\xff\xfe\xfd")
+    assert sr.validate_lock_file(bad_utf8) == sr.LockValidationResult(False, ("LOCK_FILE_UNREADABLE",), ())
+
+    empty = tmp_path / "empty.txt"
+    empty.write_text("# comment only\n   \n", encoding="utf-8")
+    assert sr.validate_lock_file(empty) == sr.LockValidationResult(False, ("EMPTY_LOCK_FILE",), ())
+
+    # Line continuation + trailing backslash buffer flush + inline comment
+    cont = tmp_path / "cont.txt"
+    cont.write_text(f"demo==1.0.0 \\\n  --hash=sha256:{SHA_A} # pinned\n", encoding="utf-8")
+    res_ok = sr.validate_lock_file(cont)
+    assert res_ok == sr.LockValidationResult(True, (), (("demo", "1.0.0", (SHA_A,)),))
+
+    # Trailing dangling continuation backslash hits L82->83
+    trail = tmp_path / "trail.txt"
+    trail.write_text(f"demo==1.0.0 \\\n  --hash=sha256:{SHA_A} \\\n", encoding="utf-8")
+    assert sr.validate_lock_file(trail).valid is True
+
+    # Comment-only continuation hits tokens empty guard
+    c_only = tmp_path / "c_only.txt"
+    c_only.write_text(" # inline\n", encoding="utf-8")
+    assert sr.validate_lock_file(c_only) == sr.LockValidationResult(False, ("EMPTY_LOCK_FILE",), ())
+
+    # Every rejection branch
+    cases = [
+        ("--index-url https://example.com\n", "UNPINNED_REQUIREMENT"),
+        ("git+https://example.com/pkg.git\n", "UNPINNED_REQUIREMENT"),
+        ("pkg @ https://example.com/pkg.whl\n", "UNPINNED_REQUIREMENT"),
+        ("pkg>=1.0\n", "UNPINNED_REQUIREMENT"),
+        ("pkg==1.0 --trusted-host evil\n", "DISALLOWED_LOCK_OPTION"),
+        (f"pkg==1.0 --hash=sha256:{'0' * 64}\n", "INVALID_HASH_PLACEHOLDER"),
+        ("pkg==1.0\n", "MISSING_REQUIREMENT_HASH"),
+    ]
+    for i, (txt, expected_reason) in enumerate(cases):
+        f = tmp_path / f"case_{i}.txt"
+        f.write_text(txt, encoding="utf-8")
+        r = sr.validate_lock_file(f)
+        assert r.valid is False
+        assert r.reasons == (expected_reason,)
+
+
+def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path) -> None:
+    tx = tmp_path / "tx.log"
+    tx.write_bytes(b"hello")
+    h = hashlib.sha256(b"hello").hexdigest()
+    assert sr.verify_transcript_digest(tx, h.upper()) is True
+    assert sr.verify_transcript_digest(tx, "0" * 64) is False
+    assert sr.verify_transcript_digest(tx, "not-sha") is False
+    assert sr.verify_transcript_digest(tx, 123) is False  # type: ignore[arg-type]
+    assert sr.verify_transcript_digest(tmp_path / "missing.log", h) is False
+
+    # _find_site_packages & _compute_install_digest (windows + posix layouts, pycache skip, empty)
+    fake_venv = tmp_path / "v"
+    sp1 = fake_venv / "Lib/site-packages"
+    sp2 = fake_venv / "lib/python3.12/site-packages"
+    sp1.mkdir(parents=True)
+    sp2.mkdir(parents=True)
+    assert sr._compute_install_digest([sp1]) == (None, 0)
+    (sp1 / "mod.py").write_bytes(b"x = 1")
+    (sp1 / "__pycache__").mkdir()
+    (sp1 / "__pycache__" / "mod.cpython-312.pyc").write_bytes(b"pyc")
+    (sp2 / "b.py").write_bytes(b"y = 2")
+    found = sr._find_site_packages(fake_venv)
+    assert sp1 in found and sp2 in found
+    dig, cnt = sr._compute_install_digest(found)
+    assert dig is not None and len(dig) == 64 and cnt == 2
+
+    # _find_venv_python
+    assert sr._find_venv_python(fake_venv) is None
+    bin_py = fake_venv / "bin/python3"
+    bin_py.parent.mkdir(parents=True, exist_ok=True)
+    bin_py.write_bytes(b"")
+    assert sr._find_venv_python(fake_venv) == bin_py
+
+
+def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    lock = tmp_path / "req.txt"
+    tx = tmp_path / "out" / "tx.log"
+
+    # Invalid lock file
+    lock.write_text("bad>=1\n", encoding="utf-8")
+    r_bad = sr.run_sandbox_install(lock, tx)
+    assert r_bad.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_bad.install_succeeded is False
+    assert r_bad.isolation_mode == "UNISOLATED"
+    assert r_bad.reasons == ("UNPINNED_REQUIREMENT",)
+    assert r_bad.returncode == 2
+    assert sr.verify_transcript_digest(tx, r_bad.transcript_sha256) is True
+
+    # Valid lock
+    lock.write_text(f"demo==1.0.0 --hash=sha256:{SHA_A}\n", encoding="utf-8")
+
+    # bwrap requested explicitly but missing
+    monkeypatch.setattr(sr.shutil, "which", lambda name: None)
+    r_nobwrap = sr.run_sandbox_install(lock, tx, use_bwrap=True)
+    assert r_nobwrap.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_nobwrap.reasons == ("BWRAP_UNAVAILABLE",)
+    assert r_nobwrap.returncode == 2
+
+    # Fake venv.create so tests run instantaneously with no real venv creation
+    def _fake_venv_create(venv_dir: pathlib.Path, with_pip: bool = True, clear: bool = True) -> None:
+        py = venv_dir / "bin/python"
+        py.parent.mkdir(parents=True, exist_ok=True)
+        py.write_bytes(b"")
+        sp = venv_dir / "lib/python3.12/site-packages"
+        sp.mkdir(parents=True, exist_ok=True)
+        (sp / "existing.py").write_bytes(b"e=1")
+
+    # Missing venv python -> VENV_CREATION_FAILED
+    monkeypatch.setattr(sr.venv, "create", lambda d, with_pip=True, clear=True: None)
+    r_novenv = sr.run_sandbox_install(lock, tx)
+    assert r_novenv.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_novenv.reasons == ("VENV_CREATION_FAILED",)
+
+    # Install timeout
+    monkeypatch.setattr(sr.venv, "create", _fake_venv_create)
+    def _raise_timeout(cmd: list[str], **kw: object) -> object:
+        raise subprocess.TimeoutExpired(cmd=cmd, timeout=1, output=b"out", stderr=b"err")
+    monkeypatch.setattr(sr.subprocess, "run", _raise_timeout)
+    r_tmo = sr.run_sandbox_install(lock, tx, timeout_s=5)
+    assert r_tmo.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_tmo.reasons == ("INSTALL_TIMEOUT",)
+    assert r_tmo.returncode == 124
+    assert b"TIMEOUT" in tx.read_bytes()
+
+    # Non-zero pip rc
+    monkeypatch.setattr(
+        sr.subprocess,
+        "run",
+        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, b"stdout", b"stderr"),
+    )
+    r_fail = sr.run_sandbox_install(lock, tx)
+    assert r_fail.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_fail.reasons == ("PIP_INSTALL_FAILED",)
+    assert r_fail.returncode == 1
+
+    # Success with bwrap + find_links + no_index (captures exact bwrap flags!)
+    seen_cmds: list[list[str]] = []
+    def _fake_ok_bwrap(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[bytes]:
+        seen_cmds.append(list(cmd))
+        # Create a newly installed file inside the venv site-packages
+        sp_root = pathlib.Path(cmd[cmd.index("--bind") + 1]) / "venv/lib/python3.12/site-packages"
+        (sp_root / "new_pkg.py").write_bytes(b"ok=1")
+        (sp_root / "__pycache__").mkdir(exist_ok=True)
+        (sp_root / "__pycache__" / "new_pkg.pyc").write_bytes(b"pyc")
+        return subprocess.CompletedProcess(cmd, 0, b"installed", b"")
+
+    fl_dir = tmp_path / "wheels"
+    fl_dir.mkdir()
+    monkeypatch.setattr(sr.shutil, "which", lambda name: "/usr/bin/bwrap" if name == "bwrap" else None)
+    monkeypatch.setattr(sr.subprocess, "run", _fake_ok_bwrap)
+    r_bw = sr.run_sandbox_install(lock, tx, find_links=fl_dir, no_index=True, use_bwrap=True)
+    assert r_bw.verdict == sr.SandboxVerdict.VERIFIED
+    assert r_bw.install_succeeded is True
+    assert r_bw.isolation_mode == "BUBBLEWRAP"
+    assert r_bw.reasons == ()
+    assert r_bw.installed_files_count == 1
+    assert r_bw.install_digest is not None and len(r_bw.install_digest) == 64
+    c0 = seen_cmds[0]
+    for flag in ("--ro-bind", "--tmpfs", "--dev", "--proc", "--bind", "--unshare-pid", "--die-with-parent", "--unshare-net", "--find-links", "--no-index"):
+        assert flag in c0
+    assert str(fl_dir.resolve()) in c0
+    assert str(lock.resolve()) in c0
+
+    # Success UNISOLATED + no new files fallback to full site-packages
+    monkeypatch.setattr(
+        sr.subprocess,
+        "run",
+        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, b"ok", b""),
+    )
+    r_uniso = sr.run_sandbox_install(lock, tx, no_index=False, use_bwrap=False)
+    assert r_uniso.verdict == sr.SandboxVerdict.UNVERIFIED
+    assert r_uniso.isolation_mode == "UNISOLATED"
+    assert r_uniso.reasons == ("UNISOLATED_NO_BWRAP",)
+    assert r_uniso.installed_files_count == 1  # existing.py fallback
+
+
+def test_check_advisories_and_licenses_all_branches() -> None:
+    locks = {"My_Pkg==1.0.0": f"sha256:{SHA_A}"}
+    good_audit = {"dependencies": [{"name": "my-pkg", "vulns": []}]}
+    good_sbom = {
+        "bomFormat": "CycloneDX",
+        "components": [{
+            "name": "my_pkg",
+            "hashes": [{"alg": "SHA-256", "content": SHA_A}],
+            "licenses": [{"license": {"id": "MIT"}}],
+        }],
+    }
+
+    assert sr.check_advisories_and_licenses({}, good_audit, good_sbom).reasons == ("EMPTY_LOCK_HASHES",)
+    assert sr.check_advisories_and_licenses({"bad": 123}, good_audit, good_sbom).reasons == ("INVALID_LOCK_HASHES",)  # type: ignore[dict-item]
+    assert sr.check_advisories_and_licenses({"p": "0" * 64}, good_audit, good_sbom).reasons == ("INVALID_LOCK_HASHES",)
+
+    # JSON string payload + list audit payload
+    r_ok = sr.check_advisories_and_licenses(locks, json.dumps([{"name": "my.pkg", "vulns": []}]), json.dumps(good_sbom))
+    assert r_ok.verdict == sr.SandboxVerdict.VERIFIED
+    assert r_ok.license_classes == {"my-pkg": "PERMISSIVE"}
+
+    # Unparsable audit / sbom variants
+    assert sr.check_advisories_and_licenses(locks, "{bad", good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
+    assert sr.check_advisories_and_licenses(locks, 123, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
+    assert sr.check_advisories_and_licenses(locks, {"dependencies": "bad"}, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
+    assert sr.check_advisories_and_licenses(locks, {"dependencies": [{}]}, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
+    assert sr.check_advisories_and_licenses(locks, {"dependencies": [{"name": "x", "vulns": ["bad"]}]}, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
+
+    assert sr.check_advisories_and_licenses(locks, good_audit, "{bad").reasons == ("UNPARSABLE_SBOM",)
+    assert sr.check_advisories_and_licenses(locks, good_audit, {"bomFormat": "SPDX", "components": []}).reasons == ("UNPARSABLE_SBOM",)
+    assert sr.check_advisories_and_licenses(locks, good_audit, {"bomFormat": "CycloneDX", "components": ["bad"]}).reasons == ("UNPARSABLE_SBOM",)
+    assert sr.check_advisories_and_licenses(locks, good_audit, {"bomFormat": "CycloneDX", "components": [{"name": "x", "hashes": "bad"}]}).reasons == ("UNPARSABLE_SBOM",)
+
+    # Vulns + lock mismatch
+    vuln_audit = {"dependencies": [{"name": "other", "vulns": [{"id": "GHSA-1"}]}]}
+    r_v = sr.check_advisories_and_licenses(locks, vuln_audit, good_sbom)
+    assert r_v.verdict == sr.SandboxVerdict.BLOCKED
+    assert "VULNERABILITIES_DETECTED" in r_v.reasons
+    assert "PIP_AUDIT_LOCK_MISMATCH" in r_v.reasons
+    assert r_v.vulnerabilities == ("other:GHSA-1",)
+
+    # SBOM hash mismatch, missing licenses, expression license, unparseable license, missing component
+    sbom_bad = {
+        "bomFormat": "CycloneDX",
+        "components": [
+            {"name": "my-pkg", "hashes": [{"alg": "SHA256", "content": SHA_B}], "licenses": []},
+            {"name": "expr-pkg", "licenses": [{"foo": "bar"}]},
+            {"name": "unk-pkg", "licenses": [{"expression": "WEIRD-9.9"}]},
+        ],
+    }
+    r_sb = sr.check_advisories_and_licenses(locks, good_audit, sbom_bad)
+    assert r_sb.verdict == sr.SandboxVerdict.BLOCKED
+    assert "SBOM_HASH_MISMATCH" in r_sb.reasons
+    assert "UNKNOWN_SPDX" in r_sb.reasons
+
+    sbom_missing = {"bomFormat": "CycloneDX", "components": []}
+    assert "SBOM_LOCK_MISMATCH" in sr.check_advisories_and_licenses(locks, good_audit, sbom_missing).reasons
+
+    # STRONG_COPYLEFT unisolated -> BLOCKED, isolated -> UNVERIFIED
+    sbom_gpl = {
+        "bomFormat": "CycloneDX",
+        "components": [{
+            "name": "my-pkg",
+            "hashes": [{"alg": "SHA-256", "content": SHA_A}],
+            "licenses": [{"expression": "GPL-3.0"}],
+        }],
+    }
+    r_gpl_uniso = sr.check_advisories_and_licenses(locks, good_audit, sbom_gpl, isolated=False)
+    assert r_gpl_uniso.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_gpl_uniso.reasons == ("STRONG_COPYLEFT_UNISOLATED",)
+
+    r_gpl_iso = sr.check_advisories_and_licenses(locks, good_audit, sbom_gpl, isolated=True)
+    assert r_gpl_iso.verdict == sr.SandboxVerdict.UNVERIFIED
+    assert r_gpl_iso.reasons == ("COPYLEFT_OBLIGATIONS",)
