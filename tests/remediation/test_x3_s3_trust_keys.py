@@ -72,6 +72,14 @@ def test_trust_keys_import_time_constants_and_probe() -> None:
         sys.path[:] = [p for p in sys.path if p not in (conf_str, rt_str)]
         spec.loader.exec_module(probe)
         assert probe.DEFAULT_TRUSTED_KEYS_PATH == expected_default
+        assert conf_str in sys.path
+        assert rt_str in sys.path
+        assert sys.path.index(rt_str) == 0
+        assert sys.path.index(conf_str) == 1
+        # Re-exec with both already present must NOT insert duplicates.
+        n_before = len(sys.path)
+        spec.loader.exec_module(probe)
+        assert len(sys.path) == n_before
     finally:
         sys.path[:] = orig_path
         sys.modules.pop(probe_name, None)
@@ -110,6 +118,9 @@ def test_load_trusted_registry_keys_fail_closed_matrix(tmp_path: pathlib.Path) -
     not_list = tmp_path / "not_list.json"
     not_list.write_text(json.dumps({"schema_version": "1.0", "trusted_keys": {}}), encoding="utf-8")
     assert tk.load_trusted_registry_keys(not_list) == ()
+    non_iter = tmp_path / "non_iter.json"
+    non_iter.write_text(json.dumps({"schema_version": "1.0", "trusted_keys": 123}), encoding="utf-8")
+    assert tk.load_trusted_registry_keys(non_iter) == ()
     assert tk.load_trusted_registry_keys(_write_keys_file(tmp_path / "empty.json", [])) == ()
 
     # Non-mapping item
@@ -128,7 +139,7 @@ def test_load_trusted_registry_keys_fail_closed_matrix(tmp_path: pathlib.Path) -
     for i, item in enumerate(bad_variants):
         assert tk.load_trusted_registry_keys(_write_keys_file(tmp_path / f"bad_{i}.json", [item])) == ()
 
-    # Omitted status defaults to ACTIVE
+    # Omitted status defaults to ACTIVE; allow_zero=True accepts 64 zeros (kills M0060)
     no_status = {k: v for k, v in valid_entry.items() if k != "status"}
     loaded = tk.load_trusted_registry_keys(_write_keys_file(tmp_path / "ok_default.json", [no_status]))
     assert len(loaded) == 1
@@ -137,6 +148,9 @@ def test_load_trusted_registry_keys_fail_closed_matrix(tmp_path: pathlib.Path) -
     assert loaded[0].principal_id == "sec-reviewer"
     assert loaded[0].public_key_bytes == bytes.fromhex(pub_hex)
     assert loaded[0].status == "ACTIVE"
+    zero_pub = {**valid_entry, "public_key_hex": "0" * 64}
+    loaded_zero = tk.load_trusted_registry_keys(_write_keys_file(tmp_path / "ok_zero.json", [zero_pub]))
+    assert len(loaded_zero) == 1 and loaded_zero[0].public_key_bytes == b"\x00" * 32
 
 
 def test_parse_detached_signature_block_exact() -> None:
@@ -174,7 +188,7 @@ def test_parse_detached_signature_block_exact() -> None:
         assert tk.parse_detached_signature_block({**good, **bad_field}) is None
 
 
-def test_verify_ed25519_with_runtime_all_branches(tmp_path: pathlib.Path) -> None:
+def test_verify_ed25519_with_runtime_all_branches(tmp_path: pathlib.Path, monkeypatch) -> None:
     priv1, pub1 = _make_keypair()
     priv2, pub2 = _make_keypair()
     keys_file = _write_keys_file(
@@ -222,6 +236,19 @@ def test_verify_ed25519_with_runtime_all_branches(tmp_path: pathlib.Path) -> Non
     # Valid signature with shared trust_root across 2 keys (covers roots_added skip branch L174->177)
     assert tk.verify_ed25519_with_runtime(blk1, msg, principal_id="alice", trusted_keys_path=keys_file) == (True, "VALID")
     assert tk.verify_ed25519_with_runtime(blk1, msg, principal_id=None, trusted_keys_path=keys_file) == (True, "VALID")
+
+    # Verify sqlite3.connect uses ":memory:" (kills M0124)
+    import sqlite3 as _sq
+    seen_db: list[object] = []
+    orig_connect = _sq.connect
+
+    def _spy_connect(db: object, *a: object, **kw: object) -> object:
+        seen_db.append(db)
+        return orig_connect(db, *a, **kw)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(tk.sqlite3, "connect", _spy_connect)
+    assert tk.verify_ed25519_with_runtime(blk1, msg, principal_id="alice", trusted_keys_path=keys_file) == (True, "VALID")
+    assert seen_db == [":memory:"]
 
 
 def test_load_trusted_registry_keys_symlink_rejected(tmp_path: pathlib.Path, monkeypatch) -> None:

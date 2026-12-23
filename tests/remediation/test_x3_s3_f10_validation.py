@@ -59,6 +59,26 @@ def test_f10_validation_import_time_and_fallback_import_branch() -> None:
         sys.modules[probe_name] = probe
         spec.loader.exec_module(probe)
         assert dict(probe.DEFAULT_RESOURCE_LIMITS) == expected
+        assert conf_str.lower() in {p.lower() for p in sys.path}
+        # Verify default parameter values on probe directly (kills import-time def-line mutants L65, L103-L113).
+        ex = {**expected, "max_executions": 5}
+        assert probe.validate_resource_limits(ex) == (
+            False, ("LIMIT_EXCEEDS_DEFAULT_WITHOUT_OVERRIDE:max_executions",)
+        )
+        dp = probe.build_approval_context_payload(
+            requester_principal_id="alice", approver_principal_id="bob", adapter_digest="deadbeef"
+        )
+        d_aset = dp["approval_set"]
+        d_ctx = dp["approval_context"]
+        d_apr = d_aset["approvals"][0]
+        assert d_aset["set_id"] == "ASET-S2-1"
+        assert d_aset["workspace_id"] == "ws-s2"
+        assert d_aset["policy_version"] == "1.0"
+        assert d_apr["approval_id"] == "APR-S2-1"
+        assert d_apr["principal_role"] == "security-reviewer"
+        assert d_apr["issued_at_ns"] == 1_700_000_000_000_000_000
+        assert d_apr["expires_at_ns"] == 1_900_000_000_000_000_000
+        assert d_ctx["at_epoch_ns"] == 1_750_000_000_000_000_000
     finally:
         sys.modules.pop(probe_name, None)
         sys.path[:] = orig_path
@@ -93,10 +113,11 @@ def test_validate_resource_limits_all_branches() -> None:
     b["tokens"] = True
     assert f10.validate_resource_limits(b) == (False, ("INVALID_LIMIT_TYPE:tokens",))
 
-    # Float rejected for int_only field
-    fi = _valid_limits()
-    fi["memory_bytes"] = 1024.0
-    assert f10.validate_resource_limits(fi) == (False, ("INVALID_LIMIT_TYPE:memory_bytes",))
+    # Float rejected for all three int_only fields (kills M0035, M0036)
+    for ik in ("memory_bytes", "tokens", "max_executions"):
+        fi = _valid_limits()
+        fi[ik] = 1.0
+        assert f10.validate_resource_limits(fi) == (False, (f"INVALID_LIMIT_TYPE:{ik}",))
 
     # String rejected for float/int field
     sf = _valid_limits()
@@ -244,7 +265,25 @@ def test_build_and_verify_non_agent_approval_set_all_branches() -> None:
     ):
         assert f10.verify_non_agent_approval_set(aset, bad_ctx) == (False, "Invalid approval_context fields")
 
-    # Failed validate_approval_set (empty valid_signature_ids)
+    # Missing required_principals defaults to 0 (kills M0193: 0 -> 1 would succeed instead of INVALID_SCOPE)
+    no_rp = {k: v for k, v in aset.items() if k != "required_principals"}
+    assert f10.verify_non_agent_approval_set(no_rp, ctx) == (False, "ApprovalSet validation failed: INVALID_SCOPE")
+
+    # Missing set_id defaults to "" (ApprovalSet.set_id is not validated by validate_approval_set -> M0187 equivalent)
+    no_sid = {k: v for k, v in aset.items() if k != "set_id"}
+    assert f10.verify_non_agent_approval_set(no_sid, ctx) == (True, "ApprovalSet VALID (non-agent authority)")
+
+    # Missing signature subfields: validate_approval_set() never inspects r.signature (M0170-M0176 equivalent)
+    for sk in ("algorithm", "key_id", "signature_hex", "trust_root", "canonicalization_version"):
+        def_sig = {k: v for k, v in apr["signature"].items() if k != sk}
+        def_as = {**aset, "approvals": [{**apr, "signature": def_sig}]}
+        assert f10.verify_non_agent_approval_set(def_as, ctx) == (True, "ApprovalSet VALID (non-agent authority)")
+
+    # Missing approval_context required_principals falls back to aset.required_principals (kills M0124)
+    ctx_no_rp = {k: v for k, v in ctx.items() if k != "required_principals"}
+    assert f10.verify_non_agent_approval_set(aset, ctx_no_rp) == (True, "ApprovalSet VALID (non-agent authority)")
+
+    # Missing approval_context valid_signature_ids rejected
     ok_inv, msg_inv = f10.verify_non_agent_approval_set(aset, {**ctx, "valid_signature_ids": []})
     assert ok_inv is False
     assert msg_inv.startswith("ApprovalSet validation failed:")

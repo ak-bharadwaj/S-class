@@ -142,6 +142,14 @@ def test_record_generator_import_time_constants_and_probe() -> None:
     try:
         spec.loader.exec_module(probe)
         assert probe.ORDERED_16_FIELDS == EXPECTED_ORDERED_16
+        # Exercise default dropped=False directly on probe so L98 mutant is killed via cov_map.
+        rec_def = probe.generate_qualification_record(
+            tool_id="demo",
+            category="schema validators",
+            as_of="2026-12-23",
+        )
+        assert rec_def["qualification_status"] == "UNVERIFIED"
+        assert "DROPPED_BY_POLICY" not in rec_def["_header"]["reasons"]
     finally:
         sys.modules.pop(probe_name, None)
 
@@ -283,12 +291,12 @@ def test_verify_qualification_record_all_rejections() -> None:
     bad_dig["record_digest"] = "0" * 64
     assert rg.verify_qualification_record(bad_dig) == (False, "Invalid or placeholder record_digest")
 
-    # Digest mismatch
+    # Digest mismatch (exact message kills M0285)
     bad_match = copy.deepcopy(good)
     bad_match["record_digest"] = SHA_B
     ok_m, msg_m = rg.verify_qualification_record(bad_match)
     assert ok_m is False
-    assert msg_m.startswith("record_digest mismatch:")
+    assert msg_m == f"record_digest mismatch: {SHA_B} != {good['record_digest']}"
 
     # Bad header generator_sha256
     bad_hdr = copy.deepcopy(good)

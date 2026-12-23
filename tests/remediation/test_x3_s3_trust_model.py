@@ -77,13 +77,19 @@ def test_records_sources_and_confirmation_scope_all_branches() -> None:
         "details": {"k": 1},
     }
 
-    # InMemoryCheckRecordSource: None, mapping with bad key, sequence with missing digests
+    # InMemoryCheckRecordSource: None, mapping with bad key, sequence with missing digests, non-seq/non-map (123)
     assert tm.InMemoryCheckRecordSource().get_check_records("o", "t") == []
+    assert tm.InMemoryCheckRecordSource(123).get_check_records("o", "t") == []  # type: ignore[arg-type]
     src_map = tm.InMemoryCheckRecordSource({("o1", "t1"): [cr_full], "bad": [cr_full], ("only1",): [cr_full]})  # type: ignore[dict-item]
     assert len(src_map.get_check_records("o1", "t1")) == 1
-    src_seq = tm.InMemoryCheckRecordSource([cr_full, {"status": "PASS", "object_digest": "o2"}])
+    src_seq = tm.InMemoryCheckRecordSource([
+        cr_full,
+        {"status": "PASS", "object_digest": "o2"},
+        {"status": "PASS", "target_digest": "t2"},
+    ])
     assert len(src_seq.get_check_records("o1", "t1")) == 1
     assert src_seq.get_check_records("o2", "") == []
+    assert src_seq.get_check_records("", "t2") == []
 
     # query_check_record_source non-protocol & non-sequence return
     assert tm.query_check_record_source(object(), "o", "t") == []
@@ -105,28 +111,42 @@ def test_records_sources_and_confirmation_scope_all_branches() -> None:
 def test_evaluate_claim_all_branches() -> None:
     # No source + embedded evaluator records
     r1 = tm.evaluate_claim({"check_records": [{"producer": "evaluator", "status": "PASS"}]})
-    assert (r1.state, r1.must_id, r1.explain["reason"]) == (
-        GateState.MISSING, "PD-F3-002", "candidate_embedded_evaluator_records_ignored"
+    assert (r1.state, r1.must_id, r1.failures, r1.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "candidate_embedded_evaluator_records_ignored"
     )
-    # No source + agent records
+    # No source + agent records (PASS and FAIL negative twin for L290 and->or)
     r2 = tm.evaluate_claim({"check_records": [{"producer": "agent", "status": "PASS"}]})
-    assert (r2.state, r2.must_id, r2.explain["reason"]) == (
-        GateState.MISSING, "PD-F3-002", "agent_supplied_check_records_have_no_authority"
+    assert (r2.state, r2.must_id, r2.failures, r2.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "agent_supplied_check_records_have_no_authority"
+    )
+    r2_fail = tm.evaluate_claim({"check_records": [{"producer": "agent", "status": "FAIL"}]})
+    assert (r2_fail.state, r2_fail.must_id, r2_fail.failures, r2_fail.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "missing_check_record_source"
     )
     # No source + spec_evaluator_records
     r3 = tm.evaluate_claim({}, spec_evaluator_records=[{"status": "PASS"}])
-    assert (r3.state, r3.must_id, r3.explain["reason"]) == (GateState.MISSING, "PD-F3-002", "missing_check_record_source")
-    # No source + expected digest passed
+    assert (r3.state, r3.must_id, r3.failures, r3.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "missing_check_record_source"
+    )
+    # No source + expected digest passed (object only, target only)
     r4 = tm.evaluate_claim({}, expected_object_digest="o1")
-    assert (r4.state, r4.must_id, r4.explain["reason"]) == (GateState.MISSING, "PD-F3-002", "missing_check_record_source")
+    assert (r4.state, r4.must_id, r4.failures, r4.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "missing_check_record_source"
+    )
+    r4_t = tm.evaluate_claim({}, expected_target_digest="t1")
+    assert (r4_t.state, r4_t.must_id, r4_t.failures, r4_t.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "missing_check_record_source"
+    )
     # No source + verified candidate
     r5 = tm.evaluate_claim({"verified": True})
-    assert (r5.state, r5.must_id, r5.explain["reason"]) == (
-        GateState.MISSING, "PD-F3-001", "candidate_verified_claim_unsupported_by_evaluator"
+    assert (r5.state, r5.must_id, r5.failures, r5.explain) == (
+        GateState.MISSING, "PD-F3-001", ["MISSING[PD-F3-001]"], {"reason": "candidate_verified_claim_unsupported_by_evaluator"}
     )
     # No source + plain candidate
     r6 = tm.evaluate_claim({"note": "x"})
-    assert (r6.state, r6.must_id, r6.explain["reason"]) == (GateState.MISSING, "PD-F3-002", "missing_check_record_source")
+    assert (r6.state, r6.must_id, r6.failures, r6.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "missing_check_record_source"
+    )
 
     # Source with agent records but zero evaluator records -> agent_supplied_check_records_have_no_authority (L434->435)
     empty_src = tm.InMemoryCheckRecordSource([])
@@ -136,25 +156,52 @@ def test_evaluate_claim_all_branches() -> None:
         expected_object_digest="o1",
         expected_target_digest="t1",
     )
-    assert (r7.state, r7.must_id, r7.explain["reason"]) == (
-        GateState.MISSING, "PD-F3-002", "agent_supplied_check_records_have_no_authority"
+    assert (r7.state, r7.must_id, r7.failures, r7.explain["reason"]) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], "agent_supplied_check_records_have_no_authority"
     )
 
-    # Empty source, no agent records, valid digests
+    # Empty source, no agent records, valid digests (both, obj only, tgt only, neither)
     r8 = tm.evaluate_claim({}, check_record_source=empty_src, expected_object_digest="o1", expected_target_digest="t1")
-    assert (r8.state, r8.must_id, r8.explain["reason"]) == (
-        GateState.MISSING, "PD-F3-002", "evaluator_record_digest_binding_mismatch"
+    assert (r8.state, r8.must_id, r8.failures, r8.explain) == (
+        GateState.MISSING,
+        "PD-F3-002",
+        ["MISSING[PD-F3-002]"],
+        {"reason": "evaluator_record_digest_binding_mismatch", "expected_object_digest": "o1", "expected_target_digest": "t1"},
     )
+    r8_o = tm.evaluate_claim({}, check_record_source=empty_src, expected_object_digest="o1")
+    assert (r8_o.must_id, r8_o.failures, r8_o.explain["reason"]) == ("PD-F3-002", ["MISSING[PD-F3-002]"], "missing_expected_target_digest")
+    r8_t = tm.evaluate_claim({}, check_record_source=empty_src, expected_target_digest="t1")
+    assert (r8_t.must_id, r8_t.failures, r8_t.explain["reason"]) == ("PD-F3-002", ["MISSING[PD-F3-002]"], "missing_expected_object_digest")
+    r8_v = tm.evaluate_claim({"verified": True}, check_record_source=empty_src, expected_object_digest="o1", expected_target_digest="t1")
+    assert (r8_v.must_id, r8_v.failures, r8_v.explain["reason"]) == (
+        "PD-F3-002", ["MISSING[PD-F3-002]"], "evaluator_record_digest_binding_mismatch"
+    )
+    # candidate.verified=True with expected digest but no source hits L322 PD-F3-002 (kills M0125/M0126/M0129)
+    r_vd_o = tm.evaluate_claim({"verified": True}, expected_object_digest="o1")
+    assert (r_vd_o.must_id, r_vd_o.failures, r_vd_o.explain["reason"]) == ("PD-F3-002", ["MISSING[PD-F3-002]"], "missing_check_record_source")
+    r_vd_t = tm.evaluate_claim({"verified": True}, expected_target_digest="t1")
+    assert (r_vd_t.must_id, r_vd_t.failures, r_vd_t.explain["reason"]) == ("PD-F3-002", ["MISSING[PD-F3-002]"], "missing_check_record_source")
 
-    # Record missing status / invalid status / digest mismatches
+    # Record missing status / invalid status / digest mismatches (exact failures, detail, explain)
     bad_obj_src = SimpleNamespace(get_check_records=lambda o, t: [{"status": "PASS", "object_digest": "WRONG", "target_digest": "t1"}])
-    assert "object digest mismatch" in tm.evaluate_claim({}, bad_obj_src, "o1", "t1").detail
+    r_bo = tm.evaluate_claim({}, bad_obj_src, "o1", "t1")
+    assert r_bo.detail == "Evaluator check record object digest mismatch: 'WRONG' != 'o1'"
+    assert r_bo.failures == ["MISSING[PD-F3-002]"]
+    assert r_bo.explain["expected_object_digest"] == "o1" and r_bo.explain["record_object_digest"] == "WRONG"
+
     bad_tgt_src = SimpleNamespace(get_check_records=lambda o, t: [{"status": "PASS", "object_digest": "o1", "target_digest": "WRONG"}])
-    assert "target digest mismatch" in tm.evaluate_claim({}, bad_tgt_src, "o1", "t1").detail
+    r_bt = tm.evaluate_claim({}, bad_tgt_src, "o1", "t1")
+    assert r_bt.detail == "Evaluator check record target digest mismatch: 'WRONG' != 't1'"
+    assert r_bt.failures == ["MISSING[PD-F3-002]"]
+    assert r_bt.explain["expected_target_digest"] == "t1" and r_bt.explain["record_target_digest"] == "WRONG"
+
     no_st_src = SimpleNamespace(get_check_records=lambda o, t: [{"object_digest": "o1", "target_digest": "t1"}])
-    assert tm.evaluate_claim({}, no_st_src, "o1", "t1").explain["reason"] == "evaluator_record_status_missing"
+    r_ns = tm.evaluate_claim({}, no_st_src, "o1", "t1")
+    assert r_ns.failures == ["MISSING[PD-F3-001]"] and r_ns.explain["reason"] == "evaluator_record_status_missing"
     fail_st_src = SimpleNamespace(get_check_records=lambda o, t: [{"status": "FAIL", "object_digest": "o1", "target_digest": "t1"}])
-    assert tm.evaluate_claim({}, fail_st_src, "o1", "t1").explain["reason"] == "evaluator_record_status_invalid"
+    r_fs = tm.evaluate_claim({}, fail_st_src, "o1", "t1")
+    assert r_fs.failures == ["MISSING[PD-F3-001]"]
+    assert r_fs.explain == {"reason": "evaluator_record_status_invalid", "invalid_statuses": ["FAIL"]}
 
     # Valid record returns SATISFIED with exact explain
     good_src = tm.InMemoryCheckRecordSource([tm.CheckRecord("c1", "evaluator", "PASS", "o1", "t1")])
@@ -170,32 +217,40 @@ def test_check_structured_conflict_all_branches() -> None:
     assert r_auth.detail == "Caller lacks qualified evaluator authority"
     assert tm.check_structured_conflict({"a": 1}, {"a": 1}, authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
 
-    # Non-mapping / empty
-    assert tm.check_structured_conflict("bad", {"a": 1}).must_id == "PD-F3-003"
-    assert tm.check_structured_conflict({"a": 1}, "bad").must_id == "PD-F3-003"
-    assert tm.check_structured_conflict({}, {"a": 1}).must_id == "PD-F3-003"
-    assert tm.check_structured_conflict({"a": 1}, {}).must_id == "PD-F3-003"
+    # Non-mapping / empty (exact must_id and failures)
+    for sa, sb in [("bad", {"a": 1}), ({"a": 1}, "bad"), ({}, {"a": 1}), ({"a": 1}, {})]:
+        r_bad = tm.check_structured_conflict(sa, sb)
+        assert r_bad.state == GateState.MISSING and r_bad.must_id == "PD-F3-003" and r_bad.failures == ["MISSING[PD-F3-003]"]
 
     # Hostile keys
-    assert "Hostile prototype pollution" in tm.check_structured_conflict({"__proto__": {}}, {"a": 1}).detail
-    assert "Hostile prototype pollution" in tm.check_structured_conflict({"a": 1}, {"$where": "1"}).detail
+    r_h1 = tm.check_structured_conflict({"__proto__": {}}, {"a": 1})
+    r_h2 = tm.check_structured_conflict({"a": 1}, {"$where": "1"})
+    assert r_h1.must_id == "PD-F3-003" and r_h1.failures == ["MISSING[PD-F3-003]"]
+    assert r_h2.must_id == "PD-F3-003" and r_h2.failures == ["MISSING[PD-F3-003]"]
 
-    # Admin + authority payload rejection (in structured_a or structured_b)
-    assert "Payload claiming authority" in tm.check_structured_conflict({"admin": True, "authority": "x"}, {"a": 1}).detail
-    assert "Payload claiming authority" in tm.check_structured_conflict({"a": 1}, {"admin": True, "authority": "x"}).detail
+    # Admin + authority payload rejection (both present -> reject; only one -> SATISFIED! kills L522 and->or)
+    r_aa1 = tm.check_structured_conflict({"admin": True, "authority": "x"}, {"a": 1})
+    r_aa2 = tm.check_structured_conflict({"a": 1}, {"admin": True, "authority": "x"})
+    assert r_aa1.must_id == "PD-F3-003" and r_aa1.failures == ["MISSING[PD-F3-003]"]
+    assert r_aa2.must_id == "PD-F3-003" and r_aa2.failures == ["MISSING[PD-F3-003]"]
+    assert tm.check_structured_conflict({"admin": True}, {"admin": True}).state == GateState.SATISFIED
+    assert tm.check_structured_conflict({"authority": "x"}, {"authority": "x"}).state == GateState.SATISFIED
 
     # Raising membership test in check_structured_conflict (L529-530) & circular dict (L541-542)
     class _ExplodingDict(dict):
         def __contains__(self, key: object) -> bool:
             raise RuntimeError("boom")
-    assert tm.check_structured_conflict(_ExplodingDict({"a": 1}), {"a": 1}).detail == "Malformed structured representation keys"
+    r_ex = tm.check_structured_conflict(_ExplodingDict({"a": 1}), {"a": 1})
+    assert r_ex.must_id == "PD-F3-003" and r_ex.failures == ["MISSING[PD-F3-003]"] and r_ex.detail == "Malformed structured representation keys"
     circ: dict[str, object] = {}
     circ["self"] = circ
-    assert "Malformed or circular" in tm.check_structured_conflict(circ, {"a": 1}).detail
+    r_ci = tm.check_structured_conflict(circ, {"a": 1})
+    assert r_ci.must_id == "PD-F3-003" and r_ci.failures == ["MISSING[PD-F3-003]"] and "Malformed or circular" in r_ci.detail
 
     # Conflict ignores prose
     r_conf = tm.check_structured_conflict({"a": 1}, {"a": 2}, prose="matches")
     assert r_conf.state == GateState.BLOCKED_ON_HUMAN and r_conf.must_id == "PD-F3-003"
+    assert r_conf.failures == ["BLOCKED_ON_HUMAN[PD-F3-003]"]
     assert r_conf.explain == {"reason": "structured_representation_mismatch", "prose_mechanically_compared": False}
 
     # Agreement ignores prose
@@ -216,33 +271,70 @@ def test_evaluate_requirement_confirmation_and_digest_all_branches() -> None:
     # Empty canonical_structured_form_digest (L657-658)
     evt = {"event_type": EventType.REQUIREMENT_CONFIRMED, "authority": Authority.POLICY, "source_provenance": dig}
     r_emp = tm.evaluate_requirement_confirmation(evt, form, "   ")
-    assert r_emp.state == GateState.BLOCKED_ON_HUMAN and r_emp.explain["reason"] == "empty_canonical_structured_form_digest"
+    assert r_emp.state == GateState.BLOCKED_ON_HUMAN and r_emp.must_id == "PD-F3-004"
+    assert r_emp.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_emp.explain["reason"] == "empty_canonical_structured_form_digest"
 
     # Conflicting comparison digest
     r_cfg = tm.evaluate_requirement_confirmation(evt, form, "wrong")
-    assert r_cfg.explain["reason"] == "conflicting_canonical_form_digests"
+    assert r_cfg.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_cfg.explain == {"reason": "conflicting_canonical_form_digests", "supplied_digest": "wrong", "recomputed_digest": dig}
 
     # Mismatched source_provenance
     r_mm = tm.evaluate_requirement_confirmation({**evt, "source_provenance": "wrong"}, form)
-    assert r_mm.explain["reason"] == "canonical_digest_mismatch_requires_reconfirmation"
+    assert r_mm.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_mm.detail.startswith(f"Canonical structured form digest changed (wrong != {dig}); ")
+    assert r_mm.explain["source_provenance"] == "wrong" and r_mm.explain["canonical_structured_form_digest"] == dig
+
+    # Valid confirmation preserves source_provenance
+    r_val = tm.evaluate_requirement_confirmation(evt, {**form, "content_digest": "ignored"})
+    assert r_val.state == GateState.SATISFIED and r_val.explain["source_provenance"] == dig
 
     # Invalid event type / authority / missing source_provenance / ApprovalRecord dict
-    assert tm.evaluate_requirement_confirmation({"approval_id": "a1"}, form).explain["reason"] == "approval_record_used_for_requirement_confirmation"
-    assert tm.evaluate_requirement_confirmation({"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER"}, form).explain["reason"] == "missing_or_empty_source_provenance"
-    assert tm.evaluate_requirement_confirmation({"event_type": "OTHER", "authority": "USER", "source_provenance": dig}, form).explain["reason"] == "invalid_event_type"
-    assert tm.evaluate_requirement_confirmation({"event_type": "REQUIREMENT_CONFIRMED", "authority": "AGENT", "source_provenance": dig}, form).explain["reason"] == "invalid_authority"
-    assert tm.evaluate_requirement_confirmation(evt, None).explain["reason"] == "canonical_structured_form_required_digest_only_rejected"
+    r_ar = tm.evaluate_requirement_confirmation({"approval_id": "a1"}, form)
+    assert r_ar.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"] and r_ar.explain["reason"] == "approval_record_used_for_requirement_confirmation"
+    r_ms = tm.evaluate_requirement_confirmation({"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER"}, form)
+    assert r_ms.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"] and r_ms.explain["reason"] == "missing_or_empty_source_provenance"
+    r_it = tm.evaluate_requirement_confirmation({"event_type": "OTHER", "authority": "USER", "source_provenance": dig}, form)
+    assert r_it.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_it.detail == "Requirement confirmation event type must be REQUIREMENT_CONFIRMED, got OTHER"
+    r_ia = tm.evaluate_requirement_confirmation({"event_type": "REQUIREMENT_CONFIRMED", "authority": "AGENT", "source_provenance": dig}, form)
+    assert r_ia.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_ia.detail == "Requirement confirmation authority must be USER or POLICY, got AGENT"
+    assert r_ia.explain == {"reason": "invalid_authority", "authority": "AGENT"}
+    r_nf = tm.evaluate_requirement_confirmation(evt, None)
+    assert r_nf.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"] and r_nf.explain["reason"] == "canonical_structured_form_required_digest_only_rejected"
+    assert tm.evaluate_requirement_confirmation({"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": dig}, form).state == GateState.SATISFIED
 
     # Object event (getattr branch)
     obj_evt = SimpleNamespace(event_type="REQUIREMENT_CONFIRMED", authority="USER", source_provenance=dig)
     assert tm.evaluate_requirement_confirmation(obj_evt, form).state == GateState.SATISFIED
 
     # verify_content_digest
-    assert tm.verify_content_digest("", form).explain["reason"] == "claimed_digest_empty_or_non_string"
-    assert tm.verify_content_digest(dig, "digest-string").explain["reason"] == "missing_artifact_for_recomputation"
-    assert tm.verify_content_digest("bad", form).explain["reason"] == "content_digest_mismatch"
+    r_demp = tm.verify_content_digest("", form)
+    assert r_demp.failures == ["MISSING[PD-F3-005]"] and r_demp.explain == {"reason": "claimed_digest_empty_or_non_string", "claimed_content_digest": ""}
+    r_dmiss = tm.verify_content_digest(dig, "digest-string")
+    assert r_dmiss.failures == ["MISSING[PD-F3-005]"] and r_dmiss.explain["reason"] == "missing_artifact_for_recomputation"
+    r_dmm = tm.verify_content_digest("bad", form)
+    assert r_dmm.explain["claimed_content_digest"] == "bad"
     assert tm.verify_content_digest(dig, {**form, "content_digest": "ignored"}).state == GateState.SATISFIED
     assert tm.verify_content_digest(ldig, list_form).state == GateState.SATISFIED
+
+    # evaluate_confirmation_admissibility exact failures & explain dicts
+    r_pk_t = tm.evaluate_confirmation_admissibility("host_native", "yes", False, True)  # type: ignore[arg-type]
+    assert r_pk_t.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_pk_t.explain == {"reason": "principal_key_accessible_not_boolean", "value": "yes"}
+    r_fw_t = tm.evaluate_confirmation_admissibility("host_native", False, "yes", True)  # type: ignore[arg-type]
+    assert r_fw_t.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_fw_t.explain == {"reason": "forwarding_tool_not_boolean", "value": "yes"}
+    r_up_t = tm.evaluate_confirmation_admissibility("host_native", False, False, "yes")  # type: ignore[arg-type]
+    assert r_up_t.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_up_t.explain == {"reason": "user_presence_not_boolean", "value": "yes"}
+    r_pk = tm.evaluate_confirmation_admissibility("host_native", True, False, True)
+    assert r_pk.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_pk.explain == {"reason": "principal_key_accessible_to_agent"}
+    r_fw = tm.evaluate_confirmation_admissibility("host_native", False, True, True)
+    assert r_fw.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_fw.explain == {"reason": "approval_forwarding_tool_available"}
+    r_up = tm.evaluate_confirmation_admissibility("host_native", False, False, False)
+    assert r_up.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_up.explain == {"reason": "user_presence_not_required"}
+    r_adm_ok = tm.evaluate_confirmation_admissibility("sclass_controlled", False, False, True)
+    assert r_adm_ok.state == GateState.SATISFIED and r_adm_ok.explain["confirmation_surface"] == "sclass_controlled"
 
 
 def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
@@ -267,7 +359,25 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
         host_attestation_source=object(),  # type: ignore[arg-type]
     )
     assert res_no_att_method.state == GateState.BLOCKED_ON_HUMAN
+    assert res_no_att_method.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
     assert res_no_att_method.explain["reason"] == "host_attestation_source_returned_none"
+
+    # Missing host_attestation_source, raising source, non-mapping source
+    r_no_has = tm.evaluate_f3_trust({"confirmation_surface": "host_native"})
+    assert r_no_has.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_no_has.explain == {"reason": "missing_host_attestation_source"}
+    r_has_exc = tm.evaluate_f3_trust(
+        {"key_custody_verified": True},
+        host_attestation_source=SimpleNamespace(get_host_attestation=lambda: (_ for _ in ()).throw(RuntimeError("att-boom"))),
+    )
+    assert r_has_exc.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
+    assert r_has_exc.detail == "Host attestation source raised exception: att-boom"
+    assert r_has_exc.explain == {"reason": "host_attestation_source_raised_exception", "exception": "att-boom"}
+    r_has_nm = tm.evaluate_f3_trust(
+        {"confirmation_surface": "host_native"},
+        host_attestation_source=SimpleNamespace(get_host_attestation=lambda: "not-a-map"),
+    )
+    assert r_has_nm.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
+    assert r_has_nm.explain == {"reason": "host_attestation_non_mapping", "value": "not-a-map"}
 
     # Payload strict conflict on user_presence_required=False (L978-979) and other flags
     for bad_spec in (
@@ -278,45 +388,77 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
     ):
         r_pc = tm.evaluate_f3_trust(bad_spec, host_attestation_source=tm.InMemoryHostAttestationSource())
         assert r_pc.state == GateState.BLOCKED_ON_HUMAN
+        assert r_pc.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
         assert r_pc.explain["reason"] == "payload_surface_facts_inadmissible"
 
     # PD-F3-005: both keys equal, both keys conflicting, claimed_content_digest empty, claimed_digest empty/valid
     assert tm.evaluate_f3_trust({"claimed_content_digest": dig, "claimed_digest": dig, "artifact": form}).state == GateState.SATISFIED
-    assert tm.evaluate_f3_trust({"claimed_content_digest": dig, "claimed_digest": "other", "artifact": form}).explain["reason"] == "conflicting_claimed_digest_keys"
-    assert tm.evaluate_f3_trust({"claimed_content_digest": " ", "artifact": form}).explain["reason"] == "empty_claimed_content_digest"
-    assert tm.evaluate_f3_trust({"claimed_digest": " ", "artifact": form}).explain["reason"] == "empty_claimed_digest"
+    r_ck = tm.evaluate_f3_trust({"claimed_content_digest": dig, "claimed_digest": "other", "artifact": form})
+    assert r_ck.must_id == "PD-F3-005" and r_ck.failures == ["MISSING[PD-F3-005]"]
+    assert r_ck.detail == f"Conflicting claimed digest keys supplied: claimed_content_digest={dig!r} != claimed_digest='other'"
+    assert r_ck.explain == {"reason": "conflicting_claimed_digest_keys", "claimed_content_digest": dig, "claimed_digest": "other"}
+    r_ec = tm.evaluate_f3_trust({"claimed_content_digest": " ", "artifact": form})
+    assert r_ec.failures == ["MISSING[PD-F3-005]"] and r_ec.explain["reason"] == "empty_claimed_content_digest"
+    r_ed = tm.evaluate_f3_trust({"claimed_digest": " ", "artifact": form})
+    assert r_ed.failures == ["MISSING[PD-F3-005]"] and r_ed.explain["reason"] == "empty_claimed_digest"
     assert tm.evaluate_f3_trust({"claimed_digest": dig, "artifact": form}).state == GateState.SATISFIED
 
     # PD-F3-004 without source: empty digests, conflicting digests, source_provenance mismatch, non-mapping form
-    assert tm.evaluate_f3_trust({
+    r_e1 = tm.evaluate_f3_trust({
         "requirement_confirmation": {"canonical_structured_form_digest": ""},
         "canonical_structured_form_digest": dig,
         "canonical_structured_form": form,
-    }).explain["reason"] == "empty_canonical_structured_form_digest"
-    assert tm.evaluate_f3_trust({
+    })
+    assert r_e1.must_id == "PD-F3-004" and r_e1.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"] and r_e1.explain["reason"] == "empty_canonical_structured_form_digest"
+    r_e2 = tm.evaluate_f3_trust({
         "requirement_confirmation": {"canonical_structured_form_digest": "a"},
         "canonical_structured_form_digest": "b",
         "canonical_structured_form": form,
-    }).explain["reason"] == "conflicting_canonical_form_digests"
-    assert tm.evaluate_f3_trust({
+    })
+    assert r_e2.must_id == "PD-F3-004" and r_e2.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_e2.detail == "Conflicting canonical structured form digests supplied: 'b' != 'a'"
+    assert r_e2.explain == {"reason": "conflicting_canonical_form_digests", "top_digest": "b", "req_digest": "a"}
+    r_e3 = tm.evaluate_f3_trust({
         "requirement_confirmation": {"source_provenance": "x", "canonical_structured_form_digest": "y"},
         "canonical_structured_form": form,
-    }).explain["reason"] == "canonical_digest_mismatch_requires_reconfirmation"
-    assert tm.evaluate_f3_trust({
+    })
+    assert r_e3.must_id == "PD-F3-004" and r_e3.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_e3.detail == "Canonical structured form digest changed (x != y); reconfirmation requires a human"
+    assert r_e3.explain["source_provenance"] == "x" and r_e3.explain["canonical_structured_form_digest"] == "y"
+    r_e4 = tm.evaluate_f3_trust({
         "requirement_confirmation": {"source_provenance": "wrong"},
         "canonical_structured_form": ["list-form"],
-    }).explain["reason"] == "canonical_digest_mismatch_requires_reconfirmation"
+    })
+    ldig = _form_digest(["list-form"])
+    assert r_e4.must_id == "PD-F3-004" and r_e4.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
+    assert r_e4.detail == f"Canonical structured form digest changed (wrong != {ldig}); reconfirmation requires a human"
+    assert r_e4.explain["source_provenance"] == "wrong" and r_e4.explain["canonical_structured_form_digest"] == ldig
 
-    # PD-F3-004 with source: get_confirmation_event fallback, missing method, tuple return, object return, payload digest conflict
+    # PD-F3-004 with source: get_confirmation_event fallback, missing method, raising source, tuple/object/bad-shape returns, payload digest conflict
     evt_ok = {"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": dig}
     assert tm.evaluate_f3_trust(
-        {"requirement_confirmation": {}},
+        {"requirement_confirmation": {}, "requirement_ref": "r-ref"},
         confirmation_event_source=SimpleNamespace(get_confirmation_event=lambda rid: {"event": evt_ok, "canonical_structured_form": form}),
     ).state == GateState.SATISFIED
-    assert tm.evaluate_f3_trust(
+    r_ce_exc = tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: (_ for _ in ()).throw(RuntimeError("ce-boom"))),
+    )
+    assert r_ce_exc.failures == ["MISSING[PD-F3-004]"]
+    assert r_ce_exc.detail == "Confirmation event source raised exception: ce-boom"
+    assert r_ce_exc.explain == {"reason": "confirmation_source_raised_exception", "exception": "ce-boom"}
+    r_ce_none = tm.evaluate_f3_trust(
         {"requirement_confirmation": {}},
         confirmation_event_source=object(),  # type: ignore[arg-type]
-    ).explain["reason"] == "confirmation_source_returned_none"
+    )
+    assert r_ce_none.failures == ["MISSING[PD-F3-004]"] and r_ce_none.explain["reason"] == "confirmation_source_returned_none"
+    r_ce_bad_shape = tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: ({"event_type": "OTHER", "authority": "AGENT"}, form)),
+    )
+    assert r_ce_bad_shape.failures == ["MISSING[PD-F3-004]"]
+    assert r_ce_bad_shape.detail == "Confirmation event has non-exact shape (type=OTHER, authority=AGENT)"
+    assert r_ce_bad_shape.explain == {"reason": "non_exact_confirmation_event_shape", "event_type": "OTHER", "authority": "AGENT"}
     assert tm.evaluate_f3_trust(
         {"requirement_confirmation": {}},
         confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: (evt_ok, form)),
@@ -330,6 +472,7 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
         confirmation_event_source=tm.InMemoryConfirmationEventSource(evt_ok, form),
     )
     assert r_pdc.state == GateState.BLOCKED_ON_HUMAN
+    assert r_pdc.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
     assert r_pdc.explain["reason"] == "payload_canonical_structured_form_digest_conflict"
     # Matching payload digest (L1221->1223)
     assert tm.evaluate_f3_trust(
@@ -337,8 +480,24 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
         confirmation_event_source=tm.InMemoryConfirmationEventSource(evt_ok, form),
     ).state == GateState.SATISFIED
     # Equal top_d and req_d (L1088->1098)
-    assert tm.evaluate_f3_trust({
+    r_m_src = tm.evaluate_f3_trust({
         "requirement_confirmation": {"canonical_structured_form_digest": dig},
         "canonical_structured_form_digest": dig,
         "canonical_structured_form": form,
-    }).explain["reason"] == "missing_confirmation_event_source"
+    })
+    assert r_m_src.failures == ["MISSING[PD-F3-004]"] and r_m_src.explain["reason"] == "missing_confirmation_event_source"
+
+    # Dispatch: structured conflict with prose, single structured_a falls through to unrecognized with must_id
+    r_sc_p = tm.evaluate_f3_trust({"structured_a": {"x": 1}, "structured_b": {"x": 2}, "prose": "same"})
+    assert r_sc_p.state == GateState.BLOCKED_ON_HUMAN and r_sc_p.explain["prose_mechanically_compared"] is False
+    r_unk_m = tm.evaluate_f3_trust({"structured_a": {"x": 1}, "must_id": "PD-F3-CUSTOM"})
+    assert r_unk_m.must_id == "PD-F3-CUSTOM" and r_unk_m.detail == "Unrecognized F3 trust specification inputs (must_id=PD-F3-CUSTOM)"
+    r_cand_only = tm.evaluate_f3_trust({"candidate": {"verified": True}})
+    assert r_cand_only.must_id == "PD-F3-001"
+    r_ecr_only = tm.evaluate_f3_trust({"evaluator_check_records": [{"status": "PASS"}]})
+    assert r_ecr_only.must_id == "PD-F3-002"
+
+
+def test_in_memory_check_record_source_sequence_not_mapping() -> None:
+    src = tm.InMemoryCheckRecordSource([tm.CheckRecord("c1", "evaluator", "PASS", "o1", "t1")])
+    assert len(src.get_check_records("o1", "t1")) == 1

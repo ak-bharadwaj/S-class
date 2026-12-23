@@ -51,8 +51,13 @@ def test_sandbox_runner_import_time_constants_and_probe() -> None:
     probe = importlib.util.module_from_spec(spec)
     sys.modules[probe_name] = probe
     try:
+        import inspect
         spec.loader.exec_module(probe)
         assert probe.SandboxVerdict.BLOCKED.value == "BLOCKED"
+        sig_inst = inspect.signature(probe.run_sandbox_install)
+        assert sig_inst.parameters["no_index"].default is True
+        assert sig_inst.parameters["timeout_s"].default == 120
+        assert inspect.signature(probe.check_advisories_and_licenses).parameters["isolated"].default is False
     finally:
         sys.modules.pop(probe_name, None)
 
@@ -106,7 +111,7 @@ def test_validate_lock_file_all_branches(tmp_path: pathlib.Path) -> None:
         assert r.reasons == (expected_reason,)
 
 
-def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path) -> None:
+def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     tx = tmp_path / "tx.log"
     tx.write_bytes(b"hello")
     h = hashlib.sha256(b"hello").hexdigest()
@@ -115,8 +120,12 @@ def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path) -> None:
     assert sr.verify_transcript_digest(tx, "not-sha") is False
     assert sr.verify_transcript_digest(tx, 123) is False  # type: ignore[arg-type]
     assert sr.verify_transcript_digest(tmp_path / "missing.log", h) is False
+    # Zero digest rejected even if underlying sha256 returned all zeros (kills M0111/M0113/M0114/M0116)
+    monkeypatch.setattr(sr.hashlib, "sha256", lambda b: type("_H", (), {"hexdigest": lambda self: "0" * 64})())
+    assert sr.verify_transcript_digest(tx, "0" * 64) is False
+    monkeypatch.undo()
 
-    # _find_site_packages & _compute_install_digest (windows + posix layouts, pycache skip, empty)
+    # _find_site_packages & _compute_install_digest (windows + posix layouts, pycache + .pyc skip, deterministic order)
     fake_venv = tmp_path / "v"
     sp1 = fake_venv / "Lib/site-packages"
     sp2 = fake_venv / "lib/python3.12/site-packages"
@@ -124,36 +133,50 @@ def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path) -> None:
     sp2.mkdir(parents=True)
     assert sr._compute_install_digest([sp1]) == (None, 0)
     (sp1 / "mod.py").write_bytes(b"x = 1")
+    (sp1 / "sub").mkdir()
+    (sp1 / "stray.pyc").write_bytes(b"pyc-outside-pycache")
     (sp1 / "__pycache__").mkdir()
     (sp1 / "__pycache__" / "mod.cpython-312.pyc").write_bytes(b"pyc")
     (sp2 / "b.py").write_bytes(b"y = 2")
-    # File inside lib/python3.12/site-packages dir (hits L175->174)
-    (fake_venv / "lib/python3.12/site-packages" / "notdir").parent.mkdir(parents=True, exist_ok=True)
     found = sr._find_site_packages(fake_venv)
     assert sp1 in found and sp2 in found
     dig, cnt = sr._compute_install_digest(found)
-    assert dig is not None and len(dig) == 64 and cnt == 2
+    expected_entries = [
+        ("b.py", hashlib.sha256(b"y = 2").hexdigest()),
+        ("mod.py", hashlib.sha256(b"x = 1").hexdigest()),
+    ]
+    expected_dig = hashlib.sha256(json.dumps(expected_entries, separators=(",", ":")).encode("utf-8")).hexdigest()
+    assert dig == expected_dig and cnt == 2
 
-    # _find_venv_python
+    # _find_venv_python checks all 3 candidates
     assert sr._find_venv_python(fake_venv) is None
-    bin_py = fake_venv / "bin/python3"
-    bin_py.parent.mkdir(parents=True, exist_ok=True)
+    bin_py3 = fake_venv / "bin/python3"
+    bin_py3.parent.mkdir(parents=True, exist_ok=True)
+    bin_py3.write_bytes(b"")
+    assert sr._find_venv_python(fake_venv) == bin_py3
+    bin_py = fake_venv / "bin/python"
     bin_py.write_bytes(b"")
     assert sr._find_venv_python(fake_venv) == bin_py
+    win_py = fake_venv / "Scripts/python.exe"
+    win_py.parent.mkdir(parents=True, exist_ok=True)
+    win_py.write_bytes(b"")
+    assert sr._find_venv_python(fake_venv) == win_py
 
 
 def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     lock = tmp_path / "req.txt"
     tx = tmp_path / "out" / "tx.log"
 
-    # Invalid lock file
+    # Invalid lock file (nested parent dir + exact message bytes)
     lock.write_text("bad>=1\n", encoding="utf-8")
     r_bad = sr.run_sandbox_install(lock, tx)
     assert r_bad.verdict == sr.SandboxVerdict.BLOCKED
     assert r_bad.install_succeeded is False
     assert r_bad.isolation_mode == "UNISOLATED"
     assert r_bad.reasons == ("UNPINNED_REQUIREMENT",)
+    assert r_bad.installed_files_count == 0
     assert r_bad.returncode == 2
+    assert tx.read_bytes() == b"LOCK_VALIDATION_FAILED: UNPINNED_REQUIREMENT\n"
     assert sr.verify_transcript_digest(tx, r_bad.transcript_sha256) is True
 
     # Valid lock
@@ -163,11 +186,15 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
     monkeypatch.setattr(sr.shutil, "which", lambda name: None)
     r_nobwrap = sr.run_sandbox_install(lock, tx, use_bwrap=True)
     assert r_nobwrap.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_nobwrap.install_succeeded is False
+    assert r_nobwrap.isolation_mode == "UNISOLATED"
     assert r_nobwrap.reasons == ("BWRAP_UNAVAILABLE",)
+    assert r_nobwrap.installed_files_count == 0
     assert r_nobwrap.returncode == 2
 
     # Fake venv.create so tests run instantaneously with no real venv creation
     def _fake_venv_create(venv_dir: pathlib.Path, with_pip: bool = True, clear: bool = True) -> None:
+        assert with_pip is True and clear is True
         py = venv_dir / "bin/python"
         py.parent.mkdir(parents=True, exist_ok=True)
         py.write_bytes(b"")
@@ -179,37 +206,48 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
     monkeypatch.setattr(sr.venv, "create", lambda d, with_pip=True, clear=True: None)
     r_novenv = sr.run_sandbox_install(lock, tx)
     assert r_novenv.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_novenv.install_succeeded is False
+    assert r_novenv.installed_files_count == 0
+    assert r_novenv.returncode == 2
     assert r_novenv.reasons == ("VENV_CREATION_FAILED",)
 
-    # Install timeout
+    # Install timeout (with stdout=None, stderr=None)
     monkeypatch.setattr(sr.venv, "create", _fake_venv_create)
     def _raise_timeout(cmd: list[str], **kw: object) -> object:
-        raise subprocess.TimeoutExpired(cmd=cmd, timeout=1, output=b"out", stderr=b"err")
+        assert kw.get("capture_output") is True
+        raise subprocess.TimeoutExpired(cmd=cmd, timeout=1, output=None, stderr=None)
     monkeypatch.setattr(sr.subprocess, "run", _raise_timeout)
     r_tmo = sr.run_sandbox_install(lock, tx, timeout_s=5)
     assert r_tmo.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_tmo.install_succeeded is False
+    assert r_tmo.installed_files_count == 0
     assert r_tmo.reasons == ("INSTALL_TIMEOUT",)
     assert r_tmo.returncode == 124
-    assert b"TIMEOUT" in tx.read_bytes()
+    assert tx.read_bytes().startswith(b"[sclass-sandbox] isolation_mode=UNISOLATED\n[sclass-sandbox] cmd=")
+    assert tx.read_bytes().endswith(b"\n[sclass-sandbox] TIMEOUT\n")
 
-    # Non-zero pip rc
+    # Non-zero pip rc (with stdout=None, stderr=None)
     monkeypatch.setattr(
         sr.subprocess,
         "run",
-        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, b"stdout", b"stderr"),
+        lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, None, None),
     )
     r_fail = sr.run_sandbox_install(lock, tx)
     assert r_fail.verdict == sr.SandboxVerdict.BLOCKED
+    assert r_fail.install_succeeded is False
+    assert r_fail.installed_files_count == 0
     assert r_fail.reasons == ("PIP_INSTALL_FAILED",)
     assert r_fail.returncode == 1
 
-    # Success with bwrap + find_links + no_index (captures exact bwrap flags!)
+    # Success with bwrap + find_links + no_index (captures exact bwrap flags and values!)
     seen_cmds: list[list[str]] = []
     def _fake_ok_bwrap(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[bytes]:
+        assert kw.get("capture_output") is True
         seen_cmds.append(list(cmd))
-        # Create a newly installed file inside the venv site-packages
         sp_root = pathlib.Path(cmd[cmd.index("--bind") + 1]) / "venv/lib/python3.12/site-packages"
         (sp_root / "new_pkg.py").write_bytes(b"ok=1")
+        (sp_root / "z_pkg.py").write_bytes(b"ok=2")
+        (sp_root / "skip.pyc").write_bytes(b"pyc")
         (sp_root / "__pycache__").mkdir(exist_ok=True)
         (sp_root / "__pycache__" / "new_pkg.pyc").write_bytes(b"pyc")
         return subprocess.CompletedProcess(cmd, 0, b"installed", b"")
@@ -223,13 +261,26 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
     assert r_bw.install_succeeded is True
     assert r_bw.isolation_mode == "BUBBLEWRAP"
     assert r_bw.reasons == ()
-    assert r_bw.installed_files_count == 1
-    assert r_bw.install_digest is not None and len(r_bw.install_digest) == 64
+    assert r_bw.installed_files_count == 2
+    expected_new_entries = [
+        ("new_pkg.py", hashlib.sha256(b"ok=1").hexdigest()),
+        ("z_pkg.py", hashlib.sha256(b"ok=2").hexdigest()),
+    ]
+    assert r_bw.install_digest == hashlib.sha256(json.dumps(expected_new_entries, separators=(",", ":")).encode("utf-8")).hexdigest()
     c0 = seen_cmds[0]
-    for flag in ("--ro-bind", "--tmpfs", "--dev", "--proc", "--bind", "--unshare-pid", "--die-with-parent", "--unshare-net", "--find-links", "--no-index"):
-        assert flag in c0
-    assert str(fl_dir.resolve()) in c0
-    assert str(lock.resolve()) in c0
+    tmp_dir_str = c0[c0.index("--bind") + 1]
+    pip_tmp_str = str(pathlib.Path(tmp_dir_str) / "pip-tmp")
+    assert c0[:14] == [
+        "/usr/bin/bwrap", "--ro-bind", "/", "/", "--tmpfs", "/tmp", "--dev", "/dev", "--proc", "/proc",
+        "--bind", tmp_dir_str, tmp_dir_str, "--setenv",
+    ]
+    for env_k in ("TMPDIR", "TEMP", "TMP", "HOME"):
+        idx = c0.index(env_k)
+        assert c0[idx - 1] == "--setenv" and c0[idx + 1] == pip_tmp_str
+    assert ["--ro-bind", str(fl_dir.resolve()), str(fl_dir.resolve())] == c0[c0.index(str(fl_dir.resolve())) - 1 : c0.index(str(fl_dir.resolve())) + 2]
+    assert ["--ro-bind", str(lock.resolve()), str(lock.resolve())] == c0[c0.index(str(lock.resolve())) - 1 : c0.index(str(lock.resolve())) + 2]
+    assert "--no-index" in c0 and "--" in c0
+    assert f"[sclass-sandbox] isolation_mode=BUBBLEWRAP\n[sclass-sandbox] cmd={' '.join(c0)}\n".encode("utf-8") in tx.read_bytes()
 
     # Success UNISOLATED + no new files fallback to full site-packages
     monkeypatch.setattr(
@@ -299,6 +350,21 @@ def test_check_advisories_and_licenses_all_branches() -> None:
     assert r_sb.verdict == sr.SandboxVerdict.BLOCKED
     assert "SBOM_HASH_MISMATCH" in r_sb.reasons
     assert "UNKNOWN_SPDX" in r_sb.reasons
+    assert r_sb.license_classes["my-pkg"] == "UNKNOWN"
+    assert r_sb.license_classes["expr-pkg"] == "UNKNOWN"
+    assert r_sb.license_classes["unk-pkg"] == "UNKNOWN"
+    # Multi-license AND expression (kills M0481)
+    sbom_and = {
+        "bomFormat": "CycloneDX",
+        "components": [{
+            "name": "my-pkg",
+            "hashes": [{"alg": "SHA-256", "content": SHA_A}],
+            "licenses": [{"license": {"id": "MIT"}}, {"license": {"id": "MPL-2.0"}}],
+        }],
+    }
+    r_and = sr.check_advisories_and_licenses(locks, good_audit, sbom_and)
+    assert r_and.license_classes == {"my-pkg": "WEAK_COPYLEFT"}
+    assert r_and.reasons == ("COPYLEFT_OBLIGATIONS",)
 
     sbom_missing = {"bomFormat": "CycloneDX", "components": []}
     assert "SBOM_LOCK_MISMATCH" in sr.check_advisories_and_licenses(locks, good_audit, sbom_missing).reasons

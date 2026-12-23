@@ -138,8 +138,14 @@ def test_conformance_runner_import_time_constants_and_probe() -> None:
     probe = importlib.util.module_from_spec(spec)
     sys.modules[probe_name] = probe
     try:
+        import inspect
         spec.loader.exec_module(probe)
         assert probe.SCHEMA_PATH == expected_schema
+        assert probe.ReferenceFixture.__dataclass_params__.frozen is True
+        assert probe.ConformanceSuiteResult.__dataclass_params__.frozen is True
+        assert probe.ConformanceCheckFlags.__dataclass_params__.frozen is True
+        assert inspect.signature(probe._invoke_adapter_process).parameters["allow_bad_request"].default is False
+        assert inspect.signature(probe.run_conformance_suite).parameters["policy_override_authorized"].default is False
     finally:
         sys.modules.pop(probe_name, None)
 
@@ -159,6 +165,10 @@ def test_invoke_adapter_process_all_error_branches(monkeypatch: pytest.MonkeyPat
         "payload": {"query": "capabilities"},
     }
 
+    # Deterministic monotonic clock for exact latency_s and latency_breach boundary assertions
+    t_vals = iter([10.0, 10.25] * 20)
+    monkeypatch.setattr(cr.time, "monotonic", lambda: next(t_vals))
+
     # Timeout
     monkeypatch.setattr(
         cr.subprocess,
@@ -166,7 +176,7 @@ def test_invoke_adapter_process_all_error_branches(monkeypatch: pytest.MonkeyPat
         lambda *a, **kw: (_ for _ in ()).throw(subprocess.TimeoutExpired(cmd="x", timeout=1)),
     )
     r_tmo = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
-    assert (r_tmo["status"], r_tmo["reason"], r_tmo["verdict"]) == ("MISSING", "TIMEOUT", "MISSING")
+    assert (r_tmo["status"], r_tmo["reason"], r_tmo["verdict"], r_tmo["latency_s"]) == ("MISSING", "TIMEOUT", "MISSING", 0.25)
 
     # Generic invoke error
     monkeypatch.setattr(
@@ -175,41 +185,67 @@ def test_invoke_adapter_process_all_error_branches(monkeypatch: pytest.MonkeyPat
         lambda *a, **kw: (_ for _ in ()).throw(OSError("boom")),
     )
     r_err = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
-    assert (r_err["status"], r_err["reason"], r_err["verdict"]) == ("MISSING", "INVOKE_ERROR:OSError", "MISSING")
+    assert (r_err["status"], r_err["reason"], r_err["verdict"], r_err["latency_s"]) == ("MISSING", "INVOKE_ERROR:OSError", "MISSING", 0.25)
 
-    # Crash rc!=0
-    monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 7, "", ""))
+    # Crash rc!=0 (check check=False and sorted stdin keys)
+    seen_stdin: list[str] = []
+    def _crash_run(cmd: list[str], input: str = "", **kw: object) -> subprocess.CompletedProcess[str]:
+        assert kw.get("check") is False
+        seen_stdin.append(input)
+        return subprocess.CompletedProcess(cmd, 7, "", "")
+    monkeypatch.setattr(cr.subprocess, "run", _crash_run)
     r_crash = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
-    assert (r_crash["status"], r_crash["reason"], r_crash["verdict"]) == ("MISSING", "CRASH:rc=7", "MISSING")
+    assert (r_crash["status"], r_crash["reason"], r_crash["verdict"], r_crash["latency_s"]) == ("MISSING", "CRASH:rc=7", "MISSING", 0.25)
+    assert seen_stdin[0] == json.dumps(dict(req), sort_keys=True)
 
     # Partial/duplicate frame
     monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 0, "a\nb\n", ""))
     r_part = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
-    assert r_part["reason"] == "PARTIAL_OR_DUPLICATE_FRAME"
+    assert (r_part["status"], r_part["verdict"], r_part["reason"], r_part["latency_s"]) == ("MISSING", "MISSING", "PARTIAL_OR_DUPLICATE_FRAME", 0.25)
 
     # Malformed JSON & non-object JSON
     monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 0, "{bad\n", ""))
-    assert cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)["reason"] == "MALFORMED_RESPONSE_JSON"
+    r_bj = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
+    assert (r_bj["status"], r_bj["verdict"], r_bj["reason"], r_bj["latency_s"]) == ("MISSING", "MISSING", "MALFORMED_RESPONSE_JSON", 0.25)
     monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 0, "[]\n", ""))
-    assert cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)["reason"] == "MALFORMED_RESPONSE_NON_OBJECT"
+    r_no = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
+    assert (r_no["status"], r_no["verdict"], r_no["reason"], r_no["latency_s"]) == ("MISSING", "MISSING", "MALFORMED_RESPONSE_NON_OBJECT", 0.25)
 
-    # Schema failure, request_id/input_digest/category mismatch, resource exhaustion
+    # Schema failure, request_id/input_digest/category mismatch, resource exhaustion (cpu, memory, tokens)
     no_schema_flags = cr.ConformanceCheckFlags(enforce_strict_schema=False)
     for bad_kw, expected_reason in [
         ({"request_id": "WRONG"}, "REQUEST_ID_MISMATCH"),
         ({"input_digest": "b" * 64}, "INPUT_DIGEST_MISMATCH"),
         ({"category": "type checkers"}, "CATEGORY_MISMATCH"),
         ({"resource_usage": {"latency_s": 0.05, "cpu_s": 999.0, "memory_bytes": 1, "tokens": 1}}, "RESOURCE_EXHAUSTION"),
+        ({"resource_usage": {"latency_s": 0.05, "cpu_s": 0.0, "memory_bytes": limits["memory_bytes"] + 1, "tokens": 0}}, "RESOURCE_EXHAUSTION"),
+        ({"resource_usage": {"latency_s": 0.05, "cpu_s": 0.0, "memory_bytes": 0, "tokens": limits["tokens"] + 1}}, "RESOURCE_EXHAUSTION"),
     ]:
         payload = json.dumps(_make_resp(req, **bad_kw)) + "\n"
         monkeypatch.setattr(cr.subprocess, "run", lambda *a, p=payload, **kw: subprocess.CompletedProcess(["x"], 0, p, ""))
         r = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
-        assert r["reason"] == expected_reason
+        assert (r["status"], r["verdict"], r["reason"], r["latency_s"]) == ("MISSING", "MISSING", expected_reason, 0.25)
+        assert isinstance(r["response"], dict)
+
+    # Missing resource_usage subfields default to 0 (no exhaustion) & latency_breach boundary
+    ok_payload = json.dumps(_make_resp(req, resource_usage={"latency_s": 0.05, "cpu_s": 0.0, "memory_bytes": 0, "tokens": 0})) + "\n"
+    monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 0, ok_payload, ""))
+    r_ok = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits={**limits, "latency_soft_s": 0.25}, check_flags=flags)
+    assert r_ok["status"] == "OK" and r_ok["latency_breach"] is False and r_ok["latency_s"] == 0.25
+    r_br = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits={**limits, "latency_soft_s": 0.24}, check_flags=flags)
+    assert r_br["status"] == "OK" and r_br["latency_breach"] is True
+    # Missing memory_bytes / tokens with enforce_strict_schema=False defaults to 0
+    min_payload = json.dumps({k: v for k, v in _make_resp(req, resource_usage={"cpu_s": 0.0}).items() if k != "verdict"}) + "\n"
+    monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 0, min_payload, ""))
+    r_min = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=no_schema_flags)
+    assert r_min["status"] == "OK" and r_min["verdict"] == "MISSING"
 
     bad_schema = json.dumps({"not_valid": True}) + "\n"
     monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 0, bad_schema, ""))
     r_sch = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=flags)
+    assert (r_sch["status"], r_sch["verdict"], r_sch["latency_s"]) == ("MISSING", "MISSING", 0.25)
     assert r_sch["reason"].startswith("MALFORMED_RESPONSE_SCHEMA:")
+    assert isinstance(r_sch["response"], dict)
     # With enforce_strict_schema=False it returns OK
     assert cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=no_schema_flags)["status"] == "OK"
 
@@ -231,6 +267,11 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     assert r_lim.verdict == cr.ConformanceVerdict.UNQUALIFIED
     assert any(f.startswith("UNDECLARED_OR_EXTENSION_CATEGORY:") for f in r_lim.failure_reasons)
     assert "MISSING_RESOURCE_LIMITS" in r_lim.failure_reasons
+    assert all(v == {"result": "FAIL", "detail": "not executed"} for k, v in r_lim.frozen_results.items() if k != "resource_exhaustion")
+    assert all(v == {"result": "FAIL", "detail": "not executed"} for v in r_lim.additional_results.values())
+    assert r_lim.frozen_results["resource_exhaustion"] == {"result": "FAIL", "detail": "MISSING_RESOURCE_LIMITS"}
+    r_lim_rep = r_lim.to_report_dict()
+    assert r_lim_rep["latency_breaches"] == [] and r_lim_rep["adapter_id"] == "adp" and r_lim_rep["adapter_digest"] == DIG_A and r_lim_rep["failures"] == list(r_lim.failure_reasons)
 
     # Helper mocked subprocess runner so suite runs in <10ms
     def _run_with_behavior(behavior: str, *, fixtures: list[cr.ReferenceFixture] | None = None, **extra: object) -> cr.ConformanceSuiteResult:
@@ -242,6 +283,36 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
             if behavior == "exhaust":
                 req = json.loads(input)
                 return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, resource_usage={"latency_s": 0.05, "cpu_s": 999.0, "memory_bytes": 1, "tokens": 1})) + "\n", "")
+            if behavior == "dup":
+                req = json.loads(input)
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, result_id="DUP")) + "\n", "")
+            if behavior == "id_mismatch":
+                req = json.loads(input)
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, adapter_version="9.9.9")) + "\n", "")
+            if behavior == "bad_schema":
+                return subprocess.CompletedProcess(cmd, 0, "{}\n", "")
+            if behavior == "all_pass_adv":
+                try:
+                    req = json.loads(input)
+                except Exception:
+                    return subprocess.CompletedProcess(cmd, 0, json.dumps({
+                        "protocol_version": PROTOCOL_VERSION, "request_id": "bad", "result_id": "res-bad",
+                        "adapter_id": "adp", "adapter_version": "1.0.0", "adapter_digest": DIG_A,
+                        "category": "schema validators", "input_digest": "0" * 64, "verdict": "PASS",
+                        "capabilities": ["schema validators"], "canonical_output": {},
+                        "resource_usage": {"latency_s": 0.0, "cpu_s": 0.0, "memory_bytes": 0, "tokens": 0},
+                    }) + "\n", "")
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, verdict="PASS")) + "\n", "")
+            if behavior == "all_fail_pos":
+                req = json.loads(input)
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, verdict="FAIL")) + "\n", "")
+            if behavior == "sem_mismatch":
+                req = json.loads(input)
+                ov = {"canonical_output": {"wrong": True}} if req.get("test_name") == "A1_reference_fixture_conformance" else {}
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, **ov)) + "\n", "")
+            if behavior == "rep_fail" and json.loads(input).get("request_id") == "req-replacement":
+                req = json.loads(input)
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, verdict="FAIL")) + "\n", "")
             if behavior == "timeout":
                 raise subprocess.TimeoutExpired(cmd=cmd, timeout=1)
             try:
@@ -285,11 +356,66 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     )
     assert r_ok.verdict == cr.ConformanceVerdict.QUALIFIED
     assert r_ok.frozen_results["replacement"] == {"result": "PASS"}
+    assert r_ok.frozen_results["capability_discovery"]["result"] == "PASS"
+    assert r_ok.frozen_results["capability_discovery"]["result_id"] == "res-req-0001"
+    assert r_ok.additional_results["A1_reference_fixture_conformance"] == {"result": "PASS", "fixtures_checked": 2}
     assert r_ok.additional_results["A3_stale_evidence_invalidation_after_adapter_change"] == {"result": "PASS"}
+    pb0 = r_ok.provenance_bindings[0]
+    assert set(pb0.keys()) == {"test_label", "adapter_id", "adapter_version", "adapter_digest", "input_digest", "limits_digest", "result_id", "verdict"}
+    assert pb0["test_label"] == "capability_discovery" and pb0["adapter_id"] == "adp" and pb0["result_id"] == "res-req-0001"
     rep_dict = r_ok.to_report_dict()
     assert rep_dict["runner_id"] == "sclass.qualification.conformance_runner.v1"
     assert rep_dict["protocol_version"] == PROTOCOL_VERSION
     assert rep_dict["verdict"] == "QUALIFIED"
+    assert rep_dict["latency_breaches"] == []
+
+    # Replacement failure exact detail & schema/dup/identity/timeout/crash/partial/resource exact details
+    r_rep_fail = _run_with_behavior(
+        "rep_fail",
+        replacement_command=["fake-rep"],
+        replacement_adapter_id="adp2",
+        replacement_adapter_version="2.0.0",
+        replacement_adapter_digest=DIG_B,
+    )
+    assert r_rep_fail.frozen_results["replacement"]["result"] == "FAIL"
+    assert r_rep_fail.frozen_results["replacement"]["detail"] == "REPLACEMENT_FAILED"
+
+    r_dup = _run_with_behavior("dup")
+    assert r_dup.frozen_results["duplicate_output"]["result"] == "FAIL"
+    assert "DUP" in r_dup.frozen_results["duplicate_output"]["detail"]
+    r_idm = _run_with_behavior("id_mismatch")
+    assert r_idm.frozen_results["identity_version_mismatch"]["result"] == "FAIL"
+    assert "9.9.9@" in r_idm.frozen_results["identity_version_mismatch"]["detail"]
+    r_sch_f = _run_with_behavior("bad_schema")
+    assert r_sch_f.frozen_results["malformed_response"]["result"] == "FAIL"
+    assert "MALFORMED_RESPONSE_SCHEMA:" in r_sch_f.frozen_results["malformed_response"]["detail"]
+    assert "capability_discovery:" in r_sch_f.frozen_results["malformed_response"]["detail"]
+
+    # Adversarial probes fail closed when adapter returns PASS, pass when enforce_adversarial_probes=False
+    r_adv = _run_with_behavior("all_pass_adv")
+    assert r_adv.frozen_results["malformed_request"] == {"result": "FAIL", "detail": "ACCEPT_ALL_ON_MALFORMED_REQUEST"}
+    assert r_adv.frozen_results["unavailable_dependency"] == {"result": "FAIL", "detail": "PASS_ON_UNAVAILABLE_DEPENDENCY"}
+    assert r_adv.frozen_results["unexpected_protocol_message"] == {"result": "FAIL", "detail": "PASS_ON_UNEXPECTED_PROTOCOL"}
+    assert r_adv.frozen_results["security_boundary_failure"] == {"result": "FAIL", "detail": "PASS_ON_SECURITY_BOUNDARY_BREACH"}
+    r_adv_off = _run_with_behavior("all_pass_adv", check_flags=cr.ConformanceCheckFlags(enforce_adversarial_probes=False))
+    assert r_adv_off.frozen_results["malformed_request"]["result"] == "PASS"
+    assert r_adv_off.frozen_results["unavailable_dependency"]["result"] == "PASS"
+    assert r_adv_off.frozen_results["unexpected_protocol_message"]["result"] == "PASS"
+    assert r_adv_off.frozen_results["security_boundary_failure"]["result"] == "PASS"
+
+    # Positive oracle fail messages & disabled bypass
+    r_pos_f = _run_with_behavior("all_fail_pos")
+    assert r_pos_f.frozen_results["capability_discovery"]["result"] == "FAIL"
+    assert r_pos_f.frozen_results["recovery"]["result"] == "FAIL"
+    assert "f1:EXPECTED_PASS_GOT_FAIL" in r_pos_f.additional_results["A1_reference_fixture_conformance"]["detail"]
+    r_pos_off = _run_with_behavior("all_fail_pos", check_flags=cr.ConformanceCheckFlags(enforce_positive_frozen_oracles=False, enforce_a1_pass_oracle=False))
+    assert r_pos_off.frozen_results["capability_discovery"]["result"] == "PASS"
+    assert r_pos_off.frozen_results["recovery"]["result"] == "PASS"
+    assert r_pos_off.additional_results["A1_reference_fixture_conformance"]["result"] == "PASS"
+
+    # Semantic mismatch in A1
+    r_sem = _run_with_behavior("sem_mismatch")
+    assert "f1:SEMANTIC_OUTPUT_MISMATCH" in r_sem.additional_results["A1_reference_fixture_conformance"]["detail"]
 
     # Empty fixtures -> NO_REFERENCE_FIXTURES + NO_A1_OUTPUT_FOR_DIFFERENTIAL
     r_empty = _run_with_behavior("ok", fixtures=[])
@@ -348,12 +474,19 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
         except Exception:
             return subprocess.CompletedProcess(cmd, 1, "", "")
         return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req)) + "\n", "")
+    # A2 synthetic oracle failure (L451) & A3 oracle failure (L472) & replacement invalidation failure via monkeypatch
+    seen_diff_calls: list[tuple[object, ...]] = []
+    def _spy_diff(*a: object, **kw: object) -> tuple[bool, str]:
+        seen_diff_calls.append(a)
+        return (True, "forced")
     monkeypatch.setattr(cr.subprocess, "run", _ok_run)
-    monkeypatch.setattr(cr, "detect_differential_disagreement", lambda *a, **kw: (True, "forced"))
+    monkeypatch.setattr(cr, "detect_differential_disagreement", _spy_diff)
     monkeypatch.setattr(cr, "check_stale_evidence", lambda *a, **kw: (True, "forced"))
     r_oracles = cr.run_conformance_suite(
         command=["fake"], adapter_id="adp", adapter_version="1.0.0", adapter_digest=DIG_A,
         category="schema validators", reference_fixtures=[fix],
     )
+    assert any(call[1] == {"synthetic_disagreement": True} and call[2] == {"adapter_digest": DIG_A} and call[3] == {"adapter_digest": DIG_A} for call in seen_diff_calls)
     assert "DIFFERENTIAL_ORACLE_FAILED_TO_DETECT_MISMATCH" in r_oracles.additional_results["A2_differential_result_detection"]["detail"]
-    assert r_oracles.additional_results["A3_stale_evidence_invalidation_after_adapter_change"]["detail"] == "A3_ORACLE_FAILED_TO_INVALIDATE"
+    assert r_oracles.additional_results["A3_stale_evidence_invalidation_after_adapter_change"] == {"result": "FAIL", "detail": "A3_ORACLE_FAILED_TO_INVALIDATE"}
+    assert r_oracles.frozen_results["replacement"] == {"result": "FAIL", "detail": "REPLACEMENT_INVALIDATION_FAILED"}

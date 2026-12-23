@@ -77,8 +77,15 @@ def test_facts_import_time_constants_and_probe() -> None:
     probe = importlib.util.module_from_spec(spec)
     sys.modules[probe_name] = probe
     try:
+        import inspect
         spec.loader.exec_module(probe)
         assert probe.REQUIRED_FACTS_FIELDS == expected_req
+        assert probe.PERMISSIVE_SPDX_IDS == facts.PERMISSIVE_SPDX_IDS
+        assert probe.WEAK_COPYLEFT_SPDX_IDS == facts.WEAK_COPYLEFT_SPDX_IDS
+        assert probe.STRONG_COPYLEFT_SPDX_IDS == facts.STRONG_COPYLEFT_SPDX_IDS
+        assert probe.FactsVerificationResult.__dataclass_params__.frozen is True
+        assert inspect.signature(probe.verify_facts_row).parameters["freshness_days"].default == 30
+        assert inspect.signature(probe.ingest_facts_rows).parameters["freshness_days"].default == 30
     finally:
         sys.modules.pop(probe_name, None)
 
@@ -99,10 +106,16 @@ def test_parse_spdx_expression_all_branches() -> None:
 
 
 def test_verify_facts_row_all_branches_and_boundaries() -> None:
+    # _canonical_json sort_keys & compact separators (kills M0055, M0056, M0057)
+    r_d1 = facts.verify_facts_row(_valid_row(obligations=["a"]), as_of="2026-12-23")
+    r_d2 = facts.verify_facts_row({k: v for k, v in reversed(list(_valid_row(obligations=["a"]).items()))}, as_of="2026-12-23")
+    assert r_d1.facts_digest == r_d2.facts_digest
+    assert facts._canonical_digest({"b": 1, "a": 2}) == __import__("hashlib").sha256(b'{"a":2,"b":1}').hexdigest()
+
     # Invalid row type
     r_bad = facts.verify_facts_row("not-mapping", as_of="2026-12-23")  # type: ignore[arg-type]
-    assert (r_bad.tool_id, r_bad.verdict, r_bad.reasons, r_bad.tier_eligibility) == (
-        "<invalid>", facts.FactsVerdict.BLOCKED, ("INVALID_ROW_TYPE",), "NONE"
+    assert (r_bad.tool_id, r_bad.verdict, r_bad.reasons, r_bad.tier_eligibility, r_bad.license_class) == (
+        "<invalid>", facts.FactsVerdict.BLOCKED, ("INVALID_ROW_TYPE",), "NONE", "UNKNOWN"
     )
 
     # tool_id fallback to repo then <unknown>
@@ -111,21 +124,38 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
     r_unk = facts.verify_facts_row(_valid_row(tool_id="", repo="  "), as_of="2026-12-23")
     assert r_unk.tool_id == "<unknown>"
 
-    # Invalid freshness_days
+    # Invalid freshness_days (plus boundary freshness_days=1 valid!)
     for fd in (0, -1, True):
         r_fd = facts.verify_facts_row(_valid_row(), as_of="2026-12-23", freshness_days=fd)  # type: ignore[arg-type]
         assert r_fd.reasons == ("INVALID_FRESHNESS_WINDOW",)
         assert r_fd.verdict == facts.FactsVerdict.BLOCKED
+        assert r_fd.tier_eligibility == "NONE"
+        assert r_fd.license_class == "UNKNOWN"
+    assert facts.verify_facts_row(_valid_row(retrieved_at="2026-12-22"), as_of="2026-12-23", freshness_days=1).verdict == facts.FactsVerdict.VERIFIED
 
     # Invalid as_of date & default as_of=None
     r_asof = facts.verify_facts_row(_valid_row(), as_of="not-a-date")
     assert r_asof.reasons == ("INVALID_AS_OF_DATE",)
+    assert r_asof.tier_eligibility == "NONE" and r_asof.license_class == "UNKNOWN"
     r_none_asof = facts.verify_facts_row(_valid_row(retrieved_at="2026-12-23", release_date="2026-12-01"), as_of=None)
     assert r_none_asof.verdict == facts.FactsVerdict.VERIFIED
 
-    # Optional bool control flag invalid type
-    r_ob = facts.verify_facts_row(_valid_row(isolated="yes"), as_of="2026-12-23")
-    assert "INVALID_FIELD_TYPE:isolated" in r_ob.reasons
+    # All optional bool control flags invalid type
+    for ob in ("isolated", "never_authority", "identity_mismatch", "binary_only"):
+        r_ob = facts.verify_facts_row(_valid_row(**{ob: "yes"}), as_of="2026-12-23")
+        assert f"INVALID_FIELD_TYPE:{ob}" in r_ob.reasons
+
+    # Missing archived/obligations/advisories/lock_hashes/license_spdx/retrieved_at/first_release_date/release_date
+    for mk in ("archived", "obligations", "advisories", "lock_hashes", "license_spdx", "retrieved_at", "first_release_date", "release_date"):
+        missing_row = {k: v for k, v in _valid_row().items() if k != mk}
+        r_mk = facts.verify_facts_row(missing_row, as_of="2026-12-23")
+        assert f"MISSING_FIELD:{mk}" in r_mk.reasons
+        if mk == "license_spdx":
+            assert r_mk.license_class == "UNKNOWN"
+    assert "INVALID_OR_EMPTY_FIELD:license_spdx" in facts.verify_facts_row(_valid_row(license_spdx="  "), as_of="2026-12-23").reasons
+    assert "INVALID_OR_EMPTY_FIELD:retrieved_at" in facts.verify_facts_row(_valid_row(retrieved_at="  "), as_of="2026-12-23").reasons
+    assert "INVALID_OR_EMPTY_FIELD:first_release_date" in facts.verify_facts_row(_valid_row(first_release_date="  "), as_of="2026-12-23").reasons
+    assert "INVALID_OR_EMPTY_FIELD:release_date" in facts.verify_facts_row(_valid_row(release_date="  "), as_of="2026-12-23").reasons
 
     # Bad scalar string, bad source URL, archived=True, archived=1
     assert "INVALID_OR_EMPTY_FIELD:publisher" in facts.verify_facts_row(_valid_row(publisher="  "), as_of="2026-12-23").reasons
@@ -139,18 +169,23 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
     assert "INVALID_FIELD_TYPE:obligations" in facts.verify_facts_row(_valid_row(obligations=["ok", 1]), as_of="2026-12-23").reasons
     assert "INVALID_OR_EMPTY_FIELD:obligations" in facts.verify_facts_row(_valid_row(obligations=[]), as_of="2026-12-23").reasons
 
-    # Advisories: empty, missing count keys, negative count, bad items type, count>0, items non-empty
+    # Advisories: empty, missing count keys, gh/osv keys, negative count, bad items type, count>0, items non-empty
     assert "INVALID_OR_EMPTY_FIELD:advisories" in facts.verify_facts_row(_valid_row(advisories={}), as_of="2026-12-23").reasons
     assert "INVALID_ADVISORIES_SCHEMA" in facts.verify_facts_row(_valid_row(advisories={"foo": 1}), as_of="2026-12-23").reasons
+    assert facts.verify_facts_row(_valid_row(advisories={"gh": 0}), as_of="2026-12-23").verdict == facts.FactsVerdict.VERIFIED
+    assert facts.verify_facts_row(_valid_row(advisories={"osv": 0}), as_of="2026-12-23").verdict == facts.FactsVerdict.VERIFIED
+    assert "ADVISORIES_PRESENT" in facts.verify_facts_row(_valid_row(advisories={"gh": 1}), as_of="2026-12-23").reasons
+    assert "ADVISORIES_PRESENT" in facts.verify_facts_row(_valid_row(advisories={"osv": 1}), as_of="2026-12-23").reasons
     assert "INVALID_ADVISORIES_SCHEMA" in facts.verify_facts_row(_valid_row(advisories={"count": -1}), as_of="2026-12-23").reasons
     assert "INVALID_ADVISORIES_SCHEMA" in facts.verify_facts_row(_valid_row(advisories={"count": 0, "items": "bad"}), as_of="2026-12-23").reasons
     assert "ADVISORIES_PRESENT" in facts.verify_facts_row(_valid_row(advisories={"count": 1, "items": []}), as_of="2026-12-23").reasons
     assert "ADVISORIES_PRESENT" in facts.verify_facts_row(_valid_row(advisories={"count": 0, "items": ["CVE-1"]}), as_of="2026-12-23").reasons
 
-    # lock_hashes empty, bad value, missing requirement
+    # lock_hashes empty, bad value, missing requirement, existing requirement with bad hash
     assert "INCOMPLETE_LOCK_HASHES" in facts.verify_facts_row(_valid_row(lock_hashes={}), as_of="2026-12-23").reasons
     assert "INCOMPLETE_LOCK_HASHES" in facts.verify_facts_row(_valid_row(lock_hashes={"demo": "0" * 64}), as_of="2026-12-23").reasons
     assert "INCOMPLETE_LOCK_HASHES" in facts.verify_facts_row(_valid_row(), as_of="2026-12-23", requirements=["demo", "extra"]).reasons
+    assert "INCOMPLETE_LOCK_HASHES" in facts.verify_facts_row(_valid_row(lock_hashes={"other": SHA_1, "demo": "bad"}), as_of="2026-12-23", requirements=["demo"]).reasons
     assert facts.verify_facts_row(_valid_row(), as_of="2026-12-23", requirements=["demo"]).verdict == facts.FactsVerdict.VERIFIED
 
     # Commit pin: zero sha40 rejected, valid sha256 accepted, zero sha256 rejected
@@ -178,7 +213,8 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
     assert facts.verify_facts_row(_valid_row(retrieved_at="2026-11-23"), as_of="2026-12-23", freshness_days=30).verdict == facts.FactsVerdict.VERIFIED
     assert "INVALID_DATE:first_release_date" in facts.verify_facts_row(_valid_row(first_release_date="bad"), as_of="2026-12-23").reasons
     assert "INVALID_DATE:first_release_date" in facts.verify_facts_row(_valid_row(first_release_date="2026-12-24"), as_of="2026-12-23").reasons
-    # Exact 730 days boundary (2024 is leap year: 2024-12-23 to 2026-12-23 is 730 days)
+    # Exact 730 days boundary + age_since_first == 0 boundary (kills M0461)
+    assert facts.verify_facts_row(_valid_row(first_release_date="2026-12-23"), as_of="2026-12-23").reasons == ("AGE_BELOW_2_YEARS",)
     assert facts.verify_facts_row(_valid_row(first_release_date="2024-12-23"), as_of="2026-12-23").verdict == facts.FactsVerdict.VERIFIED
     assert "AGE_BELOW_2_YEARS" in facts.verify_facts_row(_valid_row(first_release_date="2024-12-24"), as_of="2026-12-23").reasons
     assert "INVALID_DATE:release_date" in facts.verify_facts_row(_valid_row(release_date="bad"), as_of="2026-12-23").reasons
@@ -188,9 +224,11 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
     assert "NO_RECENT_RELEASE_12M" in facts.verify_facts_row(_valid_row(release_date="2025-12-22"), as_of="2026-12-23").reasons
 
     # Invalid version, version < 1.0, identity_mismatch, never_authority
-    assert "INVALID_VERSION" in facts.verify_facts_row(_valid_row(version="latest"), as_of="2026-12-23").reasons
+    r_iv = facts.verify_facts_row(_valid_row(version="latest"), as_of="2026-12-23")
+    assert "INVALID_VERSION" in r_iv.reasons and r_iv.tier_eligibility == "NONE"
     r_v0 = facts.verify_facts_row(_valid_row(version="0.9.0"), as_of="2026-12-23")
     assert "VERSION_BELOW_1_0" in r_v0.reasons and r_v0.tier_eligibility == "L1_ONLY"
+    assert facts.verify_facts_row(_valid_row(), as_of="2026-12-23").tier_eligibility == "L2"
     assert "IDENTITY_MISMATCH" in facts.verify_facts_row(_valid_row(identity_mismatch=True), as_of="2026-12-23").reasons
     r_na = facts.verify_facts_row(_valid_row(never_authority=True), as_of="2026-12-23")
     assert "NEVER_AUTHORITY_TOOL" in r_na.reasons and r_na.tier_eligibility == "L1_ONLY"

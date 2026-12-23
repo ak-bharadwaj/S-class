@@ -73,8 +73,14 @@ def test_metrics_import_time_constants_and_probe() -> None:
     probe = importlib.util.module_from_spec(spec)
     sys.modules[probe_name] = probe
     try:
+        import inspect
         spec.loader.exec_module(probe)
         assert probe.MetricState.UNAVAILABLE.value == "UNAVAILABLE"
+        assert inspect.signature(probe.Metric.to_envelope).parameters["envelope_version"].default == "1.0.0"
+        assert probe.PairedMetric.__dataclass_fields__["goodhart_warning"].default is False
+        assert inspect.signature(probe.create_product_metric_envelope).parameters["envelope_version"].default == "1.0.0"
+        assert inspect.signature(probe.project_metrics_from_events).parameters["telemetry_status"].default == "AVAILABLE"
+        assert inspect.signature(probe.evaluate_f9_metric).parameters["allow_replayed_digest"].default is True
     finally:
         sys.modules.pop(probe_name, None)
 
@@ -94,7 +100,7 @@ def test_metrics_dataclasses_validation_and_serialization() -> None:
         mt.Stratum("FEATURE", " ")
     for field_name in ("language", "repo_size_band", "attack_class"):
         kw = {"work_type": "FEATURE", "lane": "LANE-A", field_name: "  "}
-        with pytest.raises(ValueError, match=field_name):
+        with pytest.raises(ValueError, match=f"{field_name} if provided must be a non-empty string"):
             mt.Stratum(**kw)  # type: ignore[arg-type]
     assert _strat().to_dict() == {
         "work_type": "FEATURE",
@@ -119,7 +125,9 @@ def test_metrics_dataclasses_validation_and_serialization() -> None:
     }
 
     # _normalize_for_c1
-    assert mt._normalize_for_c1({"a": [1.5, math.nan, math.inf]}) == {"a": ("1.5", "nan", "inf")}
+    assert mt._normalize_for_c1({"a": [1.5, math.nan, math.inf, -math.inf, 0.123456789]}) == {
+        "a": ("1.5", "nan", "inf", "-inf", "0.123457")
+    }
 
     # Metric validation errors (every field)
     bad_metric_cases = [
@@ -179,6 +187,12 @@ def test_metrics_dataclasses_validation_and_serialization() -> None:
     pm = mt.PairedMetric("p1", false_completion=0.1, false_block=0.2, goodhart_warning=True)
     assert pm.pair_id == "p1"
 
+    # Fallback event_basis default & omitted pair_id
+    m_nobasis = _metric(event_basis=None, pair_id=None)
+    env_nb = m_nobasis.to_envelope()
+    assert env_nb.event_basis == "canonical_event_stream"
+    assert "pair_id" not in env_nb.to_dict()
+
     # create_product_metric_envelope authority check (closed set + non-interned equal string)
     with pytest.raises(PermissionError, match="Unauthorized caller authority"):
         mt.create_product_metric_envelope(m, event_basis="stream", caller_authority="AGENT")
@@ -201,9 +215,10 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
     assert empty_proj[0].observation_window.to_dict() == {"start_event_ref": "EVENT-START", "end_event_ref": "EVENT-END"}
 
     # Full projection with cost, time, UNAVAILABLE telemetry, explicit window & stratum (374->376, 376->379)
+    non_interned = "".join(list(QUALIFIED_EVALUATOR_BOUNDARY))
     proj = mt.project_metrics_from_events(
         ["e1", "e2"],
-        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+        caller_authority=non_interned,
         agent_reported={"cost": 999},
         telemetry_status="UNAVAILABLE",
         window=_win(),
@@ -215,16 +230,22 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
         "canonical_event_count", "canonical_cost", "canonical_time_seconds", "outcome_telemetry"
     ]
     assert proj[0].numerator == "2" and proj[0].denominator == "2" and proj[0].state == mt.MetricState.AVAILABLE
-    assert proj[1].numerator == "5" and proj[1].denominator == "1"
-    assert proj[2].numerator == "12" and proj[2].denominator == "1"
-    assert proj[3].state == mt.MetricState.UNAVAILABLE and proj[3].numerator is None and proj[3].denominator is None
+    assert proj[0].event_basis == "canonical_event_stream"
+    assert proj[1].numerator == "5" and proj[1].denominator == "1" and proj[1].event_basis == "canonical_cost_metering"
+    assert proj[2].numerator == "12" and proj[2].denominator == "1" and proj[2].event_basis == "canonical_duration_metering"
+    assert proj[3].state == mt.MetricState.UNAVAILABLE and proj[3].numerator is None and proj[3].denominator is None and proj[3].event_basis == "telemetry_stream"
 
-    # evaluate_f9_metric authority & malformed input
+    # Single-event projection boundary (ev_count == 1 > 0)
+    proj1 = mt.project_metrics_from_events(["e1"], caller_authority=non_interned)
+    assert proj1[0].state == mt.MetricState.AVAILABLE and proj1[0].denominator == "1"
+
+    # evaluate_f9_metric authority (non-interned succeeds) & malformed input exact detail
+    assert mt.evaluate_f9_metric({"events": ["e1"]}, caller_authority=non_interned).state == GateState.SATISFIED
     r_auth = mt.evaluate_f9_metric({}, caller_authority="AGENT")
     assert r_auth.state == GateState.MISSING and r_auth.must_id == "PD-F9-001"
     r_mal = mt.evaluate_f9_metric(123, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert r_mal.state == GateState.MISSING and r_mal.must_id == "PD-F9-001"
-    assert "int" in r_mal.detail
+    assert r_mal.detail == "Malformed input: expected dict or envelope, got int"
 
     # Envelope branches
     m_base = _metric()
@@ -241,11 +262,14 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
 
     env_zero = mt.ProductMetricEnvelope("1.0", {**m_base.to_dict(), "denominator": "0"}, "stream")
     r_ez = mt.evaluate_f9_metric(env_zero, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
-    assert r_ez.state == GateState.SATISFIED and r_ez.explain["state"] == "NOT_APPLICABLE"
+    assert r_ez.state == GateState.SATISFIED and r_ez.explain == {"state": "NOT_APPLICABLE", "expected_metric": "NOT_APPLICABLE"}
+
+    env_one = mt.ProductMetricEnvelope("1.0", {**m_base.to_dict(), "denominator": "1"}, "stream")
+    assert mt.evaluate_f9_metric(env_one, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "AVAILABLE"
 
     env_unav = mt.ProductMetricEnvelope("1.0", {**m_base.to_dict(), "telemetry_status": "UNAVAILABLE"}, "stream")
     r_eu = mt.evaluate_f9_metric(env_unav, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
-    assert r_eu.state == GateState.SATISFIED and r_eu.explain["state"] == "UNAVAILABLE"
+    assert r_eu.state == GateState.SATISFIED and r_eu.explain == {"state": "UNAVAILABLE", "expected_metric": "UNAVAILABLE"}
 
     # PairedMetric container
     r_pm = mt.evaluate_f9_metric(mt.PairedMetric("p1", metric_a=1, metric_b=2, goodhart_warning=True), caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
@@ -254,10 +278,22 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
     # Dict branches: replay, paired, self-report, event_basis, denominator, metric, telemetry_status, unrecognized
     assert mt.evaluate_f9_metric({"events": []}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-001"
     assert mt.evaluate_f9_metric({"events": ["e1"], "replay_1_metrics_digest": "a", "replay_2_metrics_digest": "b"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-001"
-    assert mt.evaluate_f9_metric({"events": ["e1"]}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
+    r_ev_ok = mt.evaluate_f9_metric({"events": ["e1"]}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert r_ev_ok.state == GateState.SATISFIED and r_ev_ok.explain["metrics_count"] == 1
 
+    # Dispatch checks on exact keys
+    assert mt.evaluate_f9_metric({"must_id": "PD-CH5-012"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"
+    assert mt.evaluate_f9_metric({"bound_inputs": {}}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"
     assert mt.evaluate_f9_metric({"paired_evaluation": False}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-003"
-    assert mt.evaluate_f9_metric({"paired_evaluation": True, "false_completion_rate_old": math.nan}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-003"
+    good_rates = {
+        "false_completion_rate_old": 0.1, "false_completion_rate_new": 0.1,
+        "false_block_rate_old": 0.1, "false_block_rate_new": 0.1,
+    }
+    for bad_k in good_rates:
+        r_bk = mt.evaluate_f9_metric({"paired_evaluation": True, **good_rates, bad_k: math.nan}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+        assert r_bk.must_id == "PD-F9-003" and r_bk.detail == f"Invalid value for {bad_k}"
+    assert mt.evaluate_f9_metric({"false_completion_rate_old": 0.1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-003"
+    assert mt.evaluate_f9_metric({"agent_reported_time_seconds": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
     r_gh = mt.evaluate_f9_metric({
         "paired_evaluation": True,
         "false_completion_rate_old": 0.5, "false_completion_rate_new": 0.2,
@@ -287,19 +323,28 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
 
     # Direct event_basis, denominator, metric, telemetry_status, unrecognized
     assert mt.evaluate_f9_metric({"event_basis": "  "}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
+    assert mt.evaluate_f9_metric({"numerator": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-001"
+    assert mt.evaluate_f9_metric({"denominator": 2}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-001"
     assert mt.evaluate_f9_metric({"numerator": 1, "denominator": None}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
     assert mt.evaluate_f9_metric({"numerator": 1, "denominator": 0}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "NOT_APPLICABLE"
     assert mt.evaluate_f9_metric({"numerator": 1, "denominator": "0"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "NOT_APPLICABLE"
+    assert mt.evaluate_f9_metric({"numerator": 1, "denominator": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-001"
     assert mt.evaluate_f9_metric({"metric": "m1"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
+    assert mt.evaluate_f9_metric({"metric": "m1", "denominator": None}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
+    assert mt.evaluate_f9_metric({"metric": "m1", "denominator": 2}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-001"
     assert mt.evaluate_f9_metric({"telemetry_status": "UNAVAILABLE"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
-    assert mt.evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": 5, "event_basis": "ev"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "UNAVAILABLE"
+    assert mt.evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": 5}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
+    assert mt.evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "event_basis": "ev"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
+    assert mt.evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": 5, "event_basis": "  "}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-002"
+    assert mt.evaluate_f9_metric({"telemetry_status": "UNAVAILABLE", "denominator": 5, "event_basis": "ev"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain == {"state": "UNAVAILABLE", "expected_metric": "UNAVAILABLE"}
     assert mt.evaluate_f9_metric({"unrelated": True}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-001"
 
 
 def test_evaluate_ch5_012_all_branches_and_carry_forwards() -> None:
     # Kills M0653, M0655, M0657, M0692 and all PD-CH5-012 branches
     assert mt.evaluate_pd_ch5_012_outcome_disclosure({}, caller_authority="AGENT").must_id == "PD-CH5-012"
-    assert mt.evaluate_pd_ch5_012_outcome_disclosure("not-map", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"  # type: ignore[arg-type]
+    r_m0 = mt.evaluate_pd_ch5_012_outcome_disclosure("not-map", caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)  # type: ignore[arg-type]
+    assert r_m0.must_id == "PD-CH5-012" and r_m0.detail == "Malformed outcome metric payload: expected Mapping, got str"
 
     base = {
         "numerator": 3,
@@ -340,16 +385,26 @@ def test_evaluate_ch5_012_all_branches_and_carry_forwards() -> None:
     p_as["disclose_unknown_telemetry_as"] = "UNAVAILABLE"
     assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_as, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
 
-    # Test unknown_telemetry_disclosed is True
+    # Test unknown_telemetry_disclosed is True & DISCLOSED_UNAVAILABLE & telemetry_status fallback
     p_bool = {k: v for k, v in base.items() if k != "unknown_telemetry_disclosure"}
     p_bool["unknown_telemetry_disclosed"] = True
     assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_bool, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
+    p_du = {k: v for k, v in base.items() if k != "unknown_telemetry_disclosure"}
+    p_du["unknown_telemetry_disclosure"] = "DISCLOSED_UNAVAILABLE"
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_du, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
+    p_ts = {k: v for k, v in base.items() if k != "unknown_telemetry_disclosure"}
+    p_ts["telemetry_status"] = "UNAVAILABLE"
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_ts, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
+    p_empty_utd = {**base, "unknown_telemetry_disclosure": "", "unknown_telemetry": "UNAVAILABLE"}
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_empty_utd, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
 
     # Missing/invalid disclosure
     p_no_d = {k: v for k, v in base.items() if k != "unknown_telemetry_disclosure"}
     assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_no_d, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"
 
-    # Invalid numerator, event_refs, denominator, observation_window
+    # Exact must_id & detail for invalid numerator, event_refs, denominator, observation_window
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure({**base, "numerator": 0}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure({**base, "denominator": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
     for override in (
         {"numerator": -1},
         {"numerator": True},
@@ -364,8 +419,12 @@ def test_evaluate_ch5_012_all_branches_and_carry_forwards() -> None:
         {"observation_window": "true"},
         {"observation_window": "false"},
         {"observation_window": {}},
+        {"observation_window": ""},
         {"observation_window": 123},
     ):
-        assert mt.evaluate_pd_ch5_012_outcome_disclosure({**base, **override}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
-    assert mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "numerator"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
-    assert mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "event_refs"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+        r_ov = mt.evaluate_pd_ch5_012_outcome_disclosure({**base, **override}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+        assert r_ov.state == GateState.MISSING and r_ov.must_id == "PD-CH5-012"
+        if override.get("observation_window") == 123:
+            assert r_ov.detail == "Invalid observation window type: int"
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "numerator"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "event_refs"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"

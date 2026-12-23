@@ -147,15 +147,15 @@ def test_adapter_registry_import_time_constants_and_probe() -> None:
 
 
 def test_write_empty_registry_exact_bytes(tmp_path: pathlib.Path) -> None:
-    store = tmp_path / "sub" / "reg.json"
+    store = tmp_path / "a" / "b" / "c" / "reg.json"
     dig = ar.write_empty_registry(store)
-    expected_dig = compute_sha256_json({"schema_version": "1.0", "adapters": {}})
+    expected_body = {"schema_version": "1.0", "adapters": {}}
+    expected_dig = compute_sha256_json(expected_body)
     assert dig == expected_dig
     raw = store.read_bytes()
+    expected_text = json.dumps({**expected_body, "registry_digest": expected_dig}, sort_keys=True, indent=2) + "\n"
+    assert raw == expected_text.encode("utf-8")
     assert b"\r\n" not in raw
-    assert raw.endswith(b"\n")
-    data = json.loads(raw.decode("utf-8"))
-    assert data == {"schema_version": "1.0", "adapters": {}, "registry_digest": expected_dig}
 
 
 def test_load_qualified_adapters_rejects_every_tamper_variant(tmp_path: pathlib.Path) -> None:
@@ -274,10 +274,34 @@ def test_register_qualified_adapter_validation_and_success(tmp_path: pathlib.Pat
     with pytest.raises(PermissionError, match="Detached Ed25519 entry signature verification failed:"):
         ar.register_qualified_adapter(**{**base_kw, "signing_private_key": wrong_priv})  # type: ignore[arg-type]
 
+    # Register into nested non-existent directory & assert exact sorted 2-space LF bytes (kills M0269/M0278/M0280/M0282)
+    nested_store = tmp_path / "nested" / "dir" / "reg.json"
+    rec_with_reason = copy.deepcopy(rec)
+    rec_with_reason["_header"]["reasons"] = ["KEEP_REASON", "PENDING_REVIEWER_REFERENCE"]
+    rec_with_reason.pop("record_digest", None)
+    rec_with_reason["record_digest"] = compute_sha256_json(rec_with_reason)
+    out_nested = ar.register_qualified_adapter(**{**base_kw, "store_path": nested_store, "qualification_record": rec_with_reason})  # type: ignore[arg-type]
+    raw_nested = nested_store.read_bytes()
+    assert b"\r\n" not in raw_nested and raw_nested.endswith(b"\n")
+    expected_nested = json.dumps(json.loads(raw_nested.decode("utf-8")), sort_keys=True, indent=2) + "\n"
+    assert raw_nested == expected_nested.encode("utf-8")
+    assert out_nested["final_qualification_record"]["_header"]["reasons"] == ["KEEP_REASON"]
+
+    # Exact PermissionError message for unpinned key_id / trust_root (kills M0176, M0177)
+    with pytest.raises(PermissionError, match=r"Signer key 'unknown' for root 'r1' is not pinned"):
+        ar.register_qualified_adapter(**{**base_kw, "signer_key_id": "unknown"})  # type: ignore[arg-type]
+    with pytest.raises(PermissionError, match=r"Signer key 'k1' for root 'wrong-root' is not pinned"):
+        ar.register_qualified_adapter(**{**base_kw, "signer_trust_root": "wrong-root"})  # type: ignore[arg-type]
+
+    # Exact ValueError message for unknown category (kills M0154, M0157)
+    with pytest.raises(ValueError, match="Category 'totally-unknown' is not a normative F10 category"):
+        ar.register_qualified_adapter(**{**base_kw, "category": "totally-unknown"})  # type: ignore[arg-type]
+
     # Valid registration writes LF-only JSON with 2-space indent & exact final_qualification_record
     out = ar.register_qualified_adapter(**base_kw)  # type: ignore[arg-type]
     raw_bytes = store.read_bytes()
-    assert b"\r\n" not in raw_bytes
+    assert b"\r\n" not in raw_bytes and raw_bytes.endswith(b"\n")
+    assert raw_bytes == (json.dumps(json.loads(raw_bytes.decode("utf-8")), sort_keys=True, indent=2) + "\n").encode("utf-8")
     assert b"\n  \"adapters\":" in raw_bytes
     fqr = out["final_qualification_record"]
     assert fqr["qualification_status"] == "QUALIFIED"
@@ -294,12 +318,27 @@ def test_register_qualified_adapter_validation_and_success(tmp_path: pathlib.Pat
     # Check has_qualified_adapter_for_must & is_adapter_qualified negative twins
     assert ar.is_adapter_qualified("") is False
     assert ar.is_adapter_qualified(123) is False  # type: ignore[arg-type]
+    assert ar.has_qualified_adapter_for_must("PD-F1-004", adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"}, store_path=store, trusted_keys_path=kf) == (True, "QUALIFIED")
     assert ar.has_qualified_adapter_for_must("PD-F1-004", adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_B, "category": "schema validators"}, store_path=store, trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
     assert ar.has_qualified_adapter_for_must("PD-F1-004", adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "security/supply-chain"}, store_path=store, trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
+    assert ar.has_qualified_adapter_for_must("PD-F1-004", adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "bogus"}, store_path=store, trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
     assert ar.has_qualified_adapter_for_must("PD-F1-004", adapter_ref={"adapter_id": "adp1", "adapter_digest": "0" * 64, "category": "schema validators"}, store_path=store, trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
     assert ar.has_qualified_adapter_for_must("PD-F1-004", adapter_ref=None, store_path=store, trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
     assert ar.has_qualified_adapter_for_must("PD-F1-004", adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"}, store_path=tmp_path / "empty.json", trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
     assert ar.has_qualified_adapter_for_must("NON_EXISTENT_MUST", adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"}, store_path=store, trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
+    # Real extension MUST with matching valid adapter_ref still returns ENGINE_NOT_QUALIFIED
+    orig_cache = ar._MUST_NEEDS_ENGINE_RAW_CACHE
+    try:
+        ar._MUST_NEEDS_ENGINE_RAW_CACHE = {"EXT-ONLY": "security/supply-chain", "EXT-KW": "EXTENSION: custom"}
+        assert ar._is_extension_must("EXT-ONLY") is True
+        assert ar._is_extension_must("EXT-KW") is True
+        assert ar.has_qualified_adapter_for_must("EXT-ONLY", adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"}, store_path=store, trusted_keys_path=kf) == (False, "ENGINE_NOT_QUALIFIED")
+        assert ar._extract_f10_category_for_must("EXT-ONLY") is None
+    finally:
+        ar._MUST_NEEDS_ENGINE_RAW_CACHE = orig_cache
+    # Real CSV map is non-empty and maps PD-F1-004
+    raw_map = ar._get_must_engine_raw_map()
+    assert raw_map and "ANY_DECLARED" in raw_map.get("PD-F1-004", "")
 
 
 def test_is_adapter_qualified_direct_branches(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
