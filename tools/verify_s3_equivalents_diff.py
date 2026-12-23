@@ -1,0 +1,1188 @@
+#!/usr/bin/env python3
+"""Differential equivalence verifier for X3 Session S3 (B2) mutants.
+
+Applies each mutant listed for S3 modules in product/MUTATION-EQUIVALENTS.csv
+to an isolated in-memory module copy (or a temporary src/ tree for import-time
+mutants), runs original vs mutant on documented boundary, malformed,
+out-of-order, wrong-type, and public-caller inputs, and records per-mutant
+inputs_tried and diverged counts to product/evidence/s3_equivalents_diff.csv.
+
+Exits 0 iff every tested mutant has diverged == 0 (and inputs_tried > 0).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import dataclasses
+import importlib.util
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+from collections.abc import Mapping
+from typing import Any, Callable
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+if str(REPO_ROOT / "10-CONFORMANCE") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "10-CONFORMANCE"))
+
+from tools.mutation_sweep import AstMutant, generate_mutants_for_file
+
+EQUIV_CSV = REPO_ROOT / "product" / "MUTATION-EQUIVALENTS.csv"
+DEFAULT_OUT_CSV = REPO_ROOT / "product" / "evidence" / "s3_equivalents_diff.csv"
+
+# CL-mandated verification order (B2 modules)
+S3_MODULE_ORDER = (
+    "src/sclass/product/predicate_evaluator.py",
+    "src/sclass/qualification/sandbox_runner.py",
+    "src/sclass/qualification/adapter_registry.py",
+    "src/sclass/qualification/f10_validation.py",
+    "src/sclass/product/metrics.py",
+    "src/sclass/product/trust_model.py",
+    "src/sclass/qualification/conformance_runner.py",
+    "src/sclass/qualification/facts.py",
+    "src/sclass/qualification/record_generator.py",
+    "src/sclass/qualification/trust_keys.py",
+)
+
+IMPORT_TIME_MUTANTS = frozenset({
+    "src_sclass_product_predicate_evaluator-M0003",
+    "src_sclass_product_predicate_evaluator-M0005",
+    "src_sclass_product_predicate_evaluator-M0007",
+    "src_sclass_qualification_f10_validation-M0003",
+    "src_sclass_qualification_f10_validation-M0005",
+    "src_sclass_qualification_f10_validation-M0007",
+})
+
+
+def _canon(obj: Any) -> Any:
+    """Convert return values to deterministic, cross-module comparable representations."""
+    if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
+        return (type(obj).__name__, obj)
+    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+        return (
+            "dc",
+            type(obj).__name__,
+            tuple((f.name, _canon(getattr(obj, f.name))) for f in dataclasses.fields(obj)),
+        )
+    if hasattr(obj, "value") and hasattr(obj, "name") and type(obj).__mro__[1].__name__ == "Enum":
+        return ("enum", type(obj).__name__, obj.name, _canon(obj.value))
+    if isinstance(obj, pathlib.Path):
+        return ("path", str(obj))
+    if isinstance(obj, dict):
+        return ("dict", tuple(sorted(((repr(k), _canon(k)), _canon(v)) for k, v in obj.items())))
+    if isinstance(obj, (list, tuple)):
+        return (type(obj).__name__, tuple(_canon(x) for x in obj))
+    if isinstance(obj, (set, frozenset)):
+        return (type(obj).__name__, tuple(sorted((repr(x), _canon(x)) for x in obj)))
+    if hasattr(obj, "__dict__"):
+        return ("obj", type(obj).__name__, tuple(sorted((k, _canon(v)) for k, v in obj.__dict__.items())))
+    return (type(obj).__name__, repr(obj))
+
+
+def _call_outcome(fn: Callable[[types.ModuleType, pathlib.Path], Any], mod: types.ModuleType, tmp: pathlib.Path) -> tuple[str, Any]:
+    try:
+        res = fn(mod, tmp)
+        return ("ok", _canon(res))
+    except BaseException as exc:
+        return ("exc", type(exc).__name__, str(exc))
+
+
+def _load_mod_from_source(mod_name: str, src_path: pathlib.Path, source: str) -> types.ModuleType:
+    mod = types.ModuleType(mod_name)
+    mod.__file__ = str(src_path)
+    mod.__package__ = ".".join(src_path.relative_to(REPO_ROOT / "src").with_suffix("").parts[:-1])
+    code = compile(source, str(src_path), "exec")
+    sys.modules[mod_name] = mod
+    try:
+        exec(code, mod.__dict__)
+    except Exception:
+        sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _import_time_diff(rel_path: str, mutant: AstMutant) -> tuple[int, int, str]:
+    """Run original vs mutated module in clean subprocesses with only temp src on PYTHONPATH."""
+    src_path = REPO_ROOT / rel_path
+    import_name = ".".join(pathlib.PurePosixPath(rel_path).with_suffix("").parts[1:])
+    probes = [
+        ("normal_import", f"import {import_name} as m; print('OK', sorted(k for k in dir(m) if not k.startswith('__')))"),
+        ("import_no_conformance", f"import sys; sys.path=[p for p in sys.path if '10-CONFORMANCE' not in p]; sys.modules.pop('sclass_semantics_v6_0_1', None); import {import_name} as m; print('OK', hasattr(m, 'BaseResult') or hasattr(m, 'DEFAULT_RESOURCE_LIMITS'))"),
+        ("import_with_conf_already_in_path", f"import sys; p=r'{REPO_ROOT / '10-CONFORMANCE'}'; sys.path.append(p); sys.modules.pop('sclass_semantics_v6_0_1', None); import {import_name} as m; print('OK', len(sys.path) > 0)"),
+        ("import_check_first_pos", f"import sys; sys.path=[p for p in sys.path if '10-CONFORMANCE' not in p]; sys.modules.pop('sclass_semantics_v6_0_1', None); import {import_name} as m; print('OK', any('10-CONFORMANCE' in p for p in sys.path))"),
+    ]
+    diverged = 0
+    first_div = ""
+    with tempfile.TemporaryDirectory(prefix="s3_diff_imp_") as td:
+        mut_src_root = pathlib.Path(td) / "src"
+        shutil.copytree(REPO_ROOT / "src", mut_src_root)
+        shutil.copytree(REPO_ROOT / "10-CONFORMANCE", pathlib.Path(td) / "10-CONFORMANCE")
+        shutil.copytree(REPO_ROOT / "20-RUNTIME", pathlib.Path(td) / "20-RUNTIME")
+        target = mut_src_root / pathlib.Path(*pathlib.PurePosixPath(rel_path).parts[1:])
+        target.write_text(mutant.mutated_source, encoding="utf-8")
+
+        for label, code in probes:
+            outs = []
+            for sroot in (REPO_ROOT / "src", mut_src_root):
+                env = dict(os.environ)
+                env["PYTHONPATH"] = str(sroot)
+                proc = subprocess.run(
+                    [sys.executable, "-B", "-c", code],
+                    cwd=str(REPO_ROOT),
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
+                outs.append((proc.returncode, proc.stdout.strip(), proc.stderr.strip()[-200:]))
+            if outs[0] != outs[1]:
+                diverged += 1
+                if not first_div:
+                    first_div = f"{label}: orig={outs[0]} vs mut={outs[1]}"
+    return len(probes), diverged, first_div
+
+
+# ---------------------------------------------------------------------------
+# Case builders — each returns list of (case_label, callable(mod, tmp_dir))
+# ---------------------------------------------------------------------------
+
+def _cases_predicate_evaluator() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    # 1. VariableType.from_dict (L249: M0126, M0128-M0135)
+    for dom in (
+        [],
+        [1],
+        [1, 2],
+        [2, 1],
+        [1, 2, 3],
+        [3, 1, 2],
+        [1, 3, 2],
+        [2, 3, 1],
+        [5, 2],
+        [0, 1, 2, 3],
+        [1, 3],
+        [-2, 0, -1],
+        [-3, -2, -1],
+        [1, 2, 2, 3],
+        [10, 11, 12],
+        [1, 1],
+        [1.0],
+        [1.0, 2.0],
+        [1.5, 2.5, 3.5],
+        ["a", "b"],
+        [True, False],
+    ):
+        cases.append((f"vartype_int_{dom}", lambda m, _, d=dom: m.VariableType.from_dict("Int", {"type": "Int", "domain": list(d)})))
+    cases.append(("vartype_int_range_spec", lambda m, _: m.VariableType.from_dict("Int", {"type": "Int", "domain": [1, 3], "note": "1..3"})))
+
+    # 2. EvaluationOutcome docstring (M0019)
+    cases.append(("eval_outcome_members", lambda m, _: [(x.name, x.value) for x in m.EvaluationOutcome]))
+
+    # 3. tokenize structured token lists (M0520, M0541, M0542)
+    for label, tok_in in (
+        ("tok_qstr_quoted_abc", ['QUOTED_STRING("abc")']),
+        ("tok_qstr_unquoted_abc", ["QUOTED_STRING(abc)"]),
+        ("tok_qstr_unquoted_a", ["QUOTED_STRING(a)"]),
+        ("tok_qstr_quoted_a", ['QUOTED_STRING("a")']),
+        ("tok_qstr_empty_quoted", ['QUOTED_STRING("")']),
+        ("tok_qstr_empty_unquoted", ["QUOTED_STRING()"]),
+        ("tok_qstr_left_quote_only", ['QUOTED_STRING("abc)']),
+        ("tok_qstr_right_quote_only", ['QUOTED_STRING(abc")']),
+        ("tok_qstr_tuple", ('QUOTED_STRING("xy")',)),
+        ("tok_qstr_tuple_unquoted", ("QUOTED_STRING(xy)",)),
+        ("tok_int_str_list", ["INTEGER(1)", "IDENT(x)"]),
+    ):
+        cases.append((label, lambda m, _, ti=tok_in: m.tokenize(ti)))
+
+    # 4. tokenize raw strings (operators M0620-M0650, escapes M0726-M0733, 1_a M0760, temporal M0773)
+    for label, expr in (
+        ("tok_op_not_exists", "NOT_EXISTS(a)"),
+        ("tok_op_ge", "a GREATER_OR_EQUAL 1"),
+        ("tok_op_le", "a LESS_OR_EQUAL 1"),
+        ("tok_op_gt", "a GREATER_THAN 1"),
+        ("tok_op_lt", "a LESS_THAN 1"),
+        ("tok_op_ne", "a NOT_EQUALS 1"),
+        ("tok_op_eq", "a EQUALS 1"),
+        ("tok_op_lower_not_exists", "not_exists(a)"),
+        ("tok_esc_quote", r'"a\"b"'),
+        ("tok_esc_backslash", r'"a\\b"'),
+        ("tok_esc_n", r'"a\nb"'),
+        ("tok_esc_x", r'"a\xb"'),
+        ("tok_num_underscore", "1_a"),
+        ("tok_num_underscore_digit", "1_2"),
+        ("tok_num_trailing_underscore", "1_"),
+        ("tok_temporal_always", "ALWAYS(a)"),
+        ("tok_temporal_eventually", "EVENTUALLY(a)"),
+        ("tok_temporal_until", "a UNTIL b"),
+        ("tok_temporal_next", "NEXT(a)"),
+        ("tok_temporal_prefix", "ALWAYS_ON == 1"),
+        ("tok_empty", ""),
+    ):
+        cases.append((label, lambda m, _, e=expr: m.tokenize(e)))
+
+    # 5. Parser.parse FORALL (M0803)
+    for expr in ("FORALL x: x == 1", "a == 1 AND FORALL", "FORALL", "x == 1"):
+        cases.append((f"parse_{expr}", lambda m, _, e=expr: m.Parser(m.tokenize(e)).parse()))
+
+    # 6. PredicateEvaluator.evaluate_base (M0908, M0912, M0914, M0920, M0940, M0941, M0946, M0953, M0955)
+    def _eval_base(m: types.ModuleType, pred: str, schema_spec: dict[str, Any], budget: int = 100) -> Any:
+        sch = {k: m.VariableType.from_dict(k, v) for k, v in schema_spec.items()}
+        ast_node = m.Parser(m.tokenize(pred)).parse()
+        return m.PredicateEvaluator.evaluate_base(ast_node, sch, budget=budget)
+
+    int_1_3 = {"x": {"type": "Int", "domain": [1, 2, 3]}, "y": {"type": "Int", "domain": [1, 2, 3]}}
+    bool_sch = {"b": {"type": "Bool"}}
+    cases.extend([
+        ("eb_sat", lambda m, _: _eval_base(m, "x == 2", int_1_3)),
+        ("eb_unsat_filtered_empty", lambda m, _: _eval_base(m, "x == 99", int_1_3)),
+        ("eb_unsat_two_vars", lambda m, _: _eval_base(m, "x == 1 AND y == 99", int_1_3)),
+        ("eb_cross_var_or", lambda m, _: _eval_base(m, "x == y OR x == 1", int_1_3)),
+        ("eb_cross_var_not", lambda m, _: _eval_base(m, "NOT (x == y)", int_1_3)),
+        ("eb_cross_var_and", lambda m, _: _eval_base(m, "x == y AND x == 2", int_1_3)),
+        ("eb_cross_var_unsat", lambda m, _: _eval_base(m, "x == y AND x == 1 AND y == 2", int_1_3)),
+        ("eb_or_unsat", lambda m, _: _eval_base(m, "x == 99 OR x == 100", int_1_3)),
+        ("eb_not_unsat", lambda m, _: _eval_base(m, "NOT (x >= 1)", int_1_3)),
+        ("eb_bool_sat", lambda m, _: _eval_base(m, "b == TRUE", bool_sch)),
+        ("eb_true", lambda m, _: _eval_base(m, "TRUE", int_1_3)),
+        ("eb_false", lambda m, _: _eval_base(m, "FALSE", int_1_3)),
+        ("eb_single_empty_domain", lambda m, _: _eval_base(m, "x == 1", {"x": {"type": "Int", "domain": []}})),
+        ("eb_two_var_one_empty", lambda m, _: _eval_base(m, "x == y", {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": []}})),
+        ("eb_budget_0", lambda m, _: _eval_base(m, "x == y", int_1_3, budget=0)),
+        ("eb_unknown_var", lambda m, _: _eval_base(m, "z == 1", int_1_3)),
+    ])
+
+    # 7. PredicateEvaluator.classify (M1027, M1029)
+    for label, old_p, new_p, s_old, s_new in (
+        ("cls_equiv", "x == 1", "x == 1", int_1_3, int_1_3),
+        ("cls_tight", "x >= 1", "x == 1", int_1_3, int_1_3),
+        ("cls_weak", "x == 1", "x >= 1", int_1_3, int_1_3),
+        ("cls_incomp", "x == 1", "x == 2", int_1_3, int_1_3),
+        ("cls_taut", None, "TRUE", int_1_3, int_1_3),
+        ("cls_contra", None, "FALSE", int_1_3, int_1_3),
+        ("cls_inconclusive", "x == y", "x == 1", int_1_3, int_1_3),
+        ("cls_domain_widen", "TRUE", "TRUE", {"x": {"type": "Int", "domain": [1, 2]}}, {"x": {"type": "Int", "domain": [1, 2, 3]}}),
+        ("cls_domain_same", "TRUE", "TRUE", {"x": {"type": "Int", "domain": [1, 2]}}, {"x": {"type": "Int", "domain": [1, 2]}}),
+    ):
+        def _run_cls(m: types.ModuleType, _: pathlib.Path, op: str | None = old_p, np_: str = new_p, so: dict = s_old, sn: dict = s_new, lb: str = label) -> Any:
+            s1 = {k: m.VariableType.from_dict(k, v) for k, v in sn.items()}
+            s2 = {k: m.VariableType.from_dict(k, v) for k, v in so.items()}
+            bud = 1 if lb == "cls_inconclusive" else 100
+            return m.PredicateEvaluator.classify(op, np_, s1, s2, budget=bud)
+        cases.append((label, _run_cls))
+
+    # 8. map_to_gate_output (M1074-M1076, M1108, M1133, M1145, M1150, M1168, M1173, M1182)
+    for consumer in ("weakening_control", "f1_adequacy", "p3_invariant", "bogus_consumer"):
+        for c_name in ("TAUTOLOGY", "CONTRADICTORY", "EQUIVALENT", "TIGHTENING", "WEAKENING", "UNCLASSIFIED"):
+            for approval in (None, {"approved": True}):
+                def _run_mgo_c(m: types.ModuleType, _: pathlib.Path, cons: str = consumer, cn: str = c_name, ap: Any = approval) -> Any:
+                    cres = m.ClassificationEvaluation(classification=m.Classification[cn], queries=())
+                    return m.map_to_gate_output(class_res=cres, consumer=cons, authoritative_approval=ap)
+                cases.append((f"mgo_{consumer}_{c_name}_{approval is not None}", _run_mgo_c))
+        for r_name in ("SAT", "UNSAT", "INCONCLUSIVE"):
+            def _run_mgo_e(m: types.ModuleType, _: pathlib.Path, cons: str = consumer, rn: str = r_name) -> Any:
+                eres = m.BaseEvaluation(base_result=m.BaseResult[rn], predicate_digest="d", domain_estimate=1)
+                return m.map_to_gate_output(eval_res=eres, consumer=cons)
+            cases.append((f"mgo_{consumer}_{r_name}", _run_mgo_e))
+    cases.append(("mgo_both_none", lambda m, _: m.map_to_gate_output(consumer="weakening_control")))
+
+    # 9. evaluate_predicate_input (M1212, M1214, M1243, M1344)
+    cases.extend([
+        ("epi_binding_no_resolver", lambda m, _: m.evaluate_predicate_input({"requirement_ref": "r1"})),
+        ("epi_domain_widen", lambda m, _: m.evaluate_predicate_input({"old_domain": {"x": [1, 2]}, "new_domain": {"x": [1, 2, 3]}})),
+        ("epi_domain_same", lambda m, _: m.evaluate_predicate_input({"old_domain": {"x": [1, 2]}, "new_domain": {"x": [1, 2]}})),
+        ("epi_domain_narrow", lambda m, _: m.evaluate_predicate_input({"old_domain": {"x": [1, 2, 3]}, "new_domain": {"x": [1, 2]}})),
+        ("epi_f1_taut_with_approval", lambda m, _: m.evaluate_predicate_input({
+            "predicate": "x >= 1",
+            "schema": {"x": {"type": "Int", "domain": [1, 2]}},
+            "consumer": "f1_adequacy",
+            "authoritative_approval": {"approved": True},
+        })),
+        ("epi_contra_with_approval", lambda m, _: m.evaluate_predicate_input({
+            "predicate": "x == 99",
+            "schema": {"x": {"type": "Int", "domain": [1, 2]}},
+            "consumer": "weakening_control",
+            "authoritative_approval": {"approved": True},
+        })),
+        ("epi_sat_with_approval", lambda m, _: m.evaluate_predicate_input({
+            "predicate": "x == 1",
+            "schema": {"x": {"type": "Int", "domain": [1, 2]}},
+            "consumer": "f1_adequacy",
+            "authoritative_approval": {"approved": True},
+        })),
+        ("epi_true_with_approval", lambda m, _: m.evaluate_predicate_input({
+            "predicate": "TRUE",
+            "schema": {"x": {"type": "Int", "domain": [1, 2]}},
+            "consumer": "weakening_control",
+            "authoritative_approval": {"approved": True},
+        })),
+    ])
+    return cases
+
+
+def _cases_sandbox_runner() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    SHA_A = "a" * 64
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    # _parse_logical_lock_lines (M0028)
+    for label, txt in (
+        ("plll_empty", ""),
+        ("plll_ws_cont", "  \\\n  \\\n"),
+        ("plll_comment_cont", "# c \\\n  \\\n"),
+        ("plll_normal_cont", f"pkg==1.0 \\\n  --hash=sha256:{SHA_A} # c1 # c2\n"),
+        ("plll_trailing_blank_cont", "pkg==1.0 \\\n   \n"),
+        ("plll_hash_only", "# only\n"),
+        ("plll_space_hash", " # inline\n"),
+    ):
+        cases.append((label, lambda m, _, t=txt: m._parse_logical_lock_lines(t)))
+
+    # validate_lock_file (M0040, M0042, M0046, M0049, M0089, M0093, M0100)
+    for label, txt in (
+        ("vlf_empty", ""),
+        ("vlf_comments", "# a\n  # b\n"),
+        ("vlf_ws_cont", "  \\\n  \\\n"),
+        ("vlf_space_hash", " # inline\n"),
+        ("vlf_double_hash", f"pkg==1.0 --hash=sha256:{SHA_A} # c1 # c2\n"),
+        ("vlf_triple_hash", f"pkg==1.0 --hash=sha256:{SHA_A} # c1 # c2 # c3\n"),
+        ("vlf_valid", f"pkg==1.0 --hash=sha256:{SHA_A}\n"),
+        ("vlf_unpinned", "pkg>=1.0\n"),
+        ("vlf_missing_hash", "pkg==1.0\n"),
+        ("vlf_bad_opt", "pkg==1.0 --trusted-host=x\n"),
+        ("vlf_zero_hash", f"pkg==1.0 --hash=sha256:{'0'*64}\n"),
+        ("vlf_mixed", f"pkg==1.0 --hash=sha256:{SHA_A}\nbad>=1\n"),
+        ("vlf_hash_no_space", f"pkg==1.0#c --hash=sha256:{SHA_A}\n"),
+    ):
+        def _run_vlf(m: types.ModuleType, tmp: pathlib.Path, content: str = txt, lb: str = label) -> Any:
+            p = tmp / f"{lb}.txt"
+            p.write_text(content, encoding="utf-8")
+            return m.validate_lock_file(p)
+        cases.append((label, _run_vlf))
+    cases.append(("vlf_missing_file", lambda m, tmp: m.validate_lock_file(tmp / "nope.txt")))
+
+    # _find_site_packages & _compute_install_digest (M0125, M0128, M0148)
+    def _run_fsp_empty(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        d = tmp / "empty_venv"
+        d.mkdir()
+        return m._find_site_packages(d)
+
+    def _run_fsp_file_at_win(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        d = tmp / "file_venv"
+        (d / "Lib").mkdir(parents=True)
+        (d / "Lib" / "site-packages").write_text("not a dir", encoding="utf-8")
+        return m._find_site_packages(d)
+
+    def _run_fsp_file_at_posix(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        d = tmp / "file_posix_venv"
+        (d / "lib" / "python3.12").mkdir(parents=True)
+        (d / "lib" / "python3.12" / "site-packages").write_text("not a dir", encoding="utf-8")
+        return m._find_site_packages(d)
+
+    def _run_fsp_real_and_digest(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        d = tmp / "real_venv"
+        sp = d / "Lib" / "site-packages"
+        sp.mkdir(parents=True)
+        (sp / "a.py").write_text("x=1\n", encoding="utf-8")
+        (sp / "b.py").write_text("y=2\n", encoding="utf-8")
+        sps = m._find_site_packages(d)
+        return (len(sps), m._compute_install_digest(sps))
+
+    def _run_digest_nonexistent_sp(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        return m._compute_install_digest([tmp / "no_such_dir"])
+
+    cases.extend([
+        ("fsp_empty", _run_fsp_empty),
+        ("fsp_file_at_win", _run_fsp_file_at_win),
+        ("fsp_file_at_posix", _run_fsp_file_at_posix),
+        ("fsp_real_and_digest", _run_fsp_real_and_digest),
+        ("digest_nonexistent_sp", _run_digest_nonexistent_sp),
+    ])
+
+    # _parse_json_payload (M0318, M0323) — include bytes, str subclass, whitespace, malformed!
+    class StrSub(str):
+        pass
+
+    for label, payload in (
+        ("pjp_dict", {"a": 1}),
+        ("pjp_list", [1, 2]),
+        ("pjp_valid_str", '{"dependencies": []}'),
+        ("pjp_empty_str", ""),
+        ("pjp_ws_str", "   \n  "),
+        ("pjp_bad_json", "{bad"),
+        ("pjp_bytes_json", b'{"dependencies": []}'),
+        ("pjp_bytearray_json", bytearray(b'{"dependencies": []}')),
+        ("pjp_str_subclass", StrSub('{"dependencies": []}')),
+        ("pjp_none", None),
+        ("pjp_int", 123),
+        ("pjp_bool", True),
+    ):
+        cases.append((label, lambda m, _, p=payload: m._parse_json_payload(p, "ERR_CODE")))
+
+    # check_advisories_and_licenses (M0341, M0355, M0357, M0361, M0368, M0454, M0455, M0477)
+    valid_audit = {"dependencies": [{"name": "demo", "vulns": []}]}
+    valid_sbom = {
+        "bomFormat": "CycloneDX",
+        "components": [{
+            "name": "demo",
+            "hashes": [{"alg": "SHA-256", "content": SHA_A}],
+            "licenses": [{"license": {"id": "MIT"}}],
+        }],
+    }
+    def _sbom_with_lic(lic_val: Any) -> dict[str, Any]:
+        return {
+            "bomFormat": "CycloneDX",
+            "components": [{
+                "name": "demo",
+                "hashes": [{"alg": "SHA-256", "content": SHA_A}],
+                "licenses": lic_val,
+            }],
+        }
+
+    for label, locks, audit, sbom in (
+        ("cal_valid", {"demo==1.0.0": SHA_A}, valid_audit, valid_sbom),
+        ("cal_double_eq_key", {"demo==1.0.0==extra": SHA_A}, valid_audit, valid_sbom),
+        ("cal_bad_audit_str", {"demo==1.0.0": SHA_A}, "not-json", valid_sbom),
+        ("cal_bad_audit_bytes", {"demo==1.0.0": SHA_A}, b'{"dependencies":[{"name":"demo","vulns":[]}]}', valid_sbom),
+        ("cal_audit_int", {"demo==1.0.0": SHA_A}, "123", valid_sbom),
+        ("cal_audit_bool", {"demo==1.0.0": SHA_A}, "true", valid_sbom),
+        ("cal_audit_str_json", {"demo==1.0.0": SHA_A}, '"hello"', valid_sbom),
+        ("cal_audit_null", {"demo==1.0.0": SHA_A}, "null", valid_sbom),
+        ("cal_audit_list", {"demo==1.0.0": SHA_A}, [{"name": "demo", "vulns": []}], valid_sbom),
+        ("cal_bad_sbom_str", {"demo==1.0.0": SHA_A}, valid_audit, "{bad"),
+        ("cal_bad_sbom_bytes", {"demo==1.0.0": SHA_A}, valid_audit, json.dumps(valid_sbom).encode("utf-8")),
+        ("cal_lic_empty_list", {"demo==1.0.0": SHA_A}, valid_audit, _sbom_with_lic([])),
+        ("cal_lic_str", {"demo==1.0.0": SHA_A}, valid_audit, _sbom_with_lic("MIT")),
+        ("cal_lic_int", {"demo==1.0.0": SHA_A}, valid_audit, _sbom_with_lic(123)),
+        ("cal_lic_none", {"demo==1.0.0": SHA_A}, valid_audit, _sbom_with_lic(None)),
+        ("cal_lic_dict", {"demo==1.0.0": SHA_A}, valid_audit, _sbom_with_lic({"license": {"id": "MIT"}})),
+        ("cal_lic_empty_dict_entry", {"demo==1.0.0": SHA_A}, valid_audit, _sbom_with_lic([{}])),
+        ("cal_lic_non_dict_entry", {"demo==1.0.0": SHA_A}, valid_audit, _sbom_with_lic(["MIT"])),
+    ):
+        cases.append((label, lambda m, _, l=locks, a=audit, s=sbom: m.check_advisories_and_licenses(l, a, s)))
+
+    # run_sandbox_install: mocked venv.create & subprocess.run to hit M0190, M0203, M0206, M0207, M0256, M0305
+    def _run_rsi_mock(m: types.ModuleType, tmp: pathlib.Path, *, bwrap_present: bool = False) -> Any:
+        orig_which = m.shutil.which
+        orig_create = m.venv.create
+        orig_run = m.subprocess.run
+        lock_p = tmp / "req.lock"
+        lock_p.write_text(f"demo==1.0.0 --hash=sha256:{SHA_A}\n", encoding="utf-8")
+        tr_p = tmp / ("tr_bwrap.log" if bwrap_present else "tr_nobwrap.log")
+
+        def fake_create(venv_dir: pathlib.Path, **kwargs: Any) -> None:
+            sp = venv_dir / "Lib" / "site-packages"
+            sp.mkdir(parents=True)
+            (sp / "subdir").mkdir()
+            (sp / "pre.py").write_text("pre=1\n", encoding="utf-8")
+            scripts = venv_dir / "Scripts"
+            scripts.mkdir(parents=True)
+            (scripts / "python.exe").write_text("", encoding="utf-8")
+
+        def fake_run(cmd: list[str], **kwargs: Any) -> Any:
+            # Find venv_dir from cmd and drop a newly installed file + subdir
+            for tok in cmd:
+                if "sclass_s2_venv_" in str(tok) or tok.endswith("python.exe"):
+                    vp = pathlib.Path(tok)
+                    if vp.name == "python.exe":
+                        sp = vp.parent.parent / "Lib" / "site-packages"
+                        (sp / "new_pkg.py").write_text("new=1\n", encoding="utf-8")
+                        (sp / "new_dir").mkdir(exist_ok=True)
+                        break
+            return types.SimpleNamespace(returncode=0, stdout=b"ok\n", stderr=b"")
+
+        m.shutil.which = lambda name: "/usr/bin/bwrap" if (bwrap_present and name == "bwrap") else None
+        m.venv.create = fake_create
+        m.subprocess.run = fake_run
+        try:
+            res = m.run_sandbox_install(lock_p, tr_p, use_bwrap=True if bwrap_present else False)
+            # Note: transcript contains temp path name (prefix) if M0190 changes prefix,
+            # so return both structured result and normalized header flag.
+            return (
+                res.verdict,
+                res.install_succeeded,
+                res.isolation_mode,
+                res.reasons,
+                res.install_digest,
+                res.installed_files_count,
+                res.returncode,
+            )
+        finally:
+            m.shutil.which = orig_which
+            m.venv.create = orig_create
+            m.subprocess.run = orig_run
+
+    def _run_rsi_prefix_check(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        orig_which = m.shutil.which
+        orig_create = m.venv.create
+        orig_run = m.subprocess.run
+        lock_p = tmp / "req_p.lock"
+        lock_p.write_text(f"demo==1.0.0 --hash=sha256:{SHA_A}\n", encoding="utf-8")
+        tr_p = tmp / "tr_p.log"
+        seen_names: list[str] = []
+
+        def fake_create(venv_dir: pathlib.Path, **kwargs: Any) -> None:
+            seen_names.append(venv_dir.parent.name)
+            sp = venv_dir / "Lib" / "site-packages"
+            sp.mkdir(parents=True)
+            scripts = venv_dir / "Scripts"
+            scripts.mkdir(parents=True)
+            (scripts / "python.exe").write_text("", encoding="utf-8")
+
+        def fake_run(cmd: list[str], **kwargs: Any) -> Any:
+            return types.SimpleNamespace(returncode=0, stdout=b"ok\n", stderr=b"")
+
+        m.shutil.which = lambda name: None
+        m.venv.create = fake_create
+        m.subprocess.run = fake_run
+        try:
+            m.run_sandbox_install(lock_p, tr_p, use_bwrap=False)
+            return any(n.startswith("sclass_s2_venv_") for n in seen_names)
+        finally:
+            m.shutil.which = orig_which
+            m.venv.create = orig_create
+            m.subprocess.run = orig_run
+
+    cases.extend([
+        ("rsi_mock_nobwrap", lambda m, tmp: _run_rsi_mock(m, tmp, bwrap_present=False)),
+        ("rsi_mock_bwrap", lambda m, tmp: _run_rsi_mock(m, tmp, bwrap_present=True)),
+        ("rsi_tmpdir_prefix", _run_rsi_prefix_check),
+    ])
+    return cases
+
+
+def _cases_adapter_registry() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    DIG_A = f"sha256:{'a' * 64}"
+    DIG_B = f"sha256:{'b' * 64}"
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    # _extract_f10_category_for_must (M0023, M0024)
+    from sclass.qualification import adapter_registry as real_ar
+    raw_map = real_ar._get_must_engine_raw_map()
+    all_musts = sorted(raw_map.keys())
+    sample_musts = sorted({m for m in all_musts})
+    cases.append(("extract_all_musts", lambda m, _: {mid: m._extract_f10_category_for_must(mid) for mid in sample_musts}))
+    cases.append(("extract_unknown_must", lambda m, _: m._extract_f10_category_for_must("PD-NOPE-999")))
+
+    # write_empty_registry (M0067) — check raw bytes too (LF vs CRLF)!
+    def _wer(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        p = tmp / "reg.json"
+        dig = m.write_empty_registry(p)
+        return (dig, p.read_bytes())
+    cases.append(("write_empty_registry_bytes", _wer))
+
+    # load_qualified_adapters (M0069, M0071)
+    def _lqa_missing(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        return m.load_qualified_adapters(tmp / "missing.json")
+
+    def _lqa_dir(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        d = tmp / "adir"
+        d.mkdir()
+        return m.load_qualified_adapters(d)
+
+    def _lqa_bad_json(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        p = tmp / "bad.json"
+        p.write_text("{bad", encoding="utf-8")
+        return m.load_qualified_adapters(p)
+
+    cases.extend([
+        ("lqa_missing", _lqa_missing),
+        ("lqa_dir", _lqa_dir),
+        ("lqa_bad_json", _lqa_bad_json),
+    ])
+
+    # Build one real signed entry fixture via temp keys to exercise M0202, M0282, M0285-M0363
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
+    from sclass.qualification.contract_constants import ADDITIONAL_PRODUCT_TESTS, FROZEN_ADAPTER_TESTS
+    from sclass.qualification.f10_validation import build_approval_context_payload, compute_sha256_json
+    from sclass.qualification.facts import FactsVerdict, FactsVerificationResult
+    from sclass.qualification.record_generator import ORDERED_16_FIELDS, generate_qualification_record
+    from sclass.qualification.sandbox_runner import SandboxInstallResult, SandboxVerdict
+
+    fixed_priv = Ed25519PrivateKey.from_private_bytes(b"\x11" * 32)
+    fixed_pub_hex = fixed_priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+
+    def _make_reg_fixture(tmp: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path, dict[str, Any]]:
+        priv = fixed_priv
+        pub_hex = fixed_pub_hex
+        kf = tmp / "keys.json"
+        kf.write_text(json.dumps({
+            "schema_version": "1.0",
+            "trusted_keys": [{"key_id": "k1", "trust_root": "r1", "principal_id": "alice", "public_key_hex": pub_hex, "status": "ACTIVE"}],
+        }), encoding="utf-8")
+        sha_c = "c" * 64
+        facts = FactsVerificationResult("demo", FactsVerdict.VERIFIED, (), "L2", "PERMISSIVE", ("MIT",), "1" * 40, sha_c)
+        sb = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "tx.log", "b" * 64, "a" * 64, 1, 0)
+        cf = ConformanceSuiteResult(
+            adapter_id="demo", adapter_version="1.0.0", adapter_digest="a" * 64, category="schema validators",
+            verdict=ConformanceVerdict.QUALIFIED,
+            frozen_results={k: {"result": "PASS"} for k in FROZEN_ADAPTER_TESTS},
+            additional_results={k: {"result": "PASS"} for k in ADDITIONAL_PRODUCT_TESTS},
+            provenance_bindings=(), latency_breaches=(), failure_reasons=(), report_digest=sha_c,
+        )
+        vals = {f: f"v-{f}" for f in ORDERED_16_FIELDS if f not in ("qualification_status", "record_digest")}
+        refs = {f: {"file_path": f"{f}.json", "sha256": sha_c} for f in ORDERED_16_FIELDS if f not in ("qualification_status", "record_digest")}
+        qrec = generate_qualification_record(
+            tool_id="demo", category="schema validators", as_of="2026-12-23",
+            facts_result=facts, sandbox_result=sb, conformance_result=cf,
+            field_values=vals, field_evidence_refs=refs,
+        )
+        ap = build_approval_context_payload(requester_principal_id="bob", approver_principal_id="alice", adapter_digest=DIG_A)
+        reg_p = tmp / "reg_populated.json"
+        kwargs = dict(
+            adapter_id="adp1", adapter_version="1.0.0", adapter_digest=DIG_A,
+            category="schema validators", qualification_record=qrec,
+            qualification_record_ref="q.json", approval_set=ap["approval_set"],
+            approval_context=ap["approval_context"],
+            signing_private_key=priv, signer_key_id="k1",
+            signer_trust_root="r1", signer_principal_id="alice",
+            store_path=reg_p, trusted_keys_path=kf,
+        )
+        return reg_p, kf, kwargs
+
+    def _rqa_and_bytes(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        reg_p, kf, kw = _make_reg_fixture(tmp)
+        res = m.register_qualified_adapter(**kw)
+        return (res, reg_p.read_bytes() if reg_p.is_file() else b"")
+
+    def _rqa_empty_approvals(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        reg_p, kf, kw = _make_reg_fixture(tmp)
+        kw["approval_set"] = dict(kw["approval_set"], approvals=[])
+        return m.register_qualified_adapter(**kw)
+
+    def _iaq_cases(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        reg_p, kf, kw = _make_reg_fixture(tmp)
+        m.register_qualified_adapter(**kw)
+        out = []
+        for aid in ("adp1", "missing", "", "   ", None, 123, []):
+            try:
+                out.append((repr(aid), "ok", m.is_adapter_qualified(aid, store_path=reg_p)))
+            except Exception as e:
+                out.append((repr(aid), "exc", type(e).__name__, str(e)))
+        return out
+
+    def _hqafm_cases(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        reg_p, kf, kw = _make_reg_fixture(tmp)
+        m.register_qualified_adapter(**kw)
+        ext_musts = [mid for mid in sample_musts if real_ar._is_extension_must(mid)][:2]
+        decl_must = next((mid for mid in sample_musts if real_ar._extract_f10_category_for_must(mid) == "schema validators"), "PD-F10-001")
+        other_must = next((mid for mid in sample_musts if real_ar._extract_f10_category_for_must(mid) not in (None, "schema validators", "ANY_DECLARED")), decl_must)
+        refs = [
+            None,
+            "bad",
+            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"},
+            {"adapter_id": "adp1", "adapter_digest": DIG_B, "category": "schema validators"},
+            {"adapter_id": "", "adapter_digest": DIG_A, "category": "schema validators"},
+            {"adapter_id": [], "adapter_digest": DIG_A, "category": "schema validators"},
+            {"adapter_id": None, "adapter_digest": DIG_A, "category": "schema validators"},
+            {"adapter_id": "adp1", "adapter_digest": "bad", "category": "schema validators"},
+            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": ""},
+            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "unknown-cat"},
+            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": next(iter(real_ar.EXTENSION_CATEGORIES))},
+        ]
+        out = []
+        for mid in ["PD-CH2-042", "PD-F1-004", decl_must, other_must, "PD-NOPE-999"] + ext_musts:
+            for sp in (reg_p, tmp / "empty_reg.json"):
+                for ref in refs:
+                    try:
+                        out.append((mid, sp.name, repr(ref), "ok", m.has_qualified_adapter_for_must(mid, adapter_ref=ref, store_path=sp, trusted_keys_path=kf)))
+                    except Exception as e:
+                        out.append((mid, sp.name, repr(ref), "exc", type(e).__name__, str(e)))
+        return out
+
+    cases.extend([
+        ("rqa_and_bytes", _rqa_and_bytes),
+        ("rqa_empty_approvals", _rqa_empty_approvals),
+        ("iaq_cases", _iaq_cases),
+        ("hqafm_cases", _hqafm_cases),
+    ])
+    return cases
+
+
+def _cases_f10_validation() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    base_lim = {
+        "latency_soft_s": 60.0,
+        "cpu_s": 60.0,
+        "memory_bytes": 1073741824,
+        "tokens": 200000,
+        "max_executions": 4,
+        "hard_stop_s": 120.0,
+    }
+    # validate_resource_limits (M0044)
+    for k in base_lim:
+        for val in (True, False, 1.5, -1, 0, "60"):
+            lim = dict(base_lim)
+            lim[k] = val
+            cases.append((f"vrl_{k}_{val!r}", lambda m, _, l=lim: m.validate_resource_limits(l)))
+
+    # verify_non_agent_approval_set (M0170-M0176, M0187)
+    def _base_payload(m: types.ModuleType) -> tuple[dict[str, Any], dict[str, Any]]:
+        p = m.build_approval_context_payload(requester_principal_id="bob", approver_principal_id="alice", adapter_digest="a" * 64)
+        return p["approval_set"], p["approval_context"]
+
+    def _mutate_sig(m: types.ModuleType, fn: Callable[[dict[str, Any], dict[str, Any]], None]) -> Any:
+        aset, ctx = _base_payload(m)
+        fn(aset, ctx)
+        return m.verify_non_agent_approval_set(aset, ctx)
+
+    cases.extend([
+        ("vnaas_valid", lambda m, _: _mutate_sig(m, lambda a, c: None)),
+        ("vnaas_bad_sig_hex", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].__setitem__("signature_hex", "not-hex"))),
+        ("vnaas_odd_sig_hex", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].__setitem__("signature_hex", "abc"))),
+        ("vnaas_empty_sig_hex", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].__setitem__("signature_hex", ""))),
+        ("vnaas_missing_sig_hex", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].pop("signature_hex"))),
+        ("vnaas_missing_algorithm", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].pop("algorithm", None))),
+        ("vnaas_missing_key_id", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].pop("key_id", None))),
+        ("vnaas_missing_trust_root", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].pop("trust_root", None))),
+        ("vnaas_missing_c1_ver", lambda m, _: _mutate_sig(m, lambda a, c: a["approvals"][0]["signature"].pop("canonicalization_version", None))),
+        ("vnaas_missing_set_id", lambda m, _: _mutate_sig(m, lambda a, c: a.pop("set_id", None))),
+        ("vnaas_non_str_fields", lambda m, _: _mutate_sig(m, lambda a, c: (
+            a.__setitem__("set_id", 123),
+            a["approvals"][0]["signature"].update({"algorithm": 1, "key_id": 2, "trust_root": 3, "canonicalization_version": 4, "signature_hex": 5}),
+        ))),
+        ("vnaas_empty_key_dict", lambda m, _: _mutate_sig(m, lambda a, c: (
+            a.__setitem__("", "weird-set"),
+            a["approvals"][0]["signature"].__setitem__("", "zz-not-hex"),
+        ))),
+        ("vnaas_empty_key_valid_hex", lambda m, _: _mutate_sig(m, lambda a, c: (
+            a["approvals"][0]["signature"].__setitem__("", "ab" * 4),
+        ))),
+    ])
+    return cases
+
+
+def _cases_metrics() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # _normalize_for_c1 (M0093)
+    for val in (float("nan"), float("inf"), float("-inf"), 0.0, -0.0, 1.23456789, 1e12, {"a": float("nan")}):
+        cases.append((f"norm_c1_{val!r}", lambda m, _, v=val: m._normalize_for_c1(v)))
+
+    # evaluate_f9_metric (M0355)
+    for d in (
+        {"numerator": 0, "denominator": 0},
+        {"numerator": 5, "denominator": 10},
+        {"numerator": None, "denominator": None},
+        {"numerator": 1, "denominator": "0"},
+    ):
+        cases.append((f"ef9_{d!r}", lambda m, _, dd=d: m.evaluate_f9_metric(dd, caller_authority=m.QUALIFIED_EVALUATOR_BOUNDARY)))
+
+    # _evaluate_envelope (M0410, M0416, M0418, M0419) — real dataclass AND SimpleNamespace (direct caller bypass)
+    def _env_valid(m: types.ModuleType, _: pathlib.Path) -> Any:
+        e = m.ProductMetricEnvelope(envelope_version="1.0", event_basis="ev", report={"denominator": 10, "numerator": 1})
+        return m._evaluate_envelope(e)
+
+    def _env_zero(m: types.ModuleType, _: pathlib.Path) -> Any:
+        e = m.ProductMetricEnvelope(envelope_version="1.0", event_basis="ev", report={"denominator": 0})
+        return m._evaluate_envelope(e)
+
+    def _env_ns_empty_basis(m: types.ModuleType, _: pathlib.Path) -> Any:
+        return m._evaluate_envelope(types.SimpleNamespace(event_basis="", report={"denominator": 1}, pair_id=None, compute_digest=lambda: "d"))
+
+    def _env_ns_ws_basis(m: types.ModuleType, _: pathlib.Path) -> Any:
+        return m._evaluate_envelope(types.SimpleNamespace(event_basis="   ", report={"denominator": 1}, pair_id=None, compute_digest=lambda: "d"))
+
+    def _env_ns_non_dict_report(m: types.ModuleType, _: pathlib.Path) -> Any:
+        return m._evaluate_envelope(types.SimpleNamespace(event_basis="ev", report="not-a-dict", pair_id=None, compute_digest=lambda: "d"))
+
+    cases.extend([
+        ("env_valid", _env_valid),
+        ("env_zero", _env_zero),
+        ("env_ns_empty_basis", _env_ns_empty_basis),
+        ("env_ns_ws_basis", _env_ns_ws_basis),
+        ("env_ns_non_dict_report", _env_ns_non_dict_report),
+    ])
+
+    # _evaluate_paired_container (M0461, M0462, M0465, M0466)
+    def _paired_ns(fc: Any, fb: Any) -> Callable[[types.ModuleType, pathlib.Path], Any]:
+        return lambda m, _: m._evaluate_paired_container(types.SimpleNamespace(
+            false_completion=fc, metric_a=None, false_block=fb, metric_b=None, pair_id="p1", goodhart_warning=False
+        ))
+
+    def _paired_valid(m: types.ModuleType, _: pathlib.Path) -> Any:
+        ow = m.ObservationWindow(start_event_ref="ev1", end_event_ref="ev2")
+        st = m.Stratum(work_type="build", lane="fast")
+        ma = m.Metric(metric_id="fc", numerator="1", denominator="2", unit="r", observation_window=ow, stratum=st, state=m.MetricState.AVAILABLE)
+        mb = m.Metric(metric_id="fb", numerator="0", denominator="2", unit="r", observation_window=ow, stratum=st, state=m.MetricState.AVAILABLE)
+        pm = m.PairedMetric(pair_id="p1", false_completion=ma, false_block=mb)
+        return m._evaluate_paired_container(pm)
+
+    cases.extend([
+        ("paired_valid", _paired_valid),
+        ("paired_ns_fc_none", _paired_ns(None, object())),
+        ("paired_ns_fb_none", _paired_ns(object(), None)),
+        ("paired_ns_both_none", _paired_ns(None, None)),
+    ])
+
+    # _evaluate_f9_replay (M0480, M0482, M0483)
+    cases.extend([
+        ("replay_ok", lambda m, _: m._evaluate_f9_replay({"events": [{"event_type": "E1", "task_id": "t1", "verdict": "PASS"}]})),
+        ("replay_empty", lambda m, _: m._evaluate_f9_replay({"events": []})),
+    ])
+
+    # _evaluate_ch5_012 (M0633, M0635, M0636, M0676, M0677)
+    class WeirdEmptyMapping(Mapping):
+        def __getitem__(self, key: Any) -> Any:
+            raise KeyError(key)
+        def __iter__(self) -> Any:
+            return iter(())
+        def __len__(self) -> int:
+            return 0
+        def __eq__(self, other: object) -> bool:
+            return False
+
+    for label, data in (
+        ("ch5_valid_unavail", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "unknown_telemetry_disclosure": "UNAVAILABLE"}),
+        ("ch5_empty_dict_ow", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": {}, "unknown_telemetry_disclosure": "UNAVAILABLE"}),
+        ("ch5_weird_empty_map_ow", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": WeirdEmptyMapping(), "unknown_telemetry_disclosure": "UNAVAILABLE"}),
+        ("ch5_empty_str_utd", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "unknown_telemetry_disclosure": ""}),
+        ("ch5_empty_key_unavail", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "": "UNAVAILABLE"}),
+        ("ch5_missing_utd", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h"}),
+        ("ch5_utd_none_ts_unavail", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "unknown_telemetry_disclosure": None, "telemetry_status": "UNAVAILABLE"}),
+        ("ch5_utd_empty_ts_other", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "unknown_telemetry_disclosure": "", "telemetry_status": "OK"}),
+        ("ch5_utd_estimate", {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "unknown_telemetry_disclosure": "ESTIMATE"}),
+    ):
+        cases.append((label, lambda m, _, dd=data: m._evaluate_ch5_012(dd, caller_authority=m.QUALIFIED_EVALUATOR_BOUNDARY)))
+    return cases
+
+
+def _cases_trust_model() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # InMemoryCheckRecordSource (M0023)
+    cases.extend([
+        ("imcrs_none", lambda m, _: m.InMemoryCheckRecordSource(None).get_check_records("a", "b")),
+        ("imcrs_list", lambda m, _: m.InMemoryCheckRecordSource([{"object_digest": "a", "target_digest": "b"}]).get_check_records("a", "b")),
+        ("imcrs_map", lambda m, _: m.InMemoryCheckRecordSource({("a", "b"): [{"ok": 1}]}).get_check_records("a", "b")),
+    ])
+    # evaluate_claim (M0248, M0250, M0258-M0262)
+    cases.extend([
+        ("ec_both_digests", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="a" * 64, expected_target_digest="b" * 64)),
+        ("ec_empty_obj", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="", expected_target_digest="b" * 64)),
+        ("ec_empty_tgt", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="a" * 64, expected_target_digest="")),
+        ("ec_both_empty", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="", expected_target_digest="")),
+    ])
+    # evaluate_f3_trust prose (M0927)
+    cases.extend([
+        ("ef3_prose", lambda m, _: m.evaluate_f3_trust({"structured_a": {"x": 1}, "structured_b": {"x": 2}, "prose": "same"})),
+        ("ef3_empty_key", lambda m, _: m.evaluate_f3_trust({"structured_a": {"x": 1}, "structured_b": {"x": 1}, "": "weird"})),
+    ])
+    return cases
+
+
+def _cases_conformance_runner() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # _build_validators (M0033, M0035, M0039)
+    def _bv(m: types.ModuleType, _: pathlib.Path) -> Any:
+        rv, sv = m._build_validators()
+        valid_req = {
+            "protocol_version": m.PROTOCOL_VERSION,
+            "request_id": "r1",
+            "test_name": "capability_discovery",
+            "adapter_id": "a1",
+            "category": "schema validators",
+            "input_digest": "a" * 64,
+            "resource_limits": dict(m.DEFAULT_RESOURCE_LIMITS),
+            "payload": {},
+        }
+        return (rv.is_valid(valid_req), rv.is_valid({"bad": 1}), sv.is_valid({"bad": 1}))
+    cases.append(("build_validators", _bv))
+
+    # run_conformance_suite (M0497, M0537, M0639, M0661, M0662, M0719, M0729) using a tiny fake adapter script
+    def _rcs(m: types.ModuleType, tmp: pathlib.Path, *, mode: str = "pass") -> Any:
+        script = tmp / f"adp_{mode}.py"
+        if mode == "pass":
+            body = (
+                "import json, sys\n"
+                "raw = sys.stdin.read()\n"
+                "try:\n req = json.loads(raw)\nexcept Exception:\n"
+                " print(json.dumps({'protocol_version':'1.0','request_id':'bad','adapter_id':'adp','adapter_version':'1.0.0','adapter_digest':'a'*64,'verdict':'FAIL','outputs':{},'bindings':{},'error':'bad'})); sys.exit(0)\n"
+                "tn = req.get('test_name','')\n"
+                "v = 'FAIL' if tn in ('malformed_request','unavailable_dependency','unexpected_protocol_message','security_boundary_failure') else 'PASS'\n"
+                "print(json.dumps({'protocol_version':'1.0','request_id':req['request_id'],'adapter_id':req['adapter_id'],'adapter_version':'1.0.0','adapter_digest':'a'*64,'verdict':v,'outputs':{'ok':True},'bindings':{'b':1}}))\n"
+            )
+        elif mode == "rep_fail":
+            body = (
+                "import json, sys\n"
+                "req = json.loads(sys.stdin.read())\n"
+                "print(json.dumps({'protocol_version':'1.0','request_id':req['request_id'],'adapter_id':req['adapter_id'],'adapter_version':'1.0.0','adapter_digest':'a'*64,'verdict':'FAIL','outputs':{},'bindings':{}}))\n"
+            )
+        else:  # identity mismatch
+            body = (
+                "import json, sys\n"
+                "req = json.loads(sys.stdin.read())\n"
+                "ver = '2.0.0' if req.get('test_name') == 'recovery' else '1.0.0'\n"
+                "print(json.dumps({'protocol_version':'1.0','request_id':req['request_id'],'adapter_id':req['adapter_id'],'adapter_version':ver,'adapter_digest':'a'*64,'verdict':'PASS','outputs':{},'bindings':{}}))\n"
+            )
+        script.write_text(body, encoding="utf-8")
+        res = m.run_conformance_suite(
+            adapter_id="adp",
+            adapter_version="1.0.0",
+            adapter_digest="a" * 64,
+            category="schema validators",
+            command=[sys.executable, "-B", str(script)],
+            reference_fixtures=[m.ReferenceFixture(fixture_id="rf1", payload={"value": 15}, expected_verdict="PASS", expected_canonical_output={"ok": True})],
+            replacement_command=[sys.executable, "-B", str(script)] if mode == "rep_fail" else None,
+            replacement_adapter_id="adp2" if mode == "rep_fail" else None,
+            replacement_adapter_version="1.0.0" if mode == "rep_fail" else None,
+            replacement_adapter_digest="b" * 64 if mode == "rep_fail" else None,
+        )
+        return (res.verdict, res.failure_reasons, res.frozen_results.get("replacement"), res.frozen_results.get("identity_version_mismatch"))
+
+    cases.extend([
+        ("rcs_pass", lambda m, tmp: _rcs(m, tmp, mode="pass")),
+        ("rcs_rep_fail", lambda m, tmp: _rcs(m, tmp, mode="rep_fail")),
+        ("rcs_id_mismatch", lambda m, tmp: _rcs(m, tmp, mode="id_mismatch")),
+    ])
+    return cases
+
+
+def _cases_facts() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    SHA_A = "a" * 64
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # parse_spdx_expression (M0097, M0099)
+    for expr in ("", "   ", "()", "(( ))", "MIT", "MIT AND Apache-2.0", "MIT OR GPL-3.0-only", "AND MIT"):
+        cases.append((f"spdx_{expr!r}", lambda m, _, e=expr: m.parse_spdx_expression(e)))
+    # verify_facts_row (M0185, M0379)
+    for label, row, reqs in (
+        ("vfr_no_tool", {"license": "MIT", "tag_or_commit": "1" * 40}, None),
+        ("vfr_blank_tool", {"tool_id": "   ", "license": "MIT", "tag_or_commit": "1" * 40}, None),
+        ("vfr_locks_valid", {"tool_id": "t", "lock_hashes": {"a": SHA_A}}, ["a"]),
+        ("vfr_locks_missing_req", {"tool_id": "t", "lock_hashes": {"a": SHA_A}}, ["a", "b"]),
+        ("vfr_locks_bad_digest", {"tool_id": "t", "lock_hashes": {"a": "bad"}}, ["a"]),
+        ("vfr_locks_missing_and_bad", {"tool_id": "t", "lock_hashes": {"a": "bad"}}, ["b"]),
+    ):
+        cases.append((label, lambda m, _, r=row, rq=reqs: m.verify_facts_row(r, requirements=rq)))
+    return cases
+
+
+def _cases_record_generator() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
+    from sclass.qualification.contract_constants import ADDITIONAL_PRODUCT_TESTS, FROZEN_ADAPTER_TESTS
+    from sclass.qualification.facts import FactsVerdict, FactsVerificationResult
+    from sclass.qualification.sandbox_runner import SandboxInstallResult, SandboxVerdict
+    SHA_C = "c" * 64
+
+    def _build_rec(m: types.ModuleType, *, qualified: bool = True, digest_override: str | None = None, unverified_field: str | None = None) -> dict[str, Any]:
+        facts = FactsVerificationResult("demo", FactsVerdict.VERIFIED, (), "L2", "PERMISSIVE", ("MIT",), "1" * 40, SHA_C)
+        sb = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "tx.log", "b" * 64, "a" * 64, 1, 0)
+        cf = ConformanceSuiteResult(
+            adapter_id="demo", adapter_version="1.0.0", adapter_digest="a" * 64, category="schema validators",
+            verdict=ConformanceVerdict.QUALIFIED if qualified else ConformanceVerdict.UNQUALIFIED,
+            frozen_results={k: {"result": "PASS"} for k in FROZEN_ADAPTER_TESTS},
+            additional_results={k: {"result": "PASS"} for k in ADDITIONAL_PRODUCT_TESTS},
+            provenance_bindings=(), latency_breaches=(), failure_reasons=(), report_digest=SHA_C,
+        )
+        vals = {}
+        refs = {}
+        for f in m.ORDERED_16_FIELDS:
+            if f in ("qualification_status", "record_digest") or f == unverified_field:
+                continue
+            vals[f] = f"v-{f}"
+            refs[f] = {"file_path": f"{f}.json", "sha256": SHA_C}
+        rec = m.generate_qualification_record(
+            tool_id="demo", category="schema validators", as_of="2026-12-23",
+            facts_result=facts, sandbox_result=sb, conformance_result=cf,
+            field_values=vals, field_evidence_refs=refs,
+        )
+        if digest_override is not None:
+            rec["record_digest"] = digest_override
+        return rec
+
+    return [
+        ("vqr_qualified", lambda m, _: m.verify_qualification_record(_build_rec(m, qualified=True))),
+        ("vqr_unqualified", lambda m, _: m.verify_qualification_record(_build_rec(m, qualified=False))),
+        ("vqr_bad_digest", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override="UNVERIFIED"))),
+        ("vqr_force_qual_with_unver", lambda m, _: m.verify_qualification_record((lambda r: (r.__setitem__("qualification_status", "QUALIFIED"), r.__setitem__("record_digest", m.compute_sha256_json({k: v for k, v in r.items() if k != "record_digest"})), r)[2])(_build_rec(m, qualified=True, unverified_field="reviewer_reference")))),
+    ]
+
+
+def _cases_trust_keys() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    def _ltk_missing(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        return m.load_trusted_registry_keys(tmp / "missing.json")
+
+    def _ltk_dir(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        d = tmp / "kdir"
+        d.mkdir()
+        return m.load_trusted_registry_keys(d)
+
+    def _ltk_valid(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        priv = Ed25519PrivateKey.generate()
+        pub_hex = priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+        kf = tmp / "keys.json"
+        kf.write_text(json.dumps({
+            "schema_version": "1.0",
+            "trusted_keys": [{"key_id": "k1", "trust_root": "r1", "principal_id": "a", "public_key_hex": pub_hex, "status": "ACTIVE"}],
+        }), encoding="utf-8")
+        return len(m.load_trusted_registry_keys(kf))
+
+    def _verify_same_root_two_keys(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        p1, p2 = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
+        kf = tmp / "two_keys.json"
+        kf.write_text(json.dumps({
+            "schema_version": "1.0",
+            "trusted_keys": [
+                {"key_id": "k1", "trust_root": "r1", "principal_id": "a", "public_key_hex": p1.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex(), "status": "ACTIVE"},
+                {"key_id": "k2", "trust_root": "r1", "principal_id": "b", "public_key_hex": p2.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex(), "status": "ACTIVE"},
+            ],
+        }), encoding="utf-8")
+        msg = b"hello"
+        sig = p2.sign(msg)
+        blk = m.SignatureBlock(
+            algorithm="ed25519",
+            key_id="k2",
+            trust_root="r1",
+            canonicalization_version="c1",
+            signature=sig,
+        )
+        return m.verify_ed25519_with_runtime(
+            blk, msg, principal_id="b", trusted_keys_path=kf,
+        )
+
+    return [
+        ("ltk_missing", _ltk_missing),
+        ("ltk_dir", _ltk_dir),
+        ("ltk_valid", _ltk_valid),
+        ("verify_same_root_two_keys", _verify_same_root_two_keys),
+    ]
+
+
+CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]]] = {
+    "src/sclass/product/predicate_evaluator.py": _cases_predicate_evaluator,
+    "src/sclass/qualification/sandbox_runner.py": _cases_sandbox_runner,
+    "src/sclass/qualification/adapter_registry.py": _cases_adapter_registry,
+    "src/sclass/qualification/f10_validation.py": _cases_f10_validation,
+    "src/sclass/product/metrics.py": _cases_metrics,
+    "src/sclass/product/trust_model.py": _cases_trust_model,
+    "src/sclass/qualification/conformance_runner.py": _cases_conformance_runner,
+    "src/sclass/qualification/facts.py": _cases_facts,
+    "src/sclass/qualification/record_generator.py": _cases_record_generator,
+    "src/sclass/qualification/trust_keys.py": _cases_trust_keys,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--equiv-csv", type=pathlib.Path, default=EQUIV_CSV)
+    parser.add_argument("--out-csv", type=pathlib.Path, default=DEFAULT_OUT_CSV)
+    parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module paths")
+    args = parser.parse_args(argv)
+
+    eq_rows = list(csv.DictReader(args.equiv_csv.open(encoding="utf-8")))
+    by_mod: dict[str, list[dict[str, str]]] = {}
+    for r in eq_rows:
+        if r["module"] in CASE_BUILDERS:
+            by_mod.setdefault(r["module"], []).append(r)
+
+    target_mods = [m for m in S3_MODULE_ORDER if m in by_mod and (not args.modules or m in args.modules)]
+    out_rows: list[dict[str, Any]] = []
+    total_tested = 0
+    total_diverged = 0
+
+    for mod_rel in target_mods:
+        rows = by_mod[mod_rel]
+        src_path = REPO_ROOT / mod_rel
+        src_text = src_path.read_text(encoding="utf-8")
+        mut_list, _ = generate_mutants_for_file(mod_rel, src_text)
+        mut_map = {m.mutant_id: m for m in mut_list}
+        cases = CASE_BUILDERS[mod_rel]()
+
+        # Load original module in an isolated namespace
+        orig_mod = _load_mod_from_source(f"_s3diff_orig_{pathlib.PurePosixPath(mod_rel).stem}", src_path, src_text)
+        with tempfile.TemporaryDirectory(prefix="s3_diff_orig_") as td_orig:
+            orig_outcomes: list[tuple[str, Any]] = []
+            for idx, (label, fn) in enumerate(cases):
+                case_dir = pathlib.Path(td_orig) / f"case_{idx}"
+                case_dir.mkdir(parents=True, exist_ok=True)
+                orig_outcomes.append(_call_outcome(fn, orig_mod, case_dir))
+
+        print(f"=== {mod_rel} ({len(rows)} equivalents, {len(cases)} cases) ===")
+        mod_div = 0
+        for r in rows:
+            mid = r["mutant_id"]
+            mut = mut_map.get(mid)
+            if mut is None:
+                print(f"{mid} | {mod_rel}:? | ? | MISSING_MUTANT")
+                out_rows.append({
+                    "mutant_id": mid, "module": mod_rel, "line": "", "operator": "",
+                    "description": r.get("proof", ""), "inputs_tried": 0, "diverged": 1,
+                    "status": "MISSING_MUTANT", "first_divergence": "mutant_id not generated",
+                })
+                total_tested += 1
+                total_diverged += 1
+                mod_div += 1
+                continue
+
+            if mid in IMPORT_TIME_MUTANTS:
+                n_tried, n_div, first_div = _import_time_diff(mod_rel, mut)
+            else:
+                mod_name = f"_s3diff_mut_{mid.replace('-', '_')}"
+                try:
+                    mut_mod = _load_mod_from_source(mod_name, src_path, mut.mutated_source)
+                except BaseException as exc:
+                    n_tried, n_div, first_div = 1, 1, f"import_exc: {type(exc).__name__}: {exc}"
+                else:
+                    n_tried = len(cases)
+                    n_div = 0
+                    first_div = ""
+                    try:
+                        with tempfile.TemporaryDirectory(prefix="s3_diff_mut_") as td_mut:
+                            for idx, ((label, fn), orig_out) in enumerate(zip(cases, orig_outcomes)):
+                                case_dir = pathlib.Path(td_mut) / f"case_{idx}"
+                                case_dir.mkdir(parents=True, exist_ok=True)
+                                mut_out = _call_outcome(fn, mut_mod, case_dir)
+                                if mut_out != orig_out:
+                                    n_div += 1
+                                    if not first_div:
+                                        first_div = f"{label}: orig={repr(orig_out)[:160]} vs mut={repr(mut_out)[:160]}"
+                    finally:
+                        sys.modules.pop(mod_name, None)
+
+            status = "DIVERGED" if n_div > 0 else "EQUIVALENT_CONFIRMED"
+            print(f"{mid} | {mod_rel}:{mut.line} | {mut.operator} | inputs_tried={n_tried} | diverged={n_div} | {status}")
+            if first_div:
+                print(f"    DIV: {first_div}")
+            out_rows.append({
+                "mutant_id": mid,
+                "module": mod_rel,
+                "line": mut.line,
+                "operator": mut.operator,
+                "description": mut.description,
+                "inputs_tried": n_tried,
+                "diverged": n_div,
+                "status": status,
+                "first_divergence": first_div,
+            })
+            total_tested += 1
+            if n_div > 0:
+                total_diverged += 1
+                mod_div += 1
+        print(f"--- {mod_rel}: tested={len(rows)} diverged={mod_div} ---")
+
+    args.out_csv.parent.mkdir(parents=True, exist_ok=True)
+    with args.out_csv.open("w", encoding="utf-8", newline="\n") as fh:
+        w = csv.DictWriter(fh, fieldnames=[
+            "mutant_id", "module", "line", "operator", "description",
+            "inputs_tried", "diverged", "status", "first_divergence",
+        ])
+        w.writeheader()
+        w.writerows(out_rows)
+
+    print(f"DIFF_HARNESS_SUMMARY tested={total_tested} diverged={total_diverged} confirmed={total_tested - total_diverged} out={args.out_csv}")
+    return 0 if total_diverged == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

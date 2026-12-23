@@ -210,6 +210,17 @@ def test_variable_type_from_dict_all_branches() -> None:
     assert len(vls1.domain) == 3
     vsingle = pe.VariableType.from_dict("x", {"type": "Int", "domain": [5]})
     assert vsingle.domain == (5,) and vsingle.min_val == 5 and vsingle.max_val == 5
+    # Out-of-order and non-int/empty Int domains (kills M0126, M0128, M0129, M0130, M0131)
+    v_ooo = pe.VariableType.from_dict("x", {"type": "Int", "domain": [3, 1, 2]})
+    assert (v_ooo.domain, v_ooo.min_val, v_ooo.max_val) == ((3, 1, 2), 1, 3)
+    with pytest.raises(ValueError, match="empty"):
+        pe.VariableType.from_dict("x", {"type": "Int", "domain": []})
+    v_f1 = pe.VariableType.from_dict("x", {"type": "Int", "domain": [1.0]})
+    assert (v_f1.domain, v_f1.min_val, v_f1.max_val) == ((1.0,), 1.0, 1.0)
+    with pytest.raises(TypeError, match="float"):
+        pe.VariableType.from_dict("x", {"type": "Int", "domain": [1.0, 2.0]})
+    with pytest.raises(TypeError, match="float"):
+        pe.VariableType.from_dict("x", {"type": "Int", "domain": [1.5, 2.5, 3.5]})
     with pytest.raises(ValueError, match="Unsupported variable type"):
         pe.VariableType.from_dict("u", {"type": "Float"})
 
@@ -365,21 +376,10 @@ def test_tokenize_and_parser_all_branches() -> None:
     ]
     # Exact QUOTED_STRING inner slice check (kills M0541, M0542)
     assert pe.tokenize(['QUOTED_STRING("ab")']) == [pe.Token(pe.TokenType.QUOTED_STRING, "ab")]
+    assert pe.tokenize(["QUOTED_STRING(abc)"]) == [pe.Token(pe.TokenType.QUOTED_STRING, "abc")]
     # Temporal keyword word-boundary negative twins (kills M0604, M0605)
     assert pe.tokenize("MYALWAYS == 1")[0].type == pe.TokenType.IDENT
     assert pe.tokenize("ALWAYS_ON == 1")[0].type == pe.TokenType.IDENT
-    # Bounded-timeout subprocess guard against infinite loop in tokenize identifier regex (kills M0761)
-    env_t = dict(os.environ)
-    src_p = str(REPO_ROOT / "src")
-    env_t["PYTHONPATH"] = f"{src_p}{os.pathsep}{env_t['PYTHONPATH']}" if env_t.get("PYTHONPATH") else src_p
-    try:
-        proc_t = subprocess.run(
-            [sys.executable, "-B", "-c", "from sclass.product.predicate_evaluator import tokenize; t=tokenize('x == 1'); assert len(t)==3 and t[0].value=='x'"],
-            cwd=str(REPO_ROOT), env=env_t, timeout=5, capture_output=True, text=True, check=False,
-        )
-    except subprocess.TimeoutExpired:
-        pytest.fail("tokenize('x == 1') hung (infinite loop)")
-    assert proc_t.returncode == 0, f"{proc_t.stdout}\n{proc_t.stderr}"
     # Adjacent operators with zero whitespace verify exact pos += len advances (kills M0618-M0692)
     for expr, exp_types in [
         ("a NOT_IN(1)", [pe.TokenType.IDENT, pe.TokenType.NOT_IN, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
@@ -401,7 +401,7 @@ def test_tokenize_and_parser_all_branches() -> None:
         pe.tokenize('"\\"')
     # Integer starting at pos=0 and underscore boundary (kills M0746, M0747, M0760)
     assert pe.tokenize("1 == x")[0] == pe.Token(pe.TokenType.INTEGER, 1)
-    with pytest.raises(ValueError, match="Unrecognized token"):
+    with pytest.raises(ValueError, match=r"Unrecognized token at position 0: 1_a"):
         pe.tokenize("1_a")
 
     # FORALL token in string input (L771)
@@ -409,9 +409,11 @@ def test_tokenize_and_parser_all_branches() -> None:
     # Consume wrong expected token (exact separator kills M0794)
     with pytest.raises(ValueError, match=r"Expected token TokenType\.LPAREN, got TokenType\.IDENT"):
         pe.PredicateEvaluator.parse("CARD x")
-    # FORALL string rejected as FORALL (kills M0803)
-    with pytest.raises(ValueError, match="FORALL"):
+    # FORALL string rejected with exact quantifier message (kills M0803)
+    with pytest.raises(ValueError, match="Quantifiers \\(FORALL\\) are forbidden"):
         pe.PredicateEvaluator.parse("FORALL x")
+    with pytest.raises(ValueError, match="Quantifiers \\(FORALL\\) are forbidden"):
+        pe.PredicateEvaluator.parse("a == 1 AND FORALL")
     # TRUE parses to BoolLiteralNode(True) (kills M0840)
     assert pe.PredicateEvaluator.parse("TRUE") == pe.BoolLiteralNode(True)
     # Comma-separated set literal (kills M0878)
@@ -746,3 +748,22 @@ def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
     r_g_emp = pe.evaluate_predicate_gate([], authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert (r_g_emp.state, r_g_emp.must_id, r_g_emp.detail) == (GateState.MISSING, "PD-F2-001", "No predicate evidence provided")
     assert pe.evaluate_predicate_gate(["bad"], authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "Invalid evidence item"  # type: ignore[list-item]
+    # Same-domain comparison calls PredicateEvaluator.classify("TRUE", "TRUE", ...) (kills M1243)
+    r_same_dom = pe.evaluate_predicate_input({"old_domain": {"x": [1, 2]}, "new_domain": {"x": [1, 2]}})
+    assert r_same_dom.outcome == pe.EvaluationOutcome.VERIFIED
+    assert r_same_dom.gate_output.state == GateState.SATISFIED
+
+
+def test_predicate_evaluator_m0761_tokenize_bounded_timeout_guard() -> None:
+    """Bounded-timeout subprocess guard against infinite loop in tokenize identifier regex (kills M0761)."""
+    env_t = dict(os.environ)
+    src_p = str(REPO_ROOT / "src")
+    env_t["PYTHONPATH"] = f"{src_p}{os.pathsep}{env_t['PYTHONPATH']}" if env_t.get("PYTHONPATH") else src_p
+    try:
+        proc_t = subprocess.run(
+            [sys.executable, "-B", "-c", "from sclass.product.predicate_evaluator import tokenize; t=tokenize('x == 1'); assert len(t)==3 and t[0].value=='x'"],
+            cwd=str(REPO_ROOT), env=env_t, timeout=5, capture_output=True, text=True, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail("tokenize('x == 1') hung (infinite loop)")
+    assert proc_t.returncode == 0, f"{proc_t.stdout}\n{proc_t.stderr}"

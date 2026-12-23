@@ -443,3 +443,53 @@ def test_evaluate_ch5_012_all_branches_and_carry_forwards() -> None:
     assert (r_miss_num.must_id, r_miss_num.detail) == ("PD-CH5-012", "Outcome metric missing required numerator")
     r_miss_ev = mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "event_refs"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert (r_miss_ev.must_id, r_miss_ev.detail) == ("PD-CH5-012", "Outcome metric missing required event_refs")
+
+
+def test_metrics_diff_harness_kills() -> None:
+    """Kill tests for metrics mutants caught by differential harness (M0410, M0416, M0418, M0419, M0461, M0462, M0465, M0466, M0633, M0635, M0636, M0676, M0677)."""
+    from collections.abc import Mapping
+    from types import SimpleNamespace
+
+    # M0410, M0416, M0418, M0419: direct caller passing SimpleNamespace to _evaluate_envelope
+    r_ws = mt._evaluate_envelope(SimpleNamespace(event_basis="   ", report={"denominator": 1}, pair_id=None, compute_digest=lambda: "d"))  # type: ignore[arg-type]
+    assert (r_ws.state, r_ws.must_id, r_ws.detail) == (GateState.MISSING, "PD-F9-002", "Metric envelope omits required event_basis")
+    r_nd = mt._evaluate_envelope(SimpleNamespace(event_basis="ev", report="not-a-dict", pair_id=None, compute_digest=lambda: "d"))  # type: ignore[arg-type]
+    assert (r_nd.state, r_nd.must_id, r_nd.detail) == (GateState.MISSING, "PD-F9-002", "Metric envelope report must be a dictionary")
+
+    # M0461, M0462, M0465, M0466: direct caller passing SimpleNamespace to _evaluate_paired_container
+    for fc, fb in ((None, object()), (object(), None), (None, None)):
+        r_pc = mt._evaluate_paired_container(SimpleNamespace(
+            false_completion=fc, metric_a=None, false_block=fb, metric_b=None, pair_id="p1", goodhart_warning=False
+        ))  # type: ignore[arg-type]
+        assert (r_pc.state, r_pc.must_id) == (GateState.MISSING, "PD-F9-003")
+
+    # M0633, M0635, M0636: empty custom Mapping not equal to {}
+    class _WeirdEmptyMapping(Mapping):
+        def __getitem__(self, key: object) -> object:
+            raise KeyError(key)
+        def __iter__(self):
+            return iter(())
+        def __len__(self) -> int:
+            return 0
+        def __eq__(self, other: object) -> bool:
+            return False
+
+    r_wm = mt._evaluate_ch5_012(
+        {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": _WeirdEmptyMapping(), "unknown_telemetry_disclosure": "UNAVAILABLE"},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert (r_wm.state, r_wm.must_id, r_wm.detail) == (GateState.MISSING, "PD-CH5-012", "Empty observation window mapping")
+
+    # M0676: empty-string dict key with value UNAVAILABLE must NOT satisfy disclosure
+    r_ek = mt._evaluate_ch5_012(
+        {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "": "UNAVAILABLE"},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert (r_ek.state, r_ek.must_id) == (GateState.MISSING, "PD-CH5-012")
+
+    # M0677: empty-string unknown_telemetry_disclosure must NOT satisfy disclosure
+    r_es = mt._evaluate_ch5_012(
+        {"numerator": 1, "event_refs": ["e1"], "denominator": 10, "observation_window": "24h", "unknown_telemetry_disclosure": ""},
+        caller_authority=QUALIFIED_EVALUATOR_BOUNDARY,
+    )
+    assert (r_es.state, r_es.must_id) == (GateState.MISSING, "PD-CH5-012")

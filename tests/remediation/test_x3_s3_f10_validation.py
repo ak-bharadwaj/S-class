@@ -273,11 +273,19 @@ def test_build_and_verify_non_agent_approval_set_all_branches() -> None:
     no_sid = {k: v for k, v in aset.items() if k != "set_id"}
     assert f10.verify_non_agent_approval_set(no_sid, ctx) == (True, "ApprovalSet VALID (non-agent authority)")
 
-    # Missing signature subfields: validate_approval_set() never inspects r.signature (M0170-M0176 equivalent)
+    # Missing signature subfields: validate_approval_set() never inspects r.signature (M0170-M0175 equivalent)
     for sk in ("algorithm", "key_id", "signature_hex", "trust_root", "canonicalization_version"):
         def_sig = {k: v for k, v in apr["signature"].items() if k != sk}
         def_as = {**aset, "approvals": [{**apr, "signature": def_sig}]}
         assert f10.verify_non_agent_approval_set(def_as, ctx) == (True, "ApprovalSet VALID (non-agent authority)")
+
+    # Malformed signature_hex must fail closed with ValueError (kills M0176)
+    bad_hex_sig = {**apr["signature"], "signature_hex": "not-hex"}
+    bad_hex_as = {**aset, "approvals": [{**apr, "signature": bad_hex_sig}]}
+    assert f10.verify_non_agent_approval_set(bad_hex_as, ctx) == (
+        False,
+        "Malformed ApprovalSet/ApprovalRecord: ValueError",
+    )
 
     # Missing approval_context required_principals falls back to aset.required_principals (kills M0124)
     ctx_no_rp = {k: v for k, v in ctx.items() if k != "required_principals"}

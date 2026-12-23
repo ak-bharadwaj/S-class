@@ -427,3 +427,58 @@ def test_check_advisories_and_licenses_all_branches() -> None:
     r_gpl_iso = sr.check_advisories_and_licenses(locks, good_audit, sbom_gpl, isolated=True)
     assert r_gpl_iso.verdict == sr.SandboxVerdict.UNVERIFIED
     assert r_gpl_iso.reasons == ("COPYLEFT_OBLIGATIONS",)
+
+
+def test_sandbox_runner_diff_harness_kills(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kill tests for sandbox_runner mutants caught by differential harness (M0028, M0125, M0128, M0190, M0318, M0454, M0455)."""
+    from types import SimpleNamespace
+
+    # M0028: trailing whitespace continuation must not emit empty logical line
+    assert sr._parse_logical_lock_lines("") == []
+    assert sr._parse_logical_lock_lines("  \\\n  \\\n") == []
+
+    # M0125 & M0128: non-existent or non-dir site-packages paths must be excluded
+    empty_venv = tmp_path / "empty_venv"
+    empty_venv.mkdir()
+    assert sr._find_site_packages(empty_venv) == []
+    file_posix = tmp_path / "posix_venv"
+    (file_posix / "lib" / "python3.12").mkdir(parents=True)
+    (file_posix / "lib" / "python3.12" / "site-packages").write_text("not a dir", encoding="utf-8")
+    assert sr._find_site_packages(file_posix) == []
+
+    # M0190: TemporaryDirectory prefix must start with 'sclass_s2_venv_'
+    lock_p = tmp_path / "req_p.lock"
+    lock_p.write_text(f"demo==1.0.0 --hash=sha256:{SHA_A}\n", encoding="utf-8")
+    tr_p = tmp_path / "tr_p.log"
+    seen_prefixes: list[str] = []
+
+    def _fake_create(venv_dir: pathlib.Path, **kwargs: object) -> None:
+        seen_prefixes.append(venv_dir.parent.name)
+        (venv_dir / "Lib" / "site-packages").mkdir(parents=True)
+        (venv_dir / "Scripts").mkdir(parents=True)
+        (venv_dir / "Scripts" / "python.exe").write_text("", encoding="utf-8")
+
+    monkeypatch.setattr(sr.shutil, "which", lambda _name: None)
+    monkeypatch.setattr(sr.venv, "create", _fake_create)
+    monkeypatch.setattr(sr.subprocess, "run", lambda _cmd, **_kw: SimpleNamespace(returncode=0, stdout=b"ok\n", stderr=b""))
+    sr.run_sandbox_install(lock_p, tr_p, use_bwrap=False)
+    assert any(name.startswith("sclass_s2_venv_") for name in seen_prefixes)
+
+    # M0318: bytes JSON payload must be rejected by _parse_json_payload (only dict/list/non-blank str allowed)
+    assert sr._parse_json_payload(b'{"dependencies": []}', "ERR_CODE") == (None, "ERR_CODE")
+
+    # M0454 & M0455: non-list licenses field (e.g. int) fails closed with UNKNOWN_SPDX, not TypeError
+    locks = {"demo==1.0.0": SHA_A}
+    good_audit = {"dependencies": [{"name": "demo", "vulns": []}]}
+    sbom_int_lic = {
+        "bomFormat": "CycloneDX",
+        "components": [{
+            "name": "demo",
+            "hashes": [{"alg": "SHA-256", "content": SHA_A}],
+            "licenses": 123,
+        }],
+    }
+    res_int = sr.check_advisories_and_licenses(locks, good_audit, sbom_int_lic)
+    assert res_int.verdict == sr.SandboxVerdict.BLOCKED
+    assert res_int.reasons == ("UNKNOWN_SPDX",)
+    assert res_int.license_classes == {"demo": "UNKNOWN"}

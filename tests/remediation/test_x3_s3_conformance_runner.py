@@ -608,3 +608,42 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
         assert r_sp.verdict == cr.ConformanceVerdict.QUALIFIED
         for a, b in seen_stale_args:
             assert a != b and len(b) == 64
+
+
+def test_conformance_runner_diff_harness_kills(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kill tests for conformance_runner M0035 and M0639 caught by differential harness."""
+    # M0035: req_validator must reject invalid request payload when $ref is intact
+    req_v, _resp_v = cr._build_validators()
+    assert req_v.is_valid({"bad": 1}) is False
+
+    # M0639: replacement invocation returning malformed JSON propagates MALFORMED/INVALID reason (not '')
+    fix = cr.ReferenceFixture(fixture_id="rf1", payload={"x": 1}, expected_verdict="PASS", expected_canonical_output={"ok": True})
+
+    def _run_malformed_rep(cmd: list[str], input: str = "", **kw: object) -> subprocess.CompletedProcess[str]:
+        if cmd == ["fake-rep"]:
+            return subprocess.CompletedProcess(cmd, 0, "{not-json\n", "")
+        try:
+            req = json.loads(input)
+        except Exception:
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({
+                "protocol_version": PROTOCOL_VERSION, "request_id": "bad", "result_id": "res-bad",
+                "adapter_id": "adp", "adapter_version": "1.0.0", "adapter_digest": DIG_A,
+                "category": "schema validators", "input_digest": "0" * 64, "verdict": "FAIL",
+                "capabilities": ["schema validators"], "canonical_output": {},
+                "resource_usage": {"latency_s": 0.0, "cpu_s": 0.0, "memory_bytes": 0, "tokens": 0},
+            }) + "\n", "")
+        p = req.get("payload") or {}
+        verdict = "FAIL" if (req.get("protocol_version") != PROTOCOL_VERSION or p.get("simulate_fault")) else "PASS"
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(_make_resp(req, verdict=verdict)) + "\n", "")
+
+    monkeypatch.setattr(cr.subprocess, "run", _run_malformed_rep)
+    r_rep = cr.run_conformance_suite(
+        command=["fake"], adapter_id="adp", adapter_version="1.0.0", adapter_digest=DIG_A,
+        category="schema validators", reference_fixtures=[fix],
+        replacement_command=["fake-rep"], replacement_adapter_id="adp2",
+        replacement_adapter_version="2.0.0", replacement_adapter_digest=DIG_B,
+    )
+    assert r_rep.verdict == cr.ConformanceVerdict.UNQUALIFIED
+    assert r_rep.frozen_results["replacement"]["result"] == "FAIL"
+    assert r_rep.frozen_results["replacement"]["detail"] != ""
+    assert r_rep.frozen_results["replacement"]["detail"] != "REPLACEMENT_FAILED"

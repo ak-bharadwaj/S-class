@@ -378,3 +378,19 @@ def test_is_extension_must_and_extract_category_missing_csv(monkeypatch: pytest.
     finally:
         ar._MUST_NEEDS_ENGINE_RAW_CACHE = orig_cache
         ar.REPO_ROOT = orig_root
+
+
+def test_adapter_registry_unhashable_adapter_id_kills(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kill tests for adapter_registry M0285, M0290, M0341, M0349 on unhashable non-str adapter_id."""
+    fake = {
+        "a1": {"status": "QUALIFIED", "adapter_digest": DIG_A, "category": "schema validators"},
+    }
+    monkeypatch.setattr(ar, "load_qualified_adapters", lambda store_path=None, trusted_keys_path=None: fake)
+    # Kills M0285, M0290: non-str unhashable adapter_id must return False, not TypeError
+    assert ar.is_adapter_qualified([], store_path=tmp_path / "r.json") is False  # type: ignore[arg-type]
+    # Kills M0341, M0349: unhashable adapter_id on ANY_DECLARED MUST must return ENGINE_NOT_QUALIFIED, not TypeError
+    assert ar.has_qualified_adapter_for_must(
+        "PD-CH2-042",
+        adapter_ref={"adapter_id": [], "adapter_digest": DIG_A, "category": "schema validators"},
+        store_path=tmp_path / "r.json",
+    ) == (False, "ENGINE_NOT_QUALIFIED")
