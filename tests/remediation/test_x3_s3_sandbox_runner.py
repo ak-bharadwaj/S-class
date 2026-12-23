@@ -73,9 +73,9 @@ def test_validate_lock_file_all_branches(tmp_path: pathlib.Path) -> None:
     empty.write_text("# comment only\n   \n", encoding="utf-8")
     assert sr.validate_lock_file(empty) == sr.LockValidationResult(False, ("EMPTY_LOCK_FILE",), ())
 
-    # Line continuation with NO space before backslash + comment continuation + trailing flush + inline comment
+    # Line continuation with NO space before backslash + comment continuation (NO blank line, kills M0012, M0015) + trailing flush + inline comment
     cont = tmp_path / "cont.txt"
-    cont.write_text(f"# ignored \\\n\ndemo==1.0.0\\\n  --hash=sha256:{SHA_A} # pinned\n", encoding="utf-8")
+    cont.write_text(f"# ignored \\\ndemo==1.0.0\\\n  --hash=sha256:{SHA_A} # pinned\n", encoding="utf-8")
     res_ok = sr.validate_lock_file(cont)
     assert res_ok == sr.LockValidationResult(True, (), (("demo", "1.0.0", (SHA_A,)),))
     # Mixed valid + invalid requirement must be invalid (kills M0094)
@@ -178,7 +178,7 @@ def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path, monkeypatc
 
 def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
     lock = tmp_path / "req.txt"
-    tx = tmp_path / "out" / "tx.log"
+    tx = tmp_path / "nested" / "out" / "tx.log"
 
     # Invalid lock file (2 reasons verify exact ', ' join, kills M0164)
     lock.write_text("bad>=1\nbad2==1.0 --trusted-host evil\n", encoding="utf-8")
@@ -301,6 +301,7 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
     r_bw_idx = sr.run_sandbox_install(lock, tx, no_index=False, use_bwrap=True)
     assert r_bw_idx.verdict == sr.SandboxVerdict.VERIFIED
     assert "--no-index" not in seen_cmds[-1]
+    assert "--unshare-net" not in seen_cmds[-1]
 
     # Success UNISOLATED + no new files fallback to full site-packages
     monkeypatch.setattr(

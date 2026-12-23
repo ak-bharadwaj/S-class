@@ -489,6 +489,11 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
         {"x": {"type": "Int", "domain": [1, 2]}},
     )
     assert (unsat_and.base_result, unsat_and.evaluated_assignments, unsat_and.satisfying_assignments_count) == (pe.BaseResult.UNSAT, 0, 0)
+    # Single-var CmpLiteralNode AND FALSE must be UNSAT (kills M0922)
+    assert pe.PredicateEvaluator.evaluate_base(
+        pe.PredicateEvaluator.parse("x == 1 AND FALSE"),
+        {"x": {"type": "Int", "domain": [1, 2]}},
+    ).base_result == pe.BaseResult.UNSAT
     # Cross-variable AndNode MUST NOT take closed-form fast path (kills M0918)
     sat_and_cv = pe.PredicateEvaluator.evaluate_base(
         pe.PredicateEvaluator.parse("x == 1 AND x == y"),
@@ -566,9 +571,9 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
     # Classify with target_schema=None (kills M0958) & partial INCONCLUSIVE (kills M0993, M0994, M0997, M1012, M1013, M1016)
     assert pe.PredicateEvaluator.classify(None, "TRUE").classification == pe.Classification.TAUTOLOGY
     assert pe.PredicateEvaluator.classify(None, "x == 1", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
-    # Force one INCONCLUSIVE and one SAT/UNSAT via monkeypatch-free schema/budget: budget=1 on cross-var predicate
-    assert pe.PredicateEvaluator.classify(None, "x == y", {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [2, 1]}}, budget=1).classification == pe.Classification.UNCLASSIFIED
-    assert pe.PredicateEvaluator.classify("x == 1", "x == y", {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [2, 1]}}, budget=1).classification == pe.Classification.UNCLASSIFIED
+    # Force one INCONCLUSIVE and one UNSAT (budget=0 prunes CmpLiteral contradiction to UNSAT in 0 evals; kills M0993/994/997 and M1012/1013/1016)
+    assert pe.PredicateEvaluator.classify(None, "x == 1 AND x == 2", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
+    assert pe.PredicateEvaluator.classify("x == 1 AND x == 2", "TRUE", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
     assert pe.PredicateEvaluator.classify(None, "x == 1", s_int).classification == pe.Classification.UNCLASSIFIED
 
     # Old vs New: EQUIVALENT, TIGHTENING, WEAKENING, INCONCLUSIVE + exact queries
@@ -703,7 +708,7 @@ def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
     assert (r_f3_bf2.state, r_f3_bf2.must_id) == (GateState.MISSING, "PD-F2-003")
     assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_bounded_evaluation": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "UNSAT returned after complete bounded evaluation"
     r_f3_inc_ok = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "INCONCLUSIVE", "complete_search": False}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
-    assert (r_f3_inc_ok.state, r_f3_inc_ok.detail) == (GateState.SATISFIED, "Reference evaluator budget rules verified")
+    assert (r_f3_inc_ok.state, r_f3_inc_ok.must_id, r_f3_inc_ok.detail) == (GateState.SATISFIED, "PD-F2-003", "Reference evaluator budget rules verified")
 
     r_f4_auth = pe.evaluate_pd_f2_004_predicate_classification_domains({"classification": "TAUTOLOGY"}, authority="AGENT")
     assert (r_f4_auth.state, r_f4_auth.must_id, r_f4_auth.detail) == (GateState.MISSING, "PD-F2-004", "Caller lacks qualified evaluator authority")

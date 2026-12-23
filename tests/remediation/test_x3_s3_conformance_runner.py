@@ -523,7 +523,7 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     # Stale prior digest (exact key + detail check kills M0467, M0469)
     r_stale = _run_with_behavior("ok", prior_evidence_adapter_digest=DIG_B)
     a3_stale = r_stale.additional_results["A3_stale_evidence_invalidation_after_adapter_change"]
-    assert a3_stale["result"] == "FAIL" and len(a3_stale["detail"]) > 0
+    assert a3_stale["result"] == "FAIL" and a3_stale["detail"] != "not executed" and len(a3_stale["detail"]) > 0
 
     # Check A3 oracle when disabled
     r_no_a3 = _run_with_behavior("ok", check_flags=cr.ConformanceCheckFlags(enforce_a3_digest_pinning=False))
