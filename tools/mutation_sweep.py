@@ -35,18 +35,24 @@ from __future__ import annotations
 
 import argparse
 import ast
+import collections
+import concurrent.futures
 import csv
 import hashlib
 import json
+import math
+import os
 import pathlib
 import random
 import re
+import signal
 import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
-import concurrent.futures
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -583,10 +589,320 @@ def generate_mutants_for_file(
     return mutants, skipped
 
 
+DEFAULT_MAX_OUTPUT_BYTES = 65536
+DEFAULT_STAGE_A_TOP_K = 5
+DEFAULT_SHARD_TARGET_SECONDS = 1080  # 18 min (midpoint of 15-20 min target)
+BASE_SWEEP_COMMIT = "92fd5399"
+
+B1_MODULES: Tuple[str, ...] = (
+    "src/sclass/product/gate.py",
+    "src/sclass/product/gate_cache.py",
+    "src/sclass/product/gate_evaluator.py",
+    "src/sclass/product/registry.py",
+    "src/sclass/product/registry_adapters.py",
+    "src/sclass/product/registry_single_dict_keys.py",
+    "src/sclass/guidance/zero_digest_guard.py",
+    "src/sclass/reference_impl/gate.py",
+    "src/sclass/product/f4_lane_selection.py",
+)
+
+IMPORT_TIME_PRIORITY_MODULES: Set[str] = {
+    "src/sclass/product/registry_single_dict_keys.py",
+    "src/sclass/mcp/wire/schemas.py",
+}
+
+
+def _resolve_workers(workers: int) -> int:
+    """Resolve --workers (0 => available vCPU count, fallback 4)."""
+    if workers <= 0:
+        return max(1, os.cpu_count() or 4)
+    return workers
+
+
+def _duration_lookup(target: str, durations: Optional[Dict[str, float]]) -> float:
+    """Return recorded duration for a nodeid or test file, or +inf if unknown."""
+    if not durations:
+        return float("inf")
+    if target in durations:
+        return durations[target]
+    file_part = target.split("::", 1)[0]
+    if file_part in durations:
+        return durations[file_part]
+    return float("inf")
+
+
+def _junit_classname_to_relpath(classname: str, repo_root: pathlib.Path) -> str:
+    """Best-effort mapping of JUnit XML classname (dotted) to repo-relative test file path."""
+    if not classname:
+        return ""
+    parts = classname.split(".")
+    for n in range(len(parts), 0, -1):
+        cand = pathlib.Path(*parts[:n]).with_suffix(".py")
+        if (repo_root / cand).is_file():
+            return cand.as_posix()
+        if n < len(parts):
+            cand_dir = pathlib.Path(*parts[:n])
+            if cand_dir.is_dir():
+                break
+    return ""
+
+
+def _parse_junit_durations(xml_path: pathlib.Path, repo_root: pathlib.Path = REPO_ROOT) -> Dict[str, float]:
+    """Parse JUnit XML into {nodeid: seconds, file_relpath: total_seconds}."""
+    durations: Dict[str, float] = {}
+    file_totals: Dict[str, float] = {}
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+    cls_cache: Dict[str, str] = {}
+    for tc in root.iter("testcase"):
+        raw_time = tc.attrib.get("time", "")
+        try:
+            dt = float(raw_time)
+        except ValueError:
+            continue
+        classname = tc.attrib.get("classname", "")
+        name = tc.attrib.get("name", "")
+        file_attr = tc.attrib.get("file", "")
+        if file_attr:
+            rel_file = file_attr.replace("\\", "/")
+        else:
+            if classname not in cls_cache:
+                cls_cache[classname] = _junit_classname_to_relpath(classname, repo_root)
+            rel_file = cls_cache[classname]
+        if not rel_file:
+            continue
+        file_totals[rel_file] = file_totals.get(rel_file, 0.0) + dt
+        if name:
+            # Map both plain test name and ClassName::test_name forms
+            nodeid = f"{rel_file}::{name}"
+            durations[nodeid] = durations.get(nodeid, 0.0) + dt
+            cls_leaf = classname.rsplit(".", 1)[-1] if "." in classname else ""
+            if cls_leaf and not rel_file.endswith(f"/{cls_leaf}.py") and rel_file != f"{cls_leaf}.py":
+                cls_nodeid = f"{rel_file}::{cls_leaf}::{name}"
+                durations[cls_nodeid] = durations.get(cls_nodeid, 0.0) + dt
+    for rel_file, total_dt in file_totals.items():
+        durations[rel_file] = total_dt
+    return durations
+
+
+def _load_test_durations(path: Optional[pathlib.Path], repo_root: pathlib.Path = REPO_ROOT) -> Dict[str, float]:
+    """Load test durations from either a JSON map or a JUnit XML file."""
+    if path is None or not path.is_file():
+        return {}
+    if path.suffix.lower() == ".xml":
+        return _parse_junit_durations(path, repo_root=repo_root)
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        return {}
+    out: Dict[str, float] = {}
+    for k, v in raw.items():
+        try:
+            out[str(k)] = float(v)
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _kill_process_tree(proc: subprocess.Popen[bytes]) -> None:
+    """Terminate a timed-out subprocess (and its process group on POSIX)."""
+    if os.name != "nt":
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+            return
+        except ProcessLookupError:
+            return
+        except OSError:
+            pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+
+
+def _run_subprocess_capped(
+    cmd: Sequence[str],
+    *,
+    cwd: pathlib.Path,
+    env: Dict[str, str],
+    timeout_s: int,
+    max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
+) -> Tuple[int, str, bool]:
+    """Run cmd with merged stdout+stderr capped to max_output_bytes (head + tail) and timeout.
+
+    Drains excess bytes continuously to prevent pipe deadlocks and OOM on large violation dumps.
+    Returns (returncode, combined_text, timed_out).
+    """
+    cap = max(1024, int(max_output_bytes))
+    head_cap = cap // 2
+    tail_cap = cap - head_cap
+
+    popen_kwargs: Dict[str, Any] = {
+        "cwd": str(cwd),
+        "env": env,
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.STDOUT,
+    }
+    if os.name != "nt":
+        popen_kwargs["start_new_session"] = True
+
+    proc = subprocess.Popen(list(cmd), **popen_kwargs)
+    head = bytearray()
+    tail_chunks: collections.deque[bytes] = collections.deque()
+    tail_len = 0
+    truncated = False
+
+    def _reader() -> None:
+        nonlocal tail_len, truncated
+        stream = proc.stdout
+        if stream is None:
+            return
+        try:
+            while True:
+                chunk = stream.read(4096)
+                if not chunk:
+                    break
+                if len(head) < head_cap:
+                    take = min(len(chunk), head_cap - len(head))
+                    head.extend(chunk[:take])
+                    rem = chunk[take:]
+                else:
+                    rem = chunk
+                if rem:
+                    if tail_cap <= 0:
+                        truncated = True
+                        continue
+                    tail_chunks.append(rem)
+                    tail_len += len(rem)
+                    while tail_len > tail_cap and tail_chunks:
+                        truncated = True
+                        drop = tail_len - tail_cap
+                        first = tail_chunks[0]
+                        if len(first) <= drop:
+                            tail_chunks.popleft()
+                            tail_len -= len(first)
+                        else:
+                            tail_chunks[0] = first[drop:]
+                            tail_len -= drop
+        finally:
+            try:
+                stream.close()
+            except OSError:
+                pass
+
+    reader_thread = threading.Thread(target=_reader, daemon=True)
+    reader_thread.start()
+
+    timed_out = False
+    try:
+        rc = proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        _kill_process_tree(proc)
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        rc = -1
+    finally:
+        reader_thread.join(timeout=5)
+
+    if timed_out:
+        return -1, "TIMEOUT", True
+
+    tail_bytes = b"".join(tail_chunks)
+    if truncated:
+        raw = bytes(head) + b"\n...[output truncated to cap]...\n" + tail_bytes
+    else:
+        raw = bytes(head) + tail_bytes
+    return rc, raw.decode("utf-8", errors="replace"), False
+
+
+def _prewarm_collected_nodeids(
+    scratch: pathlib.Path,
+    test_targets: Sequence[str],
+    timeout_s: int,
+    max_output_bytes: int = 16 * 1024 * 1024,
+) -> Optional[Set[str]]:
+    """Collect valid pytest nodeids once per module so stale cov_map nodeids can be pruned safely."""
+    if not test_targets:
+        return None
+    cmd = [
+        sys.executable,
+        "-B",
+        "-m",
+        "pytest",
+        *sorted(set(test_targets)),
+        "--collect-only",
+        "-q",
+        "--no-header",
+        "--disable-warnings",
+        "-p",
+        "no:randomly",
+        "-p",
+        "no:cacheprovider",
+    ]
+    rc, combined, timed_out = _run_subprocess_capped(
+        cmd,
+        cwd=scratch,
+        env=_scratch_env(scratch),
+        timeout_s=max(timeout_s, 60),
+        max_output_bytes=max_output_bytes,
+    )
+    if timed_out or rc != 0:
+        return None
+    collected: Set[str] = set()
+    for line in combined.splitlines():
+        s = line.strip()
+        if "::" in s and not s.startswith(("=", "-", "<", "ERROR", "WARNING")):
+            collected.add(s)
+    return collected if collected else None
+
+
+def _build_stage_a_ranking(
+    prior_results_csv: Optional[pathlib.Path],
+    rel_path: str,
+    fallback_tests: Sequence[str],
+    durations: Optional[Dict[str, float]] = None,
+    top_k: int = DEFAULT_STAGE_A_TOP_K,
+) -> Tuple[str, ...]:
+    """Derive Stage A ranked tests from prior KILLED killing_test records (never by hand).
+
+    Every returned test must belong to a file inside fallback_tests (baseline-verified set).
+    """
+    if top_k <= 0 or prior_results_csv is None or not prior_results_csv.is_file():
+        return ()
+    allowed_files = {t.split("::", 1)[0] for t in fallback_tests}
+    if not allowed_files:
+        return ()
+    counts: collections.Counter[str] = collections.Counter()
+    with prior_results_csv.open(encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("module") != rel_path or row.get("status") != "KILLED":
+                continue
+            kt = (row.get("killing_test") or "").strip()
+            if not kt:
+                continue
+            if kt.split("::", 1)[0] in allowed_files:
+                counts[kt] += 1
+    if not counts:
+        return ()
+    ranked = sorted(
+        counts.keys(),
+        key=lambda t: (-counts[t], _duration_lookup(t, durations), t),
+    )
+    chosen = tuple(ranked[:top_k])
+    if len(chosen) >= len(fallback_tests) and all("::" not in c for c in chosen):
+        return ()
+    return chosen
+
+
 def build_coverage_line_map(
     cov_map_out: pathlib.Path,
     modules: Sequence[pathlib.Path],
     cov_file_in: Optional[pathlib.Path] = None,
+    *,
+    junit_xml_in: Optional[pathlib.Path] = None,
+    durations_out: Optional[pathlib.Path] = None,
 ) -> int:
     """Build line -> test nodeid map from coverage.py dynamic contexts (pytest-cov --cov-context=test)."""
     import coverage  # lazy import: venv/dev tool only
@@ -615,6 +931,11 @@ def build_coverage_line_map(
         cov_map_out.parent.mkdir(parents=True, exist_ok=True)
         cov_map_out.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
         print(f"WROTE_COV_MAP={cov_map_out} modules={len(result)}")
+        if junit_xml_in is not None and durations_out is not None and junit_xml_in.is_file():
+            durs = _parse_junit_durations(junit_xml_in, repo_root=REPO_ROOT)
+            durations_out.parent.mkdir(parents=True, exist_ok=True)
+            durations_out.write_text(json.dumps(durs, indent=2, sort_keys=True), encoding="utf-8")
+            print(f"WROTE_DURATIONS={durations_out} entries={len(durs)}")
         return 0
 
     if cov_file_in is not None:
@@ -661,12 +982,17 @@ def _parse_first_killing_test(output: str) -> str:
     return ""
 
 
-def _collapse_targets(test_targets: Sequence[str], max_nodeids: int = 40) -> List[str]:
-    """Keep exact nodeids when small; collapse to unique test files if large to avoid ARG_MAX."""
+def _collapse_targets(
+    test_targets: Sequence[str],
+    max_nodeids: int = 40,
+    durations: Optional[Dict[str, float]] = None,
+) -> List[str]:
+    """Order targets fastest-first; if >max_nodeids collapse to unique files (strict superset)."""
     uniq = sorted(set(test_targets))
     if len(uniq) <= max_nodeids:
-        return uniq
-    return sorted({t.split("::", 1)[0] for t in uniq})
+        return sorted(uniq, key=lambda t: (_duration_lookup(t, durations), t))
+    files = {t.split("::", 1)[0] for t in uniq}
+    return sorted(files, key=lambda f: (_duration_lookup(f, durations), f))
 
 
 def _run_pytest_with_timeout(
@@ -675,8 +1001,10 @@ def _run_pytest_with_timeout(
     timeout_s: int,
     *,
     fail_fast: bool = False,
+    durations: Optional[Dict[str, float]] = None,
+    max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
 ) -> Tuple[int, int, int, int, str, str]:
-    targets = _collapse_targets(test_targets)
+    targets = _collapse_targets(test_targets, durations=durations)
     cmd = [
         sys.executable,
         "-B",
@@ -685,6 +1013,7 @@ def _run_pytest_with_timeout(
         *targets,
         "-q",
         "--no-header",
+        "--disable-warnings",
         "--tb=no",
         "-r",
         "fE",
@@ -695,47 +1024,121 @@ def _run_pytest_with_timeout(
     ]
     if fail_fast:
         cmd.append("-x")
-    try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(scratch),
-            env=_scratch_env(scratch),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-        )
-    except subprocess.TimeoutExpired:
+    rc, combined, timed_out = _run_subprocess_capped(
+        cmd,
+        cwd=scratch,
+        env=_scratch_env(scratch),
+        timeout_s=timeout_s,
+        max_output_bytes=max_output_bytes,
+    )
+    if timed_out:
         return -1, 0, 0, 1, "TIMEOUT", ""
-    combined = f"{proc.stdout or ''}\n{proc.stderr or ''}".strip()
+    combined = combined.strip()
     passed, failed, errors = _parse_pytest_counts(combined)
     tail = combined.splitlines()[-1] if combined else ""
     killing_test = _parse_first_killing_test(combined) if failed > 0 else ""
-    return proc.returncode, passed, failed, errors, tail, killing_test
+    return rc, passed, failed, errors, tail, killing_test
 
 
 def _worker_run_chunk(
-    args: Tuple[str, List[Tuple[AstMutant, Tuple[str, ...]]], int]
+    args: Tuple[Any, ...]
 ) -> List[Tuple[AstMutant, str, int, int, int, int, str, str]]:
-    rel_path, chunk, timeout_s = args
+    if len(args) == 3:
+        rel_path, chunk, timeout_s = args
+        durations: Optional[Dict[str, float]] = None
+        max_output_bytes = DEFAULT_MAX_OUTPUT_BYTES
+    else:
+        rel_path, chunk, timeout_s, durations, max_output_bytes = args
     results: List[Tuple[AstMutant, str, int, int, int, int, str, str]] = []
     with tempfile.TemporaryDirectory(prefix="sclass_msweep_") as td:
         scratch = _make_scratch_repo(pathlib.Path(td))
         fpath = scratch / rel_path
         orig = fpath.read_text(encoding="utf-8")
         try:
-            for m, targets in chunk:
+            for item in chunk:
+                if len(item) == 2:
+                    m, targets = item
+                    stage_a_targets: Tuple[str, ...] = ()
+                else:
+                    m, targets, stage_a_targets = item
                 if not targets:
                     results.append((m, "UNCOVERED", -2, 0, 0, 0, "0 executing tests", ""))
                     continue
                 fpath.write_text(m.mutated_source, encoding="utf-8")
+                if stage_a_targets:
+                    rc_a, p_a, f_a, e_a, tail_a, kt_a = _run_pytest_with_timeout(
+                        scratch,
+                        stage_a_targets,
+                        timeout_s,
+                        fail_fast=True,
+                        durations=durations,
+                        max_output_bytes=max_output_bytes,
+                    )
+                    status_a = "TIMEOUT" if tail_a == "TIMEOUT" else classify_mutated_run(rc_a, p_a, f_a, e_a)
+                    if status_a == "KILLED":
+                        results.append((m, status_a, rc_a, p_a, f_a, e_a, f"[stage-a] {tail_a}", kt_a))
+                        continue
+                    # I2: never report SURVIVED/INVALID/TIMEOUT from Stage A; always escalate to full set.
                 rc, passed, failed, errors, tail, killing_test = _run_pytest_with_timeout(
-                    scratch, targets, timeout_s, fail_fast=True
+                    scratch,
+                    targets,
+                    timeout_s,
+                    fail_fast=True,
+                    durations=durations,
+                    max_output_bytes=max_output_bytes,
                 )
                 status = "TIMEOUT" if tail == "TIMEOUT" else classify_mutated_run(rc, passed, failed, errors)
+                if stage_a_targets:
+                    tail = f"[stage-b] {tail}"
                 results.append((m, status, rc, passed, failed, errors, tail, killing_test))
         finally:
             fpath.write_text(orig, encoding="utf-8")
     return results
+
+
+def _load_cost_map(path: Optional[pathlib.Path]) -> Dict[str, float]:
+    """Load optional {module_rel: avg_sec_per_mutant} JSON map for balanced sharding."""
+    if path is None or not path.is_file():
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        return {}
+    out: Dict[str, float] = {}
+    for k, v in raw.items():
+        try:
+            fv = float(v)
+            if fv > 0:
+                out[str(k)] = fv
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def _plan_balanced_shards(
+    modules: Sequence[pathlib.Path],
+    shard_count: int,
+    *,
+    skip_prose: bool = True,
+    cost_map: Optional[Dict[str, float]] = None,
+    default_cost: float = 1.0,
+) -> List[Tuple[int, float, int, List[str]]]:
+    """Deterministic LPT bin-packing weighted by mutants * avg_sec_per_mutant."""
+    weighted: List[Tuple[float, int, str, pathlib.Path]] = []
+    for mod in modules:
+        rel = mod.relative_to(REPO_ROOT).as_posix()
+        muts, _ = generate_mutants_for_file(rel, mod.read_text(encoding="utf-8"), skip_prose=skip_prose)
+        unit_cost = cost_map.get(rel, default_cost) if cost_map else 1.0
+        weighted.append((len(muts) * unit_cost, len(muts), rel, mod))
+    weighted.sort(key=lambda x: (-x[0], -x[1], x[2]))
+    loads = [0.0] * shard_count
+    mut_counts = [0] * shard_count
+    buckets: List[List[str]] = [[] for _ in range(shard_count)]
+    for weight, mcnt, rel, _mod in weighted:
+        idx = min(range(shard_count), key=lambda i: (loads[i], mut_counts[i], i))
+        buckets[idx].append(rel)
+        loads[idx] += weight
+        mut_counts[idx] += mcnt
+    return [(i, loads[i], mut_counts[i], sorted(buckets[i])) for i in range(shard_count)]
 
 
 def estimate_sweep(
@@ -745,6 +1148,8 @@ def estimate_sweep(
     timeout_s: int = 120,
     run_baselines: bool = True,
     skipped_csv: str = "",
+    cost_map: Optional[Dict[str, float]] = None,
+    plan_shards: int = 0,
 ) -> int:
     print(f"SELECTION_RULE={SELECTION_RULE}")
     print(f"PROSE_SKIP_RULE={PROSE_SKIP_RULE}")
@@ -758,9 +1163,9 @@ def estimate_sweep(
     total_est_sec = 0.0
 
     print(
-        f"{'module':<55} | {'muts':>5} | {'skip':>4} | {'tests':>5} | {'base_rc':>7} | {'base_s':>6} | {'est_s':>8}"
+        f"{'module':<55} | {'muts':>5} | {'skip':>4} | {'tests':>5} | {'base_rc':>7} | {'base_s':>6} | {'est_s':>8} | {'est_4w_s':>8} | {'shards':>6}"
     )
-    print("-" * 106)
+    print("-" * 124)
 
     scratch_ctx = tempfile.TemporaryDirectory(prefix="sclass_mest_") if run_baselines else None
     scratch = _make_scratch_repo(pathlib.Path(scratch_ctx.name)) if scratch_ctx else REPO_ROOT
@@ -776,7 +1181,7 @@ def estimate_sweep(
                 by_op[m.operator] = by_op.get(m.operator, 0) + 1
             tests = tuple(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
             if not run_baselines:
-                rc, dt = -3, 0.0
+                rc, dt = -3, (cost_map.get(rel, 0.0) if cost_map else 0.0)
             elif not tests:
                 rc, dt = -2, 0.0
             elif tests in baseline_cache:
@@ -789,10 +1194,12 @@ def estimate_sweep(
             if rc == 0:
                 baseline_times.append(dt)
             est = len(muts) * dt
+            est_4w = est / 4.0
+            rec_shards = max(1, math.ceil(est_4w / DEFAULT_SHARD_TARGET_SECONDS)) if est_4w > 0 else 1
             total_mutants += len(muts)
             total_est_sec += est
             print(
-                f"{rel:<55} | {len(muts):>5} | {len(skipped):>4} | {len(tests):>5} | {rc:>7} | {dt:>6.2f} | {est:>8.1f}"
+                f"{rel:<55} | {len(muts):>5} | {len(skipped):>4} | {len(tests):>5} | {rc:>7} | {dt:>6.2f} | {est:>8.1f} | {est_4w:>8.1f} | {rec_shards:>6}"
             )
     finally:
         if scratch_ctx is not None:
@@ -800,7 +1207,9 @@ def estimate_sweep(
 
     skip_sum = sum(total_skipped.values())
     med_dt = statistics.median(baseline_times) if baseline_times else 0.0
-    print("-" * 106)
+    total_est_4w = total_est_sec / 4.0
+    total_rec_shards = max(1, math.ceil(total_est_4w / DEFAULT_SHARD_TARGET_SECONDS)) if total_est_4w > 0 else 1
+    print("-" * 124)
     print(f"BY_OPERATOR={by_op}")
     print(
         f"SKIPPED_PROSE | total={skip_sum} | docstring={total_skipped['docstring']} | "
@@ -810,8 +1219,18 @@ def estimate_sweep(
     print(
         f"ESTIMATE | modules={len(modules)} | total_mutants={total_mutants} | "
         f"median_baseline_s={med_dt:.2f} | seq_est_s={total_est_sec:.1f} ({total_est_sec/3600:.2f}h) | "
+        f"est_4w_s={total_est_4w:.1f} ({total_est_4w/3600:.2f}h) | rec_shards_18m={total_rec_shards} | "
         f"med_x_count_s={total_mutants*med_dt:.1f} ({total_mutants*med_dt/3600:.2f}h)"
     )
+
+    if plan_shards > 0:
+        default_cost = (statistics.median(cost_map.values()) if cost_map else (med_dt or 1.0))
+        plan = _plan_balanced_shards(
+            modules, plan_shards, skip_prose=skip_prose, cost_map=cost_map, default_cost=default_cost
+        )
+        print(f"SHARD_PLAN count={plan_shards} cost_weighted={bool(cost_map)}")
+        for s_idx, load, mcnt, rels in plan:
+            print(f"  shard={s_idx} est_load={load:.1f} mutants={mcnt} modules={len(rels)} list={','.join(rels)}")
 
     if skipped_csv:
         sp = pathlib.Path(skipped_csv)
@@ -835,16 +1254,23 @@ def estimate_sweep(
 def run_module_sweep(
     mod_path: pathlib.Path,
     *,
-    workers: int = 8,
+    workers: int = 0,
     timeout_s: int = 60,
     skip_prose: bool = True,
     reexports: Optional[Dict[str, Dict[str, str]]] = None,
     mod_imports: Optional[Dict[str, Set[str]]] = None,
     cov_map: Optional[Dict[str, Dict[str, List[str]]]] = None,
     baseline_cache: Optional[Dict[Tuple[str, ...], Tuple[bool, int, str]]] = None,
+    collect_cache: Optional[Dict[Tuple[str, ...], Optional[Set[str]]]] = None,
     only_ids: Optional[Set[str]] = None,
     fallback_for_uncovered: bool = False,
+    durations: Optional[Dict[str, float]] = None,
+    prior_results_csv: Optional[pathlib.Path] = None,
+    stage_a_top_k: int = DEFAULT_STAGE_A_TOP_K,
+    max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]], List[Dict[str, Any]], List[SkippedProseSite]]:
+    t_mod_start = time.perf_counter()
+    resolved_workers = _resolve_workers(workers)
     rel = mod_path.relative_to(REPO_ROOT).as_posix()
     mod_dotted = ".".join(mod_path.relative_to(REPO_ROOT / "src").with_suffix("").parts)
     muts, skipped = generate_mutants_for_file(rel, mod_path.read_text(encoding="utf-8"), skip_prose=skip_prose)
@@ -854,6 +1280,7 @@ def run_module_sweep(
             return {
                 "module": rel, "tests": 0, "total": 0, "killed": 0, "survived": 0,
                 "uncovered": 0, "timeouts": 0, "invalid": 0, "baseline_rc": 0,
+                "elapsed_s": 0.0, "sec_per_mutant": 0.0, "stage_a_kills": 0, "stage_b_escalations": 0,
             }, [], [], []
     fallback_tests = tuple(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
 
@@ -880,17 +1307,39 @@ def run_module_sweep(
             "timeouts": 0,
             "invalid": len(muts),
             "baseline_rc": -2,
+            "elapsed_s": round(time.perf_counter() - t_mod_start, 3),
+            "sec_per_mutant": 0.0,
+            "stage_a_kills": 0,
+            "stage_b_escalations": 0,
         }, inv_rows, [], skipped
 
+    stage_a_for_fallback = _build_stage_a_ranking(
+        prior_results_csv, rel, fallback_tests, durations=durations, top_k=stage_a_top_k
+    )
+
+    collected_nodeids: Optional[Set[str]] = None
     if baseline_cache is not None and fallback_tests in baseline_cache:
         base_ok, b_rc, b_tail = baseline_cache[fallback_tests]
+        if collect_cache is not None and fallback_tests in collect_cache:
+            collected_nodeids = collect_cache[fallback_tests]
     else:
         with tempfile.TemporaryDirectory(prefix="sclass_mbase_") as td:
             scratch = _make_scratch_repo(pathlib.Path(td))
-            b_rc, b_p, b_f, b_e, b_tail, _ = _run_pytest_with_timeout(scratch, fallback_tests, timeout_s * 2, fail_fast=False)
+            b_rc, b_p, b_f, b_e, b_tail, _ = _run_pytest_with_timeout(
+                scratch,
+                fallback_tests,
+                timeout_s * 2,
+                fail_fast=False,
+                durations=durations,
+                max_output_bytes=max_output_bytes,
+            )
             base_ok = b_rc == 0 and b_p > 0 and b_f == 0 and b_e == 0
+            if base_ok and stage_a_for_fallback:
+                collected_nodeids = _prewarm_collected_nodeids(scratch, fallback_tests, timeout_s)
         if baseline_cache is not None:
             baseline_cache[fallback_tests] = (base_ok, b_rc, b_tail)
+        if collect_cache is not None and stage_a_for_fallback:
+            collect_cache[fallback_tests] = collected_nodeids
 
     if not base_ok:
         inv_rows = [
@@ -916,35 +1365,55 @@ def run_module_sweep(
             "invalid": len(muts),
             "baseline_rc": b_rc,
             "baseline_detail": b_tail,
+            "elapsed_s": round(time.perf_counter() - t_mod_start, 3),
+            "sec_per_mutant": 0.0,
+            "stage_a_kills": 0,
+            "stage_b_escalations": 0,
         }, inv_rows, [], skipped
 
+    if stage_a_for_fallback and collected_nodeids:
+        stage_a_for_fallback = tuple(
+            t for t in stage_a_for_fallback if "::" not in t or t in collected_nodeids
+        )
+
     mod_cov = cov_map.get(rel) if cov_map else None
-    work_items: List[Tuple[AstMutant, Tuple[str, ...]]] = []
+    work_items: List[Tuple[AstMutant, Tuple[str, ...], Tuple[str, ...]]] = []
     for m in muts:
         if mod_cov is not None:
+            # Never prune cov_map nodeids against fallback_tests collection:
+            # dynamically-dispatching test files appear in cov_map but not in AST-import fallback_tests.
             line_tests = tuple(mod_cov.get(str(m.line), ()))
             if not line_tests and fallback_for_uncovered:
-                line_tests = fallback_tests
-            work_items.append((m, line_tests))
+                work_items.append((m, fallback_tests, stage_a_for_fallback))
+            else:
+                work_items.append((m, line_tests, ()))
         else:
-            work_items.append((m, fallback_tests))
+            work_items.append((m, fallback_tests, stage_a_for_fallback))
 
     killed = survived = uncovered = timeouts = invalid = 0
+    stage_a_kills = stage_b_escalations = 0
     result_rows: List[Dict[str, Any]] = []
     survivor_rows: List[Dict[str, Any]] = []
-    if workers <= 1 or len(work_items) <= 4:
-        all_res = _worker_run_chunk((rel, work_items, timeout_s))
+    if resolved_workers <= 1 or len(work_items) <= 4:
+        all_res = _worker_run_chunk((rel, work_items, timeout_s, durations, max_output_bytes))
     else:
-        n_workers = min(workers, len(work_items))
-        chunks: List[List[Tuple[AstMutant, Tuple[str, ...]]]] = [[] for _ in range(n_workers)]
+        n_workers = min(resolved_workers, len(work_items))
+        chunks: List[List[Tuple[AstMutant, Tuple[str, ...], Tuple[str, ...]]]] = [[] for _ in range(n_workers)]
         for i, item in enumerate(work_items):
             chunks[i % n_workers].append(item)
         all_res = []
         with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers) as pool:
-            for part in pool.map(_worker_run_chunk, [(rel, c, timeout_s) for c in chunks if c]):
+            for part in pool.map(
+                _worker_run_chunk,
+                [(rel, c, timeout_s, durations, max_output_bytes) for c in chunks if c],
+            ):
                 all_res.extend(part)
 
     for m, status, rc, p, f, e, tail, killing_test in all_res:
+        if tail.startswith("[stage-a]"):
+            stage_a_kills += 1
+        elif tail.startswith("[stage-b]"):
+            stage_b_escalations += 1
         result_rows.append(
             {
                 "mutant_id": m.mutant_id,
@@ -986,6 +1455,8 @@ def run_module_sweep(
         else:
             invalid += 1
 
+    elapsed_s = time.perf_counter() - t_mod_start
+    sec_per_mutant = elapsed_s / len(muts) if muts else 0.0
     return {
         "module": rel,
         "tests": len(fallback_tests),
@@ -996,6 +1467,10 @@ def run_module_sweep(
         "timeouts": timeouts,
         "invalid": invalid,
         "baseline_rc": b_rc,
+        "elapsed_s": round(elapsed_s, 3),
+        "sec_per_mutant": round(sec_per_mutant, 4),
+        "stage_a_kills": stage_a_kills,
+        "stage_b_escalations": stage_b_escalations,
     }, result_rows, survivor_rows, skipped
 
 
@@ -1005,25 +1480,443 @@ def _shard_modules_lpt(
     shard_count: int,
     *,
     skip_prose: bool = True,
+    cost_map: Optional[Dict[str, float]] = None,
 ) -> List[pathlib.Path]:
-    """Deterministically assign modules to shards via LPT greedy bin-packing on mutant count."""
+    """Deterministically assign modules to shards via LPT greedy bin-packing on mutant count or cost."""
     if not (0 <= shard_index < shard_count):
         raise ValueError(f"shard-index {shard_index} out of range [0, {shard_count})")
-    weighted: List[Tuple[int, str, pathlib.Path]] = []
-    for mod in modules:
-        rel = mod.relative_to(REPO_ROOT).as_posix()
-        muts, _ = generate_mutants_for_file(rel, mod.read_text(encoding="utf-8"), skip_prose=skip_prose)
-        weighted.append((len(muts), rel, mod))
-    weighted.sort(key=lambda x: (-x[0], x[1]))
-    loads = [0] * shard_count
-    buckets: List[List[pathlib.Path]] = [[] for _ in range(shard_count)]
-    for count, _rel, mod in weighted:
-        idx = min(range(shard_count), key=lambda i: (loads[i], i))
-        buckets[idx].append(mod)
-        loads[idx] += count
-    chosen = sorted(buckets[shard_index], key=lambda p: p.relative_to(REPO_ROOT).as_posix())
-    print(f"SHARD={shard_index}/{shard_count} modules={len(chosen)} est_mutants={loads[shard_index]}")
+    default_cost = statistics.median(cost_map.values()) if cost_map else 1.0
+    plan = _plan_balanced_shards(
+        modules, shard_count, skip_prose=skip_prose, cost_map=cost_map, default_cost=default_cost
+    )
+    _idx, load, mcnt, chosen_rels = plan[shard_index]
+    by_rel = {m.relative_to(REPO_ROOT).as_posix(): m for m in modules}
+    chosen = [by_rel[r] for r in chosen_rels]
+    print(
+        f"SHARD={shard_index}/{shard_count} modules={len(chosen)} est_mutants={mcnt} "
+        f"est_load={load:.1f} cost_weighted={bool(cost_map)}"
+    )
     return chosen
+
+
+def _changed_src_since(base_commit: str = BASE_SWEEP_COMMIT) -> Set[str]:
+    """Return src/ paths changed between base_commit and HEAD via git diff; fail loudly on git error."""
+    proc = subprocess.run(
+        ["git", "diff", "--name-only", f"{base_commit}..HEAD", "--", "src/"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout or "").strip()
+        raise RuntimeError(
+            f"git diff --name-only {base_commit}..HEAD -- src/ failed (rc={proc.returncode}): {err}"
+        )
+    return {ln.strip().replace("\\", "/") for ln in proc.stdout.splitlines() if ln.strip()}
+
+
+def _last_commit_for(rel_path: str) -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "log", "-n", "1", "--format=%h %s", "--", rel_path],
+            cwd=str(REPO_ROOT),
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:
+        return "unknown"
+
+
+def validate_v1_sample(
+    results_csv: pathlib.Path,
+    *,
+    seed: int = 20261222,
+    cov_map_path: Optional[pathlib.Path] = None,
+    durations_path: Optional[pathlib.Path] = None,
+    prior_results_path: Optional[pathlib.Path] = None,
+    workers: int = 0,
+    timeout_s: int = 90,
+    max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
+    stage_a_top_k: int = DEFAULT_STAGE_A_TOP_K,
+    out_csv: str = "",
+) -> int:
+    """V1 validation: deterministically sample 300 eligible mutants and compare verdicts."""
+    t_start = time.perf_counter()
+    rows = list(csv.DictReader(results_csv.open(encoding="utf-8")))
+    changed_src = _changed_src_since(BASE_SWEEP_COMMIT)
+    b1_set = set(B1_MODULES)
+    all_mods = {r["module"] for r in rows}
+    eligible_mods = b1_set | (all_mods - changed_src)
+    print(f"V1_SEED={seed}")
+    print(f"V1_BASE_SWEEP_COMMIT={BASE_SWEEP_COMMIT}")
+    print(f"V1_CHANGED_SRC_SINCE_BASE={sorted(changed_src)}")
+    print(f"V1_ELIGIBLE_MODULES={len(eligible_mods)}/{len(all_mods)} (B1={len(b1_set)}, unchanged_non_B1={len(eligible_mods - b1_set)})")
+
+    cov_map = json.loads(cov_map_path.read_text(encoding="utf-8")) if (cov_map_path and cov_map_path.is_file()) else None
+    durations = _load_test_durations(durations_path) if durations_path else {}
+
+    # Cache AST-generated mutants per eligible module and ensure 1:1 row identity
+    mod_muts_cache: Dict[str, Dict[str, AstMutant]] = {}
+    valid_rows: List[Dict[str, str]] = []
+    skipped_stale = 0
+    for r in rows:
+        rel = r["module"]
+        if rel not in eligible_mods:
+            continue
+        if rel not in mod_muts_cache:
+            mp = REPO_ROOT / rel
+            if not mp.is_file():
+                mod_muts_cache[rel] = {}
+            else:
+                muts, _ = generate_mutants_for_file(rel, mp.read_text(encoding="utf-8"), skip_prose=True)
+                mod_muts_cache[rel] = {m.mutant_id: m for m in muts}
+        m = mod_muts_cache[rel].get(r["mutant_id"])
+        if m is None or str(m.line) != str(r["line"]) or m.operator != r["operator"]:
+            skipped_stale += 1
+            continue
+        valid_rows.append(r)
+    print(f"V1_MATCHING_ELIGIBLE_ROWS={len(valid_rows)} skipped_stale_mismatch={skipped_stale}")
+
+    def _is_import_time(r: Dict[str, str]) -> bool:
+        if r["module"] in IMPORT_TIME_PRIORITY_MODULES:
+            return True
+        if cov_map is not None:
+            return not cov_map.get(r["module"], {}).get(str(r["line"]), ())
+        return False
+
+    buckets: Dict[str, List[Dict[str, str]]] = {
+        "IMPORT_TIME": [],
+        "KILLED": [],
+        "SURVIVED": [],
+        "UNCOVERED": [],
+        "TIMEOUT": [],
+    }
+    for r in valid_rows:
+        st = r["status"]
+        if _is_import_time(r) and st != "UNCOVERED" and st != "TIMEOUT":
+            buckets["IMPORT_TIME"].append(r)
+        elif st in ("KILLED", "SURVIVED", "UNCOVERED", "TIMEOUT"):
+            buckets[st].append(r)
+
+    targets_quota = {
+        "KILLED": 100,
+        "SURVIVED": 100,
+        "UNCOVERED": 50,
+        "TIMEOUT": 25,
+        "IMPORT_TIME": 25,
+    }
+    rng = random.Random(seed)
+    sampled: List[Tuple[str, Dict[str, str]]] = []
+    for cat in ("KILLED", "SURVIVED", "UNCOVERED", "TIMEOUT", "IMPORT_TIME"):
+        pool = sorted(buckets[cat], key=lambda x: x["mutant_id"])
+        q = min(targets_quota[cat], len(pool))
+        chosen = rng.sample(pool, q)
+        print(f"V1_BUCKET {cat:<12} available={len(pool):>5} sampled={q:>3}")
+        for r in chosen:
+            sampled.append((cat, r))
+
+    # Group by module and run through run_module_sweep with the exact new tool pipeline
+    by_mod: Dict[str, List[Tuple[str, Dict[str, str]]]] = collections.defaultdict(list)
+    for cat, r in sampled:
+        by_mod[r["module"]].append((cat, r))
+
+    reexports, mod_imports = _build_import_graph(REPO_ROOT)
+    baseline_cache: Dict[Tuple[str, ...], Tuple[bool, int, str]] = {}
+    collect_cache: Dict[Tuple[str, ...], Optional[Set[str]]] = {}
+    actual_map: Dict[str, Dict[str, Any]] = {}
+    for rel in sorted(by_mod.keys()):
+        items = by_mod[rel]
+        normal_ids = {r["mutant_id"] for cat, r in items if cat != "IMPORT_TIME"}
+        imp_ids = {r["mutant_id"] for cat, r in items if cat == "IMPORT_TIME"}
+        if normal_ids:
+            _, res_rows, _, _ = run_module_sweep(
+                REPO_ROOT / rel,
+                workers=workers,
+                timeout_s=timeout_s,
+                skip_prose=True,
+                reexports=reexports,
+                mod_imports=mod_imports,
+                cov_map=cov_map,
+                baseline_cache=baseline_cache,
+                collect_cache=collect_cache,
+                only_ids=normal_ids,
+                fallback_for_uncovered=False,
+                durations=durations,
+                prior_results_csv=prior_results_path,
+                stage_a_top_k=stage_a_top_k,
+                max_output_bytes=max_output_bytes,
+            )
+            for rr in res_rows:
+                actual_map[rr["mutant_id"]] = rr
+        if imp_ids:
+            _, res_rows, _, _ = run_module_sweep(
+                REPO_ROOT / rel,
+                workers=workers,
+                timeout_s=timeout_s,
+                skip_prose=True,
+                reexports=reexports,
+                mod_imports=mod_imports,
+                cov_map=cov_map,
+                baseline_cache=baseline_cache,
+                collect_cache=collect_cache,
+                only_ids=imp_ids,
+                fallback_for_uncovered=True,
+                durations=durations,
+                prior_results_csv=prior_results_path,
+                stage_a_top_k=stage_a_top_k,
+                max_output_bytes=max_output_bytes,
+            )
+            for rr in res_rows:
+                actual_map[rr["mutant_id"]] = rr
+
+    cat_stats: Dict[str, Dict[str, int]] = {
+        c: {"total": 0, "match": 0, "diff": 0}
+        for c in ("KILLED", "SURVIVED", "UNCOVERED", "TIMEOUT", "IMPORT_TIME")
+    }
+    diffs: List[Dict[str, str]] = []
+    out_rows: List[Dict[str, str]] = []
+    for cat, r in sampled:
+        mid = r["mutant_id"]
+        old_st = r["status"]
+        rr = actual_map.get(mid, {})
+        new_st = rr.get("status", "MISSING")
+        new_kt = rr.get("killing_test", "")
+        matched = old_st == new_st
+        cat_stats[cat]["total"] += 1
+        if matched:
+            cat_stats[cat]["match"] += 1
+        else:
+            cat_stats[cat]["diff"] += 1
+            cause = _last_commit_for(r["module"])
+            diffs.append(
+                {
+                    "category": cat,
+                    "mutant_id": mid,
+                    "module": r["module"],
+                    "line": str(r["line"]),
+                    "old_status": old_st,
+                    "new_status": new_st,
+                    "old_killing_test": r.get("killing_test", ""),
+                    "new_killing_test": new_kt,
+                    "module_last_commit": cause,
+                }
+            )
+        out_rows.append(
+            {
+                "category": cat,
+                "mutant_id": mid,
+                "module": r["module"],
+                "line": str(r["line"]),
+                "old_status": old_st,
+                "new_status": new_st,
+                "match": "YES" if matched else "NO",
+                "new_killing_test": new_kt,
+            }
+        )
+
+    print(f"{'CATEGORY':<12} | {'SAMPLED':>7} | {'MATCH':>7} | {'DIFF':>7}")
+    print("-" * 42)
+    tot_s = tot_m = tot_d = 0
+    for cat in ("KILLED", "SURVIVED", "UNCOVERED", "TIMEOUT", "IMPORT_TIME"):
+        st = cat_stats[cat]
+        tot_s += st["total"]
+        tot_m += st["match"]
+        tot_d += st["diff"]
+        print(f"{cat:<12} | {st['total']:>7} | {st['match']:>7} | {st['diff']:>7}")
+    print("-" * 42)
+    print(f"{'TOTAL':<12} | {tot_s:>7} | {tot_m:>7} | {tot_d:>7}")
+    print(f"V1_ELAPSED_S={time.perf_counter() - t_start:.1f}")
+    if diffs:
+        print("V1_DIFFERENCES:")
+        for d in diffs:
+            print(
+                f"  DIFF [{d['category']}] {d['mutant_id']} {d['module']}:{d['line']} "
+                f"old={d['old_status']} new={d['new_status']} "
+                f"old_kt={d['old_killing_test']} new_kt={d['new_killing_test']} "
+                f"last_commit={d['module_last_commit']}"
+            )
+    else:
+        print("V1_DIFFERENCES: NONE")
+
+    if out_csv:
+        op = pathlib.Path(out_csv)
+        op.parent.mkdir(parents=True, exist_ok=True)
+        with op.open("w", encoding="utf-8", newline="\n") as fh:
+            w = csv.DictWriter(
+                fh,
+                fieldnames=["category", "mutant_id", "module", "line", "old_status", "new_status", "match", "new_killing_test"],
+                lineterminator="\n",
+            )
+            w.writeheader()
+            w.writerows(out_rows)
+    return 0 if tot_d == 0 else 1
+
+
+def validate_v1b_sample(
+    results_csv: pathlib.Path,
+    *,
+    seed: int = 20261222,
+    sample_size: int = 100,
+    cov_map_path: Optional[pathlib.Path] = None,
+    durations_path: Optional[pathlib.Path] = None,
+    prior_results_path: Optional[pathlib.Path] = None,
+    workers: int = 0,
+    timeout_s: int = 90,
+    max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
+    stage_a_top_k: int = DEFAULT_STAGE_A_TOP_K,
+    out_csv: str = "",
+) -> int:
+    """V1b validation: sample 100 eligible KILLED rows whose killing_test file is outside fallback_tests."""
+    t_start = time.perf_counter()
+    rows = list(csv.DictReader(results_csv.open(encoding="utf-8")))
+    changed_src = _changed_src_since(BASE_SWEEP_COMMIT)
+    b1_set = set(B1_MODULES)
+    all_mods = {r["module"] for r in rows}
+    eligible_mods = b1_set | (all_mods - changed_src)
+    print(f"V1B_SEED={seed}")
+    print(f"V1B_BASE_SWEEP_COMMIT={BASE_SWEEP_COMMIT}")
+    print(f"V1B_CHANGED_SRC_SINCE_BASE={sorted(changed_src)}")
+    print(f"V1B_ELIGIBLE_MODULES={len(eligible_mods)}/{len(all_mods)} (B1={len(b1_set)}, unchanged_non_B1={len(eligible_mods - b1_set)})")
+
+    cov_map = json.loads(cov_map_path.read_text(encoding="utf-8")) if (cov_map_path and cov_map_path.is_file()) else None
+    durations = _load_test_durations(durations_path) if durations_path else {}
+    reexports, mod_imports = _build_import_graph(REPO_ROOT)
+
+    fallback_cache: Dict[str, Set[str]] = {}
+    mod_muts_cache: Dict[str, Dict[str, AstMutant]] = {}
+    pool: List[Dict[str, str]] = []
+    skipped_stale = 0
+    for r in rows:
+        rel = r["module"]
+        if rel not in eligible_mods:
+            continue
+        if r["status"] != "KILLED":
+            continue
+        kt = (r.get("killing_test") or "").strip()
+        if not kt:
+            continue
+        if rel not in mod_muts_cache:
+            mp = REPO_ROOT / rel
+            if not mp.is_file():
+                mod_muts_cache[rel] = {}
+            else:
+                muts, _ = generate_mutants_for_file(rel, mp.read_text(encoding="utf-8"), skip_prose=True)
+                mod_muts_cache[rel] = {m.mutant_id: m for m in muts}
+        m = mod_muts_cache[rel].get(r["mutant_id"])
+        if m is None or str(m.line) != str(r["line"]) or m.operator != r["operator"]:
+            skipped_stale += 1
+            continue
+        if rel not in fallback_cache:
+            mod_dotted = ".".join((REPO_ROOT / rel).relative_to(REPO_ROOT / "src").with_suffix("").parts)
+            fallback_cache[rel] = set(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
+        if kt.split("::", 1)[0] not in fallback_cache[rel]:
+            pool.append(r)
+
+    pool.sort(key=lambda x: x["mutant_id"])
+    rng = random.Random(seed)
+    q = min(sample_size, len(pool))
+    sampled = rng.sample(pool, q)
+    print(f"V1B_SKIPPED_STALE_MISMATCH={skipped_stale}")
+    print(f"V1B_BUCKET NON_FALLBACK_KILLED available={len(pool):>5} sampled={q:>3}")
+
+    by_mod: Dict[str, List[Dict[str, str]]] = collections.defaultdict(list)
+    for r in sampled:
+        by_mod[r["module"]].append(r)
+
+    baseline_cache: Dict[Tuple[str, ...], Tuple[bool, int, str]] = {}
+    collect_cache: Dict[Tuple[str, ...], Optional[Set[str]]] = {}
+    actual_map: Dict[str, Dict[str, Any]] = {}
+    for rel in sorted(by_mod.keys()):
+        ids = {r["mutant_id"] for r in by_mod[rel]}
+        _, res_rows, _, _ = run_module_sweep(
+            REPO_ROOT / rel,
+            workers=workers,
+            timeout_s=timeout_s,
+            skip_prose=True,
+            reexports=reexports,
+            mod_imports=mod_imports,
+            cov_map=cov_map,
+            baseline_cache=baseline_cache,
+            collect_cache=collect_cache,
+            only_ids=ids,
+            fallback_for_uncovered=False,
+            durations=durations,
+            prior_results_csv=prior_results_path,
+            stage_a_top_k=stage_a_top_k,
+            max_output_bytes=max_output_bytes,
+        )
+        for rr in res_rows:
+            actual_map[rr["mutant_id"]] = rr
+
+    matched_cnt = diff_cnt = 0
+    diffs: List[Dict[str, str]] = []
+    out_rows: List[Dict[str, str]] = []
+    for r in sampled:
+        mid = r["mutant_id"]
+        old_st = r["status"]
+        rr = actual_map.get(mid, {})
+        new_st = rr.get("status", "MISSING")
+        new_kt = rr.get("killing_test", "")
+        matched = old_st == new_st
+        if matched:
+            matched_cnt += 1
+        else:
+            diff_cnt += 1
+            diffs.append(
+                {
+                    "mutant_id": mid,
+                    "module": r["module"],
+                    "line": str(r["line"]),
+                    "old_status": old_st,
+                    "new_status": new_st,
+                    "old_killing_test": r.get("killing_test", ""),
+                    "new_killing_test": new_kt,
+                    "module_last_commit": _last_commit_for(r["module"]),
+                }
+            )
+        out_rows.append(
+            {
+                "category": "NON_FALLBACK_KILLED",
+                "mutant_id": mid,
+                "module": r["module"],
+                "line": str(r["line"]),
+                "old_status": old_st,
+                "new_status": new_st,
+                "match": "YES" if matched else "NO",
+                "old_killing_test": r.get("killing_test", ""),
+                "new_killing_test": new_kt,
+            }
+        )
+
+    print(f"{'CATEGORY':<20} | {'SAMPLED':>7} | {'MATCH':>7} | {'DIFF':>7}")
+    print("-" * 50)
+    print(f"{'NON_FALLBACK_KILLED':<20} | {q:>7} | {matched_cnt:>7} | {diff_cnt:>7}")
+    print("-" * 50)
+    print(f"V1B_ELAPSED_S={time.perf_counter() - t_start:.1f}")
+    if diffs:
+        print("V1B_DIFFERENCES:")
+        for d in diffs:
+            print(
+                f"  DIFF [NON_FALLBACK_KILLED] {d['mutant_id']} {d['module']}:{d['line']} "
+                f"old={d['old_status']} new={d['new_status']} "
+                f"old_kt={d['old_killing_test']} new_kt={d['new_killing_test']} "
+                f"last_commit={d['module_last_commit']}"
+            )
+    else:
+        print("V1B_DIFFERENCES: NONE")
+
+    if out_csv:
+        op = pathlib.Path(out_csv)
+        op.parent.mkdir(parents=True, exist_ok=True)
+        with op.open("w", encoding="utf-8", newline="\n") as fh:
+            w = csv.DictWriter(
+                fh,
+                fieldnames=["category", "mutant_id", "module", "line", "old_status", "new_status", "match", "old_killing_test", "new_killing_test"],
+                lineterminator="\n",
+            )
+            w.writeheader()
+            w.writerows(out_rows)
+    return 0 if diff_cnt == 0 else 1
 
 
 def verify_results_csv(
@@ -1102,14 +1995,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--no-baseline", action="store_true", help="With --estimate, skip running pytest baselines")
     parser.add_argument("--build-cov-map", default="", help="Build line->test coverage map JSON and exit")
     parser.add_argument("--cov-file", default="", help="Existing .coverage file for --build-cov-map")
+    parser.add_argument("--junit-xml", default="", help="Optional JUnit XML for --build-cov-map to emit durations.json")
+    parser.add_argument("--durations-out", default="", help="Optional output path for durations.json during --build-cov-map")
     parser.add_argument("--cov-map", default="", help="Line->test coverage map JSON for per-line test selection")
+    parser.add_argument("--durations", default="", help="Optional test durations file (JSON or JUnit XML) for fastest-first ordering")
+    parser.add_argument("--prior-results", default="", help="Optional prior MUTATION-SWEEP-RESULTS.csv for Stage A import-time ranking")
+    parser.add_argument("--stage-a-top-k", type=int, default=DEFAULT_STAGE_A_TOP_K, help="Max tests in Stage A ranked set (0 disables Stage A)")
+    parser.add_argument("--max-output-bytes", type=int, default=DEFAULT_MAX_OUTPUT_BYTES, help="Per-mutant stdout+stderr byte cap (head+tail)")
+    parser.add_argument("--cost-map", default="", help="Optional JSON map {module_rel: avg_sec_per_mutant} for cost-balanced sharding")
+    parser.add_argument("--plan-shards", type=int, default=0, help="With --estimate, print deterministic balanced shard plan for N shards")
+    parser.add_argument("--validate-v1", default="", help="Run V1 300-mutant verdict-identity validation against a results CSV")
+    parser.add_argument("--validate-v1b", default="", help="Run V1b 100-mutant validation on KILLED rows whose killing_test file is outside fallback_tests")
     parser.add_argument("--no-skip-prose", action="store_true", help="Disable free-text prose str_empty narrowing")
     parser.add_argument("--module", action="append", default=[], help="Relative module path(s) to sweep")
     parser.add_argument("--shard-index", type=int, default=-1, help="0-based shard index for parallel CI sweeps")
     parser.add_argument("--shard-count", type=int, default=1, help="Total shard count for parallel CI sweeps")
     parser.add_argument("--mutant-shard-index", type=int, default=-1, help="0-based per-mutant shard index (within selected modules)")
     parser.add_argument("--mutant-shard-count", type=int, default=1, help="Total per-mutant shard count")
-    parser.add_argument("--workers", type=int, default=8, help="Parallel worker scratch processes")
+    parser.add_argument("--workers", type=int, default=0, help="Parallel worker scratch processes (0 = available vCPU count)")
     parser.add_argument("--timeout", type=int, default=60, help="Per-mutant pytest timeout seconds")
     parser.add_argument("--csv", default="", help="Optional CSV path to write summary results")
     parser.add_argument("--results-csv", default="", help="Optional CSV path to write per-mutant results")
@@ -1118,11 +2021,40 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--verify-results", default="", help="Verify a committed MUTATION-SWEEP-RESULTS.csv sample")
     parser.add_argument("--equivalents-csv", default="", help="Optional MUTATION-EQUIVALENTS.csv for --verify-results")
     parser.add_argument("--sample-size", type=int, default=100, help="Sample size for --verify-results")
-    parser.add_argument("--seed", type=int, default=20261219, help="Random seed for --verify-results")
+    parser.add_argument("--seed", type=int, default=20261219, help="Random seed for --verify-results / --validate-v1")
     parser.add_argument("--only-ids-file", default="", help="Optional newline-separated mutant_id filter file")
     parser.add_argument("--use-import-fallback", action="store_true", help="Ignore --cov-map and use AST import test selection")
     parser.add_argument("--fallback-for-uncovered", action="store_true", help="Use AST import fallback tests for lines with 0 dynamic cov_map hits (e.g. import-time constants)")
     args = parser.parse_args(argv)
+
+    if args.validate_v1:
+        return validate_v1_sample(
+            pathlib.Path(args.validate_v1),
+            seed=args.seed,
+            cov_map_path=pathlib.Path(args.cov_map) if args.cov_map else None,
+            durations_path=pathlib.Path(args.durations) if args.durations else None,
+            prior_results_path=pathlib.Path(args.prior_results) if args.prior_results else None,
+            workers=args.workers,
+            timeout_s=args.timeout,
+            max_output_bytes=args.max_output_bytes,
+            stage_a_top_k=args.stage_a_top_k,
+            out_csv=args.results_csv,
+        )
+
+    if args.validate_v1b:
+        return validate_v1b_sample(
+            pathlib.Path(args.validate_v1b),
+            seed=args.seed,
+            sample_size=args.sample_size,
+            cov_map_path=pathlib.Path(args.cov_map) if args.cov_map else None,
+            durations_path=pathlib.Path(args.durations) if args.durations else None,
+            prior_results_path=pathlib.Path(args.prior_results) if args.prior_results else None,
+            workers=args.workers,
+            timeout_s=args.timeout,
+            max_output_bytes=args.max_output_bytes,
+            stage_a_top_k=args.stage_a_top_k,
+            out_csv=args.results_csv,
+        )
 
     if args.verify_results:
         return verify_results_csv(
@@ -1155,12 +2087,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             pathlib.Path(args.build_cov_map),
             mods,
             cov_file_in=pathlib.Path(args.cov_file) if args.cov_file else None,
+            junit_xml_in=pathlib.Path(args.junit_xml) if args.junit_xml else None,
+            durations_out=pathlib.Path(args.durations_out) if args.durations_out else None,
         )
 
     skip_prose = not args.no_skip_prose
+    cost_map = _load_cost_map(pathlib.Path(args.cost_map)) if args.cost_map else {}
 
     if args.shard_index >= 0:
-        mods = _shard_modules_lpt(mods, args.shard_index, args.shard_count, skip_prose=skip_prose)
+        mods = _shard_modules_lpt(
+            mods, args.shard_index, args.shard_count, skip_prose=skip_prose, cost_map=cost_map
+        )
 
     if args.estimate:
         return estimate_sweep(
@@ -1169,7 +2106,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             timeout_s=max(args.timeout, 120),
             run_baselines=not args.no_baseline,
             skipped_csv=args.skipped_csv,
+            cost_map=cost_map,
+            plan_shards=args.plan_shards,
         )
+
+    durations = _load_test_durations(pathlib.Path(args.durations)) if args.durations else {}
+    prior_results_csv = pathlib.Path(args.prior_results) if args.prior_results else None
+    resolved_workers = _resolve_workers(args.workers)
 
     cov_map: Optional[Dict[str, Dict[str, List[str]]]] = None
     if args.cov_map and not args.use_import_fallback:
@@ -1202,9 +2145,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print(f"PROSE_SKIP_RULE={PROSE_SKIP_RULE}")
     print(f"TOOL_SHA256={tool_sha}")
     print(f"COMMAND={cmd_str}")
+    print(
+        f"CONFIG | workers={resolved_workers} (arg={args.workers}) | timeout_s={args.timeout} | "
+        f"max_output_bytes={args.max_output_bytes} | durations_entries={len(durations)} | "
+        f"stage_a_top_k={args.stage_a_top_k} | prior_results={bool(prior_results_csv)}"
+    )
 
+    t_sweep_start = time.perf_counter()
     reexports, mod_imports = _build_import_graph(REPO_ROOT)
     baseline_cache: Dict[Tuple[str, ...], Tuple[bool, int, str]] = {}
+    collect_cache: Dict[Tuple[str, ...], Optional[Set[str]]] = {}
     summaries: List[Dict[str, Any]] = []
     all_results: List[Dict[str, Any]] = []
     all_survivors: List[Dict[str, Any]] = []
@@ -1214,15 +2164,20 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for mod in mods:
         summary, mod_results, survs, skipped = run_module_sweep(
             mod,
-            workers=args.workers,
+            workers=resolved_workers,
             timeout_s=args.timeout,
             skip_prose=skip_prose,
             reexports=reexports,
             mod_imports=mod_imports,
             cov_map=cov_map,
             baseline_cache=baseline_cache,
+            collect_cache=collect_cache,
             only_ids=only_ids,
             fallback_for_uncovered=args.fallback_for_uncovered,
+            durations=durations,
+            prior_results_csv=prior_results_csv,
+            stage_a_top_k=args.stage_a_top_k,
+            max_output_bytes=args.max_output_bytes,
         )
         summaries.append(summary)
         all_results.extend(mod_results)
@@ -1233,7 +2188,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(
             f"{summary['module']:<55} | total={summary['total']:>4} | killed={summary['killed']:>4} | "
             f"survived={summary['survived']:>4} (uncov={summary['uncovered']:>3}) | "
-            f"timeouts={summary['timeouts']:>3} | invalid={summary['invalid']:>3} | base_rc={summary['baseline_rc']}"
+            f"timeouts={summary['timeouts']:>3} | invalid={summary['invalid']:>3} | base_rc={summary['baseline_rc']} | "
+            f"elapsed_s={summary['elapsed_s']:.1f} | s/mut={summary['sec_per_mutant']:.3f} | "
+            f"sa_kill={summary['stage_a_kills']} sb_esc={summary['stage_b_escalations']}"
         )
         if summary.get("baseline_detail"):
             print(f"  BASELINE_FAIL_DETAIL: {summary['baseline_detail']}")
@@ -1244,6 +2201,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     unc = sum(s["uncovered"] for s in summaries)
     tmo = sum(s["timeouts"] for s in summaries)
     inv = sum(s["invalid"] for s in summaries)
+    sa_k = sum(s["stage_a_kills"] for s in summaries)
+    sb_e = sum(s["stage_b_escalations"] for s in summaries)
+    total_elapsed = time.perf_counter() - t_sweep_start
+    total_spm = total_elapsed / tot if tot else 0.0
     skip_sum = sum(skip_cats.values())
     print(
         f"SKIPPED_PROSE | total={skip_sum} | docstring={skip_cats['docstring']} | "
@@ -1251,7 +2212,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     print(
         f"TOTAL | modules={len(summaries)} | total={tot} | killed={kil} | survived={sur} "
-        f"(uncovered={unc}) | timeouts={tmo} | invalid={inv}"
+        f"(uncovered={unc}) | timeouts={tmo} | invalid={inv} | "
+        f"elapsed_s={total_elapsed:.1f} | s/mut={total_spm:.3f} | "
+        f"stage_a_kills={sa_k} | stage_b_escalations={sb_e}"
     )
 
     if args.results_csv:
