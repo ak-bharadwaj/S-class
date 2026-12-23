@@ -571,9 +571,14 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
     # Classify with target_schema=None (kills M0958) & partial INCONCLUSIVE (kills M0993, M0994, M0997, M1012, M1013, M1016)
     assert pe.PredicateEvaluator.classify(None, "TRUE").classification == pe.Classification.TAUTOLOGY
     assert pe.PredicateEvaluator.classify(None, "x == 1", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
-    # Force one INCONCLUSIVE and one UNSAT (budget=0 prunes CmpLiteral contradiction to UNSAT in 0 evals; kills M0993/994/997 and M1012/1013/1016)
+    # Force one INCONCLUSIVE and one UNSAT/SAT (kills M0993/994/997 and M1012/1013/1016)
     assert pe.PredicateEvaluator.classify(None, "x == 1 AND x == 2", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
     assert pe.PredicateEvaluator.classify("x == 1 AND x == 2", "TRUE", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
+    assert pe.PredicateEvaluator.classify(
+        "x == 1 AND y == 2", "x == y",
+        {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [1, 2]}},
+        budget=1,
+    ).classification == pe.Classification.UNCLASSIFIED
     assert pe.PredicateEvaluator.classify(None, "x == 1", s_int).classification == pe.Classification.UNCLASSIFIED
 
     # Old vs New: EQUIVALENT, TIGHTENING, WEAKENING, INCONCLUSIVE + exact queries
