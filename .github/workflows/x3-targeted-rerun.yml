@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       batch:
-        description: "Targeted sweep batch (legacy, b1, b1_zdg_ref, or x3t_verify)"
+        description: "Targeted sweep batch (legacy, b1, b1_zdg_ref, x3t_verify, s3_estimate, s3, s3_timeouts, or s3_verify)"
         required: false
         default: "legacy"
         type: choice
@@ -13,10 +13,29 @@ on:
           - b1
           - b1_zdg_ref
           - x3t_verify
+          - s3_estimate
+          - s3
+          - s3_timeouts
+          - s3_verify
       only_shard:
         description: "Optional single matrix group/shard to re-run independently (blank = all)"
         required: false
         default: ""
+        type: string
+      workers:
+        description: "Worker override for s3/s3_timeouts (0 = auto vCPU)"
+        required: false
+        default: "0"
+        type: string
+      timeout_s:
+        description: "Per-mutant timeout seconds for s3/s3_timeouts (>=120)"
+        required: false
+        default: "180"
+        type: string
+      verify_seed:
+        description: "Random seed for s3_verify"
+        required: false
+        default: "20261223"
         type: string
 
 permissions:
@@ -947,4 +966,416 @@ jobs:
         with:
           name: x3t-v2-${{ matrix.group }}
           path: x3_out/x3t_v2/
+          if-no-files-found: error
+
+  s3-c11-coverage:
+    if: inputs.batch == 's3' || inputs.batch == 's3_estimate' || inputs.batch == 's3_timeouts' || inputs.batch == 's3_verify'
+    name: S3 C11 Branch Coverage, Cov-Map, Durations & Estimate (Py3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps + coverage
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --require-hashes -r requirements-coverage.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run full suite with branch coverage, dynamic contexts & durations
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/s3_c11
+          export COVERAGE_FILE="$PWD/x3_out/s3_c11/.coverage"
+          python -m pytest \
+            --cov=src/sclass \
+            --cov-branch \
+            --cov-context=test \
+            --cov-report=json:x3_out/s3_c11/coverage.json \
+            --cov-report=term-missing \
+            -p no:randomly \
+            --junitxml=x3_out/s3_c11/junit.xml \
+            | tee x3_out/s3_c11/c11_pytest.log
+          python tools/mutation_sweep.py \
+            --build-cov-map x3_out/s3_c11/cov_map.json \
+            --cov-file x3_out/s3_c11/.coverage \
+            --junit-xml x3_out/s3_c11/junit.xml \
+            --durations-out x3_out/s3_c11/durations.json \
+            --module src/sclass/product/predicate_evaluator.py \
+            --module src/sclass/product/trust_model.py \
+            --module src/sclass/qualification/conformance_runner.py \
+            --module src/sclass/product/metrics.py \
+            --module src/sclass/qualification/sandbox_runner.py \
+            --module src/sclass/qualification/facts.py \
+            --module src/sclass/qualification/f10_validation.py \
+            --module src/sclass/qualification/adapter_registry.py \
+            --module src/sclass/qualification/record_generator.py \
+            --module src/sclass/qualification/trust_keys.py \
+            --module src/sclass/qualification/contract_constants.py
+          python tools/c11_coverage_report.py \
+            --coverage-json x3_out/s3_c11/coverage.json \
+            --out-csv x3_out/s3_c11/uncovered_branches.csv \
+            --out-summary x3_out/s3_c11/c11_summary.txt
+      - name: Run live S3 estimate and shard plan
+        if: inputs.batch == 's3_estimate'
+        run: |
+          set -euo pipefail
+          python tools/mutation_sweep.py \
+            --estimate \
+            --plan-shards 12 \
+            --timeout 180 \
+            --module src/sclass/product/predicate_evaluator.py \
+            --module src/sclass/product/trust_model.py \
+            --module src/sclass/qualification/conformance_runner.py \
+            --module src/sclass/product/metrics.py \
+            --module src/sclass/qualification/sandbox_runner.py \
+            --module src/sclass/qualification/facts.py \
+            --module src/sclass/qualification/f10_validation.py \
+            --module src/sclass/qualification/adapter_registry.py \
+            --module src/sclass/qualification/record_generator.py \
+            --module src/sclass/qualification/trust_keys.py \
+            --module src/sclass/qualification/contract_constants.py \
+            2>&1 | tee x3_out/s3_c11/s3_estimate.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s3-c11-coverage
+          path: x3_out/s3_c11/
+          if-no-files-found: error
+
+  s3-c3-sweep:
+    if: inputs.batch == 's3'
+    name: S3 C3 Sweep (${{ matrix.group }})
+    needs: s3-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: predicate_evaluator_s0
+            args: "--module src/sclass/product/predicate_evaluator.py --mutant-shard-index 0 --mutant-shard-count 4 --fallback-for-uncovered"
+          - group: predicate_evaluator_s1
+            args: "--module src/sclass/product/predicate_evaluator.py --mutant-shard-index 1 --mutant-shard-count 4 --fallback-for-uncovered"
+          - group: predicate_evaluator_s2
+            args: "--module src/sclass/product/predicate_evaluator.py --mutant-shard-index 2 --mutant-shard-count 4 --fallback-for-uncovered"
+          - group: predicate_evaluator_s3
+            args: "--module src/sclass/product/predicate_evaluator.py --mutant-shard-index 3 --mutant-shard-count 4 --fallback-for-uncovered"
+          - group: trust_model_s0
+            args: "--module src/sclass/product/trust_model.py --mutant-shard-index 0 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: trust_model_s1
+            args: "--module src/sclass/product/trust_model.py --mutant-shard-index 1 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: conformance_runner_s0
+            args: "--module src/sclass/qualification/conformance_runner.py --mutant-shard-index 0 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: conformance_runner_s1
+            args: "--module src/sclass/qualification/conformance_runner.py --mutant-shard-index 1 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: metrics_s0
+            args: "--module src/sclass/product/metrics.py --mutant-shard-index 0 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: metrics_s1
+            args: "--module src/sclass/product/metrics.py --mutant-shard-index 1 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: sandbox_runner
+            args: "--module src/sclass/qualification/sandbox_runner.py --fallback-for-uncovered"
+          - group: facts
+            args: "--module src/sclass/qualification/facts.py --fallback-for-uncovered"
+          - group: f10_validation
+            args: "--module src/sclass/qualification/f10_validation.py --fallback-for-uncovered"
+          - group: adapter_registry
+            args: "--module src/sclass/qualification/adapter_registry.py --fallback-for-uncovered"
+          - group: record_generator
+            args: "--module src/sclass/qualification/record_generator.py --fallback-for-uncovered"
+          - group: trust_keys
+            args: "--module src/sclass/qualification/trust_keys.py --fallback-for-uncovered"
+          - group: contract_constants
+            args: "--module src/sclass/qualification/contract_constants.py --use-import-fallback"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        with:
+          name: x3-s3-c11-coverage
+          path: x3_in
+      - name: Run S3 C3 sweep (${{ matrix.group }})
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          mkdir -p x3_out/s3_c3
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers "${{ inputs.workers }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            ${{ matrix.args }} \
+            --csv "x3_out/s3_c3/summary_${{ matrix.group }}.csv" \
+            --results-csv "x3_out/s3_c3/results_${{ matrix.group }}.csv" \
+            --survivors-csv "x3_out/s3_c3/survivors_${{ matrix.group }}.csv" \
+            2>&1 | tee "x3_out/s3_c3/${{ matrix.group }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && (inputs.only_shard == '' || inputs.only_shard == matrix.group)
+        with:
+          name: x3-s3-c3-${{ matrix.group }}
+          path: x3_out/s3_c3/
+          if-no-files-found: error
+
+  s3-c3-timeouts:
+    if: inputs.batch == 's3_timeouts'
+    name: S3 C3 Timeout Re-Run
+    needs: s3-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-s3-c11-coverage
+          path: x3_in
+      - name: Run S3 timeout IDs
+        run: |
+          mkdir -p x3_out/s3_tmo
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --only-ids-file product/evidence/s3_timeout_ids.txt \
+            --fallback-for-uncovered \
+            --max-output-bytes 65536 \
+            --workers "${{ inputs.workers }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            --csv x3_out/s3_tmo/summary_timeouts.csv \
+            --results-csv x3_out/s3_tmo/results_timeouts.csv \
+            --survivors-csv x3_out/s3_tmo/survivors_timeouts.csv \
+            2>&1 | tee x3_out/s3_tmo/timeouts.log
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s3-c3-timeouts
+          path: x3_out/s3_tmo/
+          if-no-files-found: error
+
+  s3-verify-results:
+    if: inputs.batch == 's3_verify'
+    name: S3 Verify Results (sample=120, seed=${{ inputs.verify_seed }})
+    needs: s3-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-s3-c11-coverage
+          path: x3_in
+      - name: Filter S3 rows and run --verify-results
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/s3_verify
+          python - <<'PY'
+          import csv
+          s3_mods = {
+              "src/sclass/product/predicate_evaluator.py",
+              "src/sclass/product/trust_model.py",
+              "src/sclass/qualification/conformance_runner.py",
+              "src/sclass/product/metrics.py",
+              "src/sclass/qualification/sandbox_runner.py",
+              "src/sclass/qualification/facts.py",
+              "src/sclass/qualification/f10_validation.py",
+              "src/sclass/qualification/adapter_registry.py",
+              "src/sclass/qualification/record_generator.py",
+              "src/sclass/qualification/trust_keys.py",
+              "src/sclass/qualification/contract_constants.py",
+          }
+          with open("product/MUTATION-SWEEP-RESULTS.csv", encoding="utf-8") as fh:
+              reader = csv.DictReader(fh)
+              fields = reader.fieldnames
+              rows = [r for r in reader if r["module"] in s3_mods]
+          with open("x3_out/s3_verify/s3_results_only.csv", "w", encoding="utf-8", newline="\n") as fh:
+              w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+              w.writeheader()
+              w.writerows(rows)
+          print(f"FILTERED_S3_ROWS={len(rows)}")
+          PY
+          python tools/mutation_sweep.py \
+            --verify-results x3_out/s3_verify/s3_results_only.csv \
+            --equivalents-csv product/MUTATION-EQUIVALENTS.csv \
+            --cov-map x3_in/cov_map.json \
+            --sample-size 120 \
+            --seed "${{ inputs.verify_seed }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            2>&1 | tee x3_out/s3_verify/verify_results.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s3-verify
+          path: x3_out/s3_verify/
           if-no-files-found: error
