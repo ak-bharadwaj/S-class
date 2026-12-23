@@ -19,7 +19,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping, Protocol, Sequence
+from typing import Any, Callable, Mapping, Optional, Protocol, Sequence
 
 # -----------------------------------------------------------------------------
 # Kernel Authority & Frozen Object Integration (Strict - No Any Fallbacks)
@@ -1652,7 +1652,7 @@ def evaluate_predicate_gate(
             if res.state != GateState.SATISFIED:
                 return res
         else:
-            eval_res = evaluate_predicate(item)
+            eval_res = evaluate_predicate_input(item)
             if eval_res.gate_output.state != GateState.SATISFIED:
                 return eval_res.gate_output
 

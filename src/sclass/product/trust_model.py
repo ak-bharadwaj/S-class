@@ -40,6 +40,7 @@ from sclass_semantics_v6_0_1 import (
     EventType,
     canonical_c1,
 )
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.artifacts import (
     ArtifactType,
     c1_canonical_encode,
