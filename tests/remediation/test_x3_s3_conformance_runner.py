@@ -234,10 +234,11 @@ def test_invoke_adapter_process_all_error_branches(monkeypatch: pytest.MonkeyPat
     assert r_ok["status"] == "OK" and r_ok["latency_breach"] is False and r_ok["latency_s"] == 0.25
     r_br = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits={**limits, "latency_soft_s": 0.24}, check_flags=flags)
     assert r_br["status"] == "OK" and r_br["latency_breach"] is True
-    # Missing memory_bytes / tokens with enforce_strict_schema=False defaults to 0
+    # Missing resource_usage subfields default to 0 (even when limit==0 -> kills M0184/M0188/M0192!)
+    zero_limits = {**limits, "cpu_s": 0, "memory_bytes": 0, "tokens": 0}
     min_payload = json.dumps({k: v for k, v in _make_resp(req, resource_usage={"cpu_s": 0.0}).items() if k != "verdict"}) + "\n"
     monkeypatch.setattr(cr.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(["x"], 0, min_payload, ""))
-    r_min = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=limits, check_flags=no_schema_flags)
+    r_min = cr._invoke_adapter_process(["x"], req, resp_validator=resp_val, limits=zero_limits, check_flags=no_schema_flags)
     assert r_min["status"] == "OK" and r_min["verdict"] == "MISSING"
 
     bad_schema = json.dumps({"not_valid": True}) + "\n"
@@ -361,8 +362,24 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     assert r_ok.additional_results["A1_reference_fixture_conformance"] == {"result": "PASS", "fixtures_checked": 2}
     assert r_ok.additional_results["A3_stale_evidence_invalidation_after_adapter_change"] == {"result": "PASS"}
     pb0 = r_ok.provenance_bindings[0]
-    assert set(pb0.keys()) == {"test_label", "adapter_id", "adapter_version", "adapter_digest", "input_digest", "limits_digest", "result_id", "verdict"}
-    assert pb0["test_label"] == "capability_discovery" and pb0["adapter_id"] == "adp" and pb0["result_id"] == "res-req-0001"
+    assert pb0["test_label"] == "capability_discovery"
+    assert pb0["adapter_id"] == "adp"
+    assert pb0["adapter_version"] == "1.0.0"
+    assert pb0["adapter_digest"] == DIG_A
+    assert len(pb0["input_digest"]) == 64
+    assert len(pb0["limits_digest"]) == 64
+    assert pb0["result_id"] == "res-req-0001"
+    assert pb0["verdict"] == "PASS"
+    assert r_ok.failure_reasons == ()
+    # replacement_command without replacement_adapter_id falls back to stale-evidence oracle (kills M0602)
+    r_partial_rep = _run_with_behavior("ok", replacement_command=["fake-rep"])
+    assert r_partial_rep.verdict == cr.ConformanceVerdict.QUALIFIED
+    # Slow monotonic clock populates latency_breaches (kills M0261/M0262)
+    t_slow = iter([float(i) for i in range(0, 1000, 20)])
+    monkeypatch.setattr(cr.time, "monotonic", lambda: next(t_slow))
+    r_slow = _run_with_behavior("ok", resource_limits={**cr.DEFAULT_RESOURCE_LIMITS, "latency_soft_s": 1.0})
+    assert "capability_discovery" in r_slow.latency_breaches
+    monkeypatch.undo()
     rep_dict = r_ok.to_report_dict()
     assert rep_dict["runner_id"] == "sclass.qualification.conformance_runner.v1"
     assert rep_dict["protocol_version"] == PROTOCOL_VERSION
@@ -438,10 +455,10 @@ def test_run_conformance_suite_all_paths(tmp_path: pathlib.Path, monkeypatch: py
     assert "DIFFERENTIAL_DISAGREEMENT:" in r_diff.additional_results["A2_differential_result_detection"]["detail"]
 
     # Crash, partial, exhaust, timeout
-    assert _run_with_behavior("crash").frozen_results["crash"]["result"] == "FAIL"
-    assert _run_with_behavior("partial").frozen_results["partial_output"]["result"] == "FAIL"
-    assert _run_with_behavior("exhaust").frozen_results["resource_exhaustion"]["result"] == "FAIL"
-    assert _run_with_behavior("timeout").frozen_results["timeout"]["result"] == "FAIL"
+    assert _run_with_behavior("crash").frozen_results["crash"]["detail"].startswith("capability_discovery;")
+    assert _run_with_behavior("partial").frozen_results["partial_output"]["detail"].startswith("capability_discovery;")
+    assert _run_with_behavior("exhaust").frozen_results["resource_exhaustion"]["detail"].startswith("capability_discovery;")
+    assert _run_with_behavior("timeout").frozen_results["timeout"]["detail"].startswith("capability_discovery;")
 
     # Stale prior digest
     r_stale = _run_with_behavior("ok", prior_evidence_adapter_digest=DIG_B)

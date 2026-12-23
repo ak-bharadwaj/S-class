@@ -230,6 +230,8 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
         "canonical_event_count", "canonical_cost", "canonical_time_seconds", "outcome_telemetry"
     ]
     assert proj[0].numerator == "2" and proj[0].denominator == "2" and proj[0].state == mt.MetricState.AVAILABLE
+    assert proj[0].observation_window == _win()
+    assert proj[0].stratum == _strat()
     assert proj[0].event_basis == "canonical_event_stream"
     assert proj[1].numerator == "5" and proj[1].denominator == "1" and proj[1].event_basis == "canonical_cost_metering"
     assert proj[2].numerator == "12" and proj[2].denominator == "1" and proj[2].event_basis == "canonical_duration_metering"
@@ -264,8 +266,10 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
     r_ez = mt.evaluate_f9_metric(env_zero, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert r_ez.state == GateState.SATISFIED and r_ez.explain == {"state": "NOT_APPLICABLE", "expected_metric": "NOT_APPLICABLE"}
 
-    env_one = mt.ProductMetricEnvelope("1.0", {**m_base.to_dict(), "denominator": "1"}, "stream")
+    env_one = mt.ProductMetricEnvelope("1.0", {**m_base.to_dict(), "denominator": 1}, "stream")
     assert mt.evaluate_f9_metric(env_one, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "AVAILABLE"
+    env_zero_int = mt.ProductMetricEnvelope("1.0", {**m_base.to_dict(), "denominator": 0}, "stream")
+    assert mt.evaluate_f9_metric(env_zero_int, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).explain["state"] == "NOT_APPLICABLE"
 
     env_unav = mt.ProductMetricEnvelope("1.0", {**m_base.to_dict(), "telemetry_status": "UNAVAILABLE"}, "stream")
     r_eu = mt.evaluate_f9_metric(env_unav, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
@@ -299,7 +303,7 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
         "false_completion_rate_old": 0.5, "false_completion_rate_new": 0.2,
         "false_block_rate_old": 0.1, "false_block_rate_new": 0.4,
     }, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
-    assert r_gh.state == GateState.SATISFIED and r_gh.explain["review_flagged"] is True
+    assert r_gh.state == GateState.SATISFIED and r_gh.explain["paired_evaluation"] is True and r_gh.explain["review_flagged"] is True
     assert r_gh.explain["warning"].startswith("Goodhart detection:")
     assert r_gh.explain["false_completion_delta"] == pytest.approx(-0.3)
     assert r_gh.explain["false_block_delta"] == pytest.approx(0.3)
@@ -313,6 +317,8 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
 
     # Self report
     assert mt.evaluate_f9_metric({"agent_reported_cost": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
+    assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_cost": 10}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
+    assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_time_seconds": 5}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
     assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_cost": 10, "canonical_time_seconds": 5, "expected_metric_cost": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
     assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_cost": 10, "canonical_time_seconds": 5, "expected_metric_cost": 10, "expected_metric_time_seconds": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
     r_sr = mt.evaluate_f9_metric({

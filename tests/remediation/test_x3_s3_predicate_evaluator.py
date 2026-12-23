@@ -202,6 +202,10 @@ def test_variable_type_from_dict_all_branches() -> None:
     assert vst.name == "Set" and len(vst.domain) == 4
     vls = pe.VariableType.from_dict("ls", {"type": "List", "element_domain": [1, 2], "max_length": 2})
     assert vls.name == "List" and len(vls.domain) == 7
+    vls1 = pe.VariableType.from_dict("ls", {"type": "List", "element_domain": [1, 2], "max_length": 1})
+    assert len(vls1.domain) == 3
+    vsingle = pe.VariableType.from_dict("x", {"type": "Int", "domain": [5]})
+    assert vsingle.domain == (5,) and vsingle.min_val == 5 and vsingle.max_val == 5
     with pytest.raises(ValueError, match="Unsupported variable type"):
         pe.VariableType.from_dict("u", {"type": "Float"})
 
@@ -354,11 +358,16 @@ def test_tokenize_and_parser_all_branches() -> None:
     with pytest.raises(ValueError, match="Unrecognized token"):
         pe.tokenize("1abc")
 
-    # Unterminated string & unrecognized char exact position/snippet
+    # Unterminated string & unrecognized char exact position + 10-char snippet (kills M0777)
     with pytest.raises(ValueError, match="Unterminated quoted string"):
         pe.tokenize('"abc')
-    with pytest.raises(ValueError, match=r"Unrecognized token at position 2: @ 12345678"):
+    with pytest.raises(ValueError, match=r"Unrecognized token at position 2: @ 12345678$"):
         pe.tokenize("x @ 1234567890")
+    # Negative number boundaries & lowercase "not in"
+    assert [(t.type, t.value) for t in pe.tokenize("(-1)")] == [
+        (pe.TokenType.LPAREN, "("), (pe.TokenType.INTEGER, -1), (pe.TokenType.RPAREN, ")")
+    ]
+    assert pe.tokenize("a not in {1}")[1].type == pe.TokenType.NOT_IN
 
     # Temporal & FORALL
     assert pe.tokenize("ALWAYS x == 1")[0].type == pe.TokenType.TEMPORAL
@@ -423,7 +432,7 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
         pe.PredicateEvaluator.parse("x == y"),
         {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [2, 3]}},
     )
-    assert sat_cv.base_result == pe.BaseResult.SAT and sat_cv.satisfying_witness == {"x": 2, "y": 2}
+    assert sat_cv.base_result == pe.BaseResult.SAT and sat_cv.satisfying_witness == {"x": 2, "y": 2} and sat_cv.satisfying_assignments_count == 1
     unsat_cv = pe.PredicateEvaluator.evaluate_base(
         pe.PredicateEvaluator.parse("x == y"),
         {"x": {"type": "Int", "domain": [1]}, "y": {"type": "Int", "domain": [2]}},
@@ -472,7 +481,10 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
     # Old vs New: EQUIVALENT, TIGHTENING, WEAKENING, INCONCLUSIVE + exact queries
     c_eq = pe.PredicateEvaluator.classify("x == 1", "x < 2", s_int)
     assert c_eq.classification == pe.Classification.EQUIVALENT
-    assert len(c_eq.queries) == 2 and all(q["base_result"] == "UNSAT" for q in c_eq.queries)
+    assert c_eq.queries == (
+        {"query": "((x LESS_THAN 2) AND NOT((x EQUALS 1)))", "base_result": "UNSAT"},
+        {"query": "((x EQUALS 1) AND NOT((x LESS_THAN 2)))", "base_result": "UNSAT"},
+    )
     assert pe.PredicateEvaluator.classify("x >= 1", "x == 1", s_int).classification == pe.Classification.TIGHTENING
     assert pe.PredicateEvaluator.classify("x == 1", "x >= 1", s_int).classification == pe.Classification.WEAKENING
     assert pe.PredicateEvaluator.classify("x == 1", "x >= 1", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
@@ -530,8 +542,10 @@ def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
 
     # Old/new comparison missing schema / bad schema / bounded_domain key / valid / only old_predicate
     assert pe.evaluate_predicate_input({"old_predicate": "x == 1"}).error == "Missing predicate input or input_tokens"
-    assert pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1"}).gate_output.must_id == "PD-F2-002"
-    assert pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1", "schema": {"x": {"type": "Bad"}}}).gate_output.must_id == "PD-F2-002"
+    r_cmp_miss = pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1"})
+    assert r_cmp_miss.gate_output.must_id == "PD-F2-002" and r_cmp_miss.error == "Predicate comparison requires declared finite schema"
+    r_cmp_bad = pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1", "schema": {"x": {"type": "Bad"}}})
+    assert r_cmp_bad.gate_output.must_id == "PD-F2-002" and r_cmp_bad.error.startswith("Schema finite domain error:")
     r_cmp = pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1", "bounded_domain": {"x": [1, 2]}}, consumer="weakening_control")
     assert r_cmp.classification.classification == pe.Classification.WEAKENING
     r_cmp_ok = pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1", "schema": {"x": [1, 2]}, "authoritative_approval": "APR-1"}, consumer="weakening_control")
@@ -574,6 +588,8 @@ def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
     assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": False, "complete_bounded_evaluation": False}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "UNSAT returned without complete bounded evaluation"
     assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "UNSAT returned after complete bounded evaluation"
     assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT", "satisfying_assignment_found": "yes"}, authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": "yes"}, authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_bounded_evaluation": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "UNSAT returned after complete bounded evaluation"
 
     r_f4_auth = pe.evaluate_pd_f2_004_predicate_classification_domains({"classification": "TAUTOLOGY"}, authority="AGENT")
     assert (r_f4_auth.state, r_f4_auth.must_id, r_f4_auth.detail) == (GateState.MISSING, "PD-F2-004", "Caller lacks qualified evaluator authority")

@@ -336,7 +336,8 @@ def test_register_qualified_adapter_validation_and_success(tmp_path: pathlib.Pat
         assert ar._extract_f10_category_for_must("EXT-ONLY") is None
     finally:
         ar._MUST_NEEDS_ENGINE_RAW_CACHE = orig_cache
-    # Real CSV map is non-empty and maps PD-F1-004
+    # Real CSV map is non-empty and maps PD-F1-004 (clear cache so load path executes directly!)
+    ar._MUST_NEEDS_ENGINE_RAW_CACHE = None
     raw_map = ar._get_must_engine_raw_map()
     assert raw_map and "ANY_DECLARED" in raw_map.get("PD-F1-004", "")
 

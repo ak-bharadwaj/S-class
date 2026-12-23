@@ -79,7 +79,14 @@ def test_validate_lock_file_all_branches(tmp_path: pathlib.Path) -> None:
     res_ok = sr.validate_lock_file(cont)
     assert res_ok == sr.LockValidationResult(True, (), (("demo", "1.0.0", (SHA_A,)),))
 
-    # Trailing dangling continuation backslash hits L82->83
+    # Trailing empty file
+    blank = tmp_path / "blank.txt"
+    blank.write_text("", encoding="utf-8")
+    assert sr.validate_lock_file(blank) == sr.LockValidationResult(False, ("EMPTY_LOCK_FILE",), ())
+    # Double inline comment splits on first " #"
+    dc = tmp_path / "dc.txt"
+    dc.write_text(f"demo==1.0.0 --hash=sha256:{SHA_A} # c1 # c2\n", encoding="utf-8")
+    assert sr.validate_lock_file(dc) == sr.LockValidationResult(True, (), (("demo", "1.0.0", (SHA_A,)),))
     trail = tmp_path / "trail.txt"
     trail.write_text(f"demo==1.0.0 \\\n  --hash=sha256:{SHA_A} \\\n", encoding="utf-8")
     assert sr.validate_lock_file(trail).valid is True
@@ -279,8 +286,13 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
         assert c0[idx - 1] == "--setenv" and c0[idx + 1] == pip_tmp_str
     assert ["--ro-bind", str(fl_dir.resolve()), str(fl_dir.resolve())] == c0[c0.index(str(fl_dir.resolve())) - 1 : c0.index(str(fl_dir.resolve())) + 2]
     assert ["--ro-bind", str(lock.resolve()), str(lock.resolve())] == c0[c0.index(str(lock.resolve())) - 1 : c0.index(str(lock.resolve())) + 2]
+    assert "--unshare-pid" in c0 and "--die-with-parent" in c0 and "--unshare-net" in c0
     assert "--no-index" in c0 and "--" in c0
     assert f"[sclass-sandbox] isolation_mode=BUBBLEWRAP\n[sclass-sandbox] cmd={' '.join(c0)}\n".encode("utf-8") in tx.read_bytes()
+    # no_index=False with bwrap omits --no-index (kills M0260/M0261)
+    r_bw_idx = sr.run_sandbox_install(lock, tx, no_index=False, use_bwrap=True)
+    assert r_bw_idx.verdict == sr.SandboxVerdict.VERIFIED
+    assert "--no-index" not in seen_cmds[-1]
 
     # Success UNISOLATED + no new files fallback to full site-packages
     monkeypatch.setattr(

@@ -89,7 +89,9 @@ def test_records_sources_and_confirmation_scope_all_branches() -> None:
     ])
     assert len(src_seq.get_check_records("o1", "t1")) == 1
     assert src_seq.get_check_records("o2", "") == []
+    assert src_seq.get_check_records("o2", "None") == []
     assert src_seq.get_check_records("", "t2") == []
+    assert src_seq.get_check_records("None", "t2") == []
 
     # query_check_record_source non-protocol & non-sequence return
     assert tm.query_check_record_source(object(), "o", "t") == []
@@ -205,6 +207,8 @@ def test_evaluate_claim_all_branches() -> None:
 
     # Valid record returns SATISFIED with exact explain
     good_src = tm.InMemoryCheckRecordSource([tm.CheckRecord("c1", "evaluator", "PASS", "o1", "t1")])
+    assert tm.evaluate_claim({}, good_src, "o1", "").failures == ["MISSING[PD-F3-002]"]
+    assert tm.evaluate_claim({}, good_src, "o1", "").must_id == "PD-F3-002"
     r_ok = tm.evaluate_claim({}, good_src, "o1", "t1")
     assert r_ok.state == GateState.SATISFIED
     assert r_ok.explain == {"evaluator_check_records_count": 1, "object_digest": "o1", "target_digest": "t1"}
@@ -362,9 +366,16 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
     assert res_no_att_method.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
     assert res_no_att_method.explain["reason"] == "host_attestation_source_returned_none"
 
-    # Missing host_attestation_source, raising source, non-mapping source
-    r_no_has = tm.evaluate_f3_trust({"confirmation_surface": "host_native"})
-    assert r_no_has.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_no_has.explain == {"reason": "missing_host_attestation_source"}
+    # Missing host_attestation_source (every individual surface key triggers PD-F3-006!)
+    for sk_spec in (
+        {"confirmation_surface": "host_native"},
+        {"principal_key_accessible_to_agent": False},
+        {"approval_forwarding_tool_available": False},
+        {"user_presence_required": True},
+        {"key_custody_verified": True},
+    ):
+        r_no_has = tm.evaluate_f3_trust(sk_spec)
+        assert r_no_has.must_id == "PD-F3-006" and r_no_has.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"] and r_no_has.explain == {"reason": "missing_host_attestation_source"}
     r_has_exc = tm.evaluate_f3_trust(
         {"key_custody_verified": True},
         host_attestation_source=SimpleNamespace(get_host_attestation=lambda: (_ for _ in ()).throw(RuntimeError("att-boom"))),
@@ -424,6 +435,7 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
     })
     assert r_e3.must_id == "PD-F3-004" and r_e3.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
     assert r_e3.detail == "Canonical structured form digest changed (x != y); reconfirmation requires a human"
+    assert r_e3.explain["reason"] == "canonical_digest_mismatch_requires_reconfirmation"
     assert r_e3.explain["source_provenance"] == "x" and r_e3.explain["canonical_structured_form_digest"] == "y"
     r_e4 = tm.evaluate_f3_trust({
         "requirement_confirmation": {"source_provenance": "wrong"},
@@ -432,14 +444,42 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
     ldig = _form_digest(["list-form"])
     assert r_e4.must_id == "PD-F3-004" and r_e4.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
     assert r_e4.detail == f"Canonical structured form digest changed (wrong != {ldig}); reconfirmation requires a human"
+    assert r_e4.explain["reason"] == "canonical_digest_mismatch_requires_reconfirmation"
     assert r_e4.explain["source_provenance"] == "wrong" and r_e4.explain["canonical_structured_form_digest"] == ldig
+    # Dict form with content_digest stripped (kills M0802/M0804)
+    r_e5 = tm.evaluate_f3_trust({
+        "requirement_confirmation": {"source_provenance": "wrong"},
+        "canonical_structured_form": {**form, "content_digest": "ignored"},
+    })
+    assert r_e5.explain["canonical_structured_form_digest"] == dig
 
-    # PD-F3-004 with source: get_confirmation_event fallback, missing method, raising source, tuple/object/bad-shape returns, payload digest conflict
+    # PD-F3-004 with source: requirement_id vs requirement_ref priority, 1-tuple, fallback keys, enum attrs, invalid conf
     evt_ok = {"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": dig}
+    seen_rids: list[object] = []
     assert tm.evaluate_f3_trust(
-        {"requirement_confirmation": {}, "requirement_ref": "r-ref"},
-        confirmation_event_source=SimpleNamespace(get_confirmation_event=lambda rid: {"event": evt_ok, "canonical_structured_form": form}),
+        {"requirement_confirmation": {}, "requirement_id": "r-id-1", "requirement_ref": "r-ref-1"},
+        confirmation_event_source=SimpleNamespace(get_confirmation_event=lambda rid: (seen_rids.append(rid), {"event": evt_ok, "canonical_structured_form": form})[1]),
     ).state == GateState.SATISFIED
+    assert tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}, "requirement_ref": "r-ref-only"},
+        confirmation_event_source=SimpleNamespace(get_confirmation_event=lambda rid: (seen_rids.append(rid), {"requirement_confirmation": evt_ok, "form": form})[1]),
+    ).state == GateState.SATISFIED
+    assert seen_rids == ["r-id-1", "r-ref-only"]
+    assert tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: (evt_ok,)),
+    ).explain["reason"] == "non_exact_confirmation_event_shape"
+    assert tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: SimpleNamespace(
+            requirement_confirmation={"event_type": EventType.REQUIREMENT_CONFIRMED, "authority": Authority.USER, "source_provenance": dig},
+            form=form,
+        )),
+    ).state == GateState.SATISFIED
+    assert tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: ({"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": "wrong"}, form)),
+    ).state == GateState.BLOCKED_ON_HUMAN
     r_ce_exc = tm.evaluate_f3_trust(
         {"requirement_confirmation": {}},
         confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: (_ for _ in ()).throw(RuntimeError("ce-boom"))),

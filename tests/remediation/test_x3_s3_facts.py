@@ -80,9 +80,24 @@ def test_facts_import_time_constants_and_probe() -> None:
         import inspect
         spec.loader.exec_module(probe)
         assert probe.REQUIRED_FACTS_FIELDS == expected_req
-        assert probe.PERMISSIVE_SPDX_IDS == facts.PERMISSIVE_SPDX_IDS
-        assert probe.WEAK_COPYLEFT_SPDX_IDS == facts.WEAK_COPYLEFT_SPDX_IDS
-        assert probe.STRONG_COPYLEFT_SPDX_IDS == facts.STRONG_COPYLEFT_SPDX_IDS
+        expected_perm = frozenset({
+            "MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC",
+            "Unlicense", "CC0-1.0", "PSF-2.0", "Python-2.0", "0BSD", "Zlib",
+            "BSL-1.0", "Artistic-2.0", "BlueOak-1.0.0",
+        })
+        expected_weak = frozenset({
+            "MPL-2.0", "LGPL-2.0-only", "LGPL-2.0-or-later", "LGPL-2.1-only",
+            "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later",
+            "EPL-1.0", "EPL-2.0", "CDDL-1.0",
+        })
+        expected_strong = frozenset({
+            "GPL-2.0", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0",
+            "GPL-3.0-only", "GPL-3.0-or-later", "AGPL-3.0", "AGPL-3.0-only",
+            "AGPL-3.0-or-later",
+        })
+        assert probe.PERMISSIVE_SPDX_IDS == expected_perm
+        assert probe.WEAK_COPYLEFT_SPDX_IDS == expected_weak
+        assert probe.STRONG_COPYLEFT_SPDX_IDS == expected_strong
         assert probe.FactsVerificationResult.__dataclass_params__.frozen is True
         assert inspect.signature(probe.verify_facts_row).parameters["freshness_days"].default == 30
         assert inspect.signature(probe.ingest_facts_rows).parameters["freshness_days"].default == 30
@@ -103,6 +118,8 @@ def test_parse_spdx_expression_all_branches() -> None:
     assert facts.parse_spdx_expression("(MIT AND GPL-3.0)") == ("STRONG_COPYLEFT", ("MIT", "GPL-3.0"))
     assert facts.parse_spdx_expression("(GPL-3.0 OR MIT)") == ("PERMISSIVE", ("GPL-3.0", "MIT"))
     assert facts.parse_spdx_expression("MIT AND MPL-2.0") == ("WEAK_COPYLEFT", ("MIT", "MPL-2.0"))
+    assert facts.parse_spdx_expression("(MIT)AND(Apache-2.0)") == ("PERMISSIVE", ("MIT", "Apache-2.0"))
+    assert facts.parse_spdx_expression("((()))") == ("UNKNOWN", ())
 
 
 def test_verify_facts_row_all_branches_and_boundaries() -> None:
@@ -145,11 +162,11 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
         r_ob = facts.verify_facts_row(_valid_row(**{ob: "yes"}), as_of="2026-12-23")
         assert f"INVALID_FIELD_TYPE:{ob}" in r_ob.reasons
 
-    # Missing archived/obligations/advisories/lock_hashes/license_spdx/retrieved_at/first_release_date/release_date
+    # Missing archived/obligations/advisories/lock_hashes/license_spdx/retrieved_at/first_release_date/release_date (exact reasons tuples)
     for mk in ("archived", "obligations", "advisories", "lock_hashes", "license_spdx", "retrieved_at", "first_release_date", "release_date"):
         missing_row = {k: v for k, v in _valid_row().items() if k != mk}
         r_mk = facts.verify_facts_row(missing_row, as_of="2026-12-23")
-        assert f"MISSING_FIELD:{mk}" in r_mk.reasons
+        assert r_mk.reasons == (f"MISSING_FIELD:{mk}",)
         if mk == "license_spdx":
             assert r_mk.license_class == "UNKNOWN"
     assert "INVALID_OR_EMPTY_FIELD:license_spdx" in facts.verify_facts_row(_valid_row(license_spdx="  "), as_of="2026-12-23").reasons
@@ -197,13 +214,13 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
 
     # SPDX branches: UNKNOWN, STRONG_COPYLEFT isolated/unisolated, WEAK_COPYLEFT
     assert "UNKNOWN_SPDX" in facts.verify_facts_row(_valid_row(license_spdx="NOPE"), as_of="2026-12-23").reasons
-    r_sc_ok = facts.verify_facts_row(_valid_row(license_spdx="GPL-3.0", isolated=True), as_of="2026-12-23")
+    r_sc_ok = facts.verify_facts_row(_valid_row(license_spdx="GPL-3.0 AND MIT", isolated=True), as_of="2026-12-23")
     assert "STRONG_COPYLEFT_ISOLATED" in r_sc_ok.reasons and r_sc_ok.verdict == facts.FactsVerdict.UNVERIFIED
-    assert "Isolated execution required for GPL-3.0" in r_sc_ok.obligations
+    assert r_sc_ok.obligations == ("MIT attribution", "Isolated execution required for GPL-3.0, MIT")
     assert "STRONG_COPYLEFT_UNISOLATED" in facts.verify_facts_row(_valid_row(license_spdx="GPL-3.0", isolated=False), as_of="2026-12-23").reasons
-    r_wc = facts.verify_facts_row(_valid_row(license_spdx="MPL-2.0"), as_of="2026-12-23")
+    r_wc = facts.verify_facts_row(_valid_row(license_spdx="MPL-2.0 AND MIT"), as_of="2026-12-23")
     assert "WEAK_COPYLEFT_OBLIGATIONS" in r_wc.reasons
-    assert "Weak-copyleft compliance review required for MPL-2.0" in r_wc.obligations
+    assert r_wc.obligations == ("MIT attribution", "Weak-copyleft compliance review required for MPL-2.0, MIT")
 
     # Date checks: invalid format, future date, exact boundary 730d & 365d
     assert "INVALID_DATE:retrieved_at" in facts.verify_facts_row(_valid_row(retrieved_at="bad"), as_of="2026-12-23").reasons

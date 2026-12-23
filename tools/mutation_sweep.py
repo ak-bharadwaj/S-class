@@ -1088,6 +1088,28 @@ def _worker_run_chunk(
                     max_output_bytes=max_output_bytes,
                 )
                 status = "TIMEOUT" if tail == "TIMEOUT" else classify_mutated_run(rc, passed, failed, errors)
+                if status == "INVALID" and len(targets) > 1:
+                    # Retry per test file so an import-time collection error in one file
+                    # does not mask a clean KILLED verdict (rc=1, failed>0, errors=0) in another.
+                    by_file: Dict[str, List[str]] = {}
+                    for t in targets:
+                        by_file.setdefault(t.split("::", 1)[0], []).append(t)
+                    if len(by_file) > 1:
+                        for f_targets in by_file.values():
+                            rc_f, p_f, f_f, e_f, tail_f, kt_f = _run_pytest_with_timeout(
+                                scratch,
+                                tuple(f_targets),
+                                timeout_s,
+                                fail_fast=True,
+                                durations=durations,
+                                max_output_bytes=max_output_bytes,
+                            )
+                            st_f = "TIMEOUT" if tail_f == "TIMEOUT" else classify_mutated_run(rc_f, p_f, f_f, e_f)
+                            if st_f == "KILLED":
+                                rc, passed, failed, errors, tail, killing_test, status = (
+                                    rc_f, p_f, f_f, e_f, f"[per-file] {tail_f}", kt_f, st_f
+                                )
+                                break
                 if stage_a_targets:
                     tail = f"[stage-b] {tail}"
                 results.append((m, status, rc, passed, failed, errors, tail, killing_test))
