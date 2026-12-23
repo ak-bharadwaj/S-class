@@ -1,0 +1,4 @@
+src_sclass_product_predicate_evaluator-M0761
+src_sclass_qualification_adapter_registry-M0069
+src_sclass_qualification_adapter_registry-M0082
+src_sclass_qualification_trust_keys-M0020
