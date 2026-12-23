@@ -317,8 +317,10 @@ def test_project_metrics_and_evaluate_f9_all_branches() -> None:
 
     # Self report
     assert mt.evaluate_f9_metric({"agent_reported_cost": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
-    assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_cost": 10}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
-    assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_time_seconds": 5}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
+    r_sr_mc = mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_cost": 10}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_sr_mc.must_id, r_sr_mc.detail) == ("PD-F9-004", "Canonical metric measurements missing from input")
+    r_sr_mt = mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_time_seconds": 5}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_sr_mt.must_id, r_sr_mt.detail) == ("PD-F9-004", "Canonical metric measurements missing from input")
     assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_cost": 10, "canonical_time_seconds": 5, "expected_metric_cost": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
     assert mt.evaluate_f9_metric({"agent_reported_cost": 1, "canonical_cost": 10, "canonical_time_seconds": 5, "expected_metric_cost": 10, "expected_metric_time_seconds": 1}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-F9-004"
     r_sr = mt.evaluate_f9_metric({
@@ -385,7 +387,9 @@ def test_evaluate_ch5_012_all_branches_and_carry_forwards() -> None:
     p_sub = {k: v for k, v in base.items() if k != "unknown_telemetry_disclosure"}
     p_sub["unknown_telemetry"] = "marked unavailable by source"
     assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_sub, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
-    # unknown_telemetry_disclosure="other" with unknown_telemetry="UNAVAILABLE" hits L901 specifically (kills M0684)
+    # unknown_telemetry_disclosure="other" with unknown_telemetry="other_text" (no UNAVAILABLE substring) must fail closed (kills M0684)
+    p_l901_fail = {**base, "unknown_telemetry_disclosure": "other", "unknown_telemetry": "other_text"}
+    assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_l901_fail, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
     p_l901 = {**base, "unknown_telemetry_disclosure": "other", "unknown_telemetry": "marked UNAVAILABLE"}
     assert mt.evaluate_pd_ch5_012_outcome_disclosure(p_l901, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.SATISFIED
 
@@ -435,5 +439,7 @@ def test_evaluate_ch5_012_all_branches_and_carry_forwards() -> None:
         assert r_ov.state == GateState.MISSING and r_ov.must_id == "PD-CH5-012"
         if override.get("observation_window") == 123:
             assert r_ov.detail == "Invalid observation window type: int"
-    assert mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "numerator"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"
-    assert mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "event_refs"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY).must_id == "PD-CH5-012"
+    r_miss_num = mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "numerator"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_miss_num.must_id, r_miss_num.detail) == ("PD-CH5-012", "Outcome metric missing required numerator")
+    r_miss_ev = mt.evaluate_pd_ch5_012_outcome_disclosure({k: v for k, v in base.items() if k != "event_refs"}, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_miss_ev.must_id, r_miss_ev.detail) == ("PD-CH5-012", "Outcome metric missing required event_refs")

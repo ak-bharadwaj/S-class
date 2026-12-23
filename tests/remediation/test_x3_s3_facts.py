@@ -117,6 +117,7 @@ def test_parse_spdx_expression_all_branches() -> None:
     assert facts.parse_spdx_expression("WITH MIT") == ("UNKNOWN", ())
     assert facts.parse_spdx_expression("MIT BSD-2-Clause") == ("UNKNOWN", ())
     assert facts.parse_spdx_expression("MIT AND") == ("UNKNOWN", ())
+    assert facts.parse_spdx_expression("MIT FOO GPL-3.0") == ("UNKNOWN", ())
     assert facts.parse_spdx_expression("FOO-1.0") == ("UNKNOWN", ("FOO-1.0",))
     assert facts.parse_spdx_expression("(MIT AND GPL-3.0)") == ("STRONG_COPYLEFT", ("MIT", "GPL-3.0"))
     assert facts.parse_spdx_expression("(GPL-3.0 OR MIT)") == ("PERMISSIVE", ("GPL-3.0", "MIT"))
@@ -138,8 +139,8 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
         "<invalid>", facts.FactsVerdict.BLOCKED, ("INVALID_ROW_TYPE",), "NONE", "UNKNOWN"
     )
 
-    # tool_id fallback to repo then <unknown>
-    r_repo = facts.verify_facts_row(_valid_row(tool_id=None), as_of="2026-12-23")
+    # tool_id fallback to repo then <unknown> (and reject empty-string key injection, kills M0183)
+    r_repo = facts.verify_facts_row(_valid_row(tool_id=None, **{"": "EVIL"}), as_of="2026-12-23")
     assert r_repo.tool_id == "example/demo"
     r_unk = facts.verify_facts_row(_valid_row(tool_id="", repo="  "), as_of="2026-12-23")
     assert r_unk.tool_id == "<unknown>"
@@ -172,6 +173,9 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
         assert r_mk.reasons == (f"MISSING_FIELD:{mk}",)
         if mk == "license_spdx":
             assert r_mk.license_class == "UNKNOWN"
+    for nk in ("obligations", "advisories", "lock_hashes"):
+        r_nk = facts.verify_facts_row(_valid_row(**{nk: None}), as_of="2026-12-23")
+        assert r_nk.reasons == (f"MISSING_FIELD:{nk}",)
     assert "INVALID_OR_EMPTY_FIELD:license_spdx" in facts.verify_facts_row(_valid_row(license_spdx="  "), as_of="2026-12-23").reasons
     assert "INVALID_OR_EMPTY_FIELD:retrieved_at" in facts.verify_facts_row(_valid_row(retrieved_at="  "), as_of="2026-12-23").reasons
     assert "INVALID_OR_EMPTY_FIELD:first_release_date" in facts.verify_facts_row(_valid_row(first_release_date="  "), as_of="2026-12-23").reasons
@@ -219,6 +223,7 @@ def test_verify_facts_row_all_branches_and_boundaries() -> None:
     assert "UNKNOWN_SPDX" in facts.verify_facts_row(_valid_row(license_spdx="NOPE"), as_of="2026-12-23").reasons
     r_sc_ok = facts.verify_facts_row(_valid_row(license_spdx="GPL-3.0 AND MIT", isolated=True), as_of="2026-12-23")
     assert "STRONG_COPYLEFT_ISOLATED" in r_sc_ok.reasons and r_sc_ok.verdict == facts.FactsVerdict.UNVERIFIED
+    assert r_sc_ok.tier_eligibility == "L2"
     assert r_sc_ok.obligations == ("MIT attribution", "Isolated execution required for GPL-3.0, MIT")
     assert "STRONG_COPYLEFT_UNISOLATED" in facts.verify_facts_row(_valid_row(license_spdx="GPL-3.0", isolated=False), as_of="2026-12-23").reasons
     r_wc = facts.verify_facts_row(_valid_row(license_spdx="MPL-2.0 AND MIT"), as_of="2026-12-23")

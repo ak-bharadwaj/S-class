@@ -205,7 +205,11 @@ def test_evaluate_claim_all_branches() -> None:
     assert r_fs.failures == ["MISSING[PD-F3-001]"]
     assert r_fs.explain == {"reason": "evaluator_record_status_invalid", "invalid_statuses": ["FAIL"]}
 
-    # Valid record returns SATISFIED with exact explain
+    # Valid record returns SATISFIED with exact explain; non-protocol source fails closed (kills M0184)
+    r_bad_proto = tm.evaluate_claim({}, object(), "o1", "t1")  # type: ignore[arg-type]
+    assert (r_bad_proto.state, r_bad_proto.must_id, r_bad_proto.failures, r_bad_proto.explain) == (
+        GateState.MISSING, "PD-F3-002", ["MISSING[PD-F3-002]"], {"reason": "invalid_check_record_source_protocol"}
+    )
     good_src = tm.InMemoryCheckRecordSource([tm.CheckRecord("c1", "evaluator", "PASS", "o1", "t1")])
     assert tm.evaluate_claim({}, good_src, "o1", "").failures == ["MISSING[PD-F3-002]"]
     assert tm.evaluate_claim({}, good_src, "o1", "").must_id == "PD-F3-002"
@@ -284,11 +288,15 @@ def test_evaluate_requirement_confirmation_and_digest_all_branches() -> None:
     assert r_cfg.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
     assert r_cfg.explain == {"reason": "conflicting_canonical_form_digests", "supplied_digest": "wrong", "recomputed_digest": dig}
 
-    # Mismatched source_provenance
+    # Mismatched source_provenance (exact reason kills M0436, M0439)
     r_mm = tm.evaluate_requirement_confirmation({**evt, "source_provenance": "wrong"}, form)
     assert r_mm.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
     assert r_mm.detail.startswith(f"Canonical structured form digest changed (wrong != {dig}); ")
-    assert r_mm.explain["source_provenance"] == "wrong" and r_mm.explain["canonical_structured_form_digest"] == dig
+    assert r_mm.explain == {
+        "reason": "canonical_digest_mismatch_requires_reconfirmation",
+        "source_provenance": "wrong",
+        "canonical_structured_form_digest": dig,
+    }
 
     # Valid confirmation preserves source_provenance
     r_val = tm.evaluate_requirement_confirmation(evt, {**form, "content_digest": "ignored"})
@@ -306,6 +314,9 @@ def test_evaluate_requirement_confirmation_and_digest_all_branches() -> None:
     assert r_ia.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"]
     assert r_ia.detail == "Requirement confirmation authority must be USER or POLICY, got AGENT"
     assert r_ia.explain == {"reason": "invalid_authority", "authority": "AGENT"}
+    # Empty authority must NOT match mutated valid_authorities (kills M0377, M0378)
+    r_ea = tm.evaluate_requirement_confirmation({"event_type": "REQUIREMENT_CONFIRMED", "authority": "", "source_provenance": dig}, form)
+    assert r_ea.state == GateState.BLOCKED_ON_HUMAN and r_ea.explain == {"reason": "invalid_authority", "authority": ""}
     r_nf = tm.evaluate_requirement_confirmation(evt, None)
     assert r_nf.failures == ["BLOCKED_ON_HUMAN[PD-F3-004]"] and r_nf.explain["reason"] == "canonical_structured_form_required_digest_only_rejected"
     assert tm.evaluate_requirement_confirmation({"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": dig}, form).state == GateState.SATISFIED
@@ -389,9 +400,9 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
     )
     assert r_has_nm.failures == ["BLOCKED_ON_HUMAN[PD-F3-006]"]
     assert r_has_nm.explain == {"reason": "host_attestation_non_mapping", "value": "not-a-map"}
-    # Inadmissible host attestation fails closed (kills M0617)
+    # Inadmissible host attestation fails closed even when payload also has inadmissible flag (kills M0617)
     r_has_inadm = tm.evaluate_f3_trust(
-        {"confirmation_surface": "host_native"},
+        {"confirmation_surface": "host_native", "principal_key_accessible_to_agent": True},
         host_attestation_source=SimpleNamespace(get_host_attestation=lambda: {
             "confirmation_surface": "host_native",
             "principal_key_accessible_to_agent": True,
@@ -501,10 +512,30 @@ def test_evaluate_f3_trust_all_fallback_and_strict_branches() -> None:
             form=form,
         )),
     ).state == GateState.SATISFIED
+    class _NameOnly:
+        name = "USER"
+    class _ValueOnly:
+        value = "USER"
     assert tm.evaluate_f3_trust(
         {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: ({"event_type": "REQUIREMENT_CONFIRMED", "authority": _NameOnly(), "source_provenance": dig}, form)),
+    ).state == GateState.SATISFIED
+    r_vo = tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: ({"event_type": "REQUIREMENT_CONFIRMED", "authority": _ValueOnly(), "source_provenance": dig}, form)),
+    )
+    assert r_vo.state == GateState.BLOCKED_ON_HUMAN and r_vo.explain["reason"] == "invalid_authority"
+    r_ce_empty_auth = tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}},
+        confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: ({"event_type": "REQUIREMENT_CONFIRMED", "authority": "", "source_provenance": dig}, form)),
+    )
+    assert r_ce_empty_auth.state == GateState.MISSING and r_ce_empty_auth.explain["reason"] == "non_exact_confirmation_event_shape"
+    # Failing res_conf with conflicting top-level digest must return res_conf reason (kills M0901)
+    r_ce_fail = tm.evaluate_f3_trust(
+        {"requirement_confirmation": {}, "canonical_structured_form_digest": "other"},
         confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: ({"event_type": "REQUIREMENT_CONFIRMED", "authority": "USER", "source_provenance": "wrong"}, form)),
-    ).state == GateState.BLOCKED_ON_HUMAN
+    )
+    assert r_ce_fail.state == GateState.BLOCKED_ON_HUMAN and r_ce_fail.explain["reason"] == "canonical_digest_mismatch_requires_reconfirmation"
     r_ce_exc = tm.evaluate_f3_trust(
         {"requirement_confirmation": {}},
         confirmation_event_source=SimpleNamespace(get_confirmation=lambda rid: (_ for _ in ()).throw(RuntimeError("ce-boom"))),

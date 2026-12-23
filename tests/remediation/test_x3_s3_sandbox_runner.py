@@ -73,11 +73,15 @@ def test_validate_lock_file_all_branches(tmp_path: pathlib.Path) -> None:
     empty.write_text("# comment only\n   \n", encoding="utf-8")
     assert sr.validate_lock_file(empty) == sr.LockValidationResult(False, ("EMPTY_LOCK_FILE",), ())
 
-    # Line continuation + trailing backslash buffer flush + inline comment
+    # Line continuation with NO space before backslash + comment continuation + trailing flush + inline comment
     cont = tmp_path / "cont.txt"
-    cont.write_text(f"demo==1.0.0 \\\n  --hash=sha256:{SHA_A} # pinned\n", encoding="utf-8")
+    cont.write_text(f"# ignored \\\n\ndemo==1.0.0\\\n  --hash=sha256:{SHA_A} # pinned\n", encoding="utf-8")
     res_ok = sr.validate_lock_file(cont)
     assert res_ok == sr.LockValidationResult(True, (), (("demo", "1.0.0", (SHA_A,)),))
+    # Mixed valid + invalid requirement must be invalid (kills M0094)
+    mixed = tmp_path / "mixed.txt"
+    mixed.write_text(f"demo==1.0.0 --hash=sha256:{SHA_A}\nbad>=1.0\n", encoding="utf-8")
+    assert sr.validate_lock_file(mixed) == sr.LockValidationResult(False, ("UNPINNED_REQUIREMENT",), (("demo", "1.0.0", (SHA_A,)),))
 
     # Trailing empty file
     blank = tmp_path / "blank.txt"
@@ -105,6 +109,7 @@ def test_validate_lock_file_all_branches(tmp_path: pathlib.Path) -> None:
         ("--index-url https://example.com\n", "UNPINNED_REQUIREMENT"),
         ("git+https://example.com/pkg.git\n", "UNPINNED_REQUIREMENT"),
         ("pkg @ https://example.com/pkg.whl\n", "UNPINNED_REQUIREMENT"),
+        ("pkg==1.0 @ https://example.com/pkg.whl\n", "UNPINNED_REQUIREMENT"),
         ("pkg>=1.0\n", "UNPINNED_REQUIREMENT"),
         ("pkg==1.0 --trusted-host evil\n", "DISALLOWED_LOCK_OPTION"),
         (f"pkg==1.0 --hash=sha256:{'0' * 64}\n", "INVALID_HASH_PLACEHOLDER"),
@@ -144,6 +149,7 @@ def test_verify_transcript_digest_and_helpers(tmp_path: pathlib.Path, monkeypatc
     (sp1 / "stray.pyc").write_bytes(b"pyc-outside-pycache")
     (sp1 / "__pycache__").mkdir()
     (sp1 / "__pycache__" / "mod.cpython-312.pyc").write_bytes(b"pyc")
+    (sp1 / "__pycache__" / "note.txt").write_bytes(b"skip-by-dir-name")
     (sp2 / "b.py").write_bytes(b"y = 2")
     found = sr._find_site_packages(fake_venv)
     assert sp1 in found and sp2 in found
@@ -174,16 +180,16 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
     lock = tmp_path / "req.txt"
     tx = tmp_path / "out" / "tx.log"
 
-    # Invalid lock file (nested parent dir + exact message bytes)
-    lock.write_text("bad>=1\n", encoding="utf-8")
+    # Invalid lock file (2 reasons verify exact ', ' join, kills M0164)
+    lock.write_text("bad>=1\nbad2==1.0 --trusted-host evil\n", encoding="utf-8")
     r_bad = sr.run_sandbox_install(lock, tx)
     assert r_bad.verdict == sr.SandboxVerdict.BLOCKED
     assert r_bad.install_succeeded is False
     assert r_bad.isolation_mode == "UNISOLATED"
-    assert r_bad.reasons == ("UNPINNED_REQUIREMENT",)
+    assert r_bad.reasons == ("UNPINNED_REQUIREMENT", "DISALLOWED_LOCK_OPTION")
     assert r_bad.installed_files_count == 0
     assert r_bad.returncode == 2
-    assert tx.read_bytes() == b"LOCK_VALIDATION_FAILED: UNPINNED_REQUIREMENT\n"
+    assert tx.read_bytes() == b"LOCK_VALIDATION_FAILED: UNPINNED_REQUIREMENT, DISALLOWED_LOCK_OPTION\n"
     assert sr.verify_transcript_digest(tx, r_bad.transcript_sha256) is True
 
     # Valid lock
@@ -252,11 +258,13 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
         assert kw.get("capture_output") is True
         seen_cmds.append(list(cmd))
         sp_root = pathlib.Path(cmd[cmd.index("--bind") + 1]) / "venv/lib/python3.12/site-packages"
-        (sp_root / "new_pkg.py").write_bytes(b"ok=1")
-        (sp_root / "z_pkg.py").write_bytes(b"ok=2")
+        # Contents chosen so sha256(b"a") > sha256(b"b"), reversing filename order (kills M0303)
+        (sp_root / "new_pkg.py").write_bytes(b"a")
+        (sp_root / "z_pkg.py").write_bytes(b"b")
         (sp_root / "skip.pyc").write_bytes(b"pyc")
         (sp_root / "__pycache__").mkdir(exist_ok=True)
         (sp_root / "__pycache__" / "new_pkg.pyc").write_bytes(b"pyc")
+        (sp_root / "__pycache__" / "skip.txt").write_bytes(b"skip-by-dir")
         return subprocess.CompletedProcess(cmd, 0, b"installed", b"")
 
     fl_dir = tmp_path / "wheels"
@@ -270,8 +278,8 @@ def test_run_sandbox_install_all_branches_mocked(tmp_path: pathlib.Path, monkeyp
     assert r_bw.reasons == ()
     assert r_bw.installed_files_count == 2
     expected_new_entries = [
-        ("new_pkg.py", hashlib.sha256(b"ok=1").hexdigest()),
-        ("z_pkg.py", hashlib.sha256(b"ok=2").hexdigest()),
+        ("new_pkg.py", hashlib.sha256(b"a").hexdigest()),
+        ("z_pkg.py", hashlib.sha256(b"b").hexdigest()),
     ]
     assert r_bw.install_digest == hashlib.sha256(json.dumps(expected_new_entries, separators=(",", ":")).encode("utf-8")).hexdigest()
     c0 = seen_cmds[0]
@@ -330,12 +338,15 @@ def test_check_advisories_and_licenses_all_branches() -> None:
 
     # Unparsable audit / sbom variants
     assert sr.check_advisories_and_licenses(locks, "{bad", good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
+    assert sr.check_advisories_and_licenses(locks, "42", good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
     assert sr.check_advisories_and_licenses(locks, 123, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
     assert sr.check_advisories_and_licenses(locks, {"dependencies": "bad"}, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
+    assert sr.check_advisories_and_licenses(locks, {"dependencies": ""}, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
     assert sr.check_advisories_and_licenses(locks, {"dependencies": [{}]}, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
     assert sr.check_advisories_and_licenses(locks, {"dependencies": [{"name": "x", "vulns": ["bad"]}]}, good_sbom).reasons == ("UNPARSABLE_PIP_AUDIT",)
 
     assert sr.check_advisories_and_licenses(locks, good_audit, "{bad").reasons == ("UNPARSABLE_SBOM",)
+    assert sr.check_advisories_and_licenses(locks, good_audit, "[]").reasons == ("UNPARSABLE_SBOM",)
     assert sr.check_advisories_and_licenses(locks, good_audit, {"bomFormat": "SPDX", "components": []}).reasons == ("UNPARSABLE_SBOM",)
     assert sr.check_advisories_and_licenses(locks, good_audit, {"bomFormat": "CycloneDX", "components": ["bad"]}).reasons == ("UNPARSABLE_SBOM",)
     assert sr.check_advisories_and_licenses(locks, good_audit, {"bomFormat": "CycloneDX", "components": [{"name": "x", "hashes": "bad"}]}).reasons == ("UNPARSABLE_SBOM",)
@@ -349,6 +360,24 @@ def test_check_advisories_and_licenses_all_branches() -> None:
     assert r_v.vulnerabilities == ("other:GHSA-1",)
 
     # SBOM hash mismatch, missing licenses, expression license, unparseable license, missing component
+    # Separate exact UNKNOWN_SPDX, SHA256, non-dict hash, non-str hash content, extra component checks (kills M0431-M0486)
+    sbom_sha256_only = {
+        "bomFormat": "CycloneDX",
+        "components": [
+            {"name": "my-pkg", "hashes": ["not-dict", {"alg": "SHA-256", "content": 123}, {"alg": "SHA256", "content": SHA_A}], "licenses": [{"license": {"id": "MIT"}}]},
+            {"name": "extra-pkg", "hashes": [], "licenses": [{"license": {"id": "MIT"}}]},
+        ],
+    }
+    assert sr.check_advisories_and_licenses(locks, good_audit, sbom_sha256_only).verdict == sr.SandboxVerdict.VERIFIED
+    for bad_lic in ([], "MIT", [{"foo": "bar"}], [{"expression": "WEIRD-9.9"}]):
+        sbom_one = {
+            "bomFormat": "CycloneDX",
+            "components": [{"name": "my-pkg", "hashes": [{"alg": "SHA-256", "content": SHA_A}], "licenses": bad_lic}],
+        }
+        r_one = sr.check_advisories_and_licenses(locks, good_audit, sbom_one)
+        assert r_one.verdict == sr.SandboxVerdict.BLOCKED and r_one.reasons == ("UNKNOWN_SPDX",)
+        assert r_one.license_classes == {"my-pkg": "UNKNOWN"}
+
     # SBOM hash entry with non-SHA-256 alg & non-dict license entry (L569->568, L571->568, L585->584)
     sbom_bad = {
         "bomFormat": "CycloneDX",

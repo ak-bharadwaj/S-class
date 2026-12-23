@@ -181,6 +181,8 @@ def test_variable_type_from_dict_all_branches() -> None:
         pe.VariableType.from_dict("x", {"type": "Int", "domain": "bad"})
     vt_range = pe.VariableType.from_dict("x", {"type": "Int", "domain": [1, 3], "note": ".."})
     assert (vt_range.name, vt_range.domain, vt_range.min_val, vt_range.max_val) == ("Int", (1, 2, 3), 1, 3)
+    vt_rev = pe.VariableType.from_dict("x", {"type": "Int", "domain": [5, 1], "note": ".."})
+    assert (vt_rev.name, vt_rev.domain, vt_rev.min_val, vt_rev.max_val) == ("Int", (5, 1), 1, 5)
     vt_seq = pe.VariableType.from_dict("x", {"type": "Int", "domain": [5, 6, 7]})
     assert (vt_seq.name, vt_seq.domain, vt_seq.min_val, vt_seq.max_val) == ("Int", (5, 6, 7), 5, 7)
     vt_noncontig = pe.VariableType.from_dict("x", {"type": "Int", "domain": [1, 5]})
@@ -200,6 +202,8 @@ def test_variable_type_from_dict_all_branches() -> None:
     assert vst_def.name == "Set" and len(vst_def.domain) == 15  # C(4,0)+C(4,1)+C(4,2)+C(4,3)
     vst = pe.VariableType.from_dict("st", {"type": "Set", "element_domain": [1, 2], "max_cardinality": 2})
     assert vst.name == "Set" and len(vst.domain) == 4
+    vst1 = pe.VariableType.from_dict("st", {"type": "Set", "element_domain": [1, 2], "max_cardinality": 1})
+    assert vst1.name == "Set" and len(vst1.domain) == 3
     vls = pe.VariableType.from_dict("ls", {"type": "List", "element_domain": [1, 2], "max_length": 2})
     assert vls.name == "List" and len(vls.domain) == 7
     vls1 = pe.VariableType.from_dict("ls", {"type": "List", "element_domain": [1, 2], "max_length": 1})
@@ -349,11 +353,72 @@ def test_tokenize_and_parser_all_branches() -> None:
         (pe.TokenType.RPAREN, ")"),
     ):
         assert expected_pair in tok_pairs
+    # Negative twins for structured token wrappers missing closing paren / prefix (kills M0526-M0555)
+    neg_toks = pe.tokenize(["IDENT(x", "INTEGER(1", 'QUOTED_STRING("a"', "DIGIT(1", "LETTER(a", "FOO)"])
+    assert [(t.type, t.value) for t in neg_toks] == [
+        (pe.TokenType.IDENT, "IDENT(x"),
+        (pe.TokenType.IDENT, "INTEGER(1"),
+        (pe.TokenType.IDENT, 'QUOTED_STRING("a"'),
+        (pe.TokenType.IDENT, "DIGIT(1"),
+        (pe.TokenType.IDENT, "LETTER(a"),
+        (pe.TokenType.IDENT, "FOO)"),
+    ]
+    # Exact QUOTED_STRING inner slice check (kills M0541, M0542)
+    assert pe.tokenize(['QUOTED_STRING("ab")']) == [pe.Token(pe.TokenType.QUOTED_STRING, "ab")]
+    # Temporal keyword word-boundary negative twins (kills M0604, M0605)
+    assert pe.tokenize("MYALWAYS == 1")[0].type == pe.TokenType.IDENT
+    assert pe.tokenize("ALWAYS_ON == 1")[0].type == pe.TokenType.IDENT
+    # Bounded-timeout subprocess guard against infinite loop in tokenize identifier regex (kills M0761)
+    env_t = dict(os.environ)
+    src_p = str(REPO_ROOT / "src")
+    env_t["PYTHONPATH"] = f"{src_p}{os.pathsep}{env_t['PYTHONPATH']}" if env_t.get("PYTHONPATH") else src_p
+    try:
+        proc_t = subprocess.run(
+            [sys.executable, "-B", "-c", "from sclass.product.predicate_evaluator import tokenize; t=tokenize('x == 1'); assert len(t)==3 and t[0].value=='x'"],
+            cwd=str(REPO_ROOT), env=env_t, timeout=5, capture_output=True, text=True, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail("tokenize('x == 1') hung (infinite loop)")
+    assert proc_t.returncode == 0, f"{proc_t.stdout}\n{proc_t.stderr}"
+    # Adjacent operators with zero whitespace verify exact pos += len advances (kills M0618-M0692)
+    for expr, exp_types in [
+        ("a NOT_IN(1)", [pe.TokenType.IDENT, pe.TokenType.NOT_IN, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
+        ("a NOT_EXISTS)b", [pe.TokenType.IDENT, pe.TokenType.NOT_EXISTS, pe.TokenType.RPAREN, pe.TokenType.IDENT]),
+        ("a GREATER_OR_EQUAL(1)", [pe.TokenType.IDENT, pe.TokenType.GREATER_OR_EQUAL, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
+        ("a LESS_OR_EQUAL(1)", [pe.TokenType.IDENT, pe.TokenType.LESS_OR_EQUAL, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
+        ("a GREATER_THAN(1)", [pe.TokenType.IDENT, pe.TokenType.GREATER_THAN, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
+        ("a LESS_THAN(1)", [pe.TokenType.IDENT, pe.TokenType.LESS_THAN, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
+        ("a NOT_EQUALS(1)", [pe.TokenType.IDENT, pe.TokenType.NOT_EQUALS, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
+        ("a EQUALS(1)", [pe.TokenType.IDENT, pe.TokenType.EQUALS, pe.TokenType.LPAREN, pe.TokenType.INTEGER, pe.TokenType.RPAREN]),
+        ("a==1", [pe.TokenType.IDENT, pe.TokenType.EQUALS, pe.TokenType.INTEGER]),
+        ("a=1", [pe.TokenType.IDENT, pe.TokenType.EQUALS, pe.TokenType.INTEGER]),
+        ("(a)", [pe.TokenType.LPAREN, pe.TokenType.IDENT, pe.TokenType.RPAREN]),
+        ("{1,2}", [pe.TokenType.LBRACE, pe.TokenType.INTEGER, pe.TokenType.COMMA, pe.TokenType.INTEGER, pe.TokenType.RBRACE]),
+    ]:
+        assert [t.type for t in pe.tokenize(expr)] == exp_types
+    # Trailing escaped quote right before EOF (kills M0708)
+    with pytest.raises(ValueError, match="Unterminated quoted string"):
+        pe.tokenize('"\\"')
+    # Integer starting at pos=0 and underscore boundary (kills M0746, M0747, M0760)
+    assert pe.tokenize("1 == x")[0] == pe.Token(pe.TokenType.INTEGER, 1)
+    with pytest.raises(ValueError, match="Unrecognized token"):
+        pe.tokenize("1_a")
+
     # FORALL token in string input (L771)
     assert pe.tokenize("FORALL x")[0].type == pe.TokenType.FORALL
-    # Consume wrong expected token (L800)
-    with pytest.raises(ValueError, match="Expected token"):
+    # Consume wrong expected token (exact separator kills M0794)
+    with pytest.raises(ValueError, match=r"Expected token TokenType\.LPAREN, got TokenType\.IDENT"):
         pe.PredicateEvaluator.parse("CARD x")
+    # FORALL string rejected as FORALL (kills M0803)
+    with pytest.raises(ValueError, match="FORALL"):
+        pe.PredicateEvaluator.parse("FORALL x")
+    # TRUE parses to BoolLiteralNode(True) (kills M0840)
+    assert pe.PredicateEvaluator.parse("TRUE") == pe.BoolLiteralNode(True)
+    # Comma-separated set literal (kills M0878)
+    assert pe.PredicateEvaluator.parse("x IN {1, 2}").canonical() == "(x IN {1, 2})"
+    # Invalid operator after identifier (kills M0882)
+    with pytest.raises(ValueError, match="Unexpected token in atom"):
+        pe.PredicateEvaluator.parse("x AND 1")
     # Integer immediately followed by ident char falls through to unrecognized (L759->765)
     with pytest.raises(ValueError, match="Unrecognized token"):
         pe.tokenize("1abc")
@@ -407,17 +472,38 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
     with pytest.raises(KeyError, match="Variable 'x' not defined in finite domain schema"):
         pe.PredicateEvaluator.evaluate_base(pe.PredicateEvaluator.parse("x == 1"), {})
 
-    # Single-var CmpLiteralNode exact satisfying_assignments_count & UNSAT count==0
+    # Single-var CmpLiteralNode exact satisfying_assignments_count, domain_estimate, evaluated_assignments & UNSAT count==0
     sat_1v = pe.PredicateEvaluator.evaluate_base(
         pe.PredicateEvaluator.parse("x >= 2"),
         {"x": {"type": "Int", "domain": [1, 2, 3]}},
     )
-    assert (sat_1v.base_result, sat_1v.satisfying_assignments_count, sat_1v.satisfying_witness) == (pe.BaseResult.SAT, 2, {"x": 2})
+    assert (sat_1v.base_result, sat_1v.domain_estimate, sat_1v.satisfying_assignments_count, sat_1v.satisfying_witness) == (pe.BaseResult.SAT, 3, 2, {"x": 2})
     unsat_1v = pe.PredicateEvaluator.evaluate_base(
         pe.PredicateEvaluator.parse("x > 9"),
         {"x": {"type": "Int", "domain": [1, 2]}},
     )
-    assert (unsat_1v.base_result, unsat_1v.satisfying_assignments_count, unsat_1v.satisfying_witness) == (pe.BaseResult.UNSAT, 0, None)
+    assert (unsat_1v.base_result, unsat_1v.evaluated_assignments, unsat_1v.satisfying_assignments_count, unsat_1v.satisfying_witness) == (pe.BaseResult.UNSAT, 0, 0, None)
+    # Top-level AndNode prunes immediately without residual enumeration (kills M0905, M0912, M0914)
+    unsat_and = pe.PredicateEvaluator.evaluate_base(
+        pe.PredicateEvaluator.parse("x == 1 AND x == 2"),
+        {"x": {"type": "Int", "domain": [1, 2]}},
+    )
+    assert (unsat_and.base_result, unsat_and.evaluated_assignments, unsat_and.satisfying_assignments_count) == (pe.BaseResult.UNSAT, 0, 0)
+    # Cross-variable AndNode MUST NOT take closed-form fast path (kills M0918)
+    sat_and_cv = pe.PredicateEvaluator.evaluate_base(
+        pe.PredicateEvaluator.parse("x == 1 AND x == y"),
+        {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [1]}},
+    )
+    assert (sat_and_cv.base_result, sat_and_cv.evaluated_assignments, sat_and_cv.satisfying_witness) == (pe.BaseResult.SAT, 1, {"x": 1, "y": 1})
+    # OrNode / NotNode cross-variable collection prevents closed-form fast path (kills M0953, M0955)
+    assert pe.PredicateEvaluator.evaluate_base(
+        pe.PredicateEvaluator.parse("(x == 1) OR (x == y)"),
+        {"x": {"type": "Int", "domain": [1]}, "y": {"type": "Int", "domain": [2]}},
+    ).base_result == pe.BaseResult.SAT
+    assert pe.PredicateEvaluator.evaluate_base(
+        pe.PredicateEvaluator.parse("NOT (x == y)"),
+        {"x": {"type": "Int", "domain": [1]}, "y": {"type": "Int", "domain": [2]}},
+    ).evaluated_assignments == 1
 
     # Budget exhausted -> INCONCLUSIVE
     inc = pe.PredicateEvaluator.evaluate_base(
@@ -427,17 +513,19 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
     )
     assert inc.base_result == pe.BaseResult.INCONCLUSIVE and inc.budget_exhausted is True
 
-    # Cross-variable SAT and UNSAT
+    # Cross-variable SAT and UNSAT exact evaluated_assignments & satisfying_assignments_count (kills M0930, M0937, M0940, M0944)
     sat_cv = pe.PredicateEvaluator.evaluate_base(
         pe.PredicateEvaluator.parse("x == y"),
         {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [2, 3]}},
     )
-    assert sat_cv.base_result == pe.BaseResult.SAT and sat_cv.satisfying_witness == {"x": 2, "y": 2} and sat_cv.satisfying_assignments_count == 1
+    assert (sat_cv.base_result, sat_cv.evaluated_assignments, sat_cv.satisfying_witness, sat_cv.satisfying_assignments_count) == (
+        pe.BaseResult.SAT, 3, {"x": 2, "y": 2}, 1
+    )
     unsat_cv = pe.PredicateEvaluator.evaluate_base(
         pe.PredicateEvaluator.parse("x == y"),
         {"x": {"type": "Int", "domain": [1]}, "y": {"type": "Int", "domain": [2]}},
     )
-    assert unsat_cv.base_result == pe.BaseResult.UNSAT and unsat_cv.satisfying_assignments_count == 0
+    assert (unsat_cv.base_result, unsat_cv.evaluated_assignments, unsat_cv.satisfying_assignments_count) == (pe.BaseResult.UNSAT, 1, 0)
 
     # Classify schema changes (added var, retyped, widened) with exact reasons
     with pytest.raises(ValueError, match="new_pred is required"):
@@ -475,8 +563,13 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
     assert c_taut.classification == pe.Classification.TAUTOLOGY
     assert c_taut.queries == ({"query": "NOT((x GREATER_OR_EQUAL 1))", "base_result": "UNSAT"}, {"query": "(x GREATER_OR_EQUAL 1)", "base_result": "SAT"})
     assert pe.PredicateEvaluator.classify(None, "x > 5", s_int).classification == pe.Classification.CONTRADICTORY
-    assert pe.PredicateEvaluator.classify(None, "x == 1", s_int).classification == pe.Classification.UNCLASSIFIED
+    # Classify with target_schema=None (kills M0958) & partial INCONCLUSIVE (kills M0993, M0994, M0997, M1012, M1013, M1016)
+    assert pe.PredicateEvaluator.classify(None, "TRUE").classification == pe.Classification.TAUTOLOGY
     assert pe.PredicateEvaluator.classify(None, "x == 1", s_int, budget=0).classification == pe.Classification.UNCLASSIFIED
+    # Force one INCONCLUSIVE and one SAT/UNSAT via monkeypatch-free schema/budget: budget=1 on cross-var predicate
+    assert pe.PredicateEvaluator.classify(None, "x == y", {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [2, 1]}}, budget=1).classification == pe.Classification.UNCLASSIFIED
+    assert pe.PredicateEvaluator.classify("x == 1", "x == y", {"x": {"type": "Int", "domain": [1, 2]}, "y": {"type": "Int", "domain": [2, 1]}}, budget=1).classification == pe.Classification.UNCLASSIFIED
+    assert pe.PredicateEvaluator.classify(None, "x == 1", s_int).classification == pe.Classification.UNCLASSIFIED
 
     # Old vs New: EQUIVALENT, TIGHTENING, WEAKENING, INCONCLUSIVE + exact queries
     c_eq = pe.PredicateEvaluator.classify("x == 1", "x < 2", s_int)
@@ -511,7 +604,12 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
         assert (gp.state, gp.must_id) == (exp_p3, mid_p3)
     assert pe.map_to_gate_output(class_res=pe.ClassificationEvaluation(pe.Classification.EQUIVALENT), consumer="f1_adequacy").detail == "Classification 'EQUIVALENT' has no decision for f1_adequacy"
     assert pe.map_to_gate_output(class_res=pe.ClassificationEvaluation(pe.Classification.EQUIVALENT), consumer="p3_invariant").detail == "Classification 'EQUIVALENT' has no decision for p3_invariant"
+    assert pe.map_to_gate_output(class_res=pe.ClassificationEvaluation(pe.Classification.TAUTOLOGY), consumer="f1_adequacy").detail is None
+    assert pe.map_to_gate_output(class_res=pe.ClassificationEvaluation(pe.Classification.CONTRADICTORY), consumer="f1_adequacy").detail is None
+    assert pe.map_to_gate_output(class_res=pe.ClassificationEvaluation(pe.Classification.CONTRADICTORY), consumer="p3_invariant").detail is None
     assert pe.map_to_gate_output(class_res=pe.ClassificationEvaluation(pe.Classification.WEAKENING), consumer="weakening_control", authoritative_approval="APR-1").state == GateState.SATISFIED
+    # Approval MUST NOT override UNCLASSIFIED (kills M1064)
+    assert pe.map_to_gate_output(class_res=pe.ClassificationEvaluation(pe.Classification.UNCLASSIFIED), consumer="weakening_control", authoritative_approval="APR-1").state == GateState.BLOCKED_ON_HUMAN
 
     for br, (exp_p3, mid_p3), (exp_f1, mid_f1), (exp_wc, mid_wc) in [
         (pe.BaseResult.SAT, (GateState.SATISFIED, None), (GateState.SATISFIED, None), (GateState.MISSING, "PD-F1-005")),
@@ -531,7 +629,10 @@ def test_evaluate_base_classify_and_map_to_gate_output_all_branches() -> None:
 def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
     assert pe.evaluate_predicate_input("bad").error == "Predicate input specification must be a mapping"  # type: ignore[arg-type]
     for rk in ("requirement_ref", "constraint_ref", "acceptance_contract_ref", "verification_step_ref"):
-        assert pe.evaluate_predicate_input({rk: "r1"}).gate_output.must_id == "PD-F2-007"
+        r_ref = pe.evaluate_predicate_input({rk: "r1"})
+        assert (r_ref.gate_output.state, r_ref.gate_output.must_id, r_ref.gate_output.detail) == (
+            GateState.MISSING, "PD-F2-007", "Missing required frozen binding resolver"
+        )
     assert pe.evaluate_predicate_input({"requirement_ref": "r1"}, resolver={}).gate_output.must_id == "PD-F2-007"
     assert pe.evaluate_predicate_input({}).error == "Missing predicate input or input_tokens"
 
@@ -550,6 +651,9 @@ def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
     assert r_cmp.classification.classification == pe.Classification.WEAKENING
     r_cmp_ok = pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1", "schema": {"x": [1, 2]}, "authoritative_approval": "APR-1"}, consumer="weakening_control")
     assert r_cmp_ok.gate_output.state == GateState.SATISFIED
+    # evaluation_budget_assignments=0 in comparison yields UNCLASSIFIED (kills M1270)
+    r_cmp_b0 = pe.evaluate_predicate_input({"old_predicate": "x == 1", "new_predicate": "x >= 1", "schema": {"x": [1, 2]}, "evaluation_budget_assignments": 0}, consumer="weakening_control")
+    assert r_cmp_b0.classification.classification == pe.Classification.UNCLASSIFIED
 
     # Temporal / parse error / free var without schema / bad schema
     assert pe.evaluate_predicate_input({"predicate": "ALWAYS x == 1"}).gate_output.state == GateState.BLOCKED_ON_HUMAN
@@ -571,6 +675,8 @@ def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
     r_f1_taut = pe.evaluate_predicate_input({"predicate": "x >= 1", "schema": {"x": [1, 2]}}, consumer="f1_adequacy")
     assert r_f1_taut.classification.classification == pe.Classification.TAUTOLOGY
     assert r_f1_taut.gate_output.state == GateState.MISSING
+    r_p3_taut = pe.evaluate_predicate_input({"predicate": "x >= 1", "schema": {"x": [1, 2]}}, consumer="p3_invariant")
+    assert r_p3_taut.classification is None and r_p3_taut.gate_output.state == GateState.SATISFIED
 
     # PD-F2-003, PD-F2-004, PD-F2-006 exact must_id & detail assertions
     r_f3_auth = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT"}, authority="AGENT")
@@ -583,13 +689,21 @@ def test_evaluate_predicate_input_and_f2_evaluators_all_branches() -> None:
     assert (r_f3_bad.state, r_f3_bad.must_id, r_f3_bad.detail) == (GateState.MISSING, "PD-F2-003", "Invalid base_result: 'BAD'")
     r_f3_inc = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "INCONCLUSIVE", "assignments_evaluated": 10, "budget_limit": 10}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert (r_f3_inc.state, r_f3_inc.must_id, r_f3_inc.detail) == (GateState.SATISFIED, "PD-F2-003", "Reference evaluator returned INCONCLUSIVE on budget exhaustion")
-    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT", "satisfying_assignment_found": False}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "SAT returned without satisfying bounded assignment"
-    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT", "satisfying_assignment_found": True, "valid_satisfying_assignment": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "SAT returned for satisfying bounded assignment"
-    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": False, "complete_bounded_evaluation": False}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "UNSAT returned without complete bounded evaluation"
-    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "UNSAT returned after complete bounded evaluation"
-    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT", "satisfying_assignment_found": "yes"}, authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
-    assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": "yes"}, authority=QUALIFIED_EVALUATOR_BOUNDARY).state == GateState.MISSING
+    r_f3_s0 = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT", "satisfying_assignment_found": False}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_f3_s0.must_id, r_f3_s0.detail) == ("PD-F2-003", "SAT returned without satisfying bounded assignment")
+    r_f3_s1 = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT", "assignments_evaluated": 5, "satisfying_assignment_found": True, "valid_satisfying_assignment": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_f3_s1.must_id, r_f3_s1.detail) == ("PD-F2-003", "SAT returned for satisfying bounded assignment")
+    r_f3_u0 = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": False, "complete_bounded_evaluation": False}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_f3_u0.must_id, r_f3_u0.detail) == ("PD-F2-003", "UNSAT returned without complete bounded evaluation")
+    r_f3_u1 = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_f3_u1.must_id, r_f3_u1.detail) == ("PD-F2-003", "UNSAT returned after complete bounded evaluation")
+    r_f3_bf1 = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "SAT", "satisfying_assignment_found": "yes"}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_f3_bf1.state, r_f3_bf1.must_id) == (GateState.MISSING, "PD-F2-003")
+    r_f3_bf2 = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_search": "yes"}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_f3_bf2.state, r_f3_bf2.must_id) == (GateState.MISSING, "PD-F2-003")
     assert pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "UNSAT", "complete_bounded_evaluation": True}, authority=QUALIFIED_EVALUATOR_BOUNDARY).detail == "UNSAT returned after complete bounded evaluation"
+    r_f3_inc_ok = pe.evaluate_pd_f2_003_reference_evaluator_budget({"base_result": "INCONCLUSIVE", "complete_search": False}, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert (r_f3_inc_ok.state, r_f3_inc_ok.detail) == (GateState.SATISFIED, "Reference evaluator budget rules verified")
 
     r_f4_auth = pe.evaluate_pd_f2_004_predicate_classification_domains({"classification": "TAUTOLOGY"}, authority="AGENT")
     assert (r_f4_auth.state, r_f4_auth.must_id, r_f4_auth.detail) == (GateState.MISSING, "PD-F2-004", "Caller lacks qualified evaluator authority")
