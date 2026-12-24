@@ -1,8 +1,8 @@
 C11_BRANCH_COVERAGE_SUMMARY
 MODULES=133
-STATEMENTS=13380/14425 (92.76%)
-BRANCHES=5740/6486 (88.50%)
-MISSING_BRANCH_EDGES=746
+STATEMENTS=13435/14425 (93.14%)
+BRANCHES=5774/6486 (89.02%)
+MISSING_BRANCH_EDGES=712
 ----------------------------------------------------------------------------------------------------
 src/sclass/__init__.py                                       | stmt=  22/  40 ( 55.0%) | branch=   2/   8 ( 25.0%)
 src/sclass/adapters/__init__.py                              | stmt=   5/   5 (100.0%) | branch=   0/   0 (100.0%)
@@ -36,11 +36,11 @@ src/sclass/intelligence/world_model.py                       | stmt= 155/ 159 ( 
 src/sclass/mcp/__init__.py                                   | stmt= 123/ 146 ( 84.2%) | branch=  38/  48 ( 79.2%)
 src/sclass/mcp/__main__.py                                   | stmt=   0/   3 (  0.0%) | branch=   0/   2 (  0.0%)
 src/sclass/mcp/wire/__init__.py                              | stmt=   7/   7 (100.0%) | branch=   0/   0 (100.0%)
-src/sclass/mcp/wire/handlers.py                              | stmt= 233/ 268 ( 86.9%) | branch=  60/  82 ( 73.2%)
+src/sclass/mcp/wire/handlers.py                              | stmt= 268/ 268 (100.0%) | branch=  82/  82 (100.0%)
 src/sclass/mcp/wire/idempotency.py                           | stmt=  53/  53 (100.0%) | branch=   4/   4 (100.0%)
 src/sclass/mcp/wire/producers.py                             | stmt=   3/   3 (100.0%) | branch=   0/   0 (100.0%)
-src/sclass/mcp/wire/schemas.py                               | stmt=  64/  78 ( 82.1%) | branch=  15/  22 ( 68.2%)
-src/sclass/mcp/wire/session.py                               | stmt=  56/  62 ( 90.3%) | branch=  21/  26 ( 80.8%)
+src/sclass/mcp/wire/schemas.py                               | stmt=  78/  78 (100.0%) | branch=  22/  22 (100.0%)
+src/sclass/mcp/wire/session.py                               | stmt=  62/  62 (100.0%) | branch=  26/  26 (100.0%)
 src/sclass/plugins/__init__.py                               | stmt=   2/   2 (100.0%) | branch=   0/   0 (100.0%)
 src/sclass/plugins/manifest.py                               | stmt=  32/  35 ( 91.4%) | branch=   3/   4 ( 75.0%)
 src/sclass/product/__init__.py                               | stmt=   8/   8 (100.0%) | branch=   0/   0 (100.0%)

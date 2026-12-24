@@ -25,7 +25,7 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     baseline_fails = [r for r in rows if r["status"] == "INVALID" and "baseline-fail" in r["description"]]
     assert baseline_fails == []
 
-    # Batch B1b + Session S3 (B2) closure guard: all 20 modules have 0 unexplained non-KILLED mutants.
+    # Batch B1b + Session S3 (B2) + Session S4 (B3) closure guard: all 24 modules have 0 unexplained non-KILLED mutants.
     b1_mods = frozenset({
         "src/sclass/product/gate.py",
         "src/sclass/product/gate_cache.py",
@@ -50,11 +50,17 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
         "src/sclass/qualification/trust_keys.py",
         "src/sclass/qualification/contract_constants.py",
     })
+    s4_mods = frozenset({
+        "src/sclass/mcp/wire/schemas.py",
+        "src/sclass/mcp/wire/handlers.py",
+        "src/sclass/mcp/wire/session.py",
+        "src/sclass/mcp/wire/idempotency.py",
+    })
     nonterminating_allowlist = frozenset({
         # Infinite loop: re.match('', text[pos:]) matches 0 chars forever so pos never advances in while pos < n:.
         ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
     })
-    closed_mods = b1_mods | s3_mods
+    closed_mods = b1_mods | s3_mods | s4_mods
     eq_rows = list(csv.DictReader(EQUIV_CSV.open(encoding="utf-8")))
     assert all(r["proof"].strip() != "" for r in eq_rows) is True
     eq_keys = {(r["module"], r["mutant_id"]) for r in eq_rows}
@@ -72,7 +78,7 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     ]
     assert unexplained == []
 
-    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 20 closed B1 + S3 modules.
+    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 24 closed B1 + S3 + S4 modules.
     exc_rows = list(csv.DictReader(COV_EXC_CSV.open(encoding="utf-8")))
     open_closed_exc = [
         (r["module"], r["from_line"], r["to_line"])

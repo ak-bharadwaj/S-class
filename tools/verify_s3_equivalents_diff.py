@@ -33,6 +33,8 @@ if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 if str(REPO_ROOT / "10-CONFORMANCE") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "10-CONFORMANCE"))
+if str(REPO_ROOT / "20-RUNTIME") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "20-RUNTIME"))
 
 from tools.mutation_sweep import AstMutant, generate_mutants_for_file
 
@@ -51,6 +53,11 @@ S3_MODULE_ORDER = (
     "src/sclass/qualification/facts.py",
     "src/sclass/qualification/record_generator.py",
     "src/sclass/qualification/trust_keys.py",
+)
+
+S4_MODULE_ORDER = (
+    "src/sclass/mcp/wire/idempotency.py",
+    "src/sclass/mcp/wire/handlers.py",
 )
 
 IMPORT_TIME_MUTANTS = frozenset({
@@ -1227,6 +1234,277 @@ def _cases_record_generator() -> list[tuple[str, Callable[[types.ModuleType, pat
     return cases
 
 
+def _cases_s4_idempotency() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    """55 documented boundary, malformed, out-of-order, and public-caller cases for idempotency.py."""
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    def _run_counts(m: types.ModuleType, tmp: pathlib.Path, n_rows: int, *, task_ref: Any = "T1", payload_kind: str = "dict") -> Any:
+        st = m.TransportIdempotencyStore(tmp / f"idem_{n_rows}_{payload_kind}.sqlite")
+        try:
+            c0 = st.count()
+            for i in range(n_rows):
+                resp: Any = b'{"ok":true}' if payload_kind == "bytes" else {"idx": i, "b": 2, "a": 1}
+                st.record(
+                    principal_ref=f"p{i}",
+                    method="status",
+                    task_ref=task_ref,
+                    session_binding_ref=f"sb-{i}",
+                    idempotency_key=f"k-{i}",
+                    request_digest="sha256:" + "a" * 64,
+                    response=resp,
+                )
+            c_after = st.count()
+            lk = st.lookup(
+                principal_ref="p0",
+                method="status",
+                task_ref=task_ref,
+                session_binding_ref="sb-0",
+                idempotency_key="k-0",
+                request_digest="sha256:" + "a" * 64,
+            )
+            return (c0, c_after, lk.status, lk.stored_response_bytes is not None)
+        finally:
+            st.close()
+
+    for n in (0, 1, 2, 3, 5, 10):
+        cases.append((f"count_bytes_{n}", lambda m, tmp, k=n: _run_counts(m, tmp, k, payload_kind="bytes")))
+        cases.append((f"count_dict_{n}", lambda m, tmp, k=n: _run_counts(m, tmp, k, payload_kind="dict")))
+    for tr in (None, "", "   ", "TASK-1", "task/with/slash", "x" * 128):
+        cases.append((f"task_ref_{tr!r}", lambda m, tmp, t=tr: _run_counts(m, tmp, 1, task_ref=t)))
+
+    # MISS / REPLAY / CONFLICT / out-of-order lookups / malformed digests / identity variations
+    for lb, p_ref, meth, t_ref, sb_ref, ikey, rdig, do_rec in (
+        ("lk_miss_empty", "alice", "status", "T1", "sb", "k1", "sha256:" + "a" * 64, False),
+        ("lk_miss_after_other", "bob", "status", "T1", "sb", "k1", "sha256:" + "a" * 64, True),
+        ("lk_miss_diff_method", "alice", "next_step", "T1", "sb", "k1", "sha256:" + "a" * 64, True),
+        ("lk_miss_diff_task", "alice", "status", "T2", "sb", "k1", "sha256:" + "a" * 64, True),
+        ("lk_miss_diff_sb", "alice", "status", "T1", "sb2", "k1", "sha256:" + "a" * 64, True),
+        ("lk_miss_diff_key", "alice", "status", "T1", "sb", "k2", "sha256:" + "a" * 64, True),
+        ("lk_replay_exact", "alice", "status", "T1", "sb", "k1", "sha256:" + "a" * 64, True),
+        ("lk_conflict_dig", "alice", "status", "T1", "sb", "k1", "sha256:" + "b" * 64, True),
+        ("lk_conflict_empty_dig", "alice", "status", "T1", "sb", "k1", "", True),
+        ("lk_conflict_malformed_dig", "alice", "status", "T1", "sb", "k1", "not-a-sha", True),
+        ("lk_empty_principal", "", "status", "T1", "sb", "k1", "sha256:" + "a" * 64, False),
+        ("lk_empty_method", "alice", "", "T1", "sb", "k1", "sha256:" + "a" * 64, False),
+        ("lk_empty_sb", "alice", "status", "T1", "", "k1", "sha256:" + "a" * 64, False),
+        ("lk_empty_key", "alice", "status", "T1", "sb", "", "sha256:" + "a" * 64, False),
+        ("lk_none_task_empty_dig", "alice", "status", None, "sb", "k1", "", False),
+    ):
+        def _lk(m: types.ModuleType, tmp: pathlib.Path, pr: str = p_ref, me: str = meth, tr: Any = t_ref, sb: str = sb_ref, ik: str = ikey, rd: str = rdig, rec: bool = do_rec) -> Any:
+            st = m.TransportIdempotencyStore(tmp / "lk.sqlite")
+            try:
+                if rec:
+                    st.record(principal_ref="alice", method="status", task_ref="T1", session_binding_ref="sb", idempotency_key="k1", request_digest="sha256:" + "a" * 64, response={"ok": True})
+                return (st.count(), st.lookup(principal_ref=pr, method=me, task_ref=tr, session_binding_ref=sb, idempotency_key=ik, request_digest=rd))
+            finally:
+                st.close()
+        cases.append((lb, _lk))
+
+    # Empty/reopened DB count + close + reopen persistence + duplicate insert error + compute_identity_digest variations
+    def _reopen(m: types.ModuleType, tmp: pathlib.Path, n: int) -> Any:
+        db = tmp / "reopen.sqlite"
+        st1 = m.TransportIdempotencyStore(db)
+        try:
+            for i in range(n):
+                st1.record(principal_ref="a", method="m", task_ref=None, session_binding_ref="s", idempotency_key=f"k{i}", request_digest="sha256:" + "a" * 64, response=b"x")
+            c1 = st1.count()
+        finally:
+            st1.close()
+        st2 = m.TransportIdempotencyStore(db)
+        try:
+            return (c1, st2.count())
+        finally:
+            st2.close()
+
+    for n in (0, 1, 2, 4, 7):
+        cases.append((f"reopen_count_{n}", lambda m, tmp, k=n: _reopen(m, tmp, k)))
+
+    def _dup_insert(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        st = m.TransportIdempotencyStore(tmp / "dup.sqlite")
+        try:
+            st.record(principal_ref="a", method="m", task_ref=None, session_binding_ref="s", idempotency_key="k", request_digest="d", response=b"1")
+            c_before = st.count()
+            try:
+                st.record(principal_ref="a", method="m", task_ref="", session_binding_ref="s", idempotency_key="k", request_digest="d", response=b"2")
+            except Exception as e:
+                return (c_before, st.count(), type(e).__name__)
+            return (c_before, st.count(), "NO_EXC")
+        finally:
+            st.close()
+
+    cases.append(("dup_insert_count", _dup_insert))
+
+    def _non_empty_empty_drop(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        st = m.TransportIdempotencyStore(tmp / "drop.sqlite")
+        try:
+            st.record(principal_ref="a", method="m", task_ref="t", session_binding_ref="s", idempotency_key="k", request_digest="d", response=b"1")
+            c1 = st.count()
+            st._conn.execute("DELETE FROM mcp_transport_idempotency")
+            st._conn.commit()
+            return (c1, st.count())
+        finally:
+            st.close()
+
+    cases.append(("delete_all_count_zero", _non_empty_empty_drop))
+
+    # compute_identity_digest boundary/malformed/unicode inputs (15 cases)
+    for lb, kw in (
+        ("cid_basic", dict(principal_ref="a", method="status", task_ref="T1", session_binding_ref="s", idempotency_key="k")),
+        ("cid_none_task", dict(principal_ref="a", method="status", task_ref=None, session_binding_ref="s", idempotency_key="k")),
+        ("cid_empty_task", dict(principal_ref="a", method="status", task_ref="", session_binding_ref="s", idempotency_key="k")),
+        ("cid_unicode", dict(principal_ref="\u00e9", method="status", task_ref="\u4e2d", session_binding_ref="s", idempotency_key="k")),
+        ("cid_all_empty", dict(principal_ref="", method="", task_ref="", session_binding_ref="", idempotency_key="")),
+        ("cid_ws", dict(principal_ref=" ", method=" ", task_ref=" ", session_binding_ref=" ", idempotency_key=" ")),
+        ("cid_special_chars", dict(principal_ref="a:b", method="c/d", task_ref="e@f", session_binding_ref="g#h", idempotency_key="i$j")),
+        ("cid_long", dict(principal_ref="p" * 200, method="status", task_ref="t" * 200, session_binding_ref="s" * 200, idempotency_key="k" * 200)),
+        ("cid_newlines", dict(principal_ref="a\nb", method="status", task_ref="t\r\n1", session_binding_ref="s", idempotency_key="k")),
+        ("cid_quotes", dict(principal_ref='a"b', method="status", task_ref="t'1", session_binding_ref="s", idempotency_key="k")),
+        ("cid_braces", dict(principal_ref="{a}", method="status", task_ref="[1]", session_binding_ref="s", idempotency_key="k")),
+        ("cid_null_char", dict(principal_ref="a\x00b", method="status", task_ref="t", session_binding_ref="s", idempotency_key="k")),
+        ("cid_digits", dict(principal_ref="123", method="456", task_ref="789", session_binding_ref="0", idempotency_key="9")),
+        ("cid_swap_1", dict(principal_ref="status", method="a", task_ref="T1", session_binding_ref="s", idempotency_key="k")),
+        ("cid_swap_2", dict(principal_ref="a", method="status", task_ref="s", session_binding_ref="T1", idempotency_key="k")),
+    ):
+        cases.append((lb, lambda m, _, k=kw: m.TransportIdempotencyStore.compute_identity_digest(**k)))
+    return cases
+
+
+def _cases_s4_handlers() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    """56 documented boundary, malformed, out-of-order, and public-caller cases for handlers.py."""
+    import sclass_semantics_v6_0_1 as S
+    from sclass_runtime_v6_0_1 import SQLiteEventStore, _commit_for_events
+    from sclass.mcp.wire.schemas import compute_payload_digest
+
+    def _mk_env(
+        method: str,
+        payload: dict[str, Any],
+        *,
+        protocol_version: Any = "1.0",
+        request_id: Any = "req-1",
+        principal_ref: str = "human:alice",
+        task_ref: str | None = "TASK-1",
+        session_binding_ref: str = "sb-1",
+        idempotency_key: Any = None,
+        authority_class: str = "PROJECTION",
+        digest_override: str | None = None,
+    ) -> dict[str, Any]:
+        return {
+            "protocol_version": protocol_version,
+            "method": method,
+            "request_id": request_id,
+            "principal_ref": principal_ref,
+            "task_ref": task_ref,
+            "session_binding_ref": session_binding_ref,
+            "idempotency_key": idempotency_key,
+            "request_digest": digest_override if digest_override is not None else compute_payload_digest(method, payload),
+            "payload": payload,
+            "authority_class": authority_class,
+        }
+
+    art_pl = {"artifact_type": "Plan", "artifact_digest": "sha256:" + "a" * 64, "task_ref": "TASK-1", "authority_class": "PROCESS_ARTIFACT"}
+    fr_pl = {"task_ref": "TASK-1", "adapter_result_ref": "ar-1", "failure_fingerprint_inputs": ["fp-1"]}
+    st_pl = {"task_ref": "TASK-1", "cursor": None, "page_size": 10}
+    dq_pl = {"question_batch_digest": "sha256:" + "b" * 64, "question_refs": ["q1"], "answer_payload": {"choice": "A"}}
+
+    def _run_req(req: Any, *, seed_rb: bool = False, seed_at_only: bool = False, transport_meta: Any = None, replay_twice: bool = False, conflict_second: bool = False) -> Callable[[types.ModuleType, pathlib.Path], Any]:
+        def _fn(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+            db = tmp / "h.sqlite"
+            if seed_rb or seed_at_only:
+                store = SQLiteEventStore(str(db))
+                try:
+                    st = store._load_canonical_state("ws-d")
+                    bid = "rb-at@v1" if seed_at_only else "rb-1"
+                    rb = S.RetryBudget(bid, "TASK-1", 2, 0, 0, None, 1)
+                    ev = S.CanonicalEvent.create(
+                        "evt-1", "cmt-1", "ws-d", 1, S.EventType.RETRY_CONSUMED, S.EVENT_SCHEMA_VERSION,
+                        bid, S.ActorIdentity("system", S.ActorKind.SYSTEM, None), "c", "c",
+                        S.FrozenMap.from_items((("retry_budget", rb), ("budget_id", bid))),
+                        st.event_head_hash, st.policy_version, S.REDUCER_VERSION, S.UtcInstant(5),
+                    )
+                    derived = S.REFERENCE_REDUCER.reduce(st, ev)
+                    store.append_batch_in_transaction((ev,), _commit_for_events((ev,), st, derived, "cmt-1", S.UtcInstant(5)), st.event_head_hash)
+                finally:
+                    store.close()
+            r = m.MCPWireRouter(db_path=db, workspace_id="ws-d")
+            try:
+                o1 = r.handle_request(req, transport_metadata=transport_meta)
+                res1 = (o1.envelope, o1.idempotent_replay, o1.version_conflict, o1.transport_claim_rejected)
+                if replay_twice:
+                    o2 = r.handle_request(req, transport_metadata=transport_meta)
+                    return (res1, (o2.envelope, o2.idempotent_replay, o2.version_conflict))
+                if conflict_second:
+                    req2 = dict(req, payload=dict(req["payload"], artifact_digest="sha256:" + "c" * 64))
+                    req2["request_digest"] = compute_payload_digest(req["method"], req2["payload"])
+                    o2 = r.handle_request(req2, transport_metadata=transport_meta)
+                    return (res1, (o2.envelope, o2.idempotent_replay, o2.version_conflict))
+                return res1
+            finally:
+                r.close()
+        return _fn
+
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # Non-mapping / malformed envelopes (12 cases)
+    for lb, raw in (
+        ("raw_none", None),
+        ("raw_str", "bad"),
+        ("raw_int", 42),
+        ("raw_float", 3.14),
+        ("raw_bool", True),
+        ("raw_list", [1, 2]),
+        ("raw_empty_dict", {}),
+        ("raw_empty_list", []),
+        ("raw_tuple", ("a",)),
+        ("raw_bytes", b"{}"),
+        ("raw_dict_no_proto", {"method": "status", "request_id": "r"}),
+        ("raw_dict_bad_proto_obj", {"protocol_version": object(), "request_id": "r"}),
+    ):
+        cases.append((lb, _run_req(raw)))
+
+    # protocol_version boundary / malformed / unsupported / supported values (16 cases)
+    for pv in ("1.0", "1.0.0", "v1", "9.9", "2.0", "0.9", "", "   ", None, 1, 1.0, True, False, [], {}, "V1"):
+        cases.append((f"proto_bad_{pv!r}", _run_req(_mk_env("artifact_submit", art_pl, protocol_version=pv, digest_override="sha256:" + "0" * 64))))
+    for pv in ("1.0", "1.0.0", "v1"):
+        cases.append((f"proto_ok_{pv}", _run_req(_mk_env("artifact_submit", art_pl, protocol_version=pv))))
+
+    # Idempotency MISS / REPLAY / CONFLICT / blank / None / non-str / whitespace (10 cases)
+    cases.extend([
+        ("idem_replay_k1", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key="k1"), replay_twice=True)),
+        ("idem_replay_k2_unicode", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key="k-\u00e9"), replay_twice=True)),
+        ("idem_conflict_k1", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key="k1"), conflict_second=True)),
+        ("idem_none", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key=None), replay_twice=True)),
+        ("idem_empty", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key=""), replay_twice=True)),
+        ("idem_spaces", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key="   "), replay_twice=True)),
+        ("idem_tabs_newlines", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key="\t\n"), replay_twice=True)),
+        ("idem_int_invalid", _run_req(_mk_env("artifact_submit", art_pl, idempotency_key=123))),
+        ("idem_replay_v1_proto", _run_req(_mk_env("artifact_submit", art_pl, protocol_version="v1", idempotency_key="kv1"), replay_twice=True)),
+        ("idem_replay_status", _run_req(_mk_env("status", st_pl, idempotency_key="kst"), replay_twice=True)),
+    ])
+
+    # failure_report with empty store, @-only retry_budgets, real budget, repeated exhaustion (6 cases)
+    cases.extend([
+        ("fr_empty_store", _run_req(_mk_env("failure_report", fr_pl))),
+        ("fr_empty_store_idem", _run_req(_mk_env("failure_report", fr_pl, idempotency_key="kfr"), replay_twice=True)),
+        ("fr_at_only_budget", _run_req(_mk_env("failure_report", fr_pl), seed_at_only=True)),
+        ("fr_real_budget_1", _run_req(_mk_env("failure_report", fr_pl), seed_rb=True)),
+        ("fr_real_budget_idem_replay", _run_req(_mk_env("failure_report", fr_pl, idempotency_key="kfr2"), seed_rb=True, replay_twice=True)),
+        ("fr_real_budget_diff_fp", _run_req(_mk_env("failure_report", dict(fr_pl, failure_fingerprint_inputs=["fp-a", "fp-b"])), seed_rb=True)),
+    ])
+
+    # Transport metadata / authority claim / developer_question / status / out-of-order keys (9 cases)
+    cases.extend([
+        ("tm_allowed", _run_req(_mk_env("artifact_submit", art_pl), transport_meta={"client_name": "ide"})),
+        ("tm_unlisted", _run_req(_mk_env("artifact_submit", art_pl), transport_meta={"custom_x": 1})),
+        ("tm_authority", _run_req(_mk_env("artifact_submit", art_pl), transport_meta={"approved": True})),
+        ("dq_valid", _run_req(_mk_env("developer_question", dq_pl))),
+        ("dq_agent", _run_req(_mk_env("developer_question", dq_pl, principal_ref="agent:x"))),
+        ("dq_empty_ans", _run_req(_mk_env("developer_question", dict(dq_pl, answer_payload={})))),
+        ("st_empty_store", _run_req(_mk_env("status", st_pl))),
+        ("st_bad_cursor", _run_req(_mk_env("status", dict(st_pl, cursor="bad")))),
+        ("out_of_order_keys", _run_req(dict(reversed(list(_mk_env("artifact_submit", art_pl).items()))))),
+    ])
+    return cases
+
+
 def _cases_trust_keys() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -1375,6 +1653,8 @@ CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType
     "src/sclass/qualification/facts.py": _cases_facts,
     "src/sclass/qualification/record_generator.py": _cases_record_generator,
     "src/sclass/qualification/trust_keys.py": _cases_trust_keys,
+    "src/sclass/mcp/wire/idempotency.py": _cases_s4_idempotency,
+    "src/sclass/mcp/wire/handlers.py": _cases_s4_handlers,
 }
 
 
@@ -1382,16 +1662,34 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--equiv-csv", type=pathlib.Path, default=EQUIV_CSV)
     parser.add_argument("--out-csv", type=pathlib.Path, default=DEFAULT_OUT_CSV)
+    parser.add_argument("--session", choices=("s3", "s4", "all"), default="s3")
     parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module paths")
+    parser.add_argument("--ids", nargs="*", default=None, help="Optional explicit mutant IDs (bypasses equiv-csv filter)")
     args = parser.parse_args(argv)
 
-    eq_rows = list(csv.DictReader(args.equiv_csv.open(encoding="utf-8")))
-    by_mod: dict[str, list[dict[str, str]]] = {}
-    for r in eq_rows:
-        if r["module"] in CASE_BUILDERS:
-            by_mod.setdefault(r["module"], []).append(r)
+    if args.session == "s3":
+        order = S3_MODULE_ORDER
+    elif args.session == "s4":
+        order = S4_MODULE_ORDER
+    else:
+        order = S3_MODULE_ORDER + S4_MODULE_ORDER
 
-    target_mods = [m for m in S3_MODULE_ORDER if m in by_mod and (not args.modules or m in args.modules)]
+    by_mod: dict[str, list[dict[str, str]]] = {}
+    if args.ids:
+        for mid in args.ids:
+            # Map mutant id prefix to module path in order
+            for mrel in order:
+                prefix = mrel[:-3].replace("/", "_") + "-"
+                if mid.startswith(prefix):
+                    by_mod.setdefault(mrel, []).append({"mutant_id": mid, "module": mrel, "proof": "candidate"})
+                    break
+    else:
+        eq_rows = list(csv.DictReader(args.equiv_csv.open(encoding="utf-8")))
+        for r in eq_rows:
+            if r["module"] in CASE_BUILDERS:
+                by_mod.setdefault(r["module"], []).append(r)
+
+    target_mods = [m for m in order if m in by_mod and (not args.modules or m in args.modules)]
     out_rows: list[dict[str, Any]] = []
     total_tested = 0
     total_diverged = 0

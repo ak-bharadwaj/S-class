@@ -1,0 +1,7 @@
+mutant_id,module,line,operator,description,inputs_tried,diverged,status,first_divergence
+src_sclass_mcp_wire_idempotency-M0029,src/sclass/mcp/wire/idempotency.py,170,int_inc,0 -> 1,55,0,EQUIVALENT_CONFIRMED,
+src_sclass_mcp_wire_handlers-M0101,src/sclass/mcp/wire/handlers.py,250,str_empty,non-empty str -> '',56,0,EQUIVALENT_CONFIRMED,
+src_sclass_mcp_wire_handlers-M0102,src/sclass/mcp/wire/handlers.py,252,str_empty,non-empty str -> '',56,0,EQUIVALENT_CONFIRMED,
+src_sclass_mcp_wire_handlers-M0143,src/sclass/mcp/wire/handlers.py,319,bool_op_swap,and -> or,56,0,EQUIVALENT_CONFIRMED,
+src_sclass_mcp_wire_handlers-M0419,src/sclass/mcp/wire/handlers.py,855,branch_true_false,if cond -> if True,56,0,EQUIVALENT_CONFIRMED,
+src_sclass_mcp_wire_handlers-M0421,src/sclass/mcp/wire/handlers.py,855,bool_op_swap,and -> or,56,0,EQUIVALENT_CONFIRMED,
