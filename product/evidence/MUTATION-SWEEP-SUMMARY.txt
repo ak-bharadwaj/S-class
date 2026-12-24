@@ -3,13 +3,15 @@ BASE_RUN=50495610530 (head=8e3987d3e9e131981ba17136e4200f64bef1ddb9)
 TARGETED_RERUN=50567053908 (head=98ea786711ec2689746351c71a7cd2a01ea40f9d)
 B1B_RUNS=51017654858 (head=7751d8c7), 51017662201 (b1_zdg_ref, head=7751d8c7), 51003922652 (registry_keys + TIMEOUT fallback, head=c3b6d707)
 S3_RUN=51359456088 (head=e9e5ff3357b0f0a347ce9c8fe9b3e14cf3f4d2a6) [prior S3_RUN=51311461164]
+S4_RUNS=51507001961 (head=199ebaf2; schemas_s0/s1, session, idempotency, handlers_s1), 51510591917 (head=e349aa3d; handlers_s0 + C11) [prior S4_RUN=51503176014]
 TOOL_SHA256=1f06771773d5d3c202acad6f16f4b383451bd4793ac3ac7120724bce6a5021f2
 B1_EQUIVALENTS_PROVEN=48 (0 unexplained open across all 9 B1 modules)
 S3_EQUIVALENTS_PROVEN=121 (diff-harness verified diverged=0; 37 prior equivs killed in 51359456088; 0 unexplained SURVIVED, 0 UNCOVERED, 0 INVALID, 1 TIMEOUT-NONTERMINATING across all 11 S3 modules)
+S4_EQUIVALENTS_PROVEN=6 (diff-harness verified >=55 inputs each, diverged=0; 1339/1345 KILLED, 0 UNCOVERED, 0 TIMEOUT, 0 INVALID across all 4 S4 modules)
 S3_TIMEOUT_NONTERMINATING=src_sclass_product_predicate_evaluator-M0761 (infinite loop: re.match('', text[pos:]) never advances pos; isolated 5s guard test rc=1 in 5.81s; see MUTATION-SWEEP-RESULTS.csv description)
 MODULES_NONEMPTY=61
 TOTAL_MUTANTS=20698
-STATUS_COUNTS={'INVALID': 8, 'KILLED': 15686, 'SURVIVED': 3260, 'TIMEOUT': 375, 'UNCOVERED': 1369}
+STATUS_COUNTS={'INVALID': 8, 'KILLED': 16486, 'SURVIVED': 2657, 'TIMEOUT': 375, 'UNCOVERED': 1172}
 ------------------------------------------------------------------------------------------------
 module                                                  |  tot |  KIL |  SUR |  UNC | TMO |  INV
 ------------------------------------------------------------------------------------------------
@@ -19,10 +21,10 @@ src/sclass/guidance/provenance.py                       |  160 |   67 |   48 |  
 src/sclass/guidance/steppack.py                         |  334 |  183 |   96 |   55 |   0 |    0
 src/sclass/guidance/wire_producers.py                   |   72 |   43 |   12 |   17 |   0 |    0
 src/sclass/guidance/zero_digest_guard.py                |  105 |  102 |    3 |    0 |   0 |    0
-src/sclass/mcp/wire/handlers.py                         |  585 |  343 |   88 |  154 |   0 |    0
-src/sclass/mcp/wire/idempotency.py                      |   29 |   15 |    9 |    5 |   0 |    0
-src/sclass/mcp/wire/schemas.py                          |  637 |  138 |  499 |    0 |   0 |    0
-src/sclass/mcp/wire/session.py                          |   94 |   43 |   13 |   38 |   0 |    0
+src/sclass/mcp/wire/handlers.py                         |  585 |  580 |    5 |    0 |   0 |    0
+src/sclass/mcp/wire/idempotency.py                      |   29 |   28 |    1 |    0 |   0 |    0
+src/sclass/mcp/wire/schemas.py                          |  637 |  637 |    0 |    0 |   0 |    0
+src/sclass/mcp/wire/session.py                          |   94 |   94 |    0 |    0 |   0 |    0
 src/sclass/product/adapter_diff_spec_anchors.py         |  368 |  179 |  106 |   30 |  53 |    0
 src/sclass/product/adapter_qualification_contract.py    |  508 |  277 |  145 |   86 |   0 |    0
 src/sclass/product/architecture_governance.py           |  372 |  193 |   97 |   69 |  13 |    0

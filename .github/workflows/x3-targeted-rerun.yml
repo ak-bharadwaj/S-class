@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       batch:
-        description: "Targeted sweep batch (legacy, b1, b1_zdg_ref, x3t_verify, s3_estimate, s3, s3_timeouts, or s3_verify)"
+        description: "Targeted sweep batch (legacy, b1, b1_zdg_ref, x3t_verify, s3_*, or s4_*)"
         required: false
         default: "legacy"
         type: choice
@@ -17,6 +17,10 @@ on:
           - s3
           - s3_timeouts
           - s3_verify
+          - s4_estimate
+          - s4
+          - s4_timeouts
+          - s4_verify
       only_shard:
         description: "Optional single matrix group/shard to re-run independently (blank = all)"
         required: false
@@ -1378,4 +1382,373 @@ jobs:
         with:
           name: x3-s3-verify
           path: x3_out/s3_verify/
+          if-no-files-found: error
+
+  s4-c11-coverage:
+    if: inputs.batch == 's4' || inputs.batch == 's4_estimate' || inputs.batch == 's4_timeouts' || inputs.batch == 's4_verify'
+    name: S4 C11 Branch Coverage, Cov-Map, Durations & Estimate (Py3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps + coverage
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --require-hashes -r requirements-coverage.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run full suite with branch coverage, dynamic contexts & durations
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/s4_c11
+          export COVERAGE_FILE="$PWD/x3_out/s4_c11/.coverage"
+          python -m pytest \
+            --cov=src/sclass \
+            --cov-branch \
+            --cov-context=test \
+            --cov-report=json:x3_out/s4_c11/coverage.json \
+            --cov-report=term-missing \
+            -p no:randomly \
+            --junitxml=x3_out/s4_c11/junit.xml \
+            | tee x3_out/s4_c11/c11_pytest.log
+          python tools/mutation_sweep.py \
+            --build-cov-map x3_out/s4_c11/cov_map.json \
+            --cov-file x3_out/s4_c11/.coverage \
+            --junit-xml x3_out/s4_c11/junit.xml \
+            --durations-out x3_out/s4_c11/durations.json \
+            --module src/sclass/mcp/wire/schemas.py \
+            --module src/sclass/mcp/wire/handlers.py \
+            --module src/sclass/mcp/wire/session.py \
+            --module src/sclass/mcp/wire/idempotency.py
+          python tools/c11_coverage_report.py \
+            --coverage-json x3_out/s4_c11/coverage.json \
+            --out-csv x3_out/s4_c11/uncovered_branches.csv \
+            --out-summary x3_out/s4_c11/c11_summary.txt
+      - name: Run live S4 estimate and shard plan
+        if: inputs.batch == 's4_estimate'
+        run: |
+          set -euo pipefail
+          python tools/mutation_sweep.py \
+            --estimate \
+            --plan-shards 6 \
+            --timeout 180 \
+            --module src/sclass/mcp/wire/schemas.py \
+            --module src/sclass/mcp/wire/handlers.py \
+            --module src/sclass/mcp/wire/session.py \
+            --module src/sclass/mcp/wire/idempotency.py \
+            2>&1 | tee x3_out/s4_c11/s4_estimate.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s4-c11-coverage
+          path: x3_out/s4_c11/
+          if-no-files-found: error
+
+  s4-c3-sweep:
+    if: inputs.batch == 's4'
+    name: S4 C3 Sweep (${{ matrix.group }})
+    needs: s4-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: schemas_s0
+            args: "--module src/sclass/mcp/wire/schemas.py --mutant-shard-index 0 --mutant-shard-count 2 --use-import-fallback"
+          - group: schemas_s1
+            args: "--module src/sclass/mcp/wire/schemas.py --mutant-shard-index 1 --mutant-shard-count 2 --use-import-fallback"
+          - group: handlers_s0
+            args: "--module src/sclass/mcp/wire/handlers.py --mutant-shard-index 0 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: handlers_s1
+            args: "--module src/sclass/mcp/wire/handlers.py --mutant-shard-index 1 --mutant-shard-count 2 --fallback-for-uncovered"
+          - group: session
+            args: "--module src/sclass/mcp/wire/session.py --fallback-for-uncovered"
+          - group: idempotency
+            args: "--module src/sclass/mcp/wire/idempotency.py --fallback-for-uncovered"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        with:
+          name: x3-s4-c11-coverage
+          path: x3_in
+      - name: Run S4 C3 sweep (${{ matrix.group }})
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          mkdir -p x3_out/s4_c3
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --max-output-bytes 65536 \
+            --workers "${{ inputs.workers }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            ${{ matrix.args }} \
+            --csv "x3_out/s4_c3/summary_${{ matrix.group }}.csv" \
+            --results-csv "x3_out/s4_c3/results_${{ matrix.group }}.csv" \
+            --survivors-csv "x3_out/s4_c3/survivors_${{ matrix.group }}.csv" \
+            2>&1 | tee "x3_out/s4_c3/${{ matrix.group }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && (inputs.only_shard == '' || inputs.only_shard == matrix.group)
+        with:
+          name: x3-s4-c3-${{ matrix.group }}
+          path: x3_out/s4_c3/
+          if-no-files-found: error
+
+  s4-c3-timeouts:
+    if: inputs.batch == 's4_timeouts'
+    name: S4 C3 Timeout Re-Run
+    needs: s4-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-s4-c11-coverage
+          path: x3_in
+      - name: Run S4 timeout IDs
+        run: |
+          mkdir -p x3_out/s4_tmo
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --only-ids-file product/evidence/s4_timeout_ids.txt \
+            --fallback-for-uncovered \
+            --max-output-bytes 65536 \
+            --workers "${{ inputs.workers }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            --csv x3_out/s4_tmo/summary_timeouts.csv \
+            --results-csv x3_out/s4_tmo/results_timeouts.csv \
+            --survivors-csv x3_out/s4_tmo/survivors_timeouts.csv \
+            2>&1 | tee x3_out/s4_tmo/timeouts.log
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s4-c3-timeouts
+          path: x3_out/s4_tmo/
+          if-no-files-found: error
+
+  s4-verify-results:
+    if: inputs.batch == 's4_verify'
+    name: S4 Verify Results (sample=120, seed=${{ inputs.verify_seed }})
+    needs: s4-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-s4-c11-coverage
+          path: x3_in
+      - name: Filter S4 rows and run --verify-results
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/s4_verify
+          python - <<'PY'
+          import csv
+          s4_mods = {
+              "src/sclass/mcp/wire/schemas.py",
+              "src/sclass/mcp/wire/handlers.py",
+              "src/sclass/mcp/wire/session.py",
+              "src/sclass/mcp/wire/idempotency.py",
+          }
+          with open("product/MUTATION-SWEEP-RESULTS.csv", encoding="utf-8") as fh:
+              reader = csv.DictReader(fh)
+              fields = reader.fieldnames
+              rows = [r for r in reader if r["module"] in s4_mods]
+          with open("x3_out/s4_verify/s4_results_only.csv", "w", encoding="utf-8", newline="\n") as fh:
+              w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+              w.writeheader()
+              w.writerows(rows)
+          print(f"FILTERED_S4_ROWS={len(rows)}")
+          PY
+          python tools/mutation_sweep.py \
+            --verify-results x3_out/s4_verify/s4_results_only.csv \
+            --equivalents-csv product/MUTATION-EQUIVALENTS.csv \
+            --cov-map x3_in/cov_map.json \
+            --sample-size 120 \
+            --seed "${{ inputs.verify_seed }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            2>&1 | tee x3_out/s4_verify/verify_results.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s4-verify
+          path: x3_out/s4_verify/
           if-no-files-found: error
