@@ -1,6 +1,10 @@
 """X3 Session S5a-1 behavioral kill tests for lifecycle_p3a, lifecycle_p3b, lifecycle_p3c_p8_p10."""
 from __future__ import annotations
 
+from dataclasses import FrozenInstanceError
+
+import pytest
+
 from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.product.gate import GateState
 from sclass.product.lifecycle_p3a import (
@@ -272,12 +276,17 @@ def test_p3c_p8_p10_all_functions_and_composite_short_circuits() -> None:
     out = ReleaseEvaluationOutput(status="DENIED", detail="d", failures=["f"])
     assert str(out) == "DENIED"
     assert out.state == "DENIED"
+    with pytest.raises(FrozenInstanceError):
+        out.status = "SATISFIED"  # type: ignore[misc]
 
     _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([], authority=None), "PD-CH2-026", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([], authority=AUTH), "PD-CH2-026", "Empty sequence not allowed for key 'adr_sources'", failures=[])
     _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"digest": "", "lint_passed": True, "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source unknown is stale, un-digest-bound, or failed structure lint")
     _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": False, "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, or failed structure lint")
     _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": True, "is_stale": True}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, or failed structure lint")
+    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, or failed structure lint")
+    ok26_def = evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": True}], authority=AUTH)
+    assert ok26_def.state == GateState.SATISFIED
     ok26 = evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": True, "is_stale": False}], authority=AUTH)
     assert ok26.state == GateState.SATISFIED
     assert ok26.detail == "All ADR and design sources are digest-bound and pass structure/reference lint"
@@ -331,6 +340,9 @@ def test_p3c_p8_p10_all_functions_and_composite_short_circuits() -> None:
         r53_ok = evaluate_pd_ch2_053_p10_kernel_release_evaluation(allow, True, authority=AUTH)
         assert r53_ok.status == "SATISFIED"
         assert r53_ok.detail == "Kernel ReleaseEvaluation allowed and all product checks pass"
+    r53_def = evaluate_pd_ch2_053_p10_kernel_release_evaluation("ALLOW", authority=AUTH)
+    assert r53_def.status == "SATISFIED"
+    assert r53_def.detail == "Kernel ReleaseEvaluation allowed and all product checks pass"
 
     _assert_fail(
         evaluate_p3c_p8_p10_gate({}, authority=None),
