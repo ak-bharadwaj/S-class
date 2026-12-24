@@ -107,6 +107,7 @@ def test_p5_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_035_executable_spec_constraints(True, True, False, authority=None), "PD-CH2-035", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_035_executable_spec_constraints(True, True, None, authority=AUTH), "PD-CH2-035", "is_prose_only must be explicitly provided as a bool")
+    _assert_fail(evaluate_pd_ch2_035_executable_spec_constraints(True, True, 0, authority=AUTH), "PD-CH2-035", "is_prose_only must be explicitly provided as a bool")  # type: ignore[arg-type]
     _assert_fail(evaluate_pd_ch2_035_executable_spec_constraints("y", True, False, authority=AUTH), "PD-CH2-035", "Invalid type for boolean key 'is_executable_f1_f2': expected bool, got str", failures=[])  # type: ignore[arg-type]
     _assert_fail(evaluate_pd_ch2_035_executable_spec_constraints(True, "y", False, authority=AUTH), "PD-CH2-035", "Invalid type for boolean key 'finite_domain': expected bool, got str", failures=[])  # type: ignore[arg-type]
     _assert_fail(evaluate_pd_ch2_035_executable_spec_constraints(True, True, True, authority=AUTH), "PD-CH2-035", "Specification is prose-only, non-executable, or unbounded")
@@ -218,6 +219,7 @@ def test_p6_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(False, ["a"], {"a"}, authority=None), "PD-CH2-038", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(None, ["a"], {"a"}, authority=AUTH), "PD-CH2-038", "is_out_of_scope must be explicitly provided as a bool")
+    _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(0, ["a"], {"a"}, authority=AUTH), "PD-CH2-038", "is_out_of_scope must be explicitly provided as a bool")  # type: ignore[arg-type]
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(False, [], {"a"}, authority=AUTH), "PD-CH2-038", "Empty sequence not allowed for key 'delta_files'", failures=[])
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(False, ["a"], set(), authority=AUTH), "PD-CH2-038", "declared_scope must be a non-empty collection of path strings")
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(True, ["a"], {"a"}, authority=AUTH), "PD-CH2-038", "Out-of-scope delta detected; work stopped and routed to P4")
