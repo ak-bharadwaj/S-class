@@ -570,7 +570,10 @@ def _cases_adapter_registry() -> list[tuple[str, Callable[[types.ModuleType, pat
     all_musts = sorted(raw_map.keys())
     sample_musts = sorted({m for m in all_musts})
     cases.append(("extract_all_musts", lambda m, _: {mid: m._extract_f10_category_for_must(mid) for mid in sample_musts}))
-    cases.append(("extract_unknown_must", lambda m, _: m._extract_f10_category_for_must("PD-NOPE-999")))
+    for mid_extra in ("PD-NOPE-999", "", "   ", "PD-CH2-042", "PD-F1-004", "PD-F10-001", "PD-F10-999"):
+        cases.append((f"extract_{mid_extra!r}", lambda m, _, x=mid_extra: m._extract_f10_category_for_must(x)))
+    for mid_ext in sorted(m for m in sample_musts if real_ar._is_extension_must(m))[:6]:
+        cases.append((f"extract_ext_{mid_ext}", lambda m, _, x=mid_ext: m._extract_f10_category_for_must(x)))
 
     # write_empty_registry (M0067) — check raw bytes too (LF vs CRLF)!
     def _wer(m: types.ModuleType, tmp: pathlib.Path) -> Any:
@@ -578,6 +581,12 @@ def _cases_adapter_registry() -> list[tuple[str, Callable[[types.ModuleType, pat
         dig = m.write_empty_registry(p)
         return (dig, p.read_bytes())
     cases.append(("write_empty_registry_bytes", _wer))
+
+    def _wer_nested(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        p = tmp / "sub" / "nested" / "reg.json"
+        dig = m.write_empty_registry(str(p))
+        return (dig, p.read_bytes())
+    cases.append(("write_empty_registry_nested_str", _wer_nested))
 
     # load_qualified_adapters (M0069, M0071)
     def _lqa_missing(m: types.ModuleType, tmp: pathlib.Path) -> Any:
@@ -588,15 +597,24 @@ def _cases_adapter_registry() -> list[tuple[str, Callable[[types.ModuleType, pat
         d.mkdir()
         return m.load_qualified_adapters(d)
 
-    def _lqa_bad_json(m: types.ModuleType, tmp: pathlib.Path) -> Any:
-        p = tmp / "bad.json"
-        p.write_text("{bad", encoding="utf-8")
-        return m.load_qualified_adapters(p)
+    def _lqa_file_content(content: str, lb: str) -> Callable[[types.ModuleType, pathlib.Path], Any]:
+        def _fn(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+            p = tmp / f"{lb}.json"
+            p.write_text(content, encoding="utf-8")
+            return m.load_qualified_adapters(p)
+        return _fn
 
     cases.extend([
         ("lqa_missing", _lqa_missing),
         ("lqa_dir", _lqa_dir),
-        ("lqa_bad_json", _lqa_bad_json),
+        ("lqa_bad_json", _lqa_file_content("{bad", "bad")),
+        ("lqa_empty_file", _lqa_file_content("", "empty")),
+        ("lqa_json_list", _lqa_file_content("[]", "list")),
+        ("lqa_json_null", _lqa_file_content("null", "null")),
+        ("lqa_json_int", _lqa_file_content("42", "int")),
+        ("lqa_missing_adapters_key", _lqa_file_content('{"schema_version":"1.0"}', "noadp")),
+        ("lqa_adapters_not_dict", _lqa_file_content('{"schema_version":"1.0","adapters":[]}', "badadp")),
+        ("lqa_empty_registry", _lqa_file_content('{"schema_version":"1.0","adapters":{}}', "emptyreg")),
     ])
 
     # Build one real signed entry fixture via temp keys to exercise M0202, M0282, M0285-M0363
@@ -604,47 +622,45 @@ def _cases_adapter_registry() -> list[tuple[str, Callable[[types.ModuleType, pat
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
     from sclass.qualification.contract_constants import ADDITIONAL_PRODUCT_TESTS, FROZEN_ADAPTER_TESTS
-    from sclass.qualification.f10_validation import build_approval_context_payload, compute_sha256_json
+    from sclass.qualification.f10_validation import build_approval_context_payload
     from sclass.qualification.facts import FactsVerdict, FactsVerificationResult
     from sclass.qualification.record_generator import ORDERED_16_FIELDS, generate_qualification_record
     from sclass.qualification.sandbox_runner import SandboxInstallResult, SandboxVerdict
 
     fixed_priv = Ed25519PrivateKey.from_private_bytes(b"\x11" * 32)
     fixed_pub_hex = fixed_priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+    sha_c = "c" * 64
+    base_facts = FactsVerificationResult("demo", FactsVerdict.VERIFIED, (), "L2", "PERMISSIVE", ("MIT",), "1" * 40, sha_c)
+    base_sb = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "tx.log", "b" * 64, "a" * 64, 1, 0)
+    base_cf = ConformanceSuiteResult(
+        adapter_id="demo", adapter_version="1.0.0", adapter_digest="a" * 64, category="schema validators",
+        verdict=ConformanceVerdict.QUALIFIED,
+        frozen_results={k: {"result": "PASS"} for k in FROZEN_ADAPTER_TESTS},
+        additional_results={k: {"result": "PASS"} for k in ADDITIONAL_PRODUCT_TESTS},
+        provenance_bindings=(), latency_breaches=(), failure_reasons=(), report_digest=sha_c,
+    )
+    base_vals = {f: f"v-{f}" for f in ORDERED_16_FIELDS if f not in ("qualification_status", "record_digest")}
+    base_refs = {f: {"file_path": f"{f}.json", "sha256": sha_c} for f in ORDERED_16_FIELDS if f not in ("qualification_status", "record_digest")}
+    base_qrec = generate_qualification_record(
+        tool_id="demo", category="schema validators", as_of="2026-12-23",
+        facts_result=base_facts, sandbox_result=base_sb, conformance_result=base_cf,
+        field_values=base_vals, field_evidence_refs=base_refs,
+    )
+    base_ap = build_approval_context_payload(requester_principal_id="bob", approver_principal_id="alice", adapter_digest=DIG_A)
 
     def _make_reg_fixture(tmp: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path, dict[str, Any]]:
-        priv = fixed_priv
-        pub_hex = fixed_pub_hex
         kf = tmp / "keys.json"
         kf.write_text(json.dumps({
             "schema_version": "1.0",
-            "trusted_keys": [{"key_id": "k1", "trust_root": "r1", "principal_id": "alice", "public_key_hex": pub_hex, "status": "ACTIVE"}],
+            "trusted_keys": [{"key_id": "k1", "trust_root": "r1", "principal_id": "alice", "public_key_hex": fixed_pub_hex, "status": "ACTIVE"}],
         }), encoding="utf-8")
-        sha_c = "c" * 64
-        facts = FactsVerificationResult("demo", FactsVerdict.VERIFIED, (), "L2", "PERMISSIVE", ("MIT",), "1" * 40, sha_c)
-        sb = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "tx.log", "b" * 64, "a" * 64, 1, 0)
-        cf = ConformanceSuiteResult(
-            adapter_id="demo", adapter_version="1.0.0", adapter_digest="a" * 64, category="schema validators",
-            verdict=ConformanceVerdict.QUALIFIED,
-            frozen_results={k: {"result": "PASS"} for k in FROZEN_ADAPTER_TESTS},
-            additional_results={k: {"result": "PASS"} for k in ADDITIONAL_PRODUCT_TESTS},
-            provenance_bindings=(), latency_breaches=(), failure_reasons=(), report_digest=sha_c,
-        )
-        vals = {f: f"v-{f}" for f in ORDERED_16_FIELDS if f not in ("qualification_status", "record_digest")}
-        refs = {f: {"file_path": f"{f}.json", "sha256": sha_c} for f in ORDERED_16_FIELDS if f not in ("qualification_status", "record_digest")}
-        qrec = generate_qualification_record(
-            tool_id="demo", category="schema validators", as_of="2026-12-23",
-            facts_result=facts, sandbox_result=sb, conformance_result=cf,
-            field_values=vals, field_evidence_refs=refs,
-        )
-        ap = build_approval_context_payload(requester_principal_id="bob", approver_principal_id="alice", adapter_digest=DIG_A)
         reg_p = tmp / "reg_populated.json"
         kwargs = dict(
             adapter_id="adp1", adapter_version="1.0.0", adapter_digest=DIG_A,
-            category="schema validators", qualification_record=qrec,
-            qualification_record_ref="q.json", approval_set=ap["approval_set"],
-            approval_context=ap["approval_context"],
-            signing_private_key=priv, signer_key_id="k1",
+            category="schema validators", qualification_record=dict(base_qrec),
+            qualification_record_ref="q.json", approval_set=dict(base_ap["approval_set"]),
+            approval_context=dict(base_ap["approval_context"]),
+            signing_private_key=fixed_priv, signer_key_id="k1",
             signer_trust_root="r1", signer_principal_id="alice",
             store_path=reg_p, trusted_keys_path=kf,
         )
@@ -660,52 +676,81 @@ def _cases_adapter_registry() -> list[tuple[str, Callable[[types.ModuleType, pat
         kw["approval_set"] = dict(kw["approval_set"], approvals=[])
         return m.register_qualified_adapter(**kw)
 
-    def _iaq_cases(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+    def _rqa_non_mapping_approval(m: types.ModuleType, tmp: pathlib.Path) -> Any:
         reg_p, kf, kw = _make_reg_fixture(tmp)
-        m.register_qualified_adapter(**kw)
-        out = []
-        for aid in ("adp1", "missing", "", "   ", None, 123, []):
-            try:
-                out.append((repr(aid), "ok", m.is_adapter_qualified(aid, store_path=reg_p)))
-            except Exception as e:
-                out.append((repr(aid), "exc", type(e).__name__, str(e)))
-        return out
+        kw["approval_set"] = dict(kw["approval_set"], approvals=["not-a-dict"])
+        return m.register_qualified_adapter(**kw)
 
-    def _hqafm_cases(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+    def _rqa_bad_approvals_type(m: types.ModuleType, tmp: pathlib.Path) -> Any:
         reg_p, kf, kw = _make_reg_fixture(tmp)
-        m.register_qualified_adapter(**kw)
-        ext_musts = [mid for mid in sample_musts if real_ar._is_extension_must(mid)][:2]
-        decl_must = next((mid for mid in sample_musts if real_ar._extract_f10_category_for_must(mid) == "schema validators"), "PD-F10-001")
-        other_must = next((mid for mid in sample_musts if real_ar._extract_f10_category_for_must(mid) not in (None, "schema validators", "ANY_DECLARED")), decl_must)
-        refs = [
-            None,
-            "bad",
-            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"},
-            {"adapter_id": "adp1", "adapter_digest": DIG_B, "category": "schema validators"},
-            {"adapter_id": "", "adapter_digest": DIG_A, "category": "schema validators"},
-            {"adapter_id": [], "adapter_digest": DIG_A, "category": "schema validators"},
-            {"adapter_id": None, "adapter_digest": DIG_A, "category": "schema validators"},
-            {"adapter_id": "adp1", "adapter_digest": "bad", "category": "schema validators"},
-            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": ""},
-            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "unknown-cat"},
-            {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": next(iter(real_ar.EXTENSION_CATEGORIES))},
-        ]
-        out = []
-        for mid in ["PD-CH2-042", "PD-F1-004", decl_must, other_must, "PD-NOPE-999"] + ext_musts:
-            for sp in (reg_p, tmp / "empty_reg.json"):
-                for ref in refs:
-                    try:
-                        out.append((mid, sp.name, repr(ref), "ok", m.has_qualified_adapter_for_must(mid, adapter_ref=ref, store_path=sp, trusted_keys_path=kf)))
-                    except Exception as e:
-                        out.append((mid, sp.name, repr(ref), "exc", type(e).__name__, str(e)))
-        return out
+        kw["approval_set"] = dict(kw["approval_set"], approvals="bad")
+        return m.register_qualified_adapter(**kw)
+
+    def _rqa_wrong_category(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        reg_p, kf, kw = _make_reg_fixture(tmp)
+        kw["category"] = "unknown-category"
+        return m.register_qualified_adapter(**kw)
+
+    def _rqa_ext_category(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        reg_p, kf, kw = _make_reg_fixture(tmp)
+        kw["category"] = next(iter(real_ar.EXTENSION_CATEGORIES))
+        return m.register_qualified_adapter(**kw)
+
+    def _rqa_bad_digest(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        reg_p, kf, kw = _make_reg_fixture(tmp)
+        kw["adapter_digest"] = "not-a-digest"
+        return m.register_qualified_adapter(**kw)
 
     cases.extend([
         ("rqa_and_bytes", _rqa_and_bytes),
         ("rqa_empty_approvals", _rqa_empty_approvals),
-        ("iaq_cases", _iaq_cases),
-        ("hqafm_cases", _hqafm_cases),
+        ("rqa_non_mapping_approval", _rqa_non_mapping_approval),
+        ("rqa_bad_approvals_type", _rqa_bad_approvals_type),
+        ("rqa_wrong_category", _rqa_wrong_category),
+        ("rqa_ext_category", _rqa_ext_category),
+        ("rqa_bad_digest", _rqa_bad_digest),
     ])
+
+    # Unpack is_adapter_qualified into individual cases
+    for aid in ("adp1", "missing", "", "   ", None, 123, [], {"a": 1}, "ADP1"):
+        def _iaq_one(m: types.ModuleType, tmp: pathlib.Path, a: Any = aid) -> Any:
+            reg_p, _, kw = _make_reg_fixture(tmp)
+            m.register_qualified_adapter(**kw)
+            return m.is_adapter_qualified(a, store_path=reg_p)
+        cases.append((f"iaq_{aid!r}", _iaq_one))
+
+    # Unpack has_qualified_adapter_for_must into individual cases (>= 30 cases here)
+    ext_musts = sorted(mid for mid in sample_musts if real_ar._is_extension_must(mid))[:2]
+    decl_must = next((mid for mid in sample_musts if real_ar._extract_f10_category_for_must(mid) == "schema validators"), "PD-F10-001")
+    other_must = next((mid for mid in sample_musts if real_ar._extract_f10_category_for_must(mid) not in (None, "schema validators", "ANY_DECLARED")), decl_must)
+    refs = [
+        ("none", None),
+        ("str", "bad"),
+        ("valid", {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"}),
+        ("wrong_dig", {"adapter_id": "adp1", "adapter_digest": DIG_B, "category": "schema validators"}),
+        ("empty_aid", {"adapter_id": "", "adapter_digest": DIG_A, "category": "schema validators"}),
+        ("list_aid", {"adapter_id": [], "adapter_digest": DIG_A, "category": "schema validators"}),
+        ("none_aid", {"adapter_id": None, "adapter_digest": DIG_A, "category": "schema validators"}),
+        ("bad_dig", {"adapter_id": "adp1", "adapter_digest": "bad", "category": "schema validators"}),
+        ("empty_cat", {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": ""}),
+        ("unk_cat", {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "unknown-cat"}),
+        ("ext_cat", {"adapter_id": "adp1", "adapter_digest": DIG_A, "category": next(iter(real_ar.EXTENSION_CATEGORIES))}),
+        ("zero_dig", {"adapter_id": "adp1", "adapter_digest": f"sha256:{'0'*64}", "category": "schema validators"}),
+        ("missing_id", {"adapter_id": "nope", "adapter_digest": DIG_A, "category": "schema validators"}),
+    ]
+    for mid_lb, mid in [("decl", decl_must), ("other", other_must), ("any", "PD-CH2-042"), ("nope", "PD-NOPE-999")] + [(f"ext_{i}", em) for i, em in enumerate(ext_musts)]:
+        for r_lb, ref in refs[:6] if mid_lb in ("other", "nope") else refs[:4] if mid_lb.startswith("ext_") else refs:
+            def _hq_one(m: types.ModuleType, tmp: pathlib.Path, m_id: str = mid, r_val: Any = ref, use_empty: bool = False) -> Any:
+                reg_p, kf, kw = _make_reg_fixture(tmp)
+                if not use_empty:
+                    m.register_qualified_adapter(**kw)
+                return m.has_qualified_adapter_for_must(m_id, adapter_ref=r_val, store_path=reg_p, trusted_keys_path=kf)
+            cases.append((f"hq_{mid_lb}_{r_lb}", _hq_one))
+    for mid_lb, mid in [("decl", decl_must), ("any", "PD-CH2-042"), ("nope", "PD-NOPE-999")]:
+        def _hq_empty(m: types.ModuleType, tmp: pathlib.Path, m_id: str = mid) -> Any:
+            _, kf, _ = _make_reg_fixture(tmp)
+            return m.has_qualified_adapter_for_must(m_id, adapter_ref={"adapter_id": "adp1", "adapter_digest": DIG_A, "category": "schema validators"}, store_path=tmp / "empty_reg.json", trusted_keys_path=kf)
+        cases.append((f"hq_empty_{mid_lb}", _hq_empty))
     return cases
 
 
@@ -858,33 +903,88 @@ def _cases_metrics() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path
 
 def _cases_trust_model() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
-    # InMemoryCheckRecordSource (M0023)
-    cases.extend([
-        ("imcrs_none", lambda m, _: m.InMemoryCheckRecordSource(None).get_check_records("a", "b")),
-        ("imcrs_list", lambda m, _: m.InMemoryCheckRecordSource([{"object_digest": "a", "target_digest": "b"}]).get_check_records("a", "b")),
-        ("imcrs_map", lambda m, _: m.InMemoryCheckRecordSource({("a", "b"): [{"ok": 1}]}).get_check_records("a", "b")),
-    ])
-    # evaluate_claim (M0248, M0250, M0258-M0262)
-    cases.extend([
-        ("ec_both_digests", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="a" * 64, expected_target_digest="b" * 64)),
-        ("ec_empty_obj", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="", expected_target_digest="b" * 64)),
-        ("ec_empty_tgt", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="a" * 64, expected_target_digest="")),
-        ("ec_both_empty", lambda m, _: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest="", expected_target_digest="")),
-    ])
-    # evaluate_f3_trust prose (M0927)
-    cases.extend([
-        ("ef3_prose", lambda m, _: m.evaluate_f3_trust({"structured_a": {"x": 1}, "structured_b": {"x": 2}, "prose": "same"})),
-        ("ef3_empty_key", lambda m, _: m.evaluate_f3_trust({"structured_a": {"x": 1}, "structured_b": {"x": 1}, "": "weird"})),
-    ])
+    # InMemoryCheckRecordSource (M0023) — boundary, malformed, out-of-order, wrong-type
+    for label, rec_in in (
+        ("imcrs_none", None),
+        ("imcrs_empty_list", []),
+        ("imcrs_empty_tuple", ()),
+        ("imcrs_empty_dict", {}),
+        ("imcrs_list_match", [{"object_digest": "a", "target_digest": "b"}]),
+        ("imcrs_list_miss", [{"object_digest": "x", "target_digest": "y"}]),
+        ("imcrs_list_multi", [{"object_digest": "a", "target_digest": "b", "check_id": "c1"}, {"object_digest": "a", "target_digest": "b", "check_id": "c2"}]),
+        ("imcrs_list_non_dict", ["bad", 123, None]),
+        ("imcrs_tuple_match", ({"object_digest": "a", "target_digest": "b"},)),
+        ("imcrs_map_hit", {("a", "b"): [{"ok": 1}]}),
+        ("imcrs_map_miss", {("x", "y"): [{"ok": 1}]}),
+        ("imcrs_map_empty_val", {("a", "b"): []}),
+        ("imcrs_str_bad", "not-a-record"),
+        ("imcrs_int_bad", 42),
+    ):
+        cases.append((label, lambda m, _, r=rec_in: m.InMemoryCheckRecordSource(r).get_check_records("a", "b")))
+    cases.append(("imcrs_empty_keys_query", lambda m, _: m.InMemoryCheckRecordSource([{"object_digest": "", "target_digest": ""}]).get_check_records("", "")))
+
+    # evaluate_claim (M0248, M0250, M0258-M0262) — all combinations of status, digests, extra keys
+    DIG_A = "a" * 64
+    DIG_B = "b" * 64
+    for st in ("VERIFIED", "UNVERIFIED", "REJECTED", "UNKNOWN", "", None, 123):
+        cases.append((f"ec_st_{st!r}_both", lambda m, _, s=st: m.evaluate_claim({"status": s}, expected_object_digest=DIG_A, expected_target_digest=DIG_B)))
+    for lb, obj_d, tgt_d in (
+        ("empty_obj", "", DIG_B),
+        ("empty_tgt", DIG_A, ""),
+        ("both_empty", "", ""),
+        ("none_obj", None, DIG_B),
+        ("none_tgt", DIG_A, None),
+        ("both_none", None, None),
+        ("ws_obj", "   ", DIG_B),
+        ("ws_tgt", DIG_A, "   "),
+        ("short_obj", "abc", DIG_B),
+        ("short_tgt", DIG_A, "def"),
+        ("int_obj", 123, DIG_B),
+        ("int_tgt", DIG_A, 456),
+        ("zero_obj", "0" * 64, DIG_B),
+        ("zero_tgt", DIG_A, "0" * 64),
+        ("upper_obj", "A" * 64, DIG_B),
+        ("prefixed_both", f"sha256:{DIG_A}", f"sha256:{DIG_B}"),
+    ):
+        cases.append((f"ec_{lb}", lambda m, _, od=obj_d, td=tgt_d: m.evaluate_claim({"status": "VERIFIED"}, expected_object_digest=od, expected_target_digest=td)))
+    for lb, claim in (
+        ("claim_none", None),
+        ("claim_empty_dict", {}),
+        ("claim_list", ["VERIFIED"]),
+        ("claim_str", "VERIFIED"),
+        ("claim_with_digs_match", {"status": "VERIFIED", "object_digest": DIG_A, "target_digest": DIG_B}),
+        ("claim_with_digs_swap", {"status": "VERIFIED", "object_digest": DIG_B, "target_digest": DIG_A}),
+        ("claim_extra_key", {"status": "VERIFIED", "": "weird"}),
+    ):
+        cases.append((f"ec_{lb}", lambda m, _, c=claim: m.evaluate_claim(c, expected_object_digest=DIG_A, expected_target_digest=DIG_B)))
+
+    # evaluate_f3_trust prose (M0927) — structured conflicts, matches, prose variations, malformed
+    for lb, spec in (
+        ("ef3_prose_diff", {"structured_a": {"x": 1}, "structured_b": {"x": 2}, "prose": "same"}),
+        ("ef3_prose_same", {"structured_a": {"x": 1}, "structured_b": {"x": 1}, "prose": "different"}),
+        ("ef3_prose_empty", {"structured_a": {"x": 1}, "structured_b": {"x": 2}, "prose": ""}),
+        ("ef3_prose_none", {"structured_a": {"x": 1}, "structured_b": {"x": 1}, "prose": None}),
+        ("ef3_prose_int", {"structured_a": {"x": 1}, "structured_b": {"x": 1}, "prose": 99}),
+        ("ef3_empty_key", {"structured_a": {"x": 1}, "structured_b": {"x": 1}, "": "weird"}),
+        ("ef3_empty_key_diff", {"structured_a": {"x": 1}, "structured_b": {"x": 2}, "": "override"}),
+        ("ef3_nested_conflict", {"structured_a": {"k": {"a": 1}}, "structured_b": {"k": {"a": 2}}, "prose": "ok"}),
+        ("ef3_out_of_order_keys", {"structured_a": {"b": 2, "a": 1}, "structured_b": {"a": 1, "b": 2}, "prose": "match"}),
+        ("ef3_missing_b", {"structured_a": {"x": 1}, "prose": "only_a"}),
+        ("ef3_missing_a", {"structured_b": {"x": 1}, "prose": "only_b"}),
+        ("ef3_empty_spec", {}),
+        ("ef3_both_empty_dicts", {"structured_a": {}, "structured_b": {}, "prose": "both empty"}),
+        ("ef3_non_dict_a", {"structured_a": "bad", "structured_b": {"x": 1}, "prose": "bad"}),
+        ("ef3_list_spec", []),
+    ):
+        cases.append((lb, lambda m, _, sp=spec: m.evaluate_f3_trust(sp)))
     return cases
 
 
 def _cases_conformance_runner() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
-    # _build_validators (M0033, M0035, M0039)
-    def _bv(m: types.ModuleType, _: pathlib.Path) -> Any:
-        rv, sv = m._build_validators()
-        valid_req = {
+
+    def _base_req(m: types.ModuleType) -> dict[str, Any]:
+        return {
             "protocol_version": m.PROTOCOL_VERSION,
             "request_id": "r1",
             "test_name": "capability_discovery",
@@ -894,10 +994,81 @@ def _cases_conformance_runner() -> list[tuple[str, Callable[[types.ModuleType, p
             "resource_limits": dict(m.DEFAULT_RESOURCE_LIMITS),
             "payload": {},
         }
-        return (rv.is_valid(valid_req), rv.is_valid({"bad": 1}), sv.is_valid({"bad": 1}))
-    cases.append(("build_validators", _bv))
 
-    # run_conformance_suite (M0497, M0537, M0639, M0661, M0662, M0719, M0729) using a tiny fake adapter script
+    def _base_resp(m: types.ModuleType) -> dict[str, Any]:
+        return {
+            "protocol_version": m.PROTOCOL_VERSION,
+            "request_id": "r1",
+            "adapter_id": "a1",
+            "adapter_version": "1.0.0",
+            "adapter_digest": "a" * 64,
+            "verdict": "PASS",
+            "outputs": {},
+            "bindings": {},
+        }
+
+    # _build_validators (M0033, M0039) — >= 50 request & response validation cases
+    req_mutations: list[tuple[str, Callable[[dict[str, Any]], Any]]] = [
+        ("valid", lambda d: d),
+        ("empty_dict", lambda d: {}),
+        ("list_root", lambda d: []),
+        ("str_root", lambda d: "bad"),
+        ("null_root", lambda d: None),
+        ("missing_proto", lambda d: {k: v for k, v in d.items() if k != "protocol_version"}),
+        ("missing_req_id", lambda d: {k: v for k, v in d.items() if k != "request_id"}),
+        ("missing_test_name", lambda d: {k: v for k, v in d.items() if k != "test_name"}),
+        ("missing_adapter_id", lambda d: {k: v for k, v in d.items() if k != "adapter_id"}),
+        ("missing_category", lambda d: {k: v for k, v in d.items() if k != "category"}),
+        ("missing_input_digest", lambda d: {k: v for k, v in d.items() if k != "input_digest"}),
+        ("missing_limits", lambda d: {k: v for k, v in d.items() if k != "resource_limits"}),
+        ("missing_payload", lambda d: {k: v for k, v in d.items() if k != "payload"}),
+        ("extra_key", lambda d: {**d, "extra": 1}),
+        ("empty_key", lambda d: {**d, "": "x"}),
+        ("bad_proto", lambda d: {**d, "protocol_version": "9.9"}),
+        ("int_proto", lambda d: {**d, "protocol_version": 1}),
+        ("empty_req_id", lambda d: {**d, "request_id": ""}),
+        ("empty_adapter_id", lambda d: {**d, "adapter_id": ""}),
+        ("bad_digest_short", lambda d: {**d, "input_digest": "abc"}),
+        ("bad_digest_upper", lambda d: {**d, "input_digest": "A" * 64}),
+        ("bad_limits_type", lambda d: {**d, "resource_limits": "bad"}),
+        ("bad_payload_type", lambda d: {**d, "payload": []}),
+        ("out_of_order_keys", lambda d: dict(reversed(list(d.items())))),
+        ("nonempty_payload", lambda d: {**d, "payload": {"k": [1, 2, {"z": True}]}}),
+        ("schema_key_in_req", lambda d: {**d, "$schema": "https://example.invalid/bad"}),
+    ]
+    for lb, mut_fn in req_mutations:
+        cases.append((f"bv_req_{lb}", lambda m, _, fn=mut_fn: m._build_validators()[0].is_valid(fn(_base_req(m)))))
+
+    resp_mutations: list[tuple[str, Callable[[dict[str, Any]], Any]]] = [
+        ("valid_pass", lambda d: d),
+        ("valid_fail", lambda d: {**d, "verdict": "FAIL"}),
+        ("valid_error", lambda d: {**d, "verdict": "FAIL", "error": "boom"}),
+        ("empty_dict", lambda d: {}),
+        ("list_root", lambda d: []),
+        ("str_root", lambda d: "bad"),
+        ("null_root", lambda d: None),
+        ("missing_proto", lambda d: {k: v for k, v in d.items() if k != "protocol_version"}),
+        ("missing_req_id", lambda d: {k: v for k, v in d.items() if k != "request_id"}),
+        ("missing_adapter_id", lambda d: {k: v for k, v in d.items() if k != "adapter_id"}),
+        ("missing_version", lambda d: {k: v for k, v in d.items() if k != "adapter_version"}),
+        ("missing_digest", lambda d: {k: v for k, v in d.items() if k != "adapter_digest"}),
+        ("missing_verdict", lambda d: {k: v for k, v in d.items() if k != "verdict"}),
+        ("missing_outputs", lambda d: {k: v for k, v in d.items() if k != "outputs"}),
+        ("missing_bindings", lambda d: {k: v for k, v in d.items() if k != "bindings"}),
+        ("bad_verdict", lambda d: {**d, "verdict": "MAYBE"}),
+        ("extra_key", lambda d: {**d, "extra": 1}),
+        ("empty_key", lambda d: {**d, "": "x"}),
+        ("bad_digest", lambda d: {**d, "adapter_digest": "zzz"}),
+        ("bad_outputs_type", lambda d: {**d, "outputs": []}),
+        ("bad_bindings_type", lambda d: {**d, "bindings": "bad"}),
+        ("bad_version_int", lambda d: {**d, "adapter_version": 1}),
+        ("out_of_order_keys", lambda d: dict(reversed(list(d.items())))),
+        ("schema_key_in_resp", lambda d: {**d, "$schema": "https://example.invalid/bad"}),
+    ]
+    for lb, mut_fn in resp_mutations:
+        cases.append((f"bv_resp_{lb}", lambda m, _, fn=mut_fn: m._build_validators()[1].is_valid(fn(_base_resp(m)))))
+
+    # run_conformance_suite (M0497, M0537, M0661, M0662, M0719, M0729) using tiny fake adapter scripts
     def _rcs(m: types.ModuleType, tmp: pathlib.Path, *, mode: str = "pass") -> Any:
         script = tmp / f"adp_{mode}.py"
         if mode == "pass":
@@ -969,12 +1140,25 @@ def _cases_record_generator() -> list[tuple[str, Callable[[types.ModuleType, pat
     from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
     from sclass.qualification.contract_constants import ADDITIONAL_PRODUCT_TESTS, FROZEN_ADAPTER_TESTS
     from sclass.qualification.facts import FactsVerdict, FactsVerificationResult
+    from sclass.qualification.record_generator import ORDERED_16_FIELDS as REAL_16_FIELDS
     from sclass.qualification.sandbox_runner import SandboxInstallResult, SandboxVerdict
     SHA_C = "c" * 64
+    base_facts = FactsVerificationResult("demo", FactsVerdict.VERIFIED, (), "L2", "PERMISSIVE", ("MIT",), "1" * 40, SHA_C)
+    base_sb = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "tx.log", "b" * 64, "a" * 64, 1, 0)
 
-    def _build_rec(m: types.ModuleType, *, qualified: bool = True, digest_override: str | None = None, unverified_field: str | None = None) -> dict[str, Any]:
-        facts = FactsVerificationResult("demo", FactsVerdict.VERIFIED, (), "L2", "PERMISSIVE", ("MIT",), "1" * 40, SHA_C)
-        sb = SandboxInstallResult(SandboxVerdict.VERIFIED, True, "BUBBLEWRAP", (), "tx.log", "b" * 64, "a" * 64, 1, 0)
+    def _build_rec(
+        m: types.ModuleType,
+        *,
+        qualified: bool = True,
+        digest_override: str | None = None,
+        unverified_field: str | None = None,
+        recompute_digest: bool = False,
+        status_override: str | None = None,
+        drop_field: str | None = None,
+        extra_key: tuple[str, Any] | None = None,
+        reverse_order: bool = False,
+        override_kv: tuple[str, Any] | None = None,
+    ) -> dict[str, Any]:
         cf = ConformanceSuiteResult(
             adapter_id="demo", adapter_version="1.0.0", adapter_digest="a" * 64, category="schema validators",
             verdict=ConformanceVerdict.QUALIFIED if qualified else ConformanceVerdict.UNQUALIFIED,
@@ -991,72 +1175,193 @@ def _cases_record_generator() -> list[tuple[str, Callable[[types.ModuleType, pat
             refs[f] = {"file_path": f"{f}.json", "sha256": SHA_C}
         rec = m.generate_qualification_record(
             tool_id="demo", category="schema validators", as_of="2026-12-23",
-            facts_result=facts, sandbox_result=sb, conformance_result=cf,
+            facts_result=base_facts, sandbox_result=base_sb, conformance_result=cf,
             field_values=vals, field_evidence_refs=refs,
         )
+        if status_override is not None:
+            rec["qualification_status"] = status_override
+        if drop_field is not None:
+            rec.pop(drop_field, None)
+        if override_kv is not None:
+            rec[override_kv[0]] = override_kv[1]
+        if extra_key is not None:
+            rec[extra_key[0]] = extra_key[1]
+        if recompute_digest:
+            rec["record_digest"] = m.compute_sha256_json({k: v for k, v in rec.items() if k != "record_digest"})
         if digest_override is not None:
             rec["record_digest"] = digest_override
+        if reverse_order:
+            rec = dict(reversed(list(rec.items())))
         return rec
 
-    return [
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = [
         ("vqr_qualified", lambda m, _: m.verify_qualification_record(_build_rec(m, qualified=True))),
         ("vqr_unqualified", lambda m, _: m.verify_qualification_record(_build_rec(m, qualified=False))),
-        ("vqr_bad_digest", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override="UNVERIFIED"))),
-        ("vqr_force_qual_with_unver", lambda m, _: m.verify_qualification_record((lambda r: (r.__setitem__("qualification_status", "QUALIFIED"), r.__setitem__("record_digest", m.compute_sha256_json({k: v for k, v in r.items() if k != "record_digest"})), r)[2])(_build_rec(m, qualified=True, unverified_field="reviewer_reference")))),
+        ("vqr_reversed_keys", lambda m, _: m.verify_qualification_record(_build_rec(m, qualified=True, reverse_order=True))),
+        ("vqr_dig_unverified", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override="UNVERIFIED"))),
+        ("vqr_dig_empty", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override=""))),
+        ("vqr_dig_upper", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override="A" * 64))),
+        ("vqr_dig_short", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override="a" * 63))),
+        ("vqr_dig_none", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override=None, override_kv=("record_digest", None)))),
+        ("vqr_dig_int", lambda m, _: m.verify_qualification_record(_build_rec(m, override_kv=("record_digest", 123)))),
+        ("vqr_dig_wrong_hex", lambda m, _: m.verify_qualification_record(_build_rec(m, digest_override="0" * 64))),
+        ("vqr_status_unver_recomp", lambda m, _: m.verify_qualification_record(_build_rec(m, status_override="UNVERIFIED", recompute_digest=True))),
+        ("vqr_status_empty_recomp", lambda m, _: m.verify_qualification_record(_build_rec(m, status_override="", recompute_digest=True))),
+        ("vqr_status_none_recomp", lambda m, _: m.verify_qualification_record(_build_rec(m, override_kv=("qualification_status", None), recompute_digest=True))),
+        ("vqr_extra_empty_key_unver", lambda m, _: m.verify_qualification_record(_build_rec(m, extra_key=("", "UNVERIFIED"), recompute_digest=True))),
+        ("vqr_extra_empty_key_val", lambda m, _: m.verify_qualification_record(_build_rec(m, extra_key=("", "ok"), recompute_digest=True))),
+        ("vqr_empty_dict", lambda m, _: m.verify_qualification_record({})),
+        ("vqr_none_input", lambda m, _: m.verify_qualification_record(None)),
+        ("vqr_list_input", lambda m, _: m.verify_qualification_record([])),
+        ("vqr_str_input", lambda m, _: m.verify_qualification_record("bad")),
+        ("vqr_int_input", lambda m, _: m.verify_qualification_record(99)),
     ]
+    # Per-field unverified + recomputed digest, and per-field dropped (32+ cases)
+    for f in REAL_16_FIELDS:
+        if f in ("qualification_status", "record_digest"):
+            cases.append((f"vqr_drop_{f}", lambda m, _, fn=f: m.verify_qualification_record(_build_rec(m, drop_field=fn))))
+            cases.append((f"vqr_unver_raw_{f}", lambda m, _, fn=f: m.verify_qualification_record(_build_rec(m, override_kv=(fn, "UNVERIFIED"), recompute_digest=(fn == "qualification_status")))))
+        else:
+            cases.append((f"vqr_unver_{f}", lambda m, _, fn=f: m.verify_qualification_record(_build_rec(m, unverified_field=fn, status_override="QUALIFIED", recompute_digest=True))))
+            cases.append((f"vqr_drop_{f}", lambda m, _, fn=f: m.verify_qualification_record(_build_rec(m, drop_field=fn, recompute_digest=True))))
+    return cases
 
 
 def _cases_trust_keys() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    def _ltk_missing(m: types.ModuleType, tmp: pathlib.Path) -> Any:
-        return m.load_trusted_registry_keys(tmp / "missing.json")
+    p1 = Ed25519PrivateKey.from_private_bytes(b"\x21" * 32)
+    p2 = Ed25519PrivateKey.from_private_bytes(b"\x22" * 32)
+    p3 = Ed25519PrivateKey.from_private_bytes(b"\x23" * 32)
+    pub1 = p1.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+    pub2 = p2.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+    pub3 = p3.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+    msg = b"hello-s4-diff"
+
+    def _write_kf(tmp: pathlib.Path, content: str, name: str = "keys.json") -> pathlib.Path:
+        kf = tmp / name
+        kf.write_text(content, encoding="utf-8")
+        return kf
+
+    def _active_entry(kid: str, root: str, prin: str, pub: str, status: str = "ACTIVE") -> dict[str, Any]:
+        return {"key_id": kid, "trust_root": root, "principal_id": prin, "public_key_hex": pub, "status": status}
+
+    def _ltk_json(payload: Any) -> Callable[[types.ModuleType, pathlib.Path], Any]:
+        def _fn(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+            kf = _write_kf(tmp, json.dumps(payload))
+            return m.load_trusted_registry_keys(kf)
+        return _fn
+
+    def _ltk_raw(content: str) -> Callable[[types.ModuleType, pathlib.Path], Any]:
+        def _fn(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+            kf = _write_kf(tmp, content)
+            return m.load_trusted_registry_keys(kf)
+        return _fn
 
     def _ltk_dir(m: types.ModuleType, tmp: pathlib.Path) -> Any:
         d = tmp / "kdir"
         d.mkdir()
         return m.load_trusted_registry_keys(d)
 
-    def _ltk_valid(m: types.ModuleType, tmp: pathlib.Path) -> Any:
-        priv = Ed25519PrivateKey.generate()
-        pub_hex = priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
-        kf = tmp / "keys.json"
-        kf.write_text(json.dumps({
-            "schema_version": "1.0",
-            "trusted_keys": [{"key_id": "k1", "trust_root": "r1", "principal_id": "a", "public_key_hex": pub_hex, "status": "ACTIVE"}],
-        }), encoding="utf-8")
-        return len(m.load_trusted_registry_keys(kf))
+    def _ltk_symlink(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+        tgt = _write_kf(tmp, json.dumps({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", pub1)]}), "real.json")
+        sym = tmp / "sym.json"
+        try:
+            sym.symlink_to(tgt)
+        except OSError:
+            return "SYMLINK_UNSUPPORTED"
+        return m.load_trusted_registry_keys(sym)
 
-    def _verify_same_root_two_keys(m: types.ModuleType, tmp: pathlib.Path) -> Any:
-        p1, p2 = Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
-        kf = tmp / "two_keys.json"
-        kf.write_text(json.dumps({
-            "schema_version": "1.0",
-            "trusted_keys": [
-                {"key_id": "k1", "trust_root": "r1", "principal_id": "a", "public_key_hex": p1.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex(), "status": "ACTIVE"},
-                {"key_id": "k2", "trust_root": "r1", "principal_id": "b", "public_key_hex": p2.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex(), "status": "ACTIVE"},
-            ],
-        }), encoding="utf-8")
-        msg = b"hello"
-        sig = p2.sign(msg)
-        blk = m.SignatureBlock(
-            algorithm="ed25519",
-            key_id="k2",
-            trust_root="r1",
-            canonicalization_version="c1",
-            signature=sig,
-        )
-        return m.verify_ed25519_with_runtime(
-            blk, msg, principal_id="b", trusted_keys_path=kf,
-        )
-
-    return [
-        ("ltk_missing", _ltk_missing),
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = [
+        ("ltk_missing", lambda m, tmp: m.load_trusted_registry_keys(tmp / "missing.json")),
         ("ltk_dir", _ltk_dir),
-        ("ltk_valid", _ltk_valid),
-        ("verify_same_root_two_keys", _verify_same_root_two_keys),
+        ("ltk_symlink", _ltk_symlink),
+        ("ltk_bad_json", _ltk_raw("{bad")),
+        ("ltk_empty_str", _ltk_raw("")),
+        ("ltk_ws", _ltk_raw("   \n")),
+        ("ltk_json_null", _ltk_raw("null")),
+        ("ltk_json_list", _ltk_raw("[]")),
+        ("ltk_json_int", _ltk_raw("42")),
+        ("ltk_json_str", _ltk_raw('"hi"')),
+        ("ltk_no_keys_field", _ltk_json({"schema_version": "1.0"})),
+        ("ltk_keys_not_list", _ltk_json({"schema_version": "1.0", "trusted_keys": {}})),
+        ("ltk_keys_empty", _ltk_json({"schema_version": "1.0", "trusted_keys": []})),
+        ("ltk_entry_not_dict", _ltk_json({"schema_version": "1.0", "trusted_keys": ["bad"]})),
+        ("ltk_entry_empty", _ltk_json({"schema_version": "1.0", "trusted_keys": [{}]})),
+        ("ltk_bad_pub_hex", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", "zzzz")]})),
+        ("ltk_odd_pub_hex", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", "abc")]})),
+        ("ltk_short_pub_hex", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", "aa" * 16)]})),
+        ("ltk_empty_pub_hex", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", "")]} )),
+        ("ltk_empty_key_id", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("", "r1", "a", pub1)]})),
+        ("ltk_empty_root", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "", "a", pub1)]})),
+        ("ltk_empty_principal", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "", pub1)]})),
+        ("ltk_revoked", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", pub1, "REVOKED")]})),
+        ("ltk_expired", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", pub1, "EXPIRED")]})),
+        ("ltk_one_valid", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", pub1)]})),
+        ("ltk_two_same_root", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", pub1), _active_entry("k2", "r1", "b", pub2)]})),
+        ("ltk_three_two_roots", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", pub1), _active_entry("k2", "r1", "b", pub2), _active_entry("k3", "r2", "c", pub3)]})),
+        ("ltk_dup_key_id", _ltk_json({"schema_version": "1.0", "trusted_keys": [_active_entry("k1", "r1", "a", pub1), _active_entry("k1", "r1", "a", pub2)]})),
+        ("ltk_out_of_order_fields", _ltk_json({"trusted_keys": [dict(reversed(list(_active_entry("k1", "r1", "a", pub1).items())))], "schema_version": "1.0"})),
     ]
+
+    def _verify_case(
+        *,
+        keys: list[dict[str, Any]],
+        signer: Ed25519PrivateKey,
+        kid: str,
+        root: str,
+        prin: str,
+        alg: str = "ed25519",
+        c1: str = "c1",
+        payload: bytes = msg,
+        sig_override: bytes | None = None,
+        use_missing_file: bool = False,
+        use_dir: bool = False,
+    ) -> Callable[[types.ModuleType, pathlib.Path], Any]:
+        def _fn(m: types.ModuleType, tmp: pathlib.Path) -> Any:
+            if use_missing_file:
+                kf = tmp / "nope.json"
+            elif use_dir:
+                kf = tmp / "kdir"
+                kf.mkdir()
+            else:
+                kf = _write_kf(tmp, json.dumps({"schema_version": "1.0", "trusted_keys": keys}))
+            sig = signer.sign(msg) if sig_override is None else sig_override
+            blk = m.SignatureBlock(algorithm=alg, key_id=kid, trust_root=root, canonicalization_version=c1, signature=sig)
+            return m.verify_ed25519_with_runtime(blk, payload, principal_id=prin, trusted_keys_path=kf)
+        return _fn
+
+    two_same = [_active_entry("k1", "r1", "a", pub1), _active_entry("k2", "r1", "b", pub2)]
+    three_multi = two_same + [_active_entry("k3", "r2", "c", pub3)]
+    revoked_mix = [_active_entry("k1", "r1", "a", pub1, "REVOKED"), _active_entry("k2", "r1", "b", pub2)]
+
+    cases.extend([
+        ("v_same_root_k1", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a")),
+        ("v_same_root_k2", _verify_case(keys=two_same, signer=p2, kid="k2", root="r1", prin="b")),
+        ("v_three_multi_k3", _verify_case(keys=three_multi, signer=p3, kid="k3", root="r2", prin="c")),
+        ("v_three_multi_k2", _verify_case(keys=three_multi, signer=p2, kid="k2", root="r1", prin="b")),
+        ("v_wrong_signer", _verify_case(keys=two_same, signer=p1, kid="k2", root="r1", prin="b")),
+        ("v_wrong_kid", _verify_case(keys=two_same, signer=p1, kid="k9", root="r1", prin="a")),
+        ("v_wrong_root", _verify_case(keys=two_same, signer=p1, kid="k1", root="r9", prin="a")),
+        ("v_wrong_principal", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="z")),
+        ("v_empty_principal", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="")),
+        ("v_empty_kid", _verify_case(keys=two_same, signer=p1, kid="", root="r1", prin="a")),
+        ("v_empty_root", _verify_case(keys=two_same, signer=p1, kid="k1", root="", prin="a")),
+        ("v_bad_alg", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", alg="rsa")),
+        ("v_empty_alg", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", alg="")),
+        ("v_bad_c1", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", c1="c99")),
+        ("v_tampered_msg", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", payload=b"tampered")),
+        ("v_empty_msg", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", payload=b"")),
+        ("v_bad_sig_len", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", sig_override=b"short")),
+        ("v_empty_sig", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", sig_override=b"")),
+        ("v_revoked_k1", _verify_case(keys=revoked_mix, signer=p1, kid="k1", root="r1", prin="a")),
+        ("v_active_k2_with_revoked_k1", _verify_case(keys=revoked_mix, signer=p2, kid="k2", root="r1", prin="b")),
+        ("v_empty_keys", _verify_case(keys=[], signer=p1, kid="k1", root="r1", prin="a")),
+        ("v_missing_file", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", use_missing_file=True)),
+        ("v_dir_file", _verify_case(keys=two_same, signer=p1, kid="k1", root="r1", prin="a", use_dir=True)),
+    ])
+    return cases
 
 
 CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]]] = {
