@@ -140,6 +140,19 @@ def test_router_defaults_and_finalize_fallback_paths(tmp_path: pathlib.Path) -> 
         )
         assert bad_schema_env["gate_output"] is None
         assert bad_schema_env["error"] == {"code": "INVALID_REQUEST", "message": "INVALID_REQUEST", "retryable": True}
+        no_retryable_env = handlers._make_envelope(
+            protocol_version="1.0",
+            request_id="req-nr",
+            result="REJECTED",
+            next_action="ACT",
+            resource_refs=[],
+            gate_state=None,
+            error_code=WireErrorCode.INVALID_REQUEST,
+            error_message="oops",
+            retryable=None,
+        )
+        assert no_retryable_env["error"] == {"code": "INVALID_REQUEST", "message": "oops"}
+        assert "retryable" not in no_retryable_env["error"]
 
         oc_schema = router._finalize(bad_schema_env)
         assert oc_schema.envelope["result"] == "REJECTED"
@@ -531,6 +544,42 @@ def test_failure_report_all_branches(tmp_path: pathlib.Path) -> None:
     finally:
         r_empty.close()
 
+    # Budget map containing only "@"-qualified key -> filtered out -> NOT_FOUND
+    db_at = tmp_path / "fr_at.sqlite"
+    store_at = SQLiteEventStore(str(db_at))
+    try:
+        st_at = store_at._load_canonical_state("ws-s4")
+        rb_at = S.RetryBudget("rb-at@v1", "TASK-1", 2, 0, 0, None, 1)
+        ev_at = S.CanonicalEvent.create(
+            "evt-rb-at",
+            "commit-rb-at",
+            "ws-s4",
+            1,
+            S.EventType.RETRY_CONSUMED,
+            S.EVENT_SCHEMA_VERSION,
+            "rb-at@v1",
+            S.ActorIdentity("system", S.ActorKind.SYSTEM, None),
+            "cause",
+            "corr",
+            S.FrozenMap.from_items((("retry_budget", rb_at), ("budget_id", "rb-at@v1"))),
+            st_at.event_head_hash,
+            st_at.policy_version,
+            S.REDUCER_VERSION,
+            S.UtcInstant(5),
+        )
+        derived_at = S.REFERENCE_REDUCER.reduce(st_at, ev_at)
+        commit_at = _commit_for_events((ev_at,), st_at, derived_at, "commit-rb-at", S.UtcInstant(5))
+        store_at.append_batch_in_transaction((ev_at,), commit_at, st_at.event_head_hash)
+    finally:
+        store_at.close()
+    r_at = MCPWireRouter(db_path=db_at, workspace_id="ws-s4")
+    try:
+        oc_at = r_at.handle_request(_env("failure_report", fr_pl))
+        assert oc_at.envelope["result"] == "NOT_FOUND"
+        assert oc_at.envelope["error"]["code"] == WireErrorCode.NOT_FOUND.value
+    finally:
+        r_at.close()
+
     # Seed budget with max_retries=2 -> 1st call RETRY_PERMITTED, 2nd FINAL_ATTEMPT, 3rd RETRY_BUDGET_EXHAUSTED
     db_rb = tmp_path / "fr_rb.sqlite"
     _seed_retry_budget(db_rb, ws_id="ws-s4", max_retries=2)
@@ -642,5 +691,21 @@ def test_status_pagination_cursors_page_size_and_release_verdict(tmp_path: pathl
         assert oc_part.resource_data is not None
         assert oc_part.resource_data["release_verdict"] == "PARTIAL"
         assert oc_part.resource_data["next_cursor"] is None
+
+        # State with obligations=None (exercises falsy branch of L1044)
+        st_no_obl = replace(state, obligations=None)
+        oc_no_obl = router._handle_status(
+            protocol_version="1.0",
+            request_id="req-no-obl",
+            principal_ref="human:alice",
+            payload={"task_ref": "TASK-1", "cursor": None, "page_size": 10},
+            state=st_no_obl,
+            prov=router._load_state_and_provenance(
+                canonical_state=state, governing_budget_lineage_id=lineage.lineage_id
+            )[1],
+        )
+        assert oc_no_obl.resource_data is not None
+        assert oc_no_obl.resource_data["items"] == []
+        assert oc_no_obl.resource_data["release_verdict"] == "PARTIAL"
     finally:
         router.close()
