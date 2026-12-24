@@ -682,10 +682,13 @@ def test_p1_p4_constants_and_all_functions() -> None:
     assert ok29_std.detail == "STANDARD tasks within policy caps (5<=16, 9<=32)"
 
     _assert_fail(evaluate_pd_ch2_031_work_graph_acyclic({"A": ["B"]}, authority=None), "PD-CH2-031", "Caller lacks qualified evaluator authority")
-    cyc = evaluate_pd_ch2_031_work_graph_acyclic({"A": ["B"], "B": ["A"]}, authority=AUTH)
+    cyc_graph = {"A": ["B"], "B": ["A"]}
+    cyc = evaluate_pd_ch2_031_work_graph_acyclic(cyc_graph, authority=AUTH)
     assert cyc.state == GateState.MISSING
     assert cyc.must_id == "PD-CH2-031"
-    assert cyc.detail.startswith("WorkGraph dependency cycle detected involving ")
+    # DFS starts from the first node in set iteration order; `state == 0` -> `state != 0` skips it and reports the other node.
+    expected_first = next(iter(set(cyc_graph.keys())))
+    assert cyc.detail == f"WorkGraph dependency cycle detected involving {expected_first}"
     ok31 = evaluate_pd_ch2_031_work_graph_acyclic({"A": ["B", "C"], "B": ["C"], "C": []}, authority=AUTH)
     assert ok31.state == GateState.SATISFIED
     assert ok31.detail == "WorkGraph dependency graph is strictly acyclic"
