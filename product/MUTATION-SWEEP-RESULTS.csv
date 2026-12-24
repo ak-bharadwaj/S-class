@@ -8352,14 +8352,14 @@ src_sclass_product_lifecycle_p1_p4-M0157,src/sclass/product/lifecycle_p1_p4.py,2
 src_sclass_product_lifecycle_p1_p4-M0158,src/sclass/product/lifecycle_p1_p4.py,223,early_return_remove,KILLED,tests/independent/test_w4_block3.py::test_w4_scenario_pd_ch2_031,remove early return
 src_sclass_product_lifecycle_p1_p4-M0159,src/sclass/product/lifecycle_p1_p4.py,225,str_empty,KILLED,tests/independent/test_w4_block3.py::test_w4_scenario_pd_ch2_031,non-empty str -> ''
 src_sclass_product_lifecycle_p1_p4-M0160,src/sclass/product/lifecycle_p1_p4.py,233,int_inc,KILLED,tests/product/test_lifecycle_p1_p4.py::test_pd_ch2_031_gaming_fixture_ch2_t31,1 -> 2
-src_sclass_product_lifecycle_p1_p4-M0161,src/sclass/product/lifecycle_p1_p4.py,235,int_inc,KILLED,tests/independent/test_w4_block3.py::test_w4_scenario_pd_ch2_031,0 -> 1
+src_sclass_product_lifecycle_p1_p4-M0161,src/sclass/product/lifecycle_p1_p4.py,235,int_inc,KILLED,tests/remediation/test_x3_s5a1_lifecycle_p0_p4.py::test_p1_p4_constants_and_all_functions,0 -> 1
 src_sclass_product_lifecycle_p1_p4-M0162,src/sclass/product/lifecycle_p1_p4.py,236,branch_true_false,KILLED,tests/independent/test_w4_block3.py::test_w4_scenario_pd_ch2_031,if cond -> if True
 src_sclass_product_lifecycle_p1_p4-M0163,src/sclass/product/lifecycle_p1_p4.py,236,branch_true_false,KILLED,tests/product/test_lifecycle_p1_p4.py::test_pd_ch2_031_gaming_fixture_ch2_t31,if cond -> if False
 src_sclass_product_lifecycle_p1_p4-M0164,src/sclass/product/lifecycle_p1_p4.py,236,cmp_flip,KILLED,tests/independent/test_w4_block3.py::test_w4_scenario_pd_ch2_031,== -> !=
-src_sclass_product_lifecycle_p1_p4-M0165,src/sclass/product/lifecycle_p1_p4.py,236,int_inc,KILLED,tests/independent/test_w4_block3.py::test_w4_scenario_pd_ch2_031,1 -> 2
+src_sclass_product_lifecycle_p1_p4-M0165,src/sclass/product/lifecycle_p1_p4.py,236,int_inc,KILLED,tests/remediation/test_x3_s5a1_lifecycle_p0_p4.py::test_p1_p4_constants_and_all_functions,1 -> 2
 src_sclass_product_lifecycle_p1_p4-M0166,src/sclass/product/lifecycle_p1_p4.py,237,bool_return_flip,KILLED,tests/product/test_lifecycle_p1_p4.py::test_pd_ch2_031_gaming_fixture_ch2_t31,return True -> False
 src_sclass_product_lifecycle_p1_p4-M0167,src/sclass/product/lifecycle_p1_p4.py,237,early_return_remove,KILLED,tests/product/test_lifecycle_p1_p4.py::test_pd_ch2_031_gaming_fixture_ch2_t31,remove early return
-src_sclass_product_lifecycle_p1_p4-M0170,src/sclass/product/lifecycle_p1_p4.py,238,bool_op_swap,KILLED,tests/product/test_block3_integration.py::test_scenario_01_p3_to_p4_happy,and -> or
+src_sclass_product_lifecycle_p1_p4-M0170,src/sclass/product/lifecycle_p1_p4.py,238,bool_op_swap,KILLED,tests/remediation/test_x3_s5a1_lifecycle_p0_p4.py::test_p1_p4_constants_and_all_functions,and -> or
 src_sclass_product_lifecycle_p1_p4-M0168,src/sclass/product/lifecycle_p1_p4.py,238,branch_true_false,KILLED,tests/independent/test_w4_block3.py::test_w4_scenario_pd_ch2_031,if cond -> if True
 src_sclass_product_lifecycle_p1_p4-M0169,src/sclass/product/lifecycle_p1_p4.py,238,branch_true_false,KILLED,tests/product/test_lifecycle_p1_p4.py::test_pd_ch2_031_gaming_fixture_ch2_t31,if cond -> if False
 src_sclass_product_lifecycle_p1_p4-M0171,src/sclass/product/lifecycle_p1_p4.py,238,cmp_flip,KILLED,tests/remediation/test_x3_s5a1_lifecycle_p0_p4.py::test_p1_p4_constants_and_all_functions,== -> !=
