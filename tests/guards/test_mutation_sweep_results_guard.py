@@ -25,7 +25,7 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     baseline_fails = [r for r in rows if r["status"] == "INVALID" and "baseline-fail" in r["description"]]
     assert baseline_fails == []
 
-    # Batch B1b + Session S3 (B2) + Session S4 (B3) closure guard: all 24 modules have 0 unexplained non-KILLED mutants.
+    # Batch B1b + Session S3 (B2) + Session S4 (B3) + Session S5a-1 (B4a lifecycle_*) closure guard: all 35 modules have 0 unexplained non-KILLED mutants.
     b1_mods = frozenset({
         "src/sclass/product/gate.py",
         "src/sclass/product/gate_cache.py",
@@ -56,11 +56,24 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
         "src/sclass/mcp/wire/session.py",
         "src/sclass/mcp/wire/idempotency.py",
     })
+    s5a1_mods = frozenset({
+        "src/sclass/product/lifecycle_p0a.py",
+        "src/sclass/product/lifecycle_p0b.py",
+        "src/sclass/product/lifecycle_p1_p4.py",
+        "src/sclass/product/lifecycle_p3a.py",
+        "src/sclass/product/lifecycle_p3b.py",
+        "src/sclass/product/lifecycle_p3c_p8_p10.py",
+        "src/sclass/product/lifecycle_p5.py",
+        "src/sclass/product/lifecycle_p6.py",
+        "src/sclass/product/lifecycle_p7.py",
+        "src/sclass/product/lifecycle_p11.py",
+        "src/sclass/product/lifecycle_phase_admission.py",
+    })
     nonterminating_allowlist = frozenset({
         # Infinite loop: re.match('', text[pos:]) matches 0 chars forever so pos never advances in while pos < n:.
         ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
     })
-    closed_mods = b1_mods | s3_mods | s4_mods
+    closed_mods = b1_mods | s3_mods | s4_mods | s5a1_mods
     eq_rows = list(csv.DictReader(EQUIV_CSV.open(encoding="utf-8")))
     assert all(r["proof"].strip() != "" for r in eq_rows) is True
     eq_keys = {(r["module"], r["mutant_id"]) for r in eq_rows}
@@ -78,7 +91,7 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     ]
     assert unexplained == []
 
-    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 24 closed B1 + S3 + S4 modules.
+    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 35 closed B1 + S3 + S4 + S5a-1 modules.
     exc_rows = list(csv.DictReader(COV_EXC_CSV.open(encoding="utf-8")))
     open_closed_exc = [
         (r["module"], r["from_line"], r["to_line"])
