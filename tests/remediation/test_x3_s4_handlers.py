@@ -321,6 +321,9 @@ def test_handle_request_envelope_transport_idempotency_and_unknown_method(tmp_pa
         assert oc_unk.envelope["gate_output"]["explain"]["blocked"] == ["Unknown method: no_such_method"]
         assert oc_unk.envelope["gate_output"]["failures"][0]["must_id"] == "PD-CH7-016"
         assert oc_unk.envelope["gate_output"]["failures"][0]["check_id"] == "UNKNOWN_METHOD"
+        assert oc_unk.envelope["gate_output"]["failures"][0]["inputs_digest"] == (
+            f"sha256:{hashlib.sha256(canonical_json_bytes({'method': 'no_such_method'})).hexdigest()}"
+        )
     finally:
         router.close()
 
