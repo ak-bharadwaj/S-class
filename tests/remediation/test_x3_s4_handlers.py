@@ -116,19 +116,33 @@ def test_safe_request_id_boundaries_and_utf8() -> None:
     expected_u_dig = hashlib.sha256(u_258.encode("utf-8")).hexdigest()[:16]
     assert _safe_request_id(u_258) == f"oversized-request-id-sha256:{expected_u_dig}"
 
+    # Lone surrogate exercises errors="replace" (kills M0025: errors="")
+    surr = "\ud800"
+    assert _safe_request_id(surr) == surr
+
 
 def test_router_defaults_and_finalize_fallback_paths(tmp_path: pathlib.Path) -> None:
     db_path = tmp_path / "canon.sqlite"
+    default_router = MCPWireRouter(db_path=db_path)
+    try:
+        assert default_router.workspace_id == "default"
+    finally:
+        default_router.close()
     router = MCPWireRouter(db_path=db_path, workspace_id="ws-s4")
     try:
         assert router.transport_db_path == f"{db_path}.mcp_transport.sqlite"
         assert router._pinned_skill_digests == ("sha256:" + "1" * 64,)
         assert router._pinned_pack_digests == ("sha256:" + "2" * 64,)
         assert router.get_resource("sclass://nonexistent") is None
+        # _load_state_and_provenance with canonical_state=None loads from SQLite store (kills M0075)
+        loaded_state, loaded_prov = router._load_state_and_provenance(canonical_state=None)
+        assert loaded_state is not None
+        assert loaded_state.workspace_id == "ws-s4"
+        assert loaded_prov.status == "BLOCKED"
 
         # _finalize schema violation -> INTERNAL_ERROR
         bad_schema_env = handlers._make_envelope(
-            protocol_version="1.0",
+            protocol_version="v1",
             request_id="req-bad",
             result="NOT_A_VALID_RESULT",
             next_action="ACT",
@@ -155,6 +169,10 @@ def test_router_defaults_and_finalize_fallback_paths(tmp_path: pathlib.Path) -> 
         assert "retryable" not in no_retryable_env["error"]
 
         oc_schema = router._finalize(bad_schema_env)
+        assert oc_schema.version_conflict is False
+        assert oc_schema.transport_claim_rejected is False
+        assert oc_schema.envelope["protocol_version"] == "v1"
+        assert oc_schema.envelope["request_id"] == "req-bad"
         assert oc_schema.envelope["result"] == "REJECTED"
         assert oc_schema.envelope["next_action"] == "FIX_RESPONSE_ENVELOPE"
         assert oc_schema.envelope["error"]["code"] == WireErrorCode.INTERNAL_ERROR.value
@@ -218,6 +236,13 @@ def test_handle_request_envelope_transport_idempotency_and_unknown_method(tmp_pa
         assert oc_uv.envelope["protocol_version"] == "1.0"
         assert oc_uv.envelope["error"]["code"] == WireErrorCode.UNSUPPORTED_VERSION.value
 
+        # Invalid request with supported non-"1.0" protocol_version preserves "v1" (kills M0099/M0100)
+        oc_v1_bad = router.handle_request(
+            dict(_env("artifact_submit", art_pl, protocol_version="v1"), request_digest="sha256:" + "0" * 64)
+        )
+        assert oc_v1_bad.envelope["protocol_version"] == "v1"
+        assert oc_v1_bad.envelope["error"]["code"] == WireErrorCode.INVALID_REQUEST.value
+
         # Blank protocol_version coerced to "1.0" on response
         oc_bp = router.handle_request(_env("artifact_submit", art_pl, protocol_version=""))
         assert oc_bp.envelope["protocol_version"] == "1.0"
@@ -232,6 +257,7 @@ def test_handle_request_envelope_transport_idempotency_and_unknown_method(tmp_pa
         oc_cl = router.handle_request(_env("developer_question", dq_claim))
         assert oc_cl.transport_claim_rejected is True
         assert oc_cl.envelope["error"]["code"] == WireErrorCode.NOT_AUTHORIZED.value
+        assert oc_cl.envelope["error"]["retryable"] is False
         assert oc_cl.envelope["next_action"] == "REMOVE_TRANSPORT_AUTHORITY_CLAIM"
         assert oc_cl.envelope["gate_output"]["failures"][0]["check_id"] == "TRANSPORT_AUTHORITY_USURPATION"
 
@@ -243,18 +269,26 @@ def test_handle_request_envelope_transport_idempotency_and_unknown_method(tmp_pa
         assert oc_tm.transport_claim_rejected is True
         assert oc_tm.envelope["error"]["code"] == WireErrorCode.NOT_AUTHORIZED.value
 
-        # Whitespace-only idempotency key skips ledger completely
-        oc_ws1 = router.handle_request(_env("artifact_submit", art_pl, idempotency_key="   "))
-        oc_ws2 = router.handle_request(_env("artifact_submit", art_pl, idempotency_key="   "))
+        # Whitespace-only idempotency key skips ledger even if a row exists for "   " (kills M0138)
+        req_ws = _env("artifact_submit", art_pl, idempotency_key="   ")
+        router.idempotency.record(
+            principal_ref=req_ws["principal_ref"],
+            method=req_ws["method"],
+            task_ref=req_ws["task_ref"],
+            session_binding_ref=req_ws["session_binding_ref"],
+            idempotency_key="   ",
+            request_digest=req_ws["request_digest"],
+            response=b'{"result":"OK","protocol_version":"1.0","request_id":"req-1","next_action":null,"resource_refs":[],"gate_output":null,"error":null,"authority_class":"PROJECTION"}',
+        )
+        oc_ws1 = router.handle_request(req_ws)
         assert oc_ws1.idempotent_replay is False
-        assert oc_ws2.idempotent_replay is False
-        assert router.idempotency.count() == 0
+        assert router.idempotency.count() == 1
 
         # Valid idempotency_key: MISS -> REPLAY -> CONFLICT
         req_ok = _env("artifact_submit", art_pl, idempotency_key="k-1")
         oc_1 = router.handle_request(req_ok)
         assert oc_1.idempotent_replay is False
-        assert router.idempotency.count() == 1
+        assert router.idempotency.count() == 2
         oc_2 = router.handle_request(req_ok)
         assert oc_2.idempotent_replay is True
         assert oc_2.canonical_bytes == oc_1.canonical_bytes
@@ -282,6 +316,10 @@ def test_handle_request_envelope_transport_idempotency_and_unknown_method(tmp_pa
         assert oc_unk.envelope["result"] == "REJECTED"
         assert oc_unk.envelope["next_action"] == "USE_SUPPORTED_METHOD"
         assert oc_unk.envelope["error"]["code"] == WireErrorCode.INVALID_REQUEST.value
+        assert oc_unk.envelope["error"]["message"] == "Unknown method: no_such_method"
+        assert oc_unk.envelope["error"]["retryable"] is False
+        assert oc_unk.envelope["gate_output"]["explain"]["blocked"] == ["Unknown method: no_such_method"]
+        assert oc_unk.envelope["gate_output"]["failures"][0]["must_id"] == "PD-CH7-016"
         assert oc_unk.envelope["gate_output"]["failures"][0]["check_id"] == "UNKNOWN_METHOD"
     finally:
         router.close()
@@ -303,18 +341,19 @@ def test_session_open_and_next_step_all_branches(tmp_path: pathlib.Path) -> None
         assert oc_bp.envelope["result"] == "BLOCKED"
         assert oc_bp.envelope["next_action"] == "BLOCKED"
         assert oc_bp.envelope["error"]["code"] == WireErrorCode.STALE_BINDING.value
+        assert oc_bp.envelope["error"]["retryable"] is False
         assert oc_bp.envelope["gate_output"]["failures"][0]["must_id"] == "PD-CH7-012"
 
-        # Unqualified capability
+        # Unqualified capabilities (2 caps tests ', ' separator, kills M0239)
         oc_uq = router.handle_request(
-            _env("session_open", dict(so_pl, requested_capabilities=["bogus.cap"])),
+            _env("session_open", dict(so_pl, requested_capabilities=["bogus.cap", "other.cap"])),
             canonical_state=state,
             governing_budget_lineage_id=lineage.lineage_id,
         )
         assert oc_uq.envelope["result"] == "BLOCKED"
         assert oc_uq.envelope["next_action"] == "QUALIFY_CAPABILITY_OR_FALLBACK"
         assert oc_uq.envelope["error"]["code"] == WireErrorCode.ADAPTER_UNAVAILABLE.value
-        assert "bogus.cap" in oc_uq.envelope["error"]["message"]
+        assert oc_uq.envelope["error"]["message"] == "Unqualified capabilities without timeout record: bogus.cap, other.cap"
 
         # Stale target_snapshot_ref
         oc_stale = router.handle_request(
@@ -357,7 +396,35 @@ def test_session_open_and_next_step_all_branches(tmp_path: pathlib.Path) -> None
         assert oc_ok.envelope["authority_class"] == "GUIDANCE"
         assert oc_ok.session_record is not None
         assert oc_ok.session_record.transport_session_uuid == "ext-uuid-7"
+        assert oc_ok.resource_data == {
+            "canonical_revision": oc_ok.session_record.canonical_revision,
+            "qualified_capability_timeouts_ms": {"guidance.read": 5_000},
+            "session_binding_ref": oc_ok.session_record.session_binding_ref,
+            "state_binding_digest": oc_ok.session_record.state_binding_digest,
+            "supported_protocol_versions": ["1.0", "1.0.0", "v1"],
+        }
         assert router.get_resource(oc_ok.envelope["resource_refs"][0]) == oc_ok.resource_data
+
+        # Provenance status="SOURCED" with binding=None / binding_digest=None (kills M0228, M0280, M0365)
+        prov_no_b = replace(prov, status="SOURCED", binding=None)
+        prov_no_d = replace(prov, status="SOURCED", binding_digest=None)
+        assert router._handle_session_open(
+            protocol_version="1.0", request_id="r1", principal_ref="human:a",
+            payload=so_pl, state=state, prov=prov_no_b, transport_metadata=None,
+        ).envelope["result"] == "BLOCKED"
+        assert router._handle_next_step(
+            protocol_version="1.0", request_id="r2",
+            payload={"task_ref": "TASK-1", "phase": "P5", "last_gate_digest": "sha256:" + "d" * 64},
+            state=state, prov=prov_no_d,
+        ).envelope["result"] == "BLOCKED"
+        assert router._handle_patch_validate(
+            protocol_version="1.0", request_id="r3",
+            payload={
+                "delta_ref": "mod.py", "target_snapshot_ref": state.workspace_snapshot_id,
+                "scope_digest": "sha256:" + "b" * 64, "test_input_set_digest": "sha256:" + "c" * 64,
+            },
+            state=state, prov=prov_no_b,
+        ).envelope["result"] == "BLOCKED"
 
         # next_step blocked provenance
         ns_pl = {"task_ref": "TASK-1", "phase": "P5", "last_gate_digest": "sha256:" + "d" * 64}
@@ -427,6 +494,8 @@ def test_artifact_submit_patch_validate_and_developer_question_all_branches(tmp_
         assert oc_ba.envelope["result"] == "REJECTED"
         assert oc_ba.envelope["next_action"] == "PROVIDE_CANONICAL_DIGEST"
         assert oc_ba.envelope["error"]["code"] == WireErrorCode.INVALID_REQUEST.value
+        assert oc_ba.envelope["error"]["message"] == f"Proposal artifact_digest invalid or all-zero: {bad_art['artifact_digest']!r}"
+        assert oc_ba.envelope["error"]["retryable"] is False
         assert oc_ba.envelope["gate_output"]["failures"][0]["check_id"] == "INVALID_ARTIFACT_DIGEST"
 
         # artifact_submit valid
@@ -469,6 +538,8 @@ def test_artifact_submit_patch_validate_and_developer_question_all_branches(tmp_
         assert oc_pv_stale.envelope["result"] == "BLOCKED"
         assert oc_pv_stale.envelope["next_action"] == "REFRESH_TARGET_SNAPSHOT"
         assert oc_pv_stale.envelope["error"]["code"] == WireErrorCode.STALE_BINDING.value
+        assert oc_pv_stale.envelope["error"]["message"] == "patch_validate target_snapshot_ref 'snap-nope' does not match canonical snapshot"
+        assert oc_pv_stale.envelope["error"]["retryable"] is False
 
         # patch_validate matching target_snapshot_digest
         _, prov = router._load_state_and_provenance(
@@ -520,9 +591,13 @@ def test_artifact_submit_patch_validate_and_developer_question_all_branches(tmp_
         assert oc_dq_ok.envelope["next_action"] == "SUBMIT_CANONICAL_DECISION_OUTCOME"
         assert oc_dq_ok.envelope["authority_class"] == "PROCESS_ARTIFACT"
         expected_ans_dig = f"sha256:{hashlib.sha256(canonical_json_bytes(good_dq['answer_payload'])).hexdigest()}"
-        assert oc_dq_ok.resource_data is not None
-        assert oc_dq_ok.resource_data["answer_digest"] == expected_ans_dig
-        assert oc_dq_ok.resource_data["canonical_decision_route"] == "ControlPlane.submit(DECISION_OUTCOME_RECORDED)"
+        assert oc_dq_ok.resource_data == {
+            "answer_digest": expected_ans_dig,
+            "canonical_decision_route": "ControlPlane.submit(DECISION_OUTCOME_RECORDED)",
+            "question_batch_digest": good_dq["question_batch_digest"],
+            "question_refs": ["q1"],
+            "resolver_principal": "human:alice",
+        }
     finally:
         router.close()
 
@@ -588,7 +663,14 @@ def test_failure_report_all_branches(tmp_path: pathlib.Path) -> None:
         oc_1 = router.handle_request(_env("failure_report", fr_pl))
         assert oc_1.envelope["result"] == "ACCEPTED"
         assert oc_1.envelope["next_action"] == "RETRY_PERMITTED"
-        assert oc_1.resource_data is not None and oc_1.resource_data["consumed"] == 1
+        assert oc_1.resource_data == {
+            "adapter_result_ref": "ar-1",
+            "budget_id": "rb-main",
+            "consumed": 1,
+            "failure_fingerprint": str(S.digest("sclass/failure-fingerprint/v1", ("fp-a",))),
+            "max_retries": 2,
+            "version": 2,
+        }
 
         oc_2 = router.handle_request(_env("failure_report", fr_pl))
         assert oc_2.envelope["result"] == "ACCEPTED"
@@ -644,6 +726,8 @@ def test_status_pagination_cursors_page_size_and_release_verdict(tmp_path: pathl
             assert oc_ps.envelope["result"] == "REJECTED"
             assert oc_ps.envelope["next_action"] == "FIX_PAGE_SIZE"
             assert oc_ps.envelope["error"]["code"] == WireErrorCode.INVALID_REQUEST.value
+            assert oc_ps.envelope["error"]["message"] == f"page_size={bad_ps} out of allowed bounds [1, 200]"
+            assert oc_ps.envelope["error"]["retryable"] is False
             assert oc_ps.envelope["gate_output"]["failures"][0]["check_id"] == "PAGE_SIZE_OUT_OF_BOUNDS"
 
         # Invalid cursors (no colon, non-digit offset, wrong query_digest)
@@ -657,6 +741,8 @@ def test_status_pagination_cursors_page_size_and_release_verdict(tmp_path: pathl
             assert oc_cur.envelope["result"] == "REJECTED"
             assert oc_cur.envelope["next_action"] == "RESET_CURSOR"
             assert oc_cur.envelope["error"]["code"] == WireErrorCode.INVALID_REQUEST.value
+            assert oc_cur.envelope["error"]["message"] == f"Cursor {bad_cur!r} not bound to query_digest {q_dig}"
+            assert oc_cur.envelope["error"]["retryable"] is False
             assert oc_cur.envelope["gate_output"]["failures"][0]["check_id"] == "INVALID_CURSOR_BINDING"
 
         # Page 1 of 2 (page_size=1) -> READY, next_cursor == "1:<q_dig>"
@@ -707,5 +793,31 @@ def test_status_pagination_cursors_page_size_and_release_verdict(tmp_path: pathl
         assert oc_no_obl.resource_data is not None
         assert oc_no_obl.resource_data["items"] == []
         assert oc_no_obl.resource_data["release_verdict"] == "PARTIAL"
+
+        # state=None and state without event_sequence both report event_sequence=0 (kills M0572, M0573)
+        prov_ok = router._load_state_and_provenance(
+            canonical_state=state, governing_budget_lineage_id=lineage.lineage_id
+        )[1]
+        oc_state_none = router._handle_status(
+            protocol_version="1.0",
+            request_id="req-sn",
+            principal_ref="human:alice",
+            payload={"task_ref": "TASK-1", "cursor": None, "page_size": 10},
+            state=None,
+            prov=prov_ok,
+        )
+        assert oc_state_none.resource_data is not None
+        assert oc_state_none.resource_data["event_sequence"] == 0
+        from types import SimpleNamespace
+        oc_no_seq = router._handle_status(
+            protocol_version="1.0",
+            request_id="req-ns",
+            principal_ref="human:alice",
+            payload={"task_ref": "TASK-1", "cursor": None, "page_size": 10},
+            state=SimpleNamespace(obligations=None),  # type: ignore[arg-type]
+            prov=prov_ok,
+        )
+        assert oc_no_seq.resource_data is not None
+        assert oc_no_seq.resource_data["event_sequence"] == 0
     finally:
         router.close()

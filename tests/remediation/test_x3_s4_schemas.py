@@ -397,7 +397,8 @@ def test_validate_wire_request_all_branches_and_boundaries(monkeypatch: pytest.M
     r_dig = dict(req, request_digest="sha256:" + "0" * 64)
     ok_d, code_d, msg_d = validate_wire_request(r_dig)
     assert (ok_d, code_d) == (False, WireErrorCode.INVALID_REQUEST)
-    assert msg_d.startswith("request_digest mismatch: expected ")
+    expected_dig = compute_payload_digest("status", req["payload"])
+    assert msg_d == f"request_digest mismatch: expected {expected_dig}, got sha256:{'0' * 64}"
 
 
 def test_validate_wire_response_all_branches_and_boundaries(monkeypatch: pytest.MonkeyPatch) -> None:

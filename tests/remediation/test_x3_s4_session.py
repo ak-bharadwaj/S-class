@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import pathlib
-from dataclasses import replace
+from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
@@ -137,6 +137,8 @@ def test_session_binding_record_to_bindings_dict() -> None:
         "pinned_skill_digests": ["sha256:" + "1" * 64],
         "pinned_pack_digests": ["sha256:" + "2" * 64],
     }
+    with pytest.raises(FrozenInstanceError):
+        rec.task_ref = "MUTATED"  # type: ignore[misc]
 
 
 def test_session_registry_open_validation_and_get(tmp_path: pathlib.Path) -> None:
