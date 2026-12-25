@@ -127,8 +127,7 @@ def evaluate_pd_ch1_001_control_plane_thesis(
     ):
         return GateOutput(GateState.MISSING, must_id="PD-CH1-001", detail="Missing or empty responsibilities structure")
 
-    iter_resp = sorted(responsibilities, key=str) if isinstance(responsibilities, (set, frozenset)) else responsibilities
-    for r in iter_resp:
+    for r in (sorted(responsibilities, key=str) if isinstance(responsibilities, (set, frozenset)) else responsibilities):
         norm_r = str(r).strip().lower()
         if norm_r in FORBIDDEN_CONTROL_PLANE_RESPONSIBILITIES:
             return GateOutput(

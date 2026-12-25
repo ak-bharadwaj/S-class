@@ -3133,7 +3133,7 @@ jobs:
           - group: det_threat_stratum
             args: "--module src/sclass/product/threat_eval_regression_gate.py --module src/sclass/product/stratum_sampling_compatibility.py --fallback-for-uncovered"
           - group: det_small
-            args: "--module src/sclass/product/knowledge_package_quarantine.py --module src/sclass/product/oss_qualification_playbook.py --module src/sclass/qualification/adapter_registry.py --module src/sclass/product/wire_session_consequential_gate.py --fallback-for-uncovered"
+            args: "--module src/sclass/product/knowledge_package_quarantine.py --module src/sclass/product/oss_qualification_playbook.py --module src/sclass/qualification/adapter_registry.py --module src/sclass/product/wire_session_consequential_gate.py --module src/sclass/guidance/zero_digest_guard.py --fallback-for-uncovered"
     env:
       SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
     steps:

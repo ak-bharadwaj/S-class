@@ -98,7 +98,7 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Adapter registry digest validator explicitly rejects all-zero 64-hex digests.",
         quoted_code='return bool(_SHA256_HEX_RE.match(cleaned)) and cleaned != "0" * 64',
-        file_sha256="7eb35e01f49d4c29752c63f48dbebf33577ef49a2a9791d7e1aacb98314aaebd",
+        file_sha256="ba5b1d6d56c4d1587c40ad5883af1d70f172d76c8e23673c6065651b2d62de3c",
     ),
     AllowlistEntry(
         rel_path="src/sclass/qualification/facts.py",
@@ -112,7 +112,7 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Contract validator rejects all-zero 64-hex adapter digest identifiers.",
         quoted_code='ident.strip() == "0" * 64',
-        file_sha256="b76f66e60ff71445ec9af44851eb36f06753a6681d1d0a7b31a8886b690d9efa",
+        file_sha256="1f70fea3f132c230ed317ef9963a12453502a59b688c5990955b57c5f6055edc",
     ),
 )
 
