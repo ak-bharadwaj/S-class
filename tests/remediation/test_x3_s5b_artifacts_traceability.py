@@ -327,10 +327,15 @@ def test_artifacts_evaluate_f1_representation_all_paths_incl_m0369() -> None:
     assert evaluate_f1_representation({"artifact_class": "data", "contract": {}, "predicate": None}) == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation({"artifact_class": "data", "contract": {}, "predicate": ""}) == GateOutput(GateState.SATISFIED)
 
-    # Predicate-level adequacy checks
+    # Predicate-level adequacy checks (partial combos kill artifacts M0379-M0396)
     assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "  true "}) == GateOutput(GateState.MISSING, must_id="PD-F1-004")
     assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x GREATER_THAN 1 AND x LESS_THAN 1"}) == GateOutput(GateState.MISSING, must_id="PD-F1-004")
     assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x > 1 AND x < 1"}) == GateOutput(GateState.MISSING, must_id="PD-F1-004")
+    assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x GREATER_THAN 1 AND x == 2"}) == GateOutput(GateState.SATISFIED)
+    assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x LESS_THAN 1 AND x == 0"}) == GateOutput(GateState.SATISFIED)
+    assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x > 1 AND x == 2"}) == GateOutput(GateState.SATISFIED)
+    assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x < 1 AND x == 0"}) == GateOutput(GateState.SATISFIED)
+    assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x GREATER_THAN 1 LESS_THAN 5"}) == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x > 0"}) == GateOutput(GateState.SATISFIED)
 
     # PD-F1-005 legacy F1-T6 path
@@ -488,9 +493,10 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
     # Test missing outgoing in realized mode is orphan, not in planned mode
     assert "TEST-1" in detect_orphan_nodes(["REQ-1", "AC-1", "VS-1", "TEST-1"], links[:3], mode="realized")
     assert "TEST-1" not in detect_orphan_nodes(["REQ-1", "AC-1", "VS-1", "TEST-1"], links[:3], mode="planned")
-    # Unknown node with one link is not orphan
+    # Unknown node with one link is not orphan; link endpoint outside node_set must not KeyError (kills traceability M0086)
     extra = TraceLink(LinkType.REQUIREMENT_TO_ACCEPTANCE, "MISC-1", "AC-1")
     assert "MISC-1" not in detect_orphan_nodes(["MISC-1"], [extra], mode="realized")
+    assert detect_orphan_nodes(["AC-1"], [extra], mode="realized") == {"AC-1"}
 
     # compute_chain_coverage
     ratio, cov, stale = compute_chain_coverage(["REQ-1"], ["OBL-1"], links, lambda _: True, mode="realized")
@@ -678,8 +684,40 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         freshness_predicate=always_fresh,
     ).state == GateState.SATISFIED
 
-    # Exact error details for traceability anti-gaming and coverage checks
+    # Exact error details for traceability anti-gaming and coverage checks (kills M0204-M0440)
     assert evaluate_f6_traceability({}, resolver=resolver, freshness_predicate=always_fresh).detail == "Traceability spec must be a non-empty mapping"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "agent_claimed_coverage_percent": 100},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).state == GateState.SATISFIED
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "source_refs": ["s1"], "source_refs_resolve": False},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Source references failed to resolve"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1", "link_id": "bad"}]},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail.startswith("Link identity mismatch (PD-F6-003):")
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": [{"link_type": "NOPE", "source": "REQ-1", "destination": "AC-1"}]},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail.startswith("Invalid trace link structure:")
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": []},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Trace links are absent; name matching or heuristic links are forbidden"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links()},
+        resolver=resolver,
+    ).detail == "Freshness predicate must be caller-injected; candidate freshness values confer no authority"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links()},
+        resolver=resolver, freshness_predicate=lambda n: n != "AC-1",
+    ).detail.startswith("Trace link endpoint 'AC-1' is stale under freshness predicate:")
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes() + ["REQ-2"], "links": _full_chain_links()},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Orphan nodes detected without required trace relations: ['REQ-2']"
     assert evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "AC-1", "destination": "AC-2"}]},
         resolver=resolver, freshness_predicate=always_fresh,
