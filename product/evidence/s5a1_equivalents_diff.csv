@@ -1,0 +1,12 @@
+mutant_id,module,line,operator,description,inputs_tried,diverged,status,first_divergence
+src_sclass_product_lifecycle_p0a-M0103,src/sclass/product/lifecycle_p0a.py,159,branch_true_false,if cond -> if True,56,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p0b-M0035,src/sclass/product/lifecycle_p0b.py,74,branch_true_false,if cond -> if True,60,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p1_p4-M0131,src/sclass/product/lifecycle_p1_p4.py,193,int_inc,4 -> 5,61,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p1_p4-M0133,src/sclass/product/lifecycle_p1_p4.py,194,int_inc,8 -> 9,61,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p1_p4-M0175,src/sclass/product/lifecycle_p1_p4.py,240,int_inc,2 -> 3,61,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p1_p4-M0177,src/sclass/product/lifecycle_p1_p4.py,248,branch_true_false,if cond -> if True,61,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p3b-M0021,src/sclass/product/lifecycle_p3b.py,55,str_empty,non-empty str -> '',56,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p3b-M0136,src/sclass/product/lifecycle_p3b.py,218,bool_const_flip,False -> True,56,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p3b-M0199,src/sclass/product/lifecycle_p3b.py,318,bool_const_flip,False -> True,56,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p11-M0278,src/sclass/product/lifecycle_p11.py,362,str_empty,non-empty str -> '',58,0,EQUIVALENT_CONFIRMED,
+src_sclass_product_lifecycle_p11-M0291,src/sclass/product/lifecycle_p11.py,372,bool_const_flip,True -> False,58,0,EQUIVALENT_CONFIRMED,

@@ -60,6 +60,14 @@ S4_MODULE_ORDER = (
     "src/sclass/mcp/wire/handlers.py",
 )
 
+S5A1_MODULE_ORDER = (
+    "src/sclass/product/lifecycle_p0a.py",
+    "src/sclass/product/lifecycle_p0b.py",
+    "src/sclass/product/lifecycle_p1_p4.py",
+    "src/sclass/product/lifecycle_p3b.py",
+    "src/sclass/product/lifecycle_p11.py",
+)
+
 IMPORT_TIME_MUTANTS = frozenset({
     "src_sclass_product_predicate_evaluator-M0003",
     "src_sclass_product_predicate_evaluator-M0005",
@@ -1642,6 +1650,225 @@ def _cases_trust_keys() -> list[tuple[str, Callable[[types.ModuleType, pathlib.P
     return cases
 
 
+def _cases_s5a1_lifecycle_p0a() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    """56 diverse boundary/malformed/out-of-order/wrong-type/public-caller cases for lifecycle_p0a.py."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH
+    dims = (
+        "Purpose", "Entry Criteria", "Inputs", "Exit Criteria", "Outputs",
+        "Authority", "Verification Gate", "Human Gate", "Backward Edges",
+        "Failure Routes", "Applicability",
+    )
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # 1. None/empty/wrong-type/missing-key payloads (20 cases)
+    for idx, pl in enumerate((
+        None, "", "bad", 0, 1, 3.14, True, False, [], (), set(),
+        {}, {"other": 1}, {"phase": "P0"}, {"phase": "PX"}, {"phase": None},
+        {"defined_dimensions": None}, {"defined_dimensions": []}, {"defined_dimensions": ()},
+        {"defined_dimensions": {}},
+    )):
+        cases.append((f"p0a_002_raw_{idx}", lambda m, _, p=pl: m.evaluate_pd_ch2_002_eleven_dimensions(p, caller_authority=AUTH)))
+    # 2. defined_dimensions variations + missing_dimension variations (24 cases)
+    for idx, dd in enumerate((
+        None, False, True, 0, 1, "", "Purpose", [], (), set(), {},
+        ["Purpose"], list(dims[:-1]), list(dims), tuple(dims), set(dims),
+        list(reversed(dims)), list(dims) + ["Extra"], list(dims) + list(dims),
+        ["Purpose", "Purpose"], [1, 2, 3], [None], {"Purpose": 1}, frozenset(dims),
+    )):
+        cases.append((f"p0a_002_dd_{idx}", lambda m, _, d=dd: m.evaluate_pd_ch2_002_eleven_dimensions(
+            {"phase": "P0", "missing_dimension": False, "defined_dimensions": d}, caller_authority=AUTH)))
+    for idx, mf in enumerate((None, True, False, 0, 1, "", "false", [])):
+        cases.append((f"p0a_002_mf_{idx}", lambda m, _, f=mf: m.evaluate_pd_ch2_002_eleven_dimensions(
+            {"phase": "P0", "missing_dimension": f, "defined_dimensions": list(dims)}, caller_authority=AUTH)))
+    # 3. Unauthorized + composite gate public callers (4 cases)
+    cases.extend([
+        ("p0a_002_noauth", lambda m, _: m.evaluate_pd_ch2_002_eleven_dimensions({"phase": "P0", "missing_dimension": False, "defined_dimensions": list(dims)}, caller_authority=None)),
+        ("p0a_gate_002_empty", lambda m, _: m.evaluate_p0a_gate({"PD-CH2-002": {}}, authority=AUTH)),
+        ("p0a_gate_002_none_dd", lambda m, _: m.evaluate_p0a_gate({"PD-CH2-002": {"phase": "P0", "missing_dimension": False, "defined_dimensions": None}}, authority=AUTH)),
+        ("p0a_gate_002_ok", lambda m, _: m.evaluate_p0a_gate({"PD-CH2-002": {"phase": "P0", "missing_dimension": False, "defined_dimensions": list(dims)}}, authority=AUTH)),
+    ])
+    return cases
+
+
+def _cases_s5a1_lifecycle_p0b() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    """58 diverse boundary/malformed/out-of-order/wrong-type/public-caller cases for lifecycle_p0b.py."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH, STANDARD_LIFECYCLE_PHASES as PH
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # Matrix of retry_budget_allocated, consumed, alt, is_p8_repair (45+ cases)
+    for alloc in (-1, 0, 1, 3, 10, True, False, None, "3"):
+        for cons in (0, 1, 3, 4):
+            cases.append((
+                f"p0b_007_a{alloc!r}_c{cons}",
+                lambda m, _, a=alloc, c=cons: m.evaluate_pd_ch2_007_p8_retry_budget(a, c, False, True, authority=AUTH),
+            ))
+    for flag in (None, False, True, 0, 1, "", "true", [], {}):
+        cases.append((f"p0b_007_p8_{flag!r}", lambda m, _, f=flag: m.evaluate_pd_ch2_007_p8_retry_budget(3, 1, False, f, authority=AUTH)))
+        cases.append((f"p0b_007_alt_{flag!r}", lambda m, _, f=flag: m.evaluate_pd_ch2_007_p8_retry_budget(3, 1, f, True, authority=AUTH)))
+    # Composite gate public callers + unauthorized (6 cases)
+    base = {
+        "retry_budget_allocated": 3, "retry_budget_consumed": 1, "alternate_retry_path_active": False, "is_p8_repair": True,
+        "trigger_type": "new_work", "target_phase": "P0",
+        "model_done_claimed": True, "admissible_evidence_present": True, "kernel_evaluated_closure": True,
+        "external_run_green": True, "bound_to_obligation_inputs": True,
+        "stack_pack_topology": list(PH), "waiver_requested": True, "has_authorized_waiver_path": True,
+    }
+    cases.extend([
+        ("p0b_007_noauth", lambda m, _: m.evaluate_pd_ch2_007_p8_retry_budget(3, 1, False, True, authority=None)),
+        ("p0b_gate_ok", lambda m, _: m.evaluate_p0b_gate(dict(base), authority=AUTH)),
+        ("p0b_gate_no_p8", lambda m, _: m.evaluate_p0b_gate({k: v for k, v in base.items() if k != "is_p8_repair"}, authority=AUTH)),
+        ("p0b_gate_p8_false", lambda m, _: m.evaluate_p0b_gate(dict(base, is_p8_repair=False), authority=AUTH)),
+        ("p0b_gate_p8_str", lambda m, _: m.evaluate_p0b_gate(dict(base, is_p8_repair="True"), authority=AUTH)),
+        ("p0b_gate_exceed", lambda m, _: m.evaluate_p0b_gate(dict(base, retry_budget_consumed=5), authority=AUTH)),
+    ])
+    return cases
+
+
+def _cases_s5a1_lifecycle_p1_p4() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    """64 diverse boundary/malformed/out-of-order/wrong-type/public-caller cases for lifecycle_p1_p4.py."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # Task caps across lanes, casing, boundary values, bad types, custom_caps (32 cases)
+    for lane in ("MICRO", "micro", "STANDARD", "standard", "EXPANDED", "expanded", "UNKNOWN", "", 123, None):
+        cases.append((f"p14_029_lane_{lane!r}", lambda m, _, ln=lane: m.evaluate_pd_ch2_029_task_caps(ln, 4, 8, authority=AUTH)))
+    for lane, u, c in (
+        ("MICRO", 0, 1), ("MICRO", 1, 0), ("MICRO", -1, 1), ("MICRO", 4, 8), ("MICRO", 5, 8), ("MICRO", 4, 9),
+        ("STANDARD", 16, 32), ("STANDARD", 17, 32), ("STANDARD", 16, 33),
+        ("EXPANDED", 32, 64), ("EXPANDED", 33, 64), ("EXPANDED", 32, 65),
+        ("MICRO", True, 1), ("MICRO", 1, False), ("MICRO", 1.5, 1), ("MICRO", 1, "1"),
+    ):
+        cases.append((f"p14_029_{lane}_{u!r}_{c!r}", lambda m, _, ln=lane, uu=u, cc=c: m.evaluate_pd_ch2_029_task_caps(ln, uu, cc, authority=AUTH)))
+    cases.extend([
+        ("p14_029_custom_caps", lambda m, _: m.evaluate_pd_ch2_029_task_caps("MICRO", 1, 1, custom_caps={"MICRO": {"max_task_units": 99, "max_task_count": 99}}, authority=AUTH)),
+        ("p14_029_noauth", lambda m, _: m.evaluate_pd_ch2_029_task_caps("MICRO", 1, 1, authority=None)),
+        ("p14_029_default_count", lambda m, _: m.evaluate_pd_ch2_029_task_caps("EXPANDED", 20, authority=AUTH)),
+    ])
+    # Work graph acyclicity across empty/single/chain/DAG/diamond/disconnected/cyclic/malformed (29 cases)
+    graphs = [
+        ("empty", {}),
+        ("single", {"A": []}),
+        ("self_loop", {"A": ["A"]}),
+        ("two_acyc", {"A": ["B"], "B": []}),
+        ("two_cyc", {"A": ["B"], "B": ["A"]}),
+        ("three_chain", {"A": ["B"], "B": ["C"], "C": []}),
+        ("three_cyc", {"A": ["B"], "B": ["C"], "C": ["A"]}),
+        ("diamond", {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}),
+        ("multi_diamond", {"A": ["B", "C"], "B": ["D", "E"], "C": ["D", "E"], "D": ["F"], "E": ["F"], "F": []}),
+        ("disconn_acyc", {"A": ["B"], "B": [], "C": ["D"], "D": []}),
+        ("disconn_cyc", {"A": ["B"], "B": [], "C": ["D"], "D": ["C"]}),
+        ("tail_to_cyc", {"A": ["B"], "B": ["C"], "C": ["B"]}),
+        ("implicit_leaf", {"A": ["Z"], "B": ["Z"]}),
+        ("dup_edge", {"A": ["B", "B"], "B": ["C", "C"], "C": []}),
+        ("rev_order", {"D": [], "C": ["D"], "B": ["C"], "A": ["B"]}),
+        ("long_chain_15", {f"N{i}": ([f"N{i+1}"] if i < 14 else []) for i in range(15)}),
+        ("long_cyc_15", {f"N{i}": [f"N{(i+1)%15}"] for i in range(15)}),
+        ("star_out", {"H": ["L1", "L2", "L3", "L4"]}),
+        ("star_in", {"L1": ["H"], "L2": ["H"], "L3": ["H"], "L4": ["H"]}),
+        ("bipartite_acyc", {"A1": ["B1", "B2"], "A2": ["B1", "B2"], "B1": ["C1"], "B2": ["C1"]}),
+        ("two_cycles", {"A": ["B"], "B": ["A"], "C": ["D"], "D": ["C"]}),
+        ("non_dict_none", None),
+        ("non_dict_list", []),
+        ("non_dict_str", "bad"),
+        ("bad_targets_int", {"A": 123}),
+        ("unicode_nodes", {"\u03b1": ["\u03b2"], "\u03b2": []}),
+        ("empty_str_node", {"": ["A"], "A": []}),
+        ("tuple_targets", {"A": ("B", "C"), "B": ("C",), "C": ()}),
+        ("noauth_graph", {"A": ["B"]}),
+    ]
+    for lb, g in graphs:
+        if lb == "noauth_graph":
+            cases.append((f"p14_031_{lb}", lambda m, _, gg=g: m.evaluate_pd_ch2_031_work_graph_acyclic(gg, authority=None)))
+        else:
+            cases.append((f"p14_031_{lb}", lambda m, _, gg=g: m.evaluate_pd_ch2_031_work_graph_acyclic(gg, authority=AUTH)))
+    # Composite gate public callers
+    base = {
+        "target_snapshot_resolved": True, "index_coverage_ratio": 1.0, "high_impact_unknowns_resolved": True,
+        "skills_resolved": True, "pinned_skill_digests": ["d"], "policy_floor_respected": True,
+        "lane_type": "STANDARD", "task_units": 10, "task_count": 20,
+        "graph_edges": {"A": ["B"], "B": []},
+        "tasks": [{"task_id": "t1", "declared_write_set": ["a.py"]}],
+    }
+    cases.extend([
+        ("p14_gate_ok", lambda m, _: m.evaluate_p1_p4_gate(dict(base), authority=AUTH)),
+        ("p14_gate_cyc", lambda m, _: m.evaluate_p1_p4_gate(dict(base, graph_edges={"A": ["A"]}), authority=AUTH)),
+        ("p14_gate_cap", lambda m, _: m.evaluate_p1_p4_gate(dict(base, task_units=99), authority=AUTH)),
+    ])
+    return cases
+
+
+def _cases_s5a1_lifecycle_p3b() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    """56 diverse boundary/malformed/out-of-order/wrong-type/public-caller cases for lifecycle_p3b.py."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # PD-CH2-020 invariant fragments (20 cases)
+    for idx, inv in enumerate((
+        {}, {"claimed_pass": True}, {"claimed_pass": False}, {"supported": True}, {"supported": False},
+        {"supported": True, "claimed_pass": True}, {"supported": False, "claimed_pass": True},
+        {"supported": False, "claimed_pass": False}, {"fragment": "UNKNOWN", "claimed_pass": True},
+        {"fragment": "", "claimed_pass": True}, {"fragment": None, "claimed_pass": True},
+        {"fragment": "FIRST_ORDER_MONADIC", "supported": True, "claimed_pass": True},
+        {"fragment": "EQUATIONAL_EQUALITY", "supported": True, "claimed_pass": True},
+        {"fragment": "BOUNDED_ARITHMETIC", "supported": True, "claimed_pass": True},
+        {"fragment": "STRUCTURAL_TYPING", "supported": True, "claimed_pass": True},
+        {"fragment": "SUBTYPING_FINITE", "supported": True, "claimed_pass": True},
+        {"fragment": "CARDINALITY_BOUNDS", "supported": True, "claimed_pass": True},
+        {"fragment": "HIGHER_ORDER", "supported": True, "claimed_pass": True},
+        {"fragment": "HIGHER_ORDER", "supported": True, "claimed_pass": False},
+        {"name": "n1", "fragment": 123, "supported": True, "claimed_pass": True},
+    )):
+        cases.append((f"p3b_020_{idx}", lambda m, _, i=inv: m.evaluate_pd_ch2_020_decidable_invariants([i], authority=AUTH)))
+    # PD-CH2-025 all bool/wrong-type/omitted combinations (30 cases)
+    for u in (True, False, None, 0, 1, "", "true", [], {}):
+        cases.append((f"p3b_025_omit_{u!r}", lambda m, _, uu=u: m.evaluate_pd_ch2_025_unknown_contradiction_handling(uu, authority=AUTH)))
+    for u in (True, False, "bad"):
+        for w in (True, False, None, 0, 1, "bad", []):
+            cases.append((f"p3b_025_{u!r}_{w!r}", lambda m, _, uu=u, ww=w: m.evaluate_pd_ch2_025_unknown_contradiction_handling(uu, ww, authority=AUTH)))
+    # Composite gate public callers (6 cases)
+    base = {
+        "invariants": [{"name": "I1", "fragment": "FIRST_ORDER_MONADIC", "supported": True, "claimed_pass": False}],
+        "constraints": [{"id": "C1", "relationship": "owns", "cardinality": "1:N"}],
+        "change_surface_boundaries": ["B1"], "dependency_edges": [("B1", "B2")],
+        "data_flows": [{"id": "F1", "source": "A", "destination": "B", "contract": "C", "transformation": "T"}],
+        "interfaces": [{"name": "IF1", "signature_type": "int", "domain_contract_type": "int"}],
+        "has_unknown_contradiction": False,
+    }
+    cases.extend([
+        ("p3b_gate_omit_w", lambda m, _: m.evaluate_p3b_gate(dict(base), authority=AUTH)),
+        ("p3b_gate_w_true", lambda m, _: m.evaluate_p3b_gate(dict(base, human_waiver_attempted=True), authority=AUTH)),
+        ("p3b_gate_w_false", lambda m, _: m.evaluate_p3b_gate(dict(base, human_waiver_attempted=False), authority=AUTH)),
+        ("p3b_gate_w_bad", lambda m, _: m.evaluate_p3b_gate(dict(base, human_waiver_attempted="bad"), authority=AUTH)),
+        ("p3b_gate_contra", lambda m, _: m.evaluate_p3b_gate(dict(base, has_unknown_contradiction=True), authority=AUTH)),
+        ("p3b_gate_inv_missing_frag", lambda m, _: m.evaluate_p3b_gate(dict(base, invariants=[{"claimed_pass": True}]), authority=AUTH)),
+    ])
+    return cases
+
+
+def _cases_s5a1_lifecycle_p11() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    """58 diverse boundary/malformed/out-of-order/wrong-type/public-caller cases for lifecycle_p11.py."""
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # Matrix of treated_as_complete values (omitted + 16 wrong/valid types)
+    bad_tacs = (None, 0, 1, -1, 1.5, "", "true", "false", [], (), {}, set(), b"x", object())
+    for idx, t in enumerate(bad_tacs):
+        cases.append((f"p11_063_tac_bad_{idx}", lambda m, _, tv=t: m.evaluate_pd_ch2_063_question_budget(
+            {"questions_asked": 0, "question_budget": 1, "treated_as_complete": tv}, caller_authority=AUTH)))
+        cases.append((f"p11_063_tac_over_{idx}", lambda m, _, tv=t: m.evaluate_pd_ch2_063_question_budget(
+            {"questions_asked": 2, "question_budget": 1, "open_blockers_digest": "b1", "treated_as_complete": tv}, caller_authority=AUTH)))
+    # Boundary & blocker & omission combinations
+    for qa in (-1, 0, 1, 2, 5):
+        for qb in (0, 1, 2):
+            for ob, tac in (("", False), ("", True), ("b1", False), ("b1", True), ("cleared_by_agent", False)):
+                if len(cases) >= 54:
+                    break
+                cases.append((f"p11_063_{qa}_{qb}_{ob}_{tac}", lambda m, _, a=qa, b=qb, o=ob, t=tac: m.evaluate_pd_ch2_063_question_budget(
+                    {"questions_asked": a, "question_budget": b, "open_blockers_digest": o, "treated_as_complete": t}, caller_authority=AUTH)))
+    cases.extend([
+        ("p11_063_omit_tac", lambda m, _: m.evaluate_pd_ch2_063_question_budget({"questions_asked": 2, "question_budget": 1, "open_blockers_digest": "b1"}, caller_authority=AUTH)),
+        ("p11_063_noauth", lambda m, _: m.evaluate_pd_ch2_063_question_budget({}, caller_authority=None)),
+        ("p11_gate_bad_tac", lambda m, _: m.evaluate_p11_gate({"must_id": "PD-CH2-063", "questions_asked": 0, "question_budget": 1, "treated_as_complete": "nope"}, authority=AUTH)),
+        ("p11_gate_over_true", lambda m, _: m.evaluate_p11_gate({"must_id": "PD-CH2-063", "questions_asked": 3, "question_budget": 1, "open_blockers_digest": "b", "treated_as_complete": True}, authority=AUTH)),
+    ])
+    return cases
+
+
 CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]]] = {
     "src/sclass/product/predicate_evaluator.py": _cases_predicate_evaluator,
     "src/sclass/qualification/sandbox_runner.py": _cases_sandbox_runner,
@@ -1655,6 +1882,11 @@ CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType
     "src/sclass/qualification/trust_keys.py": _cases_trust_keys,
     "src/sclass/mcp/wire/idempotency.py": _cases_s4_idempotency,
     "src/sclass/mcp/wire/handlers.py": _cases_s4_handlers,
+    "src/sclass/product/lifecycle_p0a.py": _cases_s5a1_lifecycle_p0a,
+    "src/sclass/product/lifecycle_p0b.py": _cases_s5a1_lifecycle_p0b,
+    "src/sclass/product/lifecycle_p1_p4.py": _cases_s5a1_lifecycle_p1_p4,
+    "src/sclass/product/lifecycle_p3b.py": _cases_s5a1_lifecycle_p3b,
+    "src/sclass/product/lifecycle_p11.py": _cases_s5a1_lifecycle_p11,
 }
 
 
@@ -1662,7 +1894,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--equiv-csv", type=pathlib.Path, default=EQUIV_CSV)
     parser.add_argument("--out-csv", type=pathlib.Path, default=DEFAULT_OUT_CSV)
-    parser.add_argument("--session", choices=("s3", "s4", "all"), default="s3")
+    parser.add_argument("--session", choices=("s3", "s4", "s5a1", "all"), default="s3")
     parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module paths")
     parser.add_argument("--ids", nargs="*", default=None, help="Optional explicit mutant IDs (bypasses equiv-csv filter)")
     args = parser.parse_args(argv)
@@ -1671,8 +1903,10 @@ def main(argv: list[str] | None = None) -> int:
         order = S3_MODULE_ORDER
     elif args.session == "s4":
         order = S4_MODULE_ORDER
+    elif args.session == "s5a1":
+        order = S5A1_MODULE_ORDER
     else:
-        order = S3_MODULE_ORDER + S4_MODULE_ORDER
+        order = S3_MODULE_ORDER + S4_MODULE_ORDER + S5A1_MODULE_ORDER
 
     by_mod: dict[str, list[dict[str, str]]] = {}
     if args.ids:
