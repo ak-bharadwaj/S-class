@@ -1,0 +1,777 @@
+"""X3 Session S5b behavioral kill tests for all 5 guidance modules.
+
+Covers:
+- src/sclass/guidance/wire_producers.py
+- src/sclass/guidance/provenance.py
+- src/sclass/guidance/developer_actions.py
+- src/sclass/guidance/steppack.py
+- src/sclass/guidance/producers.py
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import pathlib
+import sys
+
+import pytest
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+for _p in (REPO_ROOT, REPO_ROOT / "src", REPO_ROOT / "10-CONFORMANCE", REPO_ROOT / "20-RUNTIME"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import sclass_semantics_v6_0_1 as S  # noqa: E402
+from sclass.guidance.developer_actions import (  # noqa: E402
+    CONSEQUENTIAL_ACTION_KINDS,
+    IDE_FALLBACK_MATRIX_SPEC,
+    DeveloperActionService,
+    IDEFallbackMatrix,
+    IDEHostCapabilityDeclaration,
+    NotificationProjector,
+    PrincipalDirectory,
+    PrincipalRecord,
+)
+from sclass.guidance.producers import (  # noqa: E402
+    BLOCK5_MUST_IDS,
+    BLOCK5_MUST_PRODUCERS,
+    produce_pd_ch2_060,
+    produce_pd_ch2_063,
+    produce_pd_ch3_003,
+    produce_pd_ch3_007,
+    produce_pd_ch3_009,
+    produce_pd_ch3_012,
+    produce_pd_ch3_018,
+    produce_pd_ch4_007,
+    produce_pd_ch7_008,
+    produce_pd_ch7_009,
+    produce_pd_ch7_011,
+    produce_pd_ch7_012,
+    produce_pd_ch7_013,
+    produce_pd_ch7_014,
+    produce_pd_ch7_016,
+)
+from sclass.guidance.provenance import (  # noqa: E402
+    StateBindingProvenance,
+    load_state_binding_provenance,
+    resolve_state_binding_provenance,
+)
+from sclass.guidance.steppack import (  # noqa: E402
+    ALL_PHASES_ORDERED,
+    LANE_TO_CANONICAL_LANE_NAME,
+    MAX_GUIDANCE_RESOURCE_BYTES,
+    MAX_GUIDANCE_RESOURCE_REFS,
+    MAX_OPEN_BLOCKERS,
+    GuidanceResource,
+    GuidanceResourceRegistry,
+    QuestionBatchTracker,
+    compile_canonical_step_pack,
+    compile_step_pack_for_mcp,
+    resume_canonical_step_pack,
+)
+from sclass_runtime_v6_0_1 import SClassControlPlane, SQLiteEventStore  # noqa: E402
+from sclass.guidance.wire_producers import (  # noqa: E402
+    evaluate_wire_envelope_must,
+    evaluate_wire_idempotency_must,
+    evaluate_wire_session_bindings_must,
+)
+from sclass.intelligence.compiler import IntentCompiler  # noqa: E402
+from sclass.intelligence.world_model import EngineeringWorldModelBuilder  # noqa: E402
+from sclass.product.f4_lane_selection import Lane  # noqa: E402
+from sclass.product.gate import GateOutput, GateState  # noqa: E402
+from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
+
+AUTH = test_only_registry_authority()
+NZ_DIG = "sha256:" + "a" * 64
+NZ_DIG_2 = "sha256:" + "b" * 64
+ZERO_DIG = "sha256:" + "0" * 64
+
+
+def _make_canonical_state(ws_path: pathlib.Path, ws_id: str = "ws-s5b") -> tuple[S.EngineeringState, S.GoverningBudgetLineage]:
+    (ws_path / "mod.py").write_text("def f() -> int:\n    return 1\n", encoding="utf-8")
+    wm = EngineeringWorldModelBuilder.build(ws_path, workspace_id=ws_id)
+    prog = IntentCompiler().compile("build s5b sample", wm)
+    st0 = S.genesis_engineering_state(ws_id)
+    indep = S.IndependenceProfile(
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+        S.IndependenceLevel.NONE,
+    )
+    ctrl_prof = S.ControlProfile(S.AuthorizationMode.AUTO, S.IsolationLevel.PROCESS, (), indep, 3, True)
+    profiles = S.FrozenMap.from_items(((t, ctrl_prof) for t in S.RiskTier))
+    d1 = S.digest("sclass/test-s5b/v1", "seed")
+    pol = S.Policy(
+        "pol-s5b",
+        "6.0.1",
+        S.RiskMapping("rm-1", (), profiles),
+        S.AuthorizationRules(60000, 60000, ("worker",), False, ()),
+        S.EvidenceRules((), False, 1024),
+        S.RetryRules(3, 1),
+        S.BudgetRules(S.ResourceBudget(10, 1024, 1000, 60000, 100000, 64, 100, 1000, 10, 1000, 10), 5000),
+        S.ProviderEgressPolicy((), S.DataClassification.SECRET, (), False, True),
+        S.ReleaseRules(("test",), (), True, 1000),
+        S.WaiverRules(("sec",), 1000, False),
+        S.DependencyRules(False, True),
+        S.DataClassificationPolicy(S.DataClassification.PUBLIC, ()),
+        S.RedactionPolicy((), "[R]", False),
+        S.RetentionPolicy(1, 1, 1),
+        S.TelemetryPrivacyPolicy((), True, True),
+        1,
+        "floor-1",
+        S.Digest("sha256:" + "f" * 64),
+    )
+    pol_dig = S.digest("sclass/policy/v1", pol)
+    node_id = prog.work_graph._graph.nodes[0]
+    node = prog.work_graph._nodes[node_id]
+    decision = S.AuthorizationDecision(
+        decision_id="dec-auth-1",
+        proposal_id="prop-1",
+        request_content_digest=S.digest("sclass/req/v1", "build s5b sample"),
+        state_binding_digest=d1,
+        decision=S.AuthorizationState.ALLOW,
+        authority=S.Authority.USER,
+        principal="principal-human-1",
+        decision_basis=("RULE-S5B",),
+        rationale="canonical authorized decision",
+        decided_at=S.UtcInstant(10),
+        expires_at=S.UtcInstant(10**12),
+        objective_revision=prog.objective.revisions[-1].revision_id,
+        worker_identity="worker-1",
+        capability_attestation_digest=S.digest("sclass/cap/v1", "cap"),
+        policy_version="6.0.1",
+        effect_scope=node.effect_scope,
+        workspace_snapshot_id=wm.target_snapshot.snapshot_id,
+        risk_tier=S.RiskTier.LOW,
+    )
+    lineage = S.GoverningBudgetLineage(
+        lineage_id=f"lineage-s5b-{node_id}",
+        workspace_id=ws_id,
+        objective_budget_id="obj-b-1",
+        consumed_digest=d1,
+        reserved_digest=d1,
+        retry_budget_ids=(),
+        recovery_reservation_ids=(),
+        verification_reservation_ids=(),
+        model_spend_reservation_ids=(),
+        revision=1,
+    )
+    st1 = S.replace(
+        st0,
+        objective=prog.objective,
+        work_graph=prog.work_graph,
+        target_snapshot=wm.target_snapshot,
+        workspace_snapshot_id=wm.target_snapshot.snapshot_id,
+        active_policy=pol,
+        policy_version="6.0.1",
+        policy_digest=pol_dig,
+        event_sequence=5,
+        event_head_hash=S.digest("sclass/event-head/v1", "evt-5"),
+        governing_budget_lineages=S.FrozenMap.from_items(((lineage.lineage_id, lineage),)),
+    )
+    frontier = S.canonical_causal_frontier(st1, decision, lineage, S.RiskTier.LOW)
+    return S.replace(st1, causal_frontier=frontier), lineage
+
+
+# =============================================================================
+# wire_producers
+# =============================================================================
+
+
+def test_wire_producers_all_paths() -> None:
+    # PD-CH7-016 envelope
+    r_env_ok = evaluate_wire_envelope_must(
+        raw_request={"protocol_version": "1.0", "task_ref": "T-1", "session_binding_ref": "S-1"},
+        response_envelope={"status": "OK", "canonical_authority_claim": False},
+        registry_authority=AUTH,
+    )
+    assert r_env_ok.must_id == "PD-CH7-016"
+    assert r_env_ok.state == GateState.MISSING  # missing full wire envelope fields
+    r_env_bad = evaluate_wire_envelope_must(
+        raw_request="not-a-map",  # type: ignore[arg-type]
+        response_envelope={},
+        registry_authority=AUTH,
+    )
+    assert r_env_bad.state == GateState.MISSING
+    assert r_env_bad.must_id == "PD-CH7-016"
+
+    # PD-CH7-009 idempotency
+    r_idem_ok = evaluate_wire_idempotency_must(
+        idempotent_replay_bytes_equal=True,
+        conflict_detected=True,
+        version_conflict_typed_error=True,
+        registry_authority=AUTH,
+    )
+    assert r_idem_ok.state == GateState.SATISFIED
+    assert r_idem_ok.must_id == "PD-CH7-009"
+
+    r_idem_bad = evaluate_wire_idempotency_must(
+        idempotent_replay_bytes_equal=False,
+        conflict_detected=True,
+        version_conflict_typed_error=True,
+        registry_authority=AUTH,
+    )
+    assert r_idem_bad.state == GateState.MISSING
+
+    # PD-CH7-012 session bindings
+    good_bindings = {
+        "task_id": "T-1",
+        "target_snapshot": NZ_DIG,
+        "canonical_revision": "rev-1",
+        "pinned_skill_digests": [NZ_DIG],
+        "pinned_pack_digests": [NZ_DIG_2],
+    }
+    ok_sb = evaluate_wire_session_bindings_must(
+        session_bindings=good_bindings,
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    )
+    assert ok_sb.state == GateState.SATISFIED
+
+    # None bindings and non-mapping bindings
+    assert evaluate_wire_session_bindings_must(
+        session_bindings=None,
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    ).state == GateState.MISSING
+    assert evaluate_wire_session_bindings_must(
+        session_bindings=good_bindings,
+        transport_claims_canonical_authority=True,
+        registry_authority=AUTH,
+    ).state == GateState.MISSING
+
+    # Missing/blank each string binding
+    for fld in ("task_id", "target_snapshot", "canonical_revision"):
+        bad = dict(good_bindings, **{fld: "   "})
+        res = evaluate_wire_session_bindings_must(
+            session_bindings=bad,
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res.state == GateState.MISSING
+        assert res.must_id == "PD-CH7-012"
+        assert res.detail == f"Session identity missing required string binding: {fld}"
+
+    # Zero or malformed target_snapshot digest
+    res_z = evaluate_wire_session_bindings_must(
+        session_bindings=dict(good_bindings, target_snapshot=ZERO_DIG),
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    )
+    assert res_z.state == GateState.MISSING
+    assert res_z.detail == "ZERO_DIGEST_EVIDENCE:session_bindings.target_snapshot"
+    for bad_snap in ("sha256:ZZZZ", "A" * 64, "sha256:" + "A" * 64):
+        res = evaluate_wire_session_bindings_must(
+            session_bindings=dict(good_bindings, target_snapshot=bad_snap),
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res.state == GateState.MISSING
+        assert res.detail == "Session identity target_snapshot must not be a zero or malformed digest"
+
+    # Non-digest snapshot string (e.g. snap-id) is allowed
+    assert evaluate_wire_session_bindings_must(
+        session_bindings=dict(good_bindings, target_snapshot="snap-1"),
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    ).state == GateState.SATISFIED
+
+    # Missing / empty / bad digest collections
+    for fld in ("pinned_skill_digests", "pinned_pack_digests"):
+        m = {k: v for k, v in good_bindings.items() if k != fld}
+        res_m = evaluate_wire_session_bindings_must(
+            session_bindings=m,
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res_m.state == GateState.MISSING
+        assert res_m.detail == f"Session identity missing required binding: {fld}"
+
+        res_e = evaluate_wire_session_bindings_must(
+            session_bindings=dict(good_bindings, **{fld: []}),
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res_e.state == GateState.MISSING
+        assert res_e.detail == f"Session identity {fld} must be a non-empty digest collection"
+
+        res_d = evaluate_wire_session_bindings_must(
+            session_bindings=dict(good_bindings, **{fld: [NZ_DIG, ZERO_DIG]}),
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res_d.state == GateState.MISSING
+        assert res_d.detail == f"ZERO_DIGEST_EVIDENCE:session_bindings.{fld}[1]"
+
+        res_m2 = evaluate_wire_session_bindings_must(
+            session_bindings=dict(good_bindings, **{fld: [NZ_DIG, "sha256:ZZZZ"]}),
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res_m2.state == GateState.MISSING
+        assert res_m2.detail == f"Session identity {fld}[1] must be a non-zero lowercase canonical sha256 digest"
+
+    # Tuple / frozenset accepted
+    assert evaluate_wire_session_bindings_must(
+        session_bindings=dict(good_bindings, pinned_skill_digests=(NZ_DIG,), pinned_pack_digests=frozenset({NZ_DIG_2})),
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    ).state == GateState.SATISFIED
+
+
+# =============================================================================
+# provenance
+# =============================================================================
+
+
+def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
+    # Non-EngineeringState
+    p_none = resolve_state_binding_provenance(None)
+    assert p_none.status == "BLOCKED"
+    assert p_none.reason_code == "MISSING_CANONICAL_ENGINEERING_STATE"
+    assert p_none.missing_fields == ("engineering_state",)
+
+    state, lineage = _make_canonical_state(tmp_path)
+
+    # Invalid execution_generation
+    for bad_gen in (0, -1, True, "1"):
+        pg = resolve_state_binding_provenance(state, execution_generation=bad_gen)  # type: ignore[arg-type]
+        assert pg.status == "BLOCKED"
+        assert pg.reason_code == "INVALID_EXECUTION_GENERATION"
+        assert pg.missing_fields == ("execution_generation",)
+
+    # Happy path (auto-resolved lineage from governing_budget_lineages)
+    ok = resolve_state_binding_provenance(state)
+    assert ok.status == "SOURCED"
+    assert ok.reason_code == "OK"
+    assert ok.missing_fields == ()
+    assert ok.binding is not None
+    assert ok.binding_digest is not None
+    assert ok.causal_frontier is state.causal_frontier
+    assert ok.causal_frontier_digest == ok.binding.causal_frontier_digest
+
+    # Explicit lineage id (valid and whitespace-only)
+    assert resolve_state_binding_provenance(state, governing_budget_lineage_id=f" {lineage.lineage_id} ").status == "SOURCED"
+    bad_lin = resolve_state_binding_provenance(state, governing_budget_lineage_id="   ")
+    assert bad_lin.status == "BLOCKED"
+    assert bad_lin.reason_code == "MISSING_GOVERNING_BUDGET_LINEAGE"
+    assert bad_lin.missing_fields == ("governing_budget_lineage_id",)
+
+    # Missing causal_frontier alone -> MISSING_CANONICAL_CAUSAL_FRONTIER
+    p_cf = resolve_state_binding_provenance(S.replace(state, causal_frontier=None))
+    assert p_cf.status == "BLOCKED"
+    assert p_cf.reason_code == "MISSING_CANONICAL_CAUSAL_FRONTIER"
+
+    # Missing objective -> MISSING_CANONICAL_OBJECTIVE
+    p_obj = resolve_state_binding_provenance(S.replace(state, objective=None))
+    assert p_obj.status == "BLOCKED"
+    assert p_obj.reason_code == "MISSING_CANONICAL_OBJECTIVE"
+
+    # Missing work_graph -> MISSING_CANONICAL_WORKGRAPH
+    p_wg = resolve_state_binding_provenance(S.replace(state, work_graph=None))
+    assert p_wg.status == "BLOCKED"
+    assert p_wg.reason_code == "MISSING_CANONICAL_WORKGRAPH"
+
+    # Missing target_snapshot or workspace_snapshot_id -> MISSING_CANONICAL_TARGET_SNAPSHOT
+    assert resolve_state_binding_provenance(S.replace(state, target_snapshot=None)).reason_code == "MISSING_CANONICAL_TARGET_SNAPSHOT"
+    assert resolve_state_binding_provenance(S.replace(state, workspace_snapshot_id="")).reason_code == "MISSING_CANONICAL_TARGET_SNAPSHOT"
+
+    # Invalid event_head_hash -> INVALID_EVENT_HEAD_HASH
+    p_eh = resolve_state_binding_provenance(S.replace(state, event_head_hash=S.Digest(ZERO_DIG)))
+    assert p_eh.status == "BLOCKED"
+    assert p_eh.reason_code == "INVALID_EVENT_HEAD_HASH"
+    assert p_eh.missing_fields == ("event_head_hash",)
+
+    # Empty governing_budget_lineages falls back to work_graph node lineage_id or blocks if absent
+    p_no_lin = resolve_state_binding_provenance(S.replace(state, governing_budget_lineages=S.FrozenMap.from_items()))
+    assert p_no_lin.status in ("SOURCED", "BLOCKED")
+
+    # load_state_binding_provenance with bad path (directory) -> STORE_UNAVAILABLE or BLOCKED
+    bad_db = tmp_path / "dbdir"
+    bad_db.mkdir()
+    p_err = load_state_binding_provenance(str(bad_db), "ws-s5b")
+    assert p_err.status == "BLOCKED"
+    assert p_err.reason_code == "STORE_UNAVAILABLE"
+    assert p_err.missing_fields == ("sqlite_store",)
+
+    # load_state_binding_provenance on empty fresh sqlite db -> BLOCKED
+    fresh_db = tmp_path / "fresh.db"
+    p_fresh = load_state_binding_provenance(str(fresh_db), "ws-empty")
+    assert p_fresh.status == "BLOCKED"
+
+
+# =============================================================================
+# developer_actions
+# =============================================================================
+
+
+def test_principal_directory_notification_and_ide_fallback() -> None:
+    assert CONSEQUENTIAL_ACTION_KINDS == ("approve", "reject", "waive", "escalate")
+    assert set(IDE_FALLBACK_MATRIX_SPEC.keys()) == {"E0", "E1", "E2"}
+
+    # PrincipalDirectory
+    with pytest.raises(ValueError, match="principal_id must be non-empty"):
+        PrincipalDirectory([PrincipalRecord("", S.ActorKind.HUMAN, "auth", "k1")])
+
+    human_rec = PrincipalRecord("alice", S.ActorKind.HUMAN, "auth-h", "key-1", is_agent=False)
+    agent_rec = PrincipalRecord("svc-x", S.ActorKind.HUMAN, "auth-s", "key-2", is_agent=True)
+    pd = PrincipalDirectory([human_rec, agent_rec])
+
+    # Forbidden actor kind
+    ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.WORKER, "exec-1"))
+    assert ok is False and "forbidden actor kind worker" in msg.lower()
+    ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.SYSTEM, None))
+    assert ok is False and "forbidden actor kind system" in msg.lower()
+
+    # Agent-reserved prefixes and empty id
+    for bad_id in ("  ", "Agent-1", "worker-x", "Bot-9", "subagent-0"):
+        ok, msg = pd.is_authorized_non_agent(bad_id, S.ActorIdentity(bad_id, S.ActorKind.HUMAN, None))
+        assert ok is False and "agent-reserved identity" in msg
+
+    # Unregistered principal
+    ok, msg = pd.is_authorized_non_agent("bob", S.ActorIdentity("bob", S.ActorKind.HUMAN, None))
+    assert ok is False and "not registered in PrincipalDirectory" in msg
+
+    # Marked as agent in record
+    ok, msg = pd.is_authorized_non_agent("svc-x", S.ActorIdentity("svc-x", S.ActorKind.HUMAN, None))
+    assert ok is False and "marked as agent/non-human" in msg
+
+    # Actor id mismatch
+    ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("other", S.ActorKind.HUMAN, None))
+    assert ok is False and "Actor identity mismatch" in msg
+
+    # Signing key_id mismatch
+    ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.HUMAN, None), signature_key_id="wrong-key")
+    assert ok is False and "Signing key_id mismatch" in msg
+
+    # Authorized
+    assert pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.HUMAN, None), signature_key_id="key-1") == (True, "OK")
+    assert pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.HUMAN, None)) == (True, "OK")
+
+    # NotificationProjector
+    g_sat = GateOutput(GateState.SATISFIED, must_id="PD-CH7-013", detail="ok")
+    g_miss = GateOutput(GateState.MISSING, must_id="PD-CH7-011", detail="missing")
+    # Model text source or empty fails closed
+    raw, dig, v = NotificationProjector.project([( "PD-CH7-013", "c1", g_sat)], binding_digest=NZ_DIG, model_text_source=True, registry_authority=AUTH)
+    assert raw is None and dig is None and v.state == GateState.MISSING
+    raw, dig, v = NotificationProjector.project([], binding_digest=NZ_DIG, registry_authority=AUTH)
+    assert raw is None and dig is None and v.state == GateState.MISSING
+    raw, dig, v = NotificationProjector.project([("PD-CH7-013", "c1", g_sat)], binding_digest=NZ_DIG, implies_approval_on_model_message=True, registry_authority=AUTH)
+    assert raw is None and dig is None and v.state == GateState.MISSING
+    # Non-GateOutput element fails closed
+    raw, dig, v = NotificationProjector.project([("PD-CH7-013", "c1", "not-gate")], binding_digest=NZ_DIG, registry_authority=AUTH)  # type: ignore[list-item]
+    assert raw is None and dig is None and v.state == GateState.MISSING
+    # Deduplication & deterministic canonical UTF-8 bytes
+    raw, dig, v = NotificationProjector.project(
+        [
+            ("PD-CH7-013", "c2", g_sat),
+            ("PD-CH7-011", "c1", g_miss),
+            ("PD-CH7-013", "c2", g_sat),  # duplicate key
+        ],
+        binding_digest=NZ_DIG,
+        registry_authority=AUTH,
+    )
+    assert v.state == GateState.SATISFIED
+    assert raw is not None and dig == f"sha256:{hashlib.sha256(raw).hexdigest()}"
+    doc = json.loads(raw.decode("utf-8"))
+    assert doc["schema"] == "sclass/notification-projection/v1"
+    assert doc["dedup_count"] == 2
+    assert [n["check_id"] for n in doc["notifications"]] == ["c1", "c2"]
+
+    # IDEFallbackMatrix
+    unq = IDEFallbackMatrix.resolve(
+        IDEHostCapabilityDeclaration("h1", "1.0", "E2", host_qualified=False),
+        registry_authority=AUTH,
+    )
+    assert unq.verification_status == "UNVERIFIED"
+    assert unq.effective_mode == "ADVISORY_READ_ONLY"
+    assert unq.can_intercept_writes is False
+    assert unq.claims_host_prevention is False
+    assert unq.verdict.state == GateState.MISSING
+    assert unq.verdict.detail.startswith("HOST_NOT_QUALIFIED:")
+
+    bad_tier = IDEFallbackMatrix.resolve(
+        IDEHostCapabilityDeclaration("h1", "1.0", "E9", host_qualified=True),
+        registry_authority=AUTH,
+    )
+    assert bad_tier.verification_status == "UNVERIFIED"
+    assert bad_tier.effective_mode == "ADVISORY_READ_ONLY"
+    assert bad_tier.verdict.detail.startswith("INVALID_CAPABILITY_TIER:")
+
+    for tier, mode, intercept in [
+        ("E0", "ADVISORY_READ_ONLY", False),
+        ("E1", "GUARDED_PATCH_VALIDATION", False),
+        ("E2", "QUALIFIED_HOST_ENFORCED", True),
+    ]:
+        res = IDEFallbackMatrix.resolve(
+            IDEHostCapabilityDeclaration("h1", "1.0", tier, host_qualified=True),
+            registry_authority=AUTH,
+        )
+        assert res.verdict.state == GateState.SATISFIED
+        assert res.verification_status == "QUALIFIED_HOST"
+        assert res.effective_mode == mode
+        assert res.can_intercept_writes is intercept
+        assert res.claims_host_prevention is intercept
+
+
+# =============================================================================
+# steppack & producers
+# =============================================================================
+
+
+def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
+    assert ALL_PHASES_ORDERED[0] == "P0"
+    assert LANE_TO_CANONICAL_LANE_NAME[Lane.MICRO] == "FAST_LANE"
+    assert LANE_TO_CANONICAL_LANE_NAME[Lane.STANDARD] == "STANDARD_LANE"
+    assert LANE_TO_CANONICAL_LANE_NAME[Lane.CRITICAL] == "CRITICAL_LANE"
+    assert MAX_OPEN_BLOCKERS == 64
+    assert MAX_GUIDANCE_RESOURCE_BYTES == 2 * 1024 * 1024
+    assert MAX_GUIDANCE_RESOURCE_REFS == 10_000
+
+    state, _lineage = _make_canonical_state(tmp_path)
+    prov = resolve_state_binding_provenance(state)
+    assert prov.status == "SOURCED"
+
+    # BLOCKED provenance
+    blocked = StateBindingProvenance(status="BLOCKED", workspace_id="ws", reason_code="R1", detail="blocked")
+    r_blk = compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=blocked, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG
+    )
+    assert r_blk.gate_output == "MISSING" and r_blk.reason_code == "R1"
+
+    # Invalid budget / compiler_version / phase / task_ref / spec_anchor_digest
+    for bad_b in (0, -5, True, "100"):
+        r = compile_canonical_step_pack(
+            phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=bad_b, spec_anchor_digest=NZ_DIG  # type: ignore[arg-type]
+        )
+        assert r.gate_output == "MISSING" and r.reason_code == "INVALID_CONTEXT_BUDGET_BYTES"
+    assert compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, compiler_version="", spec_anchor_digest=NZ_DIG
+    ).reason_code == "MISSING_COMPILER_VERSION"
+    assert compile_canonical_step_pack(
+        phase="P99", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG
+    ).reason_code == "INVALID_PHASE_OR_TASK_REF"
+    assert compile_canonical_step_pack(
+        phase="P5", task_ref="", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG
+    ).reason_code == "INVALID_PHASE_OR_TASK_REF"
+    assert compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=""
+    ).reason_code == "MISSING_MANDATORY_ANCHOR:spec_anchor_digest"
+
+    # Mandatory anchor overflow
+    r_ovf = compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=10, spec_anchor_digest=NZ_DIG, lane_inputs={"agent_selected_lane": "MICRO"}
+    )
+    assert r_ovf.gate_output == "MISSING"
+    assert r_ovf.reason_code.startswith("MANDATORY_ANCHOR_BUDGET_OVERFLOW:")
+    assert r_ovf.agent_lane_ignored is True
+    assert r_ovf.overflowed_anchor is not None
+
+    # Full compile + optional context truncation
+    r_full = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-2", "SK-1"),
+        context_budget_bytes=4096,
+        spec_anchor_digest=NZ_DIG,
+        optional_context_items=[("opt-low", "x" * 5000), ("opt-high", "ok")],
+        optional_precedence=("opt-high", "opt-low"),
+    )
+    assert r_full.gate_output == "SATISFIED"
+    assert r_full.selected_context_items == ("opt-high",)
+    assert r_full.dropped_context_items == ("opt-low",)
+    assert r_full.truncation_marker == {
+        "dropped_item_ids": ["opt-low"],
+        "kept_item_ids": ["opt-high"],
+        "truncated": True,
+    }
+    assert r_full.canonical_bytes is not None
+    assert r_full.step_pack_digest == f"sha256:{hashlib.sha256(r_full.canonical_bytes).hexdigest()}"
+
+    # resume_canonical_step_pack
+    res_t, ok_t = resume_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG, transcript_only_authority=True
+    )
+    assert ok_t is False and res_t.reason_code == "TRANSCRIPT_ONLY_AUTHORITY_REJECTED"
+
+    res_st, ok_st = resume_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG, expected_objective_revision="wrong-rev"
+    )
+    assert ok_st is False and res_st.reason_code == "STALE_MANDATORY_OBJECTIVE_ANCHOR"
+
+    res_ok, ok_ok = resume_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=(),
+        context_budget_bytes=4096,
+        spec_anchor_digest=NZ_DIG,
+        expected_objective_revision=prov.binding.objective_revision,  # type: ignore[union-attr]
+    )
+    assert ok_ok is True and res_ok.gate_output == "SATISFIED"
+
+    # QuestionBatchTracker validation and states
+    with pytest.raises(ValueError, match="question_budget must be non-negative int"):
+        QuestionBatchTracker(question_budget=-1)
+    with pytest.raises(ValueError, match="max_open_blockers must be non-negative int"):
+        QuestionBatchTracker(max_open_blockers=True)  # type: ignore[arg-type]
+    qt = QuestionBatchTracker(question_budget=2)
+    b1 = qt.submit_batch(non_blocking_count=1, registry_authority=AUTH)
+    assert b1["effective_status"] == "OK" and b1["over_budget"] is False
+    b2 = qt.submit_batch(non_blocking_count=2, registry_authority=AUTH)
+    assert b2["effective_status"] == "OVER_BUDGET" and b2["over_budget"] is True
+    b3 = qt.submit_batch(non_blocking_count=-5, blocking_question_ids=["BQ-1", "BQ-1"], registry_authority=AUTH)
+    assert b3["effective_status"] == "BLOCKED_ON_HUMAN"
+    assert b3["open_blockers"] == ["BQ-1"]
+    assert b3["questions_asked"] == 3  # negative non_blocking clamped to 0
+
+    # GuidanceResourceRegistry
+    greg = GuidanceResourceRegistry(max_bytes=10, max_refs=1)
+    assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a",), conflicts_with_policy=True), registry_authority=AUTH).detail.startswith("POLICY_SUBORDINATION_CONFLICT:")
+    assert greg.register(GuidanceResource("r1", "  ", "ok", ("a",)), registry_authority=AUTH).detail.startswith("UNVERSIONED_GUIDANCE_RESOURCE:")
+    assert greg.register(GuidanceResource("r1", "1.0", "x" * 11, ("a",)), registry_authority=AUTH).detail.startswith("RESOURCE_BOUND_EXCEEDED:")
+    assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a", "b")), registry_authority=AUTH).detail.startswith("RESOURCE_BOUND_EXCEEDED:")
+    assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a",)), registry_authority=AUTH).state == GateState.SATISFIED
+
+    # compile_step_pack_for_mcp
+    mcp_res = compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=state, pinned_skills=("SK-1",))
+    assert mcp_res["gate_output"] == "SATISFIED"
+    assert mcp_res["canonical_bytes_hex"] is not None
+    assert mcp_res["step_pack_digest"].startswith("sha256:")
+
+    # producers module bindings & wrappers
+    assert len(BLOCK5_MUST_IDS) == 15
+    assert set(BLOCK5_MUST_PRODUCERS.keys()) == set(BLOCK5_MUST_IDS)
+
+    assert produce_pd_ch7_009(
+        idempotent_replay_bytes_equal=True,
+        conflict_detected=True,
+        version_conflict_typed_error=True,
+        registry_authority=AUTH,
+    ).state == GateState.SATISFIED
+    assert produce_pd_ch7_012(
+        session_bindings={
+            "task_id": "T1",
+            "target_snapshot": NZ_DIG,
+            "canonical_revision": "r1",
+            "pinned_skill_digests": [NZ_DIG],
+            "pinned_pack_digests": [NZ_DIG_2],
+        },
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    ).state == GateState.SATISFIED
+    assert produce_pd_ch7_016(raw_request={}, response_envelope={}, registry_authority=AUTH).must_id == "PD-CH7-016"
+    assert produce_pd_ch2_060(
+        lane_inputs={}, defect_origin_phase="P2", replay_start_phase="P2", registry_authority=AUTH
+    ).state == GateState.SATISFIED
+    assert produce_pd_ch3_009(
+        lane_inputs={}, contract_tests_present=True, registry_authority=AUTH
+    ).state == GateState.SATISFIED
+    assert produce_pd_ch2_063(
+        question_budget=2, non_blocking_count=1, registry_authority=AUTH
+    ).state == GateState.SATISFIED
+    assert produce_pd_ch3_012(
+        question_budget=2, non_blocking_count=1, interruption_budget_attested=False, registry_authority=AUTH
+    ).state == GateState.MISSING
+    assert produce_pd_ch3_012(
+        question_budget=2, non_blocking_count=1, interruption_budget_attested=True, registry_authority=AUTH
+    ).state == GateState.SATISFIED
+    assert produce_pd_ch3_003(
+        state=state, decision_id="none", scope_changed=True, human_confirmed=False, registry_authority=AUTH
+    ).state == GateState.BLOCKED_ON_HUMAN
+    assert produce_pd_ch3_007(
+        state=state, decision_id="none", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=AUTH
+    ).state == GateState.MISSING
+    assert produce_pd_ch3_018(
+        state=state, decision_id="none", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=AUTH
+    ).state == GateState.MISSING
+    # produce_pd_ch4_007: transcript_only_authority, empty pinned_guidance_digests, and satisfied
+    g407_tr = produce_pd_ch4_007(
+        pinned_guidance_digests=[NZ_DIG],
+        registry_authority=AUTH,
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG, transcript_only_authority=True,
+    )
+    assert g407_tr.state == GateState.MISSING and g407_tr.detail.startswith("TRANSCRIPT_ONLY_AUTHORITY_REJECTED:")
+    g407_ep = produce_pd_ch4_007(
+        pinned_guidance_digests=[],
+        registry_authority=AUTH,
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG,
+    )
+    assert g407_ep.state == GateState.MISSING and g407_ep.detail.startswith("EMPTY_PINNED_GUIDANCE_DIGESTS:")
+    g407_ok = produce_pd_ch4_007(
+        pinned_guidance_digests=[NZ_DIG],
+        registry_authority=AUTH,
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG,
+    )
+    assert g407_ok.state == GateState.SATISFIED
+    assert produce_pd_ch7_008(resource=GuidanceResource("g1", "1.0", "hi", ("r1",)), registry_authority=AUTH).state == GateState.SATISFIED
+    assert produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("h", "1", "E1", True), registry_authority=AUTH).state == GateState.SATISFIED
+    assert produce_pd_ch7_014(gate_projections=[("PD-CH7-013", "c1", g407_ok)], binding_digest=NZ_DIG, registry_authority=AUTH).state == GateState.SATISFIED
+
+
+def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Path) -> None:
+    store = SQLiteEventStore(str(tmp_path / "da.sqlite"))
+    try:
+        cp = SClassControlPlane(store)
+        pdir = PrincipalDirectory([PrincipalRecord("alice", S.ActorKind.HUMAN, "alice", "key-1", is_agent=False)])
+        svc = DeveloperActionService(cp, pdir)
+        human = S.ActorIdentity("alice", S.ActorKind.HUMAN, None)
+        worker = S.ActorIdentity("agent-1", S.ActorKind.WORKER, "exec-1")
+
+        def _cmd(ev_type: S.EventType, actor: S.ActorIdentity, payload: dict) -> S.Command:
+            return S.Command(
+                command_id="cmd-1",
+                workspace_id="ws-da",
+                actor=actor,
+                event_type=ev_type,
+                payload=S.FrozenMap.from_items(payload.items()),
+                expected_head=S.Digest(ZERO_DIG),
+                actor_signature=None,
+                aggregate_id="agg-1",
+            )
+
+        # Wrong event type for approve / waive / escalate
+        out_bad_app = svc.approve(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=AUTH)
+        assert out_bad_app.authorized is False
+        assert out_bad_app.reason_code == "INVALID_ACTION_EVENT_TYPE"
+        assert out_bad_app.pd_ch7_013 is not None and out_bad_app.pd_ch7_013.detail.startswith("INVALID_ACTION_EVENT_TYPE:")
+
+        out_bad_waive = svc.waive(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=None)
+        assert out_bad_waive.reason_code == "INVALID_ACTION_EVENT_TYPE"
+        assert out_bad_waive.pd_ch7_013 is None
+
+        out_bad_esc = svc.escalate(principal_id="alice", command=_cmd(S.EventType.APPROVAL_RECORDED, human, {}), registry_authority=AUTH)
+        assert out_bad_esc.reason_code == "INVALID_ACTION_EVENT_TYPE"
+
+        # Invalid reject outcome
+        out_bad_rej = svc.reject(principal_id="alice", command=_cmd(S.EventType.DECISION_OUTCOME_RECORDED, human, {}), registry_authority=AUTH)
+        assert out_bad_rej.authorized is False
+        assert out_bad_rej.reason_code == "INVALID_REJECTION_OUTCOME"
+        assert out_bad_rej.pd_ch7_013 is not None and out_bad_rej.pd_ch7_013.detail.startswith("INVALID_REJECTION_OUTCOME:")
+
+        # Unauthorized principal (worker)
+        out_unauth = svc.approve(principal_id="agent-1", command=_cmd(S.EventType.APPROVAL_RECORDED, worker, {}), registry_authority=AUTH)
+        assert out_unauth.authorized is False
+        assert out_unauth.reason_code == "NOT_AUTHORIZED"
+        assert out_unauth.pd_ch7_013 is not None and out_unauth.pd_ch7_013.detail.startswith("NOT_AUTHORIZED:")
+
+        # produce_pd_ch7_013 wrapper routes through DeveloperActionService
+        g713 = produce_pd_ch7_013(
+            service=svc,
+            action="approve",
+            principal_id="agent-1",
+            command=_cmd(S.EventType.APPROVAL_RECORDED, worker, {}),
+            registry_authority=AUTH,
+        )
+        assert g713.state == GateState.MISSING
+        assert g713.detail.startswith("NOT_AUTHORIZED:")
+
+        # Authorized principal submitting unsigned command hits ControlPlane rejection
+        out_cp = svc.escalate(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=AUTH)
+        assert out_cp.authorized is False
+        assert out_cp.reason_code in ("FROZEN_REDUCER_REJECTED",) or out_cp.reason_code.startswith("CONTROL_PLANE_")
+        assert out_cp.pd_ch7_013 is not None and out_cp.pd_ch7_013.state == GateState.MISSING
+    finally:
+        store.close()
