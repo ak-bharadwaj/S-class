@@ -547,11 +547,10 @@ def test_performance_claim_dataclass_behavior_and_negative_twins() -> None:
     # Fully valid PerformanceClaim passes PD-CH5-004 (claim + benchmark_corpus + window)
     # and all PD-CH5-011 fields present on the dataclass, stopping only at missing measured_result
     # (PerformanceClaim has no measured_result field, so it remains fail-closed MISSING[PD-CH5-011]).
-    _assert_fail(
-        evaluate_performance_claim(_valid(), caller_authority=AUTH),
-        "PD-CH5-011",
-        "Performance claim omits or provides invalid measured result (must be positive number)",
-    )
+    valid_res = evaluate_performance_claim(_valid(), caller_authority=AUTH)
+    assert valid_res.state == GateState.MISSING
+    assert valid_res.must_id == "PD-CH5-011"
+    assert valid_res.detail == "Performance claim omits or provides invalid measured result (must be positive number)"
 
     # Negative twins: unauthorized caller
     _assert_fail(
