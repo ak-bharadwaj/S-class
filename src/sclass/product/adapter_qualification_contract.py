@@ -431,7 +431,7 @@ def evaluate_pd_f10_005_qualification_matrix(
             detail="Qualification matrix missing test results payload",
         )
 
-    for test_name in FROZEN_ADAPTER_TESTS:
+    for test_name in sorted(FROZEN_ADAPTER_TESTS):
         t_data = frozen_required_tests.get(test_name)
         if not isinstance(t_data, Mapping) or t_data.get("self_attested") is True or t_data.get("result") != "PASS":
             return GateOutput(
@@ -440,7 +440,7 @@ def evaluate_pd_f10_005_qualification_matrix(
                 detail=f"Frozen adapter qualification test failed or missing: {test_name}",
             )
 
-    for test_name in ADDITIONAL_PRODUCT_TESTS:
+    for test_name in sorted(ADDITIONAL_PRODUCT_TESTS):
         t_data = additional_product_tests.get(test_name)
         if not isinstance(t_data, Mapping) or t_data.get("self_attested") is True or t_data.get("result") != "PASS":
             return GateOutput(
