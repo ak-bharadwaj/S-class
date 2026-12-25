@@ -18,7 +18,7 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     assert RESULTS_CSV.is_file() is True
     assert EQUIV_CSV.is_file() is True
     rows = list(csv.DictReader(RESULTS_CSV.open(encoding="utf-8")))
-    assert len(rows) == 20720
+    assert len(rows) == 20726
     mods = {r["module"] for r in rows}
     assert len(mods) == 61
     assert all(r["status"] in VALID_STATUSES for r in rows) is True

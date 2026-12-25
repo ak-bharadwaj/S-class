@@ -1,84 +1,66 @@
-C3_MERGED_SUMMARY
-BASE_RUN=50495610530 (head=8e3987d3e9e131981ba17136e4200f64bef1ddb9)
-TARGETED_RERUN=50567053908 (head=98ea786711ec2689746351c71a7cd2a01ea40f9d)
-B1B_RUNS=51017654858 (head=7751d8c7), 51017662201 (b1_zdg_ref, head=7751d8c7), 51003922652 (registry_keys + TIMEOUT fallback, head=c3b6d707)
-S3_RUN=51359456088 (head=e9e5ff3357b0f0a347ce9c8fe9b3e14cf3f4d2a6) [prior S3_RUN=51311461164]
-S4_RUNS=51507001961 (head=199ebaf2; schemas_s0/s1, session, idempotency, handlers_s1), 51510591917 (head=e349aa3d; handlers_s0 + C11) [prior S4_RUN=51503176014]
-S5A1_RUNS=51528185158 (head=c6ece78a; 10 lifecycle_* shards), 51531492204 (head=6cfbfc50; lifecycle_p3c_p8_p10 + C11)
-S5A2_RUNS=51727177640 (head=9156432f; 10 S5a-2 shards), 51740317220 (head=d3065adb; performance_claims after benchmark_corpus fix + C11)
-S5B_RUNS=51749345227 (head=6342db57; 13 S5b modules), 51754916996 (head=09782869; steppack), 51754921168 (head=09782869; artifacts M0052/M0053/M0064 timeout rerun), 51757440622 (head=4d584b9d; developer_actions + C11)
-TOOL_SHA256=1f06771773d5d3c202acad6f16f4b383451bd4793ac3ac7120724bce6a5021f2
-B1_EQUIVALENTS_PROVEN=48 (0 unexplained open across all 9 B1 modules)
-S3_EQUIVALENTS_PROVEN=121 (diff-harness verified diverged=0; 37 prior equivs killed in 51359456088; 0 unexplained SURVIVED, 0 UNCOVERED, 0 INVALID, 1 TIMEOUT-NONTERMINATING across all 11 S3 modules)
-S4_EQUIVALENTS_PROVEN=6 (diff-harness verified >=55 inputs each, diverged=0; 1339/1345 KILLED, 0 UNCOVERED, 0 TIMEOUT, 0 INVALID across all 4 S4 modules)
-S5A1_EQUIVALENTS_PROVEN=11 (diff-harness verified >=56 inputs each, diverged=0; 0 unexplained open across all 11 lifecycle_* modules; 2794/2805 killed)
-S5A2_EQUIVALENTS_PROVEN=13 (diff-harness verified >=53 inputs each, diverged=0; 0 unexplained open, 0 TIMEOUT, 0 UNCOVERED, 0 INVALID across all 11 S5a-2 modules; 2831/2844 killed; 100.0% stmt & branch coverage)
-S5B_EQUIVALENTS_PROVEN=170 (diff-harness verified >=52 inputs each, diverged=0; 0 unexplained open, 0 TIMEOUT, 0 UNCOVERED, 0 INVALID across all 15 S5b modules; 3577/3747 killed)
-S3_TIMEOUT_NONTERMINATING=src_sclass_product_predicate_evaluator-M0761 (infinite loop: re.match('', text[pos:]) never advances pos; isolated 5s guard test rc=1 in 5.81s; see MUTATION-SWEEP-RESULTS.csv description)
-MODULES_NONEMPTY=61
-TOTAL_MUTANTS=20720
-STATUS_COUNTS={'KILLED': 20350, 'SURVIVED': 369, 'TIMEOUT': 1}
-------------------------------------------------------------------------------------------------
-module                                                  |  tot |  KIL |  SUR |  UNC | TMO |  INV
-------------------------------------------------------------------------------------------------
-src/sclass/guidance/developer_actions.py                |  321 |  306 |   15 |    0 |   0 |    0
-src/sclass/guidance/producers.py                        |  135 |  131 |    4 |    0 |   0 |    0
-src/sclass/guidance/provenance.py                       |  160 |  147 |   13 |    0 |   0 |    0
-src/sclass/guidance/steppack.py                         |  334 |  318 |   16 |    0 |   0 |    0
-src/sclass/guidance/wire_producers.py                   |   72 |   43 |   29 |    0 |   0 |    0
-src/sclass/guidance/zero_digest_guard.py                |  105 |  102 |    3 |    0 |   0 |    0
-src/sclass/mcp/wire/handlers.py                         |  585 |  580 |    5 |    0 |   0 |    0
-src/sclass/mcp/wire/idempotency.py                      |   29 |   28 |    1 |    0 |   0 |    0
-src/sclass/mcp/wire/schemas.py                          |  637 |  637 |    0 |    0 |   0 |    0
-src/sclass/mcp/wire/session.py                          |   94 |   94 |    0 |    0 |   0 |    0
-src/sclass/product/adapter_diff_spec_anchors.py         |  368 |  368 |    0 |    0 |   0 |    0
-src/sclass/product/adapter_qualification_contract.py    |  508 |  504 |    4 |    0 |   0 |    0
-src/sclass/product/architecture_governance.py           |  372 |  370 |    2 |    0 |   0 |    0
-src/sclass/product/artifacts.py                         |  533 |  493 |   40 |    0 |   0 |    0
-src/sclass/product/claim_ledger.py                      |  427 |  421 |    6 |    0 |   0 |    0
-src/sclass/product/context_resume_threats.py            |   64 |   64 |    0 |    0 |   0 |    0
-src/sclass/product/enforcement_workspace_gate.py        |  282 |  282 |    0 |    0 |   0 |    0
-src/sclass/product/erratum_issue_registry.py            |  121 |  119 |    2 |    0 |   0 |    0
-src/sclass/product/execution_flow_testinput.py          |  283 |  282 |    1 |    0 |   0 |    0
-src/sclass/product/f4_lane_selection.py                 |  485 |  470 |   15 |    0 |   0 |    0
-src/sclass/product/f8_step_pack.py                      |  145 |  142 |    3 |    0 |   0 |    0
-src/sclass/product/gate.py                              |   77 |   77 |    0 |    0 |   0 |    0
-src/sclass/product/gate_cache.py                        |  198 |  198 |    0 |    0 |   0 |    0
-src/sclass/product/gate_evaluator.py                    |  311 |  305 |    6 |    0 |   0 |    0
-src/sclass/product/invalidation.py                      |   88 |   82 |    6 |    0 |   0 |    0
-src/sclass/product/isolation_claims.py                  |  273 |  273 |    0 |    0 |   0 |    0
-src/sclass/product/knowledge_package_quarantine.py      |  264 |  262 |    2 |    0 |   0 |    0
-src/sclass/product/lifecycle_p0a.py                     |  346 |  345 |    1 |    0 |   0 |    0
-src/sclass/product/lifecycle_p0b.py                     |  236 |  235 |    1 |    0 |   0 |    0
-src/sclass/product/lifecycle_p11.py                     |  340 |  338 |    2 |    0 |   0 |    0
-src/sclass/product/lifecycle_p1_p4.py                   |  271 |  267 |    4 |    0 |   0 |    0
-src/sclass/product/lifecycle_p3a.py                     |  194 |  194 |    0 |    0 |   0 |    0
-src/sclass/product/lifecycle_p3b.py                     |  203 |  200 |    3 |    0 |   0 |    0
-src/sclass/product/lifecycle_p3c_p8_p10.py              |  211 |  211 |    0 |    0 |   0 |    0
-src/sclass/product/lifecycle_p5.py                      |  267 |  267 |    0 |    0 |   0 |    0
-src/sclass/product/lifecycle_p6.py                      |  206 |  206 |    0 |    0 |   0 |    0
-src/sclass/product/lifecycle_p7.py                      |  229 |  229 |    0 |    0 |   0 |    0
-src/sclass/product/lifecycle_phase_admission.py         |  302 |  302 |    0 |    0 |   0 |    0
-src/sclass/product/metrics.py                           |  696 |  691 |    5 |    0 |   0 |    0
-src/sclass/product/notification_skill_normalization.py  |   54 |   54 |    0 |    0 |   0 |    0
-src/sclass/product/oss_qualification_playbook.py        |  122 |  122 |    0 |    0 |   0 |    0
-src/sclass/product/performance_claims.py                |  235 |  231 |    4 |    0 |   0 |    0
-src/sclass/product/predicate_evaluator.py               | 1572 | 1527 |   44 |    0 |   1 |    0
-src/sclass/product/registry.py                          |  379 |  376 |    3 |    0 |   0 |    0
-src/sclass/product/registry_adapters.py                 | 1663 | 1642 |   21 |    0 |   0 |    0
-src/sclass/product/registry_single_dict_keys.py         |  449 |  449 |    0 |    0 |   0 |    0
-src/sclass/product/replay.py                            |  237 |  237 |    0 |    0 |   0 |    0
-src/sclass/product/stratum_sampling_compatibility.py    |  227 |  227 |    0 |    0 |   0 |    0
-src/sclass/product/threat_eval_regression_gate.py       |  244 |  244 |    0 |    0 |   0 |    0
-src/sclass/product/traceability.py                      |  472 |  436 |   36 |    0 |   0 |    0
-src/sclass/product/trust_model.py                       |  958 |  949 |    9 |    0 |   0 |    0
-src/sclass/product/wire_session_consequential_gate.py   |  250 |  250 |    0 |    0 |   0 |    0
-src/sclass/qualification/adapter_registry.py            |  389 |  373 |   16 |    0 |   0 |    0
-src/sclass/qualification/conformance_runner.py          |  738 |  730 |    8 |    0 |   0 |    0
-src/sclass/qualification/contract_constants.py          |   45 |   45 |    0 |    0 |   0 |    0
-src/sclass/qualification/f10_validation.py              |  265 |  254 |   11 |    0 |   0 |    0
-src/sclass/qualification/facts.py                       |  537 |  533 |    4 |    0 |   0 |    0
-src/sclass/qualification/record_generator.py            |  370 |  368 |    2 |    0 |   0 |    0
-src/sclass/qualification/sandbox_runner.py              |  509 |  489 |   20 |    0 |   0 |    0
-src/sclass/qualification/trust_keys.py                  |  135 |  133 |    2 |    0 |   0 |    0
-src/sclass/reference_impl/gate.py                       |   98 |   98 |    0 |    0 |   0 |    0
+S-Class X3 Mutation Sweep Summary (through S5b-modules CL-HOLD resolution)
+total_rows=20726 modules=61 KILLED=20473 SURVIVED=252 TIMEOUT=1 UNCOVERED=0 INVALID=0
+note: sole TIMEOUT is allowlisted non-terminating mutant src_sclass_product_predicate_evaluator-M0761
+
+module                                                     total     K    S   T   U   I
+src/sclass/guidance/developer_actions.py                     321   310   11   0   0   0
+src/sclass/guidance/producers.py                             135   131    4   0   0   0
+src/sclass/guidance/provenance.py                            160   155    5   0   0   0
+src/sclass/guidance/steppack.py                              334   319   15   0   0   0
+src/sclass/guidance/wire_producers.py                         72    72    0   0   0   0
+src/sclass/guidance/zero_digest_guard.py                     105   102    3   0   0   0
+src/sclass/mcp/wire/handlers.py                              585   580    5   0   0   0
+src/sclass/mcp/wire/idempotency.py                            29    28    1   0   0   0
+src/sclass/mcp/wire/schemas.py                               637   637    0   0   0   0
+src/sclass/mcp/wire/session.py                                94    94    0   0   0   0
+src/sclass/product/adapter_diff_spec_anchors.py              368   368    0   0   0   0
+src/sclass/product/adapter_qualification_contract.py         508   504    4   0   0   0
+src/sclass/product/architecture_governance.py                372   370    2   0   0   0
+src/sclass/product/artifacts.py                              533   493   40   0   0   0
+src/sclass/product/claim_ledger.py                           427   421    6   0   0   0
+src/sclass/product/context_resume_threats.py                  64    64    0   0   0   0
+src/sclass/product/enforcement_workspace_gate.py             282   282    0   0   0   0
+src/sclass/product/erratum_issue_registry.py                 121   119    2   0   0   0
+src/sclass/product/execution_flow_testinput.py               283   282    1   0   0   0
+src/sclass/product/f4_lane_selection.py                      485   470   15   0   0   0
+src/sclass/product/f8_step_pack.py                           145   142    3   0   0   0
+src/sclass/product/gate.py                                    77    77    0   0   0   0
+src/sclass/product/gate_cache.py                             198   198    0   0   0   0
+src/sclass/product/gate_evaluator.py                         311   305    6   0   0   0
+src/sclass/product/invalidation.py                            88    82    6   0   0   0
+src/sclass/product/isolation_claims.py                       273   273    0   0   0   0
+src/sclass/product/knowledge_package_quarantine.py           264   262    2   0   0   0
+src/sclass/product/lifecycle_p0a.py                          346   345    1   0   0   0
+src/sclass/product/lifecycle_p0b.py                          236   235    1   0   0   0
+src/sclass/product/lifecycle_p11.py                          340   338    2   0   0   0
+src/sclass/product/lifecycle_p1_p4.py                        271   267    4   0   0   0
+src/sclass/product/lifecycle_p3a.py                          194   194    0   0   0   0
+src/sclass/product/lifecycle_p3b.py                          203   200    3   0   0   0
+src/sclass/product/lifecycle_p3c_p8_p10.py                   211   211    0   0   0   0
+src/sclass/product/lifecycle_p5.py                           267   267    0   0   0   0
+src/sclass/product/lifecycle_p6.py                           206   206    0   0   0   0
+src/sclass/product/lifecycle_p7.py                           229   229    0   0   0   0
+src/sclass/product/lifecycle_phase_admission.py              302   302    0   0   0   0
+src/sclass/product/metrics.py                                696   691    5   0   0   0
+src/sclass/product/notification_skill_normalization.py        54    54    0   0   0   0
+src/sclass/product/oss_qualification_playbook.py             122   122    0   0   0   0
+src/sclass/product/performance_claims.py                     235   231    4   0   0   0
+src/sclass/product/predicate_evaluator.py                   1572  1571    0   1   0   0
+src/sclass/product/registry.py                               379   376    3   0   0   0
+src/sclass/product/registry_adapters.py                     1663  1663    0   0   0   0
+src/sclass/product/registry_single_dict_keys.py              449   449    0   0   0   0
+src/sclass/product/replay.py                                 237   237    0   0   0   0
+src/sclass/product/stratum_sampling_compatibility.py         227   227    0   0   0   0
+src/sclass/product/threat_eval_regression_gate.py            244   244    0   0   0   0
+src/sclass/product/traceability.py                           478   452   26   0   0   0
+src/sclass/product/trust_model.py                            958   949    9   0   0   0
+src/sclass/product/wire_session_consequential_gate.py        250   250    0   0   0   0
+src/sclass/qualification/adapter_registry.py                 389   373   16   0   0   0
+src/sclass/qualification/conformance_runner.py               738   730    8   0   0   0
+src/sclass/qualification/contract_constants.py                45    45    0   0   0   0
+src/sclass/qualification/f10_validation.py                   265   254   11   0   0   0
+src/sclass/qualification/facts.py                            537   533    4   0   0   0
+src/sclass/qualification/record_generator.py                 370   368    2   0   0   0
+src/sclass/qualification/sandbox_runner.py                   509   489   20   0   0   0
+src/sclass/qualification/trust_keys.py                       135   133    2   0   0   0
+src/sclass/reference_impl/gate.py                             98    98    0   0   0   0

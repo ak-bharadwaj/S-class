@@ -61,6 +61,10 @@ src/sclass/diagnostics/__main__.py,4,-1,UNCLASSIFIED,
 src/sclass/diagnostics/__main__.py,4,5,UNCLASSIFIED,
 src/sclass/diagnostics/doctor.py,111,124,UNCLASSIFIED,
 src/sclass/diagnostics/doctor.py,188,189,UNCLASSIFIED,
+src/sclass/guidance/producers.py,214,220,UNCLASSIFIED,
+src/sclass/guidance/provenance.py,62,72,UNCLASSIFIED,
+src/sclass/guidance/provenance.py,70,72,UNCLASSIFIED,
+src/sclass/guidance/steppack.py,563,569,UNCLASSIFIED,
 src/sclass/integrations/opentelemetry_bridge.py,29,31,UNCLASSIFIED,
 src/sclass/integrations/opentelemetry_bridge.py,31,32,UNCLASSIFIED,
 src/sclass/integrations/opentelemetry_bridge.py,31,34,UNCLASSIFIED,
@@ -105,6 +109,8 @@ src/sclass/mcp/__init__.py,506,507,UNCLASSIFIED,
 src/sclass/mcp/__main__.py,4,-1,UNCLASSIFIED,
 src/sclass/mcp/__main__.py,4,5,UNCLASSIFIED,
 src/sclass/plugins/manifest.py,55,54,UNCLASSIFIED,
+src/sclass/product/artifacts.py,505,512,UNCLASSIFIED,
+src/sclass/product/artifacts.py,545,563,UNCLASSIFIED,
 src/sclass/product/audit_export.py,62,63,UNCLASSIFIED,
 src/sclass/product/audit_export.py,64,65,UNCLASSIFIED,
 src/sclass/product/audit_export.py,66,69,UNCLASSIFIED,
@@ -125,6 +131,7 @@ src/sclass/product/audit_export.py,198,201,UNCLASSIFIED,
 src/sclass/product/audit_export.py,316,317,UNCLASSIFIED,
 src/sclass/product/audit_export.py,364,365,UNCLASSIFIED,
 src/sclass/product/gate_evaluator.py,193,195,UNCLASSIFIED,
+src/sclass/product/invalidation.py,112,113,UNCLASSIFIED,
 src/sclass/product/lifecycle_p0a.py,159,170,UNCLASSIFIED,
 src/sclass/product/lifecycle_p0b.py,74,82,UNCLASSIFIED,
 src/sclass/product/metrics.py,677,678,UNCLASSIFIED,
@@ -198,6 +205,15 @@ src/sclass/product/registry_adapters.py,944,953,UNCLASSIFIED,
 src/sclass/product/registry_adapters.py,963,964,UNCLASSIFIED,
 src/sclass/product/registry_adapters.py,1378,1379,UNCLASSIFIED,
 src/sclass/product/registry_adapters.py,1390,1406,UNCLASSIFIED,
+src/sclass/product/traceability.py,257,260,UNCLASSIFIED,
+src/sclass/product/traceability.py,335,296,UNCLASSIFIED,
+src/sclass/product/traceability.py,369,371,UNCLASSIFIED,
+src/sclass/product/traceability.py,580,581,UNCLASSIFIED,
+src/sclass/product/traceability.py,582,583,UNCLASSIFIED,
+src/sclass/product/traceability.py,650,651,UNCLASSIFIED,
+src/sclass/product/traceability.py,665,666,UNCLASSIFIED,
+src/sclass/product/traceability.py,696,705,UNCLASSIFIED,
+src/sclass/product/traceability.py,698,699,UNCLASSIFIED,
 src/sclass/product/trust_model.py,443,455,UNCLASSIFIED,
 src/sclass/product/workspace_producers.py,118,119,UNCLASSIFIED,
 src/sclass/product/workspace_producers.py,124,125,UNCLASSIFIED,
@@ -462,25 +478,3 @@ src/sclass/workspace/worktrees.py,150,151,UNCLASSIFIED,
 src/sclass/workspace/worktrees.py,152,153,UNCLASSIFIED,
 src/sclass/workspace/worktrees.py,152,160,UNCLASSIFIED,
 src/sclass/workspace/worktrees.py,172,-164,UNCLASSIFIED,
-src/sclass/guidance/producers.py,214,220,PROVEN-UNREACHABLE,"After L207 non-SATISFIED and L208 not-ok return, empty pinned_guidance_digests is the sole remaining PD-CH4-007 failure condition."
-src/sclass/guidance/provenance.py,62,72,DEFENSIVE-UNREACHABLE,"Defensive hasattr(work_graph, '_nodes') guard on typed canonical EngineeringState.work_graph."
-src/sclass/guidance/provenance.py,70,72,DEFENSIVE-UNREACHABLE,L64 comprehension filters out empty/None governing_budget_lineage_id values.
-src/sclass/guidance/provenance.py,142,143,DEFENSIVE-UNREACHABLE,Defensive post-check after L100-L115 and S.canonical_state_binding already reject missing/zero digests.
-src/sclass/guidance/steppack.py,563,569,PROVEN-UNREACHABLE,Exhaustive final branch in GuidanceResourceRegistry.register after subordinate and versioned checks.
-src/sclass/guidance/wire_producers.py,89,90,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
-src/sclass/guidance/wire_producers.py,96,100,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
-src/sclass/guidance/wire_producers.py,108,109,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
-src/sclass/guidance/wire_producers.py,114,115,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
-src/sclass/guidance/wire_producers.py,121,122,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
-src/sclass/product/artifacts.py,505,512,PROVEN-UNREACHABLE,"L503 already returns MISSING unless has_pos and has_neg is True, so has_neg is always True at L505."
-src/sclass/product/artifacts.py,545,563,PROVEN-UNREACHABLE,"L541 already returns when confirmed is not None and (proposed is None or not proposed), so both are non-None at L545."
-src/sclass/product/invalidation.py,112,113,DEFENSIVE-UNREACHABLE,Defensive cache guard after L109 if self.is_stale(node_id): return None.
-src/sclass/product/traceability.py,257,260,DEFENSIVE-UNREACHABLE,"Final fallback branch in TraceNode.create after kind is None and isinstance(kind, NodeKind)."
-src/sclass/product/traceability.py,335,296,PROVEN-UNREACHABLE,Exhaustive last NodeKind enum branch in detect_orphan_nodes.
-src/sclass/product/traceability.py,369,371,DEFENSIVE-UNREACHABLE,Dict-list init guard in compute_chain_coverage adjacency builder.
-src/sclass/product/traceability.py,575,576,PROVEN-UNREACHABLE,Shadowed by L491 top-level source_fresh is False check.
-src/sclass/product/traceability.py,577,578,PROVEN-UNREACHABLE,Shadowed by L484 top-level destination_fresh is False check.
-src/sclass/product/traceability.py,645,646,PROVEN-UNREACHABLE,Shadowed by L625 early realized not-obligations check.
-src/sclass/product/traceability.py,660,661,PROVEN-UNREACHABLE,Shadowed by L600-L615 endpoint freshness checks.
-src/sclass/product/traceability.py,691,700,PROVEN-UNREACHABLE,eval_mode is normalized to 'planned' or 'realized'; reaching elif implies 'planned'.
-src/sclass/product/traceability.py,693,694,PROVEN-UNREACHABLE,"After detect_orphan_nodes(..., mode='planned'), every requirement has a chain to a test so ratio < 1.0 is unreachable."
