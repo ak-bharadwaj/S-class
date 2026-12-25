@@ -29,6 +29,10 @@ on:
           - s5a2
           - s5a2_timeouts
           - s5a2_verify
+          - s5b_estimate
+          - s5b
+          - s5b_timeouts
+          - s5b_verify
       only_shard:
         description: "Optional single matrix group/shard to re-run independently (blank = all)"
         required: false
@@ -2648,4 +2652,463 @@ jobs:
         with:
           name: x3-s5a2-verify
           path: x3_out/s5a2_verify/
+          if-no-files-found: error
+
+  s5b-c11-coverage:
+    if: inputs.batch == 's5b' || inputs.batch == 's5b_estimate' || inputs.batch == 's5b_timeouts' || inputs.batch == 's5b_verify'
+    name: S5b C11 Branch Coverage, Cov-Map, Durations & Estimate (Py3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps + coverage
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --require-hashes -r requirements-coverage.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run full suite with branch coverage, dynamic contexts & durations
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/s5b_c11
+          export COVERAGE_FILE="$PWD/x3_out/s5b_c11/.coverage"
+          python -m pytest \
+            --cov=src/sclass \
+            --cov-branch \
+            --cov-context=test \
+            --cov-report=json:x3_out/s5b_c11/coverage.json \
+            --cov-report=term-missing \
+            -p no:randomly \
+            --junitxml=x3_out/s5b_c11/junit.xml \
+            | tee x3_out/s5b_c11/c11_pytest.log
+          python tools/mutation_sweep.py \
+            --build-cov-map x3_out/s5b_c11/cov_map.json \
+            --cov-file x3_out/s5b_c11/.coverage \
+            --junit-xml x3_out/s5b_c11/junit.xml \
+            --durations-out x3_out/s5b_c11/durations.json \
+            --module src/sclass/product/adapter_qualification_contract.py \
+            --module src/sclass/product/artifacts.py \
+            --module src/sclass/product/traceability.py \
+            --module src/sclass/product/adapter_diff_spec_anchors.py \
+            --module src/sclass/product/architecture_governance.py \
+            --module src/sclass/guidance/steppack.py \
+            --module src/sclass/guidance/developer_actions.py \
+            --module src/sclass/guidance/producers.py \
+            --module src/sclass/guidance/provenance.py \
+            --module src/sclass/guidance/wire_producers.py \
+            --module src/sclass/product/f8_step_pack.py \
+            --module src/sclass/product/erratum_issue_registry.py \
+            --module src/sclass/product/invalidation.py \
+            --module src/sclass/product/context_resume_threats.py \
+            --module src/sclass/product/notification_skill_normalization.py
+          python tools/c11_coverage_report.py \
+            --coverage-json x3_out/s5b_c11/coverage.json \
+            --out-csv x3_out/s5b_c11/uncovered_branches.csv \
+            --out-summary x3_out/s5b_c11/c11_summary.txt
+      - name: Run live S5b estimate and shard plan
+        if: inputs.batch == 's5b_estimate'
+        run: |
+          set -euo pipefail
+          python tools/mutation_sweep.py \
+            --estimate \
+            --plan-shards 11 \
+            --timeout 180 \
+            --module src/sclass/product/adapter_qualification_contract.py \
+            --module src/sclass/product/artifacts.py \
+            --module src/sclass/product/traceability.py \
+            --module src/sclass/product/adapter_diff_spec_anchors.py \
+            --module src/sclass/product/architecture_governance.py \
+            --module src/sclass/guidance/steppack.py \
+            --module src/sclass/guidance/developer_actions.py \
+            --module src/sclass/guidance/producers.py \
+            --module src/sclass/guidance/provenance.py \
+            --module src/sclass/guidance/wire_producers.py \
+            --module src/sclass/product/f8_step_pack.py \
+            --module src/sclass/product/erratum_issue_registry.py \
+            --module src/sclass/product/invalidation.py \
+            --module src/sclass/product/context_resume_threats.py \
+            --module src/sclass/product/notification_skill_normalization.py \
+            2>&1 | tee x3_out/s5b_c11/s5b_estimate.txt
+          python - <<'PY'
+          import csv, collections
+          s5b_mods = [
+              "src/sclass/product/adapter_qualification_contract.py",
+              "src/sclass/product/artifacts.py",
+              "src/sclass/product/traceability.py",
+              "src/sclass/product/adapter_diff_spec_anchors.py",
+              "src/sclass/product/architecture_governance.py",
+              "src/sclass/guidance/steppack.py",
+              "src/sclass/guidance/developer_actions.py",
+              "src/sclass/guidance/producers.py",
+              "src/sclass/guidance/provenance.py",
+              "src/sclass/guidance/wire_producers.py",
+              "src/sclass/product/f8_step_pack.py",
+              "src/sclass/product/erratum_issue_registry.py",
+              "src/sclass/product/invalidation.py",
+              "src/sclass/product/context_resume_threats.py",
+              "src/sclass/product/notification_skill_normalization.py",
+          ]
+          by_mod = collections.defaultdict(collections.Counter)
+          with open("product/MUTATION-SWEEP-RESULTS.csv", encoding="utf-8") as fh:
+              for r in csv.DictReader(fh):
+                  if r["module"] in s5b_mods:
+                      by_mod[r["module"]][r["status"]] += 1
+          tot_open = 0
+          for m in s5b_mods:
+              c = by_mod[m]
+              op = c["SURVIVED"] + c["UNCOVERED"] + c["TIMEOUT"] + c["INVALID"]
+              tot_open += op
+              print(f"OPEN {m}: {op} (K={c['KILLED']} S={c['SURVIVED']} U={c['UNCOVERED']} T={c['TIMEOUT']} I={c['INVALID']})")
+          print(f"TOTAL_S5B_OPEN={tot_open}")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s5b-c11-coverage
+          path: x3_out/s5b_c11/
+          if-no-files-found: error
+
+  s5b-c3-sweep:
+    if: inputs.batch == 's5b'
+    name: S5b C3 Sweep (${{ matrix.group }})
+    needs: s5b-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: adapter_qualification_contract
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/product/adapter_qualification_contract.py --fallback-for-uncovered"
+          - group: artifacts
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/product/artifacts.py --fallback-for-uncovered"
+          - group: traceability
+            prior: ""
+            args: "--module src/sclass/product/traceability.py --fallback-for-uncovered"
+          - group: adapter_diff_spec_anchors
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/product/adapter_diff_spec_anchors.py --fallback-for-uncovered"
+          - group: architecture_governance
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/product/architecture_governance.py --fallback-for-uncovered"
+          - group: steppack
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/guidance/steppack.py --fallback-for-uncovered"
+          - group: developer_actions
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/guidance/developer_actions.py --fallback-for-uncovered"
+          - group: producers_provenance
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/guidance/producers.py --module src/sclass/guidance/provenance.py --fallback-for-uncovered"
+          - group: wire_f8
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/guidance/wire_producers.py --module src/sclass/product/f8_step_pack.py --fallback-for-uncovered"
+          - group: erratum_invalidation
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/product/erratum_issue_registry.py --module src/sclass/product/invalidation.py --fallback-for-uncovered"
+          - group: threats_notif
+            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            args: "--module src/sclass/product/context_resume_threats.py --module src/sclass/product/notification_skill_normalization.py --fallback-for-uncovered"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        with:
+          name: x3-s5b-c11-coverage
+          path: x3_in
+      - name: Run S5b C3 sweep (${{ matrix.group }})
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          mkdir -p x3_out/s5b_c3
+          set +e
+          PRIOR_ARG=""
+          if [ -n "${{ matrix.prior }}" ]; then
+            PRIOR_ARG="--prior-results ${{ matrix.prior }}"
+          fi
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            $PRIOR_ARG \
+            --max-output-bytes 65536 \
+            --workers "${{ inputs.workers }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            ${{ matrix.args }} \
+            --csv "x3_out/s5b_c3/summary_${{ matrix.group }}.csv" \
+            --results-csv "x3_out/s5b_c3/results_${{ matrix.group }}.csv" \
+            --survivors-csv "x3_out/s5b_c3/survivors_${{ matrix.group }}.csv" \
+            2>&1 | tee "x3_out/s5b_c3/${{ matrix.group }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && (inputs.only_shard == '' || inputs.only_shard == matrix.group)
+        with:
+          name: x3-s5b-c3-${{ matrix.group }}
+          path: x3_out/s5b_c3/
+          if-no-files-found: error
+
+  s5b-c3-timeouts:
+    if: inputs.batch == 's5b_timeouts'
+    name: S5b C3 Timeout Re-Run
+    needs: s5b-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-s5b-c11-coverage
+          path: x3_in
+      - name: Run S5b timeout IDs
+        run: |
+          mkdir -p x3_out/s5b_tmo
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --prior-results product/MUTATION-SWEEP-RESULTS.csv \
+            --only-ids-file product/evidence/s5b_timeout_ids.txt \
+            --fallback-for-uncovered \
+            --max-output-bytes 65536 \
+            --workers "${{ inputs.workers }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            --csv x3_out/s5b_tmo/summary_timeouts.csv \
+            --results-csv x3_out/s5b_tmo/results_timeouts.csv \
+            --survivors-csv x3_out/s5b_tmo/survivors_timeouts.csv \
+            2>&1 | tee x3_out/s5b_tmo/timeouts.log
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s5b-c3-timeouts
+          path: x3_out/s5b_tmo/
+          if-no-files-found: error
+
+  s5b-verify-results:
+    if: inputs.batch == 's5b_verify'
+    name: S5b Verify Results (sample=120, seed=${{ inputs.verify_seed }})
+    needs: s5b-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-s5b-c11-coverage
+          path: x3_in
+      - name: Filter S5b rows and run --verify-results
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/s5b_verify
+          python - <<'PY'
+          import csv
+          s5b_mods = {
+              "src/sclass/product/adapter_qualification_contract.py",
+              "src/sclass/product/artifacts.py",
+              "src/sclass/product/traceability.py",
+              "src/sclass/product/adapter_diff_spec_anchors.py",
+              "src/sclass/product/architecture_governance.py",
+              "src/sclass/guidance/steppack.py",
+              "src/sclass/guidance/developer_actions.py",
+              "src/sclass/guidance/producers.py",
+              "src/sclass/guidance/provenance.py",
+              "src/sclass/guidance/wire_producers.py",
+              "src/sclass/product/f8_step_pack.py",
+              "src/sclass/product/erratum_issue_registry.py",
+              "src/sclass/product/invalidation.py",
+              "src/sclass/product/context_resume_threats.py",
+              "src/sclass/product/notification_skill_normalization.py",
+          }
+          with open("product/MUTATION-SWEEP-RESULTS.csv", encoding="utf-8") as fh:
+              reader = csv.DictReader(fh)
+              fields = reader.fieldnames
+              rows = [r for r in reader if r["module"] in s5b_mods]
+          with open("x3_out/s5b_verify/s5b_results_only.csv", "w", encoding="utf-8", newline="\n") as fh:
+              w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+              w.writeheader()
+              w.writerows(rows)
+          print(f"FILTERED_S5B_ROWS={len(rows)}")
+          PY
+          python tools/mutation_sweep.py \
+            --verify-results x3_out/s5b_verify/s5b_results_only.csv \
+            --equivalents-csv product/MUTATION-EQUIVALENTS.csv \
+            --cov-map x3_in/cov_map.json \
+            --sample-size 120 \
+            --seed "${{ inputs.verify_seed }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            2>&1 | tee x3_out/s5b_verify/verify_results.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-s5b-verify
+          path: x3_out/s5b_verify/
           if-no-files-found: error
