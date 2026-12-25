@@ -430,7 +430,7 @@ def test_evaluate_performance_claim_all_branches() -> None:
         measurement_window="2026-01",
         objective_status="OPEN",
     )
-    _assert_fail(evaluate_performance_claim(pc, caller_authority=AUTH), "PD-CH5-004", "Unsupported latency promise: benchmark corpus or measurement window absent or invalid type")
+    _assert_fail(evaluate_performance_claim(pc, caller_authority=AUTH), "PD-CH5-011", "Performance claim omits or provides invalid measured result (must be positive number)")
     pc_empty = PerformanceClaim(claim_id="pc2")
     _assert_fail(evaluate_performance_claim(pc_empty, caller_authority=AUTH), "PD-CH5-004", "Claim text must be a non-empty string")
 
@@ -525,6 +525,118 @@ def test_evaluate_performance_claim_all_branches() -> None:
     _assert_fail(evaluate_pd_ch5_011_performance_measurement({"unit": "ms"}, caller_authority=AUTH), "PD-CH5-011", "Performance claim omits measured corpus digest")
     assert evaluate_pd_ch5_011_performance_measurement(base, caller_authority=AUTH).state == GateState.SATISFIED
     assert evaluate_performance_gate(base, caller_authority=AUTH).state == GateState.SATISFIED
+
+
+def test_performance_claim_dataclass_behavior_and_negative_twins() -> None:
+    """Behavior + negative twins after mapping benchmark_corpus from PerformanceClaim.corpus_digest."""
+    def _valid(**overrides):
+        kw = dict(
+            claim_id="pc-valid",
+            claim_text="p99 latency under 50ms",
+            corpus_digest="sha256:corpus-1",
+            sample_count=100,
+            unit="ms",
+            percentile="p99",
+            threshold=50.0,
+            measurement_window="2026-12-01/2026-12-07",
+            objective_status="CLOSED",
+        )
+        kw.update(overrides)
+        return PerformanceClaim(**kw)
+
+    # Fully valid PerformanceClaim passes PD-CH5-004 (claim + benchmark_corpus + window)
+    # and all PD-CH5-011 fields present on the dataclass, stopping only at missing measured_result
+    # (PerformanceClaim has no measured_result field, so it remains fail-closed MISSING[PD-CH5-011]).
+    _assert_fail(
+        evaluate_performance_claim(_valid(), caller_authority=AUTH),
+        "PD-CH5-011",
+        "Performance claim omits or provides invalid measured result (must be positive number)",
+    )
+
+    # Negative twins: unauthorized caller
+    _assert_fail(
+        evaluate_performance_claim(_valid(), caller_authority=None),
+        "PD-CH5-004",
+        "Missing or unauthorized caller_authority; actual trust boundary is caller wiring",
+    )
+
+    # Negative twins: claim_text empty / whitespace / None
+    for bad_text in (None, "", "   "):
+        _assert_fail(
+            evaluate_performance_claim(_valid(claim_text=bad_text), caller_authority=AUTH),
+            "PD-CH5-004",
+            "Claim text must be a non-empty string",
+        )
+
+    # Negative twins: corpus_digest None / '' / '   ' / 'absent' / 'null'
+    for bad_corpus in (None, "", "   ", "absent", "null"):
+        _assert_fail(
+            evaluate_performance_claim(_valid(corpus_digest=bad_corpus), caller_authority=AUTH),
+            "PD-CH5-004",
+            "Unsupported latency promise: benchmark corpus or measurement window absent or invalid type",
+        )
+
+    # Negative twins: measurement_window None / '' / '   ' / 'absent' / 'null'
+    for bad_win in (None, "", "   ", "absent", "null"):
+        _assert_fail(
+            evaluate_performance_claim(_valid(measurement_window=bad_win), caller_authority=AUTH),
+            "PD-CH5-004",
+            "Unsupported latency promise: benchmark corpus or measurement window absent or invalid type",
+        )
+
+    # Negative twins: unit invalid
+    for bad_unit in (None, "", "   ", "absent", "null"):
+        _assert_fail(
+            evaluate_performance_claim(_valid(unit=bad_unit), caller_authority=AUTH),
+            "PD-CH5-011",
+            "Performance claim omits measured unit",
+        )
+
+    # Negative twins: percentile invalid / missing / out of range
+    for bad_p in (None, "absent", "null"):
+        _assert_fail(
+            evaluate_performance_claim(_valid(percentile=bad_p), caller_authority=AUTH),
+            "PD-CH5-011",
+            "Performance claim omits percentile declaration",
+        )
+    _assert_fail(
+        evaluate_performance_claim(_valid(percentile="bad"), caller_authority=AUTH),
+        "PD-CH5-011",
+        "Invalid percentile format: bad",
+    )
+    for bad_p in (-1, 101, float("nan")):
+        _assert_fail(
+            evaluate_performance_claim(_valid(percentile=bad_p), caller_authority=AUTH),
+            "PD-CH5-011",
+            "Percentile value out of range (must be between 0 and 100)",
+        )
+
+    # Negative twins: sample_count missing / below minimum / above cap
+    _assert_fail(
+        evaluate_performance_claim(_valid(sample_count=None), caller_authority=AUTH),
+        "PD-CH5-011",
+        "Performance claim omits or provides non-integer sample count",
+    )
+    _assert_fail(
+        evaluate_performance_claim(_valid(percentile="p99", sample_count=99), caller_authority=AUTH),
+        "PD-CH5-011",
+        "Sample count 99 below policy minimum of 100 for p99",
+    )
+    _assert_fail(
+        evaluate_performance_claim(_valid(percentile="p95", sample_count=19), caller_authority=AUTH),
+        "PD-CH5-011",
+        "Sample count 19 below policy minimum of 20 for p95",
+    )
+    _assert_fail(
+        evaluate_performance_claim(_valid(percentile="p50", sample_count=9), caller_authority=AUTH),
+        "PD-CH5-011",
+        "Sample count 9 below policy minimum of 10 for p50",
+    )
+    _assert_fail(
+        evaluate_performance_claim(_valid(sample_count=100_001), caller_authority=AUTH),
+        "PD-CH5-011",
+        "Sample count 100001 exceeds policy maximum cap of 100000",
+    )
 
 
 # =============================================================================
