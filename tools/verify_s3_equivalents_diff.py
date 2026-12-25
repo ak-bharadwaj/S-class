@@ -68,6 +68,13 @@ S5A1_MODULE_ORDER = (
     "src/sclass/product/lifecycle_p11.py",
 )
 
+S5A2_MODULE_ORDER = (
+    "src/sclass/product/claim_ledger.py",
+    "src/sclass/product/performance_claims.py",
+    "src/sclass/product/knowledge_package_quarantine.py",
+    "src/sclass/product/execution_flow_testinput.py",
+)
+
 IMPORT_TIME_MUTANTS = frozenset({
     "src_sclass_product_predicate_evaluator-M0003",
     "src_sclass_product_predicate_evaluator-M0005",
@@ -1869,6 +1876,266 @@ def _cases_s5a1_lifecycle_p11() -> list[tuple[str, Callable[[types.ModuleType, p
     return cases
 
 
+def _cases_s5a2_claim_ledger() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    def _add(label: str, fn: Callable[[types.ModuleType, pathlib.Path], Any]) -> None:
+        cases.append((label, fn))
+
+    # 1. ClaimRecord construction with tuple, list, generator (fresh per call), set, empty, all optional fields (verifies M0041)
+    ev_factories = [
+        lambda: (),
+        lambda: ("e1",),
+        lambda: ("e1", "e2"),
+        lambda: [],
+        lambda: ["e1"],
+        lambda: ["b", "a"],
+        lambda: (str(i) for i in range(3)),
+        lambda: set(),
+        lambda: frozenset({"x"}),
+    ]
+    for idx, ev_fn in enumerate(ev_factories):
+        _add(f"rec_ev_{idx}", lambda m, _d, ef=ev_fn, i=idx: m.ClaimRecord(claim_id=f"C{i}", type="reference", subject="s", evidence_refs=ef()).to_dict())
+    for rk in (None, "symbol", "import", "package", "api", "bad_kind", 123):
+        for delta in (False, True, 0, "true"):
+            if rk in (None, "symbol", "api") or delta in (False, 0):
+                _add(
+                    f"rec_rk_{rk}_{delta}",
+                    lambda m, _d, r=rk, dl=delta: m.ClaimRecord(claim_id="C1", type="reference", subject="s", reference_kind=r, created_by_delta=dl).to_dict(),
+                )
+    # 2. from_dict malformed, out-of-order, extra keys
+    for idx, payload in enumerate([
+        None,
+        "prose",
+        [],
+        {},
+        {"claim_id": "", "type": "reference", "subject": "s"},
+        {"claim_id": "C1", "type": "reference", "subject": "s", "created_by_delta": 1},
+        {"claim_id": "C1", "type": "reference", "subject": "s", "reference_kind": "bad"},
+        {"claim_id": "C1", "type": "reference", "subject": "s", "target_snapshot": "snap-a"},
+        {"claim_id": "C1", "type": "reference", "subject": "s", "canonical_dependency_set_digest": "sha256:x"},
+    ]):
+        _add(f"from_dict_{idx}", lambda m, _d, p=payload: m.ClaimRecord.from_dict(p).to_dict())
+
+    # 3. evaluate_f7_claim across canonical_dependency_set_digest, reference/behavioral/completion, malformed
+    for idx, spec in enumerate([
+        "prose only",
+        None,
+        123,
+        {},
+        {"claim_id": "", "type": "reference", "subject": "s"},
+        {"claim_id": "C1", "type": "", "subject": "s"},
+        {"claim_id": "C1", "type": "reference", "subject": ""},
+        {"claim_id": "C1", "type": "bogus", "subject": "s"},
+        {"claim_id": "C1", "type": "reference", "subject": "s", "reference_kind": "bad"},
+        {"claim_id": "C1", "type": "reference", "subject": "pkg", "reference_kind": "package", "canonical_dependency_set_digest": "sha256:aaa"},
+        {"claim_id": "C1", "type": "reference", "subject": "pkg", "reference_kind": "package", "canonical_dependency_set_digest": ""},
+        {"claim_id": "C1", "type": "reference", "subject": "pkg", "reference_kind": "package", "canonical_dependency_set_digest": None},
+        {"claim_id": "C1", "type": "reference", "subject": "pkg", "reference_kind": "package", "dependency_digest": "sha256:aaa", "canonical_dependency_set_digest": "sha256:zzz"},
+        {"claim_id": "C1", "type": "reference", "subject": "pre", "created_by_delta": False, "evidence_refs": ["ignored"]},
+        {"claim_id": "C1", "type": "reference", "subject": "post", "created_by_delta": True, "evidence_refs": []},
+        {"claim_id": "C1", "type": "behavioral", "subject": "s", "evidence_refs": ["ev-1"]},
+        {"claim_id": "C1", "type": "behavioral", "subject": "s", "evidence_refs": "not-list"},
+        {"claim_id": "C1", "type": "completion", "subject": "OBL-1", "evidence_refs": ["ev-1"]},
+        {"claim_id": "C1", "type": "completion", "subject": "OBL-1", "evidence_refs": []},
+        {"claim_id": "C1", "type": "reference", "subject": "s", "created_by_delta": "yes"},
+    ]):
+        _add(
+            f"eval_{idx}",
+            lambda m, _d, s=spec: str(
+                m.evaluate_f7_claim(
+                    s,
+                    repo_index=m.InMemoryRepositoryIntelligenceIndex(["pre"], ["post"]),
+                    dependency_resolver=m.InMemoryCanonicalDependencyResolver({"pkg": "sha256:aaa"}),
+                    evidence_resolver=m.InMemoryKernelEvidenceResolver(["ev-1"]),
+                    obligation_resolver=m.InMemoryObligationClosureResolver(["OBL-1"]),
+                )
+            ),
+        )
+
+    # 4. evaluate_f7_claim_ledger Case B variations (verifies M0373, M0391, M0409)
+    for idx, t6 in enumerate([
+        {"pre_delta_index": [], "post_delta_overlay": []},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "claim_subject": "post"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "absent_case_subject": "missing"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "pre_existing_absent_subject": "missing"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "claim_subject": "post", "absent_case_subject": "x", "pre_existing_absent_subject": "y"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "claim_subject": "pre", "created_by_delta": False, "reference_kind": "api"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "absent_case_subject": "pre", "absent_case_created_by_delta": False},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "pre_existing_absent_subject": "post", "pre_existing_created_by_delta": True},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "claim_subject": "pkg", "reference_kind": "package"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "absent_case_subject": "pkg", "reference_kind": "package"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "pre_existing_absent_subject": "pkg", "reference_kind": "package"},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "claim_subject": "", "absent_case_subject": "", "pre_existing_absent_subject": ""},
+        {"pre_delta_index": ["pre"], "post_delta_overlay": ["post"], "claim_subject": None, "absent_case_subject": 123, "pre_existing_absent_subject": []},
+    ]):
+        _add(
+            f"ledger_b_{idx}",
+            lambda m, _d, p=t6: {
+                k: (v.state.value, v.must_id, v.detail)
+                for k, v in m.evaluate_f7_claim_ledger(
+                    p,
+                    repo_index=m.InMemoryRepositoryIntelligenceIndex(["pre"], ["post"]),
+                    dependency_resolver=m.InMemoryCanonicalDependencyResolver({"pkg": "sha256:aaa"}),
+                    evidence_resolver=m.InMemoryKernelEvidenceResolver(["ev-1"]),
+                    obligation_resolver=m.InMemoryObligationClosureResolver(["OBL-1"]),
+                ).items()
+            },
+        )
+    # 5. InMemoryRepositoryIntelligenceIndex direct calls & Protocol check (verifies M0116)
+    for k in ("symbol", "import", "package", "api", "unknown", 42):
+        _add(f"idx_pre_{k}", lambda m, _d, kind=k: m.InMemoryRepositoryIntelligenceIndex(["s"], ["t"]).resolve_reference(kind, "s"))
+    return cases
+
+
+def _cases_s5a2_performance_claims() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    def _add(label: str, fn: Callable[[types.ModuleType, pathlib.Path], Any]) -> None:
+        cases.append((label, fn))
+
+    # 30 PerformanceClaim instances varying every field (verifies M0052..M0060)
+    field_variants = [
+        {},
+        {"claim_id": "c1"},
+        {"claim_id": ""},
+        {"claim_text": "fast"},
+        {"claim_text": "   "},
+        {"claim_text": ""},
+        {"claim_text": None},
+        {"corpus_digest": "sha256:abc"},
+        {"corpus_digest": ""},
+        {"corpus_digest": "absent"},
+        {"sample_count": 0},
+        {"sample_count": 100},
+        {"sample_count": 100_001},
+        {"unit": "ms"},
+        {"unit": ""},
+        {"unit": "null"},
+        {"percentile": 99},
+        {"percentile": "p95"},
+        {"percentile": "bad"},
+        {"percentile": -1},
+        {"threshold": 0},
+        {"threshold": 12.5},
+        {"threshold": -3.2},
+        {"measurement_window": "1h"},
+        {"measurement_window": "absent"},
+        {"objective_status": "OPEN"},
+        {"objective_status": "CLOSED"},
+        {"objective_status": ""},
+        {"claim_id": "x", "claim_text": "p99<10", "corpus_digest": "d", "sample_count": 500, "unit": "ms", "percentile": "p99", "threshold": 10, "measurement_window": "7d", "objective_status": "CLOSED"},
+        {"claim_id": "y", "claim_text": "p50<1", "corpus_digest": "d2", "sample_count": 10, "unit": "s", "percentile": 50, "threshold": 1, "measurement_window": "1d", "objective_status": "OPEN"},
+    ]
+    for idx, kw in enumerate(field_variants):
+        _add(
+            f"pc_{idx}",
+            lambda m, _d, k=kw: (
+                lambda out: (out.state.value, out.must_id, out.detail)
+            )(m.evaluate_performance_claim(m.PerformanceClaim(**k), caller_authority=AUTH)),
+        )
+    # 23 dict, malformed, unauthorized, and boundary inputs (verifies M0001)
+    dict_variants = [
+        ({}, AUTH),
+        ({}, None),
+        ({}, "AGENT"),
+        ("str", AUTH),
+        (123, AUTH),
+        (None, AUTH),
+        ([], AUTH),
+        ({"claim": "fast"}, AUTH),
+        ({"claim": "   "}, AUTH),
+        ({"claim": "fast", "benchmark_corpus": "c", "measurement_window": "w"}, AUTH),
+        ({"claim": "fast", "benchmark_corpus": "absent", "measurement_window": "w"}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100, "measured_result": 1}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 99, "measured_result": 1}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 95, "sample_count": 20, "measured_result": 1}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 95, "sample_count": 19, "measured_result": 1}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 50, "sample_count": 10, "measured_result": 1}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100_000, "measured_result": 1}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100_001, "measured_result": 1}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": "p99", "sample_count": 100, "measured_value": 5.5}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100, "measured_result": 0}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100, "measured_result": float("nan")}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100, "measured_result": 1, "objective_status": "OPEN"}, AUTH),
+        ({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100, "measured_result": 1, "objective_status": "OPEN", "measured_evidence_ref": "ev-1"}, AUTH),
+    ]
+    for idx, (payload, auth) in enumerate(dict_variants):
+        _add(
+            f"dict_{idx}",
+            lambda m, _d, p=payload, a=auth: (
+                lambda out: (out.state.value, out.must_id, out.detail, out.explain)
+            )(m.evaluate_performance_claim(p, caller_authority=a)),
+        )
+    _add("doc", lambda m, _d: m.__doc__)
+    _add("gate_ok", lambda m, _d: m.evaluate_performance_gate({"corpus_digest": "d", "unit": "ms", "percentile": 99, "sample_count": 100, "measured_result": 1}, caller_authority=AUTH).state.value)
+    _add("ded_bad", lambda m, _d: m.evaluate_pd_ch5_011_performance_measurement("x", caller_authority=AUTH).must_id)
+    return cases
+
+
+def _cases_s5a2_knowledge_package_quarantine() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    def _add(label: str, fn: Callable[[types.ModuleType, pathlib.Path], Any]) -> None:
+        cases.append((label, fn))
+
+    # Combinations for PD-CH6-010 (verifies M0110)
+    vals = (None, False, True, 0, 1, "false", [])
+    idx = 0
+    for q in vals:
+        _add(f"q10_q_{idx}", lambda m, _d, qv=q: (lambda o: (o.state.value, o.must_id, o.detail))(m.evaluate_pd_ch6_010_quarantine_conditions(False, False, False, False, quarantined=qv, authority=AUTH)))
+        idx += 1
+    for q in (None, False, True, 0, 1):
+        for u in (False, True, None, 0):
+            _add(f"q10_uq_{idx}", lambda m, _d, uv=u, qv=q: (lambda o: (o.state.value, o.must_id, o.detail))(m.evaluate_pd_ch6_010_quarantine_conditions(uv, False, False, False, quarantined=qv, authority=AUTH)))
+            idx += 1
+    _add("q10_unauth", lambda m, _d: m.evaluate_pd_ch6_010_quarantine_conditions(False, False, False, False, authority=None).detail)
+
+    # Combinations for PD-CH6-012 (verifies M0172)
+    for inf in (None, False, True, 0, 1, "false", "true", [], {}):
+        for cdp in (None, False, True, 0):
+            if inf in (False, True, 0, None) or cdp is False:
+                _add(f"q12_{inf}_{cdp}", lambda m, _d, i=inf, c=cdp: (lambda o: (o.state.value, o.must_id, o.detail))(m.evaluate_pd_ch6_012_steppack_digest_pinning(i, c, True, authority=AUTH)))
+    _add("q12_unauth", lambda m, _d: m.evaluate_pd_ch6_012_steppack_digest_pinning(False, None, None, authority=None).detail)
+    _add("agg_empty", lambda m, _d: {k: (v.state.value, v.must_id, v.detail) for k, v in m.evaluate_b6_a_gate({}, authority=AUTH).items()})
+    _add("agg_nonmap", lambda m, _d: {k: (v.state.value, v.must_id, v.detail) for k, v in m.evaluate_b6_a_gate("bad", authority=AUTH).items()})
+    return cases
+
+
+def _cases_s5a2_execution_flow_testinput() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as AUTH
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+
+    def _add(label: str, fn: Callable[[types.ModuleType, pathlib.Path], Any]) -> None:
+        cases.append((label, fn))
+
+    # 53+ cases through evaluate_b4_d_gate (verifies M0248)
+    for idx, ex in enumerate([False, True, None, 0, 1, "", "true", [], {}, object()]):
+        for adv in (False, True):
+            for ti in (False, True):
+                p = {"exercises_real_gate_outputs": ex, "has_adversarial_claim_failure": adv, "has_test_integrity_failure": ti}
+                _add(f"agg14_{idx}_{adv}_{ti}", lambda m, _d, pay=p: (lambda o: (o.state.value, o.must_id, o.detail))(m.evaluate_b4_d_gate(pay, authority=AUTH)["PD-CH3-014"]))
+    for idx, pay in enumerate([
+        {},
+        "bad",
+        None,
+        123,
+        {"has_adversarial_claim_failure": True, "has_test_integrity_failure": True},
+        {"flow_type": "UPGRADE", "baseline_digest": "d", "rollback_inputs_bound": True, "verification_inputs_bound": True},
+        {"flow_type": "STANDARD", "rollback_inputs_bound": False, "verification_inputs_bound": False},
+        {"adapter_identity": "a", "is_qualified": False, "marked_supported": True},
+        {"human_decision_required": True, "decision_suppressed_by_cap": True},
+        {"human_decision_required": False, "interruption_budget_exceeded": True},
+        {"path_reference": "p", "symbol_reference": "s", "target_snapshot_pinned": True},
+        {"test_input_set": {}, "is_before_red": True},
+    ]):
+        _add(f"agg_misc_{idx}", lambda m, _d, p=pay: {k: (v.state.value, v.must_id, v.detail) for k, v in m.evaluate_b4_d_gate(p, authority=AUTH).items()})
+    _add("unauth", lambda m, _d: m.evaluate_b4_d_gate({"exercises_real_gate_outputs": True}, authority=None)["PD-CH3-014"].detail)
+    return cases
+
+
 CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]]] = {
     "src/sclass/product/predicate_evaluator.py": _cases_predicate_evaluator,
     "src/sclass/qualification/sandbox_runner.py": _cases_sandbox_runner,
@@ -1887,6 +2154,10 @@ CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType
     "src/sclass/product/lifecycle_p1_p4.py": _cases_s5a1_lifecycle_p1_p4,
     "src/sclass/product/lifecycle_p3b.py": _cases_s5a1_lifecycle_p3b,
     "src/sclass/product/lifecycle_p11.py": _cases_s5a1_lifecycle_p11,
+    "src/sclass/product/claim_ledger.py": _cases_s5a2_claim_ledger,
+    "src/sclass/product/performance_claims.py": _cases_s5a2_performance_claims,
+    "src/sclass/product/knowledge_package_quarantine.py": _cases_s5a2_knowledge_package_quarantine,
+    "src/sclass/product/execution_flow_testinput.py": _cases_s5a2_execution_flow_testinput,
 }
 
 
@@ -1894,7 +2165,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--equiv-csv", type=pathlib.Path, default=EQUIV_CSV)
     parser.add_argument("--out-csv", type=pathlib.Path, default=DEFAULT_OUT_CSV)
-    parser.add_argument("--session", choices=("s3", "s4", "s5a1", "all"), default="s3")
+    parser.add_argument("--session", choices=("s3", "s4", "s5a1", "s5a2", "all"), default="s3")
     parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module paths")
     parser.add_argument("--ids", nargs="*", default=None, help="Optional explicit mutant IDs (bypasses equiv-csv filter)")
     args = parser.parse_args(argv)
@@ -1905,8 +2176,10 @@ def main(argv: list[str] | None = None) -> int:
         order = S4_MODULE_ORDER
     elif args.session == "s5a1":
         order = S5A1_MODULE_ORDER
+    elif args.session == "s5a2":
+        order = S5A2_MODULE_ORDER
     else:
-        order = S3_MODULE_ORDER + S4_MODULE_ORDER + S5A1_MODULE_ORDER
+        order = S3_MODULE_ORDER + S4_MODULE_ORDER + S5A1_MODULE_ORDER + S5A2_MODULE_ORDER
 
     by_mod: dict[str, list[dict[str, str]]] = {}
     if args.ids:
