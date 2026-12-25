@@ -263,7 +263,7 @@ def test_artifacts_schema_registry_and_common_phase_artifact(tmp_path: pathlib.P
     assert res_invalid.is_valid is False
     assert len(res_invalid.errors) >= 1
 
-    # Valid envelope if schema passes: test digest mismatch and pass using real registry schema
+    # Valid envelope: check_digest default (True), check_digest=False, and exact mismatch error (kills M0178, M0186, M0195, M0196)
     valid_art_dict = {
         "artifact_id": "ART-1",
         "artifact_type": "IntakeRecord",
@@ -279,13 +279,15 @@ def test_artifacts_schema_registry_and_common_phase_artifact(tmp_path: pathlib.P
         "content_digest": "0" * 64,
     }
     check_no_dig = validate_artifact(valid_art_dict, check_digest=False)
-    if check_no_dig.is_valid:
-        valid_art_dict["content_digest"] = compute_content_digest(valid_art_dict)
-        assert validate_artifact(CommonPhaseArtifact.from_dict(valid_art_dict), check_digest=True).is_valid is True
-        tampered = dict(valid_art_dict, content_digest="f" * 64)
-        res_tm = validate_artifact(tampered, check_digest=True)
-        assert res_tm.is_valid is False
-        assert "content_digest mismatch:" in res_tm.errors[0]
+    assert check_no_dig.is_valid is True
+    assert check_no_dig.errors == []
+    expected_dig = compute_content_digest(valid_art_dict)
+    valid_art_dict["content_digest"] = expected_dig
+    assert validate_artifact(CommonPhaseArtifact.from_dict(valid_art_dict)).is_valid is True
+    tampered = dict(valid_art_dict, content_digest="f" * 64)
+    res_tm = validate_artifact(tampered)  # relies on default check_digest=True
+    assert res_tm.is_valid is False
+    assert res_tm.errors == [f"content_digest mismatch: provided '{'f' * 64}', calculated '{expected_dig}'"]
 
 
 def test_artifacts_evaluate_f1_representation_all_paths_incl_m0369() -> None:
@@ -312,7 +314,8 @@ def test_artifacts_evaluate_f1_representation_all_paths_incl_m0369() -> None:
     assert evaluate_f1_representation({"executable_spec": {"x": 1}}) == GateOutput(GateState.MISSING, must_id="PD-F1-003")
     # Applicable class without exec or j_fallback
     assert evaluate_f1_representation({"artifact_class": "data"}) == GateOutput(GateState.MISSING, must_id="PD-F1-003")
-    # Applicable class with j_fallback passes
+    # Applicable class with executable_spec or j_fallback passes (kills artifacts M0320)
+    assert evaluate_f1_representation({"artifact_class": "data", "executable_spec": {}}) == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation({"artifact_class": "data", "j_fallback": "manual"}) == GateOutput(GateState.SATISFIED)
     # Non-applicable known class passes
     assert evaluate_f1_representation({"artifact_class": "code"}) == GateOutput(GateState.SATISFIED)
@@ -338,22 +341,29 @@ def test_artifacts_evaluate_f1_representation_all_paths_incl_m0369() -> None:
     assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x GREATER_THAN 1 LESS_THAN 5"}) == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation({"artifact_class": "invariant", "predicate": "x > 0"}) == GateOutput(GateState.SATISFIED)
 
-    # PD-F1-005 legacy F1-T6 path
+    # PD-F1-005 legacy F1-T6 path (kills M0424, M0442, M0451, M0465, M0467, M0469)
     leg_base = {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"predicate": "x LESS_OR_EQUAL 5"}}
     assert evaluate_f1_representation(leg_base) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+    assert evaluate_f1_representation(dict(leg_base, proposed={})) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+    assert evaluate_f1_representation(dict(leg_base, proposed={}), authoritative_approval="APR-EMPTY") == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation(leg_base, authoritative_approval="   ") == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     assert evaluate_f1_representation(leg_base, authoritative_approval="APR-1") == GateOutput(GateState.SATISFIED)
     leg_same = dict(leg_base, proposed={"predicate": "x LESS_OR_EQUAL 5"})
     assert evaluate_f1_representation(leg_same) == GateOutput(GateState.SATISFIED)
     leg_diff = dict(leg_base, proposed={"predicate": "x LESS_OR_EQUAL 10"})
     assert evaluate_f1_representation(leg_diff) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+    assert evaluate_f1_representation(dict(leg_base, proposed={"x": 1})) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+    assert evaluate_f1_representation(dict(leg_base, proposed={"x": 1}), structural_diff_procedure=lambda c, p: True) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     assert evaluate_f1_representation(leg_diff, authoritative_approval="APR-2") == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation(leg_diff, structural_diff_procedure=lambda c, p: False) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     assert evaluate_f1_representation(dict(leg_diff, structural_diff_procedure="hint")) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     assert evaluate_f1_representation(leg_diff, structural_diff_procedure=lambda c, p: (_ for _ in ()).throw(RuntimeError("boom"))) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     leg_tight = dict(leg_base, proposed={"predicate": "x LESS_OR_EQUAL 3"})
     assert evaluate_f1_representation(leg_tight, structural_diff_procedure=lambda c, p: False) == GateOutput(GateState.SATISFIED)
+    assert evaluate_f1_representation(leg_tight, structural_diff_procedure="hint") == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation(leg_tight, structural_diff_procedure=lambda c, p: True, authoritative_approval="APR-3") == GateOutput(GateState.SATISFIED)
+    # Proposed alone without confirmed must NOT trigger PD-F1-005 (kills M0467, M0469)
+    assert evaluate_f1_representation({"proposed": {"predicate": "x > 0"}}) == GateOutput(GateState.SATISFIED)
 
     # PD-F1-005 authority model
     auth_base = {"confirmed": {"predicate": "x LESS_OR_EQUAL 5"}, "proposed": {"predicate": "x LESS_OR_EQUAL 3"}}
@@ -476,8 +486,10 @@ def test_traceability_types_resolver_and_identity() -> None:
 
     n1 = TraceNode.create("REQ-1", content_digest="d", source_provenance="s")
     assert n1.kind == NodeKind.REQUIREMENT
-    assert TraceNode.create("X-1", "TEST").kind == NodeKind.TEST
-    assert TraceNode.create("X-1", NodeKind.OBLIGATION).kind == NodeKind.OBLIGATION
+    # Use `type(...) is NodeKind` because NodeKind subclasses str (kills traceability M0083)
+    assert type(TraceNode.create("X-1", "TEST").kind) is NodeKind
+    assert TraceNode.create("X-1", "TEST").kind is NodeKind.TEST
+    assert TraceNode.create("X-1", NodeKind.OBLIGATION).kind is NodeKind.OBLIGATION
     with pytest.raises(ValueError, match="Node kind cannot be inferred for node_id: UNKNOWN-1"):
         TraceNode.create("UNKNOWN-1")
 
@@ -503,11 +515,15 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
     assert ratio == 1.0
     assert cov == {"OBL-1"}
     assert stale == set()
+    # Reached obligation NOT in target obligations must not count (kills M0173, M0177)
+    assert compute_chain_coverage(["REQ-1"], ["OBL-2"], links, lambda _: True, mode="realized") == (0.0, set(), set())
 
     ratio_p, cov_p, stale_p = compute_chain_coverage(["REQ-1"], [], links[:3], lambda _: True, mode="planned")
     assert ratio_p == 1.0
     assert cov_p == {"REQ-1"}
     assert stale_p == set()
+    # Short planned chain not reaching TEST must not count (kills M0178)
+    assert compute_chain_coverage(["REQ-1"], [], links[:2], lambda _: True, mode="planned") == (0.0, set(), set())
 
     # Empty targets
     assert compute_chain_coverage([], [], [], lambda _: True) == (1.0, set(), set())
@@ -694,10 +710,11 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "source_refs": ["s1"], "source_refs_resolve": False},
         resolver=resolver, freshness_predicate=always_fresh,
     ).detail == "Source references failed to resolve"
+    expected_link_id = compute_link_id(LinkType.REQUIREMENT_TO_ACCEPTANCE, "REQ-1", "AC-1")
     assert evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1", "link_id": "bad"}]},
         resolver=resolver, freshness_predicate=always_fresh,
-    ).detail.startswith("Link identity mismatch (PD-F6-003):")
+    ).detail == f"Link identity mismatch (PD-F6-003): Tampered or mismatched link_id: provided=bad, computed={expected_link_id}"
     assert evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": [{"link_type": "NOPE", "source": "REQ-1", "destination": "AC-1"}]},
         resolver=resolver, freshness_predicate=always_fresh,
@@ -712,8 +729,41 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
     ).detail == "Freshness predicate must be caller-injected; candidate freshness values confer no authority"
     assert evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": _full_chain_links()},
+        resolver=resolver, freshness_predicate="not-callable",  # type: ignore[arg-type]
+    ).detail == "Freshness predicate must be caller-injected; candidate freshness values confer no authority"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links()},
+        resolver=resolver, freshness_predicate=lambda n: n != "REQ-1",
+    ).detail == "Trace link endpoint 'REQ-1' is stale under freshness predicate: Freshness predicate returned False (expected exactly True) for endpoint 'REQ-1'"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "freshness_map": {"REQ-1": False}},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Trace link endpoint 'REQ-1' is stale under freshness predicate: Trace link endpoint 'REQ-1' is explicitly marked stale by candidate freshness_map"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links()},
+        resolver=resolver, freshness_predicate=lambda _: (_ for _ in ()).throw(RuntimeError("boom")),
+    ).detail == "Trace link endpoint 'REQ-1' is stale under freshness predicate: Freshness predicate raised exception for endpoint 'REQ-1': boom"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links()},
         resolver=resolver, freshness_predicate=lambda n: n != "AC-1",
     ).detail.startswith("Trace link endpoint 'AC-1' is stale under freshness predicate:")
+    # Planned chain with explicit orphan_nodes must return PD-F6-002 before PD-F6-006 (kills M0397)
+    r_orph_early = evaluate_f6_traceability(
+        {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1"], "links": _full_chain_links()[:3], "mode": "realized", "orphan_nodes": ["ORPH-X"]},
+        resolver=resolver, freshness_predicate=always_fresh,
+    )
+    assert r_orph_early.must_id == "PD-F6-002"
+    # Absent evidence nodes + empty evidence list -> PD-F6-006 exact detail (kills M0440-M0448)
+    r_no_ev = evaluate_f6_traceability(
+        {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1", "OBL-1"], "links": _full_chain_links(), "evidence": []},
+        resolver=resolver, freshness_predicate=always_fresh,
+    )
+    assert r_no_ev.must_id == "PD-F6-006"
+    assert r_no_ev.detail == "Realized coverage incomplete: admissible evidence is absent"
+    assert evaluate_f6_traceability(
+        {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1", "OBL-1"], "links": _full_chain_links()},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).state == GateState.SATISFIED
     assert evaluate_f6_traceability(
         {"nodes": _full_chain_nodes() + ["REQ-2"], "links": _full_chain_links()},
         resolver=resolver, freshness_predicate=always_fresh,
@@ -751,9 +801,17 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         resolver=resolver, freshness_predicate=always_fresh,
     ).detail == "Trace link source 's9' is stale under freshness predicate"
     assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "source_fresh": False},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Trace link source 'source' is stale under freshness predicate"
+    assert evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "destination_fresh": False, "destination_digest": "d9"},
         resolver=resolver, freshness_predicate=always_fresh,
     ).detail == "Trace link destination 'd9' is stale under freshness predicate"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "destination_fresh": False},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Trace link destination 'destination' is stale under freshness predicate"
 
     # Non-str key in InMemorySourceRefResolver must still return None (kills traceability M0014, M0016)
     int_res = InMemorySourceRefResolver({123: "should-not-resolve"})  # type: ignore[dict-item]

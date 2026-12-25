@@ -354,12 +354,27 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
     assert ok.binding_digest is not None
     assert ok.causal_frontier is state.causal_frontier
     assert ok.causal_frontier_digest == ok.binding.causal_frontier_digest
-    # Two lineages in governing_budget_lineages is ambiguous -> falls back (kills provenance M0017-M0022)
+    # Two lineages in governing_budget_lineages is ambiguous -> falls back (kills provenance M0016-M0022)
     lin2 = S.replace(lineage, lineage_id="lineage-extra")
     p_amb = resolve_state_binding_provenance(
         S.replace(state, governing_budget_lineages=S.FrozenMap.from_items(((lineage.lineage_id, lineage), (lin2.lineage_id, lin2))))
     )
     assert p_amb.status == "SOURCED"  # falls back cleanly to single work_graph node lineage
+    p_amb_nocf = resolve_state_binding_provenance(
+        S.replace(
+            state,
+            causal_frontier=None,
+            governing_budget_lineages=S.FrozenMap.from_items(((lineage.lineage_id, lineage), (lin2.lineage_id, lin2))),
+        )
+    )
+    assert p_amb_nocf.status == "BLOCKED"
+    assert "governing_budget_lineage_id" in p_amb_nocf.missing_fields
+    # Empty governing_budget_lineages AND causal_frontier=None -> governing_budget_lineage_id missing (kills M0026)
+    p_nocf_nolin = resolve_state_binding_provenance(
+        S.replace(state, causal_frontier=None, governing_budget_lineages=S.FrozenMap.from_items())
+    )
+    assert p_nocf_nolin.status == "BLOCKED"
+    assert "governing_budget_lineage_id" in p_nocf_nolin.missing_fields
     # Missing causal_frontier + 2 other missing fields (len=3 > 2) must NOT report MISSING_CANONICAL_CAUSAL_FRONTIER (kills M0111-M0113)
     p_cf3 = resolve_state_binding_provenance(S.replace(state, causal_frontier=None, objective=None, work_graph=None))
     assert p_cf3.reason_code == "MISSING_CANONICAL_OBJECTIVE"
@@ -368,27 +383,37 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
     p_cf2 = resolve_state_binding_provenance(S.replace(state, causal_frontier=None, objective=None))
     assert p_cf2.reason_code == "MISSING_CANONICAL_CAUSAL_FRONTIER"
 
-    # Explicit lineage id (valid and whitespace-only)
+    # Explicit lineage id (valid, whitespace-only, and non-str -> kills M0005, M0007)
     assert resolve_state_binding_provenance(state, governing_budget_lineage_id=f" {lineage.lineage_id} ").status == "SOURCED"
     bad_lin = resolve_state_binding_provenance(state, governing_budget_lineage_id="   ")
     assert bad_lin.status == "BLOCKED"
     assert bad_lin.reason_code == "MISSING_GOVERNING_BUDGET_LINEAGE"
     assert bad_lin.missing_fields == ("governing_budget_lineage_id",)
+    bad_lin_int = resolve_state_binding_provenance(state, governing_budget_lineage_id=123)  # type: ignore[arg-type]
+    assert bad_lin_int.status == "BLOCKED"
+    assert bad_lin_int.reason_code == "MISSING_GOVERNING_BUDGET_LINEAGE"
+    assert bad_lin_int.missing_fields == ("governing_budget_lineage_id",)
 
     # Missing causal_frontier alone -> MISSING_CANONICAL_CAUSAL_FRONTIER
     p_cf = resolve_state_binding_provenance(S.replace(state, causal_frontier=None))
     assert p_cf.status == "BLOCKED"
     assert p_cf.reason_code == "MISSING_CANONICAL_CAUSAL_FRONTIER"
 
-    # Missing objective -> MISSING_CANONICAL_OBJECTIVE
+    # Missing objective or empty revisions -> MISSING_CANONICAL_OBJECTIVE (kills M0069)
     p_obj = resolve_state_binding_provenance(S.replace(state, objective=None))
     assert p_obj.status == "BLOCKED"
     assert p_obj.reason_code == "MISSING_CANONICAL_OBJECTIVE"
+    p_obj_empty = resolve_state_binding_provenance(S.replace(state, objective=S.replace(state.objective, revisions=())))
+    assert p_obj_empty.status == "BLOCKED"
+    assert p_obj_empty.reason_code == "MISSING_CANONICAL_OBJECTIVE"
 
-    # Missing work_graph -> MISSING_CANONICAL_WORKGRAPH
+    # Missing work_graph or empty revision_id -> MISSING_CANONICAL_WORKGRAPH (kills M0076)
     p_wg = resolve_state_binding_provenance(S.replace(state, work_graph=None))
     assert p_wg.status == "BLOCKED"
     assert p_wg.reason_code == "MISSING_CANONICAL_WORKGRAPH"
+    p_wg_empty = resolve_state_binding_provenance(S.replace(state, work_graph=S.replace(state.work_graph, revision_id="")))
+    assert p_wg_empty.status == "BLOCKED"
+    assert p_wg_empty.reason_code == "MISSING_CANONICAL_WORKGRAPH"
 
     # Missing target_snapshot or workspace_snapshot_id -> MISSING_CANONICAL_TARGET_SNAPSHOT
     assert resolve_state_binding_provenance(S.replace(state, target_snapshot=None)).reason_code == "MISSING_CANONICAL_TARGET_SNAPSHOT"
@@ -501,15 +526,18 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     assert raw is None and dig is None and v.state == GateState.MISSING
     raw, dig, v = NotificationProjector.project([("PD-CH7-013", "c1", g_sat)], binding_digest=NZ_DIG, implies_approval_on_model_message=True, registry_authority=AUTH)
     assert raw is None and dig is None and v.state == GateState.MISSING
-    # Non-GateOutput element fails closed
+    # Non-GateOutput element fails closed (exact must_id/detail kills M0267-M0271)
     raw, dig, v = NotificationProjector.project([("PD-CH7-013", "c1", "not-gate")], binding_digest=NZ_DIG, registry_authority=AUTH)  # type: ignore[list-item]
     assert raw is None and dig is None and v.state == GateState.MISSING
-    # Deduplication & deterministic canonical UTF-8 bytes
+    assert v.must_id == "PD-CH7-014"
+    assert v.detail == "Notification is not derived from gate projections or improperly implies approval/closure on model-generated message"
+    # Deduplication & deterministic canonical UTF-8 bytes (kills M0273: first entry wins on identical key)
+    g_sat_dup = GateOutput(GateState.SATISFIED, must_id="PD-CH7-013", detail="SECOND-SHOULD-NOT-WIN")
     raw, dig, v = NotificationProjector.project(
         [
             ("PD-CH7-013", "c2", g_sat),
             ("PD-CH7-011", "c1", g_miss),
-            ("PD-CH7-013", "c2", g_sat),  # duplicate key
+            ("PD-CH7-013", "c2", g_sat_dup),  # duplicate key with different detail
             ("PD-CH7-013", "c2", g_miss),  # same check_id, different state must NOT dedup
         ],
         binding_digest=NZ_DIG,
@@ -678,6 +706,14 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
         "verification_step_refs", "decision_approval_refs", "selected_skill_pack_digests",
     }
     assert parsed_sp["optional_context"] == {"p": "3", "a": "2", "z": "1"}
+    # Exact mandatory_bytes check pins base_doc["truncation_marker"] keys/bool (kills steppack M0097-M0100)
+    expected_mand_doc = dict(
+        parsed_sp,
+        optional_context={},
+        truncation_marker={"dropped_item_ids": [], "kept_item_ids": [], "truncated": False},
+    )
+    expected_mand_bytes = len(json.dumps(expected_mand_doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    assert r_opt_fit.mandatory_bytes == expected_mand_bytes
 
     # Mandatory anchor overflow (escalating agent_selected_lane must be ignored -> kills M0078, M0109, M0112)
     r_ovf = compile_canonical_step_pack(
@@ -749,6 +785,7 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     b1 = qt.submit_batch(non_blocking_count=1, registry_authority=AUTH)
     assert b1["effective_status"] == "OK" and b1["over_budget"] is False
     assert b1["question_budget"] == 2
+    assert b1["pd_ch3_012"].state == GateState.SATISFIED
     b1_no_auth = qt.submit_batch(non_blocking_count=0)
     assert b1_no_auth["pd_ch2_063"] is None and b1_no_auth["pd_ch3_012"] is None
     b2 = qt.submit_batch(non_blocking_count=2, registry_authority=AUTH)
@@ -759,6 +796,19 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert b3["open_blockers_digest"] == f"sha256:{hashlib.sha256(b'[\"BQ-1\"]').hexdigest()}"
     assert b3["questions_asked"] == 3  # negative non_blocking clamped to 0
     assert b3["pd_ch2_063"].state == GateState.SATISFIED
+    assert b3["pd_ch3_012"].state == GateState.BLOCKED_ON_HUMAN
+    assert b3["pd_ch3_012"].must_id == "PD-CH3-012"
+
+    # project_proportional_ceremony defaults and no-authority path (kills steppack M0172-M0177, M0189)
+    from sclass.guidance.steppack import project_proportional_ceremony
+
+    p_lane, p_phases, p_60_none, p_09_none = project_proportional_ceremony(lane_inputs={})
+    assert p_lane == "STANDARD"
+    assert p_phases[0] == "P0"
+    assert p_60_none is None and p_09_none is None
+    _, _, p_60_ok, p_09_ok = project_proportional_ceremony(lane_inputs={}, registry_authority=AUTH)
+    assert p_60_ok is not None and p_60_ok.state == GateState.SATISFIED
+    assert p_09_ok is not None and p_09_ok.state == GateState.SATISFIED
 
     # GuidanceResourceRegistry (exact messages + _resources state kills M0298-M0313)
     greg = GuidanceResourceRegistry(max_bytes=10, max_refs=1)
@@ -964,7 +1014,7 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         out_bad_esc = svc.escalate(principal_id="alice", command=_cmd(S.EventType.APPROVAL_RECORDED, human, {}), registry_authority=AUTH)
         assert out_bad_esc.reason_code == "INVALID_ACTION_EVENT_TYPE"
 
-        # Invalid reject outcome
+        # Invalid reject outcome (with and without authority -> kills M0235, M0237)
         out_bad_rej = svc.reject(principal_id="alice", command=_cmd(S.EventType.DECISION_OUTCOME_RECORDED, human, {}), registry_authority=AUTH)
         assert out_bad_rej.action == "reject"
         assert out_bad_rej.authorized is False
@@ -973,6 +1023,8 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert out_bad_rej.pd_ch7_013 is not None
         assert out_bad_rej.pd_ch7_013.must_id == "PD-CH7-013"
         assert out_bad_rej.pd_ch7_013.detail == "INVALID_REJECTION_OUTCOME: reject requires DecisionOutcome with outcome_status='REJECTED' (Consequential developer action failed authorization/scope gate or did not emit admissible observation)"
+        out_bad_rej_no_auth = svc.reject(principal_id="alice", command=_cmd(S.EventType.DECISION_OUTCOME_RECORDED, human, {}), registry_authority=None)
+        assert out_bad_rej_no_auth.pd_ch7_013 is None
 
         # Unauthorized principal (worker)
         out_unauth = svc.approve(principal_id="agent-1", command=_cmd(S.EventType.APPROVAL_RECORDED, worker, {}), registry_authority=AUTH)
@@ -993,10 +1045,41 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert g713.state == GateState.MISSING
         assert g713.detail.startswith("NOT_AUTHORIZED:")
 
-        # Authorized principal submitting unsigned command hits ControlPlane rejection
+        # Authorized principal submitting unsigned command hits ControlPlane rejection (kills M0181-M0193)
         out_cp = svc.escalate(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=AUTH)
         assert out_cp.authorized is False
         assert out_cp.reason_code in ("FROZEN_REDUCER_REJECTED",) or out_cp.reason_code.startswith("CONTROL_PLANE_")
         assert out_cp.pd_ch7_013 is not None and out_cp.pd_ch7_013.state == GateState.MISSING
+        assert out_cp.pd_ch7_013.must_id == "PD-CH7-013"
+        assert out_cp.pd_ch7_013.detail == (
+            f"{out_cp.reason_code}: {out_cp.detail} "
+            "(Consequential developer action failed authorization/scope gate or did not emit admissible observation)"
+        )
+        out_cp_no_auth = svc.escalate(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=None)
+        assert out_cp_no_auth.pd_ch7_013 is None
+
+        # ValueError from control plane submit -> FROZEN_REDUCER_REJECTED (kills M0160-M0175)
+        class _RaisingCP:
+            def __init__(self, s: SQLiteEventStore) -> None:
+                self.store = s
+
+            def submit(self, _cmd_arg: S.Command) -> None:
+                raise ValueError("boom-reducer")
+
+        svc_val = DeveloperActionService(_RaisingCP(store), pdir)  # type: ignore[arg-type]
+        out_val = svc_val.escalate(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=AUTH)
+        assert out_val.authorized is False
+        assert out_val.reason_code == "FROZEN_REDUCER_REJECTED"
+        assert out_val.detail == "boom-reducer"
+        assert out_val.pd_ch7_013 is not None
+        assert out_val.pd_ch7_013.must_id == "PD-CH7-013"
+        assert out_val.pd_ch7_013.detail == (
+            "FROZEN_REDUCER_REJECTED: boom-reducer "
+            "(Consequential developer action failed authorization/scope gate or did not emit admissible observation)"
+        )
+        out_val_no_auth = svc_val.escalate(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=None)
+        assert out_val_no_auth.authorized is False
+        assert out_val_no_auth.reason_code == "FROZEN_REDUCER_REJECTED"
+        assert out_val_no_auth.pd_ch7_013 is None
     finally:
         store.close()
