@@ -341,15 +341,31 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
         assert pg.reason_code == "INVALID_EXECUTION_GENERATION"
         assert pg.missing_fields == ("execution_generation",)
 
-    # Happy path (auto-resolved lineage from governing_budget_lineages)
+    # Happy path (auto-resolved lineage from governing_budget_lineages); StateBindingProvenance is frozen (kills M0001)
     ok = resolve_state_binding_provenance(state)
     assert ok.status == "SOURCED"
+    with pytest.raises(AttributeError):
+        ok.status = "BLOCKED"  # type: ignore[misc]
     assert ok.reason_code == "OK"
     assert ok.missing_fields == ()
     assert ok.binding is not None
+    assert ok.binding.execution_generation == 1
     assert ok.binding_digest is not None
     assert ok.causal_frontier is state.causal_frontier
     assert ok.causal_frontier_digest == ok.binding.causal_frontier_digest
+    # Two lineages in governing_budget_lineages is ambiguous -> falls back (kills provenance M0017-M0022)
+    lin2 = S.replace(lineage, lineage_id="lineage-extra")
+    p_amb = resolve_state_binding_provenance(
+        S.replace(state, governing_budget_lineages=S.FrozenMap.from_items(((lineage.lineage_id, lineage), (lin2.lineage_id, lin2))))
+    )
+    assert p_amb.status == "SOURCED"  # falls back cleanly to single work_graph node lineage
+    # Missing causal_frontier + 2 other missing fields (len=3 > 2) must NOT report MISSING_CANONICAL_CAUSAL_FRONTIER (kills M0111-M0113)
+    p_cf3 = resolve_state_binding_provenance(S.replace(state, causal_frontier=None, objective=None, work_graph=None))
+    assert p_cf3.reason_code == "MISSING_CANONICAL_OBJECTIVE"
+    assert p_cf3.detail == "Canonical StateBinding blocked; missing or unverified fields: objective_revision, workgraph_revision, causal_frontier_digest"
+    # Missing causal_frontier + 1 other missing field (len=2 <= 2) STILL reports MISSING_CANONICAL_CAUSAL_FRONTIER
+    p_cf2 = resolve_state_binding_provenance(S.replace(state, causal_frontier=None, objective=None))
+    assert p_cf2.reason_code == "MISSING_CANONICAL_CAUSAL_FRONTIER"
 
     # Explicit lineage id (valid and whitespace-only)
     assert resolve_state_binding_provenance(state, governing_budget_lineage_id=f" {lineage.lineage_id} ").status == "SOURCED"
@@ -437,44 +453,47 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
 
     human_rec = PrincipalRecord("alice", S.ActorKind.HUMAN, "auth-h", "key-1", is_agent=False)
     agent_rec = PrincipalRecord("svc-x", S.ActorKind.HUMAN, "auth-s", "key-2", is_agent=True)
+    # PrincipalRecord immutability (kills developer_actions M0059)
+    with pytest.raises(AttributeError):
+        human_rec.principal_id = "mallory"  # type: ignore[misc]
     pd = PrincipalDirectory([human_rec, agent_rec])
 
-    # Forbidden actor kind
+    # Forbidden actor kind (exact messages kill M0066, M0074, M0081, M0089, M0099, M0108)
     ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.WORKER, "exec-1"))
-    assert ok is False and "forbidden actor kind worker" in msg.lower()
+    assert ok is False and msg == "Principal 'alice' has forbidden actor kind WORKER"
     ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.SYSTEM, None))
-    assert ok is False and "forbidden actor kind system" in msg.lower()
+    assert ok is False and msg == "Principal 'alice' has forbidden actor kind SYSTEM"
 
     # Agent-reserved prefixes and empty id
     for bad_id in ("  ", "Agent-1", "worker-x", "Bot-9", "subagent-0"):
         ok, msg = pd.is_authorized_non_agent(bad_id, S.ActorIdentity(bad_id, S.ActorKind.HUMAN, None))
-        assert ok is False and "agent-reserved identity" in msg
+        assert ok is False and msg == f"Principal '{bad_id}' uses agent-reserved identity"
 
     # Unregistered principal
     ok, msg = pd.is_authorized_non_agent("bob", S.ActorIdentity("bob", S.ActorKind.HUMAN, None))
-    assert ok is False and "not registered in PrincipalDirectory" in msg
+    assert ok is False and msg == "Principal 'bob' is not registered in PrincipalDirectory"
 
     # Marked as agent in record
     ok, msg = pd.is_authorized_non_agent("svc-x", S.ActorIdentity("svc-x", S.ActorKind.HUMAN, None))
-    assert ok is False and "marked as agent/non-human" in msg
+    assert ok is False and msg == "Principal 'svc-x' is marked as agent/non-human"
 
     # Actor id mismatch
     ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("other", S.ActorKind.HUMAN, None))
-    assert ok is False and "Actor identity mismatch" in msg
+    assert ok is False and msg == "Actor identity mismatch for principal 'alice'"
 
     # Signing key_id mismatch
     ok, msg = pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.HUMAN, None), signature_key_id="wrong-key")
-    assert ok is False and "Signing key_id mismatch" in msg
+    assert ok is False and msg == "Signing key_id mismatch for principal 'alice'"
 
     # Authorized
     assert pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.HUMAN, None), signature_key_id="key-1") == (True, "OK")
     assert pd.is_authorized_non_agent("alice", S.ActorIdentity("alice", S.ActorKind.HUMAN, None)) == (True, "OK")
 
-    # NotificationProjector
-    g_sat = GateOutput(GateState.SATISFIED, must_id="PD-CH7-013", detail="ok")
+    # NotificationProjector (non-ASCII verifies ensure_ascii=False, kills developer_actions M0054)
+    g_sat = GateOutput(GateState.SATISFIED, must_id="PD-CH7-013", detail="ok-\u00e9")
     g_miss = GateOutput(GateState.MISSING, must_id="PD-CH7-011", detail="missing")
     # Model text source or empty fails closed
-    raw, dig, v = NotificationProjector.project([( "PD-CH7-013", "c1", g_sat)], binding_digest=NZ_DIG, model_text_source=True, registry_authority=AUTH)
+    raw, dig, v = NotificationProjector.project([("PD-CH7-013", "c1", g_sat)], binding_digest=NZ_DIG, model_text_source=True, registry_authority=AUTH)
     assert raw is None and dig is None and v.state == GateState.MISSING
     raw, dig, v = NotificationProjector.project([], binding_digest=NZ_DIG, registry_authority=AUTH)
     assert raw is None and dig is None and v.state == GateState.MISSING
@@ -496,6 +515,7 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     )
     assert v.state == GateState.SATISFIED
     assert raw is not None and dig == f"sha256:{hashlib.sha256(raw).hexdigest()}"
+    assert "\u00e9".encode("utf-8") in raw
     doc = json.loads(raw.decode("utf-8"))
     assert doc["schema"] == "sclass/notification-projection/v1"
     assert doc["binding_digest"] == NZ_DIG
@@ -503,20 +523,23 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     assert [(n["check_id"], n["state"], n["must_id"], n["detail"], n["binding_digest"]) for n in doc["notifications"]] == [
         ("c1", "MISSING", "PD-CH7-011", "missing", NZ_DIG),
         ("c2", "MISSING", "PD-CH7-013", "missing", NZ_DIG),
-        ("c2", "SATISFIED", "PD-CH7-013", "ok", NZ_DIG),
+        ("c2", "SATISFIED", "PD-CH7-013", "ok-\u00e9", NZ_DIG),
     ]
 
-    # IDEFallbackMatrix
-    unq = IDEFallbackMatrix.resolve(
-        IDEHostCapabilityDeclaration("h1", "1.0", "E2", host_qualified=False),
-        registry_authority=AUTH,
-    )
+    # IDEFallbackMatrix (immutability kills M0389, M0400)
+    decl_unq = IDEHostCapabilityDeclaration("h1", "1.0", "E2", host_qualified=False)
+    with pytest.raises(AttributeError):
+        decl_unq.host_id = "h2"  # type: ignore[misc]
+    unq = IDEFallbackMatrix.resolve(decl_unq, registry_authority=AUTH)
+    with pytest.raises(AttributeError):
+        unq.effective_mode = "X"  # type: ignore[misc]
     assert unq.verification_status == "UNVERIFIED"
     assert unq.effective_mode == "ADVISORY_READ_ONLY"
     assert unq.can_intercept_writes is False
     assert unq.claims_host_prevention is False
     assert unq.verdict.state == GateState.MISSING
-    assert unq.verdict.detail.startswith("HOST_NOT_QUALIFIED:")
+    assert unq.verdict.must_id == "PD-CH7-011"
+    assert unq.verdict.detail.startswith("HOST_NOT_QUALIFIED: IDE host 'h1' is not qualified (")
 
     bad_tier = IDEFallbackMatrix.resolve(
         IDEHostCapabilityDeclaration("h1", "1.0", "E9", host_qualified=True),
@@ -524,7 +547,8 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     )
     assert bad_tier.verification_status == "UNVERIFIED"
     assert bad_tier.effective_mode == "ADVISORY_READ_ONLY"
-    assert bad_tier.verdict.detail.startswith("INVALID_CAPABILITY_TIER:")
+    assert bad_tier.verdict.must_id == "PD-CH7-011"
+    assert bad_tier.verdict.detail.startswith("INVALID_CAPABILITY_TIER: declared_tier='E9' must be E0, E1, or E2 (")
 
     for tier, mode, intercept in [
         ("E0", "ADVISORY_READ_ONLY", False),
@@ -566,12 +590,18 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     prov = resolve_state_binding_provenance(state)
     assert prov.status == "SOURCED"
 
-    # BLOCKED provenance
+    # BLOCKED provenance (immutability kills steppack M0027)
     blocked = StateBindingProvenance(status="BLOCKED", workspace_id="ws", reason_code="R1", detail="blocked")
     r_blk = compile_canonical_step_pack(
         phase="P5", task_ref="T1", provenance=blocked, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG
     )
     assert r_blk.gate_output == "MISSING" and r_blk.reason_code == "R1"
+    with pytest.raises(AttributeError):
+        r_blk.gate_output = "SATISFIED"  # type: ignore[misc]
+    # GuidanceResource immutability & conflict default (kills steppack M0507)
+    gr_mut = GuidanceResource("g", "1.0", "hi", ("a",))
+    with pytest.raises(AttributeError):
+        gr_mut.version = "2.0"  # type: ignore[misc]
 
     # Invalid budget / compiler_version / phase / task_ref / spec_anchor_digest
     for bad_b in (0, -5, True, "100"):
@@ -728,7 +758,7 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     # Boundary context_budget_bytes=8192 default check (not smaller)
     assert compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=state, pinned_skills=("SK-1",), context_budget_bytes=8192)["gate_output"] == "SATISFIED"
 
-    # producers module bindings & wrappers
+    # producers module bindings & wrappers (Block5ProducerBinding immutability kills producers M0016)
     assert BLOCK5_MUST_IDS == (
         "PD-CH7-009",
         "PD-CH7-012",
@@ -771,6 +801,8 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
         assert b.producer_module == pmod
         assert b.producer_name == pname
         assert callable(b.producer_callable)
+    with pytest.raises(AttributeError):
+        BLOCK5_MUST_PRODUCERS["PD-CH7-009"].wi = "WI-999"  # type: ignore[misc]
 
     assert produce_pd_ch7_009(
         idempotent_replay_bytes_equal=True,
@@ -802,6 +834,9 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert produce_pd_ch2_063(
         question_budget=2, non_blocking_count=3, blocking_question_ids=["BQ-1"], treated_as_complete=True, registry_authority=AUTH
     ).state == GateState.MISSING
+    assert produce_pd_ch2_063(
+        question_budget=2, non_blocking_count=1, blocking_question_ids=["BQ-1"], registry_authority=AUTH
+    ).state == GateState.SATISFIED
     assert produce_pd_ch3_012(
         question_budget=2, non_blocking_count=1, interruption_budget_attested=False, registry_authority=AUTH
     ).state == GateState.MISSING
@@ -865,11 +900,19 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
                 aggregate_id="agg-1",
             )
 
-        # Wrong event type for approve / waive / escalate
+        # Wrong event type for approve / waive / escalate (exact messages & defaults kill M0106-M0135)
         out_bad_app = svc.approve(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=AUTH)
+        assert out_bad_app.action == "approve"
         assert out_bad_app.authorized is False
         assert out_bad_app.reason_code == "INVALID_ACTION_EVENT_TYPE"
-        assert out_bad_app.pd_ch7_013 is not None and out_bad_app.pd_ch7_013.detail.startswith("INVALID_ACTION_EVENT_TYPE:")
+        assert out_bad_app.event_head_sequence == 0
+        assert out_bad_app.replay_verified is False
+        assert out_bad_app.detail == "Action 'approve' expected event type APPROVAL_RECORDED, got DECISION_CREATED"
+        assert out_bad_app.pd_ch7_013 is not None
+        assert out_bad_app.pd_ch7_013.must_id == "PD-CH7-013"
+        assert out_bad_app.pd_ch7_013.detail.startswith("INVALID_ACTION_EVENT_TYPE: Action 'approve' expected event type APPROVAL_RECORDED, got DECISION_CREATED (")
+        with pytest.raises(AttributeError):
+            out_bad_app.authorized = True  # type: ignore[misc]
 
         out_bad_waive = svc.waive(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=None)
         assert out_bad_waive.reason_code == "INVALID_ACTION_EVENT_TYPE"
@@ -880,15 +923,21 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
 
         # Invalid reject outcome
         out_bad_rej = svc.reject(principal_id="alice", command=_cmd(S.EventType.DECISION_OUTCOME_RECORDED, human, {}), registry_authority=AUTH)
+        assert out_bad_rej.action == "reject"
         assert out_bad_rej.authorized is False
         assert out_bad_rej.reason_code == "INVALID_REJECTION_OUTCOME"
-        assert out_bad_rej.pd_ch7_013 is not None and out_bad_rej.pd_ch7_013.detail.startswith("INVALID_REJECTION_OUTCOME:")
+        assert out_bad_rej.detail == "reject requires DecisionOutcome with outcome_status='REJECTED'"
+        assert out_bad_rej.pd_ch7_013 is not None
+        assert out_bad_rej.pd_ch7_013.must_id == "PD-CH7-013"
+        assert out_bad_rej.pd_ch7_013.detail.startswith("INVALID_REJECTION_OUTCOME: reject requires DecisionOutcome with outcome_status='REJECTED' (")
 
         # Unauthorized principal (worker)
         out_unauth = svc.approve(principal_id="agent-1", command=_cmd(S.EventType.APPROVAL_RECORDED, worker, {}), registry_authority=AUTH)
         assert out_unauth.authorized is False
         assert out_unauth.reason_code == "NOT_AUTHORIZED"
-        assert out_unauth.pd_ch7_013 is not None and out_unauth.pd_ch7_013.detail.startswith("NOT_AUTHORIZED:")
+        assert out_unauth.pd_ch7_013 is not None
+        assert out_unauth.pd_ch7_013.must_id == "PD-CH7-013"
+        assert out_unauth.pd_ch7_013.detail.startswith("NOT_AUTHORIZED: Principal 'agent-1' has forbidden actor kind WORKER (")
 
         # produce_pd_ch7_013 wrapper routes through DeveloperActionService
         g713 = produce_pd_ch7_013(

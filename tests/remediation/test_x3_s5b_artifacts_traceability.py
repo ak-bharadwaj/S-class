@@ -179,8 +179,9 @@ def test_artifacts_validation_result_and_format_checker() -> None:
     assert len(errs) == 1
     assert "$.ts:" in errs[0]
 
-    # JSONSchema202012Validator with registry
+    # JSONSchema202012Validator with registry; get_registry() returns singleton (kills artifacts M0144 timeout!)
     reg = get_registry()
+    assert get_registry() is reg
     v_reg = JSONSchema202012Validator(registry=reg)
     assert v_reg.validate({"ts": "2026-12-25T00:00:00Z"}, {"type": "object", "properties": {"ts": {"type": "string", "format": "date-time"}}}) == []
 

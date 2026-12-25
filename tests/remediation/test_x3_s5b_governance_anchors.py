@@ -419,7 +419,7 @@ def test_arch_gov_pd_ch1_002_to_007_and_gate() -> None:
     )
     res_bad_iso = evaluate_pd_ch1_006_namespace_authority_isolation(dict(v6, isolation_enforced="yes"), authority=AUTH)
     assert res_bad_iso.state == GateState.MISSING
-    assert "isolation_enforced" in res_bad_iso.detail
+    assert res_bad_iso.detail == "Invalid type for boolean key 'isolation_enforced': expected bool, got str"
     _assert_gate(
         evaluate_pd_ch1_006_namespace_authority_isolation(dict(v6, isolation_enforced=False), authority=AUTH),
         GateState.MISSING,
@@ -860,14 +860,32 @@ def test_adapter_diff_spec_anchors_all_paths() -> None:
 
     # Single-key presence checks for evaluate_b4_b_gate (kills all `or -> and` + str_empty key checks)
     b4b_only = [
-        ({"canonical_semantics_primary": None}, "PD-F10-007", "Canonical semantics evidence omitted or incomplete"),
-        ({"canonical_semantics_secondary": None}, "PD-F10-007", "Canonical semantics evidence omitted or incomplete"),
+        ({"canonical_semantics_primary": {"a": 1}}, "PD-F10-007", "Canonical semantics evidence omitted or incomplete"),
+        ({"canonical_semantics_secondary": {"a": 1}}, "PD-F10-007", "Canonical semantics evidence omitted or incomplete"),
+        ({"canonical_semantics_primary": {"a": 1}, "canonical_semantics_secondary": {"a": 1}, "evidence_bindings_primary": {"e": 1}}, "PD-F10-007", "evidence_bindings_secondary must be a non-empty mapping or sequence"),
+        ({"canonical_semantics_primary": {"a": 1}, "canonical_semantics_secondary": {"a": 1}, "evidence_bindings_secondary": {"e": 1}}, "PD-F10-007", "evidence_bindings_primary must be a non-empty mapping or sequence"),
         ({"objective_revision": "r1"}, "PD-CH3-015", "Invalid type or empty value for key 'source_digest'"),
         ({"source_digest": "d1"}, "PD-CH3-015", "Invalid type or empty value for key 'objective_revision'"),
+        ({"objective_revision": "r1", "source_digest": "d1", "artifact_type": "Plan"}, "PD-CH3-015", "Invalid type or empty value for key 'owning_authority'"),
+        ({"objective_revision": "r1", "source_digest": "d1", "owning_authority": "own"}, "PD-CH3-015", "Invalid type or empty value for key 'artifact_type'"),
+        ({"objective_revision": "r1", "source_digest": "d1", "artifact_type": "Plan", "owning_authority": "own", "shadows_canonical_object": True}, "PD-CH3-015", "Product document attempts to shadow canonical object id"),
         ({"spec_path": "p.md"}, "PD-CH3-016", "Invalid type or empty value for key 'symbol_or_heading'"),
         ({"anchor_digest": "d1"}, "PD-CH3-016", "Invalid type or empty value for key 'spec_path'"),
+        ({"spec_path": "p.md", "symbol_or_heading": "H", "line_range": (1, 2), "anchor_digest": "d1", "expected_anchor_digest": "d2"}, "PD-CH3-016", "Anchor digest mismatch; dependent artifacts invalidated"),
+        ({"spec_path": "p.md", "symbol_or_heading": "H", "line_range": (1, 2), "anchor_digest": "d1", "is_fuzzy_match": True}, "PD-CH3-016", "Normative requirement unresolved or supplied fuzzy symbol match"),
+        ({"predicate": "cov", "threshold_value": 1, "threshold_unit": "ms", "policy_digest": "d1", "policy_revision": "pr1", "is_undecidable": True}, "PD-CH3-017", "Undecidable or unsupported predicate cannot return PASS"),
+        ({"predicate": "cov", "threshold_value": 1, "threshold_unit": "ms", "policy_digest": "d1", "policy_revision": "pr1", "expected_policy_digest": "d2"}, "PD-CH3-017", "Threshold value edited without corresponding policy revision digest update"),
+        ({"predicate": "cov", "threshold_value": 1, "threshold_unit": "ms", "policy_digest": "d1"}, "PD-CH3-017", "Invalid type or empty value for key 'policy_revision'"),
+        ({"predicate": "cov", "threshold_value": 1, "threshold_unit": "ms", "policy_revision": "pr1"}, "PD-CH3-017", "Invalid type or empty value for key 'policy_digest'"),
+        ({"predicate": "cov", "threshold_unit": "ms", "policy_digest": "d1", "policy_revision": "pr1"}, "PD-CH3-017", "Invalid type for numeric key 'threshold_value': expected int/float, got NoneType"),
+        ({"predicate": "cov", "threshold_value": 1, "policy_digest": "d1", "policy_revision": "pr1"}, "PD-CH3-017", "Predicate threshold unit omitted or missing policy digest/revision"),
+        ({"clarification_id": "c1", "authorized_outcome_digest": "sha256:a", "resolver_identity": "human", "is_model_inference": True}, "PD-CH3-018", "Blocking clarification lacks authorized outcome digest or relies on model inference/silence"),
+        ({"clarification_id": "c1", "authorized_outcome_digest": "sha256:a", "resolver_identity": "human", "is_silent": True}, "PD-CH3-018", "Blocking clarification lacks authorized outcome digest or relies on model inference/silence"),
+        ({"clarification_id": "c1", "authorized_outcome_digest": "sha256:a"}, "PD-CH3-018", "Invalid type or empty value for key 'resolver_identity'"),
+        ({"clarification_id": "c1", "resolver_identity": "human"}, "PD-CH3-018", "Invalid type or empty value for key 'authorized_outcome_digest'"),
         ({"spec_anchor_digest": "d1"}, "PD-CH3-020", "Invalid type or empty value for key 'earliest_replay_phase'"),
         ({"affected_evidence_digests": ["e1"]}, "PD-CH3-020", "Invalid type or empty value for key 'spec_anchor_digest'"),
+        ({"spec_anchor_digest": "d1", "affected_evidence_digests": ["e1"], "earliest_replay_phase": "P2", "invalidated_evidence": False}, "PD-CH3-020", "Affected evidence digests not invalidated after anchor change"),
     ]
     for partial, mid, prefix in b4b_only:
         pr = evaluate_b4_b_gate(partial, authority=AUTH)
@@ -1343,17 +1361,38 @@ def test_adapter_qualification_contract_all_paths() -> None:
     b4a_only = [
         ({"tool_call": {"c": 1}}, "PD-F10-001", "Executable-spec tooling invoked without declared F10 adapter record"),
         ({"adapter_record": {"category": cat}}, "PD-F10-001", "Executable-spec tooling invoked without declared F10 adapter record"),
+        ({"tool_call": {"c": 1}, "adapter_record": {"category": cat}}, "PD-F10-001", "Undeclared adapter category:"),
+        ({"adapter": good_adapter, "conformance_report": {"verdict": "FAIL"}}, "PD-F10-002", "Bound conformance_report is missing or UNQUALIFIED"),
         ({"actor": "human"}, "PD-F10-003", "Arguments actor and operation must be non-empty strings"),
         ({"operation": "register"}, "PD-F10-003", "Arguments actor and operation must be non-empty strings"),
+        ({"actor": "human", "operation": "register", "canonical_write_authorized": False}, "PD-F10-003", "Unauthorized write rejected"),
+        ({"actor": "human", "operation": "register", "evidence_adapter_digest": "sha256:0"}, "PD-F10-003", "evidence_adapter_digest must not be zero"),
+        ({"actor": "human", "operation": "register", "current_adapter_digest": "sha256:0"}, "PD-F10-003", "current_adapter_digest must not be zero"),
         ({"authorized_request": {"r": 1}}, "PD-F10-004", "ExecutionGate bypass:"),
         ({"execution_lease": {"l": 1}}, "PD-F10-004", "ExecutionGate bypass:"),
+        ({"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": limits, "execution_timeout": True}, "PD-F10-004", "Adapter execution timed out"),
+        ({"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": limits, "resource_usage": "bad"}, "PD-F10-004", "Invalid resource_usage payload"),
         ({"frozen_required_tests": {}}, "PD-F10-005", "Qualification matrix missing test results payload"),
         ({"additional_product_tests": {}}, "PD-F10-005", "Qualification matrix missing test results payload"),
+        ({"frozen_required_tests": frozen_ok, "additional_product_tests": add_ok, "conformance_report": {"verdict": "FAIL"}}, "PD-F10-005", "Conformance runner report verdict is not QUALIFIED"),
+        ({"is_critical_lane": True, "qualified_independent_verifier": "v2", "primary_verifier": "v1", "primary_result": "PASS", "independent_result": "FAIL"}, "PD-F10-006", "Contradiction between primary verifier"),
+        ({"is_critical_lane": True, "qualified_independent_verifier": "v1", "primary_verifier": "v1", "primary_result": "PASS", "independent_result": "PASS"}, "PD-F10-006", "Independent verifier must be distinct"),
     ]
     for partial, mid, prefix in b4a_only:
         pr = evaluate_b4_a_gate(partial, authority=AUTH)
         assert pr[mid].state == GateState.MISSING
         assert pr[mid].detail.startswith(prefix), (partial, pr[mid].detail)
+    # PD-F10-004: resource_usage default=0 check (kills M0294, M0298) + exact PD-F10-005 frozen_required_tests/additional_product_tests pass
+    assert evaluate_pd_f10_004_execution_gate_enforcement(
+        {"r": 1}, {"l": 1}, {"b": 1}, {"f": 1},
+        resource_limits={"cpu_s": 0.5, "memory_bytes": 1, "tokens": 1, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1},
+        resource_usage={"cpu_s": 0.5},
+        authority=AUTH,
+    ).state == GateState.SATISFIED
+    # PD-F10-003: empty string hex_part after sha256: prefix and non-zero canonical check (kills M0233, M0237)
+    assert evaluate_pd_f10_003_adapter_registration_authority(
+        "human", "register", approval_set=None, authority=AUTH
+    ).detail == "ApprovalSet/ApprovalRecord authorization required; caller boolean alone is insufficient"
     # PD-F10-003: sha256: prefix strip boundary (kills M0209) + evidence_adapter_digest=None / empty / sha256:0000
     assert evaluate_pd_f10_003_adapter_registration_authority(
         "human", "register", evidence_adapter_digest="sha256:0", authority=AUTH

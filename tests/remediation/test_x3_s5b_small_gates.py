@@ -397,6 +397,17 @@ def test_notification_skill_normalization_all_paths() -> None:
     assert out_def["PD-CH7-015"].state == GateState.MISSING
     assert out_def["PD-CH7-015"].detail == "External skill/playbook content not normalized into S-Class-owned checks or creates alternate lifecycle/agent loop"
 
+    # Default False for implies_approval_on_model_message and creates_alternate_lifecycle_or_loop (kills M0050, M0054)
+    out_def_sat = evaluate_b7_b_gate(
+        {
+            "derived_from_gate_projection": True,
+            "normalized_into_sclass_owned_checks": True,
+        },
+        authority=AUTH,
+    )
+    assert out_def_sat["PD-CH7-014"].state == GateState.SATISFIED
+    assert out_def_sat["PD-CH7-015"].state == GateState.SATISFIED
+
     out_imp = evaluate_b7_b_gate(
         {
             "derived_from_gate_projection": True,
@@ -763,6 +774,19 @@ def test_monotonic_invalidation_graph_all_paths() -> None:
     assert g.get_valid_result("A") is None
     assert g.is_stale("A") is True
 
+    # Verify _compute_input_digest exact canonical sha256 with empty parent identity and sorted keys (kills invalidation M0028, M0031, M0033)
+    exp_dig = hashlib.sha256(
+        json.dumps({"identity": "", "node_id": "C", "parents": {"A": "d-a-1", "B": "d-b-1"}}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    assert g._cache["C"].input_digest == exp_dig
+    # Parent with unset identity serializes as ""
+    g_unset = MonotonicInvalidationGraph(["P", "Q"], [("P", "Q")])
+    g_unset.evaluate_incremental(eval_fn)
+    exp_q = hashlib.sha256(
+        json.dumps({"identity": "", "node_id": "Q", "parents": {"P": ""}}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    assert g_unset._cache["Q"].input_digest == exp_q
+
     # CachedGateRecord immutability & stale default (kills M0002, M0001)
     crec = CachedGateRecord(node_id="Z", input_digest="d", output=fresh_out)
     assert crec.stale is False
@@ -797,6 +821,9 @@ def test_f8_step_pack_all_paths() -> None:
     assert truncate_context_items(["a", "b"], {"a": 2, "b": 3}, ["a", "b"], 5) == ("a", "b")
     # Overflow stops at first item exceeding remaining budget
     assert truncate_context_items(["a", "b", "c"], {"a": 2, "b": 4, "c": 1}, ["a", "b", "c"], 5) == ("a",)
+    # Boundary at precedence length 1,000,000: unranked '0_unranked' ties rank 999999 with ranked '999999' (kills f8_step_pack M0008)
+    big_prec = [str(i) for i in range(1_000_000)]
+    assert truncate_context_items(["999999", "0_unranked"], {"999999": 1, "0_unranked": 1}, big_prec, 2) == ("0_unranked", "999999")
 
     # compile_step_pack golden aliases (D-F8-1, D-F8-4) and sha256 fallback
     p1 = compile_step_pack("P5", "TASK-10", "SB-10", ["SK-2", "SK-1"], 4096)
