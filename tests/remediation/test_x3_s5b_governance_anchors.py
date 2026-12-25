@@ -64,6 +64,11 @@ def _assert_gate(res: GateOutput, state: GateState, must_id: str, detail: str) -
 
 
 def test_arch_gov_constants() -> None:
+    from sclass.product.architecture_governance import (
+        PERMITTED_V1_DOMAINS,
+        PERMITTED_V1_HOSTS,
+        PERMITTED_V1_WORK_TYPES,
+    )
     assert PRODUCT_AUTHORITY_TAXONOMY == frozenset({
         "PROCESS_ARTIFACT",
         "DOCUMENTATION",
@@ -71,9 +76,29 @@ def test_arch_gov_constants() -> None:
         "GUIDANCE",
         "IMPLEMENTATION_METADATA",
     })
-    assert "ide" in FORBIDDEN_CONTROL_PLANE_RESPONSIBILITIES
-    assert "agent_loop" in FORBIDDEN_CONTROL_PLANE_RESPONSIBILITIES
-    assert "control_plane" in PERMITTED_CONTROL_PLANE_RESPONSIBILITIES
+    assert FORBIDDEN_CONTROL_PLANE_RESPONSIBILITIES == frozenset({
+        "ide",
+        "model",
+        "agent_loop",
+        "workflow_engine",
+        "replacement_parser",
+        "replacement_indexer",
+        "external_engineering_mechanism",
+    })
+    assert PERMITTED_CONTROL_PLANE_RESPONSIBILITIES == frozenset({
+        "control_plane",
+        "engineering_knowledge",
+        "lifecycle_guidance",
+        "engineering_gates",
+        "authorization",
+        "evidence_admissibility",
+        "assessment",
+        "completion_authority",
+        "release_authority",
+    })
+    assert PERMITTED_V1_WORK_TYPES == frozenset({"FEATURE", "BUG_FIX"})
+    assert PERMITTED_V1_DOMAINS == frozenset({"Backend"})
+    assert PERMITTED_V1_HOSTS == frozenset({"VS Code", "Cursor", "Codex", "Antigravity"})
     assert evaluate_ch1_gate is evaluate_architecture_governance_gate
 
 
@@ -265,6 +290,15 @@ def test_arch_gov_pd_ch1_002_to_007_and_gate() -> None:
         "PD-CH1-004",
         "Concept classification verified",
     )
+    # classifications=None without 'classification' key fails (kills M0167)
+    v4_none = {k: v for k, v in v4.items() if k != "classifications"}
+    v4_none["classifications"] = None
+    _assert_gate(
+        evaluate_pd_ch1_004_concept_classification(v4_none, authority=AUTH),
+        GateState.MISSING,
+        "PD-CH1-004",
+        "Invalid classifications collection",
+    )
     _assert_gate(
         evaluate_pd_ch1_004_concept_classification(dict(v4, classifications=["BOGUS"]), authority=AUTH),
         GateState.MISSING,
@@ -350,12 +384,28 @@ def test_arch_gov_pd_ch1_002_to_007_and_gate() -> None:
         "PD-CH1-006",
         "Namespace 'ns_a' cannot assert authority over 'ns_b'",
     )
-    # Same namespace asserting authority is permitted
+    # Same namespace asserting authority is permitted; only one namespace present also permitted (kills M0250, M0252)
     _assert_gate(
         evaluate_pd_ch1_006_namespace_authority_isolation(
             dict(v6, source_namespace="ns_a", target_namespace="ns_a", asserts_authority_over_target=True),
             authority=AUTH,
         ),
+        GateState.SATISFIED,
+        "PD-CH1-006",
+        "Namespace authority isolation verified",
+    )
+    v6_only_src = {k: v for k, v in v6.items() if k != "target_namespace"}
+    v6_only_src["asserts_authority_over_target"] = True
+    _assert_gate(
+        evaluate_pd_ch1_006_namespace_authority_isolation(v6_only_src, authority=AUTH),
+        GateState.SATISFIED,
+        "PD-CH1-006",
+        "Namespace authority isolation verified",
+    )
+    v6_only_dst = {k: v for k, v in v6.items() if k != "source_namespace"}
+    v6_only_dst["asserts_authority_over_target"] = True
+    _assert_gate(
+        evaluate_pd_ch1_006_namespace_authority_isolation(v6_only_dst, authority=AUTH),
         GateState.SATISFIED,
         "PD-CH1-006",
         "Namespace authority isolation verified",
@@ -497,6 +547,10 @@ def valid_p1() -> dict:
 
 
 def test_adapter_diff_spec_anchors_all_paths() -> None:
+    from sclass.product.adapter_diff_spec_anchors import VALID_THRESHOLD_UNITS
+    assert VALID_THRESHOLD_UNITS == frozenset({
+        "percentage", "ratio", "bool", "count", "bytes", "ms", "seconds", "bp", "fraction"
+    })
     assert REQUIRED_ARTIFACT_FIELDS == frozenset({
         "objective_revision",
         "source_digest",
@@ -580,6 +634,13 @@ def test_adapter_diff_spec_anchors_all_paths() -> None:
             "PD-CH3-015",
             f"Invalid owning_authority value '{bad_own}': must be a valid authority identifier",
         )
+    # Boundary: len == 2 passes (kills M0077 int_inc 2 -> 3)
+    _assert_gate(
+        evaluate_pd_ch3_015_artifact_binding_integrity("r1", "d", "Plan", "ab", authority=AUTH),
+        GateState.SATISFIED,
+        "PD-CH3-015",
+        "Product artifact binds objective revision, source digest, artifact type, and owning authority",
+    )
     _assert_gate(
         evaluate_pd_ch3_015_artifact_binding_integrity("r1", "d", "Plan", "owner", shadows_canonical_object=True, authority=AUTH),
         GateState.MISSING,
@@ -796,6 +857,33 @@ def test_adapter_diff_spec_anchors_all_paths() -> None:
     assert empty["PD-CH3-017"].detail == "Payload missing required key: predicate"
     assert empty["PD-CH3-018"].detail == "Payload missing required key: clarification_id"
     assert empty["PD-CH3-020"].detail == "Payload missing spec change replay keys"
+
+    # Single-key presence checks for evaluate_b4_b_gate (kills all `or -> and` + str_empty key checks)
+    b4b_only = [
+        ({"canonical_semantics_primary": None}, "PD-F10-007", "Canonical semantics evidence omitted or incomplete"),
+        ({"canonical_semantics_secondary": None}, "PD-F10-007", "Canonical semantics evidence omitted or incomplete"),
+        ({"objective_revision": "r1"}, "PD-CH3-015", "Invalid type or empty value for key 'source_digest'"),
+        ({"source_digest": "d1"}, "PD-CH3-015", "Invalid type or empty value for key 'objective_revision'"),
+        ({"spec_path": "p.md"}, "PD-CH3-016", "Invalid type or empty value for key 'symbol_or_heading'"),
+        ({"anchor_digest": "d1"}, "PD-CH3-016", "Invalid type or empty value for key 'spec_path'"),
+        ({"spec_anchor_digest": "d1"}, "PD-CH3-020", "Invalid type or empty value for key 'earliest_replay_phase'"),
+        ({"affected_evidence_digests": ["e1"]}, "PD-CH3-020", "Invalid type or empty value for key 'spec_anchor_digest'"),
+    ]
+    for partial, mid, prefix in b4b_only:
+        pr = evaluate_b4_b_gate(partial, authority=AUTH)
+        assert pr[mid].state == GateState.MISSING
+        assert pr[mid].detail.startswith(prefix), (partial, pr[mid].detail)
+    # Default file_length_lines=1000 boundary (kills M0323)
+    b4b_len_ok = evaluate_b4_b_gate(
+        {"spec_path": "p", "symbol_or_heading": "H", "line_range": (1, 1000), "anchor_digest": "d"},
+        authority=AUTH,
+    )
+    assert b4b_len_ok["PD-CH3-016"].state == GateState.SATISFIED
+    b4b_len_over = evaluate_b4_b_gate(
+        {"spec_path": "p", "symbol_or_heading": "H", "line_range": (1, 1001), "anchor_digest": "d"},
+        authority=AUTH,
+    )
+    assert b4b_len_over["PD-CH3-016"].detail == "Line range (1, 1001) beyond file length or invalid"
 
     # Aggregate satisfied
     full = evaluate_b4_b_gate(
@@ -1250,6 +1338,43 @@ def test_adapter_qualification_contract_all_paths() -> None:
     assert empty["PD-F10-004"].detail == "Payload missing required execution gate keys"
     assert empty["PD-F10-005"].detail == "Payload missing required qualification matrix keys"
     assert empty["PD-F10-006"].detail == "Payload missing required key: is_critical_lane"
+
+    # Single-key presence checks for evaluate_b4_a_gate (kills all `or -> and` + str_empty key checks)
+    b4a_only = [
+        ({"tool_call": {"c": 1}}, "PD-F10-001", "Executable-spec tooling invoked without declared F10 adapter record"),
+        ({"adapter_record": {"category": cat}}, "PD-F10-001", "Executable-spec tooling invoked without declared F10 adapter record"),
+        ({"actor": "human"}, "PD-F10-003", "Arguments actor and operation must be non-empty strings"),
+        ({"operation": "register"}, "PD-F10-003", "Arguments actor and operation must be non-empty strings"),
+        ({"authorized_request": {"r": 1}}, "PD-F10-004", "ExecutionGate bypass:"),
+        ({"execution_lease": {"l": 1}}, "PD-F10-004", "ExecutionGate bypass:"),
+        ({"frozen_required_tests": {}}, "PD-F10-005", "Qualification matrix missing test results payload"),
+        ({"additional_product_tests": {}}, "PD-F10-005", "Qualification matrix missing test results payload"),
+    ]
+    for partial, mid, prefix in b4a_only:
+        pr = evaluate_b4_a_gate(partial, authority=AUTH)
+        assert pr[mid].state == GateState.MISSING
+        assert pr[mid].detail.startswith(prefix), (partial, pr[mid].detail)
+    # PD-F10-003: sha256: prefix strip boundary (kills M0209) + evidence_adapter_digest=None / empty / sha256:0000
+    assert evaluate_pd_f10_003_adapter_registration_authority(
+        "human", "register", evidence_adapter_digest="sha256:0", authority=AUTH
+    ).detail == "evidence_adapter_digest must not be zero or bare '0' placeholder digest"
+    assert evaluate_pd_f10_003_adapter_registration_authority(
+        "human", "register", current_adapter_digest="sha256:0", authority=AUTH
+    ).detail == "current_adapter_digest must not be zero or bare '0' placeholder digest"
+    # PD-F10-004: resource_usage defaults to 0 when keys omitted (kills M0290, M0294, M0298)
+    assert evaluate_pd_f10_004_execution_gate_enforcement(
+        {"r": 1}, {"l": 1}, {"b": 1}, {"f": 1},
+        resource_limits={"cpu_s": 0, "memory_bytes": 0, "tokens": 0, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1},
+        resource_usage={},
+        authority=AUTH,
+    ).state == GateState.MISSING  # zero limits rejected by validate_resource_limits
+    # PD-F10-004: boundary where omitted usage key compared against limit=1
+    assert evaluate_pd_f10_004_execution_gate_enforcement(
+        {"r": 1}, {"l": 1}, {"b": 1}, {"f": 1},
+        resource_limits={"cpu_s": 0.5, "memory_bytes": 1, "tokens": 1, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1},
+        resource_usage={},
+        authority=AUTH,
+    ).state == GateState.SATISFIED
 
     pop = evaluate_b4_a_gate(
         {

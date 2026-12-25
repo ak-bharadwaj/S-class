@@ -251,6 +251,18 @@ def test_pd_ch4_008_and_b4_f_gate_all_paths() -> None:
     assert t_out["PD-CH4-007"].state == GateState.MISSING
     assert t_out["PD-CH4-008"].state == GateState.SATISFIED
 
+    # Aggregate gate default canonical_anchors_present=False (kills M0059)
+    def_out = evaluate_b4_f_gate(
+        {
+            "pinned_guidance_digests": ["sha256:abc"],
+            "step_pack_digest": "sha256:def",
+            "threat_matrix_rows": [base_row],
+        },
+        authority=AUTH,
+    )
+    assert def_out["PD-CH4-007"].state == GateState.MISSING
+    assert def_out["PD-CH4-007"].detail == "Context resume missing canonical anchors, guidance digests, or relies on transcript-only authority"
+
     # Aggregate gate unauthorized
     unauth = evaluate_b4_f_gate(
         {
@@ -371,6 +383,19 @@ def test_notification_skill_normalization_all_paths() -> None:
     out_empty = evaluate_b7_b_gate({}, authority=AUTH)
     assert out_empty["PD-CH7-014"].state == GateState.MISSING
     assert out_empty["PD-CH7-015"].state == GateState.MISSING
+
+    # Default False for derived_from_gate_projection and normalized_into_sclass_owned_checks (kills M0050, M0054)
+    out_def = evaluate_b7_b_gate(
+        {
+            "implies_approval_on_model_message": False,
+            "creates_alternate_lifecycle_or_loop": False,
+        },
+        authority=AUTH,
+    )
+    assert out_def["PD-CH7-014"].state == GateState.MISSING
+    assert out_def["PD-CH7-014"].detail == "Notification is not derived from gate projections or improperly implies approval/closure on model-generated message"
+    assert out_def["PD-CH7-015"].state == GateState.MISSING
+    assert out_def["PD-CH7-015"].detail == "External skill/playbook content not normalized into S-Class-owned checks or creates alternate lifecycle/agent loop"
 
     out_imp = evaluate_b7_b_gate(
         {
@@ -533,11 +558,15 @@ def test_pd_ch10_013_all_paths() -> None:
         "PD-CH10-013",
         "Open issue satisfies complete schema and closure constraints",
     )
-    # OI-008 still OPEN with 0 reviews satisfies
+    # OI-008 still OPEN with 0 reviews satisfies; default oi_008_owner_reviews_count=0 blocks CLOSED (kills M0036)
     res_open = evaluate_pd_ch10_013_open_issue_schema(dict(base_issue, id="OI-008", status="OPEN"), oi_008_owner_reviews_count=0, authority=AUTH)
     assert res_open.state == GateState.SATISFIED
     assert res_open.must_id == "PD-CH10-013"
     assert res_open.detail == "Open issue satisfies complete schema and closure constraints"
+
+    res_def_closed = evaluate_pd_ch10_013_open_issue_schema(dict(base_issue, id="OI-008", status="CLOSED"), authority=AUTH)
+    assert res_def_closed.state == GateState.MISSING
+    assert res_def_closed.detail == "OI-008 cannot be closed without two raw fresh-chat reviews owner-supplied (action_result: BLOCKED)"
 
 
 def test_pd_ch10_007_and_b9_c_gate_all_paths() -> None:
@@ -604,6 +633,29 @@ def test_pd_ch10_007_and_b9_c_gate_all_paths() -> None:
     assert res_empty["PD-CH10-012"].detail == "ad_hoc_source_edit must be explicitly False"
     assert res_empty["PD-CH10-013"].detail == "Open issue record missing entirely"
     assert res_empty["PD-CH10-007"].detail == "unknown_references_present must be explicitly False"
+
+    # Default False values in evaluate_b9_c_gate (kills M0110, M0112, M0114, M0118, M0120)
+    res_defaults = evaluate_b9_c_gate(
+        {
+            "ad_hoc_source_edit": False,
+            "unknown_references_present": False,
+            "issue": dict(payload["issue"], status="CLOSED"),
+        },
+        authority=AUTH,
+    )
+    assert res_defaults["PD-CH10-012"].state == GateState.MISSING
+    assert res_defaults["PD-CH10-012"].detail == "Frozen change attempted without formal erratum path, insufficiency analysis, replay analysis, or ad-hoc source edit detected"
+    assert res_defaults["PD-CH10-013"].state == GateState.MISSING
+    assert res_defaults["PD-CH10-013"].detail == "OI-008 cannot be closed without two raw fresh-chat reviews owner-supplied (action_result: BLOCKED)"
+    assert res_defaults["PD-CH10-007"].state == GateState.MISSING
+    assert res_defaults["PD-CH10-007"].detail == "Registries contain unknown issue/citation/claim reference or missing internal cross-links to master"
+
+    for omit_key in ("formal_erratum_path", "insufficiency_analysis_present", "replay_analysis_present"):
+        p = dict(payload)
+        p.pop(omit_key)
+        r = evaluate_b9_c_gate(p, authority=AUTH)
+        assert r["PD-CH10-012"].state == GateState.MISSING
+        assert r["PD-CH10-012"].detail == "Frozen change attempted without formal erratum path, insufficiency analysis, replay analysis, or ad-hoc source edit detected"
 
 
 # =============================================================================
@@ -711,6 +763,20 @@ def test_monotonic_invalidation_graph_all_paths() -> None:
     assert g.get_valid_result("A") is None
     assert g.is_stale("A") is True
 
+    # CachedGateRecord immutability & stale default (kills M0002, M0001)
+    crec = CachedGateRecord(node_id="Z", input_digest="d", output=fresh_out)
+    assert crec.stale is False
+    with pytest.raises(AttributeError):
+        crec.stale = True  # type: ignore[misc]
+
+    # Phase order default=0 for unknown nodes (kills M0067, M0068)
+    g2 = MonotonicInvalidationGraph(["U", "K"], [("U", "K")], phase_order={"K": 1})
+    assert g2.attempt_later_phase_revalidate("U", "K").detail == "Later phase cannot revalidate stale earlier phase"
+    g3 = MonotonicInvalidationGraph(["U", "K"], [("U", "K")], phase_order={"U": -1})
+    assert g3.attempt_later_phase_revalidate("U", "K").detail == "Later phase cannot revalidate stale earlier phase"
+    g4 = MonotonicInvalidationGraph(["K", "U"], [("K", "U")], phase_order={"K": 1})
+    assert g4.attempt_later_phase_revalidate("K", "U").detail == "stale target"
+
 
 # =============================================================================
 # f8_step_pack
@@ -735,6 +801,9 @@ def test_f8_step_pack_all_paths() -> None:
     # compile_step_pack golden aliases (D-F8-1, D-F8-4) and sha256 fallback
     p1 = compile_step_pack("P5", "TASK-10", "SB-10", ["SK-2", "SK-1"], 4096)
     assert isinstance(p1, StepPack)
+    # Immutability check (kills f8_step_pack M0002)
+    with pytest.raises(AttributeError):
+        p1.phase = "P0"  # type: ignore[misc]
     assert p1.pinned_skills == ("SK-1", "SK-2")
     assert p1.anchors == ("REQ-1", "OBL-1", "VS-1")
     assert p1.compiler_version == "C1"
@@ -862,6 +931,23 @@ def test_f8_step_pack_all_paths() -> None:
         "Golden step-pack mismatch: g1 != g1",
         failures=["MISSING[PD-F8-004]"],
     )
+
+    # Partial context args do not trigger truncation (kills f8_step_pack M0020)
+    p_part1 = compile_step_pack("P5", "T1", "SB-X", ["SK-1"], 100, context_items=["a"])
+    assert p_part1.selected_context_items == ()
+    p_part2 = compile_step_pack("P5", "T1", "SB-X", ["SK-1"], 100, context_items=["a"], item_bytes={"a": 1})
+    assert p_part2.selected_context_items == ()
+    # resume_step_pack uses exact default phase='P5', task_ref='TASK-10' (kills M0055, M0056)
+    a_def, d_def = resume_step_pack("SB-10", ["REQ-1", "OBL-1", "VS-1"])
+    assert a_def == ("REQ-1", "OBL-1", "VS-1") and d_def == "D-F8-1"
+    a_z, d_z = resume_step_pack("SB-99", ["A-1"], pinned_skills=("SK-1",), context_budget_bytes=100)
+    p_exp = compile_step_pack("P5", "TASK-10", "SB-99", ("SK-1",), 100, anchors=["A-1"])
+    assert a_z == ("A-1",) and d_z == p_exp.step_pack_digest
+    # Single-key payloads in evaluate_f8_step_pack (kills M0078, M0095, M0125)
+    assert evaluate_f8_step_pack({"repeat_1_digest": "a"}, caller_authority=AUTH).state == GateState.SATISFIED
+    assert evaluate_f8_step_pack({"selected_items": ["a"]}, caller_authority=AUTH).state == GateState.SATISFIED
+    assert evaluate_f8_step_pack({"anchors": ["a"]}, caller_authority=AUTH).state == GateState.SATISFIED
+    assert evaluate_f8_step_pack({"golden_digest": "a"}, caller_authority=AUTH).state == GateState.SATISFIED
 
     ok = evaluate_f8_step_pack(
         {

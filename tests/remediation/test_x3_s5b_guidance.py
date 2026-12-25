@@ -380,12 +380,14 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
     # Invalid event_head_hash -> INVALID_EVENT_HEAD_HASH
     p_eh = resolve_state_binding_provenance(S.replace(state, event_head_hash=S.Digest(ZERO_DIG)))
     assert p_eh.status == "BLOCKED"
+    assert p_eh.workspace_id == "ws-s5b"
     assert p_eh.reason_code == "INVALID_EVENT_HEAD_HASH"
     assert p_eh.missing_fields == ("event_head_hash",)
 
-    # Empty governing_budget_lineages falls back to work_graph node lineage_id or blocks if absent
+    # Empty governing_budget_lineages falls back to work_graph node lineage_id (covers provenance L57->59)
     p_no_lin = resolve_state_binding_provenance(S.replace(state, governing_budget_lineages=S.FrozenMap.from_items()))
-    assert p_no_lin.status in ("SOURCED", "BLOCKED")
+    assert p_no_lin.status == "SOURCED"
+    assert p_no_lin.workspace_id == "ws-s5b"
 
     # load_state_binding_provenance with bad path (directory) -> STORE_UNAVAILABLE or BLOCKED
     bad_db = tmp_path / "dbdir"
@@ -408,7 +410,26 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
 
 def test_principal_directory_notification_and_ide_fallback() -> None:
     assert CONSEQUENTIAL_ACTION_KINDS == ("approve", "reject", "waive", "escalate")
-    assert set(IDE_FALLBACK_MATRIX_SPEC.keys()) == {"E0", "E1", "E2"}
+    assert IDE_FALLBACK_MATRIX_SPEC == {
+        "E0": {
+            "effective_mode": "ADVISORY_READ_ONLY",
+            "can_intercept_writes": False,
+            "claims_host_prevention": False,
+            "supported_actions": ("next_step", "status", "guidance.read"),
+        },
+        "E1": {
+            "effective_mode": "GUARDED_PATCH_VALIDATION",
+            "can_intercept_writes": False,
+            "claims_host_prevention": False,
+            "supported_actions": ("session_open", "next_step", "patch_validate", "artifact_submit", "failure_report", "developer_question", "status"),
+        },
+        "E2": {
+            "effective_mode": "QUALIFIED_HOST_ENFORCED",
+            "can_intercept_writes": True,
+            "claims_host_prevention": True,
+            "supported_actions": ("session_open", "next_step", "patch_validate", "artifact_submit", "failure_report", "developer_question", "status", "host.write_gate"),
+        },
+    }
 
     # PrincipalDirectory
     with pytest.raises(ValueError, match="principal_id must be non-empty"):
@@ -468,6 +489,7 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
             ("PD-CH7-013", "c2", g_sat),
             ("PD-CH7-011", "c1", g_miss),
             ("PD-CH7-013", "c2", g_sat),  # duplicate key
+            ("PD-CH7-013", "c2", g_miss),  # same check_id, different state must NOT dedup
         ],
         binding_digest=NZ_DIG,
         registry_authority=AUTH,
@@ -476,8 +498,13 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     assert raw is not None and dig == f"sha256:{hashlib.sha256(raw).hexdigest()}"
     doc = json.loads(raw.decode("utf-8"))
     assert doc["schema"] == "sclass/notification-projection/v1"
-    assert doc["dedup_count"] == 2
-    assert [n["check_id"] for n in doc["notifications"]] == ["c1", "c2"]
+    assert doc["binding_digest"] == NZ_DIG
+    assert doc["dedup_count"] == 3
+    assert [(n["check_id"], n["state"], n["must_id"], n["detail"], n["binding_digest"]) for n in doc["notifications"]] == [
+        ("c1", "MISSING", "PD-CH7-011", "missing", NZ_DIG),
+        ("c2", "MISSING", "PD-CH7-013", "missing", NZ_DIG),
+        ("c2", "SATISFIED", "PD-CH7-013", "ok", NZ_DIG),
+    ]
 
     # IDEFallbackMatrix
     unq = IDEFallbackMatrix.resolve(
@@ -508,11 +535,17 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
             IDEHostCapabilityDeclaration("h1", "1.0", tier, host_qualified=True),
             registry_authority=AUTH,
         )
+        assert res.host_id == "h1"
+        assert res.host_version == "1.0"
+        assert res.declared_tier == tier
+        assert res.host_qualified is True
         assert res.verdict.state == GateState.SATISFIED
+        assert res.verdict.must_id == "PD-CH7-011"
         assert res.verification_status == "QUALIFIED_HOST"
         assert res.effective_mode == mode
         assert res.can_intercept_writes is intercept
         assert res.claims_host_prevention is intercept
+        assert res.supported_actions == IDE_FALLBACK_MATRIX_SPEC[tier]["supported_actions"]
 
 
 # =============================================================================
@@ -558,6 +591,43 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert compile_canonical_step_pack(
         phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=""
     ).reason_code == "MISSING_MANDATORY_ANCHOR:spec_anchor_digest"
+    # Verify exact default anchors/fields on CompiledStepPackResult (kills steppack M0025-M0121)
+    assert r_blk.anchors == ()
+    assert r_blk.mandatory_bytes == 0
+    assert r_blk.agent_lane_ignored is False
+    assert r_blk.required_phases == ()
+    assert r_blk.selected_context_items == ()
+    assert r_blk.dropped_context_items == ()
+    # Exact optional_context precedence tie-break and non-truncated marker (kills M0114-M0135)
+    r_opt_fit = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-1",),
+        context_budget_bytes=4096,
+        spec_anchor_digest=NZ_DIG,
+        optional_context_items=[("z", "1"), ("a", "2"), ("p", "3")],
+        optional_precedence=("p",),
+    )
+    assert r_opt_fit.selected_context_items == ("p", "a", "z")
+    assert r_opt_fit.dropped_context_items == ()
+    assert r_opt_fit.truncation_marker == {
+        "dropped_item_ids": [],
+        "kept_item_ids": ["p", "a", "z"],
+        "truncated": False,
+    }
+    # Assert exact canonical JSON keys & lane in compiled bytes
+    parsed_sp = json.loads(r_opt_fit.canonical_bytes.decode("utf-8"))  # type: ignore[union-attr]
+    assert set(parsed_sp.keys()) == {
+        "anchors", "compiler_version", "computed_lane", "optional_context",
+        "phase", "required_phases", "task_ref", "truncation_marker",
+    }
+    assert set(parsed_sp["anchors"].keys()) == {
+        "compiler_version", "task_ref", "objective_revision", "state_binding_digest",
+        "spec_anchor_digest", "requirement_refs", "obligation_refs",
+        "verification_step_refs", "decision_approval_refs", "selected_skill_pack_digests",
+    }
+    assert parsed_sp["optional_context"] == {"p": "3", "a": "2", "z": "1"}
 
     # Mandatory anchor overflow
     r_ovf = compile_canonical_step_pack(
@@ -635,15 +705,72 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a", "b")), registry_authority=AUTH).detail.startswith("RESOURCE_BOUND_EXCEEDED:")
     assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a",)), registry_authority=AUTH).state == GateState.SATISFIED
 
-    # compile_step_pack_for_mcp
+    # compile_step_pack_for_mcp with state=None exercises defaults (kills steppack M0315-M0333)
     mcp_res = compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=state, pinned_skills=("SK-1",))
     assert mcp_res["gate_output"] == "SATISFIED"
     assert mcp_res["canonical_bytes_hex"] is not None
     assert mcp_res["step_pack_digest"].startswith("sha256:")
+    mcp_keys = {
+        "canonical_bytes_hex", "computed_lane", "detail", "gate_output",
+        "mandatory_bytes", "overflowed_anchor", "reason_code",
+        "required_phases", "step_pack_digest",
+    }
+    assert set(mcp_res.keys()) == mcp_keys
+    assert mcp_res["reason_code"] == "OK"
+    assert mcp_res["overflowed_anchor"] is None
+    mcp_none = compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=None, pinned_skills=("SK-1",))
+    assert mcp_none["gate_output"] == "SATISFIED"
+    mcp_doc = json.loads(bytes.fromhex(mcp_none["canonical_bytes_hex"]).decode("utf-8"))
+    assert mcp_doc["anchors"]["requirement_refs"] == ["REQ-1"]
+    assert mcp_doc["anchors"]["obligation_refs"] == ["OBL-1"]
+    assert mcp_doc["anchors"]["verification_step_refs"] == ["pytest"]
+    assert mcp_doc["anchors"]["decision_approval_refs"] == []
+    # Boundary context_budget_bytes=8192 default check (not smaller)
+    assert compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=state, pinned_skills=("SK-1",), context_budget_bytes=8192)["gate_output"] == "SATISFIED"
 
     # producers module bindings & wrappers
-    assert len(BLOCK5_MUST_IDS) == 15
+    assert BLOCK5_MUST_IDS == (
+        "PD-CH7-009",
+        "PD-CH7-012",
+        "PD-CH7-016",
+        "PD-CH2-060",
+        "PD-CH2-063",
+        "PD-CH3-003",
+        "PD-CH3-007",
+        "PD-CH3-009",
+        "PD-CH3-012",
+        "PD-CH3-018",
+        "PD-CH4-007",
+        "PD-CH7-008",
+        "PD-CH7-011",
+        "PD-CH7-013",
+        "PD-CH7-014",
+    )
     assert set(BLOCK5_MUST_PRODUCERS.keys()) == set(BLOCK5_MUST_IDS)
+    expected_bindings = {
+        "PD-CH7-009": ("WI-121", "sclass.mcp.wire.producers", "evaluate_wire_idempotency_must"),
+        "PD-CH7-012": ("WI-121", "sclass.mcp.wire.producers", "evaluate_wire_session_bindings_must"),
+        "PD-CH7-016": ("WI-121", "sclass.mcp.wire.producers", "evaluate_wire_envelope_must"),
+        "PD-CH2-060": ("WI-122", "sclass.guidance.steppack", "project_proportional_ceremony"),
+        "PD-CH2-063": ("WI-122", "sclass.guidance.steppack", "QuestionBatchTracker.submit_batch"),
+        "PD-CH3-003": ("WI-122", "sclass.guidance.steppack", "evaluate_clarification_scope_from_state"),
+        "PD-CH3-007": ("WI-122", "sclass.guidance.steppack", "evaluate_work_type_projection_from_state"),
+        "PD-CH3-009": ("WI-122", "sclass.guidance.steppack", "project_proportional_ceremony"),
+        "PD-CH3-012": ("WI-122", "sclass.guidance.steppack", "QuestionBatchTracker.submit_batch"),
+        "PD-CH3-018": ("WI-122", "sclass.guidance.steppack", "evaluate_clarification_authorized_outcome_from_state"),
+        "PD-CH4-007": ("WI-122", "sclass.guidance.steppack", "resume_canonical_step_pack"),
+        "PD-CH7-008": ("WI-122", "sclass.guidance.steppack", "GuidanceResourceRegistry.register"),
+        "PD-CH7-011": ("WI-123", "sclass.guidance.developer_actions", "IDEFallbackMatrix.resolve"),
+        "PD-CH7-013": ("WI-123", "sclass.guidance.developer_actions", "DeveloperActionService"),
+        "PD-CH7-014": ("WI-123", "sclass.guidance.developer_actions", "NotificationProjector.project"),
+    }
+    for mid, (wi, pmod, pname) in expected_bindings.items():
+        b = BLOCK5_MUST_PRODUCERS[mid]
+        assert b.must_id == mid
+        assert b.wi == wi
+        assert b.producer_module == pmod
+        assert b.producer_name == pname
+        assert callable(b.producer_callable)
 
     assert produce_pd_ch7_009(
         idempotent_replay_bytes_equal=True,
@@ -672,8 +799,14 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert produce_pd_ch2_063(
         question_budget=2, non_blocking_count=1, registry_authority=AUTH
     ).state == GateState.SATISFIED
+    assert produce_pd_ch2_063(
+        question_budget=2, non_blocking_count=3, blocking_question_ids=["BQ-1"], treated_as_complete=True, registry_authority=AUTH
+    ).state == GateState.MISSING
     assert produce_pd_ch3_012(
         question_budget=2, non_blocking_count=1, interruption_budget_attested=False, registry_authority=AUTH
+    ).state == GateState.MISSING
+    assert produce_pd_ch3_012(
+        question_budget=2, non_blocking_count=1, blocking_question_ids=["BQ-1"], interruption_budget_attested=False, registry_authority=AUTH
     ).state == GateState.MISSING
     assert produce_pd_ch3_012(
         question_budget=2, non_blocking_count=1, interruption_budget_attested=True, registry_authority=AUTH

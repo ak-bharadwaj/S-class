@@ -58,10 +58,55 @@ AUTH = QUALIFIED_EVALUATOR_BOUNDARY
 
 
 def test_artifacts_enums_and_freeze_c1_all_types() -> None:
-    assert len(WorkType) == 7
-    assert len(ArtifactClass) == 5
-    assert len(ArtifactType) == 20
-    assert APPENDIX_A_PAYLOAD_SCHEMAS["Plan"] == "urn:sclass:v6.0.2:plan"
+    assert [(e.name, e.value) for e in WorkType] == [
+        ("FEATURE", "FEATURE"),
+        ("BUG_FIX", "BUG_FIX"),
+        ("REFACTOR", "REFACTOR"),
+        ("MIGRATION_UPGRADE", "MIGRATION_UPGRADE"),
+        ("SPIKE_RESEARCH", "SPIKE_RESEARCH"),
+        ("INCIDENT_HOTFIX", "INCIDENT_HOTFIX"),
+        ("MAINTENANCE", "MAINTENANCE"),
+    ]
+    assert [(e.name, e.value) for e in ArtifactClass] == [
+        ("DATA", "data"),
+        ("INTERFACE", "interface"),
+        ("INVARIANT", "invariant"),
+        ("STATE_CONCURRENCY", "state/concurrency"),
+        ("APPLICABLE", "applicable"),
+    ]
+    assert [(e.name, e.value) for e in ArtifactType] == [
+        ("IntakeRecord", "IntakeRecord"),
+        ("EngineeringProfile", "EngineeringProfile"),
+        ("QuestionBatch", "QuestionBatch"),
+        ("DiscoveryRecord", "DiscoveryRecord"),
+        ("AssumptionRecord", "AssumptionRecord"),
+        ("ChangeSurfaceAnalysis", "ChangeSurfaceAnalysis"),
+        ("RequirementSet", "RequirementSet"),
+        ("ClarificationRecord", "ClarificationRecord"),
+        ("OutOfScopeRecord", "OutOfScopeRecord"),
+        ("DomainModel", "DomainModel"),
+        ("ArchitectureRecord", "ArchitectureRecord"),
+        ("Plan", "Plan"),
+        ("WorkGraphRecord", "WorkGraphRecord"),
+        ("TestDesignRecord", "TestDesignRecord"),
+        ("ImplementationRecord", "ImplementationRecord"),
+        ("VerificationEvidenceSet", "VerificationEvidenceSet"),
+        ("RepairRecord", "RepairRecord"),
+        ("ReviewRecord", "ReviewRecord"),
+        ("ReleaseRecord", "ReleaseRecord"),
+        ("ContinuationRecord", "ContinuationRecord"),
+    ]
+    assert APPENDIX_A_PAYLOAD_SCHEMAS == {
+        "ChangeSurfaceAnalysis": "urn:sclass:v6.0.2:change-surface-analysis",
+        "ClarificationRecord": "urn:sclass:v6.0.2:clarification-record",
+        "DomainModel": "urn:sclass:v6.0.2:domain-model",
+        "ArchitectureRecord": "urn:sclass:v6.0.2:architecture-record",
+        "Plan": "urn:sclass:v6.0.2:plan",
+        "TestDesignRecord": "urn:sclass:v6.0.2:test-design-record",
+        "ImplementationRecord": "urn:sclass:v6.0.2:implementation-record",
+        "VerificationEvidenceSet": "urn:sclass:v6.0.2:verification-evidence-set",
+        "ReviewRecord": "urn:sclass:v6.0.2:review-record",
+    }
 
     # freeze_to_c1_compatible handles every branch (None, bool, int, float->TypeError, str NFC, bytes, list/tuple, set/frozenset, Mapping, fallback)
     assert freeze_to_c1_compatible(None) is None
@@ -169,7 +214,13 @@ def test_artifacts_schema_registry_and_common_phase_artifact(tmp_path: pathlib.P
         "additionalProperties": False,
     }
     (good_dir / "custom.json").write_text(json.dumps(schema_obj), encoding="utf-8")
+    # Also load a schema with neither $id nor title (kills artifacts M0116, M0122)
+    (good_dir / "bare.json").write_text(
+        json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "string"}),
+        encoding="utf-8",
+    )
     creg = SchemaRegistry(schemas_dir=good_dir)
+    assert creg.get_schema("bare.json") is not None
     assert creg.get_schema("urn:test:custom") == schema_obj
     assert creg.get_schema("CustomTitle") == schema_obj
     assert creg.get_schema("custom.json") == schema_obj
@@ -316,6 +367,25 @@ def test_artifacts_evaluate_f1_representation_all_paths_incl_m0369() -> None:
         assert evaluate_f1_representation(auth_base, structural_diff_procedure=lambda c, p, v=non_bool: v) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     # Removed proposed counts as diff
     assert evaluate_f1_representation({"confirmed": {"predicate": "x > 0"}}) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+    # Single has_spec keys individually satisfy has_spec (kills artifacts M0250-M0277)
+    for k, v in [
+        ("confirmed", {"predicate": "x > 0"}),
+        ("proposed", {"predicate": "x > 0"}),
+        ("confirmed_structured", {"predicate": "x > 0"}),
+        ("proposed_structured", {"predicate": "x > 0"}),
+        ("structured_spec_digest", "sha256:a"),
+        ("spec_form", "predicate"),
+        ("positive", {"x": 1}),
+        ("negative", {"x": 2}),
+        ("agent_result", "FAIL"),
+    ]:
+        out_k = evaluate_f1_representation({k: v})
+        assert out_k.must_id != "PD-F1-003" or k == "agent_result"
+    # _detect_predicate_weakening only one side matches LESS_OR_EQUAL (kills M0525)
+    assert evaluate_f1_representation(
+        {"confirmed": {"predicate": "x LESS_OR_EQUAL 5"}, "proposed": {"predicate": "x > 0"}},
+        structural_diff_procedure=lambda c, p: False,
+    ) == GateOutput(GateState.SATISFIED)
 
 
 # =============================================================================
@@ -606,6 +676,49 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         resolver=resolver,
         freshness_predicate=always_fresh,
     ).state == GateState.SATISFIED
+
+    # Exact error details for traceability anti-gaming and coverage checks
+    assert evaluate_f6_traceability({}, resolver=resolver, freshness_predicate=always_fresh).detail == "Traceability spec must be a non-empty mapping"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "AC-1", "destination": "AC-2"}]},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Link LinkType.REQUIREMENT_TO_ACCEPTANCE source 'AC-1' kind NodeKind.ACCEPTANCE_CRITERION != expected NodeKind.REQUIREMENT"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "VS-1"}]},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Link LinkType.REQUIREMENT_TO_ACCEPTANCE destination 'VS-1' kind NodeKind.VERIFICATION_STEP != expected NodeKind.ACCEPTANCE_CRITERION"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "missing_link": {"type": "TEST_TO_EVIDENCE"}},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Agent-asserted coverage rejected: missing required link of type TEST_TO_EVIDENCE"
+    assert evaluate_f6_traceability(
+        {"nodes": ["REQ-1", "AC-1"], "links": _full_chain_links()[:1], "agent_claimed_coverage_percent": 100},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Agent-asserted coverage rejected: missing required link of type ACCEPTANCE_TO_VERIFICATION"
+    assert evaluate_f6_traceability(
+        {"nodes": nodes_no_obl, "links": _full_chain_links(), "obligations": ["OBL-1", "OBL-2"], "agent_claimed_coverage_percent": 100},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Agent claimed 100% coverage, but computed coverage is only 50.0%"
+    assert evaluate_f6_traceability(
+        {"nodes": nodes_no_obl, "links": _full_chain_links(), "obligations": ["OBL-1", "OBL-2"]},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Realized coverage incomplete: 1/2 obligations covered"
+    assert evaluate_f6_traceability(
+        {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1"], "links": _full_chain_links()[:3], "mode": "realized"},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Realized coverage requires at least one target obligation"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "source_fresh": False, "source_digest": "s9"},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Trace link source 's9' is stale under freshness predicate"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "destination_fresh": False, "destination_digest": "d9"},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Trace link destination 'd9' is stale under freshness predicate"
+
+    # Non-str key in InMemorySourceRefResolver must still return None (kills traceability M0014, M0016)
+    int_res = InMemorySourceRefResolver({123: "should-not-resolve"})  # type: ignore[dict-item]
+    assert int_res.resolve(123) is None  # type: ignore[arg-type]
 
     # Node dict entries in spec["nodes"]
     assert evaluate_f6_traceability(
