@@ -534,12 +534,10 @@ def test_pd_ch10_013_all_paths() -> None:
         "Open issue satisfies complete schema and closure constraints",
     )
     # OI-008 still OPEN with 0 reviews satisfies
-    _assert_gate(
-        evaluate_pd_ch10_013_open_issue_schema(dict(base_issue, id="OI-008", status="OPEN"), oi_008_owner_reviews_count=0, authority=AUTH),
-        GateState.SATISFIED,
-        "PD-CH10-013",
-        "Open issue satisfies complete schema and closure constraints",
-    )
+    res_open = evaluate_pd_ch10_013_open_issue_schema(dict(base_issue, id="OI-008", status="OPEN"), oi_008_owner_reviews_count=0, authority=AUTH)
+    assert res_open.state == GateState.SATISFIED
+    assert res_open.must_id == "PD-CH10-013"
+    assert res_open.detail == "Open issue satisfies complete schema and closure constraints"
 
 
 def test_pd_ch10_007_and_b9_c_gate_all_paths() -> None:

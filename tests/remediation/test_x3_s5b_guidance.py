@@ -576,14 +576,14 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
         pinned_skills=("SK-2", "SK-1"),
         context_budget_bytes=4096,
         spec_anchor_digest=NZ_DIG,
-        optional_context_items=[("opt-low", "x" * 5000), ("opt-high", "ok")],
-        optional_precedence=("opt-high", "opt-low"),
+        optional_context_items=[("opt-low", "x" * 5000), ("opt-high", "ok"), ("opt-third", "also-dropped")],
+        optional_precedence=("opt-high", "opt-low", "opt-third"),
     )
     assert r_full.gate_output == "SATISFIED"
     assert r_full.selected_context_items == ("opt-high",)
-    assert r_full.dropped_context_items == ("opt-low",)
+    assert r_full.dropped_context_items == ("opt-low", "opt-third")
     assert r_full.truncation_marker == {
-        "dropped_item_ids": ["opt-low"],
+        "dropped_item_ids": ["opt-low", "opt-third"],
         "kept_item_ids": ["opt-high"],
         "truncated": True,
     }

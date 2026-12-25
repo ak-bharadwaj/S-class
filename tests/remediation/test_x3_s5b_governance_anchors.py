@@ -145,12 +145,10 @@ def test_arch_gov_pd_ch1_001_incl_m0054() -> None:
         "PD-CH1-001",
         "Control plane thesis verified",
     )
-    _assert_gate(
-        evaluate_pd_ch1_001_control_plane_thesis(valid, authority=AUTH),
-        GateState.SATISFIED,
-        "PD-CH1-001",
-        "Control plane thesis verified",
-    )
+    res_ok = evaluate_pd_ch1_001_control_plane_thesis(valid, authority=AUTH)
+    assert res_ok.state == GateState.SATISFIED
+    assert res_ok.must_id == "PD-CH1-001"
+    assert res_ok.detail == "Control plane thesis verified"
 
 
 def test_arch_gov_pd_ch1_002_to_007_and_gate() -> None:
