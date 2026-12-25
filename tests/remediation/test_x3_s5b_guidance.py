@@ -900,11 +900,15 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a",)), registry_authority=AUTH).state == GateState.SATISFIED
     assert "r1" in greg._resources
 
-    # compile_step_pack_for_mcp with state=None exercises defaults (kills steppack M0315-M0333)
+    # compile_step_pack_for_mcp with state=None and empty-requirements state exercises defaults (kills steppack M0315-M0333)
     mcp_res = compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=state, pinned_skills=("SK-1",))
     assert mcp_res["gate_output"] == "SATISFIED"
     assert mcp_res["canonical_bytes_hex"] is not None
     assert mcp_res["step_pack_digest"].startswith("sha256:")
+    mcp_res_doc = json.loads(bytes.fromhex(mcp_res["canonical_bytes_hex"]).decode("utf-8"))
+    assert mcp_res_doc["anchors"]["requirement_refs"] == ["REQ-1"]
+    assert mcp_res_doc["anchors"]["obligation_refs"] == []
+    assert mcp_res_doc["anchors"]["decision_approval_refs"] == []
     mcp_keys = {
         "canonical_bytes_hex", "computed_lane", "detail", "gate_output",
         "mandatory_bytes", "overflowed_anchor", "reason_code",

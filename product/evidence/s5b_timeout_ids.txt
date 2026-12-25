@@ -1,2 +1,3 @@
-src_sclass_product_architecture_governance-M0065
-src_sclass_product_artifacts-M0144
+src_sclass_product_artifacts-M0052
+src_sclass_product_artifacts-M0053
+src_sclass_product_artifacts-M0064
