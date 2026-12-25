@@ -568,6 +568,24 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         freshness_predicate=always_fresh,
     )
     assert ok_bad_mode.state == GateState.SATISFIED
+    # Invalid / empty / wrong-case mode with NO obligations must fall back to realized -> MISSING[PD-F6-006] (kills M0204, M0208)
+    for spec_mode, arg_mode in (
+        ("bogus", "realized"),
+        ("", "bogus"),
+        ("", ""),
+        ("PLANNED ", "realized"),
+        ("REALIZED", "planned"),
+        ("invalid", "planned"),
+    ):
+        r_bm = evaluate_f6_traceability(
+            {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1"], "links": _full_chain_links()[:3], "mode": spec_mode},
+            resolver=resolver,
+            freshness_predicate=always_fresh,
+            mode=arg_mode,
+        )
+        assert r_bm.state == GateState.MISSING, (spec_mode, arg_mode, r_bm)
+        assert r_bm.must_id == "PD-F6-006", (spec_mode, arg_mode, r_bm)
+        assert r_bm.detail == "Realized coverage requires at least one target obligation"
 
     # Unresolved source_ref & source_refs_resolve=False
     r_unres = evaluate_f6_traceability(
@@ -830,6 +848,20 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         {"nodes": nodes_no_obl, "links": _full_chain_links(), "obligations": ["OBL-1", "OBL-2"], "agent_claimed_coverage_percent": 100},
         resolver=resolver, freshness_predicate=always_fresh,
     ).detail == "Agent claimed 100% coverage, but computed coverage is only 50.0%"
+    # 1/3 coverage catches :.1f -> : format-spec mutant (M0434): 33.3% vs 33.33333333333333%
+    assert evaluate_f6_traceability(
+        {"nodes": nodes_no_obl, "links": _full_chain_links(), "obligations": ["OBL-1", "OBL-2", "OBL-3"], "agent_claimed_coverage_percent": 100},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Agent claimed 100% coverage, but computed coverage is only 33.3%"
+    # Explicit source_fresh=True / destination_fresh=True with matching endpoint digests (kills L575/L577 M0320,M0321,M0323,M0332,M0333,M0335)
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "source_fresh": True, "source_digest": "REQ-1"},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).state == GateState.SATISFIED
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "destination_fresh": True, "destination_digest": "OBL-1"},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).state == GateState.SATISFIED
     assert evaluate_f6_traceability(
         {"nodes": nodes_no_obl, "links": _full_chain_links(), "obligations": ["OBL-1", "OBL-2"]},
         resolver=resolver, freshness_predicate=always_fresh,

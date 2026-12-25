@@ -13,6 +13,7 @@ import hashlib
 import json
 import pathlib
 import sys
+from typing import Any
 
 import pytest
 
@@ -320,6 +321,180 @@ def test_wire_producers_all_paths() -> None:
     ).state == GateState.SATISFIED
 
 
+def test_wire_producers_second_layer_guards_direct(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stub central evaluate() to return SATISFIED so every second-layer guard in wire_producers.py is killed directly."""
+    import sclass.guidance.wire_producers as wp
+
+    monkeypatch.setattr(
+        wp,
+        "evaluate",
+        lambda *a, **kw: GateOutput(state=GateState.SATISFIED, must_id="PD-CH7-012", detail="stub"),
+    )
+    good = {
+        "task_id": "T-1",
+        "target_snapshot": NZ_DIG,
+        "canonical_revision": "rev-1",
+        "pinned_skill_digests": [NZ_DIG],
+        "pinned_pack_digests": [NZ_DIG_2],
+    }
+    # Baseline valid passes through to stubbed SATISFIED
+    assert wp.evaluate_wire_session_bindings_must(
+        session_bindings=good, transport_claims_canonical_authority=False, registry_authority=AUTH
+    ).state == GateState.SATISFIED
+
+    # Valid non-digest snapshot (incl. surrounding whitespace) passes through
+    for snap in ("snap-v1", "  snap-v1  "):
+        assert wp.evaluate_wire_session_bindings_must(
+            session_bindings=dict(good, target_snapshot=snap),
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        ).state == GateState.SATISFIED
+
+    # Required string bindings: missing, None, wrong types (incl. bool/int/subclass), empty, whitespace
+    for fld in ("task_id", "target_snapshot", "canonical_revision"):
+        for bad_val in (None, 123, True, False, [], "", "   "):
+            sb = dict(good, **{fld: bad_val})
+            res = wp.evaluate_wire_session_bindings_must(
+                session_bindings=sb, transport_claims_canonical_authority=False, registry_authority=AUTH
+            )
+            assert res.state == GateState.MISSING
+            assert res.must_id == "PD-CH7-012"
+            assert res.detail == f"Session identity missing required string binding: {fld}"
+        sb_miss = {k: v for k, v in good.items() if k != fld}
+        res_m = wp.evaluate_wire_session_bindings_must(
+            session_bindings=sb_miss, transport_claims_canonical_authority=False, registry_authority=AUTH
+        )
+        assert res_m.state == GateState.MISSING
+        assert res_m.must_id == "PD-CH7-012"
+        assert res_m.detail == f"Session identity missing required string binding: {fld}"
+
+    # target_snapshot: zero digest, bare 64-hex zero, uppercase prefix/hex, malformed sha256:
+    for bad_snap in (
+        ZERO_DIG,
+        "0" * 64,
+        "sha256:" + "A" * 64,
+        "SHA256:" + "a" * 64,
+        "A" * 64,
+        "sha256:bad",
+        f"  {NZ_DIG}  ",
+        f"  {ZERO_DIG}  ",
+        "  sha256:bad  ",
+        "  " + "A" * 64 + "  ",
+        "  SHA256:" + "a" * 64 + "  ",
+    ):
+        res = wp.evaluate_wire_session_bindings_must(
+            session_bindings=dict(good, target_snapshot=bad_snap),
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res.state == GateState.MISSING, bad_snap
+        assert res.must_id == "PD-CH7-012"
+        assert res.detail == "Session identity target_snapshot must not be a zero or malformed digest"
+
+    # pinned_skill_digests / pinned_pack_digests: missing, None, wrong types, empty collections, invalid elements
+    for fld in ("pinned_skill_digests", "pinned_pack_digests"):
+        sb_miss = {k: v for k, v in good.items() if k != fld}
+        for sb in (sb_miss, dict(good, **{fld: None})):
+            res = wp.evaluate_wire_session_bindings_must(
+                session_bindings=sb, transport_claims_canonical_authority=False, registry_authority=AUTH
+            )
+            assert res.state == GateState.MISSING
+            assert res.must_id == "PD-CH7-012"
+            assert res.detail == f"Session identity missing required binding: {fld}"
+
+        for bad_col in ("not-a-col", 123, {"a": NZ_DIG}, [], (), set(), frozenset()):
+            res = wp.evaluate_wire_session_bindings_must(
+                session_bindings=dict(good, **{fld: bad_col}),
+                transport_claims_canonical_authority=False,
+                registry_authority=AUTH,
+            )
+            assert res.state == GateState.MISSING, (fld, bad_col)
+            assert res.must_id == "PD-CH7-012"
+            assert res.detail == f"Session identity {fld} must be a non-empty digest collection"
+
+        # Invalid digest at index 0 and index 1
+        for bad_items, exp_idx in (
+            ([ZERO_DIG, NZ_DIG], 0),
+            ([NZ_DIG, ZERO_DIG], 1),
+            ([NZ_DIG, "sha256:" + "A" * 64], 1),
+            ([NZ_DIG, "not-a-digest"], 1),
+        ):
+            res = wp.evaluate_wire_session_bindings_must(
+                session_bindings=dict(good, **{fld: bad_items}),
+                transport_claims_canonical_authority=False,
+                registry_authority=AUTH,
+            )
+            assert res.state == GateState.MISSING, (fld, bad_items)
+            assert res.must_id == "PD-CH7-012"
+            assert res.detail == f"Session identity {fld}[{exp_idx}] must be a non-zero lowercase canonical sha256 digest"
+
+        # Valid list, tuple, set, frozenset
+        for ok_col in ([NZ_DIG, NZ_DIG_2], (NZ_DIG,), {NZ_DIG, NZ_DIG_2}, frozenset({NZ_DIG})):
+            res = wp.evaluate_wire_session_bindings_must(
+                session_bindings=dict(good, **{fld: ok_col}),
+                transport_claims_canonical_authority=False,
+                registry_authority=AUTH,
+            )
+            assert res.state == GateState.SATISFIED, (fld, ok_col)
+
+        # Unsorted set vs sorted list order check (kills set sorting ternary mutant)
+        res_set = wp.evaluate_wire_session_bindings_must(
+            session_bindings=dict(good, **{fld: {"zzz-bad", "aaa-bad"}}),
+            transport_claims_canonical_authority=False,
+            registry_authority=AUTH,
+        )
+        assert res_set.state == GateState.MISSING
+        assert res_set.detail == f"Session identity {fld}[0] must be a non-zero lowercase canonical sha256 digest"
+
+    # Also cover unsorted list (first element 'zzz-bad' sorts AFTER 'sha256:...' — kills iter_seq sorting mutant)
+    res_list = wp.evaluate_wire_session_bindings_must(
+        session_bindings=dict(good, pinned_skill_digests=["zzz-bad", NZ_DIG]),
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    )
+    assert res_list.detail == "Session identity pinned_skill_digests[0] must be a non-zero lowercase canonical sha256 digest"
+    res_list2 = wp.evaluate_wire_session_bindings_must(
+        session_bindings=dict(good, pinned_skill_digests=[NZ_DIG, "zzz-bad"]),
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    )
+    assert res_list2.detail == "Session identity pinned_skill_digests[1] must be a non-zero lowercase canonical sha256 digest"
+
+    # None session_bindings is normalized to {} by L70 -> missing task_id
+    res_none = wp.evaluate_wire_session_bindings_must(
+        session_bindings=None,
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    )
+    assert res_none.state == GateState.MISSING
+    assert res_none.detail == "Session identity missing required string binding: task_id"
+
+    # Check non-zero lowercase canonical digest check inside wire_producers: uppercase prefix rejected
+    res_upper = wp.evaluate_wire_session_bindings_must(
+        session_bindings=dict(good, pinned_pack_digests=[NZ_DIG.upper()]),
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    )
+    assert res_upper.detail == "Session identity pinned_pack_digests[0] must be a non-zero lowercase canonical sha256 digest"
+
+    # Non-Mapping object with .get() and __getitem__ exercises L106 isinstance(bindings_payload, Mapping) False branch
+    class _HasGet:
+        def get(self, k: str) -> Any:
+            return good.get(k)
+
+        def __getitem__(self, k: str) -> Any:
+            return good[k]
+
+    res_hg = wp.evaluate_wire_session_bindings_must(
+        session_bindings=_HasGet(),  # type: ignore[arg-type]
+        transport_claims_canonical_authority=False,
+        registry_authority=AUTH,
+    )
+    assert res_hg.state == GateState.MISSING
+    assert res_hg.detail == "Session identity missing required binding: pinned_skill_digests"
+
+
+
 # =============================================================================
 # provenance
 # =============================================================================
@@ -444,6 +619,33 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
     fresh_db = tmp_path / "fresh.db"
     p_fresh = load_state_binding_provenance(str(fresh_db), "ws-empty")
     assert p_fresh.status == "BLOCKED"
+
+    # Non-mapping governing_budget_lineages must not AttributeError (kills provenance M0012, M0014)
+    for bad_lin in (None, "bad"):
+        p_bl = resolve_state_binding_provenance(S.replace(state, governing_budget_lineages=bad_lin))  # type: ignore[arg-type]
+        assert p_bl.status == "SOURCED"
+        assert p_bl.workspace_id == "ws-s5b"
+
+
+def test_provenance_zero_digest_post_check_direct(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> None:
+    """Stub is_nonzero_canonical_digest to kill provenance L142-L148 (M0147, M0149-M0153)."""
+    import sclass.guidance.provenance as pv_mod
+
+    state, _lin = _make_canonical_state(tmp_path)
+    calls = [0]
+
+    def _stub_nz(_v: Any) -> bool:
+        calls[0] += 1
+        return calls[0] == 1  # pass event_head_hash check, fail L142 post-check
+
+    monkeypatch.setattr(pv_mod, "is_nonzero_canonical_digest", _stub_nz)
+    p = pv_mod.resolve_state_binding_provenance(state)
+    assert p.status == "BLOCKED"
+    assert p.workspace_id == "ws-s5b"
+    assert p.reason_code == "ZERO_OR_INVALID_CANONICAL_DIGEST"
+    assert p.missing_fields == ("target_snapshot_digest",)
+    assert p.detail == "Canonical StateBinding field 'target_snapshot_digest' failed non-zero digest check"
+    assert p.binding is None
 
 
 # =============================================================================
@@ -1204,5 +1406,55 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert out_rep.reason_code == "REPLAY_MISMATCH"
         assert out_rep.detail == "Action 'escalate' committed via ControlPlane (IDEMPOTENT_REPLAY) and verified from genesis"
         assert out_rep.pd_ch7_013 is not None and out_rep.pd_ch7_013.state == GateState.MISSING
+
+        # Fake store controlling pre/post sequence, verify_chain, and replay (kills developer_actions M0196, M0205, M0207, M0213)
+        def _run_fake_seq(pre_seq: int, post_seq: int, chain_status: S.ChainStatus, disp: RuntimeDisposition) -> Any:
+            calls = [0]
+
+            class _FakeStore:
+                def _load_canonical_state(self, ws: str) -> Any:
+                    calls[0] += 1
+                    return S.replace(store._load_canonical_state(ws), event_sequence=pre_seq if calls[0] == 1 else post_seq)
+
+                def verify_chain(self, ws: str, start: int, end: int) -> S.ChainStatus:
+                    return chain_status
+
+                def replay(self, ws: str) -> Any:
+                    return S.replace(store._load_canonical_state(ws), event_sequence=post_seq)
+
+            class _FakeCP:
+                store = _FakeStore()
+
+                def submit(self, _cmd_arg: S.Command) -> _types.SimpleNamespace:
+                    return _types.SimpleNamespace(disposition=disp, detail="ok")
+
+            return DeveloperActionService(_FakeCP(), pdir).escalate(  # type: ignore[arg-type]
+                principal_id="alice",
+                command=_cmd(S.EventType.DECISION_CREATED, human, {}),
+                registry_authority=AUTH,
+            )
+
+        # Kills M0196 (and -> or): broken chain with post_seq >= 1 must fail replay_ok
+        o_m196 = _run_fake_seq(0, 1, S.ChainStatus.BROKEN_HASH, RuntimeDisposition.APPLIED)
+        assert o_m196.authorized is False and o_m196.replay_verified is False and o_m196.reason_code == "REPLAY_MISMATCH"
+        # Kills M0205 (>= -> <=): APPLIED without advancing sequence must fail replay_ok
+        o_m205 = _run_fake_seq(1, 1, S.ChainStatus.VALID, RuntimeDisposition.APPLIED)
+        assert o_m205.authorized is False and o_m205.replay_verified is False and o_m205.reason_code == "REPLAY_MISMATCH"
+        # Kills M0207 (0 -> 1) and M0213 ('OK' -> ''): IDEMPOTENT_REPLAY keeping sequence passes
+        o_m207 = _run_fake_seq(1, 1, S.ChainStatus.VALID, RuntimeDisposition.IDEMPOTENT_REPLAY)
+        assert o_m207.authorized is True and o_m207.replay_verified is True and o_m207.reason_code == "OK"
+        # Kills M0213 ('OK' -> ''): APPLIED advancing sequence passes with reason_code == 'OK'
+        o_m213 = _run_fake_seq(0, 1, S.ChainStatus.VALID, RuntimeDisposition.APPLIED)
+        assert o_m213.authorized is True and o_m213.replay_verified is True and o_m213.reason_code == "OK"
+
+        # steppack M0324: compile_step_pack_for_mcp with non-object state='bad' must not AttributeError
+        from sclass.guidance.provenance import resolve_state_binding_provenance
+        from sclass.guidance.steppack import compile_step_pack_for_mcp
+        st_mcp, _ = _make_canonical_state(tmp_path)
+        prov_mcp = resolve_state_binding_provenance(st_mcp)
+        res_mcp_bad = compile_step_pack_for_mcp(
+            phase="P5", task_ref="T1", provenance=prov_mcp, state="bad", pinned_skills=("SK-1",)  # type: ignore[arg-type]
+        )
+        assert isinstance(res_mcp_bad, dict) and res_mcp_bad["computed_lane"] is not None
     finally:
         store.close()

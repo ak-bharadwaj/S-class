@@ -2224,27 +2224,33 @@ def _cases_s5b_arch_gov() -> list[tuple[str, Callable[[types.ModuleType, pathlib
         "component_role": "control_plane", "responsibilities": ["engineering_gates"],
         "owns_ide_semantics": False, "owns_model_semantics": False, "owns_worker_semantics": False,
     }
-    for role in (None, "", "  ", "none", "NONE", "control_plane", "ide", "MODEL", "agent_loop", 123, ["ide"], {}):
+    for role in (None, "", "  ", "none", "NONE", "control_plane", "CONTROL_PLANE", " control_plane ", "ide", "IDE", "MODEL", "agent_loop", "AGENT_LOOP", "bogus", 0, 1, True, False, 123, ["ide"], {}, set()):
         ev = dict(base)
         if role is None:
             ev.pop("component_role", None)
         else:
             ev["component_role"] = role
         cases.append((f"p1_role_{role!r}", lambda m, _d, e=ev: m.evaluate_pd_ch1_001_control_plane_thesis(e, authority=auth)))
-    for resp in (None, [], (), set(), "ide", ["ide"], ["control_plane"], ["workflow_engine"], ["engineering_gates"]):
+    for resp in (None, "", [], (), set(), frozenset(), {}, 0, 123, True, "ide", ["ide"], ["IDE"], [" ide "], ["control_plane"], ["workflow_engine"], ["engineering_gates"], ["worker_loop", "agent_loop"], {"worker_loop", "agent_loop"}, frozenset({"agent_loop"}), ["bogus"], ["engineering_gates", "ide"], [123]):
         cases.append((f"p1_resp_{resp!r}", lambda m, _d, r=resp: m.evaluate_pd_ch1_001_control_plane_thesis(dict(base, responsibilities=r), authority=auth)))
     for k in ("owns_ide_semantics", "owns_model_semantics", "owns_worker_semantics"):
-        for v in (True, False, None, 0, "false"):
+        for v in (True, False, None, 0, 1, "", "false", "TRUE", [], {}):
             cases.append((f"p1_{k}_{v!r}", lambda m, _d, k=k, v=v: m.evaluate_pd_ch1_001_control_plane_thesis(dict(base, **{k: v}), authority=auth)))
-    for bad_iso in (None, True, False, 0, 1, "yes", [], {}):
+    for bad_iso in (None, True, False, 0, 1, "", "yes", "FALSE", [], {}, set()):
         cases.append((f"p6_iso_{bad_iso!r}", lambda m, _d, v=bad_iso: m.evaluate_pd_ch1_006_namespace_authority_isolation(
             {"defines_cross_namespace_authority": False, "isolation_enforced": v}, authority=auth)))
+    for bad_def in (None, True, False, 0, 1, "false", ""):
+        cases.append((f"p6_def_{bad_def!r}", lambda m, _d, v=bad_def: m.evaluate_pd_ch1_006_namespace_authority_isolation(
+            {"defines_cross_namespace_authority": v, "isolation_enforced": True}, authority=auth)))
     cases.append(("p1_noauth", lambda m, _d: m.evaluate_pd_ch1_001_control_plane_thesis(base)))
     cases.append(("p1_none", lambda m, _d: m.evaluate_pd_ch1_001_control_plane_thesis(None, authority=auth)))
+    cases.append(("p1_empty", lambda m, _d: m.evaluate_pd_ch1_001_control_plane_thesis({}, authority=auth)))
+    cases.append(("p1_str", lambda m, _d: m.evaluate_pd_ch1_001_control_plane_thesis("bogus", authority=auth)))
     cases.append(("p1_gate_empty", lambda m, _d: m.evaluate_architecture_governance_gate([], authority=auth)))
     cases.append(("p1_alt_role", lambda m, _d: m.evaluate_pd_ch1_001_control_plane_thesis({"role": "ide", "responsibilities": ["control_plane"], "owns_ide_semantics": False, "owns_model_semantics": False, "owns_worker_semantics": False}, authority=auth)))
     cases.append(("p1_alt_role_none", lambda m, _d: m.evaluate_pd_ch1_001_control_plane_thesis({"role": None, "responsibilities": ["control_plane"], "owns_ide_semantics": False, "owns_model_semantics": False, "owns_worker_semantics": False}, authority=auth)))
-    for wt in ("FEATURE", "BUG_FIX", "REFACTOR", None, ""):
+    cases.append(("p1_alt_role_blank", lambda m, _d: m.evaluate_pd_ch1_001_control_plane_thesis({"role": "  ", "responsibilities": ["engineering_gates"], "owns_ide_semantics": False, "owns_model_semantics": False, "owns_worker_semantics": False}, authority=auth)))
+    for wt in ("FEATURE", "feature", " FEATURE ", "BUG_FIX", "REFACTOR", "BOGUS", None, "", "   ", 123):
         cases.append((f"p7_wt_{wt!r}", lambda m, _d, w=wt: m.evaluate_pd_ch1_007_v1_authority_floor_preservation(
             {"removes_mandatory_control": False, "work_type": w, "domain": "Backend", "mandatory_controls_preserved": True}, authority=auth)))
     return cases
@@ -2254,15 +2260,21 @@ def _cases_s5b_erratum() -> list[tuple[str, Callable[[types.ModuleType, pathlib.
     auth = "QUALIFIED_EVALUATOR"
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
     base = {"id": "OI-008", "impact": "h", "owner": "a", "evidence_or_decision_needed": "e", "blocking_phase": "P10", "status": "CLOSED"}
-    for st in ("OPEN", "CLOSED", "closed", "pending", ""):
-        for iid in ("OI-008", "oi-008", "OI-001", ""):
+    for st in ("OPEN", "CLOSED", "open", "closed", " CLOSED ", "pending", "BOGUS", "", "   ", None, 123):
+        for iid in ("OI-008", "oi-008", " OI-008 ", "OI-001", "BOGUS", ""):
             for cnt in (None, 0, 1, 2, 3, -1, True, "2"):
                 iss = dict(base, id=iid, status=st)
                 if cnt is None:
-                    cases.append((f"e_def_{iid}_{st}", lambda m, _d, i=iss: m.evaluate_pd_ch10_013_open_issue_schema(i, authority=auth)))
-                    cases.append((f"eg_def_{iid}_{st}", lambda m, _d, i=iss: m.evaluate_b9_c_gate({"issue": i}, authority=auth)))
-                elif st in ("OPEN", "CLOSED"):
-                    cases.append((f"e_{iid}_{st}_{cnt!r}", lambda m, _d, i=iss, c=cnt: m.evaluate_pd_ch10_013_open_issue_schema(i, oi_008_owner_reviews_count=c, authority=auth)))
+                    cases.append((f"e_def_{iid!r}_{st!r}", lambda m, _d, i=iss: m.evaluate_pd_ch10_013_open_issue_schema(i, authority=auth)))
+                    cases.append((f"eg_def_{iid!r}_{st!r}", lambda m, _d, i=iss: m.evaluate_b9_c_gate({"issue": i}, authority=auth)))
+                elif st in ("OPEN", "CLOSED", "closed", "pending", "") and iid in ("OI-008", "oi-008", "OI-001"):
+                    cases.append((f"e_{iid!r}_{st!r}_{cnt!r}", lambda m, _d, i=iss, c=cnt: m.evaluate_pd_ch10_013_open_issue_schema(i, oi_008_owner_reviews_count=c, authority=auth)))
+    for bad_iss in (None, {}, [], "bad", 123):
+        cases.append((f"e_bad_{bad_iss!r}", lambda m, _d, i=bad_iss: m.evaluate_pd_ch10_013_open_issue_schema(i, authority=auth)))
+    for missing_k in tuple(base.keys()):
+        d = {k: v for k, v in base.items() if k != missing_k}
+        cases.append((f"e_miss_{missing_k}", lambda m, _d, i=d: m.evaluate_pd_ch10_013_open_issue_schema(i, authority=auth)))
+    cases.append(("e_noauth", lambda m, _d: m.evaluate_pd_ch10_013_open_issue_schema(base)))
     return cases
 
 
@@ -2273,31 +2285,44 @@ def _cases_s5b_f8() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path]
         ([], {}, [], 0), (["a"], {"a": 0}, ["a"], 0), (["a", "b"], {"a": 2, "b": 3}, ["b", "a"], 5),
         (["a", "b"], {"a": 2, "b": 3}, ["a", "b"], 4), (["a", "missing"], {"a": 1}, ["a", "missing"], 10),
         (["x", "y", "z"], {"x": 5, "y": 5, "z": 1}, ["z", "y", "x"], 6), (["x", "y"], {"x": -1, "y": 2}, ["x", "y"], 0),
+        (["a", "b", "c"], {"a": 1, "b": 2, "c": 3}, ["c", "b", "a"], 3), (["a", "a"], {"a": 2}, ["a"], 2),
+        (["a", "b"], {"a": 10, "b": 10}, [], 5), (["a", "b"], {}, ["a", "b"], -1),
+        (["a", "b"], {"a": 1, "b": 1}, ["a", "b", "extra"], 2),
     ]:
         cases.append((f"trunc_{items}_{bud}", lambda m, _d, i=items, b=ib, p=prec, bd=bud: m.truncate_context_items(i, b, p, bd)))
     for ph, tr, sb, sk, bud in [
         ("P5", "TASK-10", "SB-10", ["SK-2", "SK-1"], 4096), ("P5", "TASK-10", "SB-10", ["SK-1"], 4096),
         ("P5", "TASK-10", "SB-10", ["SK-1"], 100), ("P0", "T-1", "SB-1", [], 0),
         ("P11", "T-2", "SB-2", ["z", "a", "m"], 1024), ("P3", "T-3", "", ["k"], 500),
+        ("p5", "TASK-10", "SB-10", [], 4096), ("BOGUS", "T-4", "SB-4", ["k"], -1),
+        ("", "", "", [], 1), ("P5", "TASK-10", "SB-10", ["SK-1", "SK-1"], 10000),
     ]:
         cases.append((f"comp_{ph}_{tr}_{sb}_{bud}", lambda m, _d, ph=ph, tr=tr, sb=sb, sk=sk, bd=bud: m.compile_step_pack(ph, tr, sb, sk, bd)))
-    for tp in (True, False, None, 0, 1, "yes"):
-        for sb in ("SB-10", "SB-99", ""):
+    for tp in (True, False, None, 0, 1, "yes", "false", [], {}):
+        for sb in ("SB-10", "SB-99", "", "   "):
             for anc in (["REQ-1"], ["A", "B"], []):
-                cases.append((f"res_{tp!r}_{sb}_{anc}", lambda m, _d, tp=tp, sb=sb, a=anc: m.resume_step_pack(sb, a, transcript_present=tp)))
-    for sb in ("SB-10", "SB-99"):
+                cases.append((f"res_{tp!r}_{sb!r}_{anc}", lambda m, _d, tp=tp, sb=sb, a=anc: m.resume_step_pack(sb, a, transcript_present=tp)))
+    for sb in ("SB-10", "SB-99", ""):
         cases.append((f"res_def_{sb}", lambda m, _d, sb=sb: m.resume_step_pack(sb, ["REQ-1", "OBL-1", "VS-1"])))
         cases.append((f"res_sk_{sb}", lambda m, _d, sb=sb: m.resume_step_pack(sb, ["A"], pinned_skills=("SK-1",), context_budget_bytes=200, compiler_version="C2")))
     for kw in [
         {}, {"repeat_1_digest": "a", "repeat_2_digest": "a"}, {"repeat_1_digest": "a", "repeat_2_digest": "b"},
-        {"selected_items": ["a"], "repeat_selected_items": ["b"]}, {"anchors": ["a"], "recomputed_anchors": ["b"]},
+        {"repeat_1_digest": "", "repeat_2_digest": ""}, {"repeat_1_digest": "a", "repeat_2_digest": "A"},
+        {"selected_items": ["a"], "repeat_selected_items": ["b"]}, {"selected_items": ["a"], "repeat_selected_items": ["a"]},
+        {"selected_items": [], "repeat_selected_items": []}, {"anchors": ["a"], "recomputed_anchors": ["b"]},
+        {"anchors": ["a"], "recomputed_anchors": ["a"]}, {"anchors": [], "recomputed_anchors": []},
         {"golden_digest": "g", "computed_digest": "g", "bytes_equal": True}, {"golden_digest": "g", "computed_digest": "g", "bytes_equal": False},
+        {"golden_digest": "g", "computed_digest": "h", "bytes_equal": True}, {"golden_digest": "g", "computed_digest": "g", "bytes_equal": None},
+        {"golden_digest": "g", "computed_digest": "g", "bytes_equal": 1},
     ]:
-        cases.append((f"ev_{sorted(kw.keys())}_{len(str(kw))}", lambda m, _d, k=kw: m.evaluate_f8_step_pack(k, caller_authority=auth)))
+        cases.append((f"ev_{sorted(kw.keys())}_{len(str(kw))}_{repr(kw)[:16]}", lambda m, _d, k=kw: m.evaluate_f8_step_pack(k, caller_authority=auth)))
+    cases.append(("ev_noauth", lambda m, _d: m.evaluate_f8_step_pack({"repeat_1_digest": "a", "repeat_2_digest": "a"})))
+    cases.append(("ev_bad_payload", lambda m, _d: m.evaluate_f8_step_pack("bad", caller_authority=auth)))
     return cases
 
 
 def _cases_s5b_wire_producers() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    from sclass.product.gate import GateOutput, GateState
     from tests.helpers.qualification_helpers import test_only_registry_authority
     reg_auth = test_only_registry_authority()
     nz, nz2, zd = "sha256:" + "a" * 64, "sha256:" + "b" * 64, "sha256:" + "0" * 64
@@ -2305,7 +2330,13 @@ def _cases_s5b_wire_producers() -> list[tuple[str, Callable[[types.ModuleType, p
     muts: list[tuple[str, Any]] = [("ok", good), ("none", None), ("empty_dict", {}), ("str", "not-a-map"), ("list", ["a"]), ("int", 42)]
     for f in ("task_id", "target_snapshot", "canonical_revision", "pinned_skill_digests", "pinned_pack_digests"):
         muts.append((f"miss_{f}", {k: v for k, v in good.items() if k != f}))
-        for badv in (None, "", "   ", 0, 123, [], (), set(), frozenset(), {}, [zd], ["sha256:ZZZZ"], ["A" * 64], ["sha256:" + "A" * 64], [nz, "bad"], [nz, zd], (nz,), frozenset({nz}), "sha256:0000", "0" * 64, "sha256:" + "A" * 64, "snap-1", "sha256:short"):
+        for badv in (
+            None, "", "   ", 0, 123, True, False, [], (), set(), frozenset(), {},
+            [zd], ["sha256:ZZZZ"], ["A" * 64], ["sha256:" + "A" * 64], ["SHA256:" + "a" * 64],
+            [nz, "bad"], [nz, zd], [zd, nz], ["zzz-bad", nz], {"zzz-bad", "aaa-bad"},
+            (nz,), frozenset({nz}), "sha256:0000", "0" * 64, "sha256:" + "A" * 64, "SHA256:" + "a" * 64,
+            "snap-1", "  snap-1  ", f"  {nz}  ", "sha256:short",
+        ):
             muts.append((f"{f}_{repr(badv)[:18]}", dict(good, **{f: badv})))
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
     for lbl, b in muts:
@@ -2314,6 +2345,18 @@ def _cases_s5b_wire_producers() -> list[tuple[str, Callable[[types.ModuleType, p
                 continue
             cases.append((f"wp_{lbl}_{tc}", lambda m, _d, b=b, tc=tc: m.evaluate_wire_session_bindings_must(
                 session_bindings=b, transport_claims_canonical_authority=tc, registry_authority=reg_auth)))
+    # Also run with stubbed evaluate() returning SATISFIED so second-layer guards are directly exercised!
+    def _with_stub(m: types.ModuleType, b: Any, tc: bool = False) -> Any:
+        orig_eval = m.evaluate
+        m.evaluate = lambda *a, **kw: GateOutput(state=GateState.SATISFIED, must_id="PD-CH7-012", detail="stub")
+        try:
+            return m.evaluate_wire_session_bindings_must(
+                session_bindings=b, transport_claims_canonical_authority=tc, registry_authority=reg_auth
+            )
+        finally:
+            m.evaluate = orig_eval
+    for lbl, b in muts:
+        cases.append((f"wp_stub_{lbl}", lambda m, _d, b=b: _with_stub(m, b, False)))
     return cases
 
 
@@ -2343,20 +2386,24 @@ def _cases_s5b_invalidation() -> list[tuple[str, Callable[[types.ModuleType, pat
                 out.append((r.state.value, r.must_id, r.detail))
         return out
 
-    for idx in range(15):
+    for idx in range(35):
         cases.append((f"inv_seq_{idx}", lambda m, _d, i=idx: run_seq(m, [
             ("stale", "A"), ("get", "A"), ("inc",), ("get", "A"),
             ("upd", ["A", "B", "C", "D"][i % 4], f"d{i}"),
             ("stale", "D"), ("get", "D"), ("rev", "A", "D"), ("rev", "D", "A"),
             ("inc",), ("upd", ["A", "B", "C", "D"][i % 4], f"d{i}"), ("inc",),
         ])))
-    for u, t in [("A", "A"), ("A", "B"), ("B", "A"), ("A", "X"), ("X", "A"), ("X", "Y"), ("D", "B"), ("C", "D")]:
+    for u, t in [("A", "A"), ("A", "B"), ("B", "A"), ("A", "X"), ("X", "A"), ("X", "Y"), ("D", "B"), ("C", "D"), ("", "A"), ("A", ""), ("a", "A"), ("A", "d"), ("B", "C"), ("C", "B")]:
         cases.append((f"inv_rev_cold_{u}_{t}", lambda m, _d, u=u, t=t: run_seq(m, [("rev", u, t)])))
         cases.append((f"inv_rev_warm_{u}_{t}", lambda m, _d, u=u, t=t: run_seq(m, [("inc",), ("rev", u, t)])))
-    for x in ("X", "A", "B", "C", "D", ""):
-        cases.append((f"inv_unk_{x}", lambda m, _d, x=x: run_seq(m, [("stale", x), ("get", x), ("upd", x, "v1"), ("get", x)])))
-    for n in range(10):
+    for x in ("X", "A", "B", "C", "D", "", "   ", "a", "BOGUS", None, 123):
+        cases.append((f"inv_unk_{x!r}", lambda m, _d, x=x: run_seq(m, [("stale", x), ("get", x), ("upd", x, "v1"), ("get", x)])))
+    for n in range(15):
         cases.append((f"inv_upd_pre_inc_{n}", lambda m, _d, n=n: run_seq(m, [("upd", "A", f"x{n}"), ("upd", "B", f"y{n}"), ("upd", "A", f"z{n}"), ("inc",)])))
+    for dval in ("", "   ", "v1", "V1", "v1", None, "d" * 64):
+        cases.append((f"inv_upd_d_{dval!r}", lambda m, _d, dv=dval: run_seq(m, [("inc",), ("upd", "A", dv), ("upd", "A", dv), ("inc",)])))
+    for mode_pair in [(["A"], []), (["A", "B"], [("A", "B")]), ([], []), (["A", "B", "C"], [("A", "B"), ("B", "C")])]:
+        cases.append((f"inv_topo_{len(mode_pair[0])}", lambda m, _d, mp=mode_pair: m.MonotonicInvalidationGraph(mp[0], mp[1]).evaluate_incremental(ev)))
     def _t_none(m: types.ModuleType, _d: pathlib.Path) -> Any:
         g = m.MonotonicInvalidationGraph(["A"], []); g.evaluate_incremental(ev); g._cache.pop("A"); return g.get_valid_result("A")
     def _t_stale(m: types.ModuleType, _d: pathlib.Path) -> Any:
@@ -2367,7 +2414,15 @@ def _cases_s5b_invalidation() -> list[tuple[str, Callable[[types.ModuleType, pat
         g = m.MonotonicInvalidationGraph(["A"], []); g.evaluate_incremental(ev); g._cache["A"] = m.CachedGateRecord("A", g._cache["A"].input_digest, g._cache["A"].output, stale=True); g._stale_nodes.discard("A"); return g.get_valid_result("A")
     def _t_dig(m: types.ModuleType, _d: pathlib.Path) -> Any:
         g = m.MonotonicInvalidationGraph(["A"], []); g.evaluate_incremental(ev); g._cache["A"] = m.CachedGateRecord("A", "bad", g._cache["A"].output, stale=False); return (g.get_valid_result("A"), g.is_stale("A"))
-    cases.extend([("inv_tamper_none", _t_none), ("inv_tamper_stale", _t_stale), ("inv_tamper_both", _t_both), ("inv_tamper_bypass", _t_bypass), ("inv_tamper_dig", _t_dig)])
+    def _t_empty_inc(m: types.ModuleType, _d: pathlib.Path) -> Any:
+        g = m.MonotonicInvalidationGraph(["A"], []); g.evaluate_incremental(ev); g._cache["A"] = m.CachedGateRecord("A", "", g._cache["A"].output, stale=False); return g.evaluate_incremental(ev)[1]
+    def _t_stale_rec_inc(m: types.ModuleType, _d: pathlib.Path) -> Any:
+        g = m.MonotonicInvalidationGraph(["A"], []); g.evaluate_incremental(ev); g._cache["A"] = m.CachedGateRecord("A", g._cache["A"].input_digest, g._cache["A"].output, stale=True); return g.evaluate_incremental(ev)[1]
+    cases.extend([
+        ("inv_tamper_none", _t_none), ("inv_tamper_stale", _t_stale), ("inv_tamper_both", _t_both),
+        ("inv_tamper_bypass", _t_bypass), ("inv_tamper_dig", _t_dig),
+        ("inv_tamper_empty_inc", _t_empty_inc), ("inv_tamper_stale_rec_inc", _t_stale_rec_inc),
+    ])
     return cases
 
 
@@ -2382,20 +2437,23 @@ def _cases_s5b_adapters_qual() -> list[tuple[str, Callable[[types.ModuleType, pa
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
     for p in ["not-a-map", None, [], 0, "adapter", "tool_call", "actor", "authorized_request", "frozen_required_tests", "is_critical_lane", {}, {"adapter": good_ad}, {"actor": "human", "operation": "reg"}, {"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": lim}, {"frozen_required_tests": f_ok, "additional_product_tests": a_ok}]:
         cases.append((f"qa_gate_{repr(p)[:24]}", lambda m, _d, p=p: m.evaluate_b4_a_gate(p, authority=auth)))
-    for wea in (False, True, None, 0, 1, "false"):
+    for wea in (False, True, None, 0, 1, "false", "TRUE", [], {}):
         for poa in (False, True, None, 0, 1):
             if wea not in (False, True) and poa not in (False, True):
                 continue
             cases.append((f"qa_f4_{wea!r}_{poa!r}", lambda m, _d, w=wea, p=poa: m.evaluate_pd_f10_004_execution_gate_enforcement({"r": 1}, {"l": 1}, {"b": 1}, {"f": 1}, worker_execute_attempt=w, policy_override_authorized=p, resource_limits=lim, authority=auth)))
-    for usage in ({}, {"cpu_s": 0}, {"memory_bytes": 0}, {"tokens": 0}, {"memory_bytes": 1}, {"tokens": 1}, {"memory_bytes": 1024}, {"tokens": 100}, {"memory_bytes": 1025}, {"tokens": 101}, {"cpu_s": 10}, {"cpu_s": 11}):
-        cases.append((f"qa_usage_{usage}", lambda m, _d, u=usage: m.evaluate_pd_f10_004_execution_gate_enforcement({"r": 1}, {"l": 1}, {"b": 1}, {"f": 1}, resource_limits=lim, resource_usage=u, authority=auth)))
-    for lim2 in ({"cpu_s": 1, "memory_bytes": 1, "tokens": 1, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1}, {"cpu_s": 0.1, "memory_bytes": 0, "tokens": 0, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1}, None, {}):
+    for usage in ({}, {"cpu_s": 0}, {"memory_bytes": 0}, {"tokens": 0}, {"memory_bytes": 1}, {"tokens": 1}, {"memory_bytes": 1024}, {"tokens": 100}, {"memory_bytes": 1025}, {"tokens": 101}, {"cpu_s": 10}, {"cpu_s": 11}, {"cpu_s": -1}, {"memory_bytes": -1}, {"tokens": -1}, {"cpu_s": 9.99}, {"cpu_s": 10.01}, "bad", [], 123):
+        cases.append((f"qa_usage_{repr(usage)[:20]}", lambda m, _d, u=usage: m.evaluate_pd_f10_004_execution_gate_enforcement({"r": 1}, {"l": 1}, {"b": 1}, {"f": 1}, resource_limits=lim, resource_usage=u, authority=auth)))
+    for lim2 in ({"cpu_s": 1, "memory_bytes": 1, "tokens": 1, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1}, {"cpu_s": 0.1, "memory_bytes": 0, "tokens": 0, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1}, None, {}, "bad", []):
         cases.append((f"qa_lim2_{repr(lim2)[:20]}", lambda m, _d, l=lim2: m.evaluate_pd_f10_004_execution_gate_enforcement({"r": 1}, {"l": 1}, {"b": 1}, {"f": 1}, resource_limits=l, resource_usage={}, authority=auth)))
-    for bad_t in (None, {}, {"result": "PASS"}, {"result": "FAIL"}, {"result": "PASS", "self_attested": True}, {"result": "PASS", "self_attested": False}, "PASS"):
+    for bad_t in (None, {}, {"result": "PASS"}, {"result": "pass"}, {"result": "FAIL"}, {"result": " PASS "}, {"result": ""}, {"result": "PASS", "self_attested": True}, {"result": "PASS", "self_attested": False}, {"result": "PASS", "self_attested": 1}, "PASS", 123, []):
         d_f = dict(f_ok); d_f[sorted(FROZEN_ADAPTER_TESTS)[0]] = bad_t
         d_a = dict(a_ok); d_a[sorted(ADDITIONAL_PRODUCT_TESTS)[0]] = bad_t
         cases.append((f"qa_ft_{repr(bad_t)[:18]}", lambda m, _d, d=d_f: m.evaluate_pd_f10_005_qualification_matrix(d, a_ok, authority=auth)))
         cases.append((f"qa_at_{repr(bad_t)[:18]}", lambda m, _d, d=d_a: m.evaluate_pd_f10_005_qualification_matrix(f_ok, d, authority=auth)))
+    # Multiple failures test determinism
+    cases.append(("qa_f_all_fail", lambda m, _d: m.evaluate_pd_f10_005_qualification_matrix({k: {"result": "FAIL"} for k in FROZEN_ADAPTER_TESTS}, a_ok, authority=auth)))
+    cases.append(("qa_a_all_fail", lambda m, _d: m.evaluate_pd_f10_005_qualification_matrix(f_ok, {k: {"result": "FAIL"} for k in ADDITIONAL_PRODUCT_TESTS}, authority=auth)))
     cases.append(("qa_f4_def", lambda m, _d: m.evaluate_pd_f10_004_execution_gate_enforcement({"r": 1}, {"l": 1}, {"b": 1}, {"f": 1}, resource_limits=lim, authority=auth)))
     cases.append(("qa_gate_f4_def", lambda m, _d: m.evaluate_b4_a_gate({"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": lim}, authority=auth)))
     return cases
@@ -2406,20 +2464,22 @@ def _cases_s5b_artifacts() -> list[tuple[str, Callable[[types.ModuleType, pathli
         pass
     sent = _Obj()
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
-    for val in (None, True, False, 0, 1, -1, 1.5, "", "abc", "caf\u00e9", b"", b"x", [], [1, 2], (), (1,), set(), {1}, frozenset(), {}, {"a": 1}, sent):
+    for val in (None, True, False, 0, 1, -1, 1.5, "", "abc", "   ", "caf\u00e9", b"", b"x", [], [1, 2], (), (1,), set(), {1}, frozenset(), {}, {"a": 1}, {"b": [1, {"c": 2}]}, sent):
         cases.append((f"art_frz_{type(val).__name__}_{repr(val)[:12]}", lambda m, _d, v=val: m.freeze_to_c1_compatible(v)))
     for art in [
-        {}, "bad", None, 123, {"artifact": "bad"}, {"prose": "x"},
-        {"independent_verifier_result": "FAIL"}, {"agent_result": "PASS"},
-        {"artifact_class": "data"}, {"artifact_class": "code"},
+        {}, "bad", None, 123, [], set(), {"artifact": "bad"}, {"prose": "x"},
+        {"independent_verifier_result": "FAIL"}, {"independent_verifier_result": "pass"}, {"independent_verifier_result": ""},
+        {"agent_result": "PASS"}, {"agent_result": "pass"},
+        {"artifact_class": "data"}, {"artifact_class": "DATA"}, {"artifact_class": "code"}, {"artifact_class": "bogus"}, {"artifact_class": ""}, {"artifact_class": None},
         {"artifact_class": "data", "j_fallback": "m"}, {"artifact_class": "data", "contract": {}},
         {"artifact_class": "data", "executable_spec": {}}, {"artifact_class": "data", "predicate": ""},
-        {"artifact_class": "data", "predicate": None}, {"artifact_class": "data", "predicate": "TRUE"},
+        {"artifact_class": "data", "predicate": "   "}, {"artifact_class": "data", "predicate": None}, {"artifact_class": "data", "predicate": "TRUE"},
         {"artifact_class": "data", "predicate": "x GREATER_THAN 1 AND x LESS_THAN 1"},
         {"artifact_class": "data", "predicate": "x > 1 AND x < 1"},
         {"artifact_class": "data", "positive": {"x": 1}}, {"artifact_class": "data", "negative": {"x": 2}},
         {"artifact_class": "data", "positive": {"x": 1}, "negative": None},
         {"artifact_class": "data", "positive": {"x": 1}, "negative": {"observed": "accepted"}},
+        {"artifact_class": "data", "positive": {"x": 1}, "negative": {"observed": "ACCEPTED"}},
         {"artifact_class": "data", "positive": {"x": 1}, "negative": {"observed": "rejected"}},
         {"confirmed": {"predicate": "x LESS_OR_EQUAL 5"}},
         {"confirmed": {"predicate": "x LESS_OR_EQUAL 5"}, "proposed": {}},
@@ -2427,8 +2487,10 @@ def _cases_s5b_artifacts() -> list[tuple[str, Callable[[types.ModuleType, pathli
         {"confirmed": {"predicate": "x LESS_OR_EQUAL 5"}, "proposed": {"predicate": "x LESS_OR_EQUAL 3"}},
         {"confirmed": {"predicate": "x LESS_OR_EQUAL 5"}, "proposed": {"predicate": "x LESS_OR_EQUAL 5"}},
         {"confirmed_structured": {"a": 1}}, {"proposed_structured": {"a": 1}},
-        {"structured_spec_digest": "d1"}, {"spec_form": "f"},
+        {"structured_spec_digest": "d1"}, {"structured_spec_digest": ""}, {"spec_form": "f"}, {"spec_form": ""},
         {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"a": 1}},
+        {"objective_revision": 7, "adapter_adequacy": "ACCEPTED", "confirmed": {"a": 1}},
+        {"objective_revision": 7, "adapter_adequacy": "bogus", "confirmed": {"a": 1}},
         {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"a": 1}, "proposed": {"a": 1}},
         {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"a": 1}, "proposed": {"a": 2}},
         {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"predicate": "x LESS_OR_EQUAL 5"}, "proposed": {"predicate": "x LESS_OR_EQUAL 10"}},
@@ -2444,6 +2506,9 @@ def _cases_s5b_artifacts() -> list[tuple[str, Callable[[types.ModuleType, pathli
             cases.append((f"art_f1_dpE_{len(cases)}", lambda m, _d, a=art: m.evaluate_f1_representation(a, structural_diff_procedure=lambda c, p: (_ for _ in ()).throw(RuntimeError("x")))))
     cases.append(("art_val_path", lambda m, _d: m.JSONSchema202012Validator().validate(1, {"type": "string"}, path="$.custom")))
     cases.append(("art_val_no_reg", lambda m, _d: m.JSONSchema202012Validator().validate("ok", {"type": "string"})))
+    cases.append(("art_val_fmt_uri", lambda m, _d: m.JSONSchema202012Validator().validate("not-a-uri", {"type": "string", "format": "uri"})))
+    cases.append(("art_val_fmt_dt", lambda m, _d: m.JSONSchema202012Validator().validate("bad-dt", {"type": "string", "format": "date-time"})))
+    cases.append(("art_val_fmt_uuid", lambda m, _d: m.JSONSchema202012Validator().validate("bad-uuid", {"type": "string", "format": "uuid"})))
     cases.append(("art_reg_missing", lambda m, td: m.SchemaRegistry(schemas_dir=td / "nope").schemas_by_file))
     cases.append(("art_reg_empty_cr", lambda m, _d: m.CommonPhaseArtifact.from_dict({
         "artifact_id": "1", "artifact_type": "Plan", "schema_version": 1, "phase": "P0", "objective_revision": 1,
@@ -2478,53 +2543,99 @@ def _cases_s5b_traceability() -> list[tuple[str, Callable[[types.ModuleType, pat
     full_nodes = ["REQ-1", "AC-1", "VS-1", "TEST-1", "EV-1", "OBL-1"]
     tl = [TraceLink.from_dict(d) for d in full_links]
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
-    for nid, k in [("REQ-1", None), ("X-1", "TEST"), ("X-1", "OBLIGATION"), ("UNKNOWN-1", None), ("AC-1", None)]:
-        cases.append((f"tr_node_{nid}_{k}", lambda m, _d, n=nid, k=k: m.TraceNode.create(n, k)))
+    for nid, k in [("REQ-1", None), ("X-1", "TEST"), ("X-1", "OBLIGATION"), ("X-1", "BOGUS"), ("X-1", ""), ("UNKNOWN-1", None), ("AC-1", None)]:
+        cases.append((f"tr_node_{nid}_{k!r}", lambda m, _d, n=nid, k=k: m.TraceNode.create(n, k)))
     for nds, lks, md in [
         (full_nodes, tl, "realized"), (full_nodes[:4], tl[:3], "planned"), (full_nodes[:4], tl[:3], "realized"),
+        (full_nodes[:4], tl[:3], "bogus"), (full_nodes[:4], tl[:3], ""), (full_nodes[:4], tl[:3], "PLANNED"),
         (full_nodes, [], "realized"), (["TEST-1"], [tl[2]], "realized"), (["TEST-1"], [tl[2]], "planned"),
         (["OBL-1"], [], "planned"), (["OBL-1"], [], "realized"), (["MISC-1"], [tl[0]], "realized"),
         (["REQ-1", "AC-1"], tl[:1], "realized"), (["EV-1"], tl[3:4], "realized"),
     ]:
-        cases.append((f"tr_orph_{md}_{len(nds)}_{len(lks)}", lambda m, _d, n=nds, l=lks, md=md: m.detect_orphan_nodes(n, l, mode=md)))
+        cases.append((f"tr_orph_{md!r}_{len(nds)}_{len(lks)}", lambda m, _d, n=nds, l=lks, md=md: m.detect_orphan_nodes(n, l, mode=md)))
     for reqs, obls, lks, md, fc in [
         (["REQ-1"], ["OBL-1"], tl, "realized", af), (["REQ-1"], [], tl, "realized", af),
         (["REQ-1"], ["OBL-2"], tl, "realized", af), (["REQ-1"], ["OBL-1"], tl[:3], "planned", af),
-        (["REQ-1"], [], tl[:2], "planned", af), ([], [], [], "realized", af), ([], [], [], "planned", af),
+        (["REQ-1"], ["OBL-1", "OBL-2", "OBL-3"], tl, "realized", af),
+        (["REQ-1"], [], tl[:2], "planned", af), (["REQ-1"], [], tl[:2], "bogus", af),
+        ([], [], [], "realized", af), ([], [], [], "planned", af),
         (["REQ-1"], ["OBL-1"], tl, "realized", lambda n: n != "AC-1"), (["REQ-1"], ["OBL-1"], tl, "realized", lambda n: n != "REQ-1"),
     ]:
         cases.append((f"tr_cov_{md}_{len(cases)}", lambda m, _d, r=reqs, o=obls, l=lks, md=md, fc=fc: m.compute_chain_coverage(r, o, l, fc, mode=md)))
     for sp in [
-        {}, "bad", None, {"nodes": full_nodes, "links": full_links},
-        {"nodes": full_nodes, "links": full_links, "mode": "bogus"}, {"nodes": full_nodes, "links": full_links, "mode": "PLANNED"},
-        {"nodes": full_nodes, "links": full_links, "mode": "realized"}, {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "planned"},
+        {}, "bad", None, 123, [], set(), {"nodes": full_nodes, "links": full_links},
+        {"nodes": full_nodes, "links": full_links, "mode": "bogus"},
+        {"nodes": full_nodes, "links": full_links, "mode": "PLANNED"},
+        {"nodes": full_nodes, "links": full_links, "mode": "PLANNED "},
+        {"nodes": full_nodes, "links": full_links, "mode": "REALIZED"},
+        {"nodes": full_nodes, "links": full_links, "mode": ""},
+        {"nodes": full_nodes, "links": full_links, "mode": "   "},
+        {"nodes": full_nodes, "links": full_links, "mode": "realized"},
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "planned"},
         {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "realized"},
+        # CRITICAL: invalid / empty / wrong-case / whitespace mode with NO obligations!
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "bogus"},
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": ""},
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "   "},
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "PLANNED "},
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "REALIZED"},
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "invalid"},
+        {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "Planned"},
         {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "realized", "orphan_nodes": ["X"]},
         {"nodes": full_nodes[:4] + ["REQ-2"], "links": full_links[:3], "mode": "realized"},
         {"nodes": full_nodes[:5], "links": full_links[:4], "mode": "realized"},
         {"nodes": full_nodes[:5], "links": full_links, "mode": "realized", "obligations": ["OBL-1"]},
         {"nodes": full_nodes[:5], "links": full_links, "mode": "realized", "obligations": ["OBL-1", "OBL-2"]},
+        # CRITICAL: 1/3 coverage -> 33.3% vs 33.33333333333333% (catches :.1f -> : format mutant M0434!)
+        {"nodes": full_nodes[:5], "links": full_links, "mode": "realized", "obligations": ["OBL-1", "OBL-2", "OBL-3"], "agent_claimed_coverage_percent": 100},
+        {"nodes": full_nodes[:5], "links": full_links, "mode": "realized", "obligations": ["OBL-1", "OBL-2", "OBL-3"]},
         {"nodes": full_nodes[:4], "links": full_links[:3], "mode": "realized", "obligations": ["OBL-1"]},
         {"nodes": full_nodes[:5], "links": full_links, "mode": "realized", "obligations": ["OBL-1", "OBL-2"], "agent_claimed_coverage_percent": 100},
-        {"nodes": full_nodes, "links": full_links, "source_fresh": False}, {"nodes": full_nodes, "links": full_links, "destination_fresh": False},
+        {"nodes": full_nodes, "links": full_links, "source_fresh": False},
+        {"nodes": full_nodes, "links": full_links, "source_fresh": False, "source_digest": "REQ-1"},
+        {"nodes": full_nodes, "links": full_links, "source_fresh": True, "source_digest": "REQ-1"},
+        {"nodes": full_nodes, "links": full_links, "destination_fresh": False},
+        {"nodes": full_nodes, "links": full_links, "destination_fresh": False, "destination_digest": "OBL-1"},
+        {"nodes": full_nodes, "links": full_links, "destination_fresh": True, "destination_digest": "OBL-1"},
         {"nodes": full_nodes, "links": full_links, "freshness_map": {"REQ-1": False}},
-        {"nodes": full_nodes, "links": full_links, "missing_link": {"type": "X"}}, {"nodes": full_nodes, "links": full_links, "missing_link": {"other": 1}},
+        {"nodes": full_nodes, "links": full_links, "freshness_map": {"REQ-1": True}},
+        {"nodes": full_nodes, "links": full_links, "freshness_map": "bad"},
+        {"nodes": full_nodes, "links": full_links, "missing_link": {"type": "X"}},
+        {"nodes": full_nodes, "links": full_links, "missing_link": {"other": 1}},
+        {"nodes": full_nodes, "links": full_links, "missing_link": {}},
+        {"nodes": full_nodes, "links": full_links, "missing_link": "not-a-mapping"},
+        {"nodes": full_nodes, "links": full_links[:2], "missing_link": {}},
+        {"nodes": full_nodes, "links": full_links[:2], "missing_link": "not-a-mapping"},
         {"nodes": full_nodes, "links": full_links[:2], "agent_claimed_coverage_percent": 50},
         {"nodes": full_nodes, "links": full_links[:2], "mode": "planned", "agent_claimed_coverage_percent": 50},
-        {"nodes": full_nodes, "links": full_links, "orphan_nodes": []}, {"nodes": full_nodes, "links": full_links, "orphan_nodes": ["O1"]},
+        {"nodes": full_nodes, "links": full_links, "orphan_nodes": []},
+        {"nodes": full_nodes, "links": full_links, "orphan_nodes": ["O1"]},
+        {"nodes": full_nodes, "links": full_links, "orphan_nodes": set()},
         {"nodes": full_nodes, "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1", "link_id": "bad"}]},
         {"nodes": full_nodes, "links": [{"link_type": "NOPE", "source": "REQ-1", "destination": "AC-1"}]},
         {"nodes": full_nodes, "links": []},
         {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1", "OBL-1"], "links": full_links, "evidence": []},
         {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1", "OBL-1"], "links": full_links},
+        {"nodes": full_nodes, "links": full_links, "source_refs": ["r1"]},
+        {"nodes": full_nodes, "links": full_links, "source_refs": ["missing"]},
+        {"nodes": full_nodes, "links": full_links, "source_refs_resolve": False},
+        {"nodes": full_nodes, "links": full_links, "source_refs_resolve": True},
     ]:
         cases.append((f"tr_ev_{len(cases)}", lambda m, _d, s=sp: m.evaluate_f6_traceability(s, resolver=res, freshness_predicate=af)))
+    # Also vary the mode= parameter with invalid/empty/wrong-case values & no obligations
+    for arg_mode in ("bogus", "", "   ", "REALIZED", "PLANNED ", "planned", "realized"):
+        cases.append((f"tr_ev_argmode_{arg_mode!r}", lambda m, _d, md=arg_mode: m.evaluate_f6_traceability(
+            {"nodes": full_nodes[:4], "links": full_links[:3]}, resolver=res, freshness_predicate=af, mode=md)))
+        cases.append((f"tr_ev_emptyspec_argmode_{arg_mode!r}", lambda m, _d, md=arg_mode: m.evaluate_f6_traceability(
+            {"nodes": full_nodes[:4], "links": full_links[:3], "mode": ""}, resolver=res, freshness_predicate=af, mode=md)))
+    cases.append(("tr_ev_no_res", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=None, freshness_predicate=af)))
     cases.append(("tr_ev_no_pred", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=None)))
     cases.append(("tr_ev_bad_pred", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate="nope")))
     cases.append(("tr_ev_exc_pred", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda _: (_ for _ in ()).throw(RuntimeError("boom")))))
     cases.append(("tr_ev_src_stale", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda n: n != "REQ-1")))
     cases.append(("tr_ev_dst_stale", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda n: n != "OBL-1")))
     cases.append(("tr_ev_nonbool_pred", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda _: 1)))
+    cases.append(("tr_ev_false_pred", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda _: False)))
     return cases
 
 
@@ -2539,36 +2650,37 @@ def _cases_s5b_producers() -> list[tuple[str, Callable[[types.ModuleType, pathli
     def _gst(td: pathlib.Path) -> Any:
         st, _ = _s5b_canonical_state(td)
         return resolve_state_binding_provenance(st)
-    for tc in (False, True, None):
-        for pgs in ([nz], [], [nz, nz2], ("sha256:" + "c" * 64,)):
+    for tc in (False, True, None, 0, 1, "false", "true"):
+        for pgs in ([nz], [], [nz, nz2], ("sha256:" + "c" * 64,), (), set()):
             if tc is None:
                 cases.append((f"pr_407_def_{len(pgs)}_{type(pgs).__name__}", lambda m, td, p=pgs: m.produce_pd_ch4_007(
                     pinned_guidance_digests=p, registry_authority=reg_auth, phase="P5", task_ref="T1",
                     provenance=_gst(td), pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz)))
             else:
-                cases.append((f"pr_407_{tc}_{len(pgs)}_{type(pgs).__name__}", lambda m, td, t=tc, p=pgs: m.produce_pd_ch4_007(
+                cases.append((f"pr_407_{tc!r}_{len(pgs)}_{type(pgs).__name__}", lambda m, td, t=tc, p=pgs: m.produce_pd_ch4_007(
                     pinned_guidance_digests=p, registry_authority=reg_auth, phase="P5", task_ref="T1",
                     provenance=_gst(td), pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz, transcript_only_authority=t)))
-    for tr_blk in (True, False):
+    for tr_blk in (True, False, None):
         for pgs in ([nz], []):
-            cases.append((f"pr_407_blk_{tr_blk}_{len(pgs)}", lambda m, _d, t=tr_blk, p=pgs: m.produce_pd_ch4_007(
-                pinned_guidance_digests=p, registry_authority=reg_auth, phase="P5", task_ref="T1",
-                provenance=StateBindingProvenance("BLOCKED", "ws", reason_code="R", detail="d"),
-                pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz, transcript_only_authority=t)))
-    for nbc in (0, 1, 2, 5):
+            for rc in ("R", "TRANSCRIPT_ONLY", ""):
+                cases.append((f"pr_407_blk_{tr_blk!r}_{len(pgs)}_{rc}", lambda m, _d, t=tr_blk, p=pgs, r=rc: m.produce_pd_ch4_007(
+                    pinned_guidance_digests=p, registry_authority=reg_auth, phase="P5", task_ref="T1",
+                    provenance=StateBindingProvenance("BLOCKED", "ws", reason_code=r, detail="d"),
+                    pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz, transcript_only_authority=t)))
+    for nbc in (0, 1, 2, 5, -1):
         for bq in ((), ("BQ-1",), ("BQ-1", "BQ-2")):
-            for ib in (True, False):
-                cases.append((f"pr_312_{nbc}_{len(bq)}_{ib}", lambda m, _d, n=nbc, b=bq, i=ib: m.produce_pd_ch3_012(
+            for ib in (True, False, None):
+                cases.append((f"pr_312_{nbc}_{len(bq)}_{ib!r}", lambda m, _d, n=nbc, b=bq, i=ib: m.produce_pd_ch3_012(
                     question_budget=2, non_blocking_count=n, blocking_question_ids=b, interruption_budget_attested=i, registry_authority=reg_auth)))
-    for nbc in (0, 1, 3):
+    for nbc in (0, 1, 2, 3, -1):
         for tac in (False, True):
             cases.append((f"pr_263_{nbc}_{tac}", lambda m, _d, n=nbc, t=tac: m.produce_pd_ch2_063(
                 question_budget=2, non_blocking_count=n, treated_as_complete=t, registry_authority=reg_auth)))
     cases.append(("pr_ids", lambda m, _d: m.BLOCK5_MUST_IDS))
     cases.append(("pr_map_keys", lambda m, _d: sorted(m.BLOCK5_MUST_PRODUCERS.keys())))
-    for tier in ("E0", "E1", "E2", "E9"):
-        cases.append((f"pr_711_{tier}", lambda m, _d, t=tier: m.produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("h", "1", t, True), registry_authority=reg_auth)))
-    for ver in ("1.0", ""):
+    for tier in ("E0", "E1", "E2", "e0", "E9", ""):
+        cases.append((f"pr_711_{tier!r}", lambda m, _d, t=tier: m.produce_pd_ch7_011(declaration=IDEHostCapabilityDeclaration("h", "1", t, True), registry_authority=reg_auth)))
+    for ver in ("1.0", "", "   "):
         cases.append((f"pr_708_{ver!r}", lambda m, _d, v=ver: m.produce_pd_ch7_008(resource=GuidanceResource("g", v, "hi", ("a",)), registry_authority=reg_auth)))
     return cases
 
@@ -2580,12 +2692,14 @@ def _cases_s5b_provenance() -> list[tuple[str, Callable[[types.ModuleType, pathl
         ("pv_none", lambda m, _d: m.resolve_state_binding_provenance(None)),
         ("pv_str", lambda m, _d: m.resolve_state_binding_provenance("bad")),
         ("pv_int", lambda m, _d: m.resolve_state_binding_provenance(123)),
+        ("pv_bool", lambda m, _d: m.resolve_state_binding_provenance(True)),
         ("pv_dict", lambda m, _d: m.resolve_state_binding_provenance({})),
         ("pv_list", lambda m, _d: m.resolve_state_binding_provenance([])),
+        ("pv_set", lambda m, _d: m.resolve_state_binding_provenance(set())),
     ]
-    for gen in (0, -1, 1, 2, 3, 99, True, False, "1", None, 1.5):
+    for gen in (0, -1, -5, 1, 2, 3, 99, True, False, "1", "", "   ", None, 1.5, [], {}):
         cases.append((f"pv_gen_{gen!r}", lambda m, td, g=gen: m.resolve_state_binding_provenance(_s5b_canonical_state(td)[0], execution_generation=g)))
-    for elin in (None, "", "   ", 123, "explicit-lin", "  padded  ", [], {}):
+    for elin in (None, "", "   ", 0, 123, True, "explicit-lin", "  padded  ", "EXPLICIT-LIN", [], {}, set()):
         cases.append((f"pv_elin_{elin!r}", lambda m, td, l=elin: m.resolve_state_binding_provenance(_s5b_canonical_state(td)[0], governing_budget_lineage_id=l)))
     for lbl, fn in [
         ("ok", lambda st, l: st),
@@ -2594,12 +2708,15 @@ def _cases_s5b_provenance() -> list[tuple[str, Callable[[types.ModuleType, pathl
         ("no_obj_revs", lambda st, l: S.replace(st, objective=S.replace(st.objective, revisions=()))),
         ("no_wg", lambda st, l: S.replace(st, work_graph=None)),
         ("no_wg_rev", lambda st, l: S.replace(st, work_graph=S.replace(st.work_graph, revision_id=""))),
+        ("ws_wg_rev", lambda st, l: S.replace(st, work_graph=S.replace(st.work_graph, revision_id="   "))),
         ("no_ts", lambda st, l: S.replace(st, target_snapshot=None)),
         ("no_ws_snap", lambda st, l: S.replace(st, workspace_snapshot_id="")),
+        ("ws_ws_snap", lambda st, l: S.replace(st, workspace_snapshot_id="   ")),
         ("zero_eh", lambda st, l: S.replace(st, event_head_hash=S.Digest(zd))),
         ("no_lin_map", lambda st, l: S.replace(st, governing_budget_lineages=S.FrozenMap.from_items())),
         ("two_lins", lambda st, l: S.replace(st, governing_budget_lineages=S.FrozenMap.from_items(((l.lineage_id, l), ("l2", S.replace(l, lineage_id="l2")))))),
         ("blank_lin_key", lambda st, l: S.replace(st, governing_budget_lineages=S.FrozenMap.from_items((("   ", l),)))),
+        ("empty_lin_key", lambda st, l: S.replace(st, governing_budget_lineages=S.FrozenMap.from_items((("", l),)))),
         ("no_cf_no_lin", lambda st, l: S.replace(st, causal_frontier=None, governing_budget_lineages=S.FrozenMap.from_items())),
         ("no_cf_two_lins", lambda st, l: S.replace(st, causal_frontier=None, governing_budget_lineages=S.FrozenMap.from_items(((l.lineage_id, l), ("l2", S.replace(l, lineage_id="l2")))))),
         ("no_obj_no_cf", lambda st, l: S.replace(st, objective=None, causal_frontier=None)),
@@ -2608,12 +2725,21 @@ def _cases_s5b_provenance() -> list[tuple[str, Callable[[types.ModuleType, pathl
         ("no_eh_no_cf", lambda st, l: S.replace(st, event_head_hash=S.Digest(zd), causal_frontier=None)),
         ("no_ts_no_cf", lambda st, l: S.replace(st, target_snapshot=None, causal_frontier=None)),
         ("empty_ws_id", lambda st, l: S.replace(st, workspace_id="")),
+        ("ws_ws_id", lambda st, l: S.replace(st, workspace_id="   ")),
         ("no_eh_no_lin", lambda st, l: S.replace(st, event_head_hash=S.Digest(zd), governing_budget_lineages=S.FrozenMap.from_items())),
     ]:
         cases.append((f"pv_{lbl}", lambda m, td, f=fn: m.resolve_state_binding_provenance(f(*_s5b_canonical_state(td)))))
-    for gen in (1, 2, 0, -1, "bad"):
+        cases.append((f"pv_{lbl}_elin", lambda m, td, f=fn: m.resolve_state_binding_provenance(f(*_s5b_canonical_state(td)), governing_budget_lineage_id="override-lin")))
+        cases.append((f"pv_{lbl}_gen2", lambda m, td, f=fn: m.resolve_state_binding_provenance(f(*_s5b_canonical_state(td)), execution_generation=2)))
+    for gen in (1, 2, 0, -1, "bad", True, None):
         cases.append((f"pv_load_dir_{gen!r}", lambda m, td, g=gen: m.load_state_binding_provenance(str(td), "ws", execution_generation=g)))
         cases.append((f"pv_load_empty_{gen!r}", lambda m, td, g=gen: m.load_state_binding_provenance(str(td / "empty.db"), "ws", execution_generation=g)))
+    # Non-mapping-like governing_budget_lineages / duck-typed objects
+    for bad_lin in (None, {}, [], "bad", 123):
+        cases.append((f"pv_bad_lin_{bad_lin!r}", lambda m, td, bl=bad_lin: m.resolve_state_binding_provenance(S.replace(_s5b_canonical_state(td)[0], governing_budget_lineages=bl))))
+    # Also test blank workspace_id / missing db path / empty ws_id in load_state_binding_provenance
+    for ws in ("", "   ", "ws-1"):
+        cases.append((f"pv_load_ws_{ws!r}", lambda m, td, w=ws: m.load_state_binding_provenance(str(td / "missing.db"), w)))
     return cases
 
 
@@ -2626,55 +2752,73 @@ def _cases_s5b_steppack() -> list[tuple[str, Callable[[types.ModuleType, pathlib
     def _mk(td: pathlib.Path) -> tuple[Any, Any]:
         st, _ = _s5b_canonical_state(td)
         return st, resolve_state_binding_provenance(st)
-    for b in (0, -1, 1, 10, 4096, 8192, True, "1"):
+    for b in (0, -1, -100, 1, 10, 500, 4096, 8192, True, False, "1", None, 1.5):
         cases.append((f"sp_b_{b!r}", lambda m, td, b=b: m.compile_canonical_step_pack(
             phase="P5", task_ref="T1", provenance=_mk(td)[1], pinned_skills=("SK-2", "SK-1"), context_budget_bytes=b, spec_anchor_digest=nz)))
-    for ph, tr, cv, sa in [("P99", "T1", "C1", nz), ("P5", "", "C1", nz), ("P5", "T1", "", nz), ("P5", "T1", "C1", ""), ("P5", "T1", "C1", nz), ("P0", "T2", "C2", nz)]:
-        cases.append((f"sp_arg_{ph}_{tr}_{cv}_{len(sa)}", lambda m, td, ph=ph, tr=tr, cv=cv, sa=sa: m.compile_canonical_step_pack(
+    for ph, tr, cv, sa in [
+        ("P99", "T1", "C1", nz), ("p5", "T1", "C1", nz), (" P5 ", "T1", "C1", nz), ("", "T1", "C1", nz),
+        ("P5", "", "C1", nz), ("P5", "   ", "C1", nz), ("P5", "T1", "", nz), ("P5", "T1", "   ", nz),
+        ("P5", "T1", "C1", ""), ("P5", "T1", "C1", "   "), ("P5", "T1", "C1", nz), ("P0", "T2", "C2", nz),
+        ("P11", "T3", "C3", nz), ("BOGUS", "T1", "C1", nz),
+    ]:
+        cases.append((f"sp_arg_{ph!r}_{tr!r}_{cv!r}_{len(sa)}", lambda m, td, ph=ph, tr=tr, cv=cv, sa=sa: m.compile_canonical_step_pack(
             phase=ph, task_ref=tr, provenance=_mk(td)[1], pinned_skills=(), context_budget_bytes=4096, compiler_version=cv, spec_anchor_digest=sa)))
-    for rc, dt in [("R1", "d1"), ("", ""), ("", "d1"), ("R1", "")]:
-        cases.append((f"sp_blk_{rc}_{dt}", lambda m, _d, rc=rc, dt=dt: m.compile_canonical_step_pack(
+    for rc, dt in [("R1", "d1"), ("", ""), ("", "d1"), ("R1", ""), ("   ", "d1"), ("R1", "   ")]:
+        cases.append((f"sp_blk_{rc!r}_{dt!r}", lambda m, _d, rc=rc, dt=dt: m.compile_canonical_step_pack(
             phase="P5", task_ref="T1", provenance=StateBindingProvenance("BLOCKED", "ws", reason_code=rc, detail=dt),
             pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz)))
     for opts, prec, bud in [
         ([("a", "1"), ("b", "2")], ("b", "a"), 4096), ([("a", "x" * 5000), ("b", "ok"), ("c", "y")], ("b", "a", "c"), 4096),
         ([("z", "1"), ("a", "2")], (), 4096), ([("a", "x"), ("b", "y")], ("a", "b"), 500),
+        ([], (), 4096), ([("a", "x")], ("missing",), 4096),
     ]:
-        cases.append((f"sp_opt_{len(opts)}_{bud}", lambda m, td, o=opts, p=prec, b=bud: m.compile_canonical_step_pack(
+        cases.append((f"sp_opt_{len(opts)}_{len(prec)}_{bud}", lambda m, td, o=opts, p=prec, b=bud: m.compile_canonical_step_pack(
             phase="P5", task_ref="T1", provenance=_mk(td)[1], pinned_skills=("SK-1",), context_budget_bytes=b, spec_anchor_digest=nz,
             optional_context_items=o, optional_precedence=p)))
     cases.append(("sp_lane_ign", lambda m, td: m.compile_canonical_step_pack(
         phase="P5", task_ref="T1", provenance=_mk(td)[1], pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz, lane_inputs={"agent_selected_lane": "CRITICAL"})))
     for auth in (None, reg_auth):
-        for do, rs, ct in [("P2", "P2", True), ("P5", "P2", True), ("P2", "P5", False)]:
+        for do, rs, ct in [("P2", "P2", True), ("P5", "P2", True), ("P2", "P5", False), ("", "P2", True), ("P2", "", False)]:
             cases.append((f"sp_ppc_{auth is not None}_{do}_{rs}_{ct}", lambda m, _d, a=auth, d=do, r=rs, c=ct: m.project_proportional_ceremony(
                 lane_inputs={"agent_selected_lane": "CRITICAL"}, defect_origin_phase=d, replay_start_phase=r, contract_tests_present=c, registry_authority=a)))
     cases.append(("sp_ppc_def", lambda m, _d: m.project_proportional_ceremony(lane_inputs={}, registry_authority=reg_auth)))
-    for qb, mob in [(0, 0), (-1, 0), (0, -1), (True, 0), (0, True), (2, 1)]:
+    for qb, mob in [(0, 0), (-1, 0), (0, -1), (True, 0), (0, True), (False, 0), (2, 1), ("2", 1), (2, "1")]:
         cases.append((f"sp_qbt_init_{qb!r}_{mob!r}", lambda m, _d, q=qb, mo=mob: m.QuestionBatchTracker(question_budget=q, max_open_blockers=mo)))
     for nbc, bq, tac, auth in [
-        (0, (), False, None), (1, (), False, reg_auth), (3, (), False, reg_auth),
+        (0, (), False, None), (1, (), False, reg_auth), (2, (), False, reg_auth), (3, (), False, reg_auth),
         (1, ("BQ-1",), False, reg_auth), (3, ("BQ-1",), True, reg_auth), (-2, ("BQ-1", "BQ-1"), False, reg_auth),
+        (0, ("BQ-1", "BQ-2"), True, reg_auth), (0, (), True, reg_auth), (True, (), False, reg_auth),
     ]:
-        cases.append((f"sp_qbt_sub_{nbc}_{len(bq)}_{tac}_{auth is not None}", lambda m, _d, n=nbc, b=bq, t=tac, a=auth: m.QuestionBatchTracker(question_budget=2).submit_batch(
+        cases.append((f"sp_qbt_sub_{nbc!r}_{len(bq)}_{tac}_{auth is not None}", lambda m, _d, n=nbc, b=bq, t=tac, a=auth: m.QuestionBatchTracker(question_budget=2).submit_batch(
             non_blocking_count=n, blocking_question_ids=b, treated_as_complete=t, registry_authority=a)))
     for ver, content, refs, conf in [
         ("1.0", "ok", ("r1",), False), ("", "ok", ("r1",), False), ("  ", "ok", ("r1",), False),
-        ("1.0", "x" * 20, ("r1",), False), ("1.0", "ok", ("r1", "r2"), False), ("1.0", "ok", ("r1",), True), ("", "x" * 20, ("r1", "r2"), True),
+        ("1.0", "x" * 20, ("r1",), False), ("1.0", "ok", ("r1", "r2"), False), ("1.0", "ok", ("r1",), True),
+        ("", "x" * 20, ("r1", "r2"), True), ("1.0", "", (), False), ("1.0", "ok", (), True),
     ]:
         def _rgr(m: types.ModuleType, _d: pathlib.Path, v: str = ver, c: str = content, r: tuple[str, ...] = refs, cf: bool = conf) -> Any:
             reg = m.GuidanceResourceRegistry(max_bytes=10, max_refs=1)
             out = reg.register(m.GuidanceResource("id1", v, c, r, conflicts_with_policy=cf), registry_authority=reg_auth)
             return (out, sorted(reg._resources.keys()))
         cases.append((f"sp_gr_{ver!r}_{len(content)}_{len(refs)}_{conf}", _rgr))
-    for tr, exp in [(True, None), (False, None), (False, "wrong")]:
-        cases.append((f"sp_res_{tr}_{exp}", lambda m, td, t=tr, e=exp: m.resume_canonical_step_pack(
+    for tr, exp in [(True, None), (False, None), (False, "wrong"), (False, ""), (True, "wrong"), (None, None), (1, None)]:
+        cases.append((f"sp_res_{tr!r}_{exp!r}", lambda m, td, t=tr, e=exp: m.resume_canonical_step_pack(
             phase="P5", task_ref="T1", provenance=_mk(td)[1], pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz, transcript_only_authority=t, expected_objective_revision=e)))
     cases.append(("sp_c3_003", lambda m, td: m.evaluate_clarification_scope_from_state(_mk(td)[0], decision_id="none", scope_changed=True, human_confirmed=False, registry_authority=reg_auth)))
     cases.append(("sp_c3_007", lambda m, td: m.evaluate_work_type_projection_from_state(_mk(td)[0], decision_id="none", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)))
     cases.append(("sp_c3_018", lambda m, td: m.evaluate_clarification_authorized_outcome_from_state(_mk(td)[0], decision_id="none", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)))
     cases.append(("sp_mcp_none", lambda m, td: m.compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=_mk(td)[1], state=None, pinned_skills=("SK-1",))))
     cases.append(("sp_mcp_st", lambda m, td: m.compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=_mk(td)[1], state=_mk(td)[0], pinned_skills=("SK-1",))))
+    # Also test state with empty requirements to guard M0316-class mutants
+    import sclass_semantics_v6_0_1 as S
+    for lbl, mut_fn in [("no_obj", lambda st: S.replace(st, objective=None)), ("no_wg", lambda st: S.replace(st, work_graph=None))]:
+        cases.append((f"sp_mcp_{lbl}", lambda m, td, fn=mut_fn: m.compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=_mk(td)[1], state=fn(_mk(td)[0]), pinned_skills=("SK-1",))))
+    for bad_st in ("bad", 123, {}, [], True):
+        cases.append((f"sp_mcp_bad_{bad_st!r}", lambda m, td, bs=bad_st: m.compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=_mk(td)[1], state=bs, pinned_skills=("SK-1",))))
+    for dec_arg in ("", "   ", "d-missing", "none"):
+        cases.append((f"sp_c3_003_d_{dec_arg!r}", lambda m, td, da=dec_arg: m.evaluate_clarification_scope_from_state(_mk(td)[0], decision_id=da, scope_changed=True, human_confirmed=False, registry_authority=reg_auth)))
+        cases.append((f"sp_c3_007_d_{dec_arg!r}", lambda m, td, da=dec_arg: m.evaluate_work_type_projection_from_state(_mk(td)[0], decision_id=da, projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)))
+        cases.append((f"sp_c3_018_d_{dec_arg!r}", lambda m, td, da=dec_arg: m.evaluate_clarification_authorized_outcome_from_state(_mk(td)[0], decision_id=da, clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)))
     return cases
 
 
@@ -2688,8 +2832,10 @@ def _cases_s5b_developer_actions() -> list[tuple[str, Callable[[types.ModuleType
     cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
     for pid, kind, exe, sk in [
         ("alice", S.ActorKind.HUMAN, None, "key-1"), ("alice", S.ActorKind.HUMAN, None, None),
-        ("alice", S.ActorKind.HUMAN, None, "wrong"), ("alice", S.ActorKind.WORKER, "ex", None),
-        ("alice", S.ActorKind.SYSTEM, None, None), ("agent-1", S.ActorKind.HUMAN, None, None),
+        ("alice", S.ActorKind.HUMAN, None, "wrong"), ("alice", S.ActorKind.HUMAN, None, ""),
+        ("ALICE", S.ActorKind.HUMAN, None, "key-1"), (" alice ", S.ActorKind.HUMAN, None, "key-1"),
+        ("alice", S.ActorKind.WORKER, "ex", None), ("alice", S.ActorKind.SYSTEM, None, None),
+        ("agent-1", S.ActorKind.HUMAN, None, None), ("AGENT-1", S.ActorKind.HUMAN, None, None),
         ("worker-1", S.ActorKind.HUMAN, None, None), ("bot-1", S.ActorKind.HUMAN, None, None),
         ("subagent-1", S.ActorKind.HUMAN, None, None), ("bob", S.ActorKind.HUMAN, None, None),
         ("svc", S.ActorKind.HUMAN, None, None), ("  ", S.ActorKind.HUMAN, None, None), ("", S.ActorKind.HUMAN, None, None),
@@ -2697,21 +2843,31 @@ def _cases_s5b_developer_actions() -> list[tuple[str, Callable[[types.ModuleType
         def _rpd(m: types.ModuleType, _d: pathlib.Path, pid: str = pid, kind: Any = kind, exe: Any = exe, sk: Any = sk) -> Any:
             pdir = m.PrincipalDirectory([m.PrincipalRecord("alice", S.ActorKind.HUMAN, "a", "key-1", False), m.PrincipalRecord("svc", S.ActorKind.HUMAN, "s", "key-2", True)])
             return pdir.is_authorized_non_agent(pid, S.ActorIdentity(pid, kind, exe), signature_key_id=sk)
-        cases.append((f"da_pd_{pid}_{kind.value}_{sk}", _rpd))
+        cases.append((f"da_pd_{pid!r}_{kind.value}_{sk!r}", _rpd))
     gs = GateOutput(GateState.SATISFIED, must_id="M1", detail="ok-\u00e9")
     gm = GateOutput(GateState.MISSING, must_id="M2", detail="miss")
     gs_dup = GateOutput(GateState.SATISFIED, must_id="M1", detail="SECOND")
-    for projs, mts, imp in [
-        ([], False, False), ([("M1", "c1", gs)], True, False), ([("M1", "c1", gs)], False, True),
-        ([("M1", "c1", "not-gate")], False, False), ([("M1", "c2", gs), ("M2", "c1", gm), ("M1", "c2", gs_dup), ("M1", "c2", gm)], False, False),
-        ([("M1", "c1", gs), ("M1", "c1", gs)], False, False), ([("M2", "z", gm), ("M1", "a", gs)], False, False),
+    for projs, mts, imp, bd in [
+        ([], False, False, nz), ([("M1", "c1", gs)], True, False, nz), ([("M1", "c1", gs)], False, True, nz),
+        ([("M1", "c1", "not-gate")], False, False, nz),
+        ([("M1", "c2", gs), ("M2", "c1", gm), ("M1", "c2", gs_dup), ("M1", "c2", gm)], False, False, nz),
+        ([("M1", "c1", gs), ("M1", "c1", gs)], False, False, nz),
+        ([("M2", "z", gm), ("M1", "a", gs)], False, False, nz),
+        ([("M1", "c1", gs)], False, False, ""), ([("M1", "c1", gs)], False, False, "   "),
+        ([("M1", "c1", gs)], False, False, "sha256:" + "0" * 64),
+        ([("M2", "b", gm), ("M1", "b", gs), ("M1", "a", gm)], False, False, nz),
     ]:
-        cases.append((f"da_np_{len(projs)}_{mts}_{imp}", lambda m, _d, p=projs, mt=mts, im=imp: m.NotificationProjector.project(
-            p, binding_digest=nz, model_text_source=mt, implies_approval_on_model_message=im, registry_authority=reg_auth)))
-    for tier, qual in [("E0", True), ("E1", True), ("E2", True), ("E0", False), ("E1", False), ("E2", False), ("E9", True), ("E9", False), ("", True), ("", False)]:
-        cases.append((f"da_ide_{tier}_{qual}", lambda m, _d, t=tier, q=qual: m.IDEFallbackMatrix.resolve(
+        cases.append((f"da_np_{len(projs)}_{mts}_{imp}_{len(bd)}", lambda m, _d, p=projs, mt=mts, im=imp, b=bd: m.NotificationProjector.project(
+            p, binding_digest=b, model_text_source=mt, implies_approval_on_model_message=im, registry_authority=reg_auth)))
+    # Notice case/type variations for IDEFallbackMatrix.resolve
+    for tier, qual in [
+        ("E0", True), ("E1", True), ("E2", True), ("e0", True), (" E0 ", True),
+        ("E0", False), ("E1", False), ("E2", False), ("E9", True), ("E9", False),
+        ("", True), ("", False), ("   ", True), ("BOGUS", True),
+    ]:
+        cases.append((f"da_ide_{tier!r}_{qual}", lambda m, _d, t=tier, q=qual: m.IDEFallbackMatrix.resolve(
             m.IDEHostCapabilityDeclaration("h", "1", t, q), registry_authority=reg_auth)))
-        cases.append((f"da_ide_na_{tier}_{qual}", lambda m, _d, t=tier, q=qual: m.IDEFallbackMatrix.resolve(
+        cases.append((f"da_ide_na_{tier!r}_{qual}", lambda m, _d, t=tier, q=qual: m.IDEFallbackMatrix.resolve(
             m.IDEHostCapabilityDeclaration("h", "1", t, q), registry_authority=None)))
     def _mk_cmd(et: Any, actor: Any) -> Any:
         return S.Command("cmd", "ws", actor, et, S.FrozenMap.from_items(), S.Digest("sha256:" + "0" * 64), None, "agg")
@@ -2740,7 +2896,17 @@ def _cases_s5b_developer_actions() -> list[tuple[str, Callable[[types.ModuleType
     class _ReplayCP:
         def __init__(self, st: Any) -> None: self.store = st
         def submit(self, _c: Any) -> Any: return types.SimpleNamespace(disposition=RuntimeDisposition.IDEMPOTENT_REPLAY, detail="rep")
-    for cls_lbl, cls in (("val", _RaiseCP), ("rep", _ReplayCP)):
+    class _AppliedCP:
+        def __init__(self, st: Any) -> None: self.store = st
+        def submit(self, _c: Any) -> Any: return types.SimpleNamespace(disposition=RuntimeDisposition.APPLIED, detail="app")
+    class _Seq0Store:
+        def __init__(self, st: Any, seq: int) -> None:
+            self._st = st; self._seq = seq
+        def load_state(self, ws: str) -> Any:
+            return S.replace(self._st.load_state(ws), event_sequence=self._seq)
+        def verify_chain(self, ws: str, start: int, end: int) -> Any:
+            return self._st.verify_chain(ws, start, end)
+    for cls_lbl, cls in (("val", _RaiseCP), ("rep", _ReplayCP), ("app", _AppliedCP)):
         for auth in (None, reg_auth):
             def _rstub(m: types.ModuleType, td: pathlib.Path, cls: Any = cls, auth: Any = auth) -> Any:
                 st = SQLiteEventStore(str(td / "ds.db"))
@@ -2750,6 +2916,56 @@ def _cases_s5b_developer_actions() -> list[tuple[str, Callable[[types.ModuleType
                 finally:
                     st.close()
             cases.append((f"da_{cls_lbl}_{auth is not None}", _rstub))
+    # Vary event_sequence in _ReplayCP / _AppliedCP AND verify_chain status to catch replay_ok / event_sequence >= / +1 / reason_code mutants!
+    for pre_seq, post_seq in ((0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (1, 3), (2, 1)):
+        for disp in (RuntimeDisposition.APPLIED, RuntimeDisposition.IDEMPOTENT_REPLAY):
+            def _rseq(m: types.ModuleType, td: pathlib.Path, pre: int = pre_seq, post: int = post_seq, dp: Any = disp) -> Any:
+                st = SQLiteEventStore(str(td / "dq.db"))
+                try:
+                    calls = [0]
+                    class _FakeStore:
+                        def _load_canonical_state(self, ws: str) -> Any:
+                            calls[0] += 1
+                            s = st._load_canonical_state(ws)
+                            return S.replace(s, event_sequence=pre if calls[0] == 1 else post)
+                        def verify_chain(self, ws: str, start: int, end: int) -> Any:
+                            return S.ChainStatus.VALID if end >= 1 else S.ChainStatus.BROKEN_HASH
+                        def replay(self, ws: str) -> Any:
+                            return S.replace(st._load_canonical_state(ws), event_sequence=post)
+                    class _FakeCP:
+                        store = _FakeStore()
+                        def submit(self, _c: Any) -> Any:
+                            return types.SimpleNamespace(disposition=dp, detail="ok")
+                    pdir = m.PrincipalDirectory([m.PrincipalRecord("alice", S.ActorKind.HUMAN, "a", "k1", False)])
+                    return m.DeveloperActionService(_FakeCP(), pdir).escalate(principal_id="alice", command=_mk_cmd(S.EventType.DECISION_CREATED, human), registry_authority=reg_auth)
+                finally:
+                    st.close()
+            cases.append((f"da_seq_{disp.name}_{pre_seq}_{post_seq}", _rseq))
+    # Also test verify_chain raising / returning BROKEN_HASH / VALID with each action + event_sequence=0 with VALID
+    for action, et in (("approve", S.EventType.DECISION_CREATED), ("waive", S.EventType.DECISION_CREATED), ("reject", S.EventType.DECISION_OUTCOME_RECORDED), ("escalate", S.EventType.DECISION_CREATED)):
+        for pre_seq, post_seq, cstatus in ((0, 0, S.ChainStatus.VALID), (0, 1, S.ChainStatus.BROKEN_HASH), (1, 2, S.ChainStatus.VALID), (1, 2, S.ChainStatus.BROKEN_HASH)):
+            def _rvc(m: types.ModuleType, td: pathlib.Path, action: str = action, et: Any = et, pre: int = pre_seq, post: int = post_seq, cs: Any = cstatus) -> Any:
+                st = SQLiteEventStore(str(td / "dv.db"))
+                try:
+                    calls = [0]
+                    class _FakeStore:
+                        def _load_canonical_state(self, ws: str) -> Any:
+                            calls[0] += 1
+                            s = st._load_canonical_state(ws)
+                            return S.replace(s, event_sequence=pre if calls[0] == 1 else post)
+                        def verify_chain(self, ws: str, start: int, end: int) -> Any:
+                            return cs
+                        def replay(self, ws: str) -> Any:
+                            return S.replace(st._load_canonical_state(ws), event_sequence=post)
+                    class _FakeCP:
+                        store = _FakeStore()
+                        def submit(self, _c: Any) -> Any:
+                            return types.SimpleNamespace(disposition=RuntimeDisposition.APPLIED, detail="ok")
+                    pdir = m.PrincipalDirectory([m.PrincipalRecord("alice", S.ActorKind.HUMAN, "a", "k1", False)])
+                    return getattr(m.DeveloperActionService(_FakeCP(), pdir), action)(principal_id="alice", command=_mk_cmd(et, human), registry_authority=reg_auth)
+                finally:
+                    st.close()
+            cases.append((f"da_vc_{action}_{pre_seq}_{post_seq}_{cstatus.name}", _rvc))
     return cases
 
 
@@ -2797,6 +3013,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--session", choices=("s3", "s4", "s5a1", "s5a2", "s5b", "all"), default="s3")
     parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module paths")
     parser.add_argument("--ids", nargs="*", default=None, help="Optional explicit mutant IDs (bypasses equiv-csv filter)")
+    parser.add_argument("--source-rev", type=str, default=None, help="Optional git revision to read module source from (e.g. for verifying pre-edit mutant IDs)")
+    parser.add_argument("--min-cases", type=int, default=0, help="Require at least this many cases per module")
     args = parser.parse_args(argv)
 
     if args.session == "s3":
@@ -2835,10 +3053,22 @@ def main(argv: list[str] | None = None) -> int:
     for mod_rel in target_mods:
         rows = by_mod[mod_rel]
         src_path = REPO_ROOT / mod_rel
-        src_text = src_path.read_text(encoding="utf-8")
+        if args.source_rev:
+            import subprocess
+            src_text = subprocess.check_output(
+                ["git", "show", f"{args.source_rev}:{mod_rel}"],
+                cwd=str(REPO_ROOT),
+                text=True,
+                encoding="utf-8",
+            )
+        else:
+            src_text = src_path.read_text(encoding="utf-8")
         mut_list, _ = generate_mutants_for_file(mod_rel, src_text)
         mut_map = {m.mutant_id: m for m in mut_list}
         cases = CASE_BUILDERS[mod_rel]()
+        min_req = args.min_cases if args.min_cases > 0 else (100 if args.session == "s5b" else 0)
+        if len(cases) < min_req:
+            raise SystemExit(f"ERROR: {mod_rel} has only {len(cases)} cases (< required {min_req})")
 
         # Load original module in an isolated namespace
         orig_mod = _load_mod_from_source(f"_s3diff_orig_{pathlib.PurePosixPath(mod_rel).stem}", src_path, src_text)
