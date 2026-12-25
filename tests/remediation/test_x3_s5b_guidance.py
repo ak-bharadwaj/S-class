@@ -868,7 +868,8 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     b3 = qt.submit_batch(non_blocking_count=-5, blocking_question_ids=["BQ-1", "BQ-1"], registry_authority=AUTH)
     assert b3["effective_status"] == "BLOCKED_ON_HUMAN"
     assert b3["open_blockers"] == ["BQ-1"]
-    assert b3["open_blockers_digest"] == f"sha256:{hashlib.sha256(b'[\"BQ-1\"]').hexdigest()}"
+    expected_blockers_dig = hashlib.sha256(b'["BQ-1"]').hexdigest()
+    assert b3["open_blockers_digest"] == f"sha256:{expected_blockers_dig}"
     assert b3["questions_asked"] == 3  # negative non_blocking clamped to 0
     assert b3["pd_ch2_063"].state == GateState.SATISFIED
     assert b3["pd_ch3_012"].state == GateState.BLOCKED_ON_HUMAN
