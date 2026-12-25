@@ -117,7 +117,8 @@ def evaluate_wire_session_bindings_must(
                 must_id="PD-CH7-012",
                 detail=f"Session identity {field} must be a non-empty digest collection",
             )
-        for idx, dig in enumerate(seq):
+        iter_seq = sorted(seq, key=repr) if isinstance(seq, (set, frozenset)) else seq
+        for idx, dig in enumerate(iter_seq):
             if not is_nonzero_canonical_digest(dig):
                 return GateOutput(
                     state=GateState.MISSING,

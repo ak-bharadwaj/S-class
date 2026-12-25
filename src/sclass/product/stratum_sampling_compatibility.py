@@ -183,7 +183,7 @@ def evaluate_pd_ch10_008_explicit_compatibility(
             detail="Compatibility matrix missing or unsupported version pair detected",
         )
 
-    for field in REQUIRED_COMPATIBILITY_FIELDS:
+    for field in sorted(REQUIRED_COMPATIBILITY_FIELDS):
         if field not in compatibility_matrix:
             return GateOutput(
                 state=GateState.MISSING,
@@ -218,7 +218,7 @@ def evaluate_pd_ch10_009_audit_export_bindings(
             detail="Audit export payload missing entirely",
         )
 
-    for field in REQUIRED_AUDIT_EXPORT_FIELDS:
+    for field in sorted(REQUIRED_AUDIT_EXPORT_FIELDS):
         val = audit_export.get(field)
         if val is None or (isinstance(val, (str, list, dict, set)) and len(val) == 0):
             return GateOutput(
