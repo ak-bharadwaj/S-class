@@ -686,8 +686,8 @@ def test_p1_p4_constants_and_all_functions() -> None:
     cyc = evaluate_pd_ch2_031_work_graph_acyclic(cyc_graph, authority=AUTH)
     assert cyc.state == GateState.MISSING
     assert cyc.must_id == "PD-CH2-031"
-    # DFS starts from the first node in set iteration order; `state == 0` -> `state != 0` skips it and reports the other node.
-    expected_first = next(iter(set(cyc_graph.keys())))
+    # DFS starts from the first node in sorted iteration order (`sorted(all_nodes)`).
+    expected_first = sorted(cyc_graph.keys())[0]
     assert cyc.detail == f"WorkGraph dependency cycle detected involving {expected_first}"
     ok31 = evaluate_pd_ch2_031_work_graph_acyclic({"A": ["B", "C"], "B": ["C"], "C": []}, authority=AUTH)
     assert ok31.state == GateState.SATISFIED
