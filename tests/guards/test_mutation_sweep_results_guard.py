@@ -25,7 +25,7 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     baseline_fails = [r for r in rows if r["status"] == "INVALID" and "baseline-fail" in r["description"]]
     assert baseline_fails == []
 
-    # Batch B1b + Session S3 (B2) + Session S4 (B3) + Session S5a-1 (B4a lifecycle_*) closure guard: all 35 modules have 0 unexplained non-KILLED mutants.
+    # Batch B1b + Session S3 (B2) + Session S4 (B3) + Session S5a-1 (B4a lifecycle_*) + Session S5a-2 (B4a-2) closure guard: all 46 modules have 0 unexplained non-KILLED mutants.
     b1_mods = frozenset({
         "src/sclass/product/gate.py",
         "src/sclass/product/gate_cache.py",
@@ -69,11 +69,24 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
         "src/sclass/product/lifecycle_p11.py",
         "src/sclass/product/lifecycle_phase_admission.py",
     })
+    s5a2_mods = frozenset({
+        "src/sclass/product/claim_ledger.py",
+        "src/sclass/product/performance_claims.py",
+        "src/sclass/product/isolation_claims.py",
+        "src/sclass/product/enforcement_workspace_gate.py",
+        "src/sclass/product/wire_session_consequential_gate.py",
+        "src/sclass/product/replay.py",
+        "src/sclass/product/stratum_sampling_compatibility.py",
+        "src/sclass/product/knowledge_package_quarantine.py",
+        "src/sclass/product/execution_flow_testinput.py",
+        "src/sclass/product/oss_qualification_playbook.py",
+        "src/sclass/product/threat_eval_regression_gate.py",
+    })
     nonterminating_allowlist = frozenset({
         # Infinite loop: re.match('', text[pos:]) matches 0 chars forever so pos never advances in while pos < n:.
         ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
     })
-    closed_mods = b1_mods | s3_mods | s4_mods | s5a1_mods
+    closed_mods = b1_mods | s3_mods | s4_mods | s5a1_mods | s5a2_mods
     eq_rows = list(csv.DictReader(EQUIV_CSV.open(encoding="utf-8")))
     assert all(r["proof"].strip() != "" for r in eq_rows) is True
     eq_keys = {(r["module"], r["mutant_id"]) for r in eq_rows}
@@ -91,7 +104,7 @@ def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
     ]
     assert unexplained == []
 
-    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 35 closed B1 + S3 + S4 + S5a-1 modules.
+    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 46 closed B1 + S3 + S4 + S5a-1 + S5a-2 modules.
     exc_rows = list(csv.DictReader(COV_EXC_CSV.open(encoding="utf-8")))
     open_closed_exc = [
         (r["module"], r["from_line"], r["to_line"])

@@ -5,15 +5,17 @@ B1B_RUNS=51017654858 (head=7751d8c7), 51017662201 (b1_zdg_ref, head=7751d8c7), 5
 S3_RUN=51359456088 (head=e9e5ff3357b0f0a347ce9c8fe9b3e14cf3f4d2a6) [prior S3_RUN=51311461164]
 S4_RUNS=51507001961 (head=199ebaf2; schemas_s0/s1, session, idempotency, handlers_s1), 51510591917 (head=e349aa3d; handlers_s0 + C11) [prior S4_RUN=51503176014]
 S5A1_RUNS=51528185158 (head=c6ece78a; 10 lifecycle_* shards), 51531492204 (head=6cfbfc50; lifecycle_p3c_p8_p10 + C11)
+S5A2_RUN=51727177640 (head=9156432fa05a835f7c77a6d9dd98a0c7072269ad; all 11 S5a-2 modules + C11)
 TOOL_SHA256=1f06771773d5d3c202acad6f16f4b383451bd4793ac3ac7120724bce6a5021f2
 B1_EQUIVALENTS_PROVEN=48 (0 unexplained open across all 9 B1 modules)
 S3_EQUIVALENTS_PROVEN=121 (diff-harness verified diverged=0; 37 prior equivs killed in 51359456088; 0 unexplained SURVIVED, 0 UNCOVERED, 0 INVALID, 1 TIMEOUT-NONTERMINATING across all 11 S3 modules)
 S4_EQUIVALENTS_PROVEN=6 (diff-harness verified >=55 inputs each, diverged=0; 1339/1345 KILLED, 0 UNCOVERED, 0 TIMEOUT, 0 INVALID across all 4 S4 modules)
 S5A1_EQUIVALENTS_PROVEN=11 (diff-harness verified >=56 inputs each, diverged=0; 0 unexplained open across all 11 lifecycle_* modules; 2794/2805 killed)
+S5A2_EQUIVALENTS_PROVEN=18 (diff-harness verified >=53 inputs each, diverged=0; 0 unexplained open, 0 TIMEOUT, 0 UNCOVERED, 0 INVALID across all 11 S5a-2 modules; 2825/2843 killed; 100.0% stmt & branch coverage)
 S3_TIMEOUT_NONTERMINATING=src_sclass_product_predicate_evaluator-M0761 (infinite loop: re.match('', text[pos:]) never advances pos; isolated 5s guard test rc=1 in 5.81s; see MUTATION-SWEEP-RESULTS.csv description)
 MODULES_NONEMPTY=61
 TOTAL_MUTANTS=20698
-STATUS_COUNTS={'INVALID': 8, 'KILLED': 16486, 'SURVIVED': 2657, 'TIMEOUT': 375, 'UNCOVERED': 1172}
+STATUS_COUNTS={'INVALID': 8, 'KILLED': 18730, 'SURVIVED': 1125, 'TIMEOUT': 89, 'UNCOVERED': 746}
 ------------------------------------------------------------------------------------------------
 module                                                  |  tot |  KIL |  SUR |  UNC | TMO |  INV
 ------------------------------------------------------------------------------------------------
@@ -31,19 +33,19 @@ src/sclass/product/adapter_diff_spec_anchors.py         |  368 |  179 |  106 |  
 src/sclass/product/adapter_qualification_contract.py    |  508 |  277 |  145 |   86 |   0 |    0
 src/sclass/product/architecture_governance.py           |  372 |  193 |   97 |   69 |  13 |    0
 src/sclass/product/artifacts.py                         |  533 |  324 |   80 |   99 |  22 |    8
-src/sclass/product/claim_ledger.py                      |  427 |  321 |   82 |   19 |   5 |    0
+src/sclass/product/claim_ledger.py                      |  427 |  421 |    6 |    0 |   0 |    0
 src/sclass/product/context_resume_threats.py            |   64 |   37 |   20 |    7 |   0 |    0
-src/sclass/product/enforcement_workspace_gate.py        |  282 |  173 |  104 |    5 |   0 |    0
+src/sclass/product/enforcement_workspace_gate.py        |  282 |  282 |    0 |    0 |   0 |    0
 src/sclass/product/erratum_issue_registry.py            |  121 |   81 |   34 |    6 |   0 |    0
-src/sclass/product/execution_flow_testinput.py          |  283 |  154 |   86 |   20 |  23 |    0
+src/sclass/product/execution_flow_testinput.py          |  283 |  282 |    1 |    0 |   0 |    0
 src/sclass/product/f4_lane_selection.py                 |  485 |  470 |   15 |    0 |   0 |    0
 src/sclass/product/f8_step_pack.py                      |  145 |   90 |   43 |   12 |   0 |    0
 src/sclass/product/gate.py                              |   77 |   77 |    0 |    0 |   0 |    0
 src/sclass/product/gate_cache.py                        |  198 |  198 |    0 |    0 |   0 |    0
 src/sclass/product/gate_evaluator.py                    |  311 |  305 |    6 |    0 |   0 |    0
 src/sclass/product/invalidation.py                      |   88 |   52 |   26 |   10 |   0 |    0
-src/sclass/product/isolation_claims.py                  |  273 |  152 |   75 |    6 |  40 |    0
-src/sclass/product/knowledge_package_quarantine.py      |  264 |  133 |   69 |   18 |  44 |    0
+src/sclass/product/isolation_claims.py                  |  273 |  273 |    0 |    0 |   0 |    0
+src/sclass/product/knowledge_package_quarantine.py      |  264 |  262 |    2 |    0 |   0 |    0
 src/sclass/product/lifecycle_p0a.py                     |  346 |  345 |    1 |    0 |   0 |    0
 src/sclass/product/lifecycle_p0b.py                     |  236 |  235 |    1 |    0 |   0 |    0
 src/sclass/product/lifecycle_p11.py                     |  340 |  338 |    2 |    0 |   0 |    0
@@ -57,18 +59,18 @@ src/sclass/product/lifecycle_p7.py                      |  229 |  229 |    0 |  
 src/sclass/product/lifecycle_phase_admission.py         |  302 |  302 |    0 |    0 |   0 |    0
 src/sclass/product/metrics.py                           |  696 |  691 |    5 |    0 |   0 |    0
 src/sclass/product/notification_skill_normalization.py  |   54 |   36 |   18 |    0 |   0 |    0
-src/sclass/product/oss_qualification_playbook.py        |  122 |   83 |   12 |    3 |  24 |    0
-src/sclass/product/performance_claims.py                |  234 |  121 |   84 |   23 |   6 |    0
+src/sclass/product/oss_qualification_playbook.py        |  122 |  122 |    0 |    0 |   0 |    0
+src/sclass/product/performance_claims.py                |  234 |  225 |    9 |    0 |   0 |    0
 src/sclass/product/predicate_evaluator.py               | 1572 | 1527 |   44 |    0 |   1 |    0
 src/sclass/product/registry.py                          |  379 |  376 |    3 |    0 |   0 |    0
 src/sclass/product/registry_adapters.py                 | 1663 | 1642 |   21 |    0 |   0 |    0
 src/sclass/product/registry_single_dict_keys.py         |  449 |  449 |    0 |    0 |   0 |    0
-src/sclass/product/replay.py                            |  237 |  108 |   61 |   26 |  42 |    0
-src/sclass/product/stratum_sampling_compatibility.py    |  227 |  101 |   48 |   22 |  56 |    0
-src/sclass/product/threat_eval_regression_gate.py       |  244 |  160 |   53 |   22 |   9 |    0
+src/sclass/product/replay.py                            |  237 |  237 |    0 |    0 |   0 |    0
+src/sclass/product/stratum_sampling_compatibility.py    |  227 |  227 |    0 |    0 |   0 |    0
+src/sclass/product/threat_eval_regression_gate.py       |  244 |  244 |    0 |    0 |   0 |    0
 src/sclass/product/traceability.py                      |  451 |  252 |  120 |   79 |   0 |    0
 src/sclass/product/trust_model.py                       |  958 |  949 |    9 |    0 |   0 |    0
-src/sclass/product/wire_session_consequential_gate.py   |  250 |  170 |   57 |    8 |  15 |    0
+src/sclass/product/wire_session_consequential_gate.py   |  250 |  250 |    0 |    0 |   0 |    0
 src/sclass/qualification/adapter_registry.py            |  389 |  373 |   16 |    0 |   0 |    0
 src/sclass/qualification/conformance_runner.py          |  738 |  730 |    8 |    0 |   0 |    0
 src/sclass/qualification/contract_constants.py          |   45 |   45 |    0 |    0 |   0 |    0
