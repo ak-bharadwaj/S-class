@@ -580,6 +580,15 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     assert bad_tier.verdict.must_id == "PD-CH7-011"
     assert bad_tier.verdict.detail == "INVALID_CAPABILITY_TIER: declared_tier='E9' must be E0, E1, or E2 (IDE mode host not qualified or invalid capability tier (must declare E0, E1, or E2))"
 
+    # Qualified E0 with missing registry_authority must NOT be rewritten to INVALID_CAPABILITY_TIER (kills developer_actions M0303)
+    no_auth_ide = IDEFallbackMatrix.resolve(
+        IDEHostCapabilityDeclaration("h1", "1.0", "E0", host_qualified=True),
+        registry_authority=None,
+    )
+    assert no_auth_ide.verification_status == "UNVERIFIED"
+    assert no_auth_ide.verdict.state == GateState.MISSING
+    assert no_auth_ide.verdict.detail == "missing_or_invalid_authority"
+
     for tier, mode, intercept in [
         ("E0", "ADVISORY_READ_ONLY", False),
         ("E1", "GUARDED_PATCH_VALIDATION", False),
