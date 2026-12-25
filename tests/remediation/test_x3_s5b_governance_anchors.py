@@ -419,6 +419,7 @@ def test_arch_gov_pd_ch1_002_to_007_and_gate() -> None:
     )
     res_bad_iso = evaluate_pd_ch1_006_namespace_authority_isolation(dict(v6, isolation_enforced="yes"), authority=AUTH)
     assert res_bad_iso.state == GateState.MISSING
+    assert res_bad_iso.must_id == "PD-CH1-006"
     assert res_bad_iso.detail == "Invalid type for boolean key 'isolation_enforced': expected bool, got str"
     _assert_gate(
         evaluate_pd_ch1_006_namespace_authority_isolation(dict(v6, isolation_enforced=False), authority=AUTH),
@@ -821,6 +822,7 @@ def test_adapter_diff_spec_anchors_all_paths() -> None:
     ]:
         res = evaluate_pd_ch3_020_spec_change_replay_point(authority=AUTH, **kwargs)
         assert res.state == GateState.MISSING
+        assert res.must_id == "PD-CH3-020"
         assert f"'{field_name}'" in res.detail
     for bad_seq in (None, [], "e1", b"e1", {"e1": 1}):
         _assert_gate(
@@ -848,9 +850,12 @@ def test_adapter_diff_spec_anchors_all_paths() -> None:
         "Spec change identified earliest replay point (P2) and invalidated affected evidence",
     )
 
-    # Aggregate evaluate_b4_b_gate: non-mapping and empty payload
+    # Aggregate evaluate_b4_b_gate: non-mapping (incl. string containing dispatch key -> kills M0275) and empty payload
     empty = evaluate_b4_b_gate("bad", authority=AUTH)  # type: ignore[arg-type]
+    assert evaluate_b4_b_gate("objective_revision", authority=AUTH)["PD-CH3-015"].state == GateState.MISSING  # type: ignore[arg-type]
     assert set(empty.keys()) == {"PD-F10-007", "PD-CH3-015", "PD-CH3-016", "PD-CH3-017", "PD-CH3-018", "PD-CH3-020"}
+    for mid, gout in empty.items():
+        assert gout.must_id == mid
     assert empty["PD-F10-007"].detail == "Payload missing differential detection keys"
     assert empty["PD-CH3-015"].detail == "Payload missing artifact binding integrity keys"
     assert empty["PD-CH3-016"].detail == "Payload missing required spec anchor keys"
@@ -902,6 +907,11 @@ def test_adapter_diff_spec_anchors_all_paths() -> None:
         authority=AUTH,
     )
     assert b4b_len_over["PD-CH3-016"].detail == "Line range (1, 1001) beyond file length or invalid"
+    b4b_len_custom = evaluate_b4_b_gate(
+        {"spec_path": "p", "symbol_or_heading": "H", "line_range": (1, 10), "anchor_digest": "d", "file_length_lines": 5},
+        authority=AUTH,
+    )
+    assert b4b_len_custom["PD-CH3-016"].detail == "Line range (1, 10) beyond file length or invalid"
 
     # Aggregate satisfied
     full = evaluate_b4_b_gate(
@@ -1145,6 +1155,7 @@ def test_adapter_qualification_contract_all_paths() -> None:
         "human", "register", approval_set="invalid", authority=AUTH
     )
     assert res_bad_apr.state == GateState.MISSING
+    assert res_bad_apr.must_id == "PD-F10-003"
     assert res_bad_apr.detail.startswith("Adapter registration ApprovalSet verification failed: ")
 
     # PD-F10-004
@@ -1181,7 +1192,7 @@ def test_adapter_qualification_contract_all_paths() -> None:
         {"r": 1}, {"l": 1}, {"b": 1}, {"f": 1}, resource_limits=None, authority=AUTH
     )
     assert res_bad_lim.state == GateState.MISSING
-    assert res_bad_lim.detail.startswith("Invalid or unbounded adapter resource_limits: ")
+    assert res_bad_lim.detail == "Invalid or unbounded adapter resource_limits: MISSING_RESOURCE_LIMITS"
     _assert_gate(
         evaluate_pd_f10_004_execution_gate_enforcement(
             {"r": 1}, {"l": 1}, {"b": 1}, {"f": 1}, execution_timeout=True, resource_limits=limits, authority=AUTH
@@ -1256,6 +1267,14 @@ def test_adapter_qualification_contract_all_paths() -> None:
     bad_a[first_a] = {"result": "FAIL"}
     _assert_gate(
         evaluate_pd_f10_005_qualification_matrix(frozen_ok, bad_a, authority=AUTH),
+        GateState.MISSING,
+        "PD-F10-005",
+        f"Additional qualification test failed or missing: {first_a}",
+    )
+    bad_a_sa = dict(add_ok)
+    bad_a_sa[first_a] = {"result": "PASS", "self_attested": True}
+    _assert_gate(
+        evaluate_pd_f10_005_qualification_matrix(frozen_ok, bad_a_sa, authority=AUTH),
         GateState.MISSING,
         "PD-F10-005",
         f"Additional qualification test failed or missing: {first_a}",
@@ -1347,9 +1366,12 @@ def test_adapter_qualification_contract_all_paths() -> None:
         "Independent verification verified or non-critical lane satisfied",
     )
 
-    # Aggregate evaluate_b4_a_gate: non-mapping and populated
+    # Aggregate evaluate_b4_a_gate: non-mapping (incl. string containing dispatch key -> kills M0421) and populated
     empty = evaluate_b4_a_gate("bad", authority=AUTH)  # type: ignore[arg-type]
+    assert evaluate_b4_a_gate("adapter", authority=AUTH)["PD-F10-002"].state == GateState.MISSING  # type: ignore[arg-type]
     assert set(empty.keys()) == {f"PD-F10-00{i}" for i in range(1, 7)}
+    for mid, gout in empty.items():
+        assert gout.must_id == mid
     assert empty["PD-F10-001"].detail == "Payload missing required key: tool_call or adapter_record"
     assert empty["PD-F10-002"].detail == "Payload missing required key: adapter"
     assert empty["PD-F10-003"].detail == "Payload missing required key: actor or operation"
@@ -1371,6 +1393,8 @@ def test_adapter_qualification_contract_all_paths() -> None:
         ({"authorized_request": {"r": 1}}, "PD-F10-004", "ExecutionGate bypass:"),
         ({"execution_lease": {"l": 1}}, "PD-F10-004", "ExecutionGate bypass:"),
         ({"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": limits, "execution_timeout": True}, "PD-F10-004", "Adapter execution timed out"),
+        ({"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": limits, "worker_execute_attempt": 1}, "PD-F10-004", "Flags must be exact bool"),
+        ({"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": limits, "policy_override_authorized": 1}, "PD-F10-004", "Flags must be exact bool"),
         ({"authorized_request": {"r": 1}, "execution_lease": {"l": 1}, "budget_reservation": {"b": 1}, "fence": {"f": 1}, "resource_limits": limits, "resource_usage": "bad"}, "PD-F10-004", "Invalid resource_usage payload"),
         ({"frozen_required_tests": {}}, "PD-F10-005", "Qualification matrix missing test results payload"),
         ({"additional_product_tests": {}}, "PD-F10-005", "Qualification matrix missing test results payload"),

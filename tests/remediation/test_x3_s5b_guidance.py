@@ -334,12 +334,13 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
 
     state, lineage = _make_canonical_state(tmp_path)
 
-    # Invalid execution_generation
+    # Invalid execution_generation (exact detail kills provenance M0066)
     for bad_gen in (0, -1, True, "1"):
         pg = resolve_state_binding_provenance(state, execution_generation=bad_gen)  # type: ignore[arg-type]
         assert pg.status == "BLOCKED"
         assert pg.reason_code == "INVALID_EXECUTION_GENERATION"
         assert pg.missing_fields == ("execution_generation",)
+        assert pg.detail == f"execution_generation must be positive int, got {bad_gen!r}"
 
     # Happy path (auto-resolved lineage from governing_budget_lineages); StateBindingProvenance is frozen (kills M0001)
     ok = resolve_state_binding_provenance(state)
@@ -405,13 +406,14 @@ def test_provenance_all_paths(tmp_path: pathlib.Path) -> None:
     assert p_no_lin.status == "SOURCED"
     assert p_no_lin.workspace_id == "ws-s5b"
 
-    # load_state_binding_provenance with bad path (directory) -> STORE_UNAVAILABLE or BLOCKED
+    # load_state_binding_provenance with bad path (directory) -> STORE_UNAVAILABLE (exact prefix kills M0160)
     bad_db = tmp_path / "dbdir"
     bad_db.mkdir()
     p_err = load_state_binding_provenance(str(bad_db), "ws-s5b")
     assert p_err.status == "BLOCKED"
     assert p_err.reason_code == "STORE_UNAVAILABLE"
     assert p_err.missing_fields == ("sqlite_store",)
+    assert p_err.detail.startswith("Failed to open authoritative SQLiteEventStore: ") and len(p_err.detail) > len("Failed to open authoritative SQLiteEventStore: ")
 
     # load_state_binding_provenance on empty fresh sqlite db -> BLOCKED
     fresh_db = tmp_path / "fresh.db"
@@ -539,7 +541,7 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     assert unq.claims_host_prevention is False
     assert unq.verdict.state == GateState.MISSING
     assert unq.verdict.must_id == "PD-CH7-011"
-    assert unq.verdict.detail.startswith("HOST_NOT_QUALIFIED: IDE host 'h1' is not qualified (")
+    assert unq.verdict.detail == "HOST_NOT_QUALIFIED: IDE host 'h1' is not qualified (IDE mode host not qualified or invalid capability tier (must declare E0, E1, or E2))"
 
     bad_tier = IDEFallbackMatrix.resolve(
         IDEHostCapabilityDeclaration("h1", "1.0", "E9", host_qualified=True),
@@ -548,7 +550,7 @@ def test_principal_directory_notification_and_ide_fallback() -> None:
     assert bad_tier.verification_status == "UNVERIFIED"
     assert bad_tier.effective_mode == "ADVISORY_READ_ONLY"
     assert bad_tier.verdict.must_id == "PD-CH7-011"
-    assert bad_tier.verdict.detail.startswith("INVALID_CAPABILITY_TIER: declared_tier='E9' must be E0, E1, or E2 (")
+    assert bad_tier.verdict.detail == "INVALID_CAPABILITY_TIER: declared_tier='E9' must be E0, E1, or E2 (IDE mode host not qualified or invalid capability tier (must declare E0, E1, or E2))"
 
     for tier, mode, intercept in [
         ("E0", "ADVISORY_READ_ONLY", False),
@@ -603,24 +605,42 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     with pytest.raises(AttributeError):
         gr_mut.version = "2.0"  # type: ignore[misc]
 
-    # Invalid budget / compiler_version / phase / task_ref / spec_anchor_digest
+    # Empty reason_code/detail fallback defaults (kills steppack M0038, M0039, M0040)
+    blocked_empty = StateBindingProvenance(status="BLOCKED", workspace_id="ws", reason_code="", detail="")
+    r_blke = compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=blocked_empty, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG
+    )
+    assert r_blke.gate_output == "MISSING"
+    assert r_blke.reason_code == "MISSING_CANONICAL_STATE_BINDING"
+    assert r_blke.detail == "Cannot compile StepPack with BLOCKED StateBindingProvenance"
+
+    # Invalid budget / compiler_version / phase / task_ref / spec_anchor_digest (kills M0046-M0078)
     for bad_b in (0, -5, True, "100"):
         r = compile_canonical_step_pack(
             phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=bad_b, spec_anchor_digest=NZ_DIG  # type: ignore[arg-type]
         )
         assert r.gate_output == "MISSING" and r.reason_code == "INVALID_CONTEXT_BUDGET_BYTES"
-    assert compile_canonical_step_pack(
+    # Boundary budget=1 passes >0 check and hits mandatory overflow
+    r_b1 = compile_canonical_step_pack(
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=1, spec_anchor_digest=NZ_DIG
+    )
+    assert r_b1.reason_code.startswith("MANDATORY_ANCHOR_BUDGET_OVERFLOW:")
+    r_cv = compile_canonical_step_pack(
         phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, compiler_version="", spec_anchor_digest=NZ_DIG
-    ).reason_code == "MISSING_COMPILER_VERSION"
-    assert compile_canonical_step_pack(
+    )
+    assert r_cv.gate_output == "MISSING" and r_cv.reason_code == "MISSING_COMPILER_VERSION"
+    r_ph = compile_canonical_step_pack(
         phase="P99", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG
-    ).reason_code == "INVALID_PHASE_OR_TASK_REF"
-    assert compile_canonical_step_pack(
+    )
+    assert r_ph.gate_output == "MISSING" and r_ph.reason_code == "INVALID_PHASE_OR_TASK_REF" and r_ph.detail == "Invalid phase='P99' or task_ref='T1'"
+    r_tr = compile_canonical_step_pack(
         phase="P5", task_ref="", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG
-    ).reason_code == "INVALID_PHASE_OR_TASK_REF"
-    assert compile_canonical_step_pack(
+    )
+    assert r_tr.gate_output == "MISSING" and r_tr.reason_code == "INVALID_PHASE_OR_TASK_REF" and r_tr.detail == "Invalid phase='P5' or task_ref=''"
+    r_sa = compile_canonical_step_pack(
         phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=""
-    ).reason_code == "MISSING_MANDATORY_ANCHOR:spec_anchor_digest"
+    )
+    assert r_sa.gate_output == "MISSING" and r_sa.reason_code == "MISSING_MANDATORY_ANCHOR:spec_anchor_digest"
     # Verify exact default anchors/fields on CompiledStepPackResult (kills steppack M0025-M0121)
     assert r_blk.anchors == ()
     assert r_blk.mandatory_bytes == 0
@@ -659,13 +679,18 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     }
     assert parsed_sp["optional_context"] == {"p": "3", "a": "2", "z": "1"}
 
-    # Mandatory anchor overflow
+    # Mandatory anchor overflow (escalating agent_selected_lane must be ignored -> kills M0078, M0109, M0112)
     r_ovf = compile_canonical_step_pack(
-        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=10, spec_anchor_digest=NZ_DIG, lane_inputs={"agent_selected_lane": "MICRO"}
+        phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=10, spec_anchor_digest=NZ_DIG, lane_inputs={"agent_selected_lane": "CRITICAL"}
     )
     assert r_ovf.gate_output == "MISSING"
     assert r_ovf.reason_code.startswith("MANDATORY_ANCHOR_BUDGET_OVERFLOW:")
+    assert r_ovf.detail == (
+        f"Mandatory anchor '{r_ovf.overflowed_anchor}' caused StepPack size ({r_ovf.mandatory_bytes} bytes) "
+        "to exceed context_budget_bytes (10)"
+    )
     assert r_ovf.agent_lane_ignored is True
+    assert r_ovf.computed_lane != "CRITICAL"
     assert r_ovf.overflowed_anchor is not None
 
     # Full compile + optional context truncation
@@ -700,6 +725,7 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
         phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG, expected_objective_revision="wrong-rev"
     )
     assert ok_st is False and res_st.reason_code == "STALE_MANDATORY_OBJECTIVE_ANCHOR"
+    assert res_st.detail == f"Expected objective_revision='wrong-rev', got {prov.binding.objective_revision!r}"  # type: ignore[union-attr]
 
     res_ok, ok_ok = resume_canonical_step_pack(
         phase="P5",
@@ -712,7 +738,9 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     )
     assert ok_ok is True and res_ok.gate_output == "SATISFIED"
 
-    # QuestionBatchTracker validation and states
+    # QuestionBatchTracker validation and states (boundary 0 kills M0196, M0202, M0214, M0218, M0234, M0238)
+    qt_zero = QuestionBatchTracker(question_budget=0, max_open_blockers=0)
+    assert qt_zero.question_budget == 0 and qt_zero.max_open_blockers == 0
     with pytest.raises(ValueError, match="question_budget must be non-negative int"):
         QuestionBatchTracker(question_budget=-1)
     with pytest.raises(ValueError, match="max_open_blockers must be non-negative int"):
@@ -720,20 +748,32 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     qt = QuestionBatchTracker(question_budget=2)
     b1 = qt.submit_batch(non_blocking_count=1, registry_authority=AUTH)
     assert b1["effective_status"] == "OK" and b1["over_budget"] is False
+    assert b1["question_budget"] == 2
+    b1_no_auth = qt.submit_batch(non_blocking_count=0)
+    assert b1_no_auth["pd_ch2_063"] is None and b1_no_auth["pd_ch3_012"] is None
     b2 = qt.submit_batch(non_blocking_count=2, registry_authority=AUTH)
     assert b2["effective_status"] == "OVER_BUDGET" and b2["over_budget"] is True
     b3 = qt.submit_batch(non_blocking_count=-5, blocking_question_ids=["BQ-1", "BQ-1"], registry_authority=AUTH)
     assert b3["effective_status"] == "BLOCKED_ON_HUMAN"
     assert b3["open_blockers"] == ["BQ-1"]
+    assert b3["open_blockers_digest"] == f"sha256:{hashlib.sha256(b'[\"BQ-1\"]').hexdigest()}"
     assert b3["questions_asked"] == 3  # negative non_blocking clamped to 0
+    assert b3["pd_ch2_063"].state == GateState.SATISFIED
 
-    # GuidanceResourceRegistry
+    # GuidanceResourceRegistry (exact messages + _resources state kills M0298-M0313)
     greg = GuidanceResourceRegistry(max_bytes=10, max_refs=1)
-    assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a",), conflicts_with_policy=True), registry_authority=AUTH).detail.startswith("POLICY_SUBORDINATION_CONFLICT:")
-    assert greg.register(GuidanceResource("r1", "  ", "ok", ("a",)), registry_authority=AUTH).detail.startswith("UNVERSIONED_GUIDANCE_RESOURCE:")
-    assert greg.register(GuidanceResource("r1", "1.0", "x" * 11, ("a",)), registry_authority=AUTH).detail.startswith("RESOURCE_BOUND_EXCEEDED:")
-    assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a", "b")), registry_authority=AUTH).detail.startswith("RESOURCE_BOUND_EXCEEDED:")
+    gr_pol = greg.register(GuidanceResource("r-pol", "1.0", "ok", ("a",), conflicts_with_policy=True), registry_authority=AUTH)
+    assert gr_pol.detail == "POLICY_SUBORDINATION_CONFLICT: resource 'r-pol' conflicts with frozen policy (Guidance resource must be versioned, bounded, and subordinate to policy and kernel authorization)"
+    assert "r-pol" not in greg._resources
+    gr_ver = greg.register(GuidanceResource("r-ver", "  ", "ok", ("a",)), registry_authority=AUTH)
+    assert gr_ver.detail == "UNVERSIONED_GUIDANCE_RESOURCE: resource 'r-ver' must declare a non-empty version (Guidance resource must be versioned, bounded, and subordinate to policy and kernel authorization)"
+    assert "r-ver" not in greg._resources
+    gr_bnd = greg.register(GuidanceResource("r-bnd", "1.0", "x" * 11, ("a",)), registry_authority=AUTH)
+    assert gr_bnd.detail == "RESOURCE_BOUND_EXCEEDED: resource 'r-bnd' exceeds byte/ref cap (Guidance resource must be versioned, bounded, and subordinate to policy and kernel authorization)"
+    assert "r-bnd" not in greg._resources
+    assert greg.register(GuidanceResource("r-ref", "1.0", "ok", ("a", "b")), registry_authority=AUTH).detail.startswith("RESOURCE_BOUND_EXCEEDED:")
     assert greg.register(GuidanceResource("r1", "1.0", "ok", ("a",)), registry_authority=AUTH).state == GateState.SATISFIED
+    assert "r1" in greg._resources
 
     # compile_step_pack_for_mcp with state=None exercises defaults (kills steppack M0315-M0333)
     mcp_res = compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=state, pinned_skills=("SK-1",))
@@ -867,7 +907,10 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
         registry_authority=AUTH,
         phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG,
     )
-    assert g407_ep.state == GateState.MISSING and g407_ep.detail.startswith("EMPTY_PINNED_GUIDANCE_DIGESTS:")
+    assert g407_ep.state == GateState.MISSING and g407_ep.detail == (
+        "EMPTY_PINNED_GUIDANCE_DIGESTS: pinned_guidance_digests must be non-empty "
+        "(Invalid type or empty value for key 'pinned_guidance_digests': expected non-empty Sequence, got list)"
+    )
     g407_ok = produce_pd_ch4_007(
         pinned_guidance_digests=[NZ_DIG],
         registry_authority=AUTH,
@@ -910,7 +953,7 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert out_bad_app.detail == "Action 'approve' expected event type APPROVAL_RECORDED, got DECISION_CREATED"
         assert out_bad_app.pd_ch7_013 is not None
         assert out_bad_app.pd_ch7_013.must_id == "PD-CH7-013"
-        assert out_bad_app.pd_ch7_013.detail.startswith("INVALID_ACTION_EVENT_TYPE: Action 'approve' expected event type APPROVAL_RECORDED, got DECISION_CREATED (")
+        assert out_bad_app.pd_ch7_013.detail == "INVALID_ACTION_EVENT_TYPE: Action 'approve' expected event type APPROVAL_RECORDED, got DECISION_CREATED (Consequential developer action failed authorization/scope gate or did not emit admissible observation)"
         with pytest.raises(AttributeError):
             out_bad_app.authorized = True  # type: ignore[misc]
 
@@ -929,7 +972,7 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert out_bad_rej.detail == "reject requires DecisionOutcome with outcome_status='REJECTED'"
         assert out_bad_rej.pd_ch7_013 is not None
         assert out_bad_rej.pd_ch7_013.must_id == "PD-CH7-013"
-        assert out_bad_rej.pd_ch7_013.detail.startswith("INVALID_REJECTION_OUTCOME: reject requires DecisionOutcome with outcome_status='REJECTED' (")
+        assert out_bad_rej.pd_ch7_013.detail == "INVALID_REJECTION_OUTCOME: reject requires DecisionOutcome with outcome_status='REJECTED' (Consequential developer action failed authorization/scope gate or did not emit admissible observation)"
 
         # Unauthorized principal (worker)
         out_unauth = svc.approve(principal_id="agent-1", command=_cmd(S.EventType.APPROVAL_RECORDED, worker, {}), registry_authority=AUTH)
@@ -937,7 +980,7 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert out_unauth.reason_code == "NOT_AUTHORIZED"
         assert out_unauth.pd_ch7_013 is not None
         assert out_unauth.pd_ch7_013.must_id == "PD-CH7-013"
-        assert out_unauth.pd_ch7_013.detail.startswith("NOT_AUTHORIZED: Principal 'agent-1' has forbidden actor kind WORKER (")
+        assert out_unauth.pd_ch7_013.detail == "NOT_AUTHORIZED: Principal 'agent-1' has forbidden actor kind WORKER (Consequential developer action failed authorization/scope gate or did not emit admissible observation)"
 
         # produce_pd_ch7_013 wrapper routes through DeveloperActionService
         g713 = produce_pd_ch7_013(

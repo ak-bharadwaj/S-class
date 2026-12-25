@@ -800,6 +800,14 @@ def test_monotonic_invalidation_graph_all_paths() -> None:
     assert g3.attempt_later_phase_revalidate("U", "K").detail == "Later phase cannot revalidate stale earlier phase"
     g4 = MonotonicInvalidationGraph(["K", "U"], [("K", "U")], phase_order={"K": 1})
     assert g4.attempt_later_phase_revalidate("K", "U").detail == "stale target"
+    # caller_node default=0 vs target_node=0 (kills invalidation M0068)
+    g5 = MonotonicInvalidationGraph(["K", "U"], [("K", "U")], phase_order={"K": 0})
+    assert g5.attempt_later_phase_revalidate("K", "U").detail == "stale target"
+    # Verify cached record marked stale=True on update_identity (kills M0045, M0047)
+    g5.evaluate_incremental(eval_fn)
+    assert g5._cache["K"].stale is False
+    g5.update_identity("K", "d-k-1")
+    assert g5._cache["K"].stale is True
 
 
 # =============================================================================
