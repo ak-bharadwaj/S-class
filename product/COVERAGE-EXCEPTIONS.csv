@@ -61,53 +61,6 @@ src/sclass/diagnostics/__main__.py,4,-1,OPEN-FOLLOWUP,Uncovered branch recorded 
 src/sclass/diagnostics/__main__.py,4,5,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/diagnostics/doctor.py,111,124,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/diagnostics/doctor.py,188,189,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,79,80,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,95,96,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,97,98,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,99,100,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,101,102,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,141,142,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,148,149,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,148,150,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,189,190,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,189,191,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,208,210,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,295,296,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,302,303,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,302,304,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,360,361,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/developer_actions.py,440,446,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/producers.py,214,220,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,51,53,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,57,59,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,59,61,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,62,63,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,62,72,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,70,71,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,70,72,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,82,83,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,92,93,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,126,128,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,128,129,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,128,131,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/provenance.py,142,143,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,114,115,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,120,121,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,126,127,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,197,198,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,321,341,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,353,354,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,355,356,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,373,372,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,388,408,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,557,563,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,563,564,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/steppack.py,563,569,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/wire_producers.py,89,90,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/wire_producers.py,96,100,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/wire_producers.py,108,109,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/wire_producers.py,114,115,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/guidance/wire_producers.py,121,122,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/guidance/zero_digest_guard.py,135,136,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_zero_digest_guard_missing_root_and_allowlist_violations
 src/sclass/guidance/zero_digest_guard.py,168,169,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_zero_digest_guard_missing_root_and_allowlist_violations
 src/sclass/guidance/zero_digest_guard.py,180,181,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
@@ -155,77 +108,6 @@ src/sclass/mcp/__init__.py,506,507,OPEN-FOLLOWUP,Uncovered branch recorded hones
 src/sclass/mcp/__main__.py,4,-1,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/mcp/__main__.py,4,5,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/plugins/manifest.py,55,54,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_diff_spec_anchors.py,169,170,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_diff_spec_anchors.py,238,239,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_diff_spec_anchors.py,300,301,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_diff_spec_anchors.py,353,354,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_diff_spec_anchors.py,404,405,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,117,118,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,131,132,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,166,167,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,182,183,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,198,199,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,205,206,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,207,208,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,207,214,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,214,215,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,215,216,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,215,222,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,262,263,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,281,282,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,386,387,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,387,388,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,387,393,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,394,399,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,394,405,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,455,456,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,472,473,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,523,524,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/adapter_qualification_contract.py,553,554,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,116,117,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,132,133,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,151,152,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,182,183,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,201,202,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,209,210,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,225,226,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,240,241,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,259,260,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,294,295,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,348,349,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,362,363,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,405,406,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,418,419,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/architecture_governance.py,421,422,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,117,118,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,161,-160,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,161,162,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,182,183,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,206,207,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,206,210,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,231,233,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,243,244,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,252,255,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,255,257,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,270,275,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,341,342,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,375,376,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,385,394,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,452,453,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,505,512,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,519,522,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,522,523,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,522,527,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,542,544,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,545,563,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,546,563,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,547,548,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,548,549,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,548,550,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,551,552,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,559,563,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,560,561,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/artifacts.py,616,619,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/audit_export.py,62,63,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/audit_export.py,64,65,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/audit_export.py,66,69,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
@@ -280,9 +162,6 @@ src/sclass/product/f4_lane_selection.py,336,366,FIXED-IN-X3-B1,Covered in X3-B1 
 src/sclass/product/f4_lane_selection.py,338,339,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/f4_lane_selection.py,397,398,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/f4_lane_selection.py,413,414,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
-src/sclass/product/f8_step_pack.py,102,103,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f8_step_pack.py,178,179,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/f8_step_pack.py,214,215,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/gate_cache.py,52,56,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_cache_key_accepts_binding_without_policy_version
 src/sclass/product/gate_evaluator.py,179,180,DEFENSIVE-UNREACHABLE,Internal schema self-check on F5Result.to_f5_dict() only fires if evaluator emits invalid schema
 src/sclass/product/gate_evaluator.py,193,195,DEFENSIVE-UNREACHABLE,"AuthorizationState is a closed 2-member Enum {ALLOW, DENY}; after checking ALLOW (L191) and DENY (L193), L195 return None is unreachable (added in PR #87 X3-F2)"
@@ -295,13 +174,6 @@ src/sclass/product/gate_evaluator.py,551,555,FIXED-IN-X3-BRANCH,Covered by tests
 src/sclass/product/gate_evaluator.py,560,561,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_evaluator_digest_helpers_and_skill_blocked_branch
 src/sclass/product/gate_evaluator.py,564,565,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_evaluator_digest_helpers_and_skill_blocked_branch
 src/sclass/product/gate_evaluator.py,566,569,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_gate_evaluator_digest_helpers_and_skill_blocked_branch
-src/sclass/product/invalidation.py,36,35,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/invalidation.py,80,81,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/invalidation.py,112,113,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/invalidation.py,114,115,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/invalidation.py,123,130,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/invalidation.py,131,132,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/invalidation.py,131,133,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/lifecycle_p0a.py,159,170,UNREACHABLE,"Proven unreachable dead guard: L152 returns MISSING[PD-CH2-002] whenever `not defined_dims` (including None), so `if defined_dims is not None:` at L159 cannot take the False branch (diff-harness: src_sclass_product_lifecycle_p0a-M0103, 56 inputs, diverged=0)."
 src/sclass/product/lifecycle_p0b.py,74,82,UNREACHABLE,"Proven unreachable dead guard: L60 returns MISSING[PD-CH2-007] whenever `is_p8_repair is not True`, so `if is_p8_repair:` at L74 cannot take the False branch (diff-harness: src_sclass_product_lifecycle_p0b-M0035, 60 inputs, diverged=0)."
 src/sclass/product/metrics.py,46,47,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
@@ -580,41 +452,6 @@ src/sclass/product/registry_adapters.py,1346,1347,FIXED-IN-X3-B1,Covered in X3-B
 src/sclass/product/registry_adapters.py,1346,1362,PROVEN-UNREACHABLE,"Public wrappers evaluate_pd_ch5_005 (L263) and evaluate_pd_f9_001..004 (L1389,1395,1401,1407) only pass those 5 IDs into _eval_f9_must; the final elif must_id == 'PD-F9-004' false branch is unreachable via the public API."
 src/sclass/product/registry_adapters.py,1363,1364,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
 src/sclass/product/registry_adapters.py,1399,1400,FIXED-IN-X3-B1,Covered in X3-B1 CI C11 coverage.json (run 50762345676) by tests/remediation/test_x3_b1_*.py
-src/sclass/product/traceability.py,119,120,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,172,173,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,181,182,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,252,253,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,252,257,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,254,255,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,254,256,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,257,258,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,257,260,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,289,291,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,291,288,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,300,301,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,335,296,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,337,338,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,361,362,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,364,365,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,369,371,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,377,378,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,388,389,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,394,393,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,398,376,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,403,404,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,476,477,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,491,492,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,509,510,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,545,556,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,568,569,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,570,571,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,625,626,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,640,641,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,648,649,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,659,660,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,665,666,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,671,680,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/traceability.py,673,674,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/trust_model.py,75,77,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/trust_model.py,77,79,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
 src/sclass/product/trust_model.py,79,81,FIXED-IN-X3-S3,"Covered in X3-S3 CI C11 coverage.json (run 51311461164, head e000af4f)."
@@ -1113,3 +950,25 @@ src/sclass/workspace/worktrees.py,150,151,OPEN-FOLLOWUP,Uncovered branch recorde
 src/sclass/workspace/worktrees.py,152,153,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/workspace/worktrees.py,152,160,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/workspace/worktrees.py,172,-164,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/guidance/producers.py,214,220,PROVEN-UNREACHABLE,"After L207 non-SATISFIED and L208 not-ok return, empty pinned_guidance_digests is the sole remaining PD-CH4-007 failure condition."
+src/sclass/guidance/provenance.py,62,72,DEFENSIVE-UNREACHABLE,"Defensive hasattr(work_graph, '_nodes') guard on typed canonical EngineeringState.work_graph."
+src/sclass/guidance/provenance.py,70,72,DEFENSIVE-UNREACHABLE,L64 comprehension filters out empty/None governing_budget_lineage_id values.
+src/sclass/guidance/provenance.py,142,143,DEFENSIVE-UNREACHABLE,Defensive post-check after L100-L115 and S.canonical_state_binding already reject missing/zero digests.
+src/sclass/guidance/steppack.py,563,569,PROVEN-UNREACHABLE,Exhaustive final branch in GuidanceResourceRegistry.register after subordinate and versioned checks.
+src/sclass/guidance/wire_producers.py,89,90,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
+src/sclass/guidance/wire_producers.py,96,100,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
+src/sclass/guidance/wire_producers.py,108,109,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
+src/sclass/guidance/wire_producers.py,114,115,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
+src/sclass/guidance/wire_producers.py,121,122,PROVEN-UNREACHABLE,"Shadowed by central evaluate('PD-CH7-012', ...) check at L75."
+src/sclass/product/artifacts.py,505,512,PROVEN-UNREACHABLE,"L503 already returns MISSING unless has_pos and has_neg is True, so has_neg is always True at L505."
+src/sclass/product/artifacts.py,545,563,PROVEN-UNREACHABLE,"L541 already returns when confirmed is not None and (proposed is None or not proposed), so both are non-None at L545."
+src/sclass/product/invalidation.py,112,113,DEFENSIVE-UNREACHABLE,Defensive cache guard after L109 if self.is_stale(node_id): return None.
+src/sclass/product/traceability.py,257,260,DEFENSIVE-UNREACHABLE,"Final fallback branch in TraceNode.create after kind is None and isinstance(kind, NodeKind)."
+src/sclass/product/traceability.py,335,296,PROVEN-UNREACHABLE,Exhaustive last NodeKind enum branch in detect_orphan_nodes.
+src/sclass/product/traceability.py,369,371,DEFENSIVE-UNREACHABLE,Dict-list init guard in compute_chain_coverage adjacency builder.
+src/sclass/product/traceability.py,575,576,PROVEN-UNREACHABLE,Shadowed by L491 top-level source_fresh is False check.
+src/sclass/product/traceability.py,577,578,PROVEN-UNREACHABLE,Shadowed by L484 top-level destination_fresh is False check.
+src/sclass/product/traceability.py,645,646,PROVEN-UNREACHABLE,Shadowed by L625 early realized not-obligations check.
+src/sclass/product/traceability.py,660,661,PROVEN-UNREACHABLE,Shadowed by L600-L615 endpoint freshness checks.
+src/sclass/product/traceability.py,691,700,PROVEN-UNREACHABLE,eval_mode is normalized to 'planned' or 'realized'; reaching elif implies 'planned'.
+src/sclass/product/traceability.py,693,694,PROVEN-UNREACHABLE,"After detect_orphan_nodes(..., mode='planned'), every requirement has a chain to a test so ratio < 1.0 is unreachable."
