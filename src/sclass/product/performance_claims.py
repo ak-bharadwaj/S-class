@@ -109,6 +109,7 @@ def evaluate_performance_claim(
         data: Dict[str, Any] = {
             "claim_id": claim_or_fixture.claim_id,
             "claim": claim_or_fixture.claim_text,
+            "benchmark_corpus": claim_or_fixture.corpus_digest,
             "corpus_digest": claim_or_fixture.corpus_digest,
             "sample_count": claim_or_fixture.sample_count,
             "unit": claim_or_fixture.unit,
