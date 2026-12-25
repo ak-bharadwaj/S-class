@@ -173,8 +173,10 @@ def test_artifacts_validation_result_and_format_checker() -> None:
     assert fc.conforms("not-a-date", "date-time") is False
     assert fc.conforms("2026-04-31T12:00:00Z", "date-time") is False
 
-    # JSONSchema202012Validator without registry
+    # JSONSchema202012Validator without registry (default path='$' kills M0102)
     v_no_reg = JSONSchema202012Validator()
+    errs_scalar = v_no_reg.validate(1, {"type": "string"})
+    assert len(errs_scalar) == 1 and errs_scalar[0].startswith("$: ")
     errs = v_no_reg.validate({"ts": "2026-02-30T00:00:00Z"}, {"type": "object", "properties": {"ts": {"type": "string", "format": "date-time"}}})
     assert len(errs) == 1
     assert "$.ts:" in errs[0]
@@ -247,10 +249,16 @@ def test_artifacts_schema_registry_and_common_phase_artifact(tmp_path: pathlib.P
         "payload": {"k": "v"},
     }
     base_dict["content_digest"] = compute_content_digest(base_dict)
+    base_dict_cr = dict(base_dict, check_records=[{"check_id": "chk-1", "status": "PASS"}])
+    base_dict_cr["content_digest"] = compute_content_digest(base_dict_cr)
     art = CommonPhaseArtifact.from_dict(base_dict)
     assert art.work_node_id is None
     assert "work_node_id" not in art.to_dict()
     assert art.verify_content_digest() is True
+    # Non-empty check_records preserved in from_dict (kills artifacts M0170)
+    art_cr = CommonPhaseArtifact.from_dict(base_dict_cr)
+    assert art_cr.check_records == [{"check_id": "chk-1", "status": "PASS"}]
+    assert art_cr.verify_content_digest() is True
 
     with_wn = dict(base_dict, work_node_id="WN-1")
     with_wn["content_digest"] = compute_content_digest(with_wn)
@@ -317,8 +325,10 @@ def test_artifacts_evaluate_f1_representation_all_paths_incl_m0369() -> None:
     # Applicable class with executable_spec or j_fallback passes (kills artifacts M0320)
     assert evaluate_f1_representation({"artifact_class": "data", "executable_spec": {}}) == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation({"artifact_class": "data", "j_fallback": "manual"}) == GateOutput(GateState.SATISFIED)
-    # Non-applicable known class passes
+    # Non-applicable known classes and state/concurrency pass (kills artifacts M0287, M0290)
     assert evaluate_f1_representation({"artifact_class": "code"}) == GateOutput(GateState.SATISFIED)
+    assert evaluate_f1_representation({"artifact_class": "schema"}) == GateOutput(GateState.SATISFIED)
+    assert evaluate_f1_representation({"artifact_class": "state/concurrency", "contract": {}}) == GateOutput(GateState.SATISFIED)
 
     # PD-F1-004 positive / negative adequacy
     assert evaluate_f1_representation({"artifact_class": "data", "contract": {}, "positive": {"x": 1}}) == GateOutput(GateState.MISSING, must_id="PD-F1-004")
@@ -345,7 +355,17 @@ def test_artifacts_evaluate_f1_representation_all_paths_incl_m0369() -> None:
     leg_base = {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"predicate": "x LESS_OR_EQUAL 5"}}
     assert evaluate_f1_representation(leg_base) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     assert evaluate_f1_representation(dict(leg_base, proposed={})) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+    # Legacy F1-T6 empty proposed with diff_proc returning False still blocks (kills artifacts M0424)
+    assert evaluate_f1_representation(dict(leg_base, proposed={}), structural_diff_procedure=lambda c, p: False) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     assert evaluate_f1_representation(dict(leg_base, proposed={}), authoritative_approval="APR-EMPTY") == GateOutput(GateState.SATISFIED)
+    # Legacy F1-T6 payload-embedded structural_diff_procedure=True on tightening blocks (kills artifacts M0418)
+    assert evaluate_f1_representation(
+        dict(leg_base, proposed={"predicate": "x LESS_OR_EQUAL 3"}, structural_diff_procedure=lambda c, p: True)
+    ) == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
+    # proposed_structured key resolved cleanly (kills artifacts M0403)
+    assert evaluate_f1_representation(
+        {"confirmed_structured": {"predicate": "x LESS_OR_EQUAL 5"}, "proposed_structured": {"predicate": "x LESS_OR_EQUAL 5"}}
+    ) == GateOutput(GateState.SATISFIED)
     assert evaluate_f1_representation(leg_base, authoritative_approval="   ") == GateOutput(GateState.BLOCKED_ON_HUMAN, must_id="PD-F1-005")
     assert evaluate_f1_representation(leg_base, authoritative_approval="APR-1") == GateOutput(GateState.SATISFIED)
     leg_same = dict(leg_base, proposed={"predicate": "x LESS_OR_EQUAL 5"})
@@ -706,10 +726,12 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "agent_claimed_coverage_percent": 100},
         resolver=resolver, freshness_predicate=always_fresh,
     ).state == GateState.SATISFIED
-    assert evaluate_f6_traceability(
+    r_src_fail = evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "source_refs": ["s1"], "source_refs_resolve": False},
         resolver=resolver, freshness_predicate=always_fresh,
-    ).detail == "Source references failed to resolve"
+    )
+    assert r_src_fail.must_id == "PD-F6-001"
+    assert r_src_fail.detail == "Source references failed to resolve"
     expected_link_id = compute_link_id(LinkType.REQUIREMENT_TO_ACCEPTANCE, "REQ-1", "AC-1")
     assert evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1", "link_id": "bad"}]},
@@ -780,6 +802,10 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "missing_link": {"type": "TEST_TO_EVIDENCE"}},
         resolver=resolver, freshness_predicate=always_fresh,
     ).detail == "Agent-asserted coverage rejected: missing required link of type TEST_TO_EVIDENCE"
+    assert evaluate_f6_traceability(
+        {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "missing_link": {"other": 1}},
+        resolver=resolver, freshness_predicate=always_fresh,
+    ).detail == "Agent-asserted coverage rejected: missing required link of type UNKNOWN"
     assert evaluate_f6_traceability(
         {"nodes": ["REQ-1", "AC-1"], "links": _full_chain_links()[:1], "agent_claimed_coverage_percent": 100},
         resolver=resolver, freshness_predicate=always_fresh,

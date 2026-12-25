@@ -1424,13 +1424,31 @@ def test_adapter_qualification_contract_all_paths() -> None:
     assert evaluate_pd_f10_003_adapter_registration_authority(
         "human", "register", current_adapter_digest="sha256:0", authority=AUTH
     ).detail == "current_adapter_digest must not be zero or bare '0' placeholder digest"
-    # PD-F10-004: resource_usage defaults to 0 when keys omitted (kills M0290, M0294, M0298)
-    assert evaluate_pd_f10_004_execution_gate_enforcement(
+    # PD-F10-004: resource_usage defaults to 0 when keys omitted + exact comma-separated detail (kills M0271)
+    lim_bad = evaluate_pd_f10_004_execution_gate_enforcement(
         {"r": 1}, {"l": 1}, {"b": 1}, {"f": 1},
         resource_limits={"cpu_s": 0, "memory_bytes": 0, "tokens": 0, "latency_soft_s": 1, "max_executions": 1, "hard_stop_s": 1},
         resource_usage={},
         authority=AUTH,
-    ).state == GateState.MISSING  # zero limits rejected by validate_resource_limits
+    )
+    assert lim_bad.state == GateState.MISSING
+    assert lim_bad.detail == (
+        "Invalid or unbounded adapter resource_limits: "
+        "NON_POSITIVE_OR_UNBOUNDED_LIMIT:cpu_s, NON_POSITIVE_OR_UNBOUNDED_LIMIT:memory_bytes, NON_POSITIVE_OR_UNBOUNDED_LIMIT:tokens"
+    )
+    # PD-F10-004 via evaluate_b4_a_gate: omitted policy_override_authorized must default to False (kills M0480)
+    b4a_over_lim = evaluate_b4_a_gate(
+        {
+            "authorized_request": {"r": 1},
+            "execution_lease": {"l": 1},
+            "budget_reservation": {"b": 1},
+            "fence": {"f": 1},
+            "resource_limits": {"cpu_s": 10**9, "memory_bytes": 1024, "tokens": 100, "latency_soft_s": 5, "max_executions": 2, "hard_stop_s": 10},
+        },
+        authority=AUTH,
+    )
+    assert b4a_over_lim["PD-F10-004"].state == GateState.MISSING
+    assert b4a_over_lim["PD-F10-004"].detail == "Invalid or unbounded adapter resource_limits: LIMIT_EXCEEDS_DEFAULT_WITHOUT_OVERRIDE:cpu_s"
     # PD-F10-004: boundary where omitted usage key compared against limit=1
     assert evaluate_pd_f10_004_execution_gate_enforcement(
         {"r": 1}, {"l": 1}, {"b": 1}, {"f": 1},

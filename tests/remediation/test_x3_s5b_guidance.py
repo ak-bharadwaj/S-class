@@ -751,6 +751,72 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert r_full.canonical_bytes is not None
     assert r_full.step_pack_digest == f"sha256:{hashlib.sha256(r_full.canonical_bytes).hexdigest()}"
 
+    # Exact 1-byte optional_context budget boundary (kills steppack M0121-M0135)
+    r_one_opt = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-2", "SK-1"),
+        context_budget_bytes=4096,
+        spec_anchor_digest=NZ_DIG,
+        optional_context_items=[("a", "ok")],
+        optional_precedence=("a",),
+    )
+    assert r_one_opt.canonical_bytes is not None
+    exact_one_bytes = len(r_one_opt.canonical_bytes)
+    r_exact_fit = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-2", "SK-1"),
+        context_budget_bytes=exact_one_bytes,
+        spec_anchor_digest=NZ_DIG,
+        optional_context_items=[("a", "ok")],
+        optional_precedence=("a",),
+    )
+    assert r_exact_fit.selected_context_items == ("a",)
+    assert r_exact_fit.dropped_context_items == ()
+    r_exact_minus1 = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-2", "SK-1"),
+        context_budget_bytes=exact_one_bytes - 1,
+        spec_anchor_digest=NZ_DIG,
+        optional_context_items=[("a", "ok")],
+        optional_precedence=("a",),
+    )
+    assert r_exact_minus1.selected_context_items == ()
+    assert r_exact_minus1.dropped_context_items == ("a",)
+    # Two items where first fits with 1 remaining item exercises remaining_ids & truncated=True (kills M0121-M0130)
+    r_two_doc = json.loads(r_one_opt.canonical_bytes.decode("utf-8"))
+    r_two_doc["truncation_marker"] = {"dropped_item_ids": ["b"], "kept_item_ids": ["a"], "truncated": True}
+    two_fit_bytes = len(json.dumps(r_two_doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    r_two_exact = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-2", "SK-1"),
+        context_budget_bytes=two_fit_bytes,
+        spec_anchor_digest=NZ_DIG,
+        optional_context_items=[("a", "ok"), ("b", "zz")],
+        optional_precedence=("a", "b"),
+    )
+    assert r_two_exact.selected_context_items == ("a",)
+    assert r_two_exact.dropped_context_items == ("b",)
+    r_two_minus1 = compile_canonical_step_pack(
+        phase="P5",
+        task_ref="T1",
+        provenance=prov,
+        pinned_skills=("SK-2", "SK-1"),
+        context_budget_bytes=two_fit_bytes - 1,
+        spec_anchor_digest=NZ_DIG,
+        optional_context_items=[("a", "ok"), ("b", "zz")],
+        optional_precedence=("a", "b"),
+    )
+    assert r_two_minus1.selected_context_items == ()
+    assert r_two_minus1.dropped_context_items == ("a", "b")
+
     # resume_canonical_step_pack
     res_t, ok_t = resume_canonical_step_pack(
         phase="P5", task_ref="T1", provenance=prov, pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=NZ_DIG, transcript_only_authority=True
@@ -799,7 +865,12 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert b3["pd_ch3_012"].state == GateState.BLOCKED_ON_HUMAN
     assert b3["pd_ch3_012"].must_id == "PD-CH3-012"
 
-    # project_proportional_ceremony defaults and no-authority path (kills steppack M0172-M0177, M0189)
+    # Non-over-budget blocker batch keeps PD-CH3-012 SATISFIED (kills steppack M0231)
+    qt_nb = QuestionBatchTracker(question_budget=2)
+    b_nb = qt_nb.submit_batch(non_blocking_count=1, blocking_question_ids=["BQ-1"], registry_authority=AUTH)
+    assert b_nb["pd_ch3_012"].state == GateState.SATISFIED
+
+    # project_proportional_ceremony defaults, no-authority, and flow_identity detail (kills M0172-M0177, M0189)
     from sclass.guidance.steppack import project_proportional_ceremony
 
     p_lane, p_phases, p_60_none, p_09_none = project_proportional_ceremony(lane_inputs={})
@@ -809,6 +880,10 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     _, _, p_60_ok, p_09_ok = project_proportional_ceremony(lane_inputs={}, registry_authority=AUTH)
     assert p_60_ok is not None and p_60_ok.state == GateState.SATISFIED
     assert p_09_ok is not None and p_09_ok.state == GateState.SATISFIED
+    assert p_09_ok.detail == "User-facing flow 'steppack-lane-STANDARD' preserves gates with computed lane 'STANDARD_LANE'"
+    _, _, _, p_09_miss = project_proportional_ceremony(lane_inputs={}, contract_tests_present=False, registry_authority=AUTH)
+    assert p_09_miss is not None and p_09_miss.state == GateState.MISSING
+    assert p_09_miss.detail == "User-facing flow 'steppack-lane-STANDARD' omits required contract test"
 
     # GuidanceResourceRegistry (exact messages + _resources state kills M0298-M0313)
     greg = GuidanceResourceRegistry(max_bytes=10, max_refs=1)
@@ -847,6 +922,21 @@ def test_steppack_and_producers_all_paths(tmp_path: pathlib.Path) -> None:
     assert mcp_doc["anchors"]["decision_approval_refs"] == []
     # Boundary context_budget_bytes=8192 default check (not smaller)
     assert compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=state, pinned_skills=("SK-1",), context_budget_bytes=8192)["gate_output"] == "SATISFIED"
+    # Non-empty requirements/obligations/approval_records forwarded to anchors (kills steppack M0316, M0317, M0320, M0321, M0324, M0325)
+    class _FakeObls:
+        _obligations = {"OBL-REAL-1": object()}
+
+    class _FakeState:
+        requirements = {"REQ-REAL-1": object()}
+        obligations = _FakeObls()
+        approval_records = {"APR-REAL-1": object()}
+
+    mcp_pop = compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=prov, state=_FakeState(), pinned_skills=("SK-1",))  # type: ignore[arg-type]
+    assert mcp_pop["gate_output"] == "SATISFIED"
+    mcp_pop_doc = json.loads(bytes.fromhex(mcp_pop["canonical_bytes_hex"]).decode("utf-8"))
+    assert mcp_pop_doc["anchors"]["requirement_refs"] == ["REQ-REAL-1"]
+    assert mcp_pop_doc["anchors"]["obligation_refs"] == ["OBL-REAL-1"]
+    assert mcp_pop_doc["anchors"]["decision_approval_refs"] == ["APR-REAL-1"]
 
     # producers module bindings & wrappers (Block5ProducerBinding immutability kills producers M0016)
     assert BLOCK5_MUST_IDS == (
@@ -1081,5 +1171,24 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert out_val_no_auth.authorized is False
         assert out_val_no_auth.reason_code == "FROZEN_REDUCER_REJECTED"
         assert out_val_no_auth.pd_ch7_013 is None
+
+        # IDEMPOTENT_REPLAY on empty store -> REPLAY_MISMATCH (kills developer_actions M0196, M0201, M0214-M0217)
+        import types as _types
+        from sclass_runtime_v6_0_1 import RuntimeDisposition
+
+        class _ReplayCP:
+            def __init__(self, s: SQLiteEventStore) -> None:
+                self.store = s
+
+            def submit(self, _cmd_arg: S.Command) -> _types.SimpleNamespace:
+                return _types.SimpleNamespace(disposition=RuntimeDisposition.IDEMPOTENT_REPLAY, detail="replay-dup")
+
+        svc_rep = DeveloperActionService(_ReplayCP(store), pdir)  # type: ignore[arg-type]
+        out_rep = svc_rep.escalate(principal_id="alice", command=_cmd(S.EventType.DECISION_CREATED, human, {}), registry_authority=AUTH)
+        assert out_rep.authorized is False
+        assert out_rep.replay_verified is False
+        assert out_rep.reason_code == "REPLAY_MISMATCH"
+        assert out_rep.detail == "Action 'escalate' committed via ControlPlane (IDEMPOTENT_REPLAY) and verified from genesis"
+        assert out_rep.pd_ch7_013 is not None and out_rep.pd_ch7_013.state == GateState.MISSING
     finally:
         store.close()
