@@ -806,6 +806,22 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "missing_link": {"other": 1}},
         resolver=resolver, freshness_predicate=always_fresh,
     ).detail == "Agent-asserted coverage rejected: missing required link of type UNKNOWN"
+    # Empty dict and non-Mapping missing_link must not crash; reject with PD-F6-004
+    for bad_ml in ({}, "not-a-mapping", 123, ["x"]):
+        out_full = evaluate_f6_traceability(
+            {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "missing_link": bad_ml},
+            resolver=resolver, freshness_predicate=always_fresh,
+        )
+        assert out_full.state == GateState.MISSING
+        assert out_full.must_id == "PD-F6-004"
+        assert out_full.detail == "Agent-asserted coverage rejected: missing required link of type UNKNOWN"
+        out_inc = evaluate_f6_traceability(
+            {"nodes": ["REQ-1", "AC-1"], "links": _full_chain_links()[:1], "missing_link": bad_ml},
+            resolver=resolver, freshness_predicate=always_fresh,
+        )
+        assert out_inc.state == GateState.MISSING
+        assert out_inc.must_id == "PD-F6-004"
+        assert out_inc.detail == "Agent-asserted coverage rejected: missing required link of type ACCEPTANCE_TO_VERIFICATION"
     assert evaluate_f6_traceability(
         {"nodes": ["REQ-1", "AC-1"], "links": _full_chain_links()[:1], "agent_claimed_coverage_percent": 100},
         resolver=resolver, freshness_predicate=always_fresh,

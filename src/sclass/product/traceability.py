@@ -550,7 +550,12 @@ def evaluate_f6_traceability(
         expected_types = REALIZED_CHAIN_SEQUENCE if eval_mode == "realized" else PLANNED_CHAIN_SEQUENCE
         missing_types = [t.value for t in expected_types if t not in present_types]
         if missing_types or missing_link is not None:
-            m_type = missing_link.get("type", "UNKNOWN") if missing_link else missing_types[0]
+            if isinstance(missing_link, Mapping) and missing_link:
+                m_type = missing_link.get("type", "UNKNOWN")
+            elif missing_types:
+                m_type = missing_types[0]
+            else:
+                m_type = "UNKNOWN"
             return GateOutput(
                 GateState.MISSING,
                 must_id="PD-F6-004",
