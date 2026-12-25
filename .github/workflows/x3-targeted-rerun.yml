@@ -33,6 +33,7 @@ on:
           - s5b
           - s5b_timeouts
           - s5b_verify
+          - s5b_det_src
       only_shard:
         description: "Optional single matrix group/shard to re-run independently (blank = all)"
         required: false
@@ -2655,7 +2656,7 @@ jobs:
           if-no-files-found: error
 
   s5b-c11-coverage:
-    if: inputs.batch == 's5b' || inputs.batch == 's5b_estimate' || inputs.batch == 's5b_timeouts' || inputs.batch == 's5b_verify'
+    if: inputs.batch == 's5b' || inputs.batch == 's5b_estimate' || inputs.batch == 's5b_timeouts' || inputs.batch == 's5b_verify' || inputs.batch == 's5b_det_src'
     name: S5b C11 Branch Coverage, Cov-Map, Durations & Estimate (Py3.12)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -2817,7 +2818,7 @@ jobs:
       matrix:
         include:
           - group: adapter_qualification_contract
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/product/adapter_qualification_contract.py --fallback-for-uncovered"
           - group: artifacts
             prior: "product/MUTATION-SWEEP-RESULTS.csv"
@@ -2829,25 +2830,25 @@ jobs:
             prior: "product/MUTATION-SWEEP-RESULTS.csv"
             args: "--module src/sclass/product/adapter_diff_spec_anchors.py --fallback-for-uncovered"
           - group: architecture_governance
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/product/architecture_governance.py --fallback-for-uncovered"
           - group: steppack
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/guidance/steppack.py --fallback-for-uncovered"
           - group: developer_actions
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/guidance/developer_actions.py --fallback-for-uncovered"
           - group: producers_provenance
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/guidance/producers.py --module src/sclass/guidance/provenance.py --fallback-for-uncovered"
           - group: wire_f8
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/guidance/wire_producers.py --module src/sclass/product/f8_step_pack.py --fallback-for-uncovered"
           - group: erratum_invalidation
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/product/erratum_issue_registry.py --module src/sclass/product/invalidation.py --fallback-for-uncovered"
           - group: threats_notif
-            prior: "product/MUTATION-SWEEP-RESULTS.csv"
+            prior: ""
             args: "--module src/sclass/product/context_resume_threats.py --module src/sclass/product/notification_skill_normalization.py --fallback-for-uncovered"
     env:
       SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
@@ -3111,4 +3112,100 @@ jobs:
         with:
           name: x3-s5b-verify
           path: x3_out/s5b_verify/
+          if-no-files-found: error
+
+  s5b-det-src-sweep:
+    if: inputs.batch == 's5b_det_src'
+    name: S5b Determinism Non-S5b Src Sweep (${{ matrix.group }})
+    needs: s5b-c11-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: det_registry_adapters
+            args: "--module src/sclass/product/registry_adapters.py --fallback-for-uncovered"
+          - group: det_predicate_evaluator
+            args: "--module src/sclass/product/predicate_evaluator.py --fallback-for-uncovered"
+          - group: det_lifecycle_p1_p4
+            args: "--module src/sclass/product/lifecycle_p1_p4.py --fallback-for-uncovered"
+          - group: det_threat_stratum
+            args: "--module src/sclass/product/threat_eval_regression_gate.py --module src/sclass/product/stratum_sampling_compatibility.py --fallback-for-uncovered"
+          - group: det_small
+            args: "--module src/sclass/product/knowledge_package_quarantine.py --module src/sclass/product/oss_qualification_playbook.py --module src/sclass/qualification/adapter_registry.py --module src/sclass/product/wire_session_consequential_gate.py --fallback-for-uncovered"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry pip install --require-hashes -r requirements-linux.txt
+          retry pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          retry() {
+            local n=1 max=3 delay=10
+            until "$@"; do
+              if [ "$n" -ge "$max" ]; then return 1; fi
+              echo "Attempt $n failed; retrying in ${delay}s..."
+              sleep "$delay"
+              n=$((n + 1))
+              delay=$((delay * 2))
+            done
+          }
+          retry sudo apt-get update -qq
+          retry sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        with:
+          name: x3-s5b-c11-coverage
+          path: x3_in
+      - name: Run determinism non-S5b sweep (${{ matrix.group }})
+        if: inputs.only_shard == '' || inputs.only_shard == matrix.group
+        run: |
+          mkdir -p x3_out/s5b_det_src
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --max-output-bytes 65536 \
+            --workers "${{ inputs.workers }}" \
+            --timeout "${{ inputs.timeout_s }}" \
+            ${{ matrix.args }} \
+            --csv "x3_out/s5b_det_src/summary_${{ matrix.group }}.csv" \
+            --results-csv "x3_out/s5b_det_src/results_${{ matrix.group }}.csv" \
+            --survivors-csv "x3_out/s5b_det_src/survivors_${{ matrix.group }}.csv" \
+            2>&1 | tee "x3_out/s5b_det_src/${{ matrix.group }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && (inputs.only_shard == '' || inputs.only_shard == matrix.group)
+        with:
+          name: x3-s5b-det-${{ matrix.group }}
+          path: x3_out/s5b_det_src/
           if-no-files-found: error
