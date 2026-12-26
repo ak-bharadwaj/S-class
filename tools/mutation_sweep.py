@@ -1032,7 +1032,7 @@ def build_coverage_line_map(
         return _export(cov_file)
 
 
-_FAIL_LINE_RE = re.compile(r"^(?:FAILED|ERROR)\s+([^\s]+)")
+_FAIL_LINE_RE = re.compile(r"^(?:FAILED|ERROR)\s+(.+?)(?:\s+-\s+.*)?$")
 
 
 def _parse_first_killing_test(output: str) -> str:

@@ -1,134 +1,204 @@
-"""CI Guard: verify X3 mutation sweep CSV, coverage JSON, and evidence SHA256SUMS integrity."""
+"""CI Guard: strict global verification of X3 mutation sweep CSV, coverage JSON, and evidence SHA256SUMS."""
 from __future__ import annotations
 
 import csv
 import hashlib
 import json
 import pathlib
+import sys
+from typing import Mapping, Sequence
+
+import pytest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from tools.mutation_sweep import is_structural_guard  # noqa: E402
+
 RESULTS_CSV = REPO_ROOT / "product" / "MUTATION-SWEEP-RESULTS.csv"
 EQUIV_CSV = REPO_ROOT / "product" / "MUTATION-EQUIVALENTS.csv"
 COV_EXC_CSV = REPO_ROOT / "product" / "COVERAGE-EXCEPTIONS.csv"
 EVIDENCE_DIR = REPO_ROOT / "product" / "evidence"
 VALID_STATUSES = frozenset({"KILLED", "SURVIVED", "UNCOVERED", "TIMEOUT", "INVALID"})
 
+NONTERMINATING_ALLOWLIST = frozenset({
+    # Infinite loop: re.match('', text[pos:]) matches 0 chars forever so pos never advances in while pos < n:.
+    ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
+})
 
-def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
-    assert RESULTS_CSV.is_file() is True
-    assert EQUIV_CSV.is_file() is True
-    rows = list(csv.DictReader(RESULTS_CSV.open(encoding="utf-8")))
-    assert len(rows) == 20726
-    mods = {r["module"] for r in rows}
-    assert len(mods) == 61
-    assert all(r["status"] in VALID_STATUSES for r in rows) is True
-    baseline_fails = [r for r in rows if r["status"] == "INVALID" and "baseline-fail" in r["description"]]
+
+def _is_truncated_killing_test(nodeid: str) -> bool:
+    s = (nodeid or "").strip()
+    if not s:
+        return False
+    if s.endswith("...") or s.endswith("::") or "::" not in s:
+        return True
+    depth = 0
+    for ch in s:
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth < 0:
+                return True
+    if depth != 0:
+        return True
+    if "[" in s and not s.endswith("]"):
+        return True
+    return False
+
+
+def _validate_mutation_sweep_results(
+    results_rows: Sequence[Mapping[str, str]],
+    equiv_rows: Sequence[Mapping[str, str]],
+    cov_exc_rows: Sequence[Mapping[str, str]],
+    *,
+    expect_full_repo: bool = True,
+) -> None:
+    """Strictly validate mutation sweep rows against equivalents, allowlists, and structural-guard bans."""
+    if expect_full_repo:
+        assert len(results_rows) == 20726
+        mods = {r["module"] for r in results_rows}
+        assert len(mods) == 61
+
+    assert all(r["status"] in VALID_STATUSES for r in results_rows) is True
+    baseline_fails = [
+        r for r in results_rows
+        if r["status"] == "INVALID" and "baseline-fail" in r["description"]
+    ]
     assert baseline_fails == []
 
-    # Batch B1b + Session S3 (B2) + Session S4 (B3) + Session S5a-1 (B4a lifecycle_*) + Session S5a-2 (B4a-2) closure guard: all 61 modules have 0 unexplained non-KILLED mutants.
-    b1_mods = frozenset({
-        "src/sclass/product/gate.py",
-        "src/sclass/product/gate_cache.py",
-        "src/sclass/product/gate_evaluator.py",
-        "src/sclass/product/registry.py",
-        "src/sclass/product/registry_adapters.py",
-        "src/sclass/product/registry_single_dict_keys.py",
-        "src/sclass/guidance/zero_digest_guard.py",
-        "src/sclass/reference_impl/gate.py",
-        "src/sclass/product/f4_lane_selection.py",
-    })
-    s3_mods = frozenset({
-        "src/sclass/product/predicate_evaluator.py",
-        "src/sclass/product/trust_model.py",
-        "src/sclass/qualification/conformance_runner.py",
-        "src/sclass/product/metrics.py",
-        "src/sclass/qualification/sandbox_runner.py",
-        "src/sclass/qualification/facts.py",
-        "src/sclass/qualification/f10_validation.py",
-        "src/sclass/qualification/adapter_registry.py",
-        "src/sclass/qualification/record_generator.py",
-        "src/sclass/qualification/trust_keys.py",
-        "src/sclass/qualification/contract_constants.py",
-    })
-    s4_mods = frozenset({
-        "src/sclass/mcp/wire/schemas.py",
-        "src/sclass/mcp/wire/handlers.py",
-        "src/sclass/mcp/wire/session.py",
-        "src/sclass/mcp/wire/idempotency.py",
-    })
-    s5a1_mods = frozenset({
-        "src/sclass/product/lifecycle_p0a.py",
-        "src/sclass/product/lifecycle_p0b.py",
-        "src/sclass/product/lifecycle_p1_p4.py",
-        "src/sclass/product/lifecycle_p3a.py",
-        "src/sclass/product/lifecycle_p3b.py",
-        "src/sclass/product/lifecycle_p3c_p8_p10.py",
-        "src/sclass/product/lifecycle_p5.py",
-        "src/sclass/product/lifecycle_p6.py",
-        "src/sclass/product/lifecycle_p7.py",
-        "src/sclass/product/lifecycle_p11.py",
-        "src/sclass/product/lifecycle_phase_admission.py",
-    })
-    s5a2_mods = frozenset({
-        "src/sclass/product/claim_ledger.py",
-        "src/sclass/product/performance_claims.py",
-        "src/sclass/product/isolation_claims.py",
-        "src/sclass/product/enforcement_workspace_gate.py",
-        "src/sclass/product/wire_session_consequential_gate.py",
-        "src/sclass/product/replay.py",
-        "src/sclass/product/stratum_sampling_compatibility.py",
-        "src/sclass/product/knowledge_package_quarantine.py",
-        "src/sclass/product/execution_flow_testinput.py",
-        "src/sclass/product/oss_qualification_playbook.py",
-        "src/sclass/product/threat_eval_regression_gate.py",
-    })
-    s5b_mods = frozenset({
-        "src/sclass/product/adapter_qualification_contract.py",
-        "src/sclass/product/artifacts.py",
-        "src/sclass/product/traceability.py",
-        "src/sclass/product/adapter_diff_spec_anchors.py",
-        "src/sclass/product/architecture_governance.py",
-        "src/sclass/guidance/steppack.py",
-        "src/sclass/guidance/developer_actions.py",
-        "src/sclass/guidance/producers.py",
-        "src/sclass/guidance/provenance.py",
-        "src/sclass/guidance/wire_producers.py",
-        "src/sclass/product/f8_step_pack.py",
-        "src/sclass/product/erratum_issue_registry.py",
-        "src/sclass/product/invalidation.py",
-        "src/sclass/product/context_resume_threats.py",
-        "src/sclass/product/notification_skill_normalization.py",
-    })
-    nonterminating_allowlist = frozenset({
-        # Infinite loop: re.match('', text[pos:]) matches 0 chars forever so pos never advances in while pos < n:.
-        ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
-    })
-    closed_mods = b1_mods | s3_mods | s4_mods | s5a1_mods | s5a2_mods | s5b_mods
-    eq_rows = list(csv.DictReader(EQUIV_CSV.open(encoding="utf-8")))
-    assert all(r["proof"].strip() != "" for r in eq_rows) is True
-    eq_keys = {(r["module"], r["mutant_id"]) for r in eq_rows}
+    assert all(r["proof"].strip() != "" for r in equiv_rows) is True
+    eq_keys = {(r["module"], r["mutant_id"]) for r in equiv_rows}
+    res_by_key = {(r["module"], r["mutant_id"]): r for r in results_rows}
+
+    # Global rule: zero unexplained SURVIVED/UNCOVERED/TIMEOUT/INVALID across ALL modules.
     unexplained = [
         (r["module"], r["mutant_id"], r["status"])
-        for r in rows
-        if r["module"] in closed_mods
-        and r["status"] != "KILLED"
+        for r in results_rows
+        if r["status"] != "KILLED"
         and not (r["status"] == "SURVIVED" and (r["module"], r["mutant_id"]) in eq_keys)
         and not (
             r["status"] == "TIMEOUT"
-            and (r["module"], r["mutant_id"]) in nonterminating_allowlist
+            and (r["module"], r["mutant_id"]) in NONTERMINATING_ALLOWLIST
             and "TIMEOUT-NONTERMINATING" in r["description"]
         )
     ]
     assert unexplained == []
 
-    # Verify zero OPEN-FOLLOWUP coverage exceptions remain across all 61 closed B1 + S3 + S4 + S5a-1 + S5a-2 + S5b modules.
-    exc_rows = list(csv.DictReader(COV_EXC_CSV.open(encoding="utf-8")))
-    open_closed_exc = [
-        (r["module"], r["from_line"], r["to_line"])
-        for r in exc_rows
-        if r["module"] in closed_mods and r["disposition"] == "OPEN-FOLLOWUP"
+    # Strict bijection: every row in MUTATION-EQUIVALENTS.csv MUST be SURVIVED in results CSV (eq_minus_surv == 0).
+    eq_not_survived = [
+        (mod, mid, res_by_key[(mod, mid)]["status"] if (mod, mid) in res_by_key else "MISSING")
+        for (mod, mid) in sorted(eq_keys)
+        if (mod, mid) not in res_by_key or res_by_key[(mod, mid)]["status"] != "SURVIVED"
     ]
-    assert open_closed_exc == []
+    assert eq_not_survived == []
+
+    # Reject truncated parametrized nodeids in killing_test.
+    truncated = [
+        (r["module"], r["mutant_id"], r["killing_test"])
+        for r in results_rows
+        if (r.get("killing_test") or "").strip() and _is_truncated_killing_test(r["killing_test"])
+    ]
+    assert truncated == []
+
+    # Reject any KILLED row whose killing_test is a designated structural/AST/byte-for-byte guard.
+    structural_kills = [
+        (r["module"], r["mutant_id"], r["killing_test"])
+        for r in results_rows
+        if r["status"] == "KILLED" and is_structural_guard(r.get("killing_test", ""))
+    ]
+    assert structural_kills == []
+
+    # Zero OPEN-FOLLOWUP coverage exceptions across all 61 mutation-sweep modules.
+    sweep_mods = {r["module"] for r in results_rows}
+    open_exc = [
+        (r["module"], r["from_line"], r["to_line"])
+        for r in cov_exc_rows
+        if r["module"] in sweep_mods and r["disposition"] == "OPEN-FOLLOWUP"
+    ]
+    assert open_exc == []
+
+
+def test_x3_mutation_sweep_results_schema_and_zero_baseline_failures() -> None:
+    assert RESULTS_CSV.is_file() is True
+    assert EQUIV_CSV.is_file() is True
+    assert COV_EXC_CSV.is_file() is True
+    rows = list(csv.DictReader(RESULTS_CSV.open(encoding="utf-8")))
+    eq_rows = list(csv.DictReader(EQUIV_CSV.open(encoding="utf-8")))
+    exc_rows = list(csv.DictReader(COV_EXC_CSV.open(encoding="utf-8")))
+    _validate_mutation_sweep_results(rows, eq_rows, exc_rows, expect_full_repo=True)
+
+
+def test_x3_mutation_sweep_results_guard_self_test() -> None:
+    """Synthetic self-test proving the strict guard rejects every forbidden condition."""
+    good_res = [
+        {
+            "mutant_id": "m-K1",
+            "module": "src/sclass/product/demo.py",
+            "line": "1",
+            "operator": "int_inc",
+            "status": "KILLED",
+            "killing_test": "tests/product/test_demo.py::test_beh[case-1]",
+            "description": "1 -> 2",
+        },
+        {
+            "mutant_id": "m-E1",
+            "module": "src/sclass/product/demo.py",
+            "line": "2",
+            "operator": "branch_true_false",
+            "status": "SURVIVED",
+            "killing_test": "",
+            "description": "if cond -> if False",
+        },
+    ]
+    good_eq = [
+        {
+            "mutant_id": "m-E1",
+            "module": "src/sclass/product/demo.py",
+            "line": "2",
+            "operator": "branch_true_false",
+            "proof": "Proven equivalent by behavioural differential check.",
+        }
+    ]
+    _validate_mutation_sweep_results(good_res, good_eq, [], expect_full_repo=False)
+
+    # (a) Fake SURVIVED row not in equivalents must fail.
+    bad_surv = good_res + [
+        {
+            "mutant_id": "m-FAKE",
+            "module": "src/sclass/product/demo.py",
+            "line": "3",
+            "operator": "int_inc",
+            "status": "SURVIVED",
+            "killing_test": "",
+            "description": "fake survivor",
+        }
+    ]
+    with pytest.raises(AssertionError):
+        _validate_mutation_sweep_results(bad_surv, good_eq, [], expect_full_repo=False)
+
+    # (b) Stale equivalent row marked KILLED (eq_minus_surv > 0) must fail.
+    stale_eq_res = [dict(good_res[0]), dict(good_res[1], status="KILLED", killing_test="tests/product/test_demo.py::test_x")]
+    with pytest.raises(AssertionError):
+        _validate_mutation_sweep_results(stale_eq_res, good_eq, [], expect_full_repo=False)
+
+    # (c) Truncated parametrized nodeid must fail.
+    trunc_res = [dict(good_res[0], killing_test="tests/product/test_demo.py::test_beh[case-1"), dict(good_res[1])]
+    with pytest.raises(AssertionError):
+        _validate_mutation_sweep_results(trunc_res, good_eq, [], expect_full_repo=False)
+
+    # (d) Structural-guard killing_test must fail.
+    sg_res = [
+        dict(
+            good_res[0],
+            killing_test="tests/block2/test_registry_completeness.py::test_registry_table_reproducible_byte_for_byte",
+        ),
+        dict(good_res[1]),
+    ]
+    with pytest.raises(AssertionError):
+        _validate_mutation_sweep_results(sg_res, good_eq, [], expect_full_repo=False)
 
 
 def test_x3_coverage_json_and_exceptions_consistent() -> None:
