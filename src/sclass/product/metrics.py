@@ -528,7 +528,6 @@ def evaluate_f9_metric(
 
     # 9. Check for CH5-T5 zero denominator (PD-CH5-005) and missing denominator (PD-F9-002)
     if "numerator" in data and "denominator" in data:
-        num = data.get("numerator")
         denom = data.get("denominator")
 
         # Missing denominator declaration check (PD-F9-002)

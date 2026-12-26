@@ -561,21 +561,23 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
     assert evaluate_f6_traceability({"nodes": _full_chain_nodes(), "links": _full_chain_links()}).detail == (
         "SourceRefResolver must be caller-injected; candidate-embedded resolvers are rejected"
     )
-    # Invalid mode falls back to realized
-    ok_bad_mode = evaluate_f6_traceability(
+    # Invalid mode fails closed with MISSING[PD-F6-006] ("invalid traceability mode")
+    bad_mode_res = evaluate_f6_traceability(
         {"nodes": _full_chain_nodes(), "links": _full_chain_links(), "source_refs": ["s1"], "mode": "bogus"},
         resolver=resolver,
         freshness_predicate=always_fresh,
     )
-    assert ok_bad_mode.state == GateState.SATISFIED
-    # Invalid / empty / wrong-case mode with NO obligations must fall back to realized -> MISSING[PD-F6-006] (kills M0204, M0208)
-    for spec_mode, arg_mode in (
-        ("bogus", "realized"),
-        ("", "bogus"),
-        ("", ""),
-        ("PLANNED ", "realized"),
-        ("REALIZED", "planned"),
-        ("invalid", "planned"),
+    assert bad_mode_res.state == GateState.MISSING
+    assert bad_mode_res.must_id == "PD-F6-006"
+    assert bad_mode_res.detail == "invalid traceability mode"
+    # Invalid / empty / trailing-space modes must fail closed; valid upper-case REALIZED normalizes to realized.
+    for spec_mode, arg_mode, expected_detail in (
+        ("bogus", "realized", "invalid traceability mode"),
+        ("", "bogus", "invalid traceability mode"),
+        ("", "", "invalid traceability mode"),
+        ("PLANNED ", "realized", "invalid traceability mode"),
+        ("REALIZED", "planned", "Realized coverage requires at least one target obligation"),
+        ("invalid", "planned", "invalid traceability mode"),
     ):
         r_bm = evaluate_f6_traceability(
             {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1"], "links": _full_chain_links()[:3], "mode": spec_mode},
@@ -585,7 +587,7 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         )
         assert r_bm.state == GateState.MISSING, (spec_mode, arg_mode, r_bm)
         assert r_bm.must_id == "PD-F6-006", (spec_mode, arg_mode, r_bm)
-        assert r_bm.detail == "Realized coverage requires at least one target obligation"
+        assert r_bm.detail == expected_detail, (spec_mode, arg_mode, r_bm)
 
     # Unresolved source_ref & source_refs_resolve=False
     r_unres = evaluate_f6_traceability(

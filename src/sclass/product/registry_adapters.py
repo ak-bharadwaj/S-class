@@ -1502,7 +1502,7 @@ def evaluate_pd_ch2_053(
         state=GateState.MISSING,
         must_id="PD-CH2-053",
         detail=res.detail,
-        failures=list(res.failures) if res.failures else [f"MISSING[PD-CH2-053]"],
+        failures=list(res.failures) if res.failures else ["MISSING[PD-CH2-053]"],
         explain=explain_out,
     )
 
