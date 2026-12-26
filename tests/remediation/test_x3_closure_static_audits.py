@@ -194,11 +194,14 @@ def test_unsorted_scanner_catches_seeded_violation(tmp_path: pathlib.Path) -> No
         encoding="utf-8",
     )
     hits = scan_unsorted_set_or_keys_iterations(tmp_path)
-    assert any("bad.py" in h[0] and "join(s)" in h[3] for h in hits)
+    assert len(hits) == 1
+    assert hits[0][0] == "pkg/bad.py"
+    assert hits[0][1] == "emit"
+    assert hits[0][3] == "return ','.join(s)"
 
 
 def test_mutation_sweep_results_have_no_truncated_killing_tests() -> None:
-    assert RESULTS_CSV.is_file()
+    assert RESULTS_CSV.is_file() is True
     truncated = []
     with RESULTS_CSV.open(encoding="utf-8") as fh:
         for row in csv.DictReader(fh):

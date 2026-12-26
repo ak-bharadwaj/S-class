@@ -6394,7 +6394,7 @@ src_sclass_product_gate_evaluator-M0057,src/sclass/product/gate_evaluator.py,199
 src_sclass_product_gate_evaluator-M0058,src/sclass/product/gate_evaluator.py,199,in_swap,KILLED,tests/block3/test_td17_fixtures.py::test_td17_deterministic_replay_byte_identical,in -> not in
 src_sclass_product_gate_evaluator-M0059,src/sclass/product/gate_evaluator.py,200,early_return_remove,KILLED,tests/block3/test_td17_fixtures.py::test_td17_deterministic_replay_byte_identical,remove early return
 src_sclass_product_gate_evaluator-M0060,src/sclass/product/gate_evaluator.py,200,str_empty,KILLED,tests/block3/test_td17_fixtures.py::test_td17_deterministic_replay_byte_identical,non-empty str -> ''
-src_sclass_product_gate_evaluator-M0061,src/sclass/product/gate_evaluator.py,217,bool_const_flip,SURVIVED,,False -> True
+src_sclass_product_gate_evaluator-M0061,src/sclass/product/gate_evaluator.py,217,bool_const_flip,KILLED,tests/remediation/test_x3_closure_behavioural_kills.py::test_evaluate_f5_gate_impl_default_budget_exhausted_is_false,False -> True
 src_sclass_product_gate_evaluator-M0062,src/sclass/product/gate_evaluator.py,237,branch_true_false,KILLED,tests/block2/test_omission_matrix.py::test_omission_matrix_zero_unexpected_fail_opens,if cond -> if True
 src_sclass_product_gate_evaluator-M0063,src/sclass/product/gate_evaluator.py,237,branch_true_false,KILLED,tests/remediation/test_x3_b1b_residual_kills.py::test_gate_evaluator_immutability_default_and_skill_check_overrides,if cond -> if False
 src_sclass_product_gate_evaluator-M0064,src/sclass/product/gate_evaluator.py,237,bool_op_swap,KILLED,tests/block2/test_omission_matrix.py::test_omission_matrix_zero_unexpected_fail_opens,and -> or
