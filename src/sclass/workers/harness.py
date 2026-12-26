@@ -231,6 +231,11 @@ class WorkerHarness(ABC, WorkerContract):
                 return WorkerHealth.EXITED
             return WorkerHealth.ALIVE
         if request_id in self._cancelled_requests:
+            # Unlike ReferenceWorker (MF-03b, where PIDs may be registered externally),
+            # WorkerHarness owns process spawning and rejects any request in _cancelled_requests
+            # inside _validate_request/run_with_retry. When child_pid is None and no kill error
+            # was recorded, no child process was ever spawned, so cancellation is provably terminal.
+            # Started-but-kill-failed requests land in _cancel_errors (returned UNRESPONSIVE above).
             return WorkerHealth.EXITED
         self._set_lifecycle(
             request_id,
@@ -758,7 +763,6 @@ class PatchAgentWorker(WorkerHarness):
             prev_bytes = target_file.read_bytes() if target_file.exists() else None
             validated_writes.append((target_file, norm_rel, content, prev_bytes))
 
-        start_time_ns = time.time_ns()
         written_records: list[tuple[Path, bytes | None]] = []
         for target_file, norm_rel, content, prev_bytes in validated_writes:
             target_file.parent.mkdir(parents=True, exist_ok=True)
