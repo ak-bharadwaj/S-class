@@ -490,9 +490,9 @@ src_sclass_guidance_provenance-M0032,src/sclass/guidance/provenance.py,62,bool_o
 src_sclass_guidance_provenance-M0033,src/sclass/guidance/provenance.py,62,cmp_flip,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_provenance_all_paths,is not -> is
 src_sclass_guidance_provenance-M0034,src/sclass/guidance/provenance.py,62,str_empty,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_provenance_all_paths,non-empty str -> ''
 src_sclass_guidance_provenance-M0035,src/sclass/guidance/provenance.py,67,str_empty,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_provenance_all_paths,non-empty str -> ''
-src_sclass_guidance_provenance-M0036,src/sclass/guidance/provenance.py,70,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_guidance_provenance-M0036,src/sclass/guidance/provenance.py,70,branch_true_false,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_guidance_hold_fix_behavioural_kills,if cond -> if True
 src_sclass_guidance_provenance-M0037,src/sclass/guidance/provenance.py,70,branch_true_false,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_provenance_all_paths,if cond -> if False
-src_sclass_guidance_provenance-M0038,src/sclass/guidance/provenance.py,70,bool_op_swap,SURVIVED,,and -> or
+src_sclass_guidance_provenance-M0038,src/sclass/guidance/provenance.py,70,bool_op_swap,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_guidance_hold_fix_behavioural_kills,and -> or
 src_sclass_guidance_provenance-M0039,src/sclass/guidance/provenance.py,70,cmp_flip,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_provenance_all_paths,== -> !=
 src_sclass_guidance_provenance-M0040,src/sclass/guidance/provenance.py,70,len_off_by_one,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_provenance_all_paths,len() +1
 src_sclass_guidance_provenance-M0041,src/sclass/guidance/provenance.py,70,len_off_by_one,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_provenance_all_paths,len() -1
@@ -789,7 +789,7 @@ src_sclass_guidance_steppack-M0171,src/sclass/guidance/steppack.py,302,str_empty
 src_sclass_guidance_steppack-M0172,src/sclass/guidance/steppack.py,309,str_empty,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_steppack_and_producers_all_paths,non-empty str -> ''
 src_sclass_guidance_steppack-M0173,src/sclass/guidance/steppack.py,310,str_empty,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_steppack_and_producers_all_paths,non-empty str -> ''
 src_sclass_guidance_steppack-M0174,src/sclass/guidance/steppack.py,311,bool_const_flip,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_steppack_and_producers_all_paths,True -> False
-src_sclass_guidance_steppack-M0175,src/sclass/guidance/steppack.py,315,cmp_flip,SURVIVED,,!= -> ==
+src_sclass_guidance_steppack-M0175,src/sclass/guidance/steppack.py,315,cmp_flip,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_guidance_hold_fix_behavioural_kills,!= -> ==
 src_sclass_guidance_steppack-M0176,src/sclass/guidance/steppack.py,315,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_guidance_steppack-M0177,src/sclass/guidance/steppack.py,321,branch_true_false,KILLED,tests/remediation/test_x3_s5b_guidance.py::test_steppack_and_producers_all_paths,if cond -> if True
 src_sclass_guidance_steppack-M0178,src/sclass/guidance/steppack.py,321,branch_true_false,KILLED,tests/block5/test_block5_registry_15_musts.py::test_block5_must_pos_neg_twin_and_authority[PD-CH2-060],if cond -> if False
@@ -3822,7 +3822,7 @@ src_sclass_product_artifacts-M0100,src/sclass/product/artifacts.py,194,bool_retu
 src_sclass_product_artifacts-M0101,src/sclass/product/artifacts.py,180,str_empty,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_validation_result_and_format_checker,non-empty str -> ''
 src_sclass_product_artifacts-M0102,src/sclass/product/artifacts.py,205,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_product_artifacts-M0103,src/sclass/product/artifacts.py,206,branch_true_false,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_validation_result_and_format_checker,if cond -> if True
-src_sclass_product_artifacts-M0104,src/sclass/product/artifacts.py,206,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_product_artifacts-M0104,src/sclass/product/artifacts.py,206,branch_true_false,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,if cond -> if False
 src_sclass_product_artifacts-M0105,src/sclass/product/artifacts.py,218,str_empty,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_validation_result_and_format_checker,non-empty str -> ''
 src_sclass_product_artifacts-M0106,src/sclass/product/artifacts.py,231,branch_true_false,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_schema_registry_and_common_phase_artifact,if cond -> if True
 src_sclass_product_artifacts-M0107,src/sclass/product/artifacts.py,231,branch_true_false,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_schema_registry_and_common_phase_artifact,if cond -> if False
@@ -3926,12 +3926,12 @@ src_sclass_product_artifacts-M0204,src/sclass/product/artifacts.py,427,cmp_flip,
 src_sclass_product_artifacts-M0205,src/sclass/product/artifacts.py,428,early_return_remove,KILLED,tests/product/test_f1_no_authority.py::test_caller_authority_closed_set_enforcement,remove early return
 src_sclass_product_artifacts-M0206,src/sclass/product/artifacts.py,428,str_empty,KILLED,tests/product/test_f1_no_authority.py::test_caller_authority_closed_set_enforcement,non-empty str -> ''
 src_sclass_product_artifacts-M0207,src/sclass/product/artifacts.py,431,branch_true_false,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_independent_verifier_when_agent_pass,if cond -> if True
-src_sclass_product_artifacts-M0208,src/sclass/product/artifacts.py,431,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_product_artifacts-M0208,src/sclass/product/artifacts.py,431,branch_true_false,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,if cond -> if False
 src_sclass_product_artifacts-M0209,src/sclass/product/artifacts.py,431,bool_op_swap,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_independent_verifier_when_agent_pass,and -> or
 src_sclass_product_artifacts-M0210,src/sclass/product/artifacts.py,431,not_drop,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_independent_verifier_when_agent_pass,drop not
-src_sclass_product_artifacts-M0211,src/sclass/product/artifacts.py,431,not_drop,SURVIVED,,drop not
-src_sclass_product_artifacts-M0212,src/sclass/product/artifacts.py,431,bool_op_swap,SURVIVED,,or -> and
-src_sclass_product_artifacts-M0213,src/sclass/product/artifacts.py,432,early_return_remove,SURVIVED,,remove early return
+src_sclass_product_artifacts-M0211,src/sclass/product/artifacts.py,431,not_drop,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,drop not
+src_sclass_product_artifacts-M0212,src/sclass/product/artifacts.py,431,bool_op_swap,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,or -> and
+src_sclass_product_artifacts-M0213,src/sclass/product/artifacts.py,432,early_return_remove,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,remove early return
 src_sclass_product_artifacts-M0214,src/sclass/product/artifacts.py,432,str_empty,KILLED,tests/product/test_block2_consumer_contracts_f1_f3.py::test_f1_consumer_contract_empty_payload_fails_closed,non-empty str -> ''
 src_sclass_product_artifacts-M0215,src/sclass/product/artifacts.py,434,branch_true_false,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_independent_verifier_when_agent_pass,if cond -> if True
 src_sclass_product_artifacts-M0216,src/sclass/product/artifacts.py,434,branch_true_false,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_artifact_non_dict,if cond -> if False
@@ -3958,9 +3958,9 @@ src_sclass_product_artifacts-M0236,src/sclass/product/artifacts.py,448,early_ret
 src_sclass_product_artifacts-M0237,src/sclass/product/artifacts.py,448,str_empty,KILLED,tests/product/test_block2_consumer_contracts_f1_f3.py::test_f1_consumer_contract_payload_claims_cannot_grant_authority,non-empty str -> ''
 src_sclass_product_artifacts-M0238,src/sclass/product/artifacts.py,451,str_empty,KILLED,tests/product/test_f1_no_authority.py::test_absent_or_unknown_artifact_class_fails_closed,non-empty str -> ''
 src_sclass_product_artifacts-M0239,src/sclass/product/artifacts.py,452,branch_true_false,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_negative_example,if cond -> if True
-src_sclass_product_artifacts-M0240,src/sclass/product/artifacts.py,452,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_product_artifacts-M0240,src/sclass/product/artifacts.py,452,branch_true_false,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,if cond -> if False
 src_sclass_product_artifacts-M0241,src/sclass/product/artifacts.py,452,not_drop,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_negative_example,drop not
-src_sclass_product_artifacts-M0242,src/sclass/product/artifacts.py,453,early_return_remove,SURVIVED,,remove early return
+src_sclass_product_artifacts-M0242,src/sclass/product/artifacts.py,453,early_return_remove,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,remove early return
 src_sclass_product_artifacts-M0243,src/sclass/product/artifacts.py,453,str_empty,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_evaluate_f1_representation_all_paths_incl_m0369,non-empty str -> ''
 src_sclass_product_artifacts-M0244,src/sclass/product/artifacts.py,456,bool_op_swap,KILLED,tests/product/test_f1_omitted_evidence.py::test_f1_omitted_negative_example,or -> and
 src_sclass_product_artifacts-M0245,src/sclass/product/artifacts.py,456,in_swap,KILLED,tests/remediation/test_x3_s5b_behavioural_kills_65.py::test_registry_adapters_f1_f3_f4_f5_f9_dispatch_behavioural_kills,in -> not in
@@ -4052,7 +4052,7 @@ src_sclass_product_artifacts-M0330,src/sclass/product/artifacts.py,494,not_drop,
 src_sclass_product_artifacts-M0331,src/sclass/product/artifacts.py,494,not_drop,KILLED,tests/product/test_artifact_schemas.py::test_agent_cannot_self_grant_authority_or_trust,drop not
 src_sclass_product_artifacts-M0332,src/sclass/product/artifacts.py,495,early_return_remove,KILLED,tests/product/test_artifact_schemas.py::test_agent_cannot_self_grant_authority_or_trust,remove early return
 src_sclass_product_artifacts-M0333,src/sclass/product/artifacts.py,495,str_empty,KILLED,tests/product/test_artifact_schemas.py::test_agent_cannot_self_grant_authority_or_trust,non-empty str -> ''
-src_sclass_product_artifacts-M0334,src/sclass/product/artifacts.py,499,bool_op_swap,SURVIVED,,and -> or
+src_sclass_product_artifacts-M0334,src/sclass/product/artifacts.py,499,bool_op_swap,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_f1_and_validator_behavioural_kills_hold_fix,and -> or
 src_sclass_product_artifacts-M0335,src/sclass/product/artifacts.py,499,in_swap,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_evaluate_f1_representation_all_paths_incl_m0369,in -> not in
 src_sclass_product_artifacts-M0336,src/sclass/product/artifacts.py,499,str_empty,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_evaluate_f1_representation_all_paths_incl_m0369,non-empty str -> ''
 src_sclass_product_artifacts-M0337,src/sclass/product/artifacts.py,499,cmp_flip,KILLED,tests/remediation/test_x3_s5b_artifacts_traceability.py::test_artifacts_evaluate_f1_representation_all_paths_incl_m0369,is not -> is
@@ -5916,7 +5916,7 @@ src_sclass_product_f4_lane_selection-M0484,src/sclass/product/f4_lane_selection.
 src_sclass_product_f4_lane_selection-M0485,src/sclass/product/f4_lane_selection.py,497,str_empty,KILLED,tests/block2/test_omission_matrix.py::test_omission_matrix_zero_unexpected_fail_opens,non-empty str -> ''
 src_sclass_product_f8_step_pack-M0001,src/sclass/product/f8_step_pack.py,22,str_empty,KILLED,tests/remediation/test_x3_s5b_small_gates.py::test_f8_step_pack_all_paths,non-empty str -> ''
 src_sclass_product_f8_step_pack-M0002,src/sclass/product/f8_step_pack.py,35,bool_const_flip,KILLED,tests/remediation/test_x3_s5b_small_gates.py::test_f8_step_pack_all_paths,True -> False
-src_sclass_product_f8_step_pack-M0003,src/sclass/product/f8_step_pack.py,52,bool_const_flip,SURVIVED,,True -> False
+src_sclass_product_f8_step_pack-M0003,src/sclass/product/f8_step_pack.py,52,bool_const_flip,KILLED,tests/remediation/test_x3_s5b_small_gates.py::test_f8_step_pack_all_paths,True -> False
 src_sclass_product_f8_step_pack-M0004,src/sclass/product/f8_step_pack.py,52,str_empty,KILLED,tests/remediation/test_x3_s5b_small_gates.py::test_f8_step_pack_all_paths,non-empty str -> ''
 src_sclass_product_f8_step_pack-M0005,src/sclass/product/f8_step_pack.py,52,str_empty,KILLED,tests/remediation/test_x3_s5b_small_gates.py::test_f8_step_pack_all_paths,non-empty str -> ''
 src_sclass_product_f8_step_pack-M0006,src/sclass/product/f8_step_pack.py,52,str_empty,KILLED,tests/product/test_f8_step_pack.py::test_pd_f8_003_canonical_resume_fixture_f8_t3,non-empty str -> ''
@@ -19361,8 +19361,8 @@ src_sclass_qualification_facts-M0282,src/sclass/qualification/facts.py,282,branc
 src_sclass_qualification_facts-M0283,src/sclass/qualification/facts.py,282,branch_true_false,KILLED,tests/remediation/test_x3_s3_facts.py::test_verify_facts_row_all_branches_and_boundaries,if cond -> if False
 src_sclass_qualification_facts-M0284,src/sclass/qualification/facts.py,282,cmp_flip,KILLED,tests/block3/test_t6_factory_records.py::test_t6_from_capture_reproduces_identical_digests,is -> is not
 src_sclass_qualification_facts-M0285,src/sclass/qualification/facts.py,283,branch_true_false,KILLED,tests/remediation/test_x3_s3_facts.py::test_verify_facts_row_all_branches_and_boundaries,if cond -> if True
-src_sclass_qualification_facts-M0286,src/sclass/qualification/facts.py,283,branch_true_false,KILLED,tests/block3/test_facts_verifier.py::test_permanent_type_confusion_matrix_never_verified[,if cond -> if False
-src_sclass_qualification_facts-M0287,src/sclass/qualification/facts.py,283,not_drop,KILLED,tests/block3/test_facts_verifier.py::test_permanent_type_confusion_matrix_never_verified[,drop not
+src_sclass_qualification_facts-M0286,src/sclass/qualification/facts.py,283,branch_true_false,KILLED,tests/block3/test_facts_verifier.py::test_permanent_type_confusion_matrix_never_verified[-obligations],if cond -> if False
+src_sclass_qualification_facts-M0287,src/sclass/qualification/facts.py,283,not_drop,KILLED,tests/block3/test_facts_verifier.py::test_permanent_type_confusion_matrix_never_verified[-obligations],drop not
 src_sclass_qualification_facts-M0288,src/sclass/qualification/facts.py,284,str_empty,KILLED,tests/remediation/test_x3_s3_facts.py::test_verify_facts_row_all_branches_and_boundaries,non-empty str -> ''
 src_sclass_qualification_facts-M0289,src/sclass/qualification/facts.py,287,branch_true_false,KILLED,tests/block3/test_facts_verifier.py::test_permanent_type_confusion_matrix_never_verified[0-obligations],if cond -> if True
 src_sclass_qualification_facts-M0290,src/sclass/qualification/facts.py,287,branch_true_false,KILLED,tests/block3/test_t6_factory_records.py::test_t6_from_capture_reproduces_identical_digests,if cond -> if False

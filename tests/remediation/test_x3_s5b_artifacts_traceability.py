@@ -1035,3 +1035,49 @@ def test_traceability_and_artifacts_cl_behavioural_kills() -> None:
     )
     assert r_m418_art.state == GateState.SATISFIED
 
+
+def test_artifacts_f1_and_validator_behavioural_kills_hold_fix() -> None:
+    """Behavioural kill-tests for artifacts M0104, M0208, M0211, M0212, M0213, M0240, M0242, M0334."""
+    from referencing import Resource
+
+    # M0208 (L431 branch_true_false), M0213 (L432 early_return_remove):
+    # Empty artifact with empty dict confirmed_artifact must still return MISSING[PD-F1-003].
+    r_m208 = evaluate_f1_representation({}, confirmed_artifact={})
+    assert r_m208.state == GateState.MISSING
+    assert r_m208.must_id == "PD-F1-003"
+
+    # M0211 (L431 not_drop), M0212 (L431 bool_op_swap):
+    # Empty artifact with truthy injected confirmed_artifact must NOT short-circuit to PD-F1-003.
+    r_m211 = evaluate_f1_representation({}, confirmed_artifact={"a": 1})
+    assert r_m211.state == GateState.BLOCKED_ON_HUMAN
+    assert r_m211.must_id == "PD-F1-005"
+
+    # M0240 (L452 branch_true_false), M0242 (L453 early_return_remove):
+    # Nested artifact=None must return MISSING[PD-F1-003], never raise AttributeError/TypeError.
+    r_m240 = evaluate_f1_representation({"artifact": None})
+    assert r_m240.state == GateState.MISSING
+    assert r_m240.must_id == "PD-F1-003"
+
+    # M0334 (L499 bool_op_swap):
+    # positive=None, negative='PASS' with confirmed=True must return MISSING[PD-F1-004].
+    r_m334 = evaluate_f1_representation({"positive": None, "negative": "PASS", "confirmed": True})
+    assert r_m334.state == GateState.MISSING
+    assert r_m334.must_id == "PD-F1-004"
+
+    # M0104 (L206 branch_true_false):
+    # JSONSchema202012Validator with registry must resolve custom $ref resources from self.registry.
+    reg = SchemaRegistry()
+    custom_schema = {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:test:strict-int",
+        "type": "integer",
+    }
+    reg.referencing_registry = reg.referencing_registry.with_resource(
+        "urn:test:strict-int", Resource.from_contents(custom_schema)
+    )
+    validator = JSONSchema202012Validator(registry=reg)
+    assert validator.validate(42, {"$ref": "urn:test:strict-int"}) == []
+    errs = validator.validate("not-an-int", {"$ref": "urn:test:strict-int"})
+    assert len(errs) == 1
+
+

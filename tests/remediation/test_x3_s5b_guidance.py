@@ -1547,3 +1547,51 @@ def test_guidance_cl_behavioural_kills(tmp_path: pathlib.Path, monkeypatch: pyte
     assert "exceed context_budget_bytes (8192)" in r_8192["detail"]
     assert r_8192["mandatory_bytes"] > 8192
 
+
+def test_guidance_hold_fix_behavioural_kills() -> None:
+    """Behavioural kill-tests for provenance M0036/M0038 and steppack M0175."""
+    import types as _types
+    import sclass.guidance.provenance as pv_mod
+    from sclass.guidance.steppack import project_proportional_ceremony
+
+    # provenance M0036 (L70 branch_true_false) and M0038 (L70 bool_op_swap):
+    # (a) empty work_graph._nodes must return None (mutants raise IndexError)
+    st_empty = _types.SimpleNamespace(
+        governing_budget_lineages={},
+        causal_frontier=object(),
+        work_graph=_types.SimpleNamespace(_nodes={}),
+    )
+    assert pv_mod._resolve_budget_lineage_id(st_empty, None) is None  # type: ignore[arg-type]
+
+    # (b) ambiguous distinct lineage_ids must return None (mutants return 'L1')
+    st_ambig = _types.SimpleNamespace(
+        governing_budget_lineages={},
+        causal_frontier=object(),
+        work_graph=_types.SimpleNamespace(
+            _nodes={
+                "n1": _types.SimpleNamespace(governing_budget_lineage_id="L1"),
+                "n2": _types.SimpleNamespace(governing_budget_lineage_id="L2"),
+            }
+        ),
+    )
+    assert pv_mod._resolve_budget_lineage_id(st_ambig, None) is None  # type: ignore[arg-type]
+
+    # (c) single whitespace-only lineage_id must return None (M0038 returns '')
+    st_ws = _types.SimpleNamespace(
+        governing_budget_lineages={},
+        causal_frontier=object(),
+        work_graph=_types.SimpleNamespace(
+            _nodes={"n1": _types.SimpleNamespace(governing_budget_lineage_id="   ")}
+        ),
+    )
+    assert pv_mod._resolve_budget_lineage_id(st_ws, None) is None  # type: ignore[arg-type]
+
+    # steppack M0175 (L315 cmp_flip in project_proportional_ceremony):
+    # Must drop agent_selected_lane and preserve depth_dimensions -> CRITICAL lane.
+    lane, _phases, _g060, _g009 = project_proportional_ceremony(
+        lane_inputs={"agent_selected_lane": "standard", "depth_dimensions": {"d1": "D4"}},
+        registry_authority=AUTH,
+    )
+    assert lane == "CRITICAL"
+
+

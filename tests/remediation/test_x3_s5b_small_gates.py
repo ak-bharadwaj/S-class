@@ -816,7 +816,11 @@ def test_monotonic_invalidation_graph_all_paths() -> None:
 
 
 def test_f8_step_pack_all_paths() -> None:
+    from sclass.product.f8_step_pack import _canonical_serialize
+
     assert DEFAULT_COMPILER_VERSION == "C1"
+    # M0003: _canonical_serialize must sort keys deterministically (sort_keys=True)
+    assert _canonical_serialize({"z": 1, "a": 2, "m": 3}) == b'{"a":2,"m":3,"z":1}'
 
     # truncate_context_items: precedence ordering, secondary tie-break, unknown item excluded, boundary <= budget, break on overflow
     assert truncate_context_items(

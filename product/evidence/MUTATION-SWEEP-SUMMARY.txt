@@ -1,12 +1,12 @@
 S-Class X3 Mutation Sweep Summary (through S5b-modules final CL behavioural verification)
-total_rows=20726 modules=61 KILLED=20511 SURVIVED=214 TIMEOUT=1 UNCOVERED=0 INVALID=0
+total_rows=20726 modules=61 KILLED=20523 SURVIVED=202 TIMEOUT=1 UNCOVERED=0 INVALID=0
 note: sole TIMEOUT is allowlisted non-terminating mutant src_sclass_product_predicate_evaluator-M0761
 
 module                                                    total     K    S   T   U   I
 src/sclass/guidance/developer_actions.py                    321   311   10   0   0   0
 src/sclass/guidance/producers.py                            135   131    4   0   0   0
-src/sclass/guidance/provenance.py                           160   158    2   0   0   0
-src/sclass/guidance/steppack.py                             334   328    6   0   0   0
+src/sclass/guidance/provenance.py                           160   160    0   0   0   0
+src/sclass/guidance/steppack.py                             334   329    5   0   0   0
 src/sclass/guidance/wire_producers.py                        72    72    0   0   0   0
 src/sclass/guidance/zero_digest_guard.py                    105   102    3   0   0   0
 src/sclass/mcp/wire/handlers.py                             585   580    5   0   0   0
@@ -16,14 +16,14 @@ src/sclass/mcp/wire/session.py                               94    94    0   0  
 src/sclass/product/adapter_diff_spec_anchors.py             368   368    0   0   0   0
 src/sclass/product/adapter_qualification_contract.py        508   504    4   0   0   0
 src/sclass/product/architecture_governance.py               372   370    2   0   0   0
-src/sclass/product/artifacts.py                             533   503   30   0   0   0
+src/sclass/product/artifacts.py                             533   511   22   0   0   0
 src/sclass/product/claim_ledger.py                          427   421    6   0   0   0
 src/sclass/product/context_resume_threats.py                 64    64    0   0   0   0
 src/sclass/product/enforcement_workspace_gate.py            282   282    0   0   0   0
 src/sclass/product/erratum_issue_registry.py                121   119    2   0   0   0
 src/sclass/product/execution_flow_testinput.py              283   282    1   0   0   0
 src/sclass/product/f4_lane_selection.py                     485   470   15   0   0   0
-src/sclass/product/f8_step_pack.py                          145   142    3   0   0   0
+src/sclass/product/f8_step_pack.py                          145   143    2   0   0   0
 src/sclass/product/gate.py                                   77    77    0   0   0   0
 src/sclass/product/gate_cache.py                            198   198    0   0   0   0
 src/sclass/product/gate_evaluator.py                        311   305    6   0   0   0
