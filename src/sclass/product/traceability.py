@@ -352,6 +352,9 @@ def compute_chain_coverage(
     Returns:
         (coverage_ratio, covered_obligations, stale_nodes)
     """
+    if type(mode) is not str or mode not in ("planned", "realized"):
+        raise ValueError(f"invalid traceability mode: {mode!r}")
+
     # Build forward adjacency map by link type
     adj: Dict[Tuple[str, LinkType], List[str]] = {}
     stale_endpoints: Set[str] = set()
@@ -451,10 +454,24 @@ def evaluate_f6_traceability(
             detail="SourceRefResolver must be caller-injected; candidate-embedded resolvers are rejected",
         )
 
-    # Determine execution mode ('planned' vs 'realized')
-    eval_mode = str(spec.get("mode") or mode).lower()
+    # Determine execution mode ('planned' vs 'realized'); fail closed on invalid modes.
+    if "mode" in spec and spec["mode"] is not None:
+        raw_mode = spec["mode"]
+    else:
+        raw_mode = mode
+    if type(raw_mode) is not str:
+        return GateOutput(
+            GateState.MISSING,
+            must_id="PD-F6-006",
+            detail="invalid traceability mode",
+        )
+    eval_mode = raw_mode.lower()
     if eval_mode not in ("planned", "realized"):
-        eval_mode = "realized"
+        return GateOutput(
+            GateState.MISSING,
+            must_id="PD-F6-006",
+            detail="invalid traceability mode",
+        )
 
     # Extract nodes
     raw_nodes = spec.get("nodes") or []

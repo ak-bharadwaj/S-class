@@ -63,7 +63,7 @@ ZERO_DIGEST_ALLOWLIST: Tuple[AllowlistEntry, ...] = (
         classification="REJECTION-CHECK",
         justification="Path-2 non-zero digest gate rejects any canonical digest composed exclusively of '0'.",
         quoted_code='return any(ch != "0" for ch in hex_part)',
-        file_sha256="5b3d0e09e87e52a84c3e2c5661fdebc989ec013176cd51caf37adf6c7d7d67af",
+        file_sha256="69e0b22bfd8e222be2bdd18499fb3ccdee50f436bae56c3e345f0b11e8a8df48",
     ),
     AllowlistEntry(
         rel_path="src/sclass/config/canonical.py",

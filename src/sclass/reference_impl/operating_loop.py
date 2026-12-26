@@ -226,7 +226,6 @@ class ReferenceOperatingLoop:
                 }
 
             current_obl = unsatisfied[0]
-            prop_id = f"prop-{current_obl.obligation_id}-{iterations}"
 
             # Resolve caller-supplied request
             req = None

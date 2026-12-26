@@ -323,7 +323,6 @@ def evaluate_f7_claim(
         reference_kind = claim_or_spec.reference_kind
         created_by_delta = claim_or_spec.created_by_delta
         expected_dep_digest = claim_or_spec.expected_dependency_digest or claim_or_spec.dependency_digest
-        canonical_dep_digest = claim_or_spec.canonical_dependency_set_digest
         spec_dict: Mapping[str, Any] = claim_or_spec.to_dict()
     else:
         # Anti-gaming: Candidate-embedded resolvers are strictly ignored
@@ -336,7 +335,6 @@ def evaluate_f7_claim(
         reference_kind = spec_dict.get("reference_kind")
         created_by_delta = spec_dict.get("created_by_delta", False)
         expected_dep_digest = spec_dict.get("expected_dependency_digest") or spec_dict.get("dependency_digest")
-        canonical_dep_digest = spec_dict.get("canonical_dependency_set_digest")
 
     # Validate required structured fields (PD-F7-001)
     if not claim_id or not isinstance(claim_id, str):

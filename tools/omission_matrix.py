@@ -25,8 +25,14 @@ from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS
 from fixture_runner import parse_master_fixtures, DEFAULT_MASTER_SHA256
 
 # Hand-written table EXEMPT_KEYS: entries must quote verbatim Master line where absence is conforming.
-# Currently empty because all 64 decision-bearing fail-opens were fixed to require positive attestation.
-EXEMPT_KEYS: Dict[Tuple[str, str], Dict[str, str]] = {}
+# F1 (PD-F6-006): spec["mode"] is optional and falls back to caller kwarg `mode` (default "realized", the stricter mode).
+EXEMPT_KEYS: Dict[Tuple[str, str], Dict[str, str]] = {
+    ("PD-F6-006", "mode"): {
+        "line": "L734",
+        "quote": "Planned coverage MUST be computed through VerificationStep without requiring realized evidence; realized coverage MUST require admissible evidence.",
+        "reason": "Optional spec['mode'] falls back to caller kwarg mode (default 'realized', the stricter mode); invalid present values fail closed.",
+    },
+}
 
 # 64 decision-bearing keys that previously failed open upon omission and have been fixed in Round 5:
 FIXED_FAIL_OPEN_KEYS: List[Tuple[str, str]] = [

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import sclass_semantics_v6_0_1 as S
+from sclass.verification.engine import MultiEngineVerificationPlane
 from sclass_runtime_v6_0_1 import (
     ChainStatus,
     Command,
