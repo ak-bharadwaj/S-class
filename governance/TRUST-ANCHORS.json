@@ -25,10 +25,10 @@
       ]
     },
     "10-CONFORMANCE/state-machines.v6.0.1.json": {
-      "erratum_id": "E-SM-1",
-      "description": "E-SM-1 (TD-23 ObligationStatus transitions into WAIVED from PENDING/READY/BLOCKED/FAILED/REPAIR_REQUIRED/STALE)",
+      "erratum_id": "E-SM-2",
+      "description": "E-SM-1 (TD-23 ObligationStatus transitions into WAIVED from PENDING/READY/BLOCKED/FAILED/REPAIR_REQUIRED/STALE) + E-SM-2 (R34-11 BudgetReservationLifecycle explicit terminal REJECTED: [])",
       "authorized_hashes": [
-        "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
+        "4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e"
       ]
     },
     "10-CONFORMANCE/spec_integrity.py": {

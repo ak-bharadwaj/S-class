@@ -62,10 +62,11 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         },
     },
     "10-CONFORMANCE/state-machines.v6.0.1.json": {
-        "erratum_id": "E-SM-1",
-        "description": "TD-23 ObligationStatus transitions into WAIVED from PENDING/READY/BLOCKED/FAILED/REPAIR_REQUIRED/STALE",
+        "erratum_id": "E-SM-2",
+        "description": "TD-23 ObligationStatus transitions into WAIVED (E-SM-1) + R34-11 BudgetReservationLifecycle explicit terminal REJECTED: [] (E-SM-2)",
         "authorized_hashes": {
-            "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176",  # R1 E-SM-1 erratum baseline
+            "4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e",  # E-SM-2 erratum baseline
+            "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176",  # Superseded R1 E-SM-1 erratum baseline
             "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad",  # Package original
         },
     },
