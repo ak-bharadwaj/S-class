@@ -1458,3 +1458,92 @@ def test_developer_action_service_error_paths_and_producer(tmp_path: pathlib.Pat
         assert isinstance(res_mcp_bad, dict) and res_mcp_bad["computed_lane"] is not None
     finally:
         store.close()
+
+
+def test_guidance_cl_behavioural_kills(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Behavioural kill-tests for 9 steppack + 1 developer_actions + 3 provenance mutants surfaced by CL-class fuzzing."""
+    import types as _types
+    import sclass.guidance.developer_actions as da_mod
+    import sclass.guidance.provenance as pv_mod
+    from sclass.guidance.steppack import (
+        compile_step_pack_for_mcp,
+        evaluate_clarification_authorized_outcome_from_state,
+        evaluate_clarification_scope_from_state,
+        evaluate_work_type_projection_from_state,
+    )
+
+    # developer_actions M0051: _canonical_utf8 must sort keys deterministically
+    assert da_mod._canonical_utf8({"z": 1, "a": 2, "m": 3}) == b'{"a":2,"m":3,"z":1}'
+
+    # provenance M0030, M0032: work_graph without _nodes must not AttributeError
+    st_pv, _ = _make_canonical_state(tmp_path)
+    st_no_nodes = S.replace(
+        st_pv,
+        governing_budget_lineages=S.FrozenMap.from_items(),
+        work_graph=_types.SimpleNamespace(revision_id="rev-1"),
+    )
+    p_nn = pv_mod.resolve_state_binding_provenance(st_no_nodes)
+    assert p_nn.status == "BLOCKED"
+    assert p_nn.workspace_id == "ws-s5b"
+
+    # provenance M0156: load_state_binding_provenance default execution_generation must be 1 (not 2)
+    class _MockStore:
+        def __init__(self, _p: str) -> None:
+            pass
+
+        def _load_canonical_state(self, _ws: str) -> S.EngineeringState:
+            return st_pv
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(pv_mod, "SQLiteEventStore", _MockStore)
+    p_def = pv_mod.load_state_binding_provenance(str(tmp_path / "pop.db"), "ws-s5b")
+    assert p_def.status == "SOURCED"
+    assert p_def.binding is not None
+    assert p_def.binding.execution_generation == 1
+
+    # steppack M0240, M0247, M0249, M0253, M0256, M0261, M0263, M0267: duck-typed states
+    class _Duck:
+        def __init__(self, **kw: Any) -> None:
+            for k, v in kw.items():
+                setattr(self, k, v)
+
+    assert evaluate_clarification_scope_from_state(
+        _Duck(), decision_id="d1", scope_changed=True, human_confirmed=False, registry_authority=AUTH  # type: ignore[arg-type]
+    ).state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_work_type_projection_from_state(
+        _Duck(), decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=AUTH  # type: ignore[arg-type]
+    ).state == GateState.MISSING
+    assert evaluate_clarification_authorized_outcome_from_state(
+        _Duck(), decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=AUTH  # type: ignore[arg-type]
+    ).state == GateState.MISSING
+
+    fake_dec = _types.SimpleNamespace(selected_option_id="OPT-A", decision_id="d1")
+    fake_out = _types.SimpleNamespace(outcome_status="APPROVED", decision_id="d1")
+    # Decision present without outcome must not AttributeError (kills M0253, M0267)
+    assert evaluate_work_type_projection_from_state(
+        _Duck(decisions={"d1": fake_dec}, decision_outcomes={}),  # type: ignore[arg-type]
+        decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=AUTH,
+    ).state == GateState.MISSING
+    assert evaluate_clarification_authorized_outcome_from_state(
+        _Duck(decisions={"d1": fake_dec}, decision_outcomes={}),  # type: ignore[arg-type]
+        decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=AUTH,
+    ).state == GateState.MISSING
+    # Both present: verify exact ':' separator in canonical_decision_outcome (kills M0256)
+    g_007 = evaluate_work_type_projection_from_state(
+        _Duck(decisions={"d1": fake_dec}, decision_outcomes={"d1": fake_out}),  # type: ignore[arg-type]
+        decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=AUTH,
+    )
+    assert g_007.state == GateState.SATISFIED
+    assert "OPT-A:APPROVED" in g_007.detail
+
+    # steppack M0315: exact default context_budget_bytes=8192 boundary (kills 8192 -> 8193)
+    prov_mcp = pv_mod.resolve_state_binding_provenance(st_pv)
+    r_8192 = compile_step_pack_for_mcp(
+        phase="P5", task_ref="T1", provenance=prov_mcp, state=st_pv, pinned_skills=("SK-" + "x" * 7800,)
+    )
+    assert r_8192["reason_code"] == "MANDATORY_ANCHOR_BUDGET_OVERFLOW:selected_skill_pack_digests"
+    assert "exceed context_budget_bytes (8192)" in r_8192["detail"]
+    assert r_8192["mandatory_bytes"] > 8192
+

@@ -897,3 +897,141 @@ def test_traceability_orphans_coverage_and_evaluator() -> None:
         resolver=resolver,
         freshness_predicate=always_fresh,
     ).state == GateState.SATISFIED
+
+
+def test_traceability_and_artifacts_cl_behavioural_kills() -> None:
+    """Behavioural kill-tests for 13 traceability + 8 artifacts mutants surfaced by CL-class fuzzing."""
+    # --- Artifacts M0252, M0254, M0263, M0265, M0271, M0273, M0275, M0277 ---
+    # Empty key '' must NOT be treated as a declared spec/contract/predicate/positive/negative/agent_result field
+    r_empty_key = evaluate_f1_representation({"": 1})
+    assert r_empty_key.state == GateState.MISSING
+    assert r_empty_key.must_id == "PD-F1-003"
+
+    # --- Traceability ---
+    fl = _full_chain_links()
+    fn = _full_chain_nodes()
+    tl = [TraceLink.from_dict(d) for d in fl]
+    resolver = InMemorySourceRefResolver({"r1": 1})
+    always_fresh = lambda _: True
+
+    # M0082: TraceNode.create with non-str, non-NodeKind preserves the value (mutant raises ValueError via NodeKind(123))
+    tn_int = TraceNode.create("X-1", 123)  # type: ignore[arg-type]
+    assert tn_int.node_id == "X-1"
+    assert tn_int.kind == 123
+
+    # M0126: TEST node with outgoing TEST_TO_EVIDENCE but NO incoming VERIFICATION_TO_TEST is an orphan in realized mode
+    orph_test = detect_orphan_nodes(["TEST-1", "EV-1"], [tl[3]], mode="realized")
+    assert "TEST-1" in orph_test and "EV-1" in orph_test
+
+    # M0158: multiple outgoing links of the same type from REQ-1 must NOT overwrite adj[(REQ-1, link_type)]
+    fl_multi = tl + [
+        TraceLink.from_dict({"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-2"}),
+        TraceLink.from_dict({"link_type": "ACCEPTANCE_TO_VERIFICATION", "source": "AC-2", "destination": "VS-2"}),
+        TraceLink.from_dict({"link_type": "VERIFICATION_TO_TEST", "source": "VS-2", "destination": "TEST-2"}),
+        TraceLink.from_dict({"link_type": "TEST_TO_EVIDENCE", "source": "TEST-2", "destination": "EV-2"}),
+        TraceLink.from_dict({"link_type": "EVIDENCE_TO_OBLIGATION", "source": "EV-2", "destination": "OBL-2"}),
+    ]
+    ratio_m, cov_m, stale_m = compute_chain_coverage(["REQ-1"], ["OBL-1", "OBL-2"], fl_multi, always_fresh, mode="realized")
+    assert ratio_m == 1.0
+    assert cov_m == {"OBL-1", "OBL-2"}
+    assert stale_m == set()
+
+    # M0180: planned mode denominator must use len(requirements), NOT len(obligations)
+    ratio_pl, cov_pl, stale_pl = compute_chain_coverage(["REQ-1"], ["OBL-1", "OBL-2"], tl[:3], always_fresh, mode="planned")
+    assert ratio_pl == 1.0
+    assert cov_pl == {"REQ-1"}
+    assert stale_pl == set()
+
+    # M0297: planned mode with complete 3-link planned chain + agent_claimed_coverage_percent must pass (not PD-F6-004)
+    r_m297 = evaluate_f6_traceability(
+        {"nodes": fn[:4], "links": fl[:3], "mode": "planned", "agent_claimed_coverage_percent": 100},
+        resolver=resolver, freshness_predicate=always_fresh,
+    )
+    assert r_m297.state == GateState.SATISFIED
+    assert r_m297.must_id == "PD-F6-001"
+
+    # M0297 & M0298: realized mode with only 3-link planned chain + agent_claimed_coverage_percent must reject with PD-F6-004
+    r_m298 = evaluate_f6_traceability(
+        {"nodes": fn[:4], "links": fl[:3], "mode": "realized", "agent_claimed_coverage_percent": 100},
+        resolver=resolver, freshness_predicate=always_fresh,
+    )
+    assert r_m298.state == GateState.MISSING
+    assert r_m298.must_id == "PD-F6-004"
+
+    # M0418 & M0421: realized mode with EV-1 present (bypasses L630) and EV-1->OBL-1 link (no orphans) but empty obligations -> PD-F6-006
+    r_m418 = evaluate_f6_traceability(
+        {"nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1", "EV-1"], "links": fl, "mode": "realized", "obligations": []},
+        resolver=resolver, freshness_predicate=always_fresh,
+    )
+    assert r_m418.state == GateState.MISSING
+    assert r_m418.must_id == "PD-F6-006"
+    assert r_m418.detail == "Realized coverage requires at least one target obligation"
+
+    # M0426: stateful freshness predicate passing endpoint checks (10 calls) then returning False in compute_chain_coverage -> PD-F6-005
+    call_cnt = [0]
+
+    def _stateful_fresh(_nid: str) -> bool:
+        call_cnt[0] += 1
+        return call_cnt[0] <= 10
+
+    r_m426 = evaluate_f6_traceability(
+        {"nodes": fn, "links": fl, "mode": "realized"},
+        resolver=resolver, freshness_predicate=_stateful_fresh,
+    )
+    assert r_m426.state == GateState.MISSING
+    assert r_m426.must_id == "PD-F6-005"
+    assert r_m426.detail.startswith("Trace chain contains stale nodes: ")
+
+    # M0466, M0467, M0468, M0470: planned mode where no node is orphan, yet REQ-1 never reaches TEST-1 -> PD-F6-006
+    r_m466 = evaluate_f6_traceability(
+        {
+            "nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1"],
+            "links": [
+                {"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1"},
+                {"link_type": "ACCEPTANCE_TO_VERIFICATION", "source": "AC-1", "destination": "VS-2"},
+                {"link_type": "ACCEPTANCE_TO_VERIFICATION", "source": "AC-2", "destination": "VS-1"},
+                {"link_type": "VERIFICATION_TO_TEST", "source": "VS-1", "destination": "TEST-1"},
+            ],
+            "mode": "planned",
+        },
+        resolver=resolver, freshness_predicate=always_fresh,
+    )
+    assert r_m466.state == GateState.MISSING
+    assert r_m466.must_id == "PD-F6-006"
+    assert r_m466.detail == "Planned coverage incomplete: 0/1 requirements covered"
+
+    # Extra str_empty behavioural kills caught by empty-key audit:
+    # traceability M0328 ('source_fresh' -> '') and M0340 ('destination_fresh' -> '')
+    r_m328_340 = evaluate_f6_traceability(
+        {
+            "nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1", "EV-1", "OBL-1"],
+            "links": [{"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1"}],
+            "source_digest": "REQ-1",
+            "destination_digest": "AC-1",
+            "": False,
+        },
+        resolver=resolver, freshness_predicate=always_fresh,
+    )
+    assert r_m328_340.state == GateState.MISSING
+    assert r_m328_340.must_id == "PD-F6-002"
+
+    # artifacts M0396 ('AND' in norm_pred -> '' in norm_pred)
+    r_m396 = evaluate_f1_representation({"artifact_class": "data", "predicate": "x > 1 OR x < 1"})
+    assert r_m396.state == GateState.SATISFIED
+
+    # artifacts M0418 (artifact.get('structural_diff_procedure') -> artifact.get(''))
+    def _boom(_c: object, _p: object) -> bool:
+        raise RuntimeError("empty-key decoy must never run")
+
+    r_m418_art = evaluate_f1_representation(
+        {
+            "objective_revision": 7,
+            "adapter_adequacy": "accepted",
+            "confirmed": {"a": 1},
+            "proposed": {"a": 2},
+            "": _boom,
+        },
+        authoritative_approval="APR",
+    )
+    assert r_m418_art.state == GateState.SATISFIED
+

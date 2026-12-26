@@ -90,6 +90,11 @@ S5B_MODULE_ORDER = (
     "src/sclass/guidance/developer_actions.py",
 )
 
+STALE65_MODULE_ORDER = (
+    "src/sclass/product/predicate_evaluator.py",
+    "src/sclass/product/registry_adapters.py",
+)
+
 IMPORT_TIME_MUTANTS = frozenset({
     "src_sclass_product_predicate_evaluator-M0003",
     "src_sclass_product_predicate_evaluator-M0005",
@@ -368,6 +373,33 @@ def _cases_predicate_evaluator() -> list[tuple[str, Callable[[types.ModuleType, 
             "consumer": "weakening_control",
             "authoritative_approval": {"approved": True},
         })),
+        # CL-class expanded cases: invalid/odd modes & enums, wrong types, missing keys, empty & None containers
+        ("epi_none", lambda m, _: m.evaluate_predicate_input(None)),
+        ("epi_empty", lambda m, _: m.evaluate_predicate_input({})),
+        ("epi_str", lambda m, _: m.evaluate_predicate_input("bad")),
+        ("epi_list", lambda m, _: m.evaluate_predicate_input([])),
+        ("epi_bad_consumer", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": {"type": "Int", "domain": [1, 2]}}, "consumer": "BOGUS"})),
+        ("epi_empty_consumer", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": {"type": "Int", "domain": [1, 2]}}, "consumer": ""})),
+        ("epi_upper_consumer", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": {"type": "Int", "domain": [1, 2]}}, "consumer": "F1_ADEQUACY"})),
+        ("epi_none_pred", lambda m, _: m.evaluate_predicate_input({"predicate": None, "schema": {}, "consumer": "f1_adequacy"})),
+        ("epi_empty_pred", lambda m, _: m.evaluate_predicate_input({"predicate": "", "schema": {}, "consumer": "f1_adequacy"})),
+        ("epi_ws_pred", lambda m, _: m.evaluate_predicate_input({"predicate": "   ", "schema": {}, "consumer": "f1_adequacy"})),
+        ("epi_int_pred", lambda m, _: m.evaluate_predicate_input({"predicate": 123, "schema": {}, "consumer": "f1_adequacy"})),
+        ("epi_none_schema", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": None, "consumer": "f1_adequacy"})),
+        ("epi_bad_schema", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": "bad", "consumer": "f1_adequacy"})),
+        ("epi_empty_domain", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": {"type": "Int", "domain": []}}, "consumer": "f1_adequacy"})),
+        ("epi_rev_domain", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": {"type": "Int", "domain": [5, 1]}}, "consumer": "f1_adequacy"})),
+        ("epi_bad_type", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": {"type": "BOGUS", "domain": [1, 2]}}, "consumer": "f1_adequacy"})),
+        ("epi_old_new_empty", lambda m, _: m.evaluate_predicate_input({"old_domain": {}, "new_domain": {}})),
+        ("epi_old_new_none", lambda m, _: m.evaluate_predicate_input({"old_domain": None, "new_domain": None})),
+        ("epi_req_empty", lambda m, _: m.evaluate_predicate_input({"requirement_ref": ""})),
+        ("epi_req_none", lambda m, _: m.evaluate_predicate_input({"requirement_ref": None})),
+        ("epi_f1_taut_no_app", lambda m, _: m.evaluate_predicate_input({"predicate": "x >= 1", "schema": {"x": {"type": "Int", "domain": [1, 2]}}, "consumer": "f1_adequacy"})),
+        ("epi_p3_inv_unsat", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 99", "schema": {"x": {"type": "Int", "domain": [1, 2]}}, "consumer": "p3_invariant"})),
+        ("epi_p3_inv_sat", lambda m, _: m.evaluate_predicate_input({"predicate": "x == 1", "schema": {"x": {"type": "Int", "domain": [1, 2]}}, "consumer": "p3_invariant"})),
+        ("epi_p3_inv_taut", lambda m, _: m.evaluate_predicate_input({"predicate": "x >= 1", "schema": {"x": {"type": "Int", "domain": [1, 2]}}, "consumer": "p3_invariant"})),
+        ("epi_mgo_bad_cons", lambda m, _: m.map_to_gate_output(eval_res=m.BaseEvaluation(base_result=m.BaseResult.SAT, predicate_digest="d", domain_estimate=1), consumer="NOPE")),
+        ("epi_mgo_empty_cons", lambda m, _: m.map_to_gate_output(eval_res=m.BaseEvaluation(base_result=m.BaseResult.UNSAT, predicate_digest="d", domain_estimate=1), consumer="")),
     ])
     return cases
 
@@ -2526,6 +2558,48 @@ def _cases_s5b_artifacts() -> list[tuple[str, Callable[[types.ModuleType, pathli
     }, check_digest=False)))
     cases.append(("art_f1_empty_with_iv", lambda m, _d: m.evaluate_f1_representation({}, independent_verifier_result="PASS")))
     cases.append(("art_f1_empty_with_ap", lambda m, _d: m.evaluate_f1_representation({}, authoritative_approval="APR")))
+    # CL-class expanded cases: empty keys, MappingProxyType, schema $ref, embedded structural_diff_procedure, non-dict payloads
+    from types import MappingProxyType as _MP
+    cases.append(("art_val_defpath_err", lambda m, _d: m.JSONSchema202012Validator().validate(1, {"type": "string"})))
+    cases.append(("art_val_reg_ref", lambda m, _d: m.JSONSchema202012Validator(registry=m.SchemaRegistry()).validate({"x": 1}, {"$ref": "common_phase_artifact.schema.json"})))
+    cases.append(("art_val_reg_ref_bad", lambda m, _d: m.JSONSchema202012Validator(registry=m.SchemaRegistry()).validate({}, {"$ref": "nope.schema.json"})))
+    for extra_art in [
+        {"": 1},
+        {"": "x", "artifact_class": "data"},
+        {"": {}, "artifact_class": "data"},
+        {"": None},
+        {"artifact_class": "data", "positive": None},
+        {"artifact_class": "data", "positive": None, "negative": {"observed": "rejected"}},
+        {"artifact_class": "data", "predicate": "x > 5"},
+        {"artifact_class": "data", "predicate": "x > 1 OR x < 1"},
+        {"artifact_class": "data", "predicate": "x EQUALS 1"},
+        {"artifact_class": "data", "predicate": "x NOT_EQUALS 1"},
+        {"artifact_class": "data", "predicate": "x > 1 AND x < 1"},
+        {"confirmed": {"a": 1}, "proposed": {"a": 2}, "structural_diff_procedure": lambda c, p: True},
+        {"confirmed": {"a": 1}, "proposed": {"a": 2}, "structural_diff_procedure": lambda c, p: False},
+        {"confirmed": {"a": 1}, "proposed": {"a": 2}, "structural_diff_procedure": "not-callable"},
+        {"confirmed": {"a": 1}, "proposed": {"a": 2}, "structural_diff_procedure": None},
+        {"confirmed": {"a": 1}, "proposed": {"a": 2}, "objective_revision": 2, "adapter_adequacy": "accepted", "structural_diff_procedure": "not-callable"},
+        {"confirmed": {"a": 1}, "proposed": {"a": 2}, "objective_revision": 2, "adapter_adequacy": "accepted", "structural_diff_procedure": lambda c, p: True},
+        {"confirmed": {"a": 1}, "proposed": {"a": 2}, "objective_revision": 2, "adapter_adequacy": "accepted", "structural_diff_procedure": lambda c, p: (_ for _ in ()).throw(TypeError("bad"))},
+        {"confirmed_structured": {"a": 1}, "proposed_structured": {"a": 2}},
+        {"confirmed_structured": {"a": 1}, "proposed_structured": {}},
+        {"confirmed_structured": {"a": 1}, "proposed_structured": None},
+        {"confirmed_structured": {"a": 1}, "": 1},
+        _MP({"artifact_class": "data", "predicate": "x EQUALS 1"}),
+        _MP({}),
+    ]:
+        cases.append((f"art_cl_{len(cases)}", lambda m, _d, a=extra_art: m.evaluate_f1_representation(a)))
+    cases.append(("art_val_mp", lambda m, _d: m.evaluate_f1_representation({"confirmed": {"a": 1}, "proposed": {"a": 2}}, structural_diff_procedure=lambda c, p: 1)))
+    cases.append(("art_val_none_dp", lambda m, _d: m.evaluate_f1_representation({"confirmed": {"a": 1}, "proposed": {"a": 2}}, structural_diff_procedure=None)))
+    cases.append(("art_val_int_dp", lambda m, _d: m.evaluate_f1_representation({"confirmed": {"a": 1}, "proposed": {"a": 2}}, structural_diff_procedure=123)))
+    cases.append(("art_empty_key_sdp_apr", lambda m, _d: m.evaluate_f1_representation(
+        {"objective_revision": 7, "adapter_adequacy": "accepted", "confirmed": {"a": 1}, "proposed": {"a": 2}, "": lambda c, p: (_ for _ in ()).throw(RuntimeError("decoy"))},
+        authoritative_approval="APR",
+    )))
+    for bad in ({}, None, "str", [], {"artifact_id": "1"}, {"check_records": None}, {"check_records": "bad"}):
+        cases.append((f"art_cpa_{len(cases)}", lambda m, _d, b=bad: m.CommonPhaseArtifact.from_dict(b)))
+        cases.append((f"art_va_{len(cases)}", lambda m, _d, b=bad: m.validate_artifact(b)))
     return cases
 
 
@@ -2636,6 +2710,25 @@ def _cases_s5b_traceability() -> list[tuple[str, Callable[[types.ModuleType, pat
     cases.append(("tr_ev_dst_stale", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda n: n != "OBL-1")))
     cases.append(("tr_ev_nonbool_pred", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda _: 1)))
     cases.append(("tr_ev_false_pred", lambda m, _d: m.evaluate_f6_traceability({"nodes": full_nodes, "links": full_links}, resolver=res, freshness_predicate=lambda _: False)))
+    # CL-class expanded cases: obligations as str/list/None, freshness_predicate as True/False/partial/None,
+    # missing_link as {}/str/None, out-of-order & partial chains, invalid/odd modes & enums
+    for obl in (None, "", "OBL-1", [], ["OBL-1"], ["OBL-1", "OBL-2"], ["OBL-1", "OBL-2", "OBL-3"]):
+        for md in ("realized", "planned", "bogus", "", "REALIZED"):
+            cases.append((f"tr_obl_{type(obl).__name__}_{md!r}_{len(cases)}", lambda m, _d, o=obl, md=md: m.evaluate_f6_traceability(
+                {"nodes": full_nodes[:5], "links": full_links, "mode": md, "obligations": o}, resolver=res, freshness_predicate=af)))
+    for fp_lbl, fp in [("T", True), ("F", False), ("N", None), ("partial", lambda n: n == "REQ-1"), ("skip_ev", lambda n: n != "EV-1")]:
+        cases.append((f"tr_fp_{fp_lbl}", lambda m, _d, f=fp: m.evaluate_f6_traceability(
+            {"nodes": full_nodes, "links": full_links, "mode": "realized", "obligations": ["OBL-1"]}, resolver=res, freshness_predicate=f)))
+    for ml in ({}, "bad-str", None, {"type": "X", "other": 1}):
+        cases.append((f"tr_ml_{type(ml).__name__}_{len(cases)}", lambda m, _d, x=ml: m.evaluate_f6_traceability(
+            {"nodes": full_nodes, "links": full_links, "missing_link": x}, resolver=res, freshness_predicate=af)))
+    for ord_links in (list(reversed(full_links)), full_links[1:], full_links[:2], [full_links[0], full_links[2]]):
+        cases.append((f"tr_ooo_{len(ord_links)}_{len(cases)}", lambda m, _d, l=ord_links: m.evaluate_f6_traceability(
+            {"nodes": full_nodes, "links": l, "mode": "realized", "obligations": ["OBL-1"]}, resolver=res, freshness_predicate=af)))
+    cases.append(("tr_empty_key_fresh_decoy", lambda m, _d: m.evaluate_f6_traceability(
+        {"nodes": full_nodes, "links": full_links[:1], "source_digest": "REQ-1", "destination_digest": "AC-1", "": False},
+        resolver=res, freshness_predicate=af,
+    )))
     return cases
 
 
@@ -2740,6 +2833,27 @@ def _cases_s5b_provenance() -> list[tuple[str, Callable[[types.ModuleType, pathl
     # Also test blank workspace_id / missing db path / empty ws_id in load_state_binding_provenance
     for ws in ("", "   ", "ws-1"):
         cases.append((f"pv_load_ws_{ws!r}", lambda m, td, w=ws: m.load_state_binding_provenance(str(td / "missing.db"), w)))
+    # CL-class expanded cases: duck-typed WorkGraph missing _nodes / None / whitespace lineage_id, populated DB default gen
+    cases.append(("pv_wg_no_nodes_attr", lambda m, td: m.resolve_state_binding_provenance(
+        S.replace(_s5b_canonical_state(td)[0], governing_budget_lineages=S.FrozenMap.from_items(), work_graph=types.SimpleNamespace(revision_id="rev-1")))))
+    cases.append(("pv_wg_none_with_cf", lambda m, td: m.resolve_state_binding_provenance(
+        S.replace(_s5b_canonical_state(td)[0], governing_budget_lineages=S.FrozenMap.from_items(), work_graph=None))))
+    cases.append(("pv_wg_ws_lineage", lambda m, td: m.resolve_state_binding_provenance(
+        S.replace(_s5b_canonical_state(td)[0], governing_budget_lineages=S.FrozenMap.from_items(),
+                  work_graph=types.SimpleNamespace(revision_id="rev-1", _nodes={"n1": types.SimpleNamespace(governing_budget_lineage_id="   ")})))))
+    def _pop_db(m: types.ModuleType, td: pathlib.Path) -> Any:
+        st, _ = _s5b_canonical_state(td)
+        orig = m.SQLiteEventStore
+        class _MockES:
+            def __init__(self, _p: str) -> None: pass
+            def _load_canonical_state(self, _ws: str) -> Any: return st
+            def close(self) -> None: pass
+        m.SQLiteEventStore = _MockES
+        try:
+            return m.load_state_binding_provenance(str(td / "pop.db"), "ws-s5b-diff")
+        finally:
+            m.SQLiteEventStore = orig
+    cases.append(("pv_load_populated_default_gen", _pop_db))
     return cases
 
 
@@ -2819,6 +2933,33 @@ def _cases_s5b_steppack() -> list[tuple[str, Callable[[types.ModuleType, pathlib
         cases.append((f"sp_c3_003_d_{dec_arg!r}", lambda m, td, da=dec_arg: m.evaluate_clarification_scope_from_state(_mk(td)[0], decision_id=da, scope_changed=True, human_confirmed=False, registry_authority=reg_auth)))
         cases.append((f"sp_c3_007_d_{dec_arg!r}", lambda m, td, da=dec_arg: m.evaluate_work_type_projection_from_state(_mk(td)[0], decision_id=da, projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)))
         cases.append((f"sp_c3_018_d_{dec_arg!r}", lambda m, td, da=dec_arg: m.evaluate_clarification_authorized_outcome_from_state(_mk(td)[0], decision_id=da, clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)))
+    # CL-class expanded cases: duck-typed state with missing/None/partial decisions & decision_outcomes, TRIVIAL lane, 8192 boundary
+    class _DuckState:
+        def __init__(self, **kw: Any) -> None:
+            for k, v in kw.items():
+                setattr(self, k, v)
+    fake_dec = types.SimpleNamespace(selected_option_id="OPT-A", decision_id="d1")
+    fake_out = types.SimpleNamespace(outcome_status="APPROVED", decision_id="d1")
+    cases.extend([
+        ("sp_duck_nodec_003", lambda m, _d: m.evaluate_clarification_scope_from_state(_DuckState(), decision_id="d1", scope_changed=True, human_confirmed=False, registry_authority=reg_auth)),
+        ("sp_duck_nodec_007", lambda m, _d: m.evaluate_work_type_projection_from_state(_DuckState(), decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)),
+        ("sp_duck_nodec_018", lambda m, _d: m.evaluate_clarification_authorized_outcome_from_state(_DuckState(), decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)),
+        ("sp_duck_empty_007", lambda m, _d: m.evaluate_work_type_projection_from_state(_DuckState(decisions={}, decision_outcomes={}), decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)),
+        ("sp_duck_empty_018", lambda m, _d: m.evaluate_clarification_authorized_outcome_from_state(_DuckState(decisions={}, decision_outcomes={}), decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)),
+        ("sp_duck_none_003", lambda m, _d: m.evaluate_clarification_scope_from_state(_DuckState(decisions=None), decision_id="d1", scope_changed=True, human_confirmed=False, registry_authority=reg_auth)),
+        ("sp_duck_none_007", lambda m, _d: m.evaluate_work_type_projection_from_state(_DuckState(decisions=None, decision_outcomes=None), decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)),
+        ("sp_duck_none_018", lambda m, _d: m.evaluate_clarification_authorized_outcome_from_state(_DuckState(decisions=None, decision_outcomes=None), decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)),
+        ("sp_dec_no_out_007", lambda m, _d: m.evaluate_work_type_projection_from_state(_DuckState(decisions={"d1": fake_dec}, decision_outcomes={}), decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)),
+        ("sp_out_no_dec_007", lambda m, _d: m.evaluate_work_type_projection_from_state(_DuckState(decisions={}, decision_outcomes={"d1": fake_out}), decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)),
+        ("sp_dec_and_out_007", lambda m, _d: m.evaluate_work_type_projection_from_state(_DuckState(decisions={"d1": fake_dec}, decision_outcomes={"d1": fake_out}), decision_id="d1", projected_work_type="FEATURE", agent_override_attempted=False, registry_authority=reg_auth)),
+        ("sp_dec_no_out_018", lambda m, _d: m.evaluate_clarification_authorized_outcome_from_state(_DuckState(decisions={"d1": fake_dec}, decision_outcomes={}), decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)),
+        ("sp_out_no_dec_018", lambda m, _d: m.evaluate_clarification_authorized_outcome_from_state(_DuckState(decisions={}, decision_outcomes={"d1": fake_out}), decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)),
+        ("sp_dec_and_out_018", lambda m, _d: m.evaluate_clarification_authorized_outcome_from_state(_DuckState(decisions={"d1": fake_dec}, decision_outcomes={"d1": fake_out}), decision_id="d1", clarification_id="c1", is_model_inference=False, is_silent=False, registry_authority=reg_auth)),
+        ("sp_lane_crit_only", lambda m, td: m.compile_canonical_step_pack(phase="P5", task_ref="T1", provenance=_mk(td)[1], pinned_skills=(), context_budget_bytes=4096, spec_anchor_digest=nz, lane_inputs={"agent_selected_lane": "TRIVIAL", "blast_radius": "HIGH"})),
+        ("sp_ppc_triv_high", lambda m, _d: m.project_proportional_ceremony(lane_inputs={"agent_selected_lane": "TRIVIAL", "blast_radius": "HIGH"}, defect_origin_phase="P2", replay_start_phase="P2", contract_tests_present=True, registry_authority=reg_auth)),
+        ("sp_mcp_8192", lambda m, td: m.compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=_mk(td)[1], state=_mk(td)[0], pinned_skills=("SK-" + "x" * 7800,))),
+        ("sp_mcp_8193", lambda m, td: m.compile_step_pack_for_mcp(phase="P5", task_ref="T1", provenance=_mk(td)[1], state=_mk(td)[0], pinned_skills=("SK-" + "x" * 7600,))),
+    ])
     return cases
 
 
@@ -2966,6 +3107,65 @@ def _cases_s5b_developer_actions() -> list[tuple[str, Callable[[types.ModuleType
                 finally:
                     st.close()
             cases.append((f"da_vc_{action}_{pre_seq}_{post_seq}_{cstatus.name}", _rvc))
+    # CL-class expanded cases: direct _canonical_utf8 ordering check
+    cases.append(("da_canon_unsorted", lambda m, _d: m._canonical_utf8({"z": 1, "a": 2, "m": 3})))
+    cases.append(("da_canon_nested", lambda m, _d: m._canonical_utf8({"b": {"y": 1, "x": 2}, "a": 3})))
+    return cases
+
+
+def _cases_b1_registry_adapters() -> list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]]:
+    from types import MappingProxyType as _MP
+    from sclass.product.traceability import InMemorySourceRefResolver
+    auth = "QUALIFIED_EVALUATOR"
+    res = InMemorySourceRefResolver({"r1": 1})
+    full_links = [
+        {"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1"},
+        {"link_type": "ACCEPTANCE_TO_VERIFICATION", "source": "AC-1", "destination": "VS-1"},
+        {"link_type": "VERIFICATION_TO_TEST", "source": "VS-1", "destination": "TEST-1"},
+        {"link_type": "TEST_TO_EVIDENCE", "source": "TEST-1", "destination": "EV-1"},
+        {"link_type": "EVIDENCE_TO_OBLIGATION", "source": "EV-1", "destination": "OBL-1"},
+    ]
+    full_nodes = ["REQ-1", "AC-1", "VS-1", "TEST-1", "EV-1", "OBL-1"]
+    cases: list[tuple[str, Callable[[types.ModuleType, pathlib.Path], Any]]] = []
+    # Valid-must-ID behavioural matrix for F1, F3, F4, F5, F6, F9 (public & adapter entrypoints)
+    for mid in ("PD-F1-001", "PD-F1-002", "PD-F1-003", "PD-F1-004", "PD-F1-005"):
+        for ev in (None, {}, "bad", {"artifact": {}}, {"prose": "x"}, {"confirmed": {"a": 1}}, {"confirmed": {"a": 1}, "proposed": {"a": 2}}, _MP({"artifact_class": "data"})):
+            cases.append((f"ra_f1_{mid}_{len(cases)}", lambda m, _d, mi=mid, e=ev: m._eval_f1_must(mi, e, authority=auth)))
+    for mid in ("PD-F3-001", "PD-F3-002"):
+        for ev in (None, {}, "bad", {"claim": "c"}, {"claim": "c", "prose": "p"}, {"claim": "c", "evidence_refs": ["e1"]}, {"prose": "x"}, {"candidate": "bad"}, {"candidate": {"prose": "p"}}):
+            cases.append((f"ra_f3_{mid}_{len(cases)}", lambda m, _d, mi=mid, e=ev: m._eval_f3_claim_must(mi, e, authority=auth)))
+    for mid in ("PD-F4-001", "PD-F4-002", "PD-F4-003", "PD-F4-004", "PD-F4-005"):
+        for ev in (None, {}, "bad", {"profile_derived_depth": "D2", "prof_depth": "DEEP"}, {"depth": "D1", "budget_exhausted": True}, {"depth": "BOGUS"}, {"replayed_profile_revision": 1, "recorded_lane": "STD"}):
+            cases.append((f"ra_f4_{mid}_{len(cases)}", lambda m, _d, mi=mid, e=ev: m._eval_f4_must(mi, e, authority=auth)))
+    for pd, pf in (("D0", "D0"), ("D2", "D5"), ("D9", "D1"), ("", "D1"), ("D1", None), (None, None)):
+        cases.append((f"ra_f4_006_{pd!r}_{pf!r}", lambda m, _d, a=pd, b=pf: m.evaluate_pd_f4_006({"profile_derived_depth": a, "policy_floor_depth": b}, authority=auth)))
+    for mid in ("PD-F5-001", "PD-F5-002", "PD-F5-003", "PD-F5-004", "PD-F5-005"):
+        for ev in (
+            None, {}, "bad", {"budget_exhausted": True}, {"budget_exhausted": False}, {"budget_exhausted": "yes"},
+            {"relevant_input_digests": ["a"]}, {"relevant_input_digests": []},
+            {"kernel_err_reason": "unreadable_kernel_decision"},
+            {"kernel_err_reason": "conflicting_kernel_decisions"},
+            {"kernel_err_reason": "missing_kernel_decision"},
+            {"kernel_err_reason": "bogus"},
+        ):
+            cases.append((f"ra_f5_{mid}_{len(cases)}", lambda m, _d, mi=mid, e=ev: m._eval_f5_must(mi, e, authority=auth)))
+    for mid, disc in (
+        ("PD-F6-001", "typed_links_checked"), ("PD-F6-002", "orphan_detection_checked"),
+        ("PD-F6-003", "link_stability_checked"), ("PD-F6-004", "computed_coverage_checked"),
+        ("PD-F6-005", "freshness_checked"), ("PD-F6-006", "coverage_mode_checked"),
+    ):
+        for md in (None, "", "planned", "realized", "bogus"):
+            ev_base: dict[str, Any] = {disc: True, "spec": {"nodes": full_nodes, "links": full_links, "source_refs": ["r1"]}, "resolver": res, "freshness_predicate": lambda _: True}
+            if md is not None:
+                ev_base["mode"] = md
+            cases.append((f"ra_f6_{mid}_{md!r}", lambda m, _d, mi=mid, e=ev_base: m._eval_f6_must(mi, e, authority=auth)))
+        cases.append((f"ra_f6_badspec_{mid}", lambda m, _d, mi=mid, dsc=disc: m._eval_f6_must(mi, {dsc: True, "spec": "bad"}, authority=auth)))
+    for mid in ("PD-CH5-005", "PD-F9-001", "PD-F9-002", "PD-F9-003", "PD-F9-004"):
+        for ev in (None, {}, "bad", {"envelope": {}}, {"envelope": {"report": "not-map"}}, {"envelope": {"report": None}}, {"other": 1}):
+            cases.append((f"ra_f9_{mid}_{len(cases)}", lambda m, _d, mi=mid, e=ev: m._eval_f9_must(mi, e, authority=auth)))
+    # Also exercise F2 binding error path & artifact mapping path
+    cases.append(("ra_f2_001_none", lambda m, _d: m.evaluate_pd_f2_001({"requirement_ref": "r1"}, authority=auth)))
+    cases.append(("ra_f1_001_mp", lambda m, _d: m.evaluate_pd_f1_001({"artifact": _MP({"artifact_id": "1"})}, authority=auth)))
     return cases
 
 
@@ -3003,6 +3203,7 @@ CASE_BUILDERS: dict[str, Callable[[], list[tuple[str, Callable[[types.ModuleType
     "src/sclass/guidance/provenance.py": _cases_s5b_provenance,
     "src/sclass/guidance/steppack.py": _cases_s5b_steppack,
     "src/sclass/guidance/developer_actions.py": _cases_s5b_developer_actions,
+    "src/sclass/product/registry_adapters.py": _cases_b1_registry_adapters,
 }
 
 
@@ -3010,7 +3211,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--equiv-csv", type=pathlib.Path, default=EQUIV_CSV)
     parser.add_argument("--out-csv", type=pathlib.Path, default=DEFAULT_OUT_CSV)
-    parser.add_argument("--session", choices=("s3", "s4", "s5a1", "s5a2", "s5b", "all"), default="s3")
+    parser.add_argument("--session", choices=("s3", "s4", "s5a1", "s5a2", "s5b", "stale65", "all"), default="s3")
     parser.add_argument("--modules", nargs="*", default=None, help="Optional subset of module paths")
     parser.add_argument("--ids", nargs="*", default=None, help="Optional explicit mutant IDs (bypasses equiv-csv filter)")
     parser.add_argument("--source-rev", type=str, default=None, help="Optional git revision to read module source from (e.g. for verifying pre-edit mutant IDs)")
@@ -3027,8 +3228,10 @@ def main(argv: list[str] | None = None) -> int:
         order = S5A2_MODULE_ORDER
     elif args.session == "s5b":
         order = S5B_MODULE_ORDER
+    elif args.session == "stale65":
+        order = STALE65_MODULE_ORDER
     else:
-        order = S3_MODULE_ORDER + S4_MODULE_ORDER + S5A1_MODULE_ORDER + S5A2_MODULE_ORDER + S5B_MODULE_ORDER
+        order = S3_MODULE_ORDER + S4_MODULE_ORDER + S5A1_MODULE_ORDER + S5A2_MODULE_ORDER + S5B_MODULE_ORDER + ("src/sclass/product/registry_adapters.py",)
 
     by_mod: dict[str, list[dict[str, str]]] = {}
     if args.ids:
