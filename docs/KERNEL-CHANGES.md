@@ -9,7 +9,7 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | Component | Normalized LF SHA-256 | Status |
 |:---|:---|:---|
 | `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` | `53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1` | Unchanged (Byte-identical) |
-| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606` | Accepted Errata E-SEM-1..E-SEM-3 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed) |
+| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e` | Accepted Errata E-SEM-1..E-SEM-4 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed, fmap_replace_versioned for validated versioned/monotonic updates) |
 | `10-CONFORMANCE/sclass_kernel_v6_0_1.py` | `d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/c1-vectors.v6.0.1.json` | `db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e` | Accepted Errata E-SM-1..E-SM-2 (TD-23 ObligationStatus -> WAIVED edges, R34-11 BudgetReservationLifecycle explicit terminal REJECTED: []) |
@@ -850,4 +850,32 @@ Under CL ruling `NEON — FROZEN ERRATUM E-SM-2` (2026-12-26), `10-CONFORMANCE/s
   - `10-CONFORMANCE/sclass_semantics_v6_0_1.py` (`6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606`) is **intentionally unchanged**: its `BudgetReservationState` enum remains `{RESERVED, RELEASED, SETTLED, EXPIRED}`. `PROPOSED` and `REJECTED` are pre-admission states that are never persisted; the reducer/runtime admits reservations directly in `RESERVED` (`BUDGET_RESERVED` checks `obj.lifecycle_state is BudgetReservationState.RESERVED` at `L3540`), and transitions only `RESERVED -> SETTLED | RELEASED | EXPIRED` (`L3719-3721`).
   - `20-RUNTIME/sclass_runtime_v6_0_1.py` (`43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc`), `10-CONFORMANCE/spec_integrity.py` (`c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932`), and `docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md` (`30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60`) are unchanged.
 - **Diff Invariant**: Stripping `"REJECTED": []` reproduces exact E-SM-1 bytes `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`, and further stripping the six E-SM-1 `"WAIVED"` edges reproduces exact package bytes `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad` (`test_frozen_integrity_guard.py::test_state_machines_file_errata_integrity` and `tools/gates/gate_kernel_bytes.py`).
+
+## 18. Block 5R Frozen Semantics Erratum E-SEM-4 (`fmap_replace_versioned` for Validated Versioned Updates)
+
+Under CL ruling `NEON — FROZEN ERRATUM E-SEM-4` (2026-12-26), `10-CONFORMANCE/sclass_semantics_v6_0_1.py` adds the reducer helper `fmap_replace_versioned(m, key, new, name)` and replaces `fmap_insert_immutable` in the six reducer branches that already validate existing state and monotonic version/count progression, resolving the `BLOCKS-B6` budget/retry/revision update defect and closing `DEBT-10` (`product/DEBT-LEDGER.csv`).
+
+- **Superseded Hash (E-SEM-3)**: `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606`
+- **New Accepted Hash (E-SEM-4)**: `49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e`
+- **Defect**: `ReferenceReducer.reduce` called `fmap_insert_immutable` on keys that already existed with prior version/state content, unconditionally raising `ValueError: duplicate <name> identity with different canonical content: <key>` on:
+  1. `BUDGET_RELEASED / BUDGET_SETTLED / BUDGET_RESERVATION_EXPIRED` (`L3725`) — blocked all canonical settle/release/expire transitions, including `execute_authorized_work` settlement/release and `expire_budget_reservations_canonical`.
+  2. `ACCEPTANCE_CONTRACT_REVISED` (`L3522`, when `old is not None` and `revision == old.revision + 1`).
+  3. `VERIFICATION_PLAN_REVISED` (`L3534`, when `old is not None` and `revision == old.revision + 1`).
+  4. `EXECUTION_STARTED` (`L3753`, when `key in s.execution_generations` after prior generation is non-`ACTIVE` and `generation == previous.generation + 1`).
+  5. `BREAK_GLASS_CONSUMED` (`L3782`, when `aid in s.break_glass_consumption` and `num == prior_count + 1`).
+  6. `RETRY_CONSUMED` (`L3794`, when `old_retry is not None` and `version == old_retry.version + 1`, `consumed == old_retry.consumed + 1`).
+  First inserts (`BUDGET_RESERVED`, `old is None`, `old_retry is None`, first generation, first break-glass use) continue to use `fmap_insert_immutable`. No existing validation was loosened.
+- **Evidence**: Checked-in reproduction scripts `tools/repro/repro_budget_transitions.py` and `tools/repro/repro_eaw_direct.py` reproduce the exact pre-fix `ValueError` tracebacks on `6340e5ac…` and pass on `49ea6972…`.
+- **Tests**: `tests/remediation/test_e_sem_4_event_type_reality.py` (56-event reality audit, 2c end-to-end budget/retry/execute_authorized_work tests, negative guard tests, and 2,000 random valid replay sequences) and updated `tests/remediation/test_e_sm_2_budget_reservation.py::test_e_sm_2_b_reducer_never_reaches_proposed_or_rejected`.
+- **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`, head `sha256:8e2e52f13ee17addf9b60bc8e2850f7c911e4a894e507b842db614854599be3d`).
+- **Unchanged Frozen Files**: `20-RUNTIME/sclass_runtime_v6_0_1.py` (`43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc`), `10-CONFORMANCE/state-machines.v6.0.1.json` (`4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e`), `10-CONFORMANCE/spec_integrity.py` (`c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932`), and `docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md` (`30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60`).
+- **Diff Invariant**: Stripping the E-SEM-4 helper and 6 line replacements reproduces exact E-SEM-3 bytes `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606`, chaining cleanly back through E-SEM-2, E-SEM-1, and package original `66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76`.
+- **Separate STOP-Items Discovered by Section 2b Audit (NOT edited in E-SEM-4)**:
+  1. `BREAK_GLASS_CONSUMED` (`sclass_semantics_v6_0_1.py:3398` vs `L3157`/`L3272`): in `object_fields` as `"break_glass"` (rejected as unknown by schema, required if absent) — mathematically unreachable.
+  2. `MUTATION_OBSERVED` (`sclass_semantics_v6_0_1.py:3585`): missing from `object_fields` — silent no-op leaving `state.observations` empty, blocking `VERIFICATION_COMPLETED`, `EVIDENCE_ACCEPTED`, `ASSESSMENT_CREATED`, `OBLIGATION_SATISFIED`.
+  3. `WorkProposal` (`sclass_semantics_v6_0_1.py:2045`): lacks `@canonical_dataclass` — `authorized_work_request_digest` raises `TypeError: unsupported c1 value: WorkProposal`.
+  4. `ExecutionAdmission._admit` (`sclass_runtime_v6_0_1.py:992` / `L779`): circular SHA-256 check `request.proposal.request_content_digest == authorized_work_request_digest(request)` where `authorized_work_request_digest` hashes `request.proposal`.
+  5. `EXECUTION_COMPLETED / EXECUTION_CANCELLED` (`sclass_semantics_v6_0_1.py:3758`): accesses `wr.work_node_id`, which does not exist on `WorkResult` (`L2369-2387`).
+  6. `EXECUTION_COMPLETED / EXECUTION_CANCELLED` (`sclass_semantics_v6_0_1.py:3765` vs `L3854`): updates `updates["leases"]` without updating `machine_maps["LeaseState"][lid]`, so `L3854` overwrites lease state back to `ACTIVE` unless `BUDGET_SETTLED` runs after.
+
 
