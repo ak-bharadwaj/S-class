@@ -258,3 +258,42 @@ def test_f5_started_kill_failed_stays_non_cancelled_and_unresponsive(tmp_path: P
     assert "req-kill-fail" in w._cancel_errors
     assert w.heartbeat("req-kill-fail") is S.WorkerHealth.UNRESPONSIVE
     assert w.heartbeat("req-kill-fail") is not S.WorkerHealth.EXITED
+
+
+def test_f1_registry_adapters_f6_mode_required_for_001_to_005_optional_for_006() -> None:
+    from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY as QB
+    from sclass.product import registry_adapters as ra
+
+    nodes, links = _full_chain()
+    resolver = InMemorySourceRefResolver({"s1": {"obj": 1}})
+    base_spec = {"nodes": nodes, "links": links, "source_refs": ["s1"]}
+    for mid, fn, flag in (
+        ("PD-F6-001", ra.evaluate_pd_f6_001, "typed_links_checked"),
+        ("PD-F6-002", ra.evaluate_pd_f6_002, "orphan_detection_checked"),
+        ("PD-F6-003", ra.evaluate_pd_f6_003, "link_stability_checked"),
+        ("PD-F6-004", ra.evaluate_pd_f6_004, "computed_coverage_checked"),
+        ("PD-F6-005", ra.evaluate_pd_f6_005, "freshness_checked"),
+    ):
+        out = fn(
+            {
+                flag: True,
+                "spec": base_spec,
+                "resolver": resolver,
+                "freshness_predicate": lambda _: True,
+            },
+            authority=QB,
+        )
+        assert out.state is GateState.MISSING
+        assert out.must_id == mid
+        assert out.detail == f"{mid} requires explicit mode"
+
+    out_006 = ra.evaluate_pd_f6_006(
+        {
+            "coverage_mode_checked": True,
+            "spec": base_spec,
+            "resolver": resolver,
+            "freshness_predicate": lambda _: True,
+        },
+        authority=QB,
+    )
+    assert out_006.state is GateState.SATISFIED

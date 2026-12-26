@@ -25,33 +25,8 @@ from pair_evidence_inputs import PAIR_EVIDENCE_INPUTS
 from fixture_runner import parse_master_fixtures, DEFAULT_MASTER_SHA256
 
 # Hand-written table EXEMPT_KEYS: entries must quote verbatim Master line where absence is conforming.
-# F1 (PD-F6-001..006): spec["mode"] is optional and falls back to caller kwarg `mode` (default "realized", the stricter mode).
+# F1 (PD-F6-006): spec["mode"] is optional and falls back to caller kwarg `mode` (default "realized", the stricter mode).
 EXEMPT_KEYS: Dict[Tuple[str, str], Dict[str, str]] = {
-    ("PD-F6-001", "mode"): {
-        "line": "L729",
-        "quote": "Trace links MUST be typed and derived only from resolved kernel objects reached through `source_refs`.",
-        "reason": "Optional spec['mode'] falls back to caller kwarg mode (default 'realized', the stricter mode); invalid present values fail closed.",
-    },
-    ("PD-F6-002", "mode"): {
-        "line": "L730",
-        "quote": "Coverage MUST be computed from valid links and MUST detect orphan nodes rather than accepting asserted coverage.",
-        "reason": "Optional spec['mode'] falls back to caller kwarg mode (default 'realized', the stricter mode); invalid present values fail closed.",
-    },
-    ("PD-F6-003", "mode"): {
-        "line": "L731",
-        "quote": "Link identity MUST be stable across revisions when source/destination stable IDs and link type remain unchanged.",
-        "reason": "Optional spec['mode'] falls back to caller kwarg mode (default 'realized', the stricter mode); invalid present values fail closed.",
-    },
-    ("PD-F6-004", "mode"): {
-        "line": "L732",
-        "quote": "Agent assertions about coverage MUST NOT substitute for evaluator-computed coverage.",
-        "reason": "Optional spec['mode'] falls back to caller kwarg mode (default 'realized', the stricter mode); invalid present values fail closed.",
-    },
-    ("PD-F6-005", "mode"): {
-        "line": "L733",
-        "quote": "Both endpoints of a trace link MUST be current under the frozen freshness predicate before the link contributes to coverage.",
-        "reason": "Optional spec['mode'] falls back to caller kwarg mode (default 'realized', the stricter mode); invalid present values fail closed.",
-    },
     ("PD-F6-006", "mode"): {
         "line": "L734",
         "quote": "Planned coverage MUST be computed through VerificationStep without requiring realized evidence; realized coverage MUST require admissible evidence.",

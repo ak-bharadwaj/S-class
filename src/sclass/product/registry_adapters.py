@@ -1086,6 +1086,8 @@ def _eval_f6_must(
         raw_spec = evidence["spec"]
         if not isinstance(raw_spec, Mapping):
             return _missing_gate(must_id, "spec must be a Mapping")
+        if must_id != "PD-F6-006" and "mode" not in evidence:
+            return _missing_gate(must_id, f"{must_id} requires explicit mode")
         return evaluate_f6_traceability(
             dict(raw_spec),
             resolver=evidence.get("resolver"),
