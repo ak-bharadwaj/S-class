@@ -1242,6 +1242,7 @@ def test_e_sem_4_execute_authorized_work_double_fault_stays_boundary_violation(t
             raise R.BoundaryUnavailable("injected kill failure")
 
         boundary.kill = _failing_kill  # type: ignore[method-assign]
+        orig_killpg = getattr(os, "killpg", None)
         with (
             patch.object(R, "validate_execution_lease", lambda s, l: True),
             patch.object(R, "canonical_current_state_binding", lambda s, g, b: SimpleNamespace()),
@@ -1249,7 +1250,13 @@ def test_e_sem_4_execute_authorized_work_double_fault_stays_boundary_violation(t
             patch.object(R, "LocalObservationCollector", DummyCollector),
             patch.object(os, "kill", lambda pid, sig: None),
         ):
-            out = gate.execute(req, argv=["echo", "alive"], worker=LivePidWorker())
+            if orig_killpg is not None:
+                os.killpg = lambda pid, sig: None  # type: ignore[assignment]
+            try:
+                out = gate.execute(req, argv=["echo", "alive"], worker=LivePidWorker())
+            finally:
+                if orig_killpg is not None:
+                    os.killpg = orig_killpg  # type: ignore[assignment]
 
         store._load_canonical_state = orig_load
         assert out.gate_result is R.GateResult.BOUNDARY_VIOLATION
