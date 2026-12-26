@@ -801,3 +801,27 @@ Under `NEON — X4 order + addendum` (2026-12-21, Addendum D Option (a)), `E-RUN
 - **New Accepted Hash (E-RUN-3 amended)**: `43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc`
 - **Changes**: Imported `Callable`; added optional `on_spawn: Optional[Callable[[int, int], None]] = None` parameter to `LinuxExecutionBoundary._run_from_gate()` and invoked it inside `try/except BaseException` immediately after `self._active_pids.add(proc.pid)` and cgroup attachment succeed (before entering the wait loop) — if `on_spawn` raises any exception, `_kill_group(proc.pid, process_start_time_ns)` and `_reap_popen_child(proc)` run before re-raising so no orphaned child survives; wired `SubprocessWorker.execute()` to pass `_on_spawn` which records `self._running_pids[request.request_id] = (pid, start_ns)` and immediately triggers `_kill_and_confirm` if `request.request_id` is already in `_cancel_requested`. `heartbeat()` continues returning `EXITED` only after confirmed OS absence or PID reuse.
 - **Diff Invariant**: Reverting the 4 `E_RUN_3_HUNKS` reproduces `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9`, then reverting `E_RUN_2_NEW_HUNK` reproduces `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`, then reverting `E_RUN_1_NEW_HUNK` reproduces `cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4`.
+
+---
+
+## 16. Master Erratum R34 (accepted by reference; no frozen file changed)
+
+Under CL ruling `NEON — MASTER ERRATUM R34 (+R34-11)`, `docs/design/MASTER-ERRATUM-R34.md` is accepted by reference without modifying `docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md` or any frozen file in `00-SPEC/`, `10-CONFORMANCE/`, or `20-RUNTIME/`. No hash changes are declared here.
+
+| ID | Target | Ruling |
+| --- | --- | --- |
+| `SPEC-DEFECT-R34-01` | `PD-F5-004` (`L671`) | Pin `MISSING[PD-F5-004]` for missing/empty/zero `relevant_input_digests` (`F5-T4n`). |
+| `SPEC-DEFECT-R34-02` | `PD-CH5-005` (`L3641`) | Pin `MISSING[PD-CH5-005]` for invalid/negative/invented counters; `SATISFIED` with `explain.state = "NOT_APPLICABLE"` for zero denominator. |
+| `SPEC-DEFECT-R34-03` | `PD-F6-003` (`L731`) | Pin `MISSING[PD-F6-003]` for tampered/mismatched `link_id` (`F6-T3n`). |
+| `SPEC-DEFECT-R34-04` | `PD-F6-006` (`L734`) | Current code (`src/sclass/product/traceability.py:619-655`) already returns `MISSING[PD-F6-006]` before `PD-F6-002` for a planned-only chain with no obligations/evidence under `mode="realized"` (pinned by test; non-empty `obligations=["OBL-1"]` without evidence falls through to `MISSING[PD-F6-002]`). |
+| `SPEC-DEFECT-R34-05` | `PD-F5-005` (`L672, L684`) | Option 2: combined `DENIED` maps to `GateState.MISSING`, `must_id="PD-F5-005"`, `failures=["MISSING[PD-F5-005]"]`, `explain={"combined": "DENIED", "action_result": "BLOCKED"}`. No `DENIED` member added to `GateState`. |
+| `SPEC-DEFECT-R34-06` | `PD-CH2-053` (`L2347`) | Option 2: combined `DENIED` maps to `GateState.MISSING`, `must_id="PD-CH2-053"`, `failures=["MISSING[PD-CH2-053]"]`, `explain={"combined": "DENIED", "action_result": "BLOCKED"}`. No `DENIED` member added to `GateState`. |
+| `SPEC-DEFECT-R34-07` | `PD-F2-003` (`L375, L388, L9134`) | Split Layer-1 `PD-F2-003` outputs (`SATISFIED` for `INCONCLUSIVE`; `MISSING[PD-F2-003]` for false `SAT`/`UNSAT`) from Layer-2 consumer gates (`PD-CH2-020` / `PD-F1-004`). |
+| `SPEC-DEFECT-R34-08` | `PD-F2-004` (`L376, L389, L9145`) | Split Layer-1 `PD-F2-004` outputs (`SATISFIED` on matching domain; `MISSING[PD-F2-004]` on mismatched domain) from Layer-2 consumer gates (`PD-F1-004` / `PD-CH2-020`). |
+| `SPEC-DEFECT-R34-09` | `PD-CH2-050` (`L2149`) | Pin `MISSING[PD-CH2-050]` for nondeterministic rerun results `[PASS, FAIL]`. |
+| `SPEC-DEFECT-R34-10` | `PD-CH10-007` (`L4594`) | Pin `MISSING[PD-CH10-007]` for unknown issue/citation/claim references in registries. |
+| `SPEC-DEFECT-R34-11` | `BudgetReservationLifecycle` (`10-CONFORMANCE/state-machines.v6.0.1.json:220-233`) | Accepted as **implicit terminal state** WITHOUT editing the frozen JSON (`0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`). `PROPOSED -> REJECTED` is legal in the reducer; no event leaves `REJECTED`; all transition targets across all 7 machines exist in their canonical state sets. A future `E-SM-2` may add `"REJECTED": []` when the frozen set is next re-issued (`DEBT-09`). |
+
+- **Debt records**: `DEBT-08` (Master prose amendment at next re-issue) and `DEBT-09` (future `E-SM-2` for explicit `"REJECTED": []` entry) added to `product/DEBT-LEDGER.csv`.
+- **Verification**: `tests/remediation/test_erratum_r34_pinned_behaviour.py`.
+
