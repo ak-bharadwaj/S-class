@@ -68,9 +68,13 @@ permissions:
 jobs:
   prefix-b6-ra-timeouts:
     if: inputs.batch == 'prefix_b6_ra_timeouts'
-    name: Pre-B6 RA 19 Timeouts (1w/240s)
+    name: Pre-B6 RA 19 Timeouts (s${{ matrix.shard }}/4, 1w/360s)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["0", "1", "2", "3"]
     env:
       SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
     steps:
@@ -96,24 +100,31 @@ jobs:
             echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
             sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
           fi
-      - name: Re-run 19 RA timeouts at 1 worker / 240s
+      - name: Re-run RA timeout shard ${{ matrix.shard }} at 1 worker / 360s
         run: |
           mkdir -p x3_out/pb6_rat
+          python -c "
+          import pathlib
+          ids = [x.strip() for x in pathlib.Path('product/evidence/pb6_ra_timeouts.txt').read_text().splitlines() if x.strip()]
+          chunk = ids[${{ matrix.shard }}::4]
+          pathlib.Path('x3_out/pb6_rat/ids.txt').write_text('\n'.join(chunk) + '\n', encoding='utf-8')
+          print('CHUNK:', chunk)
+          "
           set +e
           python tools/mutation_sweep.py \
             --module src/sclass/product/registry_adapters.py \
-            --only-ids-file product/evidence/pb6_ra_timeouts.txt \
+            --only-ids-file x3_out/pb6_rat/ids.txt \
             --use-import-fallback \
-            --timeout 240 \
+            --timeout 360 \
             --workers 1 \
-            --csv x3_out/pb6_rat/summary_rat.csv \
-            --results-csv x3_out/pb6_rat/results_rat.csv \
-            2>&1 | tee x3_out/pb6_rat/rat.log
+            --csv x3_out/pb6_rat/summary_rat_${{ matrix.shard }}.csv \
+            --results-csv x3_out/pb6_rat/results_rat_${{ matrix.shard }}.csv \
+            2>&1 | tee x3_out/pb6_rat/rat_${{ matrix.shard }}.log
           exit 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: x3-pb6-ra-timeouts
+          name: x3-pb6-ra-timeouts-${{ matrix.shard }}
           path: x3_out/pb6_rat/
           if-no-files-found: error
 
