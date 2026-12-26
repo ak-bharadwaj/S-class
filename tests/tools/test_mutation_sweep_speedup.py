@@ -247,8 +247,9 @@ def test_structural_guards_excluded_from_selection_and_deselected(
     assert ms.is_structural_guard("tests/block2/test_registry_completeness.py::test_release_verdict_semantics") is False
 
     # File-level targets produce --deselect flags for structural guards in that file.
+    g_ra2 = "tests/block2/test_registry_completeness.py::test_no_constant_lambda_and_no_except_satisfied"
     deselect = ms._structural_deselect_args(["tests/block2/test_registry_completeness.py"])
-    assert deselect == ["--deselect", g_ra]
+    assert deselect == ["--deselect", g_ra2, "--deselect", g_ra]
 
     # Cov-map structural guard nodeids are stripped before running workers.
     mod_file = tmp_path / "src" / "sclass" / "product" / "demo.py"
