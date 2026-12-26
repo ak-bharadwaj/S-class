@@ -34,6 +34,7 @@ on:
           - s5b_timeouts
           - s5b_verify
           - s5b_det_src
+          - closure_followup
       only_shard:
         description: "Optional single matrix group/shard to re-run independently (blank = all)"
         required: false
@@ -59,6 +60,128 @@ permissions:
   contents: read
 
 jobs:
+  closure-c11-covmap:
+    if: inputs.batch == 'closure_followup'
+    name: Closure Follow-Up C11 Cov-Map (Py3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps + coverage
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --require-hashes -r requirements-coverage.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Build fresh cov_map and durations
+        run: |
+          set -euo pipefail
+          mkdir -p x3_out/cl_c11
+          export COVERAGE_FILE="$PWD/x3_out/cl_c11/.coverage"
+          python -m pytest --cov=src/sclass --cov-branch --cov-context=test --cov-report=json:x3_out/cl_c11/coverage.json -p no:randomly --junitxml=x3_out/cl_c11/junit.xml | tee x3_out/cl_c11/pytest.log
+          python tools/mutation_sweep.py --build-cov-map x3_out/cl_c11/cov_map.json --cov-file x3_out/cl_c11/.coverage --junit-xml x3_out/cl_c11/junit.xml --durations-out x3_out/cl_c11/durations.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-closure-c11
+          path: x3_out/cl_c11/
+          if-no-files-found: error
+
+  closure-followup-sweep:
+    if: inputs.batch == 'closure_followup'
+    name: Closure Follow-Up Sweep (${{ matrix.label }})
+    needs: closure-c11-covmap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: ref_gate
+            args: "--module src/sclass/reference_impl/gate.py --use-import-fallback --timeout 180 --workers 0"
+          - label: zdg_all
+            args: "--module src/sclass/guidance/zero_digest_guard.py --use-import-fallback --timeout 180 --workers 0"
+          - label: timeouts
+            args: "--only-ids-file product/evidence/x3_closure_tmo_ids.txt --fallback-for-uncovered --timeout 240 --workers 2"
+          - label: uncov_g0
+            args: "--only-ids-file product/evidence/x3_closure_uncov_g0.txt --fallback-for-uncovered --timeout 180 --workers 0"
+          - label: uncov_g1
+            args: "--only-ids-file product/evidence/x3_closure_uncov_g1.txt --fallback-for-uncovered --timeout 180 --workers 0"
+          - label: uncov_g2
+            args: "--only-ids-file product/evidence/x3_closure_uncov_g2.txt --fallback-for-uncovered --timeout 180 --workers 0"
+          - label: uncov_g3
+            args: "--only-ids-file product/evidence/x3_closure_uncov_g3.txt --fallback-for-uncovered --timeout 180 --workers 0"
+          - label: uncov_g4
+            args: "--only-ids-file product/evidence/x3_closure_uncov_g4.txt --fallback-for-uncovered --timeout 180 --workers 0"
+          - label: uncov_g5
+            args: "--only-ids-file product/evidence/x3_closure_uncov_g5.txt --fallback-for-uncovered --timeout 180 --workers 0"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: x3-closure-c11
+          path: x3_in
+      - name: Run closure follow-up (${{ matrix.label }})
+        run: |
+          mkdir -p x3_out/cl_fu
+          set +e
+          python tools/mutation_sweep.py \
+            --cov-map x3_in/cov_map.json \
+            --durations x3_in/durations.json \
+            --max-output-bytes 65536 \
+            ${{ matrix.args }} \
+            --csv "x3_out/cl_fu/summary_${{ matrix.label }}.csv" \
+            --results-csv "x3_out/cl_fu/results_${{ matrix.label }}.csv" \
+            2>&1 | tee "x3_out/cl_fu/${{ matrix.label }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-closure-fu-${{ matrix.label }}
+          path: x3_out/cl_fu/
+          if-no-files-found: error
+
   c11-coverage-and-covmap:
     if: inputs.batch == 'legacy'
     name: C11 Branch Coverage & Cov-Map (Py3.12)
