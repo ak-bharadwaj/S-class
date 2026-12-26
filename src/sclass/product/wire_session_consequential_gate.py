@@ -289,7 +289,7 @@ def evaluate_pd_ch7_012_session_identity_bindings(
                 must_id="PD-CH7-012",
                 detail=f"Session identity {field} must be a non-empty digest collection",
             )
-        for idx, elem in enumerate(val):
+        for idx, elem in enumerate(sorted(val, key=repr) if isinstance(val, (set, frozenset)) else val):
             if not is_nonzero_canonical_digest(elem):
                 return GateOutput(
                     state=GateState.MISSING,

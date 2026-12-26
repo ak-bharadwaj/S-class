@@ -81,7 +81,7 @@ def evaluate_pd_ch9_008_threat_coverage(
             detail="Threat record missing or improperly treating absence of findings as pass",
         )
 
-    for field in REQUIRED_THREAT_FIELDS:
+    for field in sorted(REQUIRED_THREAT_FIELDS):
         val = threat_record.get(field)
         if val is None or (isinstance(val, (str, list, dict, set)) and len(val) == 0):
             return GateOutput(
@@ -117,7 +117,7 @@ def evaluate_pd_ch9_009_eval_run_bindings(
             detail="Evaluation run record missing entirely",
         )
 
-    for field in REQUIRED_EVAL_RUN_BINDINGS:
+    for field in sorted(REQUIRED_EVAL_RUN_BINDINGS):
         val = eval_run.get(field)
         if val is None or (isinstance(val, (str, list, dict, set)) and len(val) == 0):
             return GateOutput(
@@ -258,7 +258,7 @@ def evaluate_pd_ch9_004_metric_reporting_integrity(
             detail="Zero sample or omitted denominator in metric report",
         )
 
-    for field in REQUIRED_METRIC_REPORT_FIELDS:
+    for field in sorted(REQUIRED_METRIC_REPORT_FIELDS):
         if field not in metric_report or metric_report[field] is None:
             return GateOutput(
                 state=GateState.MISSING,

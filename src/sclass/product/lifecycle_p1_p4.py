@@ -244,7 +244,7 @@ def evaluate_pd_ch2_031_work_graph_acyclic(
     for targets in graph_edges.values():
         all_nodes.update(targets)
 
-    for node in all_nodes:
+    for node in sorted(all_nodes):
         if visited.get(node, 0) == 0:
             if has_cycle(node):
                 return GateOutput(

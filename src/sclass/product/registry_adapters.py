@@ -1398,7 +1398,7 @@ def _eval_f9_must(
         }
         if not f9_4_keys.issubset(evidence.keys()) or any(k not in f9_4_keys for k in evidence):
             return _missing_gate(must_id, "PD-F9-004 requires exact canonical/agent cost and time fields")
-        for num_k in f9_4_keys:
+        for num_k in sorted(f9_4_keys):
             v = evidence[num_k]
             if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
                 return _missing_gate(must_id, f"PD-F9-004 field '{num_k}' must be non-negative number")

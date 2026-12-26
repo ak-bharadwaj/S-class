@@ -103,7 +103,7 @@ def evaluate_pd_ch4_008_threat_matrix_containment(
 
     for row in threat_matrix_rows:
         threat_id = row.get("threat_id", "UNKNOWN")
-        for fld in REQUIRED_THREAT_MAPPING_FIELDS:
+        for fld in sorted(REQUIRED_THREAT_MAPPING_FIELDS):
             if not row.get(fld):
                 return GateOutput(
                     state=GateState.MISSING,

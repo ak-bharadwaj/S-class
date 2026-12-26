@@ -99,7 +99,7 @@ def evaluate_pd_ch10_013_open_issue_schema(
             detail="Open issue record missing entirely",
         )
 
-    for field in REQUIRED_OPEN_ISSUE_FIELDS:
+    for field in sorted(REQUIRED_OPEN_ISSUE_FIELDS):
         val = issue.get(field)
         if val is None or (isinstance(val, str) and not val.strip()):
             return GateOutput(

@@ -64,7 +64,7 @@ def evaluate_pd_ch6_007_package_metadata(
             detail="Knowledge package metadata missing entirely or invalid type",
         )
 
-    for req_field in REQUIRED_PACKAGE_METADATA_FIELDS:
+    for req_field in sorted(REQUIRED_PACKAGE_METADATA_FIELDS):
         val = package_metadata.get(req_field)
         if val is None or (isinstance(val, (str, list, dict, set)) and len(val) == 0):
             return GateOutput(

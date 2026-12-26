@@ -65,7 +65,7 @@ def _extract_f10_category_for_must(must_id: str) -> Optional[str]:
     raw = _get_must_engine_raw_map().get(must_id, "")
     if "ANY_DECLARED" in raw:
         return "ANY_DECLARED"
-    for cat in DECLARED_ADAPTER_CATEGORIES:
+    for cat in sorted(DECLARED_ADAPTER_CATEGORIES):
         if cat in raw:
             return cat
     return None

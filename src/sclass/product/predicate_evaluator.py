@@ -1096,7 +1096,7 @@ class PredicateEvaluator:
                     reason="Variable set changed between schemas",
                 )
             # Check retyped or widened domain
-            for k in old_keys:
+            for k in sorted(old_keys):
                 old_v = old_schema[k] if isinstance(old_schema[k], VariableType) else VariableType.from_dict(k, old_schema[k])
                 new_v = target_schema[k] if isinstance(target_schema[k], VariableType) else VariableType.from_dict(k, target_schema[k])
                 if old_v.name != new_v.name:

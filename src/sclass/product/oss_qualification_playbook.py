@@ -101,7 +101,7 @@ def evaluate_pd_ch6_014_oss_qualification_record(
         )
 
     # Must contain all 16 fields
-    for req_field in OSS_QUALIFICATION_FIELDS:
+    for req_field in sorted(OSS_QUALIFICATION_FIELDS):
         if req_field not in record:
             return GateOutput(
                 state=GateState.MISSING,
