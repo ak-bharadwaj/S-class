@@ -38,6 +38,7 @@ on:
           - ref_gate_fast
           - uncov_g2_fix
           - prefix_b6_sweep
+          - prefix_b6_ra_fix
       only_shard:
         description: "Optional single matrix group/shard to re-run independently (blank = all)"
         required: false
@@ -63,6 +64,80 @@ permissions:
   contents: read
 
 jobs:
+  prefix-b6-ra-fix:
+    if: inputs.batch == 'prefix_b6_ra_fix'
+    name: Pre-B6 RA Sweep (${{ matrix.label }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: ra_0
+            shard: "0"
+          - label: ra_1
+            shard: "1"
+          - label: ra_2
+            shard: "2"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Split registry_adapters IDs and run fresh sweep (${{ matrix.label }})
+        run: |
+          mkdir -p x3_out/pb6_ra
+          python -c "
+          import pathlib, sys
+          sys.path[:0] = ['src', 'tools', '.']
+          import mutation_sweep as ms
+          rel = 'src/sclass/product/registry_adapters.py'
+          muts, _ = ms.generate_mutants_for_file(rel, pathlib.Path(rel).read_text(encoding='utf-8'))
+          ids = [m.mutant_id for m in muts]
+          n = len(ids)
+          ranges = [(0, n//3), (n//3, 2*n//3), (2*n//3, n)]
+          a, b = ranges[${{ matrix.shard }}]
+          pathlib.Path('x3_out/pb6_ra/ids.txt').write_text('\n'.join(ids[a:b]) + '\n', encoding='utf-8')
+          print(f'ra_${{ matrix.shard }}: {b-a} ids')
+          "
+          set +e
+          python tools/mutation_sweep.py \
+            --module src/sclass/product/registry_adapters.py \
+            --only-ids-file x3_out/pb6_ra/ids.txt \
+            --use-import-fallback \
+            --timeout 180 \
+            --workers 0 \
+            --csv "x3_out/pb6_ra/summary_${{ matrix.label }}.csv" \
+            --results-csv "x3_out/pb6_ra/results_${{ matrix.label }}.csv" \
+            2>&1 | tee "x3_out/pb6_ra/${{ matrix.label }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-pb6-ra-${{ matrix.label }}
+          path: x3_out/pb6_ra/
+          if-no-files-found: error
+
   prefix-b6-covmap:
     if: inputs.batch == 'prefix_b6_sweep'
     name: Pre-B6 Build Fresh Cov-Map
