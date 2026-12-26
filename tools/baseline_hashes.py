@@ -519,7 +519,7 @@ def generate_baseline_hashes_content(
         if f == "10-CONFORMANCE/sclass_semantics_v6_0_1.py":
             lines.append(f"{'  [Accepted Errata E-SEM-1..E-SEM-3: WorkProposal+TD22/23+SelfTr]':<50} | {'66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76':<64} | {'6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606':<64} | ACCEPTED_ERRATA")
         elif f == "10-CONFORMANCE/state-machines.v6.0.1.json":
-            lines.append(f"{'  [Accepted Erratum E-SM-1: ->WAIVED edges]':<50} | {'24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad':<64} | {'0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176':<64} | ACCEPTED_ERRATA")
+            lines.append(f"{'  [Accepted Errata E-SM-1..E-SM-2: ->WAIVED + REJECTED: []]':<50} | {'24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad':<64} | {'4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e':<64} | ACCEPTED_ERRATA")
         elif f == "10-CONFORMANCE/spec_integrity.py":
             lines.append(f"{'  [Accepted Erratum E-SPEC-1: utf-8 encoding]':<50} | {'86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5':<64} | {'c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932':<64} | ACCEPTED_ERRATA")
         elif f == "20-RUNTIME/sclass_runtime_v6_0_1.py":
@@ -595,7 +595,7 @@ def generate_baseline_hashes_content(
         "   - 10-CONFORMANCE/c1_independent.js: MATCH (3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec)",
         "   - 10-CONFORMANCE/coverage-map.v6.0.1.json: MATCH (722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20)",
         "   - 10-CONFORMANCE/sclass_kernel_v6_0_1.py: MATCH (d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c)",
-        "   - 10-CONFORMANCE/state-machines.v6.0.1.json: 24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad (pkg) -> 0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176 (E-SM-1)",
+        "   - 10-CONFORMANCE/state-machines.v6.0.1.json: 24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad (pkg) -> 0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176 (E-SM-1) -> 4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e (E-SM-2)",
         "3. 10-CONFORMANCE/sclass_semantics_v6_0_1.py: DIFFERS from package due to normative errata:",
         "   - Package: 66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76",
         "   - E-SEM-1 (superseded): 7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592",

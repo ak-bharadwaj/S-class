@@ -28,7 +28,7 @@ FROZEN_HASHES_EXPECTED = {'00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md': '53c02
  '10-CONFORMANCE/sclass_kernel_v6_0_1.py': 'd0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c',
  '10-CONFORMANCE/sclass_semantics_v6_0_1.py': '6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606',
  '10-CONFORMANCE/spec_integrity.py': 'c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932',
- '10-CONFORMANCE/state-machines.v6.0.1.json': '0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176',
+ '10-CONFORMANCE/state-machines.v6.0.1.json': '4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e',
  '10-CONFORMANCE/test_sclass_v6_0_1_conformance.py': 'ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158',
  '20-RUNTIME/README.md': '254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f',
  '20-RUNTIME/requirements.txt': 'ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15',

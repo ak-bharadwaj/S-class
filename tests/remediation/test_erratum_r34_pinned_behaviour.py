@@ -14,7 +14,7 @@ no src/ or frozen file changes required):
 - R34-08: PD-F2-004 Layer-1 outputs separate from Layer-2 consumer gates.
 - R34-09: PD-CH2-050 rerun_results=['PASS', 'FAIL'] -> MISSING[PD-CH2-050].
 - R34-10: PD-CH10-007 unknown reference -> MISSING[PD-CH10-007].
-- R34-11: BudgetReservationLifecycle.REJECTED implicit terminal state in frozen JSON & reducer.
+- R34-11: BudgetReservationLifecycle.REJECTED explicit terminal state ('REJECTED': []) in frozen JSON & reducer (resolved by E-SM-2).
 """
 from __future__ import annotations
 
@@ -337,8 +337,10 @@ def test_r34_11_state_machines_budget_reservation_rejected_implicit_terminal() -
     # (a) BudgetReservationLifecycle.PROPOSED -> REJECTED is legal in the reducer.
     assert sem._machine_transition("BudgetReservationLifecycle", "PROPOSED", "REJECTED") is True
 
-    # (b) No transition or event leaves REJECTED (implicit terminal state).
+    # (b) No transition or event leaves REJECTED (explicit terminal state after E-SM-2).
     br_canonical_states = {m.name for m in sem.BudgetReservationState} | {"PROPOSED", "REJECTED"}
+    assert "REJECTED" in json_machines["BudgetReservationLifecycle"]
+    assert json_machines["BudgetReservationLifecycle"]["REJECTED"] == []
     for target in sorted(br_canonical_states):
         assert sem._machine_transition("BudgetReservationLifecycle", "REJECTED", target) is False
     for event_name, spec in sem.EVENT_TRANSITION_SOURCE.items():
@@ -346,7 +348,7 @@ def test_r34_11_state_machines_budget_reservation_rejected_implicit_terminal() -
             assert spec.get("from") != "REJECTED", f"Event {event_name} leaves REJECTED"
             assert "REJECTED" not in (spec.get("allowed_from") or ()), f"Event {event_name} allows REJECTED"
 
-    # (c) Every transition target in every machine exists in the canonical state set.
+    # (c) Every transition target in every machine exists in both canonical states and JSON keys.
     missing_json_keys: Dict[str, list[str]] = {}
     for mname, mdict in sorted(reducer_machines.items()):
         json_states = set(mdict.keys())
@@ -364,5 +366,5 @@ def test_r34_11_state_machines_budget_reservation_rejected_implicit_terminal() -
         if omitted:
             missing_json_keys[mname] = omitted
 
-    # Only BudgetReservationLifecycle.REJECTED is an implicit terminal omitted as an empty JSON key (DEBT-09).
-    assert missing_json_keys == {"BudgetReservationLifecycle": ["REJECTED"]}
+    # After E-SM-2 (DEBT-09 CLOSED), zero transition targets across all 7 machines lack an explicit JSON key.
+    assert missing_json_keys == {}

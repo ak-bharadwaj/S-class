@@ -12,7 +12,7 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606` | Accepted Errata E-SEM-1..E-SEM-3 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed) |
 | `10-CONFORMANCE/sclass_kernel_v6_0_1.py` | `d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/c1-vectors.v6.0.1.json` | `db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8` | Unchanged (Byte-identical) |
-| `10-CONFORMANCE/state-machines.v6.0.1.json` | `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176` | Accepted Erratum E-SM-1 (TD-23 ObligationStatus -> WAIVED edges) |
+| `10-CONFORMANCE/state-machines.v6.0.1.json` | `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e` | Accepted Errata E-SM-1..E-SM-2 (TD-23 ObligationStatus -> WAIVED edges, R34-11 BudgetReservationLifecycle explicit terminal REJECTED: []) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
 | `20-RUNTIME/sclass_runtime_v6_0_1.py` | `43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 (amended) Baseline |
@@ -820,8 +820,34 @@ Under CL ruling `NEON — MASTER ERRATUM R34 (+R34-11)`, `docs/design/MASTER-ERR
 | `SPEC-DEFECT-R34-08` | `PD-F2-004` (`L376, L389, L9145`) | Split Layer-1 `PD-F2-004` outputs (`SATISFIED` on matching domain; `MISSING[PD-F2-004]` on mismatched domain) from Layer-2 consumer gates (`PD-F1-004` / `PD-CH2-020`). |
 | `SPEC-DEFECT-R34-09` | `PD-CH2-050` (`L2149`) | Pin `MISSING[PD-CH2-050]` for nondeterministic rerun results `[PASS, FAIL]`. |
 | `SPEC-DEFECT-R34-10` | `PD-CH10-007` (`L4594`) | Pin `MISSING[PD-CH10-007]` for unknown issue/citation/claim references in registries. |
-| `SPEC-DEFECT-R34-11` | `BudgetReservationLifecycle` (`10-CONFORMANCE/state-machines.v6.0.1.json:220-233`) | Accepted as **implicit terminal state** WITHOUT editing the frozen JSON (`0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`). `PROPOSED -> REJECTED` is legal in the reducer; no event leaves `REJECTED`; all transition targets across all 7 machines exist in their canonical state sets. A future `E-SM-2` may add `"REJECTED": []` when the frozen set is next re-issued (`DEBT-09`). |
+| `SPEC-DEFECT-R34-11` | `BudgetReservationLifecycle` (`10-CONFORMANCE/state-machines.v6.0.1.json:220-233`) | Accepted as **implicit terminal state** WITHOUT editing the frozen JSON (`0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`). `PROPOSED -> REJECTED` is legal in the reducer; no event leaves `REJECTED`; all transition targets across all 7 machines exist in their canonical state sets. A future `E-SM-2` may add `"REJECTED": []` when the frozen set is next re-issued (`DEBT-09`). **Subsequently RESOLVED by E-SM-2 (Section 17 / Hunk 32, LF sha256 `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e`).** |
 
-- **Debt records**: `DEBT-08` (Master prose amendment at next re-issue) and `DEBT-09` (future `E-SM-2` for explicit `"REJECTED": []` entry) added to `product/DEBT-LEDGER.csv`.
-- **Verification**: `tests/remediation/test_erratum_r34_pinned_behaviour.py`.
+- **Debt records**: `DEBT-08` (Master prose amendment at next re-issue) and `DEBT-09` (CLOSED by E-SM-2 for explicit `"REJECTED": []` entry) in `product/DEBT-LEDGER.csv`.
+- **Verification**: `tests/remediation/test_erratum_r34_pinned_behaviour.py` and `tests/remediation/test_e_sm_2_budget_reservation.py`.
+
+---
+
+## 17. Block 5R Frozen State-Machines Erratum E-SM-2 (`BudgetReservationLifecycle` `REJECTED`)
+
+Under CL ruling `NEON — FROZEN ERRATUM E-SM-2` (2026-12-26), `10-CONFORMANCE/state-machines.v6.0.1.json` adds the missing explicit terminal entry `"REJECTED": []` in `BudgetReservationLifecycle`, resolving `SPEC-DEFECT-R34-11` (`docs/design/MASTER-ERRATUM-R34.md`) and closing `DEBT-09` (`product/DEBT-LEDGER.csv`).
+
+### Hunk 32 (E-SM-2 / R34-11): `10-CONFORMANCE/state-machines.v6.0.1.json`
+- **Line**: `226` (`machines.BudgetReservationLifecycle`, inserted alphabetically between `"PROPOSED"` and `"RELEASED"`)
+- **Original Package Hash**: `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad`
+- **Superseded Hash (E-SM-1)**: `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`
+- **New Accepted Hash (E-SM-2)**: `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e`
+- **Diff**:
+  ```diff
+         "PROPOSED": [
+           "RESERVED",
+           "REJECTED"
+         ],
+  +      "REJECTED": [],
+         "RELEASED": [],
+  ```
+- **Rationale**: Previously `BudgetReservationLifecycle.PROPOSED` listed `"REJECTED"` as a transition target without a corresponding `"REJECTED"` key in the JSON machine definition. Adding `"REJECTED": []` makes `REJECTED` an explicit terminal state so every transition target across all 7 machines is a declared state key.
+- **Unchanged Frozen Files**:
+  - `10-CONFORMANCE/sclass_semantics_v6_0_1.py` (`6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606`) is **intentionally unchanged**: its `BudgetReservationState` enum remains `{RESERVED, RELEASED, SETTLED, EXPIRED}`. `PROPOSED` and `REJECTED` are pre-admission states that are never persisted; the reducer/runtime admits reservations directly in `RESERVED` (`BUDGET_RESERVED` checks `obj.lifecycle_state is BudgetReservationState.RESERVED` at `L3540`), and transitions only `RESERVED -> SETTLED | RELEASED | EXPIRED` (`L3719-3721`).
+  - `20-RUNTIME/sclass_runtime_v6_0_1.py` (`43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc`), `10-CONFORMANCE/spec_integrity.py` (`c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932`), and `docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md` (`30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60`) are unchanged.
+- **Diff Invariant**: Stripping `"REJECTED": []` reproduces exact E-SM-1 bytes `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`, and further stripping the six E-SM-1 `"WAIVED"` edges reproduces exact package bytes `24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad` (`test_frozen_integrity_guard.py::test_state_machines_file_errata_integrity` and `tools/gates/gate_kernel_bytes.py`).
 

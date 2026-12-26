@@ -28,7 +28,8 @@ E_SEM_2_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f
 ACCEPTED_ERRATA_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
 
 PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
-ACCEPTED_ERRATA_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
+E_SM_1_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
+ACCEPTED_ERRATA_STATE_MACHINES_HASH = "4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e"
 E_SM_1_SOURCE_STATES = ("PENDING", "READY", "BLOCKED", "FAILED", "REPAIR_REQUIRED", "STALE")
 
 PACKAGE_SPEC_INTEGRITY_HASH = "86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5"
@@ -592,7 +593,7 @@ def test_semantics_file_errata_integrity():
 
 
 def test_state_machines_file_errata_integrity():
-    """Verify state-machines.v6.0.1.json matches E-SM-1 hash and stripping E-SM-1 edges reproduces package bytes."""
+    """Verify state-machines.v6.0.1.json matches E-SM-2 hash; stripping E-SM-2 yields E-SM-1 and stripping E-SM-1 yields package bytes."""
     sm_path = ROOT / "10-CONFORMANCE" / "state-machines.v6.0.1.json"
     assert sm_path.exists(), "state-machines.v6.0.1.json is missing"
 
@@ -604,6 +605,17 @@ def test_state_machines_file_errata_integrity():
     )
 
     data = json.loads(sm_path.read_text(encoding="utf-8"))
+    brl = data["machines"]["BudgetReservationLifecycle"]
+    assert "REJECTED" in brl and brl["REJECTED"] == [], "Expected E-SM-2 terminal REJECTED: [] in BudgetReservationLifecycle"
+    del brl["REJECTED"]
+    without_sm2_bytes = (json.dumps(data, indent=2) + "\n").encode("utf-8")
+    without_sm2_hash = hashlib.sha256(without_sm2_bytes).hexdigest()
+    assert without_sm2_hash == E_SM_1_STATE_MACHINES_HASH, (
+        f"INTEGRITY VIOLATION: state-machines.v6.0.1.json contains changes outside authorized E-SM-2.\n"
+        f"Expected E-SM-1 hash: {E_SM_1_STATE_MACHINES_HASH}\n"
+        f"Actual reverted hash: {without_sm2_hash}"
+    )
+
     obl = data["machines"]["ObligationStatus"]
     for src in E_SM_1_SOURCE_STATES:
         targets = obl[src]
@@ -612,7 +624,7 @@ def test_state_machines_file_errata_integrity():
     reverted_bytes = (json.dumps(data, indent=2) + "\n").encode("utf-8")
     reverted_hash = hashlib.sha256(reverted_bytes).hexdigest()
     assert reverted_hash == PACKAGE_STATE_MACHINES_HASH, (
-        f"INTEGRITY VIOLATION: state-machines.v6.0.1.json contains changes outside authorized E-SM-1.\n"
+        f"INTEGRITY VIOLATION: state-machines.v6.0.1.json contains changes outside authorized E-SM-1..E-SM-2.\n"
         f"Expected package hash: {PACKAGE_STATE_MACHINES_HASH}\n"
         f"Actual reverted hash:  {reverted_hash}"
     )
