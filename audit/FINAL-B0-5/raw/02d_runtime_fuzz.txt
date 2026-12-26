@@ -1,0 +1,11 @@
+=== 2d(ii) PYTHONHASHSEED DETERMINISM SWEEP ===
+PYTHONHASHSEED_SWEEP: seeds=[0, 1, 2, 3, 42, 99991] diffs=[] bytes_len=19111
+
+=== 2d(iii) INVALID ENUM/MODE FUZZ ON EVALUATORS WITH mode/kind/status ARGS ===
+  TRACEABILITY_MODE_FN: compute_chain_coverage(requirements: 'Sequence[str]', obligations: 'Sequence[str]', links: 'Sequence[TraceLink]', freshness_checker: 'Callable[[str], bool]', mode: 'str' = 'realized') -> 'Tuple[float, Set[str], Set[str]]'
+  TRACEABILITY_MODE_FN: detect_orphan_nodes(nodes: 'Iterable[str]', links: 'Sequence[TraceLink]', mode: 'str' = 'realized') -> 'Set[str]'
+  TRACEABILITY_MODE_FN: evaluate_f6_traceability(spec: 'Mapping[str, Any]', resolver: 'Optional[SourceRefResolver]' = None, freshness_predicate: 'Optional[Callable[[str], bool]]' = None, mode: 'str' = 'realized') -> 'GateOutput'
+INVALID_MODE_FUZZ: total_calls=2535 unexpected_SATISFIED=0 exceptions=0
+
+=== 2d(iv) MALFORMED INPUT CRASH FUZZ ACROSS ALL 195 MUSTs ===
+MALFORMED_CRASH_FUZZ: calls=3900 sat_bad=0 exceptions=0 by_type={}

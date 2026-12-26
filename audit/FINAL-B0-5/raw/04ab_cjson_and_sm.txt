@@ -1,0 +1,28 @@
+=== 4a: CANONICAL C1 + SHA-256 ORACLE (50,000 structures) ===
+DIGEST_SAMPLE: 'sha256:6e36aa762e337dd7429f6f5ccdaaade15c4e995aebf3215fa7ddd26cdfa9553d' MATCHED_SCHEME: None
+K.canonical_c1(FrozenMap({'a':1})): b'{"$map":[["a",1]]}'
+K.digest REJECTED float_1.5: TypeError: floats are forbidden in c1
+K.digest REJECTED float_neg0: TypeError: floats are forbidden in c1
+K.digest REJECTED nan: TypeError: floats are forbidden in c1
+K.digest REJECTED inf: TypeError: floats are forbidden in c1
+K.digest source: def digest(domain: str, obj: Any) -> Digest:
+    if not domain:
+        raise ValueError("digest domain must be non-empty")
+    return Digest("sha256:" + hashlib.sha256(domain.encode("utf-8") + b"\x00" + canonical_c1(obj)).hexdigest())
+
+DUP_KEY_REJECTED by canonical_c1_unpack: ValueError: invalid canonical c1 object
+CANONICAL_C1_FUZZ: n=50000 byte_mismatches=0 sha_mismatches=0 errors=0 scheme=None
+
+=== 4b: STATE MACHINES EXHAUSTIVE ===
+EXACT_MACHINES_SOURCE_EQUAL: True
+EXACT_EVENTS_SOURCE_EQUAL: True
+  BudgetReservationLifecycle    : states= 5 pairs= 25 mismatches=0
+  CommitState                   : states= 5 pairs= 25 mismatches=0
+  ExecutionGenerationStatus     : states= 3 pairs=  9 mismatches=0
+  LeaseState                    : states= 6 pairs= 36 mismatches=0
+  ObligationStatus              : states=11 pairs=121 mismatches=0
+  RequirementStatus             : states= 4 pairs= 16 mismatches=0
+  WorkNodeStatus                : states=12 pairs=144 mismatches=0
+E-SM-1 ObligationStatus->WAIVED: {'BLOCKED': True, 'CANCELLED': False, 'FAILED': True, 'IN_PROGRESS': False, 'PENDING': True, 'READY': True, 'REPAIR_REQUIRED': True, 'SATISFIED': False, 'STALE': True, 'SUPERSEDED': False, 'WAIVED': False}
+SM_EXHAUSTIVE_SUMMARY: machines=7 total_pairs=376 mismatches=0
+INDEP_C1_TAGGED_SHA256_FUZZ: n=50000 c1_bad=2048 sha_bad=2048 errors=0

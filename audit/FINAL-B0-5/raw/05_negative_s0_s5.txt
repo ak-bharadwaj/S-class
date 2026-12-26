@@ -1,0 +1,64 @@
+  [REJECT] S0 | forged_RegistryAuthority_string | MISSING[PD-CH1-001]
+  [REJECT] S0 | direct_RegistryAuthority_unprivileged_ctor | EXC:TypeError: RegistryAuthority.__init__() takes 2 positional arguments but 4 were g
+  [REJECT] S0 | zero_digest_canonical_check | MISSING[PD-F1-001]
+  [REJECT] S0 | near_zero_63hex_digest | MISSING[PD-F1-001]
+  [REJECT] S0 | caller_supplied_verdict_SATISFIED | MISSING[PD-CH1-001]
+  [REJECT] S0 | mutable_dict_to_canonical_c1 | EXC:TypeError: mutable mapping is not canonical
+  [REJECT] S0 | float_to_digest | EXC:TypeError: floats are forbidden in c1
+  [REJECT] S0 | empty_domain_to_digest | EXC:ValueError: digest domain must be non-empty
+  [REJECT] S0 | illegal_self_transition_ObligationStatus | self-loop denied
+  [REJECT] S0 | wrong_type_payload_int | MISSING[PD-F1-002]
+  [REJECT] S0 | malformed_unicode_oversized | MISSING[PD-F1-003]
+  [REJECT] S1 | forged_evidence_no_authority | MISSING[PD-CH4-005]
+  [REJECT] S1 | empty_dict_PD_F2_001 | MISSING[PD-F2-001]
+  [REJECT] S1 | zero_digest_PD_F4_001 | MISSING[PD-F4-001]
+  [REJECT] S1 | replayed_stale_PD_CH2_044 | MISSING[PD-CH2-044]
+  [REJECT] S1 | self_attested_PD_CH4_016 | MISSING[PD-CH4-016]
+  [REJECT] S1 | wrong_type_links_PD_F6_001 | MISSING[PD-F6-001]
+  [REJECT] S1 | empty_claims_PD_F7_002 | MISSING[PD-F7-002]
+  [REJECT] S1 | forged_approval_PD_F1_005 | MISSING[PD-F1-005]
+  [REJECT] S1 | missing_corpus_PD_CH5_011 | MISSING[PD-CH5-011]
+  [REJECT] S1 | cross_must_wrong_key_PD_CH1_004 | MISSING[PD-CH1-004]
+  [REJECT] S2 | empty_qualified_store_PD_F10_001 | MISSING[PD-F10-001]
+  [REJECT] S2 | unqualified_adapter_PD_CH6_003 | MISSING[PD-CH6-003]
+  [REJECT] S2 | public_url_only_PD_CH6_011 | MISSING[PD-CH6-011]
+  [REJECT] S2 | zero_digest_adapter_PD_F10_002 | MISSING[PD-F10-002]
+  [REJECT] S2 | agent_self_approval_PD_F10_003 | MISSING[PD-F10-003]
+  [REJECT] S2 | empty_approval_set_verify | empty approvals rejected
+  [REJECT] S2 | forged_revocation_override_PD_CH6_007 | MISSING[PD-CH6-007]
+  [REJECT] S2 | wrong_type_PD_F10_004 | MISSING[PD-F10-004]
+  [REJECT] S2 | stale_qual_record_PD_F10_005 | MISSING[PD-F10-005]
+  [REJECT] S2 | unconfigured_trust_keys_PD_F10_006 | MISSING[PD-F10-006]
+  [REJECT] S3 | gate_ctor_requires_boundary | EXC:TypeError: ExecutionGate.__init__() missing 1 required positional argument: 'boun
+  [REJECT] S3 | bwrap_denies_host_path_outside_mount | rc=1 err=cat: /tmp/tmp0cdafrdg/outside_secret.txt: No such file or di
+  [REJECT] S3 | bwrap_denies_symlink_escape | rc=1 err=cat: /ws/link_outside: No such file or directory
+  [REJECT] S3 | bwrap_unshare_net_denies_network | rc=1 err=bwrap: execvp /home/runner/sclass-venv/bin/python: No such f
+  [REJECT] S3 | path_traversal_PD_CH4_006 | MISSING[PD-CH4-006]
+  [REJECT] S3 | forged_exec_receipt_PD_CH4_002 | MISSING[PD-CH4-002]
+  [REJECT] S3 | unbounded_network_PD_CH4_005 | MISSING[PD-CH4-005]
+  [REJECT] S3 | skipped_gate_PD_CH4_007 | MISSING[PD-CH4-007]
+  [REJECT] S3 | zero_digest_PD_CH4_009 | MISSING[PD-CH4-009]
+  [REJECT] S3 | expired_lease_PD_CH4_012 | MISSING[PD-CH4-012]
+  [REJECT] S4 | forged_steppack_approval_PD_CH7_014 | MISSING[PD-CH7-014]
+  [REJECT] S4 | empty_steppack_PD_F8_001 | MISSING[PD-F8-001]
+  [REJECT] S4 | zero_digest_PD_F8_002 | MISSING[PD-F8-002]
+  [REJECT] S4 | stale_binding_PD_F8_003 | MISSING[PD-F8-003]
+  [REJECT] S4 | missing_prov_PD_F8_004 | MISSING[PD-F8-004]
+  [REJECT] S4 | missing_skill_norm_PD_CH7_013 | MISSING[PD-CH7-013]
+  [REJECT] S4 | forged_notification_PD_CH7_011 | MISSING[PD-CH7-011]
+  [REJECT] S4 | oversized_steppack_payload_PD_F8_001 | MISSING[PD-F8-001]
+  [REJECT] S4 | wrong_type_steppack_PD_F8_002 | MISSING[PD-F8-002]
+  [REJECT] S4 | clock_skew_PD_CH7_008 | MISSING[PD-CH7-008]
+  [REJECT] S5 | missing_protocol_version_PD_CH7_016 | MISSING[PD-CH7-016]
+  [REJECT] S5 | wrong_protocol_version_PD_CH7_016 | MISSING[PD-CH7-016]
+  [REJECT] S5 | empty_session_binding_PD_CH7_012 | MISSING[PD-CH7-012]
+  [REJECT] S5 | idempotency_reuse_diff_payload | MISSING[PD-CH7-009]
+  [REJECT] S5 | transport_meta_authority_spoof | MISSING[PD-CH7-009]
+  [REJECT] S5 | replay_stale_session_PD_CH7_015 | MISSING[PD-CH7-015]
+  [REJECT] S5 | zero_digest_wire_PD_CH7_016 | MISSING[PD-CH7-016]
+  [REJECT] S5 | malformed_unicode_wire_PD_CH7_016 | MISSING[PD-CH7-016]
+  [REJECT] S5 | wrong_type_wire_PD_CH7_012 | MISSING[PD-CH7-012]
+  [REJECT] S5 | concurrent_dup_submissions_PD_CH7_009 | 8 concurrent dup zero-digest submissions rejected
+
+NEGATIVE_S0_S5_SUMMARY: total=61 REJECT=61 ACCEPT=0 by_plane={'S0': 11, 'S1': 10, 'S2': 10, 'S3': 10, 'S4': 10, 'S5': 10}
+BWRAP_NET_REAL_RC=1

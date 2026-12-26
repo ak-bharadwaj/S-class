@@ -1,0 +1,51 @@
+=== COMPILEALL src/ ===
+COMPILEALL_OK: True
+
+=== PYFLAKES src/ (NON-UNUSED) ===
+PYFLAKES_RC=1 TOTAL=367 NON_UNUSED=6
+  src/sclass/client.py:421:16: undefined name 'MultiEngineVerificationPlane'
+  src/sclass/product/metrics.py:531:9: local variable 'num' is assigned to but never used
+  src/sclass/product/claim_ledger.py:339:9: local variable 'canonical_dep_digest' is assigned to but never used
+  src/sclass/product/registry_adapters.py:1505:59: f-string is missing placeholders
+  src/sclass/reference_impl/operating_loop.py:229:13: local variable 'prop_id' is assigned to but never used
+  src/sclass/workers/harness.py:761:9: local variable 'start_time_ns' is assigned to but never used
+
+=== INDEPENDENT AST SCAN ===
+SET_ITER_CANDIDATES: 17
+  src/sclass/intelligence/world_model.py:372 unsorted-iter-over-set-var:desc_words
+  src/sclass/product/predicate_evaluator.py:651 unsorted-iter-over-set-var:_TEMPORAL_KEYWORDS
+  src/sclass/product/traceability.py:285 unsorted-iter-over-set-var:node_set
+  src/sclass/product/traceability.py:286 unsorted-iter-over-set-var:node_set
+  src/sclass/product/traceability.py:296 unsorted-iter-over-set-var:node_set
+  src/sclass/product/traceability.py:384 unsorted-iter-over-set-var:current_frontier
+  src/sclass/product/traceability.py:393 unsorted-iter-over-set-var:current_frontier
+  src/sclass/qualification/trust_keys.py:170 unsorted-iter-over-set-var:pinned
+  src/sclass/workers/harness.py:752 unsorted-iter-over-set-var:allowed_write_paths
+BARE_EXCEPT_COUNT: 0
+EXCEPT_PASS_COUNT: 5
+  src/sclass/integrations/sqlglot_analyzer.py:71 except (ImportError, AttributeError, ValueError, TypeError): pass
+  src/sclass/intelligence/world_model.py:158 except (SyntaxError, UnicodeDecodeError): pass
+  src/sclass/reference_impl/store.py:229 except Exception: pass
+  src/sclass/reference_impl/worker.py:101 except ProcessLookupError: pass
+  src/sclass/workspace/worktrees.py:161 except (subprocess.SubprocessError, OSError): pass
+SUBPROCESS_IMPORTS: 14
+  src/sclass/diagnostics/doctor.py:16 subprocess
+  src/sclass/product/workspace_producers.py:19 subprocess
+  src/sclass/qualification/conformance_runner.py:7 subprocess
+  src/sclass/qualification/sandbox_runner.py:15 subprocess
+  src/sclass/verification/adapters/cosmic_ray_adapter.py:11 subprocess
+  src/sclass/verification/adapters/locust_adapter.py:11 subprocess
+  src/sclass/verification/adapters/playwright_adapter.py:11 subprocess
+  src/sclass/verification/adapters/schemathesis_adapter.py:12 subprocess
+  src/sclass/verification/adapters/testcontainers_adapter.py:12 subprocess
+  src/sclass/verification/engine.py:12 subprocess
+  src/sclass/workers/harness.py:12 subprocess
+  src/sclass/workspace/mechanisms.py:10 subprocess
+  src/sclass/workspace/preflight.py:10 subprocess
+  src/sclass/workspace/worktrees.py:11 subprocess
+SQLITE_IMPORTS: 4
+  src/sclass/diagnostics/doctor.py:15 sqlite3
+  src/sclass/mcp/wire/idempotency.py:11 sqlite3
+  src/sclass/qualification/trust_keys.py:13 sqlite3
+  src/sclass/reference_impl/store.py:8 sqlite3
+EVAL_EXEC_CALLS: 0

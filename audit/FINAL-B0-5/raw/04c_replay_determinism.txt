@@ -1,0 +1,2 @@
+REPLAY_DETERMINISM_4c: sequences=2000 cmds=7007 events_replayed=7007 digest_mismatches=0 crash_recovery_checks=200 crash_mismatches=0
+CP_REPLAY_PYTEST: rc=0 summary=95 passed, 3618 deselected in 41.12s

@@ -1,0 +1,18 @@
+  KILLED   PD-CH2-032   src/sclass/product/lifecycle_p1_p4.py:275 | FAILED tests/block2/test_omission_matrix.py::test_w22_type_confusion_matrix_zero_remaining
+  SURVIVED PD-CH2-017   src/sclass/product/lifecycle_p3a.py:190 | if not entities:
+  SURVIVED PD-CH9-009   src/sclass/product/threat_eval_regression_gate.py:113 | if not eval_run:
+  KILLED   PD-CH6-003   src/sclass/product/oss_qualification_playbook.py:150 | FAILED tests/block2/test_omission_matrix.py::test_omission_matrix_zero_unexpected_fail_ope
+  SURVIVED PD-CH2-008   src/sclass/product/lifecycle_p0b.py:102 | if not isinstance(trigger_type, str) or not trigger_type or not i
+  KILLED   PD-CH2-014   src/sclass/product/lifecycle_p3a.py:77 | FAILED tests/block2/test_omission_matrix.py::test_w22_type_confusion_matrix_zero_remaining
+  SURVIVED PD-CH1-004   src/sclass/product/architecture_governance.py:201 | if not isinstance(evidence, Mapping):
+  KILLED   PD-CH2-015   src/sclass/product/lifecycle_p3a.py:109 | FAILED tests/block2/test_omission_matrix.py::test_w22_type_confusion_matrix_zero_remaining
+  SURVIVED PD-F2-006    src/sclass/product/predicate_evaluator.py:1584 | if not isinstance(evidence, Mapping):
+  KILLED   PD-CH2-035   src/sclass/product/lifecycle_p5.py:164 | FAILED tests/block2/test_omission_matrix.py::test_omission_matrix_zero_unexpected_fail_ope
+  KILLED   PD-CH2-038   src/sclass/product/lifecycle_p6.py:85 | FAILED tests/block2/test_omission_matrix.py::test_omission_matrix_zero_unexpected_fail_ope
+  KILLED   PD-CH2-024   src/sclass/product/lifecycle_p3b.py:194 | FAILED tests/block2/test_omission_matrix.py::test_w22_type_confusion_matrix_zero_remaining
+  SURVIVED PD-CH2-018   src/sclass/product/lifecycle_p3a.py:230 | if not components:
+  KILLED   PD-CH2-048   src/sclass/product/lifecycle_p6.py:210 | FAILED tests/block2/test_omission_matrix.py::test_omission_matrix_zero_unexpected_fail_ope
+  KILLED   PD-CH10-010  src/sclass/product/stratum_sampling_compatibility.py:250 | FAILED tests/block2/test_omission_matrix.py::test_w22_type_confusion_matrix_zero_remaining
+  SURVIVED PD-CH5-011   src/sclass/product/performance_claims.py:297 | if not isinstance(payload, (dict, Mapping)):
+  KILLED   PD-CH2-026   src/sclass/product/lifecycle_p3c_p8_p10.py:59 | FAILED tests/block2/test_omission_matrix.py::test_w22_type_confusion_matrix_zero_remaining
+VERIFY_17_FAST_SUMMARY: killed=10 survived=7

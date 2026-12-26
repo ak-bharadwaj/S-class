@@ -1,0 +1,14 @@
+=== 2c.1 AST SCAN: except-blocks setting terminal states or releasing leases ===
+EXCEPT_TERMINAL_STATE_HITS: 3
+  src/sclass/guidance/developer_actions.py:183 [SATISFIED] except ValueError as exc:     g = evaluate('PD-CH7-013', {'authorization_scope_gate_passed': False, 'admissibl
+  src/sclass/reference_impl/worker.py:131 [EXITED] except ProcessLookupError:     if self._is_pid_terminated(pid):         return WorkerHealth.EXITED     return 
+  src/sclass/workers/harness.py:225 [EXITED] except ProcessLookupError:     return WorkerHealth.EXITED
+
+=== 2c.2 RE-PROVE HARNESS CANCEL/HEARTBEAT & STORE/BOUNDARY NEGATIVE TESTS ===
+  harness.py mentions 'CANCELLED': 9
+  harness.py mentions 'EXITED': 3
+  harness.py mentions 'cancel': 17
+  harness.py mentions 'heartbeat': 5
+  harness.py mentions 'release': 0
+  STORE_MID_COMMIT_ROLLBACK: before=('3',) after=('3',) ok=True
+  STATE_TRUTH_PYTEST: rc=0 tail=27 passed, 3686 deselected in 3.58s

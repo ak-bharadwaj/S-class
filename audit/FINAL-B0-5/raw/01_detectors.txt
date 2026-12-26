@@ -1,0 +1,458 @@
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/gates/gate_frozen_diff.py
+=== Frozen-Diff CI Guard (00-SPEC, 10-CONFORMANCE, 20-RUNTIME) ===
+Scanned all files in 00-SPEC/, 10-CONFORMANCE/, and 20-RUNTIME/.
+All files match package hashes or authorized errata rows (E-SEM-1, E-SPEC-1, Runtime Baseline).
+Zero unauthorized diffs. Zero unauthorized files.
+=== Frozen-Diff CI Guard Result: PASS ===
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/gates/gate_kernel_bytes.py
+=== Gate 3: Kernel and Spec Byte Integrity Gate ===
+1. Git diff against baseline 5420797: 0 differences in frozen 00-SPEC, c1-vectors, sclass_kernel.
+   E-SM-1 erratum-stripped check on 10-CONFORMANCE/state-machines.v6.0.1.json vs 5420797: OK
+2. Verifying SHA256 of canonical authority files against declared baselines...
+   00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md: OK (53c02b13085dc3e1...)
+   10-CONFORMANCE/sclass_semantics_v6_0_1.py: OK (6340e5acf8793fe3...)
+   20-RUNTIME/sclass_runtime_v6_0_1.py: OK (43c96b6e05f9054f...)
+   10-CONFORMANCE/sclass_kernel_v6_0_1.py: OK (d0f8f124dd55aab5...)
+   10-CONFORMANCE/c1-vectors.v6.0.1.json: OK (db58744d9829f7ca...)
+   10-CONFORMANCE/state-machines.v6.0.1.json: OK (0ae2a05cfdaf67af...)
+3. Verifying wheel package invariants and byte identity...
+   Wheel sclass/kernel/sclass_semantics_v6_0_1.py == source 10-CONFORMANCE/sclass_semantics_v6_0_1.py: 100% byte identical.
+   Wheel sclass/kernel/sclass_kernel_v6_0_1.py == source 10-CONFORMANCE/sclass_kernel_v6_0_1.py: 100% byte identical.
+   Wheel sclass/kernel/sclass_runtime_v6_0_1.py == source 20-RUNTIME/sclass_runtime_v6_0_1.py: 100% byte identical.
+   Kernel module sclass_semantics_v6_0_1.py: exactly 1 copy (sclass/kernel/sclass_semantics_v6_0_1.py).
+   Kernel module sclass_kernel_v6_0_1.py: exactly 1 copy (sclass/kernel/sclass_kernel_v6_0_1.py).
+   Kernel module sclass_runtime_v6_0_1.py: exactly 1 copy (sclass/kernel/sclass_runtime_v6_0_1.py).
+   Wheel contains 0 test files (test_*.py): OK.
+   Wheel contains 0 hyphenated directories: OK.
+=== Gate 3 Result: PASS ===
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/gates/gate_golden_vectors.py
+=== Gate 4: Golden Vectors Reproduction Gate ===
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0 -- /home/runner/sclass-venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: /home/runner/sclass-audit-clean
+configfile: pyproject.toml
+plugins: hypothesis-6.168.3
+collecting ... collected 3 items
+
+tests/vectors/test_golden_vectors.py::test_golden_c1_serialization_vectors PASSED [ 33%]
+tests/vectors/test_golden_vectors.py::test_golden_state_digest_vectors PASSED [ 66%]
+tests/vectors/test_golden_vectors.py::test_golden_event_history_replay_equivalence PASSED [100%]
+
+============================== 3 passed in 0.23s ===============================
+
+=== Gate 4 Result: PASS ===
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/gates/gate_docs_labels.py
+=== Gate 5: Documentation Labels and Status Claims Gate ===
+Allowed status labels: ['DESIGNED', 'IMPLEMENTED (UNVERIFIED)', 'SCAFFOLDED (UNVERIFIED)']
+Scanning 12 documentation files...
+Checked 12 documentation files: all claims strictly conform.
+=== Gate 5 Result: PASS ===
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/gates/gate_env_vars.py
+=== Gate 6: Environment Variable Security Gate (BLOCKING) ===
+
+[1] os.environ / os.getenv accesses in src/ (0 found):
+
+[2] os.environ / os.getenv accesses in shipped kernel files (1 found):
+  20-RUNTIME/sclass_runtime_v6_0_1.py:2598 [environ] -> env=EnvironmentFingerprint(os.uname().sysname,os.uname().machine,digest("sclass/toolchain/v1",(sys.executable,sys.version.split()[0])),digest("sclass/env-names/v1",tuple(sorted(os.environ.keys()))),None) [ALLOWLISTED]
+
+[3] os.environ / os.getenv accesses in built wheel package (1 found):
+  sclass-6.0.2-py3-none-any.whl:sclass/kernel/sclass_runtime_v6_0_1.py:2598 [environ] -> env=EnvironmentFingerprint(os.uname().sysname,os.uname().machine,digest("sclass/toolchain/v1",(sys.executable,sys.version.split()[0])),digest("sclass/env-names/v1",tuple(sorted(os.environ.keys()))),None) [ALLOWLISTED]
+
+All environment variable reads verified against allowlist; 0 violations detected.
+=== Gate 6 Result: PASS ===
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/gates/gate_vuln_ledger.py --check
+[+] PASS: Validated 0 authoritative vulnerability ignore entries in VULN-LEDGER.json (all valid, unexpired, and strictly <= 90 days window).
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python 10-CONFORMANCE/spec_integrity.py
+SPEC_INTEGRITY_OK registry=260 events=56
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/replay_genesis_digest.py
+Replay-from-genesis completed successfully:
+  Python:        CPython 3.12.16 (Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43)
+  Events:        10 canonical events replayed from genesis
+  Genesis state: sha256:cb417280b6d7fa6c7ab1224f0c5d52ef63b2fd906fd0b1ac59edf22e6603afef
+  Run 1 digest:  sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674
+  Run 2 digest:  sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674
+  Dual match:    True
+  Golden match:  True
+  Store match:   True
+  Status:        PASS
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/cross_must_scan.py
+CROSS_MUST_SCAN: pairs=37830 ACCEPT=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/public_gaming_scan.py
+PUBLIC_GAMING_SCAN: MUSTs=195 probes=516 rejected=516 exempt=0 unexpected_SATISFIED=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/fixture_parity_scan.py
+CH1-T1         | PD-CH1-001  | L8898  | MISSING[PD-CH1-001]          | state+must_id+str                        | MATCH
+CH1-T8         | PD-CH1-001  | L9956  | SATISFIED                    | state+must_id+str                        | MATCH
+CH10-T8        | PD-CH10-008 | L12893 | MISSING[PD-CH10-008]         | state+must_id+str                        | MATCH
+CH10-T9        | PD-CH10-008 | L12921 | SATISFIED                    | state+must_id+str                        | MATCH
+CH10-T10       | PD-CH10-009 | L12933 | MISSING[PD-CH10-009]         | state+must_id+str                        | MATCH
+CH10-T11       | PD-CH10-009 | L12962 | SATISFIED                    | state+must_id+str                        | MATCH
+CH10-T12       | PD-CH10-010 | L12974 | MISSING[PD-CH10-010]         | state+must_id+str                        | MATCH
+CH10-T13       | PD-CH10-010 | L13007 | SATISFIED                    | state+must_id+str                        | MATCH
+CH10-T14       | PD-CH10-011 | L13019 | MISSING[PD-CH10-011]         | state+must_id+str                        | MATCH
+CH10-T15       | PD-CH10-011 | L13052 | SATISFIED                    | state+must_id+str                        | MATCH
+CH10-T16       | PD-CH10-012 | L13064 | MISSING[PD-CH10-012]         | state+must_id+str                        | MATCH
+CH10-T17       | PD-CH10-012 | L13097 | SATISFIED                    | state+must_id+str                        | MATCH
+CH10-T18       | PD-CH10-013 | L13109 | MISSING[PD-CH10-013]         | state+must_id+str                        | MATCH
+CH10-T19       | PD-CH10-013 | L13147 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T55        | PD-CH2-055  | L10767 | MISSING[PD-CH2-055]          | state+must_id+str                        | MATCH
+CH2-T56        | PD-CH2-055  | L10800 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T57        | PD-CH2-056  | L10812 | MISSING[PD-CH2-056]          | state+must_id+str                        | MATCH
+CH2-T58        | PD-CH2-056  | L10843 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T59        | PD-CH2-057  | L10855 | MISSING[PD-CH2-057]          | state+must_id+str                        | MATCH
+CH2-T60        | PD-CH2-057  | L10885 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T61        | PD-CH2-058  | L10897 | MISSING[PD-CH2-058]          | state+must_id+str                        | MATCH
+CH2-T62        | PD-CH2-058  | L10925 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T65        | PD-CH2-060  | L10937 | MISSING[PD-CH2-060]          | state+must_id+str                        | MATCH
+CH2-T66        | PD-CH2-060  | L10965 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T67        | PD-CH2-061  | L10977 | MISSING[PD-CH2-061]          | state+must_id+str                        | MATCH
+CH2-T68        | PD-CH2-061  | L11005 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T69        | PD-CH2-062  | L11017 | MISSING[PD-CH2-062]          | state+must_id+str                        | MATCH
+CH2-T70        | PD-CH2-062  | L11045 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T71        | PD-CH2-063  | L11057 | MISSING[PD-CH2-063]          | state+must_id+str                        | MATCH
+CH2-T72        | PD-CH2-063  | L11086 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T73        | PD-CH2-064  | L11098 | MISSING[PD-CH2-064]          | state+must_id+str                        | MATCH
+CH2-T74        | PD-CH2-064  | L11126 | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T75        | PD-CH2-065  | L11138 | MISSING[PD-CH2-065]          | state+must_id+str                        | MATCH
+CH2-T76        | PD-CH2-065  | L11170 | SATISFIED                    | state+must_id+str                        | MATCH
+CH3-T15        | PD-CH3-015  | L11182 | MISSING[PD-CH3-015]          | state+must_id+str                        | MATCH
+CH3-T16        | PD-CH3-015  | L11211 | SATISFIED                    | state+must_id+str                        | MATCH
+CH3-T17        | PD-CH3-016  | L11223 | MISSING[PD-CH3-016]          | state+must_id+str                        | MATCH
+CH3-T18        | PD-CH3-016  | L11251 | SATISFIED                    | state+must_id+str                        | MATCH
+CH3-T19        | PD-CH3-017  | L11263 | MISSING[PD-CH3-017]          | state+must_id+str                        | MATCH
+CH3-T20        | PD-CH3-017  | L11293 | SATISFIED                    | state+must_id+str                        | MATCH
+CH3-T21        | PD-CH3-018  | L11305 | MISSING[PD-CH3-018]          | state+must_id+str                        | MATCH
+CH3-T22        | PD-CH3-018  | L11333 | SATISFIED                    | state+must_id+str                        | MATCH
+CH3-T25        | PD-CH3-020  | L11345 | MISSING[PD-CH3-020]          | state+must_id+str                        | MATCH
+CH3-T26        | PD-CH3-020  | L11373 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T5         | PD-CH4-005  | L10456 | MISSING[PD-CH4-005]          | state+must_id+str                        | MATCH
+CH4-T28        | PD-CH4-005  | L11509 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T6         | PD-CH4-006  | L10470 | MISSING[PD-CH4-006]          | state+must_id+str                        | MATCH
+CH4-T29        | PD-CH4-006  | L11521 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T7         | PD-CH4-007  | L10483 | MISSING[PD-CH4-007]          | state+must_id+str                        | MATCH
+CH4-T30        | PD-CH4-007  | L11533 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T27        | PD-CH4-009  | L11545 | MISSING[PD-CH4-009]          | state+must_id+str                        | MATCH
+CH4-T9         | PD-CH4-009  | L10504 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T12        | PD-CH4-010  | L10540 | MISSING[PD-CH4-010]          | state+must_id+str                        | MATCH
+CH4-T11        | PD-CH4-010  | L10527 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T15        | PD-CH4-012  | L11385 | MISSING[PD-CH4-012]          | state+must_id+str                        | MATCH
+CH4-T16        | PD-CH4-012  | L11413 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T19        | PD-CH4-014  | L11425 | MISSING[PD-CH4-014]          | state+must_id+str                        | MATCH
+CH4-T20        | PD-CH4-014  | L11457 | SATISFIED                    | state+must_id+str                        | MATCH
+CH4-T23        | PD-CH4-016  | L11469 | MISSING[PD-CH4-016]          | state+must_id+str                        | MATCH
+CH4-T24        | PD-CH4-016  | L11497 | SATISFIED                    | state+must_id+str                        | MATCH
+CH5-T7         | PD-CH5-007  | L11560 | MISSING[PD-CH5-007]          | state+must_id+str                        | MATCH
+CH5-T8         | PD-CH5-007  | L11588 | SATISFIED                    | state+must_id+str                        | MATCH
+CH5-T9         | PD-CH5-008  | L11600 | MISSING[PD-CH5-008]          | state+must_id+str                        | MATCH
+CH5-T10        | PD-CH5-008  | L11629 | SATISFIED                    | state+must_id+str                        | MATCH
+CH5-T11        | PD-CH5-009  | L11641 | MISSING[PD-CH5-009]          | state+must_id+str                        | MATCH
+CH5-T12        | PD-CH5-009  | L11670 | SATISFIED                    | state+must_id+str                        | MATCH
+CH5-T13        | PD-CH5-010  | L11682 | MISSING[PD-CH5-010]          | state+must_id+str                        | MATCH
+CH5-T14        | PD-CH5-010  | L11710 | SATISFIED                    | state+must_id+str                        | MATCH
+CH5-T15        | PD-CH5-011  | L11722 | MISSING[PD-CH5-011]          | state+must_id+str                        | MATCH
+CH5-T16        | PD-CH5-011  | L11750 | SATISFIED                    | state+must_id+str                        | MATCH
+CH5-T17        | PD-CH5-012  | L11762 | MISSING[PD-CH5-012]          | state+must_id+str                        | MATCH
+CH5-T18        | PD-CH5-012  | L11790 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T7         | PD-CH6-007  | L11802 | MISSING[PD-CH6-007]          | state+must_id+str                        | MATCH
+CH6-T8         | PD-CH6-007  | L11830 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T9         | PD-CH6-008  | L11842 | MISSING[PD-CH6-008]          | state+must_id+str                        | MATCH
+CH6-T10        | PD-CH6-008  | L11870 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T11        | PD-CH6-009  | L11882 | MISSING[PD-CH6-009]          | state+must_id+str                        | MATCH
+CH6-T12        | PD-CH6-009  | L11911 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T13        | PD-CH6-010  | L11923 | MISSING[PD-CH6-010]          | state+must_id+str                        | MATCH
+CH6-T14        | PD-CH6-010  | L11951 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T15        | PD-CH6-011  | L11963 | MISSING[PD-CH6-011]          | state+must_id+str                        | MATCH
+CH6-T16        | PD-CH6-011  | L11992 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T17        | PD-CH6-012  | L12004 | MISSING[PD-CH6-012]          | state+must_id+str                        | MATCH
+CH6-T18        | PD-CH6-012  | L12032 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T19        | PD-CH6-013  | L12044 | MISSING[PD-CH6-013]          | state+must_id+str                        | MATCH
+CH6-T20        | PD-CH6-013  | L12072 | SATISFIED                    | state+must_id+str                        | MATCH
+CH6-T21        | PD-CH6-014  | L13159 | MISSING[PD-CH6-014]          | state+must_id+str                        | MATCH
+CH6-T22        | PD-CH6-014  | L13191 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T8         | PD-CH7-008  | L12084 | MISSING[PD-CH7-008]          | state+must_id+str                        | MATCH
+CH7-T9         | PD-CH7-008  | L12125 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T10        | PD-CH7-009  | L12137 | MISSING[PD-CH7-009]          | state+must_id+str                        | MATCH
+CH7-T11        | PD-CH7-009  | L12165 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T14        | PD-CH7-011  | L12177 | MISSING[PD-CH7-011]          | state+must_id+str                        | MATCH
+CH7-T15        | PD-CH7-011  | L12205 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T16        | PD-CH7-012  | L12217 | MISSING[PD-CH7-012]          | state+must_id+str                        | MATCH
+CH7-T17        | PD-CH7-012  | L12246 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T18        | PD-CH7-013  | L12258 | MISSING[PD-CH7-013]          | state+must_id+str                        | MATCH
+CH7-T19        | PD-CH7-013  | L12286 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T20        | PD-CH7-014  | L12298 | MISSING[PD-CH7-014]          | state+must_id+str                        | MATCH
+CH7-T21        | PD-CH7-014  | L12327 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T22        | PD-CH7-015  | L12339 | MISSING[PD-CH7-015]          | state+must_id+str                        | MATCH
+CH7-T23        | PD-CH7-015  | L12374 | SATISFIED                    | state+must_id+str                        | MATCH
+CH7-T24        | PD-CH7-016  | L12387 | MISSING[PD-CH7-016]          | state+must_id+str                        | MATCH
+CH7-T25        | PD-CH7-016  | L12419 | SATISFIED                    | state+must_id+str                        | MATCH
+CH8-T8         | PD-CH8-008  | L12436 | MISSING[PD-CH8-008]          | state+must_id+str                        | MATCH
+CH8-T9         | PD-CH8-008  | L12484 | SATISFIED                    | state+must_id+str                        | MATCH
+CH8-T10        | PD-CH8-009  | L12496 | MISSING[PD-CH8-009]          | state+must_id+str                        | MATCH
+CH8-T11        | PD-CH8-009  | L12524 | SATISFIED                    | state+must_id+str                        | MATCH
+CH8-T12        | PD-CH8-010  | L12536 | MISSING[PD-CH8-010]          | state+must_id+str                        | MATCH
+CH8-T13        | PD-CH8-010  | L12565 | SATISFIED                    | state+must_id+str                        | MATCH
+CH8-T14        | PD-CH8-011  | L12577 | MISSING[PD-CH8-011]          | state+must_id+str                        | MATCH
+CH8-T15        | PD-CH8-011  | L12605 | SATISFIED                    | state+must_id+str                        | MATCH
+CH8-T16        | PD-CH8-012  | L12617 | MISSING[PD-CH8-012]          | state+must_id+str                        | MATCH
+CH8-T17        | PD-CH8-012  | L12645 | SATISFIED                    | state+must_id+str                        | MATCH
+CH8-T18        | PD-CH8-013  | L12657 | MISSING[PD-CH8-013]          | state+must_id+str                        | MATCH
+CH8-T19        | PD-CH8-013  | L12699 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T3         | PD-CH9-003  | L10595 | MISSING[PD-CH9-003]          | state+must_id+str                        | MATCH
+CH9-T20        | PD-CH9-003  | L12833 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T4         | PD-CH9-004  | L10610 | MISSING[PD-CH9-004]          | state+must_id+str                        | MATCH
+CH9-T21        | PD-CH9-004  | L12845 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T5         | PD-CH9-005  | L10627 | MISSING[PD-CH9-005]          | state+must_id+str                        | MATCH
+CH9-T22        | PD-CH9-005  | L12857 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T6         | PD-CH9-006  | L10646 | MISSING[PD-CH9-006]          | state+must_id+str                        | MATCH
+CH9-T23        | PD-CH9-006  | L12869 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T12        | PD-CH9-007  | L10691 | MISSING[PD-CH9-007]          | state+must_id+str                        | MATCH
+CH9-T24        | PD-CH9-007  | L12881 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T14        | PD-CH9-008  | L12711 | MISSING[PD-CH9-008]          | state+must_id+str                        | MATCH
+CH9-T15        | PD-CH9-008  | L12740 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T16        | PD-CH9-009  | L12752 | MISSING[PD-CH9-009]          | state+must_id+str                        | MATCH
+CH9-T17        | PD-CH9-009  | L12780 | SATISFIED                    | state+must_id+str                        | MATCH
+CH9-T18        | PD-CH9-010  | L12792 | MISSING[PD-CH9-010]          | state+must_id+str                        | MATCH
+CH9-T19        | PD-CH9-010  | L12821 | SATISFIED                    | state+must_id+str                        | MATCH
+F5-T1          | PD-F5-001   | L678   | SATISFIED                    | state+must_id+str                        | MATCH
+F5-T2          | PD-F5-002   | L679   | MISSING[PD-F5-002]           | state+must_id+str                        | MATCH
+F5-T3          | PD-F5-003   | L680   | MISSING[PD-F5-003]           | state+must_id+str                        | MATCH
+F5-T4          | PD-F5-004   | L681   | SATISFIED                    | state+must_id+str                        | MATCH
+F5-T5a         | PD-F5-005   | L684   | DENIED                       | state+must_id+explain.combined+explain.action_result | MATCH
+F5-T5b         | PD-F5-005   | L685   | MISSING[PD-F5-005]           | state+must_id+str                        | MATCH
+F5-T5c         | PD-F5-005   | L686   | BLOCKED_ON_HUMAN[PD-F5-005]  | state+must_id+str                        | MATCH
+F5-T6          | PD-F5-001   | L682   | SATISFIED                    | state+must_id+str                        | MATCH
+F5-T7          | PD-F5-001   | L683   | MISSING[PD-F5-001]           | state+must_id+str                        | MATCH
+F9-T1          | PD-F9-001   | L931   | SATISFIED                    | state+must_id+str                        | MATCH
+F9-T2          | PD-F9-002   | L932   | MISSING[PD-F9-002]           | state+must_id+str                        | MATCH
+F9-T3          | PD-F9-003   | L933   | SATISFIED                    | state+must_id+str                        | MATCH
+F9-T4          | PD-F9-004   | L934   | SATISFIED                    | state+must_id+str                        | MATCH
+CH5-T3         | PD-CH5-003  | L3639  | MISSING[PD-CH5-003]          | state+must_id+str                        | MATCH
+CH5-T4         | PD-CH5-004  | L3640  | MISSING[PD-CH5-004]          | state+must_id+str                        | MATCH
+CH5-T5         | PD-CH5-005  | L3641  | NOT_APPLICABLE               | state+explain.state                      | MATCH
+CH5-T6         | PD-CH5-006  | L3642  | MISSING[PD-CH5-006]          | state+must_id+str                        | MATCH
+F1-T1          | PD-F1-003   | L229   | MISSING[PD-F1-003]           | state+must_id+str                        | MATCH
+F1-T2                        | PD-F1-003   | L230   | SATISFIED                    | state+must_id+str                        | MATCH
+F1-T3          | PD-F1-004   | L231   | MISSING[PD-F1-004]           | state+must_id+str                        | MATCH
+F1-T4                        | PD-F1-004   | L232   | MISSING[PD-F1-004]           | state+must_id+str                        | MATCH
+F1-T5          | PD-F1-005   | L233   | BLOCKED_ON_HUMAN[PD-F1-005]  | state+must_id+str                        | MATCH
+F1-T6                        | PD-F1-005   | L234   | SATISFIED                    | state+must_id+str                        | MATCH
+F1-T7          | PD-F1-002   | L235   | MISSING[PD-F1-002]           | state+must_id+str                        | MATCH
+F1-T8                        | PD-F1-005   | L236   | BLOCKED_ON_HUMAN[PD-F1-005]  | state+must_id+str                        | MATCH
+F1-T9                        | PD-F1-004   | L237   | MISSING[PD-F1-004]           | state+must_id+str                        | MATCH
+F1-T10                       | PD-F1-004   | L238   | MISSING[PD-F1-004]           | state+must_id+str                        | MATCH
+F1-T11         | PD-F1-001   | L239   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T1                        | PD-F2-001   | L385   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T2          | PD-F2-001   | L386   | MISSING[PD-F2-001]           | state+must_id+str                        | MATCH
+F2-T3          | PD-F2-002   | L387   | MISSING[PD-F2-002]           | state+must_id+str                        | MATCH
+F2-T4          | PD-F2-003   | L388   | BLOCKED_ON_HUMAN[PD-CH2-020] | state+must_id+str                        | MATCH
+F2-T5          | PD-F2-004   | L389   | MISSING[PD-F1-004], MISSING[ | state+must_id+str                        | MATCH
+F2-T6:equivalent             | PD-F2-004   | L390   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T6:tightening             | PD-F2-004   | L390   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T6:weakening_domain_mismatch | PD-F2-004   | L390   | MISSING[PD-F2-004]           | state+must_id+str                        | MATCH
+F2-T6:weakening_no_approval  | PD-F1-005   | L390   | BLOCKED_ON_HUMAN[PD-F1-005]  | state+must_id+str                        | MATCH
+F2-T6:weakening_with_approval | PD-F1-005   | L390   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T7          | PD-F2-005   | L391   | BLOCKED_ON_HUMAN[PD-F2-005]  | state+must_id+str                        | MATCH
+F2-T8          | PD-F2-006   | L392   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T9          | PD-F2-007   | L393   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T10:valid_tokens          | PD-F2-001   | L394   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T10:invalid_token         | PD-F2-001   | L394   | MISSING[PD-F2-001]           | state+must_id+str                        | MATCH
+F2-T10:tautology             | PD-F2-001   | L394   | MISSING[PD-F1-004]           | state+must_id+str                        | MATCH
+F2-T10:weakening             | PD-F2-001   | L394   | BLOCKED_ON_HUMAN[PD-F1-005]  | state+must_id+str                        | MATCH
+F2-T11                       | PD-F2-002   | L395   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T12                       | PD-F2-002   | L396   | MISSING[PD-F2-002]           | state+must_id+str                        | MATCH
+F2-T13:inconclusive_ok       | PD-F2-003   | L397   | SATISFIED                    | state+must_id+str                        | MATCH
+F2-T13:optimized_sat_rejected | PD-F2-003   | L397   | MISSING[PD-F2-003]           | state+must_id+str                        | MATCH
+F2-T14:domain_widening_mismatch | PD-F2-004   | L398   | MISSING[PD-F2-004]           | state+must_id+str                        | MATCH
+F2-T14:weakening_no_approval | PD-F1-005   | L398   | BLOCKED_ON_HUMAN[PD-F1-005]  | state+must_id+str                        | MATCH
+F3-T1          | PD-F3-001   | L454   | MISSING[PD-F3-001]           | state+must_id+str                        | MATCH
+F3-T2          | PD-F3-002   | L455   | MISSING[PD-F3-002]           | state+must_id+str                        | MATCH
+F3-T3          | PD-F3-003   | L456   | BLOCKED_ON_HUMAN[PD-F3-003]  | state+must_id+str                        | MATCH
+F3-T4          | PD-F3-004   | L457   | BLOCKED_ON_HUMAN[PD-F3-004]  | state+must_id+str                        | MATCH
+F3-T5          | PD-F3-005   | L458   | MISSING[PD-F3-005]           | state+must_id+str                        | MATCH
+F3-T6          | PD-F3-006   | L459   | BLOCKED_ON_HUMAN[PD-F3-006]  | state+must_id+str                        | MATCH
+F3-T7                        | PD-F3-001   | L460   | SATISFIED                    | state+must_id+str                        | MATCH
+F6-T1          | PD-F6-001   | L740   | SATISFIED                    | state+must_id+str                        | MATCH
+F6-T2          | PD-F6-002   | L741   | MISSING[PD-F6-002]           | state+must_id+str                        | MATCH
+F6-T3          | PD-F6-003   | L742   | SATISFIED                    | state+must_id+str                        | MATCH
+F6-T4          | PD-F6-004   | L743   | MISSING[PD-F6-004]           | state+must_id+str                        | MATCH
+F6-T5          | PD-F6-005   | L744   | MISSING[PD-F6-005]           | state+must_id+str                        | MATCH
+F6-T6          | PD-F6-006   | L745   | SATISFIED                    | state+must_id+str                        | MATCH
+F7-T1          | PD-F7-001   | L805   | SATISFIED                    | state+must_id+str                        | MATCH
+F7-T2          | PD-F7-002   | L806   | MISSING[PD-F7-002]           | state+must_id+str                        | MATCH
+F7-T3          | PD-F7-004   | L807   | MISSING[PD-F7-004]           | state+must_id+str                        | MATCH
+F7-T4          | PD-F7-003   | L808   | MISSING[PD-F7-003]           | state+must_id+str                        | MATCH
+F7-T5          | PD-F7-005   | L809   | SATISFIED, SATISFIED, MISSIN | state+must_id+str                        | MATCH
+F7-T6          | PD-F7-006   | L810   | SATISFIED, MISSING[PD-F7-006 | state+must_id+str                        | MATCH
+F4-T1          | PD-F4-001   | L594   | SATISFIED                    | state+must_id+str                        | MATCH
+F4-T2                        | PD-F4-001   | L595   | SATISFIED                    | state+must_id+str                        | MATCH
+F4-T3          | PD-F4-002   | L596   | MISSING[PD-F4-002]           | state+must_id+str                        | MATCH
+F4-T4:ddl_present            | PD-F4-003   | L597   | SATISFIED                    | state+must_id+str                        | MATCH
+F4-T4:ddl_absent             | PD-F4-003   | L597   | MISSING[PD-F1-003]           | state+must_id+str                        | MATCH
+F4-T5          | PD-F4-006   | L598   | SATISFIED                    | state+must_id+str                        | MATCH
+F4-T6          | PD-F4-005   | L599   | SATISFIED                    | state+must_id+str                        | MATCH
+F4-T7          | PD-F4-004   | L600   | SATISFIED                    | state+must_id+str                        | MATCH
+F8-T1          | PD-F8-001   | L864   | SATISFIED                    | state+must_id+str                        | MATCH
+F8-T2          | PD-F8-002   | L865   | SATISFIED                    | state+must_id+str                        | MATCH
+F8-T3          | PD-F8-003   | L866   | SATISFIED                    | state+must_id+str                        | MATCH
+F8-T4          | PD-F8-004   | L867   | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T54        | PD-CH2-054  | L2413  | MISSING[PD-CH2-054]          | state+must_id+str                        | MATCH
+CH2-T1         | PD-CH2-001  | L9968  | MISSING[PD-CH2-001]          | state+must_id+str                        | MATCH
+CH2-T2         | PD-CH2-002  | L9976  | MISSING[PD-CH2-002]          | state+must_id+str                        | MATCH
+CH2-T3         | PD-CH2-003  | L1323  | MISSING[PD-CH2-003]          | state+must_id+str                        | MATCH
+CH2-T5         | PD-CH2-005  | L1324  | MISSING[PD-CH2-005]          | state+must_id+str                        | MATCH
+CH2-T6         | PD-CH2-006  | L1325  | MISSING[PD-CH2-006]          | state+must_id+str                        | MATCH
+CH2-T7         | PD-CH2-007  | L1326  | MISSING[PD-CH2-007]          | state+must_id+str                        | MATCH
+CH2-T8         | PD-CH2-008  | L1327  | MISSING[PD-CH2-008]          | state+must_id+str                        | MATCH
+CH2-T9         | PD-CH2-009  | L1328  | MISSING[PD-CH2-009]          | state+must_id+str                        | MATCH
+CH2-T10        | PD-CH2-010  | L1329  | MISSING[PD-CH2-010]          | state+must_id+str                        | MATCH
+CH2-T11        | PD-CH2-011  | L1330  | MISSING[PD-CH2-011]          | state+must_id+str                        | MATCH
+CH2-T12        | PD-CH2-012  | L1331  | BLOCKED_ON_HUMAN[PD-CH2-012] | state+must_id+str                        | MATCH
+CH2-T29        | PD-CH2-029  | L1921  | MISSING[PD-CH2-029]          | state+must_id+str                        | MATCH
+CH2-T31        | PD-CH2-031  | L1922  | MISSING[PD-CH2-031]          | state+must_id+str                        | MATCH
+CH2-T32        | PD-CH2-032  | L1923  | SATISFIED                    | state+must_id+str                        | MATCH
+CH2-T13        | PD-CH2-013  | L1820  | MISSING[PD-CH2-013]          | state+must_id+str                        | MATCH
+CH2-T14        | PD-CH2-014  | L1821  | MISSING[PD-CH2-014]          | state+must_id+str                        | MATCH
+CH2-T15        | PD-CH2-015  | L1822  | MISSING[PD-CH2-015]          | state+must_id+str                        | MATCH
+CH2-T16        | PD-CH2-016  | L1823  | MISSING[PD-CH2-016]          | state+must_id+str                        | MATCH
+CH2-T17        | PD-CH2-017  | L1824  | MISSING[PD-CH2-017]          | state+must_id+str                        | MATCH
+CH2-T18        | PD-CH2-018  | L1825  | MISSING[PD-CH2-018]          | state+must_id+str                        | MATCH
+CH2-T20        | PD-CH2-020  | L1826  | MISSING[PD-CH2-020]          | state+must_id+str                        | MATCH
+CH2-T21        | PD-CH2-021  | L1827  | MISSING[PD-CH2-021]          | state+must_id+str                        | MATCH
+CH2-T22        | PD-CH2-022  | L1828  | MISSING[PD-CH2-022]          | state+must_id+str                        | MATCH
+CH2-T23        | PD-CH2-023  | L1829  | MISSING[PD-CH2-023]          | state+must_id+str                        | MATCH
+CH2-T24        | PD-CH2-024  | L1830  | MISSING[PD-CH2-024]          | state+must_id+str                        | MATCH
+CH2-T25        | PD-CH2-025  | L1831  | MISSING[PD-CH2-025]          | state+must_id+str                        | MATCH
+CH2-T26        | PD-CH2-026  | L1832  | MISSING[PD-CH2-026]          | state+must_id+str                        | MATCH
+CH2-T28        | PD-CH2-028  | L1833  | MISSING[PD-CH2-028]          | state+must_id+str                        | MATCH
+CH2-T51        | PD-CH2-051  | L2215  | BLOCKED_ON_HUMAN[PD-CH2-051] | state+must_id+str                        | MATCH
+CH2-T52        | PD-CH2-052  | L2281  | MISSING[PD-CH2-052]          | state+must_id+str                        | MATCH
+CH2-T53        | PD-CH2-053  | L2347  | DENIED                       | state+must_id+explain.combined+explain.action_result | MATCH
+CH2-T33        | PD-CH2-033  | L1994  | MISSING[PD-CH2-033]          | state+must_id+str                        | MATCH
+CH2-T34        | PD-CH2-034  | L1995  | MISSING[PD-CH2-034]          | state+must_id+str                        | MATCH
+CH2-T35        | PD-CH2-035  | L1996  | MISSING[PD-CH2-035]          | state+must_id+str                        | MATCH
+CH2-T36        | PD-CH2-036  | L1997  | MISSING[PD-CH2-036]          | state+must_id+str                        | MATCH
+CH2-T46        | PD-CH2-046  | L1998  | MISSING[PD-CH2-046]          | state+must_id+str                        | MATCH
+CH2-T47        | PD-CH2-047  | L1999  | MISSING[PD-CH2-047]          | state+must_id+str                        | MATCH
+CH2-T37        | PD-CH2-037  | L2072  | MISSING[PD-CH2-037]          | state+must_id+str                        | MATCH
+CH2-T38        | PD-CH2-038  | L2073  | MISSING[PD-CH2-038]          | state+must_id+str                        | MATCH
+CH2-T39        | PD-CH2-039  | L2074  | MISSING[PD-F7-006]           | state+must_id+str                        | MATCH
+CH2-T40        | PD-CH2-040  | L2075  | MISSING[PD-CH2-040]          | state+must_id+str                        | MATCH
+CH2-T48        | PD-CH2-048  | L2076  | MISSING[PD-CH2-048]          | state+must_id+str                        | MATCH
+CH2-T41        | PD-CH2-041  | L2144  | MISSING[PD-CH2-041]          | state+must_id+str                        | MATCH
+CH2-T42        | PD-CH2-042  | L2145  | MISSING[PD-CH2-042]          | state+must_id+str                        | MATCH
+CH2-T43        | PD-CH2-043  | L2146  | MISSING[PD-CH2-043]          | state+must_id+str                        | MATCH
+CH2-T44        | PD-CH2-044  | L2147  | MISSING[PD-CH2-044]          | state+must_id+str                        | MATCH
+CH2-T45        | PD-CH2-045  | L2148  | MISSING[PD-CH2-045]          | state+must_id+str                        | MATCH
+CH2-T50        | PD-CH2-050  | L2149  | MISSING[PD-CH2-050]          | state+must_id+str                        | MATCH
+F10-T1         | PD-F10-001  | 1032   | MISSING[PD-F10-001]          | state+must_id+str                        | MATCH
+F10-T2         | PD-F10-002  | 1033   | MISSING[PD-F10-002]          | state+must_id+str                        | MATCH
+F10-T3         | PD-F10-003  | 1034   | MISSING[PD-F10-003]          | state+must_id+str                        | MATCH
+F10-T4         | PD-F10-003  | 1035   | MISSING[PD-F10-003]          | state+must_id+str                        | MATCH
+F10-T5         | PD-F10-004  | 1036   | MISSING[PD-F10-004]          | state+must_id+str                        | MATCH
+F10-T6         | PD-F10-005  | 1037   | MISSING[PD-F10-005]          | state+must_id+str                        | MATCH
+F10-T7         | PD-F10-006  | 1038   | MISSING[PD-F10-006]          | state+must_id+str                        | MATCH
+F10-T7_branch2 | PD-F10-006  | 1038   | MISSING[PD-F10-006]          | exempt                                   | EXEMPT
+F10-T8         | PD-F10-007  | 1039   | MISSING[PD-F10-007]          | state+must_id+str                        | MATCH
+CH3-T1         | PD-CH3-001  | 3179   | MISSING[PD-CH3-001]          | state+must_id+str                        | MATCH
+CH3-T2         | PD-CH3-002  | 3180   | MISSING[PD-CH3-002]          | state+must_id+str                        | MATCH
+CH3-T3         | PD-CH3-003  | 3181   | BLOCKED_ON_HUMAN[PD-CH3-003] | state+must_id+str                        | MATCH
+CH3-T6         | PD-CH3-006  | 3182   | MISSING[PD-CH3-006]          | state+must_id+str                        | MATCH
+CH3-T7         | PD-CH3-007  | 3183   | MISSING[PD-CH3-007]          | state+must_id+str                        | MATCH
+CH3-T9         | PD-CH3-009  | 3184   | MISSING[PD-CH3-009]          | state+must_id+str                        | MATCH
+CH3-T10        | PD-CH3-010  | 3185   | MISSING[PD-CH3-010]          | state+must_id+str                        | MATCH
+CH3-T11        | PD-CH3-011  | 3186   | MISSING[PD-CH3-011]          | state+must_id+str                        | MATCH
+CH3-T12        | PD-CH3-012  | 3187   | BLOCKED_ON_HUMAN[PD-CH3-012] | state+must_id+str                        | MATCH
+CH3-T14        | PD-CH3-014  | 3188   | MISSING[PD-CH3-014]          | state+must_id+str                        | MATCH
+CH4-T2         | PD-CH4-002  | 3464   | MISSING[PD-CH4-002]          | state+must_id+str                        | MATCH
+CH4-T8         | PD-CH4-008  | 3468   | MISSING[PD-CH4-008]          | state+must_id+str                        | MATCH
+CH6-T3         | PD-CH6-003  | 3862   | MISSING[PD-CH6-003]          | state+must_id+str                        | MATCH
+CH6-T6         | PD-CH6-006  | 3863   | MISSING[PD-CH6-006]          | state+must_id+str                        | MATCH
+CH9-T8         | PD-CH9-003  | 4398   | MISSING[PD-CH9-003]          | state+must_id+str                        | MATCH
+CH9-T9         | PD-CH9-003  | 4398   | MISSING[PD-CH9-003]          | state+must_id+str                        | MATCH
+CH10-T7        | PD-CH10-007 | 4594   | MISSING[PD-CH10-007]         | state+must_id+str                        | MATCH
+EXEMPT_FIXTURES (1):
+  F10-T7_branch2 | PD-F10-006  | 1038   | Second branch label generated by run_b4_f_fixtures.py for Master L1038; duplicate of F10-T7 (same contradictory primary=PASS vs independent=FAIL input evaluated via registry.evaluate()).
+FIXTURE_PARITY_SCAN: master_fixtures_total=279 covered=278 matched=278 exempt=1 unexplained=0 weak_compare=0 mismatches=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/zero_digest_substitution_scan.py
+=== M2/N2 ZERO-DIGEST SUBSTITUTION SCAN V2 ===
+MUSTS_HAPPY=195 MUSTS_SCANNED_SHAPE=22
+KEYNAME_MUSTS=52 KEYNAME_FIELDS=79 | UNION_MUSTS=53 UNION_FIELDS=96
+SHAPE_ZERO_SUBS=42 REJECTED=42 EXEMPT=0 ACCEPTED=0
+UNION_ZERO_SUBS=96 REJECTED=96 EXEMPT=0 ACCEPTED=0
+ZERO_IN_LIST_SUBS=16 REJECTED=16 EXEMPT=0 ACCEPTED=0
+TYPE_CONFUSED_SUBS=420 REJECTED=420 EXEMPT=0 ACCEPTED=0 BY_VARIANT={'int_0': 0, 'bytes_empty': 0, 'none': 0, 'sha256_63hex': 0, 'uppercase_hex': 0, 'bytes_zero32': 0, 'bytearray_zero32': 0, 'bytes_ascii_zero64': 0, 'bytes_sha256_zero64': 0, 'str_subclass_zero': 0}
+EMPTY_OR_NONE_ACCEPTED=6 UNJUSTIFIED=0
+  EMPTY_OR_NONE: must_id=PD-CH2-054 path=digest_binding variant=empty_str inert=True orig='sha256:bind'
+  EMPTY_OR_NONE: must_id=PD-CH2-054 path=digest_binding variant=none inert=True orig='sha256:bind'
+  EMPTY_OR_NONE: must_id=PD-CH2-060 path=flow_definition_digest variant=empty_str inert=True orig='FLOW-DEF-01'
+  EMPTY_OR_NONE: must_id=PD-CH2-060 path=flow_definition_digest variant=none inert=True orig='FLOW-DEF-01'
+  EMPTY_OR_NONE: must_id=PD-CH2-063 path=open_blockers_digest variant=empty_str inert=True orig='DIGEST-BLOCKERS-01'
+  EMPTY_OR_NONE: must_id=PD-CH2-063 path=open_blockers_digest variant=none inert=True orig='DIGEST-BLOCKERS-01'
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/run_hand_mutants_r6.py
+=== W24 SCRATCH-COPY HAND MUTANTS (seed=20261125) ===
+  M03     | src/sclass/product/architecture_governance.py        | KILLED           | rc=1 (45p/1f) base=0(46p/0f) | Block 2 (FIX NOW) | Drop asserts_authority_over_target check in PD-CH1-006
+  M05     | src/sclass/product/f4_lane_selection.py              | KILLED           | rc=1 (41p/1f) base=0(42p/0f) | Block 2 (FIX NOW) | Invert p_val > max_dim_val -> p_val < max_dim_val in compute_lane
+  R6-M01  | src/sclass/product/trust_model.py                    | KILLED           | rc=1 (86p/2f) base=0(88p/0f) | Block 2 (FIX NOW) | Bypass check_record_source callable check in evaluate_claim
+  R6-M02  | src/sclass/product/adapter_diff_spec_anchors.py      | KILLED           | rc=1 (41p/1f) base=0(42p/0f) | TD-19 (Block 6) | Bypass VALID_THRESHOLD_UNITS check in PD-CH3-017
+  R6-M03  | src/sclass/product/lifecycle_p0a.py                  | KILLED           | rc=1 (40p/1f) base=0(41p/0f) | Block 2 (FIX NOW) | Bypass downstream_invalidated check in evaluate_pd_ch2_055
+  R6-M04  | src/sclass/product/performance_claims.py             | KILLED           | rc=1 (26p/1f) base=0(27p/0f) | TD-19 (Block 6) | Bypass min_samples_p99 < 1 validation in PerformancePolicy.__post_init__
+  R6-M05  | src/sclass/product/architecture_governance.py        | KILLED           | rc=1 (45p/1f) base=0(46p/0f) | Block 2 (FIX NOW) | Bypass owns_ide_semantics check in PD-CH1-001
+  R6-M06  | src/sclass/product/lifecycle_p3b.py                  | KILLED           | rc=1 (36p/1f) base=0(37p/0f) | TD-19 (Block 6) | Bypass data flow contract field check in evaluate_pd_ch2_023
+  R6-M07  | src/sclass/product/lifecycle_phase_admission.py      | KILLED           | rc=1 (41p/1f) base=0(42p/0f) | TD-19 (Block 6) | Bypass expected_objective_revision mismatch check in PD-CH3-001
+  R6-M08  | src/sclass/product/stratum_sampling_compatibility.py | KILLED           | rc=1 (49p/1f) base=0(50p/0f) | TD-19 (Block 6) | Bypass missing evidence/unverified check in PD-CH10-008
+  R6-M09  | src/sclass/product/claim_ledger.py                   | KILLED           | rc=1 (120p/1f) base=0(121p/0f) | TD-19 (Block 6) | Bypass empty evidence_refs check in evaluate_pd_f7_002 (BEHAVIORAL)
+  R6-M10  | src/sclass/product/architecture_governance.py        | KILLED           | rc=1 (45p/1f) base=0(46p/0f) | Block 2 (FIX NOW) | Bypass cross_namespace_redefinition check in PD-CH1-006
+  R6-M11  | src/sclass/product/trust_model.py                    | KILLED           | rc=1 (87p/1f) base=0(88p/0f) | Block 2 (FIX NOW) | Bypass approval_forwarding_tool_available check in confirmation spec
+  R6-M12  | src/sclass/product/wire_session_consequential_gate.py | KILLED           | rc=1 (51p/1f) base=0(52p/0f) | TD-19 (Block 6) | Bypass empty session_bindings check in PD-CH7-012
+
+Summary: Total=14 | Killed=14 | Survived=0 (Block2=0, TD-19=0) | Invalid=0 | InvalidBaseline=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/run_block5r_probe_mutants.py
+EXPECTED_REVERT_MUTANTS=12
+BASELINE tests/remediation/test_central_zero_digest_guard.py: rc=0 passed=60 failed=0 errors=0
+BASELINE tests/remediation/test_central_zero_digest_guard_c1.py: rc=0 passed=23 failed=0 errors=0
+BASELINE tests/remediation/test_probes_s0_s5.py: rc=0 passed=35 failed=0 errors=0
+BASELINE tests/remediation/test_w4_no_bypass_symbols.py: rc=0 passed=2 failed=0 errors=0
+F-01 | S1-5/F01 | KILLED | rc=1 passed=0 failed=1 errors=0
+F-02 | F-02 | KILLED | rc=1 passed=0 failed=1 errors=0
+F-03 | F-03 | KILLED | rc=1 passed=0 failed=2 errors=0
+F-04 | S0-F04 | KILLED | rc=1 passed=0 failed=1 errors=0
+F-05 | F-05 | KILLED | rc=1 passed=0 failed=2 errors=0
+F-06 | F-06 | KILLED | rc=1 passed=0 failed=1 errors=0
+M1/F2-01 | S1-3/M1 | KILLED | rc=1 passed=0 failed=1 errors=0
+N1/TD-2-CENTRAL | N1-CENTRAL-ZERO-DIGEST | KILLED | rc=1 passed=24 failed=36 errors=0
+C1-a | C1-STR-SUBCLASS | KILLED | rc=1 passed=0 failed=4 errors=0
+C1-b | C1-MAPPING-KEYS | KILLED | rc=1 passed=0 failed=9 errors=0
+C1-c | C1-BYTES-BYTEARRAY | KILLED | rc=1 passed=0 failed=7 errors=0
+C1-d | C1-PHASE-AGGREGATE | KILLED | rc=1 passed=0 failed=1 errors=0
+PROBE_MUTANT_SUMMARY | Total=12 | Killed=12 | Survived=0 | Invalid=0 | InvalidBaseline=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/run_block5_mutants.py

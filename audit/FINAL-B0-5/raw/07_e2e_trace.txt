@@ -1,0 +1,10 @@
+=== E2E TRACE USING PUBLIC ENTRY POINTS (test-only authority noted) ===
+  [PASS ] 1_store_init | db=e2e.db
+  [BREAK] 2_provenance_binding_BP1_TD32 | StateBindingProvenance(status='BLOCKED', workspace_id='', binding=None, binding_digest=None, causal_frontier=None, causal_frontier_digest=No
+  [PASS ] 3_steppack_registry_golden_e2e | 27 passed in 1.58s
+  [PASS ] 4_replay_genesis_digest | Status: PASS
+  [PASS ] 5_bwrap_exec | rc=0 out=E2E_BWRAP_OK
+  [PASS ] 6_mcp_wire_surface | methods=('session_open', 'next_step', 'artifact_submit', 'patch_validate', 'failure_report', 'developer_question', 'status')
+  [PASS ] 7_mcp_stdio_e2e | 3 passed, 3710 deselected in 2.91s
+E2E_SUMMARY: steps=7 pass=6 break=1
+  BREAK_POINT: 2_provenance_binding_BP1_TD32 -> StateBindingProvenance(status='BLOCKED', workspace_id='', binding=None, binding_digest=None, causal_frontier=None, causal_frontier_digest=No

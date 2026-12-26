@@ -1,0 +1,27 @@
+=== 6a: NO NETWORK AT IMPORT ===
+NO_NET_IMPORT: imported=133 import_errs=0 net_attempts=0
+
+=== 6b: DEPENDENCY PINNING / HASH-LOCK CHECK ===
+  requirements-audit.txt: pkg_lines=29 unpinned=0 sha256_hashes=317 bad=[]
+  requirements-coverage.txt: pkg_lines=3 unpinned=0 sha256_hashes=242 bad=[]
+  requirements-linux.txt: pkg_lines=48 unpinned=0 sha256_hashes=1384 bad=[]
+  requirements.txt: pkg_lines=45 unpinned=0 sha256_hashes=1327 bad=[]
+
+=== 6c: TEST QUALITY AST SCAN (no-assert, truthiness-only, self-patching) ===
+TEST_QUALITY_AST: total_test_fns=2625 no_assert=4 truthy_only=0 uses_patch=100
+  NO_ASSERT: tests/conformance_ext/test_sclass_v6_0_1_property.py:81:test_property_reducer_totality
+  NO_ASSERT: tests/guards/test_kernel_enum_guard.py:611:test_kernel_semantics_source_and_spec_exact_match
+  NO_ASSERT: tests/guards/test_kernel_enum_guard.py:616:test_state_machine_transition_graph_exact_match
+  NO_ASSERT: tests/guards/test_kernel_enum_guard.py:621:test_kernel_runtime_reflection_exact_match
+
+=== 6d: COVERAGE EXCEPTIONS LEDGER CHECK ===
+COVERAGE_EXCEPTIONS_ROWS: 967 by_reason={'Uncovered branch recorde': 435, 'Covered by tests/remedia': 37, 'Covered in X3-B1 CI C11 ': 85, 'Internal schema self-che': 1, 'AuthorizationState is a ': 1, 'Proven unreachable dead ': 2, 'Covered in X3-S3 CI C11 ': 361, 'Covered in X3-S3 diff-ha': 4, 'Pure deterministic repla': 1, 'Import-time except Impor': 2, 'Early regex scan at pred': 1, 'candidate_domains is pop': 1, 'predicate_evaluator.py:9': 1, 'L1031 returns immediatel': 1, 'L1031 returns inside `if': 1, 'Exhaustive over closed 3': 3, 'consumer is validated ag': 2, 'predicate_evaluator.py:1': 1, 'Public wrappers evaluate': 5, 'PD-F5-001 (L878), PD-F5-': 1, '_require_mapping rejects': 1, 'trust_model.py:347-362 r': 1, '_parse_logical_lock_line': 1, 'sandbox_runner.py:98-99 ': 1, 'lock_path is an external': 1, 'After L207 non-SATISFIED': 1, 'Defensive hasattr(work_g': 1, 'L64 comprehension filter': 1, 'Exhaustive final branch ': 1, 'L503 already returns MIS': 1, 'L541 already returns whe': 1, 'Defensive cache guard af': 1, 'Final fallback branch in': 1, 'Exhaustive last NodeKind': 1, 'Dict-list init guard in ': 1, 'Shadowed by L491 top-lev': 1, 'Shadowed by L484 top-lev': 1, 'Shadowed by L625 early r': 1, 'Shadowed by L600-L615 en': 1, 'eval_mode is normalized ': 1, 'After detect_orphan_node': 1}
+COMMITTED_COVERAGE_JSON: pct=94.2112810707457 covered_lines=13686 num_statements=14430 covered_branches=6023 num_branches=6490
+
+=== 6e: DOCS CLAIMED PATHS EXIST CHECK ===
+DOCS_PATHS_CHECK: checked=55 missing=0
+
+=== 6f: LICENSE / NOTICE CHECK ===
+LICENSE_IS_APACHE2: True
+NOTICE_COPYRIGHT_LINE: Copyright 2026 the S-Class authors
+NOTICE_REFERENCES_LICENSE: True

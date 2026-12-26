@@ -1,0 +1,50 @@
+MUST_CONFORMANCE_V2: total=195 CONFORMS=195 GAP=0 UNPROVEN=0
+
+=== SCRATCH CONDITION-REMOVAL CHECK (sample=20, seed=20261226) ===
+  SURVIVED PD-CH2-032   src/sclass/product/lifecycle_p1_p4.py:268 via tests/block2/test_hand_mutant_guards.py
+  SURVIVED PD-CH2-017   src/sclass/product/lifecycle_p3a.py:181 via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH6-012   src/sclass/product/knowledge_package_quarantine.py:255 via tests/independent/test_w4_block6.py
+  SURVIVED PD-CH3-007   src/sclass/product/lifecycle_phase_admission.py:260 via tests/block3/test_missing_negative_musts.py
+  SURVIVED PD-CH9-009   src/sclass/product/threat_eval_regression_gate.py:106 via tests/independent/test_w4_block9.py
+  SURVIVED PD-CH6-003   src/sclass/product/oss_qualification_playbook.py:143 via tests/block2/test_registry_adapter_matrix.py
+  SURVIVED PD-CH2-008   src/sclass/product/lifecycle_p0b.py:95 via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH2-044   src/sclass/product/lifecycle_p7.py:171 via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH2-014   src/sclass/product/lifecycle_p3a.py:70 via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH4-016   src/sclass/product/isolation_claims.py:150 via tests/block2/test_hand_mutant_guards.py
+  SURVIVED PD-CH10-012  src/sclass/product/erratum_issue_registry.py:46 via tests/independent/test_w4_block9.py
+  SURVIVED PD-CH7-014   src/sclass/product/notification_skill_normalization.py:32 via tests/block5/test_block5_registry_15_musts.py
+  SURVIVED PD-CH6-007   src/sclass/product/knowledge_package_quarantine.py:53 via tests/independent/test_w4_block6.py
+  SURVIVED PD-CH7-008   src/sclass/product/wire_session_consequential_gate.py:115 via tests/block5/test_block5_registry_15_musts.py
+  SURVIVED PD-CH1-004   src/sclass/product/architecture_governance.py:198 via tests/block3/test_missing_negative_musts.py
+  SURVIVED PD-CH6-009   src/sclass/product/knowledge_package_quarantine.py:125 via tests/independent/test_w4_block6.py
+  SURVIVED PD-F2-006    src/sclass/product/predicate_evaluator.py:1581 via tests/block3/test_missing_negative_musts.py
+  SURVIVED PD-CH2-015   src/sclass/product/lifecycle_p3a.py:102 via tests/independent/test_w4_block3.py
+  SURVIVED PD-F10-007   src/sclass/product/adapter_diff_spec_anchors.py:61 via tests/block3/test_t1_grounding.py
+  SURVIVED PD-CH2-035   src/sclass/product/lifecycle_p5.py:157 via tests/independent/test_w4_block3.py
+COND_REMOVAL_SUMMARY: killed=0 survived=20 skipped=0
+IMPORT_RESOLVED_TO: /home/runner/sclass-audit-scratch/cond_rem_repo/src/sclass/product/architecture_governance.py
+  SURVIVED PD-CH2-032   src/sclass/product/lifecycle_p1_p4.py:275 | cond="(err := require_sequence_field('PD-CH2-032', " | via tests/block2/test_hand_mutant_guards.py
+  SURVIVED PD-CH2-017   src/sclass/product/lifecycle_p3a.py:190 | cond='not entities' | via tests/independent/test_w4_block3.py
+  KILLED   PD-CH6-012   src/sclass/product/knowledge_package_quarantine.py:262 | cond='in_flight is True' | via tests/independent/test_w4_block6.py
+  KILLED   PD-CH3-007   src/sclass/product/lifecycle_phase_admission.py:267 | cond='agent_override_attempted is not False' | via tests/block3/test_missing_negative_musts.py
+  SURVIVED PD-CH9-009   src/sclass/product/threat_eval_regression_gate.py:113 | cond='not eval_run' | via tests/independent/test_w4_block9.py
+  SURVIVED PD-CH6-003   src/sclass/product/oss_qualification_playbook.py:150 | cond='type(scope_specific_qualification) is not boo' | via tests/block2/test_registry_adapter_matrix.py
+  SURVIVED PD-CH2-008   src/sclass/product/lifecycle_p0b.py:102 | cond='not isinstance(trigger_type, str) or not trig' | via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH2-014   src/sclass/product/lifecycle_p3a.py:77 | cond="(err := require_sequence_field('PD-CH2-014', " | via tests/independent/test_w4_block3.py
+  KILLED   PD-CH7-014   src/sclass/product/notification_skill_normalization.py:39 | cond='implies_approval_on_model_message is not Fals' | via tests/block5/test_block5_registry_15_musts.py
+  KILLED   PD-CH6-007   src/sclass/product/knowledge_package_quarantine.py:60 | cond='not package_metadata or not isinstance(packag' | via tests/independent/test_w4_block6.py
+  SURVIVED PD-CH1-004   src/sclass/product/architecture_governance.py:201 | cond='not isinstance(evidence, Mapping)' | via tests/block3/test_missing_negative_musts.py
+  KILLED   PD-CH6-009   src/sclass/product/knowledge_package_quarantine.py:132 | cond='independent_state_machine is not False' | via tests/independent/test_w4_block6.py
+  SURVIVED PD-CH2-015   src/sclass/product/lifecycle_p3a.py:109 | cond="(err := require_sequence_field('PD-CH2-015', " | via tests/independent/test_w4_block3.py
+  SURVIVED PD-F2-006    src/sclass/product/predicate_evaluator.py:1584 | cond='not isinstance(evidence, Mapping)' | via tests/block3/test_missing_negative_musts.py
+  SURVIVED PD-CH2-035   src/sclass/product/lifecycle_p5.py:164 | cond='is_prose_only is None or type(is_prose_only) ' | via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH2-038   src/sclass/product/lifecycle_p6.py:85 | cond='is_out_of_scope is None or type(is_out_of_sco' | via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH2-024   src/sclass/product/lifecycle_p3b.py:194 | cond="(err := require_sequence_field('PD-CH2-024', " | via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH2-018   src/sclass/product/lifecycle_p3a.py:230 | cond='not components' | via tests/independent/test_w4_block3.py
+  SURVIVED PD-CH2-048   src/sclass/product/lifecycle_p6.py:210 | cond='type(p6_tests_frozen_invoked) is not bool or ' | via tests/independent/test_w4_block3.py
+  KILLED   PD-CH9-010   src/sclass/product/threat_eval_regression_gate.py:150 | cond='critical_regression is True or unqualified_da' | via tests/block2/test_hand_mutant_guards.py
+  SURVIVED PD-CH10-010  src/sclass/product/stratum_sampling_compatibility.py:250 | cond='not capabilities' | via tests/independent/test_w4_block9.py
+  SURVIVED PD-CH5-011   src/sclass/product/performance_claims.py:297 | cond='not isinstance(payload, (dict, Mapping))' | via tests/block2/test_omission_matrix.py
+  SURVIVED PD-CH2-026   src/sclass/product/lifecycle_p3c_p8_p10.py:59 | cond="(err := require_sequence_field('PD-CH2-026', " | via tests/independent/test_w4_block3.py
+COND_REMOVAL_REAL_SUMMARY: seed=20261226 sampled=30 killed=6 survived=17 skipped=7
+  KILLED   PD-CH2-032   src/sclass/product/lifecycle_p1_p4.py:275 | FAILED tests/block2/test_omission_matrix.py::test_w22_type_confusion_matrix_zero_remaining

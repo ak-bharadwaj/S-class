@@ -1,0 +1,10 @@
+WIRE_METHODS: ('session_open', 'next_step', 'artifact_submit', 'patch_validate', 'failure_report', 'developer_question', 'status')
+WIRE_ERRORS: []
+MCP_SERVER_HELP rc=0: usage: sclass_mcp_server.py [-h] [--workspace WORKSPACE] [--db DB]
+                            [--workspace-id WORKSPACE_ID] [--expose-v1-tools]
+
+S-Class Model Context Protocol (MCP) Server
+
+options:
+
+MCP_WIRE_PYTEST: rc=0 summary=78 passed, 3635 deselected in 5.38s

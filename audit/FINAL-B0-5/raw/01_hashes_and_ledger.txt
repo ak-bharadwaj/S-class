@@ -1,0 +1,65 @@
+=== FROZEN HASHES (INDEPENDENT) ===
+
+--- Pinned checks from prompt ---
+MATCH 20-RUNTIME/sclass_runtime_v6_0_1.py raw=43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc lf=43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc expected_lf=43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc has_crlf=False
+MATCH docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md raw=30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60 lf=30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60 expected_lf=30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60 has_crlf=False
+
+--- gate_kernel_bytes.py / gate_frozen_diff.py pinned 13 files ---
+BASELINE_HASHES (6 entries):
+  MATCH 00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md lf=53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1 raw=53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1 expected=53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1 crlf=False
+  MATCH 10-CONFORMANCE/c1-vectors.v6.0.1.json lf=db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8 raw=db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8 expected=db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8 crlf=False
+  MATCH 10-CONFORMANCE/sclass_kernel_v6_0_1.py lf=d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c raw=d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c expected=d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c crlf=False
+  MATCH 10-CONFORMANCE/sclass_semantics_v6_0_1.py lf=6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606 raw=6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606 expected=6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606 crlf=False
+  MATCH 10-CONFORMANCE/state-machines.v6.0.1.json lf=0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176 raw=0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176 expected=0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176 crlf=False
+  MATCH 20-RUNTIME/sclass_runtime_v6_0_1.py lf=43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc raw=43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc expected=43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc crlf=False
+  SUMMARY: 6/6
+
+--- FROZEN-HASHES-388c0b54.txt ---
+53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1  00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md
+db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8  10-CONFORMANCE/c1-vectors.v6.0.1.json
+3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec  10-CONFORMANCE/c1_independent.js
+722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20  10-CONFORMANCE/coverage-map.v6.0.1.json
+d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c  10-CONFORMANCE/sclass_kernel_v6_0_1.py
+6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606  10-CONFORMANCE/sclass_semantics_v6_0_1.py
+c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932  10-CONFORMANCE/spec_integrity.py
+0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176  10-CONFORMANCE/state-machines.v6.0.1.json
+ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158  10-CONFORMANCE/test_sclass_v6_0_1_conformance.py
+254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f  20-RUNTIME/README.md
+ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15  20-RUNTIME/requirements.txt
+3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9  20-RUNTIME/sclass_runtime_v6_0_1.py
+53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455  20-RUNTIME/test_sclass_runtime_v6_0_1.py
+
+--- docs/KERNEL-CHANGES.md errata hashes ---
+  | `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606` | Accepted Errata E-SEM-1..E-SEM-3 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed) |
+  | `10-CONFORMANCE/state-machines.v6.0.1.json` | `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176` | Accepted Erratum E-SM-1 (TD-23 ObligationStatus -> WAIVED edges) |
+  | `20-RUNTIME/sclass_runtime_v6_0_1.py` | `43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 (amended) Baseline |
+  BASELINE_20_RUNTIME_SHA256: 43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc
+  BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
+  - **Normalized LF SHA-256**: `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455`
+  `10-CONFORMANCE/sclass_semantics_v6_0_1.py` has been restored byte-for-byte to SHA-256 `66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76`.
+  - **Historical PR #30 R2 Hardened Runtime Baseline SHA-256:** `70aef358edef702ab8240f57d7d4dfd8d52f944c37f8864a236e5d6a8828eeb8` (superseded by final delivery baseline `c43845feb5e7842ebc81100ed3b7f1be8d4143fa3187978673c37ce614fdefff`)
+  - **Superseded Hash (E-SEM-1)**: `7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592`
+  - **New Accepted Hash (E-SEM-2)**: `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84`
+  - **New Accepted Hash (E-SM-1)**: `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`
+  - **Superseded Hash (E-SEM-2)**: `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84`
+  - **New Accepted Hash (E-SEM-3)**: `6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606`
+  - **Diff Invariant**: Stripping `E_SEM_3_MOVED_HUNK` and restoring `E_SEM_3_ORIG_HUNK` before `_MISSING=object()` reproduces `c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84`, then stripping `E-SEM-2` -> `7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592` -> `E-SEM-1` -> `66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76` (`test_frozen_integrity_guard.py::test_semantics_file_errata_integrity`).
+  - **New Accepted Hash (E-RUN-1)**: `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`
+  - **Superseded Hash (E-RUN-2 initial)**: `f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72`
+  - **Superseded Hash (E-RUN-1)**: `655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4`
+  - **New Accepted Hash (E-RUN-2)**: `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9`
+  - **Superseded Hash (E-RUN-3 initial)**: `eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7`
+  - **Prior Hash (E-RUN-2 amended)**: `3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9`
+  - **New Accepted Hash (E-RUN-3 amended)**: `43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc`
+
+=== MUTATION LEDGER CHECK ===
+results_csv_cols: ['mutant_id', 'module', 'line', 'operator', 'status', 'killing_test', 'description']
+results_rows: 20726
+status_counts: {'KILLED': 20441, 'SURVIVED': 284, 'TIMEOUT': 1}
+timeouts: ['src_sclass_product_predicate_evaluator-M0761']
+equivalents_csv_cols: ['mutant_id', 'module', 'line', 'operator', 'proof']
+equivalents_rows: 284
+eq_unique_ids: 284
+survived_minus_eq: []
+eq_minus_survived: []
+MATCH_EXACT: True

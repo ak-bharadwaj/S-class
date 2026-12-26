@@ -1,0 +1,11 @@
+DEFECT_01 | CAUGHT | evaluator returns SATISFIED on empty list (PD-CH1-004 via registry.evaluate) | rc=1 state=SATISFIED
+DEFECT_02 | CAUGHT | comparison flipped in a gate (knowledge_package_quarantine.py) | pytest rc=1
+DEFECT_03 | CAUGHT | zero digest accepted in nested key (find_zero_digest_evidence_path -> None) | rc=1 bad=[]
+DEFECT_04 | CAUGHT | producer reading caller-supplied verdict (producers.py) | AST scan detected caller 'verdict' key read in producers.py
+DEFECT_05 | CAUGHT | private-capability read in src (client.py -> gate._gate_capability) | audit_bypass_symbols rc=1 out=BYPASS_SCAN_OK=False VIOLATIONS=['src/sclass/client.py:484: AST attribute access ._gate_ca
+DEFECT_06 | CAUGHT | import cycle between two packages (config <-> product) | audit_import_dag rc=1
+DEFECT_07 | CAUGHT | reducer change altering replay digest of old log | gate_kernel_bytes rc=1
+DEFECT_08 | CAUGHT | schema key rename without validator update | rc=1 KeyError=True
+DEFECT_09 | CAUGHT | missing import in rarely-run branch | pyflakes rc=1 flagged UNDEFINED_MISSING_SYMBOL_XYZ
+DEFECT_10 | CAUGHT | set iteration feeding a digest | AST set-iter scanner flagged unsorted iter over `s`
+SENSITIVITY_PROOF_V4_SUMMARY: caught=10/10 missed=0

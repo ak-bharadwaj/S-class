@@ -1,0 +1,7 @@
+HYPOTHESIS_REGISTRY_FUZZ: examples=250 musts=195 unexpected_SATISFIED=0 exceptions=0
+
+=== INERT KEY RE-PROOF (product/ZERO-DIGEST-EXEMPTIONS.csv) ===
+ZERO_DIGEST_EXEMPTIONS_ROWS: 0
+  INERT_KEY_CHECK PD-CH2-054.digest_binding: evaluator=sclass.product.lifecycle_p11:evaluate_pd_ch2_054_signal mentioned_in_fn_src=False
+  INERT_KEY_CHECK PD-CH2-060.flow_definition_digest: evaluator=sclass.product.lifecycle_p11:evaluate_pd_ch2_060_flow_order mentioned_in_fn_src=False
+  INERT_KEY_CHECK PD-CH2-063.open_blockers_digest: evaluator=sclass.product.lifecycle_p11:evaluate_pd_ch2_063_question_budget mentioned_in_fn_src=True

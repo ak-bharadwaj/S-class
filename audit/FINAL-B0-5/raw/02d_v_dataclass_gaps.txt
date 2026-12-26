@@ -1,0 +1,3 @@
+DATACLASSES_INDEXED: 147
+FIELD_GAPS_FOUND: 1
+  src/sclass/product/predicate_evaluator.py:942 in evaluate_base(): schema:VariableType.items

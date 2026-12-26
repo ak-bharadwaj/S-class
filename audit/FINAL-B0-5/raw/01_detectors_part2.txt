@@ -1,0 +1,188 @@
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/gates/gate_wheel_smoke.py
+=== Gate 1: Wheel Clean-Install Smoke Test ===
+1. Building wheel...
+Generated wheel: sclass-6.0.2-py3-none-any.whl (519959 bytes)
+2. Creating isolated venv...
+3. Installing wheel into clean venv (with constraints.txt)...
+4. Testing 'import sclass'...
+   sclass version: 6.0.2
+5. Testing 'sclass --help'...
+   OK
+6. Testing 'sclass-doctor --help'...
+   OK
+7. Testing 'sclass-mcp --help'...
+   OK
+=== Gate 1 Result: PASS ===
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/run_block5_mutants.py
+=== BLOCK 5 PRODUCER MUTANTS (15 MUSTs, SOUND BASELINE + RC==1 KILL RULE) ===
+  B5-M01 | PD-CH7-009 | src/sclass/guidance/wire_producers.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force idempotent_under_request_identity=True in wire producer
+  B5-M02 | PD-CH7-012 | src/sclass/guidance/wire_producers.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Suppress transport_claims_canonical_authority=False in wire producer
+  B5-M03 | PD-CH7-016 | src/sclass/guidance/wire_producers.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Hardcode supported protocol_version='1.0' in wire envelope producer
+  B5-M04 | PD-CH2-060 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Alias replay_start_phase to defect_origin_phase in proportional ceremony
+  B5-M05 | PD-CH2-063 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Mask treated_as_complete=False in QuestionBatchTracker
+  B5-M06 | PD-CH3-003 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force canonical_decision_recorded=True in scope projection
+  B5-M07 | PD-CH3-007 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Suppress agent_override_attempted=False in work type projection
+  B5-M08 | PD-CH3-009 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force contract_tests_present=True in flow gate producer
+  B5-M09 | PD-CH3-012 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Hide interruption_budget_exceeded=False in QuestionBatchTracker
+  B5-M10 | PD-CH3-018 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Suppress is_model_inference=False in clarification outcome projection
+  B5-M11 | PD-CH4-007 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Bypass transcript_only_authority rejection in resume_canonical_step_pack
+  B5-M12 | PD-CH7-008 | src/sclass/guidance/steppack.py      | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Force subordinate=True ignoring conflicts_with_policy
+  B5-M13 | PD-CH7-011 | src/sclass/guidance/developer_actions.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Upgrade host_qualified=True unconditionally in IDEFallbackMatrix
+  B5-M14 | PD-CH7-013 | src/sclass/guidance/developer_actions.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Bypass non-agent PrincipalDirectory gate in DeveloperActionService
+  B5-M15 | PD-CH7-014 | src/sclass/guidance/developer_actions.py | KILLED           | rc=1 (0p/1f) base=0(1p/0f) | Mask implies_approval_on_model_message=False in NotificationProjector
+
+Summary: Total=15 | Killed=15 | Survived=0 | Invalid=0 | InvalidBaseline=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/run_pr_r_revert_mutants.py
+EXPECTED_REVERT_MUTANTS=9
+BASELINE tests/remediation/test_public_gaming_and_cross_must.py::test_f4_recorded_lane_and_caller_profile_revision_rejected: rc=0 passed=1 failed=0 errors=0
+BASELINE tests/remediation/test_public_gaming_and_cross_must.py::test_cross_must_f_families_and_aliases_rejected: rc=0 passed=1 failed=0 errors=0
+BASELINE tests/remediation/test_public_gaming_and_cross_must.py::test_public_gaming_empty_collections_rejected: rc=0 passed=1 failed=0 errors=0
+BASELINE tests/remediation/test_public_gaming_and_cross_must.py::test_public_gaming_numeric_and_cap_overrides_rejected: rc=0 passed=1 failed=0 errors=0
+BASELINE tests/remediation/test_public_gaming_and_cross_must.py::test_public_gaming_extra_triage_vectors_rejected: rc=0 passed=1 failed=0 errors=0
+BASELINE tests/remediation/test_public_gaming_and_cross_must.py::test_single_dict_evaluators_reject_unknown_extra_keys: rc=0 passed=1 failed=0 errors=0
+BASELINE tests/remediation/test_public_gaming_and_cross_must.py::test_public_gaming_boolean_and_threshold_overrides_rejected: rc=0 passed=1 failed=0 errors=0
+PRR-RM01 | B6-03/F4 | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM02 | B6-03/CrossMUST | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM03 | B6-04/EmptyList | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM04 | B6-04/NegInt+CustomCaps | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM05 | B6-04/UnknownTrigger | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM06 | B6-04/BareZero | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM07 | B6-04/SingleDictExtraKey | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM08 | B6-04/NegativeElapsedMs | KILLED | rc=1 passed=0 failed=1 errors=0
+PRR-RM09 | B6-04/BoolBypass | KILLED | rc=1 passed=0 failed=1 errors=0
+SUMMARY | Total=9 | Killed=9 | Survived=0 | Invalid=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/run_block5r_mutants.py
+EXPECTED_MUTANTS=107 (Block2_3=92, Block5=15)
+BASELINE tests/block5/test_block5_registry_15_musts.py: rc=0 passed=17 failed=0 errors=0
+BASELINE tests/remediation/test_block2_3_producers.py: rc=0 passed=93 failed=0 errors=0
+R4-M001 | PD-CH1-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M002 | PD-CH1-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M003 | PD-CH1-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M004 | PD-CH1-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M005 | PD-CH1-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M006 | PD-CH1-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M007 | PD-CH10-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M008 | PD-CH10-009 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M009 | PD-CH10-010 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M010 | PD-CH10-011 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M011 | PD-CH10-012 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M012 | PD-CH10-013 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M013 | PD-CH2-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M014 | PD-CH2-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M015 | PD-CH2-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M016 | PD-CH2-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M017 | PD-CH2-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M018 | PD-CH2-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M019 | PD-CH2-008 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M020 | PD-CH2-009 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M021 | PD-CH2-010 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M022 | PD-CH2-011 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M023 | PD-CH2-012 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M024 | PD-CH2-055 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M025 | PD-CH2-058 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M026 | PD-CH2-064 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M027 | PD-CH3-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M028 | PD-CH3-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M029 | PD-CH3-015 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M030 | PD-CH3-016 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M031 | PD-CH3-017 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M032 | PD-CH3-020 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M033 | PD-CH4-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M034 | PD-CH4-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M035 | PD-CH4-009 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M036 | PD-CH4-012 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M037 | PD-CH4-016 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M038 | PD-CH5-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M039 | PD-CH5-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M040 | PD-CH5-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M041 | PD-CH5-008 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M042 | PD-CH5-009 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M043 | PD-F1-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M044 | PD-F1-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M045 | PD-F1-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M046 | PD-F1-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M047 | PD-F2-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M048 | PD-F2-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M049 | PD-F2-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M050 | PD-F2-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M051 | PD-F2-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M052 | PD-F2-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M053 | PD-F2-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M054 | PD-F3-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M055 | PD-F3-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M056 | PD-F3-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M057 | PD-F3-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M058 | PD-F3-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M059 | PD-F3-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M060 | PD-F4-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M061 | PD-F4-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M062 | PD-F4-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M063 | PD-F4-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M064 | PD-F4-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M065 | PD-F4-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M066 | PD-F5-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M067 | PD-F5-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M068 | PD-F5-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M069 | PD-F5-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M070 | PD-F5-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M071 | PD-F6-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M072 | PD-F6-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M073 | PD-F6-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M074 | PD-F6-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M075 | PD-F6-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M076 | PD-F6-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M077 | PD-F7-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M078 | PD-F7-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M079 | PD-F7-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M080 | PD-F8-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M081 | PD-F8-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M082 | PD-F8-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M083 | PD-F8-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M084 | PD-CH2-062 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M085 | PD-CH3-011 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M086 | PD-F10-001 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M087 | PD-F10-002 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M088 | PD-F10-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M089 | PD-F10-004 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M090 | PD-F10-005 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M091 | PD-F10-006 | KILLED | rc=1 passed=0 failed=1 errors=0
+R4-M092 | PD-F10-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M01 | PD-CH7-009 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M02 | PD-CH7-012 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M03 | PD-CH7-016 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M04 | PD-CH2-060 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M05 | PD-CH2-063 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M06 | PD-CH3-003 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M07 | PD-CH3-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M08 | PD-CH3-009 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M09 | PD-CH3-012 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M10 | PD-CH3-018 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M11 | PD-CH4-007 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M12 | PD-CH7-008 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M13 | PD-CH7-011 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M14 | PD-CH7-013 | KILLED | rc=1 passed=0 failed=1 errors=0
+B5-M15 | PD-CH7-014 | KILLED | rc=1 passed=0 failed=1 errors=0
+SUMMARY | Total=107 | Killed=107 | Survived=0 | Invalid=0 | InvalidBaseline=0
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/closure/run_all.py
+[closure:import_dag] {'ok': True, 'import_time_sccs': [], 'combined_sccs': [], 'rank_violations': [], 'lazy_import_count': 16, 'ledger_count': 20, 'unrecorded_lazy_imports': []}
+[closure:completeness_v4] {'ok': True, 'total_rows': 196, 'wired_y': 115, 'wire_deferred': 81, 'errors': []}
+[closure:schema_map] {'ok': True, 'total': 49, 'active': 22, 'deferred': 27, 'errors': []}
+[closure:duplicate_constants] {'ok': True, 'multi_defs': {}, 'bad_boundaries': {}}
+[closure:bypass_symbols] {'ok': True, 'violations': []}
+[closure:cross_must_scan] {'ok': True, 'musts': 195, 'pairs': 37830, 'accept_count': 0, 'accepted_pairs': []}
+[closure:public_gaming_scan] {'ok': True, 'musts': 195, 'probes': 516, 'rejected': 516, 'exempt': 0, 'unexpected_satisfied_count': 0, 'unexpected_satisfied': []}
+EXIT_CODE: 0
+================================================================
+CMD: /home/runner/sclass-venv/bin/python tools/ci_skip_detector.py
+usage: ci_skip_detector.py [-h] [--local-count LOCAL_COUNT] sha
+ci_skip_detector.py: error: the following arguments are required: sha
+EXIT_CODE: 2

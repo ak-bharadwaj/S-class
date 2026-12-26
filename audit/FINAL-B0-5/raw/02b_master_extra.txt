@@ -1,0 +1,53 @@
+=== REGISTRY CHECK ===
+total_registered_musts=195
+sample entry PD-CH1-001: dict fields=['clear', 'copy', 'fromkeys', 'get', 'items', 'keys', 'pop', 'popitem', 'setdefault', 'update', 'values']
+v4_total=196 v4_active=195 reg=195 diff_v4_reg=[] diff_reg_v4=[]
+
+=== APPENDIX F CROSS-PREFIX MISSING[PD-...] (excl common F1/F2): 6 ===
+  L8925 fixture=CH1-T3 mentions MISSING[PD-F3-001]
+  L9158 fixture=F2-T5 mentions MISSING[PD-CH2-020]
+  L9472 fixture=F4-T4 mentions MISSING[PD-F1-003]
+  L10151 fixture=CH2-T27 mentions MISSING[PD-F3-001]
+  L10679 fixture=CH9-T10 mentions MISSING[PD-F7-002]
+  L10688 fixture=CH9-T11 mentions MISSING[PD-CH6-003]
+
+PD-* referenced alongside T-**/TH-** threat rows: 0 invalid=[]
+
+=== 35-MUST INDEPENDENT RE-DERIVATION FROM MASTER (seed=20261226) ===
+Sampled IDs (35): ['PD-CH1-004', 'PD-CH10-012', 'PD-CH2-008', 'PD-CH2-011', 'PD-CH2-014', 'PD-CH2-015', 'PD-CH2-017', 'PD-CH2-032', 'PD-CH2-035', 'PD-CH2-038', 'PD-CH2-044', 'PD-CH3-007', 'PD-CH4-016', 'PD-CH5-009', 'PD-CH5-011', 'PD-CH6-003', 'PD-CH6-008', 'PD-CH6-011', 'PD-CH7-009', 'PD-CH7-016', 'PD-CH9-005', 'PD-CH9-006', 'PD-CH9-007', 'PD-CH9-008', 'PD-F1-002', 'PD-F1-004', 'PD-F10-002', 'PD-F2-003', 'PD-F2-004', 'PD-F3-006', 'PD-F4-002', 'PD-F4-003', 'PD-F5-004', 'PD-F6-006', 'PD-F7-005']
+  OK PD-CH1-004   master:L 1185 | v4_owner=? | | PD-CH1-004 | M | A product-layer concept MUST belong to exactly one declared classification and MUST NOT be 
+  OK PD-CH10-012  master:L 4543 | v4_owner=? | | PD-CH10-012 | M | A frozen change MUST require a formal erratum path and concrete insufficiency/replay analy
+  OK PD-CH2-008   master:L 1327 | v4_owner=? | | PD-CH2-008 | M | P11 MUST be non-terminal; new work MUST re-enter at P0. | CH2-T8 post-release regression re
+  OK PD-CH2-011   master:L 1330 | v4_owner=? | | PD-CH2-011 | M | Stack/skill changes MUST NOT create a lifecycle fork or remove core phases. | CH2-T11 stack
+  OK PD-CH2-014   master:L 1821 | v4_owner=? | | PD-CH2-014 | M | Required domain/data invariants are represented. | CH2-T14 no invariant → `MISSING[PD-CH2-0
+  OK PD-CH2-015   master:L 1822 | v4_owner=? | | PD-CH2-015 | M | Every required architecture element has attributable requirement, Decision or source-digest
+  OK PD-CH2-017   master:L 1824 | v4_owner=? | | PD-CH2-017 | M | `DomainModel` satisfies the measurable substance predicate. | CH2-T17 names only → `MISSING
+  OK PD-CH2-032   master:L 1923 | v4_owner=? | | PD-CH2-032 | M/E/J | Known write-set overlap MUST serialize mechanically; unknown/undeclared write sets MUST
+  OK PD-CH2-035   master:L 1996 | v4_owner=? | | PD-CH2-035 | M/E | Executable specifications MUST satisfy F1/F2 representation and finite-domain constraints
+  OK PD-CH2-038   master:L 2073 | v4_owner=? | | PD-CH2-038 | M | Scope growth MUST stop and route to P4. | CH2-T38 out-of-scope delta → stop + `MISSING[PD-C
+  OK PD-CH2-044   master:L 2147 | v4_owner=? | | PD-CH2-044 | M | Freshness MUST use frozen predicate at recorded evaluation instant. | CH2-T44 stale digest 
+  OK PD-CH3-007   master:L 3183 | v4_owner=? | | PD-CH3-007 | M | Work type MUST be projected from an existing canonical Decision scope/outcome without a pro
+  OK PD-CH4-016   master:L 3408 | v4_owner=? | | PD-CH4-016 | E | Independence claims MUST name distinct evidence producers/identities and cannot count a sel
+  OK PD-CH5-009   master:L 3540 | v4_owner=? | | PD-CH5-009 | M | Cache reuse MUST require exact equality of every declared key digest; uncertain dependency-
+  OK PD-CH5-011   master:L 3588 | v4_owner=? | | PD-CH5-011 | M | Performance claims MUST include measured corpus, sample count meeting the policy-bound mini
+  OK PD-CH6-003   master:L 3862 | v4_owner=? | | PD-CH6-003 | E | Activation MUST require scope-specific qualification and absence of effective revocation. |
+  OK PD-CH6-008   master:L 3693 | v4_owner=? | | PD-CH6-008 | M | Knowledge resolution MUST apply deterministic precedence and conflicts MUST NOT permit lowe
+  OK PD-CH6-011   master:L 3765 | v4_owner=? | | PD-CH6-011 | M | Unclear license/provenance MUST remain UNVERIFIED and block promotion; a public URL alone i
+  OK PD-CH7-009   master:L 3933 | v4_owner=? | | PD-CH7-009 | M | Protocol retries MUST be idempotent under the same request identity (principal, method, key
+  OK PD-CH7-016   master:L 3892 | v4_owner=? | | PD-CH7-016 | M | Every v1 wire request MUST carry a supported `protocol_version` and canonical task/session 
+  OK PD-CH9-005   master:L 4400 | v4_owner=? | | PD-CH9-005 | M | Retention and data access MUST follow policy values with explicit units and version. | CH9-
+  OK PD-CH9-006   master:L 4401 | v4_owner=? | | PD-CH9-006 | M/E/J | Pack promotion MUST not proceed if false-completion worsens or any registered stratum h
+  OK PD-CH9-007   master:L 4402 | v4_owner=? | | PD-CH9-007 | E | Secret-egress/control claims MUST use qualified evidence (prevention honesty is owned by `P
+  OK PD-CH9-008   master:L 4321 | v4_owner=? | | PD-CH9-008 | M | Every listed threat MUST have an attack, boundary, prevention/detection, containment and ma
+  OK PD-F1-002    master:L  208 | v4_owner=? | | PD-F1-002 | E | Agent-authored executable claims require an independent verifier; F1 establishes the non-sel
+  OK PD-F1-004    master:L  210 | v4_owner=? | | PD-F1-004 | M/E | Every executable spec MUST satisfy the generic positive/negative adequacy rule through its
+  OK PD-F10-002   master:L 1021 | v4_owner=? | | PD-F10-002 | M/E | A usable adapter MUST bind immutable identity/version/digest, schemas, qualification and 
+  OK PD-F2-003    master:L  375 | v4_owner=? | | PD-F2-003 | M/E | The reference evaluator MUST return `SAT` only for a satisfying bounded assignment, `UNSAT
+  OK PD-F2-004    master:L  376 | v4_owner=? | | PD-F2-004 | M/E | Tautology, contradiction and old/new classification MUST use the same declared bounded mod
+  OK PD-F3-006    master:L  448 | v4_owner=? | | PD-F3-006 | M | Human confirmation is admissible only from an S-Class-controlled or host-native rendering su
+  OK PD-F4-002    master:L  584 | v4_owner=? | | PD-F4-002 | M | `CRITICAL` MUST apply at D4/D5 or on a critical flag; `MICRO` MUST require every dimension <
+  OK PD-F4-003    master:L  585 | v4_owner=? | | PD-F4-003 | M | Lane selection MUST NEVER reduce the required depth floor or an applicable F1 representation
+  OK PD-F5-004    master:L  671 | v4_owner=? | | PD-F5-004 | E | Explain-why and caching MUST be derived from the same canonical input digest and replay MUST
+  OK PD-F6-006    master:L  734 | v4_owner=? | | PD-F6-006 | M | Planned coverage MUST be computed through VerificationStep without requiring realized eviden
+  OK PD-F7-005    master:L  798 | v4_owner=? | | PD-F7-005 | M | Claim types MUST use the closed v1 registry and each type MUST use its declared evidence rul
+REDERIVATION_SUMMARY: seed=20261226 sampled=35 ok=35 mismatch=0

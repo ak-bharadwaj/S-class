@@ -1,0 +1,22 @@
+=== 6.1 IMPORT DAG / SCC ON src/sclass ===
+MODULE_COUNT: 133
+MODULE_LEVEL_SCCS (>1): 0
+PACKAGE_COUNT: 20
+PACKAGE_LEVEL_SCCS (>1): 0
+
+=== 6.2 GENERATED FILE: product/evidence/SHA256SUMS ===
+EVIDENCE_SHA256SUMS: ok=16 bad=0 missing=0
+
+=== 6.3 GENERATED FILE: tools/gen_docs_counts.py --check ===
+RC=0 OUT=DOCS_COUNTS_OK: modules=133 subpkgs=16 tests=2717 files=214 musts=115/196
+
+=== 6.4 CRLF / ENCODING / EXECUTABLE BIT CHECK (src, tools, tests) ===
+CRLF_FILES: 0
+BAD_UTF8_FILES: 0
+
+=== 6.5 SECRET SCAN OVER FULL GIT HISTORY (regex + high-entropy) ===
+
+=== 6.5 STREAMING SECRET SCAN RESULT ===
+COMMITS_SCANNED: 739 HISTORY_SECRET_HITS: {'github_pat': 1, 'private_key': 1}
+  ('github_pat', '54207976f3', '+                "user_prompt": "Configure token=ghp_dummytokenwithlotsandlotsofcharacters')
+  ('private_key', '54207976f3', '+        leaked_key = "-----BEGIN RSA PRIVATE KEY-----\\nMIIEowIBAAKCAQEA0...\\n-----END RSA')
