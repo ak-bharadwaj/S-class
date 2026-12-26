@@ -611,6 +611,66 @@ IMPORT_TIME_PRIORITY_MODULES: Set[str] = {
     "src/sclass/mcp/wire/schemas.py",
 }
 
+# Structural/AST/byte-for-byte/source-scanning guard tests MUST NOT count as mutant killers.
+STRUCTURAL_GUARDS: frozenset[str] = frozenset({
+    "tests/block2/test_registry_completeness.py::test_registry_table_reproducible_byte_for_byte",
+    "tests/block2/test_registry_completeness.py::test_no_constant_lambda_and_no_except_satisfied",
+    "tests/block5/test_zero_digest_guard.py::test_repo_src_sclass_has_zero_unallowlisted_zero_digests",
+    "tests/remediation/test_pr_g_state_truth_and_gate.py::test_prg_ast_bypass_guard_and_state_truth_audit",
+    "tests/remediation/test_x3_f1_enum_depth_fix.py::test_str_enum_ast_audit_has_all_dispositions",
+    "tests/remediation/test_x3_s3_src_undefined_names.py::test_src_has_no_undefined_names",
+    "tests/remediation/test_evaluator_trust_boundary.py::test_no_direct_evaluator_calls_outside_registry",
+    "tests/remediation/test_w3_import_dag.py::test_w3_import_graph_acyclic_and_strictly_layered",
+    "tests/remediation/test_w3_import_dag.py::test_w3_call_time_lazy_imports_match_committed_ledger",
+    "tests/remediation/test_w4_no_bypass_symbols.py::test_w4_zero_bypass_symbols_in_src",
+    "tests/remediation/test_w6_single_defs_and_aggregates.py::test_w6_single_definitions_across_src_sclass",
+    "tests/remediation/test_x1_kernel_erun2_esem3.py::test_x1_ast_guard_no_unconfirmed_cancel_mutation_in_src",
+})
+
+STRUCTURAL_GUARD_FILE_PREFIXES: Tuple[str, ...] = (
+    "tests/guards/",
+)
+
+STRUCTURAL_GUARD_ONLY_FILES: frozenset[str] = frozenset({
+    "tests/remediation/test_x3_s3_src_undefined_names.py",
+    "tests/remediation/test_x3_closure_static_audits.py",
+    "tests/remediation/test_evaluator_trust_boundary.py",
+    "tests/remediation/test_w3_import_dag.py",
+    "tests/remediation/test_w4_no_bypass_symbols.py",
+})
+
+
+def is_structural_guard(nodeid: str) -> bool:
+    """Return True if a pytest nodeid or test file path is a designated structural guard."""
+    s = (nodeid or "").strip().replace("\\", "/")
+    if not s:
+        return False
+    base = s.split("[", 1)[0]
+    if base in STRUCTURAL_GUARDS:
+        return True
+    file_part = base.split("::", 1)[0]
+    if file_part in STRUCTURAL_GUARD_ONLY_FILES:
+        return True
+    if any(file_part.startswith(pref) for pref in STRUCTURAL_GUARD_FILE_PREFIXES):
+        return True
+    return False
+
+
+def _filter_structural_guards(targets: Sequence[str]) -> Tuple[str, ...]:
+    return tuple(t for t in targets if not is_structural_guard(t))
+
+
+def _structural_deselect_args(targets: Sequence[str]) -> List[str]:
+    """Return pytest --deselect args for structural guards inside file-level targets."""
+    file_targets = {t.replace("\\", "/") for t in targets if "::" not in t}
+    if not file_targets:
+        return []
+    args: List[str] = []
+    for g in sorted(STRUCTURAL_GUARDS):
+        if g.split("::", 1)[0] in file_targets:
+            args.extend(["--deselect", g])
+    return args
+
 
 def _resolve_workers(workers: int) -> int:
     """Resolve --workers (0 => available vCPU count, fallback 4)."""
@@ -880,7 +940,7 @@ def _build_stage_a_ranking(
             if row.get("module") != rel_path or row.get("status") != "KILLED":
                 continue
             kt = (row.get("killing_test") or "").strip()
-            if not kt:
+            if not kt or is_structural_guard(kt):
                 continue
             if kt.split("::", 1)[0] in allowed_files:
                 counts[kt] += 1
@@ -923,6 +983,7 @@ def build_coverage_line_map(
                         c.split("|", 1)[0]
                         for c in ctxs
                         if c and c != "" and "::" in c.split("|", 1)[0]
+                        and not is_structural_guard(c.split("|", 1)[0])
                     }
                 )
                 if tests:
@@ -971,7 +1032,7 @@ def build_coverage_line_map(
         return _export(cov_file)
 
 
-_FAIL_LINE_RE = re.compile(r"^(?:FAILED|ERROR)\s+([^\s]+)")
+_FAIL_LINE_RE = re.compile(r"^(?:FAILED|ERROR)\s+(.+?)(?:\s+-\s+.*)?$")
 
 
 def _parse_first_killing_test(output: str) -> str:
@@ -1003,14 +1064,19 @@ def _run_pytest_with_timeout(
     fail_fast: bool = False,
     durations: Optional[Dict[str, float]] = None,
     max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
+    exclude_structural: bool = True,
 ) -> Tuple[int, int, int, int, str, str]:
-    targets = _collapse_targets(test_targets, durations=durations)
+    filtered = _filter_structural_guards(test_targets) if exclude_structural else tuple(test_targets)
+    if not filtered:
+        return -2, 0, 0, 0, "0 executing tests (all structural guards excluded)", ""
+    targets = _collapse_targets(filtered, durations=durations)
     cmd = [
         sys.executable,
         "-B",
         "-m",
         "pytest",
         *targets,
+        *(_structural_deselect_args(targets) if exclude_structural else []),
         "-q",
         "--no-header",
         "--disable-warnings",
@@ -1064,6 +1130,11 @@ def _worker_run_chunk(
                 if not targets:
                     results.append((m, "UNCOVERED", -2, 0, 0, 0, "0 executing tests", ""))
                     continue
+                targets = _filter_structural_guards(targets)
+                if not targets:
+                    results.append((m, "UNCOVERED", -2, 0, 0, 0, "0 non-structural tests", ""))
+                    continue
+                stage_a_targets = _filter_structural_guards(stage_a_targets)
                 fpath.write_text(m.mutated_source, encoding="utf-8")
                 if stage_a_targets:
                     rc_a, p_a, f_a, e_a, tail_a, kt_a = _run_pytest_with_timeout(
@@ -1304,7 +1375,9 @@ def run_module_sweep(
                 "uncovered": 0, "timeouts": 0, "invalid": 0, "baseline_rc": 0,
                 "elapsed_s": 0.0, "sec_per_mutant": 0.0, "stage_a_kills": 0, "stage_b_escalations": 0,
             }, [], [], []
-    fallback_tests = tuple(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
+    fallback_tests = _filter_structural_guards(
+        select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports)
+    )
 
     if not fallback_tests and not (cov_map and cov_map.get(rel)):
         inv_rows = [
@@ -1404,7 +1477,7 @@ def run_module_sweep(
         if mod_cov is not None:
             # Never prune cov_map nodeids against fallback_tests collection:
             # dynamically-dispatching test files appear in cov_map but not in AST-import fallback_tests.
-            line_tests = tuple(mod_cov.get(str(m.line), ()))
+            line_tests = _filter_structural_guards(mod_cov.get(str(m.line), ()))
             if not line_tests and fallback_for_uncovered:
                 work_items.append((m, fallback_tests, stage_a_for_fallback))
             else:
@@ -1985,12 +2058,16 @@ def verify_results_csv(
                 mismatches += 1
                 continue
             if expected == "KILLED" and r.get("killing_test"):
+                if is_structural_guard(r["killing_test"]):
+                    print(f"  MISMATCH {mid} {rel}:{m.line} killing_test is structural guard: {r['killing_test']}")
+                    mismatches += 1
+                    continue
                 targets = (r["killing_test"],)
             elif cov_map and rel in cov_map:
-                targets = tuple(cov_map[rel].get(str(m.line), ()))
+                targets = _filter_structural_guards(cov_map[rel].get(str(m.line), ()))
             else:
                 mod_dotted = ".".join(pathlib.Path(rel).relative_to("src").with_suffix("").parts)
-                targets = tuple(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
+                targets = _filter_structural_guards(select_tests_for_module(mod_dotted, REPO_ROOT, reexports, mod_imports))
             if not targets:
                 actual = "UNCOVERED"
             else:
