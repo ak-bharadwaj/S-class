@@ -8,12 +8,18 @@ on:
         required: false
         default: ""
         type: string
+      c6_only:
+        description: "If true, run only the 11-job C6 flake sweep (skip C11 and C3)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   c11-coverage-and-covmap:
+    if: "!inputs.c6_only"
     name: C11 Branch Coverage & C3 Cov-Map (Ubuntu 24.04 - Py3.12)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
