@@ -230,3 +230,83 @@ def test_parse_junit_durations(tmp_path: pathlib.Path, monkeypatch: pytest.Monke
 def test_changed_src_since_raises_on_git_error() -> None:
     with pytest.raises(RuntimeError, match="git diff --name-only"):
         ms._changed_src_since("nonexistent-commit-sha-0000000")
+
+
+def test_structural_guards_excluded_from_selection_and_deselected(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    g_pe = "tests/remediation/test_x3_f1_enum_depth_fix.py::test_str_enum_ast_audit_has_all_dispositions"
+    g_ra = "tests/block2/test_registry_completeness.py::test_registry_table_reproducible_byte_for_byte"
+    g_prg = "tests/remediation/test_pr_g_state_truth_and_gate.py::test_prg_ast_bypass_guard_and_state_truth_audit"
+    assert ms.is_structural_guard(g_pe) is True
+    assert ms.is_structural_guard(f"{g_pe}[param-1]") is True
+    assert ms.is_structural_guard(g_ra) is True
+    assert ms.is_structural_guard(g_prg) is True
+    assert ms.is_structural_guard("tests/guards/test_mutation_sweep_results_guard.py::test_any") is True
+    assert ms.is_structural_guard("tests/remediation/test_x3_s3_src_undefined_names.py") is True
+    assert ms.is_structural_guard("tests/block2/test_registry_completeness.py::test_release_verdict_semantics") is False
+
+    # File-level targets produce --deselect flags for structural guards in that file.
+    deselect = ms._structural_deselect_args(["tests/block2/test_registry_completeness.py"])
+    assert deselect == ["--deselect", g_ra]
+
+    # Cov-map structural guard nodeids are stripped before running workers.
+    mod_file = tmp_path / "src" / "sclass" / "product" / "demo.py"
+    mod_file.parent.mkdir(parents=True)
+    mod_file.write_text("VALUE = 1\n", encoding="utf-8")
+    monkeypatch.setattr(ms, "REPO_ROOT", tmp_path)
+
+    beh_nodeid = "tests/block2/test_registry_completeness.py::test_release_verdict_semantics"
+    cov_map = {"src/sclass/product/demo.py": {"1": [g_ra, beh_nodeid]}}
+    seen_targets: list[tuple[str, ...]] = []
+
+    def _fake_run(scratch, test_targets, timeout_s, *, fail_fast=False, durations=None, max_output_bytes=65536):
+        seen_targets.append(tuple(test_targets))
+        if not fail_fast:
+            return 0, 1, 0, 0, "1 passed in 0.01s", ""
+        assert g_ra not in test_targets
+        assert beh_nodeid in test_targets
+        return 1, 0, 1, 0, "1 failed in 0.01s", beh_nodeid
+
+    with (
+        mock.patch.object(ms, "select_tests_for_module", return_value=["tests/block2/test_registry_completeness.py"]),
+        mock.patch.object(ms, "_make_scratch_repo", return_value=tmp_path),
+        mock.patch.object(ms, "_run_pytest_with_timeout", side_effect=_fake_run),
+        mock.patch.object(ms, "_prewarm_collected_nodeids", return_value={beh_nodeid}),
+    ):
+        summary, rows, _, _ = ms.run_module_sweep(
+            mod_file,
+            workers=1,
+            timeout_s=30,
+            cov_map=cov_map,
+            fallback_for_uncovered=False,
+        )
+    assert summary["killed"] == summary["total"]
+    assert all(not ms.is_structural_guard(r["killing_test"]) for r in rows)
+
+    # Only-structural-guard line returns UNCOVERED without calling pytest on the guard.
+    cov_map_only = {"src/sclass/product/demo.py": {"1": [g_ra]}}
+    with (
+        mock.patch.object(ms, "select_tests_for_module", return_value=["tests/block2/test_registry_completeness.py"]),
+        mock.patch.object(ms, "_make_scratch_repo", return_value=tmp_path),
+        mock.patch.object(ms, "_run_pytest_with_timeout", side_effect=lambda *a, **k: (0, 1, 0, 0, "1 passed", "")),
+        mock.patch.object(ms, "_prewarm_collected_nodeids", return_value={beh_nodeid}),
+    ):
+        s2, r2, _, _ = ms.run_module_sweep(
+            mod_file,
+            workers=1,
+            timeout_s=30,
+            cov_map=cov_map_only,
+            fallback_for_uncovered=False,
+        )
+    assert s2["uncovered"] == s2["total"]
+    assert all(r["status"] == "UNCOVERED" for r in r2)
+
+    # _build_stage_a_ranking drops structural guard killing_test rows.
+    prior = tmp_path / "prior.csv"
+    with prior.open("w", encoding="utf-8", newline="\n") as fh:
+        w = csv.DictWriter(fh, fieldnames=["mutant_id", "module", "line", "operator", "status", "killing_test", "description"])
+        w.writeheader()
+        w.writerow({"mutant_id": "m1", "module": "src/m.py", "line": "1", "operator": "eq", "status": "KILLED", "killing_test": g_ra, "description": ""})
+        w.writerow({"mutant_id": "m2", "module": "src/m.py", "line": "2", "operator": "eq", "status": "KILLED", "killing_test": beh_nodeid, "description": ""})
+    assert ms._build_stage_a_ranking(prior, "src/m.py", fallback_tests=("tests/block2/test_registry_completeness.py",)) == (beh_nodeid,)

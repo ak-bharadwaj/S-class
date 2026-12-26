@@ -263,12 +263,27 @@ def _find_undefined_in_file(path: pathlib.Path) -> list[tuple[int, str]]:
     return sorted(set(missing))
 
 
+ALLOWED_STAR_IMPORT_FACADES: Set[str] = {
+    "src/sclass/__init__.py",
+    "src/sclass/runtime.py",
+    "src/sclass/semantics.py",
+}
+
+
 def test_src_has_no_undefined_names() -> None:
     findings: list[str] = []
+    skipped_star: list[str] = []
     py_files = sorted(SRC_DIR.rglob("*.py"))
     assert len(py_files) >= 100
     for py_file in py_files:
         rel = py_file.relative_to(REPO_ROOT).as_posix()
+        tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=rel)
+        if any(isinstance(s, ast.ImportFrom) and any(a.name == "*" for a in s.names) for s in tree.body):
+            skipped_star.append(rel)
+            continue
         for lineno, name in _find_undefined_in_file(py_file):
             findings.append(f"{rel}:{lineno}: undefined name '{name}'")
+    assert set(skipped_star) == ALLOWED_STAR_IMPORT_FACADES, (
+        f"Unexpected star-import files skipped: {sorted(set(skipped_star) ^ ALLOWED_STAR_IMPORT_FACADES)}"
+    )
     assert findings == [], "Undefined names found in src/:\n" + "\n".join(findings)
