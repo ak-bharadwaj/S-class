@@ -36,6 +36,7 @@ on:
           - s5b_det_src
           - closure_followup
           - ref_gate_fast
+          - uncov_g2_fix
       only_shard:
         description: "Optional single matrix group/shard to re-run independently (blank = all)"
         required: false
@@ -61,6 +62,63 @@ permissions:
   contents: read
 
 jobs:
+  closure-g2-fix:
+    if: inputs.batch == 'uncov_g2_fix'
+    name: Closure G2-Fix Sweep (${{ matrix.label }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: g2_pe_tr
+            args: "--only-ids-file product/evidence/x3_closure_g2_pe_tr.txt --use-import-fallback --timeout 240 --workers 2"
+          - label: g2_ra0
+            args: "--only-ids-file product/evidence/x3_closure_g2_ra0.txt --use-import-fallback --timeout 240 --workers 2"
+          - label: g2_ra1
+            args: "--only-ids-file product/evidence/x3_closure_g2_ra1.txt --use-import-fallback --timeout 240 --workers 2"
+    env:
+      SCLASS_MASTER_PATH: docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install hash-locked deps
+        run: |
+          pip install --require-hashes -r requirements-linux.txt
+          pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+      - name: Install Bubblewrap and configure delegated cgroup v2 + AppArmor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+          sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
+          if [ -d /sys/fs/cgroup ]; then
+            sudo mkdir -p /sys/fs/cgroup/sclass
+            sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+            echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+            sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+          fi
+      - name: Run g2-fix sweep (${{ matrix.label }})
+        run: |
+          mkdir -p x3_out/g2_fix
+          set +e
+          python tools/mutation_sweep.py \
+            ${{ matrix.args }} \
+            --csv "x3_out/g2_fix/summary_${{ matrix.label }}.csv" \
+            --results-csv "x3_out/g2_fix/results_${{ matrix.label }}.csv" \
+            2>&1 | tee "x3_out/g2_fix/${{ matrix.label }}.log"
+          exit 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: x3-closure-g2fix-${{ matrix.label }}
+          path: x3_out/g2_fix/
+          if-no-files-found: error
+
   closure-ref-gate-fast:
     if: inputs.batch == 'ref_gate_fast'
     name: Closure Fast Ref-Gate Sweep (Py3.12)

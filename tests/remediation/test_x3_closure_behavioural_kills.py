@@ -1,6 +1,7 @@
 """Behavioural kill tests added in X3 Final Closure."""
 from __future__ import annotations
 
+from dataclasses import FrozenInstanceError
 import hashlib
 import os
 import pathlib
@@ -11,8 +12,19 @@ import pytest
 
 from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
 from sclass.guidance import zero_digest_guard as zdg
+from sclass.product import registry_adapters as ra
 from sclass.product.gate import GateState
 from sclass.product.gate_evaluator import _evaluate_f5_gate_impl
+from sclass.product.predicate_evaluator import evaluate_pd_f2_003_reference_evaluator_budget
+from sclass.product.traceability import (
+    LinkType,
+    NodeKind,
+    TraceLink,
+    TraceNode,
+    compute_chain_coverage,
+    detect_orphan_nodes,
+    evaluate_f6_traceability,
+)
 from sclass.reference_impl.gate import ReferenceExecutionGate
 from sclass_semantics_v6_0_1 import ActionType, AssessmentVerdict
 
@@ -217,3 +229,140 @@ def test_reference_gate_quiescence_and_worker_adapters_behavioural_kills(
 
     assert spy.execute_worker_with_gate(wrk, req, None, None, write_paths=["out.txt"]) == "forwarded"
     assert recorded[2][1]["allow_write"] is True
+
+
+def test_traceability_enums_frozen_and_default_modes_behavioural_kills() -> None:
+    """Kill traceability.py M0006/7/8/10/11, M0066, M0084, M0085, M0151, M0188."""
+    assert NodeKind.REQUIREMENT.value == "REQUIREMENT"
+    assert NodeKind.ACCEPTANCE_CRITERION.value == "ACCEPTANCE_CRITERION"
+    assert NodeKind.VERIFICATION_STEP.value == "VERIFICATION_STEP"
+    assert NodeKind.TEST.value == "TEST"
+    assert NodeKind.EVIDENCE.value == "EVIDENCE"
+    assert NodeKind.OBLIGATION.value == "OBLIGATION"
+
+    tl = TraceLink(link_type=LinkType.REQUIREMENT_TO_ACCEPTANCE, source="REQ-1", destination="AC-1")
+    with pytest.raises(FrozenInstanceError):
+        tl.source = "REQ-2"  # type: ignore[misc]
+
+    tn = TraceNode(node_id="REQ-1", kind=NodeKind.REQUIREMENT)
+    with pytest.raises(FrozenInstanceError):
+        tn.node_id = "REQ-2"  # type: ignore[misc]
+
+    # Default mode="realized" differs from "" on realized-only chain ending at TEST-1 (no EV/OBL).
+    links = (
+        TraceLink(LinkType.REQUIREMENT_TO_ACCEPTANCE, "REQ-1", "AC-1"),
+        TraceLink(LinkType.ACCEPTANCE_TO_VERIFICATION, "AC-1", "VS-1"),
+        TraceLink(LinkType.VERIFICATION_TO_TEST, "VS-1", "TEST-1"),
+    )
+    orphans_default = detect_orphan_nodes(["REQ-1", "AC-1", "VS-1", "TEST-1"], links)
+    assert orphans_default == {"TEST-1"}
+
+    ratio_default, covered_default, stale_default = compute_chain_coverage(
+        ["REQ-1"], ["OBL-1"], links, lambda _: True
+    )
+    assert ratio_default == 0.0
+    assert covered_default == set()
+    assert stale_default == set()
+
+    spec = {
+        "nodes": ["REQ-1", "AC-1", "VS-1", "TEST-1"],
+        "links": [
+            {"link_type": "REQUIREMENT_TO_ACCEPTANCE", "source": "REQ-1", "destination": "AC-1"},
+            {"link_type": "ACCEPTANCE_TO_VERIFICATION", "source": "AC-1", "destination": "VS-1"},
+            {"link_type": "VERIFICATION_TO_TEST", "source": "VS-1", "destination": "TEST-1"},
+        ],
+    }
+    out_default = evaluate_f6_traceability(spec, freshness_predicate=lambda _: True)
+    assert out_default.state is GateState.MISSING
+    assert out_default.must_id in ("PD-F6-001", "PD-F6-002", "PD-F6-004")
+
+
+def test_predicate_evaluator_flag_type_guards_behavioural_kills() -> None:
+    """Kill predicate_evaluator.py M1371, M1373, M1374, M1375."""
+    for flag_name in (
+        "budget_expired",
+        "complete_search",
+        "satisfying_assignment_found",
+        "valid_satisfying_assignment",
+        "complete_bounded_evaluation",
+    ):
+        ev = {
+            "base_result": "SAT",
+            flag_name: "not-a-bool",
+        }
+        out = evaluate_pd_f2_003_reference_evaluator_budget(ev, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+        assert out.state is GateState.MISSING
+        assert out.must_id == "PD-F2-003"
+        assert flag_name in out.detail
+
+
+def test_registry_adapters_discriminator_tables_behavioural_kills() -> None:
+    """Kill all 36 registry_adapters.py _F{1,4,5,6,7}_DISCRIMINATORS mutants behaviourally."""
+    expected_tables = [
+        (
+            ra._F1_DISCRIMINATORS,
+            {
+                "PD-F1-002": ("independent_verifier_id",),
+                "PD-F1-003": ("required_representation",),
+                "PD-F1-004": ("adapter_adequacy_verified",),
+                "PD-F1-005": ("confirmed_artifact", "structural_diff_procedure"),
+            },
+        ),
+        (
+            ra._F4_DISCRIMINATORS,
+            {
+                "PD-F4-001": ("lane_selection_mode",),
+                "PD-F4-002": ("floor_enforcement_checked",),
+                "PD-F4-003": ("f1_artifact_class", "f1_required_representation", "ddl_present"),
+                "PD-F4-004": ("depth", "budget_exhausted"),
+                "PD-F4-005": ("replayed_profile_revision", "recorded_lane"),
+            },
+        ),
+        (
+            ra._F5_DISCRIMINATORS,
+            {
+                "PD-F5-002": ("checks",),
+                "PD-F5-003": ("timeout_ms", "elapsed_ms", "budget_exhausted"),
+                "PD-F5-004": ("relevant_input_digests", "pinned_evaluator_version"),
+                "PD-F5-005": ("skill_added_checks", "kernel_execution_gate", "kernel_decision"),
+            },
+        ),
+        (
+            ra._F6_DISCRIMINATORS,
+            {
+                "PD-F6-001": ("typed_links_checked",),
+                "PD-F6-002": ("orphan_detection_checked",),
+                "PD-F6-003": ("link_stability_checked",),
+                "PD-F6-004": ("computed_coverage_checked",),
+                "PD-F6-005": ("freshness_checked",),
+                "PD-F6-006": ("coverage_mode_checked",),
+            },
+        ),
+        (
+            ra._F7_DISCRIMINATORS,
+            {
+                "PD-F7-001": ("claim_structure_checked",),
+                "PD-F7-002": ("behavioral_evidence_checked",),
+                "PD-F7-003": ("dependency_resolution_checked",),
+                "PD-F7-004": ("pre_delta_symbol_checked",),
+                "PD-F7-005": ("claim_type_registry_checked",),
+            },
+        ),
+    ]
+    for actual, expected in expected_tables:
+        assert actual == expected
+        all_mids = list(expected.keys())
+        for mid in all_mids:
+            # Verify each foreign discriminator key is rejected behaviourally by _reject_sibling_keys.
+            own = set(expected[mid])
+            for other_mid, keys in expected.items():
+                if other_mid == mid:
+                    continue
+                for key in keys:
+                    if key in own:
+                        continue
+                    out = ra._reject_sibling_keys(mid, {key: True}, actual)
+                    assert out is not None
+                    assert out.state is GateState.MISSING
+                    assert out.must_id == mid
+                    assert key in out.detail
