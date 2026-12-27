@@ -1,15 +1,15 @@
 {
   "_header": {
-    "as_of": "2026-11-26",
+    "as_of": "2026-12-27",
     "category": "security/supply-chain",
     "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
     "reasons": [
-      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-      "EXTENSION_CATEGORY_PENDING_ITEM_H"
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD"
     ],
-    "t2_verdict": "VERIFIED",
-    "t3_transcript_sha256": "91b5f3b1503eb319f7dadcdcb4968ca091b3021e089fc9884171af94c022a46c",
-    "t3_verdict": "VERIFIED",
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
     "t4_verdict": "UNRUN",
     "tool_id": "bandit"
   },
@@ -17,76 +17,55 @@
   "consumed_api": "UNVERIFIED",
   "dependency_summary": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/locks/bandit.txt",
+      "sha256": "1eaf778acdb42c78660113f5c896c314fa9085bcd880f7a94d70a7421642f255"
     },
     "status": "VERIFIED",
     "value": {
-      "lock_hashes": {
-        "bandit==1.9.4": "f89ffa663767f5a0585ea075f01020207e966a9c0f2b9ef56a57c7963a3f6f8e"
-      },
+      "lock_file": "product/qualification/locks/bandit.txt",
+      "lock_sha256": "1eaf778acdb42c78660113f5c896c314fa9085bcd880f7a94d70a7421642f255",
       "version": "1.9.4"
     }
   },
-  "fallback": {
-    "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
-    },
-    "status": "VERIFIED",
-    "value": "none: P9-HARDENING = MISSING / BLOCKED"
-  },
+  "fallback": "UNVERIFIED",
   "immutable_ref": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/bandit/facts.json",
+      "sha256": "0edcb6dd4f5b72bfa2ffbe2d79142e0dde3ff7792cca28c952ca4657a015fb21"
     },
     "status": "VERIFIED",
-    "value": "1.9.4@92ae8b82fb422a639f0ed8d99e96cea769594e08"
+    "value": "1.9.4"
   },
   "install_digest": {
     "evidence_ref": {
-      "file_path": "product/qualification/transcripts/bandit_install_transcript.txt",
-      "sha256": "91b5f3b1503eb319f7dadcdcb4968ca091b3021e089fc9884171af94c022a46c"
+      "file_path": "product/qualification/locks/bandit.txt",
+      "sha256": "1eaf778acdb42c78660113f5c896c314fa9085bcd880f7a94d70a7421642f255"
     },
     "status": "VERIFIED",
-    "value": "e993d65efe4c67256a2ce0dd07cce05902879eafabb5cde56858e106042cc197"
+    "value": "1eaf778acdb42c78660113f5c896c314fa9085bcd880f7a94d70a7421642f255"
   },
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/bandit/facts.json",
+      "sha256": "0edcb6dd4f5b72bfa2ffbe2d79142e0dde3ff7792cca28c952ca4657a015fb21"
     },
     "status": "VERIFIED",
-    "value": {
-      "class": "PERMISSIVE",
-      "obligations": [
-        "Apache-2.0 licence attribution and notice obligations"
-      ],
-      "spdx": "Apache-2.0"
-    }
+    "value": "Apache-2.0"
   },
-  "os_runtime_assumptions": {
-    "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
-    },
-    "status": "VERIFIED",
-    "value": "Linux / Python 3.13"
-  },
+  "os_runtime_assumptions": "UNVERIFIED",
   "qualification_status": "UNVERIFIED",
-  "record_digest": "3e95b75dd4090d21ac10b4203d8a982fcd6933de4c51da0669bf64f8126bee1b",
+  "record_digest": "a241fd90174b79b7c1a87780cd4009132ed566405da6800f1cbc9b80c41f5398",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
   "test_ci_evidence": "UNVERIFIED",
   "upstream_repository": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/bandit/facts.json",
+      "sha256": "0edcb6dd4f5b72bfa2ffbe2d79142e0dde3ff7792cca28c952ca4657a015fb21"
     },
     "status": "VERIFIED",
-    "value": "PyCQA/bandit"
+    "value": "https://github.com/PyCQA/bandit"
   }
 }

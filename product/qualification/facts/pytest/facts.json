@@ -1,0 +1,16 @@
+{
+  "artifact_sha256s": {
+    "pytest-9.2.0-py3-none-any.whl": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+    "pytest-9.2.0.tar.gz": "97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b"
+  },
+  "captured_at_utc": "2026-12-27T15:49:45Z",
+  "engine": "pytest",
+  "first_release_date": "2010-11-25T21:00:27.474482Z",
+  "latest_release_date": "2026-10-27T21:30:20.728655Z",
+  "license": "MIT",
+  "requires_python": ">=3.10",
+  "reviewer_reference": "UNVERIFIED",
+  "source_raw_sha256": "57f548cb785c5d41f5292b34e956c60c7a44cfa06ab1fd17e6969b6208a3cb60",
+  "source_url": "https://pypi.org/pypi/pytest/json",
+  "version": "9.2.0"
+}

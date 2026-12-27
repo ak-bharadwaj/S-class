@@ -1,0 +1,7 @@
+# Binary release checksum manifest for ripgrep 16.0.0 (captured 2026-12-27T15:49:45Z)
+# License: Unlicense | Category: repository-intelligence
+# Note: binary release assets only (not pip-installable).
+ripgrep-16.0.0-x86_64-unknown-linux-gnu.tar.gz  sha256:165451eaf35f977c0bd6cff1fb93e4fcce0ebd87e90a4b5e976507baf50f4a03
+ripgrep-16.0.0-x86_64-unknown-linux-gnu.tar.gz.sha256  sha256:a6610e6c2ef421ae4838d97dece0a275683abe0ce8b43865500e68ffcc9005c1
+ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz  sha256:54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0
+ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz.sha256  sha256:778449b5b0ac1eb31f6cc7748eed2e4203cf3050e1df36dbbd0190db6c769513

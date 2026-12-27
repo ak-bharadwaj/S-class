@@ -1,16 +1,16 @@
 {
   "_header": {
-    "as_of": "2026-11-26",
+    "as_of": "2026-12-27",
     "category": "security/supply-chain",
     "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
     "reasons": [
-      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN",
-      "EXTENSION_CATEGORY_PENDING_ITEM_H",
-      "PYPI_SPDX_UNVERIFIED_RESOLVED_VIA_GH_LICENSE"
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD",
+      "SPDX_UNVERIFIED_CLASSIFIER_ONLY"
     ],
-    "t2_verdict": "VERIFIED",
-    "t3_transcript_sha256": "6aa74db3b698b1e54825cbeeb1ac8eaf28effb507b1c5e39daed6ffc1ac17ca7",
-    "t3_verdict": "VERIFIED",
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
     "t4_verdict": "UNRUN",
     "tool_id": "pip-audit"
   },
@@ -18,76 +18,55 @@
   "consumed_api": "UNVERIFIED",
   "dependency_summary": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/locks/pip-audit.txt",
+      "sha256": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b"
     },
     "status": "VERIFIED",
     "value": {
-      "lock_hashes": {
-        "pip-audit==2.10.1": "99ef3f600a317c1945f1e89e227ef26e1c2d618429b8bd3fa6f4f7c440c4611a"
-      },
+      "lock_file": "product/qualification/locks/pip-audit.txt",
+      "lock_sha256": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b",
       "version": "2.10.1"
     }
   },
-  "fallback": {
-    "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
-    },
-    "status": "VERIFIED",
-    "value": "none"
-  },
+  "fallback": "UNVERIFIED",
   "immutable_ref": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/pip-audit/facts.json",
+      "sha256": "df4baf32e2d19c5c1c2f3fffcc12912fb493920e0f893068eba4223f3daed659"
     },
     "status": "VERIFIED",
-    "value": "v2.10.1@8894eb8cee033531a1fbd9f2fb160892531c14e3"
+    "value": "2.10.1"
   },
   "install_digest": {
     "evidence_ref": {
-      "file_path": "product/qualification/transcripts/pip-audit_install_transcript.txt",
-      "sha256": "6aa74db3b698b1e54825cbeeb1ac8eaf28effb507b1c5e39daed6ffc1ac17ca7"
+      "file_path": "product/qualification/locks/pip-audit.txt",
+      "sha256": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b"
     },
     "status": "VERIFIED",
-    "value": "8face98116fc2bad68bfdd87761ea8a2b32b85bcad2431892842233a0c2cb3ea"
+    "value": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b"
   },
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/pip-audit/facts.json",
+      "sha256": "df4baf32e2d19c5c1c2f3fffcc12912fb493920e0f893068eba4223f3daed659"
     },
     "status": "VERIFIED",
-    "value": {
-      "class": "PERMISSIVE",
-      "obligations": [
-        "Apache-2.0 licence attribution and notice obligations"
-      ],
-      "spdx": "Apache-2.0"
-    }
+    "value": "CLASSIFIER_ONLY:License :: OSI Approved :: Apache Software License"
   },
-  "os_runtime_assumptions": {
-    "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
-    },
-    "status": "VERIFIED",
-    "value": "Linux / Python 3.13"
-  },
+  "os_runtime_assumptions": "UNVERIFIED",
   "qualification_status": "UNVERIFIED",
-  "record_digest": "41d091b0e30751eed77fce7fa490c6286f3927b4ad2ec818565a3a5c9794989d",
+  "record_digest": "0be19f7040f4d389137881e58b2e022bd0cd32f2de3591c9b4b455d5ce240e9d",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
   "test_ci_evidence": "UNVERIFIED",
   "upstream_repository": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/pip-audit/facts.json",
+      "sha256": "df4baf32e2d19c5c1c2f3fffcc12912fb493920e0f893068eba4223f3daed659"
     },
     "status": "VERIFIED",
-    "value": "pypa/pip-audit"
+    "value": "https://github.com/pypa/pip-audit"
   }
 }

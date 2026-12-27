@@ -1,0 +1,72 @@
+{
+  "_header": {
+    "as_of": "2026-12-27",
+    "category": "L1_CLAIM_ONLY",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
+    "reasons": [
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD",
+      "L1_CLAIM_ONLY_NEVER_GATE_EVIDENCE"
+    ],
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "ruff"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/ruff.txt",
+      "sha256": "edad4feace3f1a0addd89c94d90cc7b9b849aede13317894dbbe7bb558263a63"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_file": "product/qualification/locks/ruff.txt",
+      "lock_sha256": "edad4feace3f1a0addd89c94d90cc7b9b849aede13317894dbbe7bb558263a63",
+      "version": "0.17.8"
+    }
+  },
+  "fallback": "UNVERIFIED",
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/ruff/facts.json",
+      "sha256": "5c5aaea2b1d8a5f1e007fb034f0482ef2b31832c333ba46fdb1eae87edfaa4bd"
+    },
+    "status": "VERIFIED",
+    "value": "0.17.8"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/ruff.txt",
+      "sha256": "edad4feace3f1a0addd89c94d90cc7b9b849aede13317894dbbe7bb558263a63"
+    },
+    "status": "VERIFIED",
+    "value": "edad4feace3f1a0addd89c94d90cc7b9b849aede13317894dbbe7bb558263a63"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/ruff/facts.json",
+      "sha256": "5c5aaea2b1d8a5f1e007fb034f0482ef2b31832c333ba46fdb1eae87edfaa4bd"
+    },
+    "status": "VERIFIED",
+    "value": "MIT"
+  },
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "6737cc82f54979705ccb7658e66580638d0cb0f211600579a5c5e306737ded55",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/ruff/facts.json",
+      "sha256": "5c5aaea2b1d8a5f1e007fb034f0482ef2b31832c333ba46fdb1eae87edfaa4bd"
+    },
+    "status": "VERIFIED",
+    "value": "https://github.com/astral-sh/ruff"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "artifact_sha256s": {
+    "bandit-1.9.4-py3-none-any.whl": "f89ffa663767f5a0585ea075f01020207e966a9c0f2b9ef56a57c7963a3f6f8e",
+    "bandit-1.9.4.tar.gz": "b589e5de2afe70bd4d53fa0c1da6199f4085af666fde00e8a034f152a52cd628"
+  },
+  "captured_at_utc": "2026-12-27T15:49:45Z",
+  "engine": "bandit",
+  "first_release_date": "2015-03-23T21:00:16.822089Z",
+  "latest_release_date": "2026-02-25T06:44:15.503849Z",
+  "license": "Apache-2.0",
+  "requires_python": ">=3.10",
+  "reviewer_reference": "UNVERIFIED",
+  "source_raw_sha256": "f1f726a4f44baeec9405de3a4f542d17788ac0ad28fe86e6298af95fabbd9121",
+  "source_url": "https://pypi.org/pypi/bandit/json",
+  "version": "1.9.4"
+}

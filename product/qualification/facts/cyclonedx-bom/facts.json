@@ -1,0 +1,16 @@
+{
+  "artifact_sha256s": {
+    "cyclonedx_bom-9.0.2-py3-none-any.whl": "80db0bba11a2dcfdabd7383e374ad3b0aab9d359bb107ff12dd0e8da85bd2398",
+    "cyclonedx_bom-9.0.2.tar.gz": "0a5ef63f9e22fd68058fa775666cfd5c77b5764911e56f2094f6d0ffad81973d"
+  },
+  "captured_at_utc": "2026-12-27T15:49:45Z",
+  "engine": "cyclonedx-bom",
+  "first_release_date": "2018-11-17T05:53:43.895510Z",
+  "latest_release_date": "2026-12-01T11:49:56.158779Z",
+  "license": "Apache-2.0",
+  "requires_python": "<4,>=3.9",
+  "reviewer_reference": "UNVERIFIED",
+  "source_raw_sha256": "1d481023755546837c82f02800b87f4ae6122c8fbec8d34407ab89735766bc92",
+  "source_url": "https://pypi.org/pypi/cyclonedx-bom/json",
+  "version": "9.0.2"
+}

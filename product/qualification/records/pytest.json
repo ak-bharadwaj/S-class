@@ -1,14 +1,15 @@
 {
   "_header": {
-    "as_of": "2026-11-26",
+    "as_of": "2026-12-27",
     "category": "contract testers",
     "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
     "reasons": [
-      "NO_F10_PROTOCOL_V1_CONFORMANCE_RUN"
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD"
     ],
-    "t2_verdict": "VERIFIED",
-    "t3_transcript_sha256": "4a9e51fb44de2ba864297d9eca390f414298fdf8f65dc5a9a7076f0e36f20905",
-    "t3_verdict": "VERIFIED",
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
     "t4_verdict": "UNRUN",
     "tool_id": "pytest"
   },
@@ -16,76 +17,55 @@
   "consumed_api": "UNVERIFIED",
   "dependency_summary": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/locks/pytest.txt",
+      "sha256": "e0bdc020b145a9afc1dcab7b048cc5b6fd90274c00512a16bcce95b69db8ba02"
     },
     "status": "VERIFIED",
     "value": {
-      "lock_hashes": {
-        "pytest==9.2.0": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588"
-      },
+      "lock_file": "product/qualification/locks/pytest.txt",
+      "lock_sha256": "e0bdc020b145a9afc1dcab7b048cc5b6fd90274c00512a16bcce95b69db8ba02",
       "version": "9.2.0"
     }
   },
-  "fallback": {
-    "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
-    },
-    "status": "VERIFIED",
-    "value": "stdlib unittest runner adapter"
-  },
+  "fallback": "UNVERIFIED",
   "immutable_ref": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/pytest/facts.json",
+      "sha256": "833f6e0e0295a17e7eb2b4e19e32f5613803867971ada0994a4fd343a268b194"
     },
     "status": "VERIFIED",
-    "value": "9.2.0@ae1d0ff57b8bd4252da9ade7353523ac0ac73281"
+    "value": "9.2.0"
   },
   "install_digest": {
     "evidence_ref": {
-      "file_path": "product/qualification/transcripts/pytest_install_transcript.txt",
-      "sha256": "4a9e51fb44de2ba864297d9eca390f414298fdf8f65dc5a9a7076f0e36f20905"
+      "file_path": "product/qualification/locks/pytest.txt",
+      "sha256": "e0bdc020b145a9afc1dcab7b048cc5b6fd90274c00512a16bcce95b69db8ba02"
     },
     "status": "VERIFIED",
-    "value": "395a0b79dc81135a52caa59a4977059f581a5774c97ba202719c132a425a6f2c"
+    "value": "e0bdc020b145a9afc1dcab7b048cc5b6fd90274c00512a16bcce95b69db8ba02"
   },
   "known_failure_modes": "UNVERIFIED",
   "license_obligations": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/pytest/facts.json",
+      "sha256": "833f6e0e0295a17e7eb2b4e19e32f5613803867971ada0994a4fd343a268b194"
     },
     "status": "VERIFIED",
-    "value": {
-      "class": "PERMISSIVE",
-      "obligations": [
-        "MIT licence attribution and notice obligations"
-      ],
-      "spdx": "MIT"
-    }
+    "value": "MIT"
   },
-  "os_runtime_assumptions": {
-    "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
-    },
-    "status": "VERIFIED",
-    "value": "Linux / Python 3.13"
-  },
+  "os_runtime_assumptions": "UNVERIFIED",
   "qualification_status": "UNVERIFIED",
-  "record_digest": "df5af1bafddbda54d49b95e8840991b1e1981bb9ebd7453abd5ec3a3759448da",
+  "record_digest": "e563a1ca76bdb16b72058db088a3ca072e3da6b5355a236c88e223fbfc4ba74c",
   "replacement_candidate": "UNVERIFIED",
   "reviewer_reference": "UNVERIFIED",
   "security_review": "UNVERIFIED",
   "test_ci_evidence": "UNVERIFIED",
   "upstream_repository": {
     "evidence_ref": {
-      "file_path": "product/qualification/evidence/live_facts_capture.json",
-      "sha256": "3919a302e67583edf3e8a0b392ade8dbafbb542e359c5db8c356006e9270ba3d"
+      "file_path": "product/qualification/facts/pytest/facts.json",
+      "sha256": "833f6e0e0295a17e7eb2b4e19e32f5613803867971ada0994a4fd343a268b194"
     },
     "status": "VERIFIED",
-    "value": "pytest-dev/pytest"
+    "value": "https://github.com/pytest-dev/pytest"
   }
 }

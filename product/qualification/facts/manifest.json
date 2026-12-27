@@ -1,0 +1,205 @@
+{
+  "captured_at_utc": "2026-12-27T15:49:45Z",
+  "engines": [
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "schema validators",
+      "engine": "jsonschema",
+      "first_release_date": "2012-01-02T03:52:12.562044Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-01-07T13:41:07.246891Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "MIT",
+      "lock_file": "product/qualification/locks/jsonschema.txt",
+      "lock_sha256": "95ee6fe56b11aea78d0dbf8b0f19a9c14d8ecb600d0ef74701a91db69cc42e1a",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "jsonschema",
+      "raw_files": {
+        "facts.json": "23843a0ea1d2555bac7a7a79c58894eb1c43f45113d2f5f5aa4a52b038135954"
+      },
+      "repo": "python-jsonschema/jsonschema",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "4.26.0"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "contract testers",
+      "engine": "pytest",
+      "first_release_date": "2010-11-25T21:00:27.474482Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-10-27T21:30:20.728655Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "MIT",
+      "lock_file": "product/qualification/locks/pytest.txt",
+      "lock_sha256": "e0bdc020b145a9afc1dcab7b048cc5b6fd90274c00512a16bcce95b69db8ba02",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "pytest",
+      "raw_files": {
+        "facts.json": "833f6e0e0295a17e7eb2b4e19e32f5613803867971ada0994a4fd343a268b194"
+      },
+      "repo": "pytest-dev/pytest",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "9.2.0"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "contract testers",
+      "engine": "coverage.py",
+      "first_release_date": "2009-05-16T21:03:17.044537Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-12-27T02:52:54.673434Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "Apache-2.0",
+      "lock_file": "product/qualification/locks/coverage.py.txt",
+      "lock_sha256": "8e3907fde61afdc1e4abe3c1a553075486a29b49fdeb791dd664e660a339d0ab",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "coverage",
+      "raw_files": {
+        "facts.json": "6029a9365d54f5d444b958d538ab1e8fa2555629056904dc751b53ee74276785"
+      },
+      "repo": "coveragepy/coveragepy",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "7.18.1"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "type checkers",
+      "engine": "mypy",
+      "first_release_date": "2009-09-09T17:34:48.968869Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-12-16T15:54:11.501729Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "MIT",
+      "lock_file": "product/qualification/locks/mypy.txt",
+      "lock_sha256": "1249d34e0a0b27876e6900a877071e36fded3b2c802b804f3e6d498096ae298b",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "mypy",
+      "raw_files": {
+        "facts.json": "6db530836a1dfdab20ba314d51c4f0c652b9644920f7a1b8e936e57e86ae2581"
+      },
+      "repo": "python/mypy",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "2.5.0"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "security/supply-chain",
+      "engine": "bandit",
+      "first_release_date": "2015-03-23T21:00:16.822089Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-02-25T06:44:15.503849Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "Apache-2.0",
+      "lock_file": "product/qualification/locks/bandit.txt",
+      "lock_sha256": "1eaf778acdb42c78660113f5c896c314fa9085bcd880f7a94d70a7421642f255",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "bandit",
+      "raw_files": {
+        "facts.json": "0edcb6dd4f5b72bfa2ffbe2d79142e0dde3ff7792cca28c952ca4657a015fb21"
+      },
+      "repo": "PyCQA/bandit",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "1.9.4"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "security/supply-chain",
+      "engine": "pip-audit",
+      "first_release_date": "2021-09-16T13:26:48.065042Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-06-10T22:17:01.744735Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "CLASSIFIER_ONLY:License :: OSI Approved :: Apache Software License",
+      "lock_file": "product/qualification/locks/pip-audit.txt",
+      "lock_sha256": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "pip-audit",
+      "raw_files": {
+        "facts.json": "df4baf32e2d19c5c1c2f3fffcc12912fb493920e0f893068eba4223f3daed659"
+      },
+      "repo": "pypa/pip-audit",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "2.10.1"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "security/supply-chain",
+      "engine": "cyclonedx-bom",
+      "first_release_date": "2018-11-17T05:53:43.895510Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-12-01T11:49:56.158779Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "Apache-2.0",
+      "lock_file": "product/qualification/locks/cyclonedx-bom.txt",
+      "lock_sha256": "9f57dc92d83d189c947f6346c4c35dedcc449487028540f049bf691ecdd7247e",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "cyclonedx-bom",
+      "raw_files": {
+        "facts.json": "35d9f20f2cc7007811fabf195839341b1a1ac5938f3fd25205276ce95a484dfc"
+      },
+      "repo": "CycloneDX/cyclonedx-python",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "9.0.2"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "L1_CLAIM_ONLY",
+      "engine": "ruff",
+      "first_release_date": "2022-08-27T22:26:24.473977Z",
+      "kind": "pypi",
+      "latest_release_date": "2026-12-17T17:07:24.408218Z",
+      "level": "L1/CLAIM-ONLY",
+      "license": "MIT",
+      "lock_file": "product/qualification/locks/ruff.txt",
+      "lock_sha256": "edad4feace3f1a0addd89c94d90cc7b9b849aede13317894dbbe7bb558263a63",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": "ruff",
+      "raw_files": {
+        "facts.json": "5c5aaea2b1d8a5f1e007fb034f0482ef2b31832c333ba46fdb1eae87edfaa4bd"
+      },
+      "repo": "astral-sh/ruff",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "0.17.8"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "repository-intelligence",
+      "engine": "ripgrep",
+      "first_release_date": "2016-03-11T02:02:33Z",
+      "kind": "gh_binary",
+      "latest_release_date": "2026-11-22T22:59:48Z",
+      "level": "L1/UNQUALIFIED-CANDIDATE",
+      "license": "Unlicense",
+      "lock_file": "product/qualification/locks/ripgrep.txt",
+      "lock_sha256": "e36420d0c38da609418fec891374d4d4fe6017a57381f9e155896e466f07db82",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": null,
+      "raw_files": {
+        "facts.json": "f4510a3768d19fa1c722db67945a5ff2180436df41b80e176ffd8e3f6ff1fc1b"
+      },
+      "repo": "BurntSushi/ripgrep",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "16.0.0"
+    },
+    {
+      "captured_at_utc": "2026-12-27T15:49:45Z",
+      "category": "security/supply-chain",
+      "engine": "gitleaks",
+      "first_release_date": "2018-01-27T18:19:31Z",
+      "kind": "gh_binary",
+      "latest_release_date": "2026-03-21T02:17:58Z",
+      "level": "L1/OPTIONAL-UNVERIFIED",
+      "license": "MIT",
+      "lock_file": "product/qualification/locks/gitleaks.txt",
+      "lock_sha256": "0ced13db60c0c481786897e4a4fe10b8a24dfe9ea6aa571a3e3915c518200cb9",
+      "obligations_note": "UNVERIFIED (pending Ak review / TD-26)",
+      "pypi_package": null,
+      "raw_files": {
+        "facts.json": "317a854233a9575ec85957aa1927e06ea443a5c380e93e784ea83cebb61ba2ad"
+      },
+      "repo": "gitleaks/gitleaks",
+      "reviewer_reference": "UNVERIFIED",
+      "version": "v8.30.1"
+    }
+  ]
+}
