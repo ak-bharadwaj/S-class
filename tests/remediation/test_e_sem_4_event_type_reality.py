@@ -763,9 +763,7 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
             lambda s: "ass-1" in s.assessments,
         )
 
-        # 31. OBLIGATION_SATISFIED — NEW STOP-DEFECT in frozen state-machines.v6.0.1.json:
-        # OBLIGATION_CREATED sets ObligationStatus->PENDING, zero events target IN_PROGRESS,
-        # and ObligationStatus allows ->SATISFIED only from IN_PROGRESS.
+        # 31. OBLIGATION_SATISFIED (E-SEM-7: reducer walks legal PENDING->READY->IN_PROGRESS->SATISFIED chain)
         os_cmd_u = R.Command(
             command_id="c-os", workspace_id=ws, actor=R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None),
             event_type=R.EventType.OBLIGATION_SATISFIED, aggregate_id="obl-1",
@@ -774,23 +772,12 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
             actor_signature=None,
         )
         os_cmd = replace(os_cmd_u, actor_signature=R.SignatureBlock("ed25519", "verifier-1", "root", "c1", v_priv.sign(R.command_signature_message(os_cmd_u))))
-        try:
-            record(
-                R.EventType.OBLIGATION_SATISFIED,
-                "cp.satisfy_obligation(VERIFIER)",
-                cp.satisfy_obligation(os_cmd),
-                lambda s: s.obligations._obligations["obl-1"].status is S.ObligationStatus.SATISFIED,
-            )
-        except ValueError as os_exc:
-            if "illegal ObligationStatus transition PENDING->SATISFIED" not in str(os_exc):
-                raise
-            # Verify canonical state was not mutated by the rejected transition and replay matches.
-            assert _state_digest(store._load_canonical_state(ws)) == _state_digest(_replay_store(store, ws))
-            results[R.EventType.OBLIGATION_SATISFIED.name] = (
-                "cp.satisfy_obligation(VERIFIER)",
-                f"STOP_DEFECT(state-machines.v6.0.1.json has zero events reaching IN_PROGRESS: {os_exc})",
-                True,
-            )
+        record(
+            R.EventType.OBLIGATION_SATISFIED,
+            "cp.satisfy_obligation(VERIFIER)",
+            cp.satisfy_obligation(os_cmd),
+            lambda s: s.obligations._obligations["obl-1"].status is S.ObligationStatus.SATISFIED,
+        )
 
         # Note: n-1 is now COMPLETED (terminal) because VERIFICATION_COMPLETED succeeded post E-SEM-5!
         # Also verify BUDGET_SETTLED cleanly handles an already-CONSUMED lease (from EXECUTION_COMPLETED).
@@ -1001,9 +988,12 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
         eq_n = sum(1 for _, _, eq in results.values() if eq)
         print(f"TOTAL_ACCOUNTED: {len(results)}/{len(all_names)} APPLIED={applied_n} STOP={stop_n} replay_equal={eq_n}")
         assert not missing, f"Unaccounted EventTypes: {missing}"
+        assert applied_n == len(all_names), f"Expected all {len(all_names)} APPLIED, got {applied_n}"
+        assert stop_n == 0, f"Expected STOP=0, got {stop_n}"
+        assert eq_n == len(all_names), f"Expected replay_equal={len(all_names)}, got {eq_n}"
         unexpected = [
             (k, v) for k, v in results.items()
-            if (v[1] != "APPLIED" and k != R.EventType.OBLIGATION_SATISFIED.name) or not v[2]
+            if v[1] != "APPLIED" or not v[2]
         ]
         assert not unexpected, unexpected
     finally:

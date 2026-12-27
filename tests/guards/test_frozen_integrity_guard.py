@@ -28,7 +28,8 @@ E_SEM_2_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f
 E_SEM_3_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
 E_SEM_4_SEMANTICS_HASH = "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
 E_SEM_5_SEMANTICS_HASH = "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8"
-ACCEPTED_ERRATA_SEMANTICS_HASH = "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657"
+E_SEM_6_SEMANTICS_HASH = "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657"
+ACCEPTED_ERRATA_SEMANTICS_HASH = "aeb0b29df7bcc57420b75d6573d11ded48219db9daa9f5224b99af2a3a966dfd"
 
 PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
 E_SM_1_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
@@ -670,6 +671,69 @@ E_RUN_5_REPLACEMENTS = (
 )
 
 
+E_SEM_7_REPLACEMENTS = (
+    (
+        '        if r.principal_id not in principal_directory or principal_directory[r.principal_id] != r.principal_role:\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n',
+        '        if principal_directory.get(r.principal_id) != r.principal_role:\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n',
+    ),
+    (
+        '\n'
+        'def _is_str_to_str_map(v: Any) -> bool:\n'
+        '    return (\n'
+        '        isinstance(v, FrozenMap)\n'
+        '        and all(isinstance(k, str) and bool(k.strip()) and isinstance(val, str) and bool(val.strip()) for k, val in v.items())\n'
+        '    )\n',
+        '',
+    ),
+    (
+        '    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map), "principal_directory": PayloadFieldSpec(_is_str_to_str_map), "principal_authority_ids": PayloadFieldSpec(_is_str_to_str_map)},\n',
+        '    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map)},\n',
+    ),
+    (
+        '            if "principal_directory" in payload:\n'
+        '                pd_map=payload["principal_directory"]\n'
+        '                if not _is_str_to_str_map(pd_map):\n'
+        '                    raise ValueError("invalid principal_directory map in PolicyActivated")\n'
+        '                facts["principal_directory"]=pd_map\n'
+        '            if "principal_authority_ids" in payload:\n'
+        '                pa_map=payload["principal_authority_ids"]\n'
+        '                if not _is_str_to_str_map(pa_map):\n'
+        '                    raise ValueError("invalid principal_authority_ids map in PolicyActivated")\n'
+        '                facts["principal_authority_ids"]=pa_map\n',
+        '',
+    ),
+    (
+        '            if old is not None and not _machine_transition(machine, old, target):\n'
+        '                if (\n'
+        '                    event.event_type is EventType.OBLIGATION_SATISFIED\n'
+        '                    and machine == "ObligationStatus"\n'
+        '                    and target == ObligationStatus.SATISFIED.value\n'
+        '                    and old in (ObligationStatus.PENDING.value, ObligationStatus.READY.value)\n'
+        '                ):\n'
+        '                    cur = old\n'
+        '                    path = (\n'
+        '                        (ObligationStatus.READY.value, ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)\n'
+        '                        if old == ObligationStatus.PENDING.value\n'
+        '                        else (ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)\n'
+        '                    )\n'
+        '                    for nxt in path:\n'
+        '                        if not _machine_transition(machine, cur, nxt):\n'
+        '                            raise ValueError(f"illegal {machine} transition {cur}->{nxt} for {aggregate}")\n'
+        '                        cur = nxt\n'
+        '                else:\n'
+        '                    raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")\n',
+        '            if old is not None and not _machine_transition(machine, old, target):\n'
+        '                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")\n',
+    ),
+    (
+        '    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts) and waiver.approver not in principal_directory:\n'
+        '        return False\n',
+        '',
+    ),
+)
+
 E_SEM_6_REPLACEMENTS = (
     (
         'def _is_verifier_profiles_map(v: Any) -> bool:\n'
@@ -785,9 +849,20 @@ def test_semantics_file_errata_integrity():
         f"Actual:                {actual_hash}"
     )
 
-    # 2. Stripping E-SEM-6 reproduces E-SEM-5; E-SEM-5 -> E-SEM-4 -> E-SEM-3 -> E-SEM-2 -> E-SEM-1 -> package hash
+    # 2. Stripping E-SEM-7 reproduces E-SEM-6; E-SEM-6 -> E-SEM-5 -> E-SEM-4 -> E-SEM-3 -> E-SEM-2 -> E-SEM-1 -> package hash
     raw = sem_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    without_sem6 = raw
+    without_sem7 = raw
+    for new_h, old_h in E_SEM_7_REPLACEMENTS:
+        assert new_h in without_sem7, f"Authorized E-SEM-7 hunk missing: {new_h.strip()[:80]}"
+        without_sem7 = without_sem7.replace(new_h, old_h, 1)
+    without_sem7_hash = hashlib.sha256(without_sem7.encode("utf-8")).hexdigest()
+    assert without_sem7_hash == E_SEM_6_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-7.\n"
+        f"Expected E-SEM-6 hash: {E_SEM_6_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem7_hash}"
+    )
+
+    without_sem6 = without_sem7
     for new_h, old_h in E_SEM_6_REPLACEMENTS:
         assert new_h in without_sem6, f"Authorized E-SEM-6 hunk missing: {new_h.strip()[:80]}"
         without_sem6 = without_sem6.replace(new_h, old_h, 1)

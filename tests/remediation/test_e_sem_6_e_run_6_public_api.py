@@ -451,12 +451,12 @@ def test_r3_public_api_only_full_loop_success_and_failure(tmp_path: pathlib.Path
             ass_sv = S.SignatureVerificationRecord("ass-1", S.assessment_signed_payload_digest(ass), S.signature_block_digest(ass.signature), "assessor-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
             assert cp.record_assessment(_sign_cmd(a_priv, "assessor-1", R.ActorKind.VERIFIER, ws, "c-r3-ass", R.EventType.ASSESSMENT_CREATED, "ass-1", cp.store.head(ws).hash, {"assessment": ass, "assessment_id": "ass-1", "signature_verification": ass_sv})).disposition is R.RuntimeDisposition.APPLIED
 
-            with pytest.raises(ValueError, match=r"illegal ObligationStatus transition PENDING->SATISFIED") as os_stop:
-                cp.satisfy_obligation(_sign_cmd(v_priv, "verifier-1", R.ActorKind.VERIFIER, ws, "c-r3-os", R.EventType.OBLIGATION_SATISFIED, "obl-1", cp.store.head(ws).hash, {"obligation_id": "obl-1", "evidence_id": "ev-1", "assessment_id": "ass-1"}))
-            print(f"R3_OBLIGATION_SATISFIED_STOP: {os_stop.value}")
+            assert cp.satisfy_obligation(_sign_cmd(v_priv, "verifier-1", R.ActorKind.VERIFIER, ws, "c-r3-os", R.EventType.OBLIGATION_SATISFIED, "obl-1", cp.store.head(ws).hash, {"obligation_id": "obl-1", "evidence_id": "ev-1", "assessment_id": "ass-1"})).disposition is R.RuntimeDisposition.APPLIED
             st_done = store._load_canonical_state(ws)
             assert "ev-1" in st_done.evidence and "ass-1" in st_done.assessments
-            assert st_done.obligations._obligations["obl-1"].status is S.ObligationStatus.PENDING
+            assert st_done.obligations._obligations["obl-1"].status is S.ObligationStatus.SATISFIED
+            assert st_done.obligations._obligations["obl-1"].satisfied_by == "ev-1"
+            assert st_done.reducer_facts["ObligationStatus"]["obl-1"] == "SATISFIED"
             assert _state_digest(st_done) == _state_digest(_replay(store, ws))
         else:
             assert out.gate_result is S.GateResult.BOUNDARY_VIOLATION

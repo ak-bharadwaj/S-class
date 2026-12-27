@@ -18,10 +18,10 @@
   },
   "authorized_errata": {
     "10-CONFORMANCE/sclass_semantics_v6_0_1.py": {
-      "erratum_id": "E-SEM-6",
-      "description": "E-SEM-1 (WorkProposal.__init__) + E-SEM-2 (TD-22/23) + E-SEM-3 (PR-K1 self-transition fail-closed) + E-SEM-4 (fmap_replace_versioned) + E-SEM-5 (MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync) + E-SEM-6 (optional POLICY_ACTIVATED verifier_profiles whole-set replacement)",
+      "erratum_id": "E-SEM-7",
+      "description": "E-SEM-1 (WorkProposal.__init__) + E-SEM-2 (TD-22/23) + E-SEM-3 (PR-K1 self-transition fail-closed) + E-SEM-4 (fmap_replace_versioned) + E-SEM-5 (MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync) + E-SEM-6 (optional POLICY_ACTIVATED verifier_profiles whole-set replacement) + E-SEM-7 (OBLIGATION_SATISFIED PENDING->READY->IN_PROGRESS->SATISFIED hop chain + optional POLICY_ACTIVATED principal_directory/principal_authority_ids whole-set replacement)",
       "authorized_hashes": [
-        "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657"
+        "aeb0b29df7bcc57420b75d6573d11ded48219db9daa9f5224b99af2a3a966dfd"
       ]
     },
     "10-CONFORMANCE/state-machines.v6.0.1.json": {

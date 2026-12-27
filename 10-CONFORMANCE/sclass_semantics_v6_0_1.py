@@ -330,7 +330,7 @@ def validate_approval_set(a: ApprovalSet, valid_signature_ids: frozenset[str], a
             return ApprovalSetResult.INVALID_SCOPE
         if not (r.issued_at.epoch_ns <= at.epoch_ns < r.expires_at.epoch_ns):
             return ApprovalSetResult.EXPIRED
-        if principal_directory.get(r.principal_id) != r.principal_role:
+        if r.principal_id not in principal_directory or principal_directory[r.principal_id] != r.principal_role:
             return ApprovalSetResult.INVALID_SCOPE
         if r.principal_id in principals:
             return ApprovalSetResult.DUPLICATE_PRINCIPAL
@@ -3115,6 +3115,12 @@ def _is_verifier_profiles_map(v: Any) -> bool:
         and all(isinstance(k, str) and bool(k) and isinstance(prof, IndependenceProfile) for k, prof in v.items())
     )
 
+def _is_str_to_str_map(v: Any) -> bool:
+    return (
+        isinstance(v, FrozenMap)
+        and all(isinstance(k, str) and bool(k.strip()) and isinstance(val, str) and bool(val.strip()) for k, val in v.items())
+    )
+
 # Single source of truth for event payload shape. Unknown keys are forbidden.
 EVENT_PAYLOAD_SCHEMA = {
     EventType.OBJECTIVE_CREATED: {"objective": PayloadFieldSpec(_is_canonical_object(CanonicalObjective), True)},
@@ -3129,7 +3135,7 @@ EVENT_PAYLOAD_SCHEMA = {
     EventType.ACCEPTANCE_CONTRACT_REVISED: {"acceptance_contract": PayloadFieldSpec(_is_canonical_object(AcceptanceContract), True), "contract_id": PayloadFieldSpec(str)},
     EventType.VERIFICATION_PLAN_REVISED: {"verification_plan": PayloadFieldSpec(_is_canonical_object(VerificationPlan), True), "plan_id": PayloadFieldSpec(str)},
     EventType.WORKGRAPH_REVISED: {"work_graph": PayloadFieldSpec(_is_canonical_object(WorkGraph), True)},
-    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map)},
+    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map), "principal_directory": PayloadFieldSpec(_is_str_to_str_map), "principal_authority_ids": PayloadFieldSpec(_is_str_to_str_map)},
     EventType.APPROVAL_RECORDED: {"approval_record": PayloadFieldSpec(_is_canonical_object(ApprovalRecord), True), "approval_id": PayloadFieldSpec(str), "approval_set": PayloadFieldSpec(_is_canonical_object(ApprovalSet)), "signature_verification": PayloadFieldSpec(lambda v, _n="SignatureVerificationRecord": _is_deferred_canonical_object(_n, v))},
     EventType.WORK_ASSIGNED: {"worker_id": PayloadFieldSpec(str, True)},
     EventType.AUTHORIZATION_GRANTED: {"authorization_decision": PayloadFieldSpec(_is_canonical_object(AuthorizationDecision), True), "decision_id": PayloadFieldSpec(str), "causal_frontier": PayloadFieldSpec(_is_canonical_object(CausalFrontier)), "governing_budget_lineage": PayloadFieldSpec(_is_canonical_object(GoverningBudgetLineage))},
@@ -3498,6 +3504,16 @@ class ReferenceReducer:
                 if not _is_verifier_profiles_map(vp):
                     raise ValueError("invalid verifier_profiles map in PolicyActivated")
                 facts["verifier_profiles"]=vp
+            if "principal_directory" in payload:
+                pd_map=payload["principal_directory"]
+                if not _is_str_to_str_map(pd_map):
+                    raise ValueError("invalid principal_directory map in PolicyActivated")
+                facts["principal_directory"]=pd_map
+            if "principal_authority_ids" in payload:
+                pa_map=payload["principal_authority_ids"]
+                if not _is_str_to_str_map(pa_map):
+                    raise ValueError("invalid principal_authority_ids map in PolicyActivated")
+                facts["principal_authority_ids"]=pa_map
             # Policy activation immediately revokes all leases bound to a different policy version.
             leases=dict(s.leases.items())
             for lid,rec in list(leases.items()):
@@ -3843,7 +3859,24 @@ class ReferenceReducer:
             if old is None and not creation:
                 raise ValueError(f"unknown aggregate for {machine}: {aggregate}")
             if old is not None and not _machine_transition(machine, old, target):
-                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
+                if (
+                    event.event_type is EventType.OBLIGATION_SATISFIED
+                    and machine == "ObligationStatus"
+                    and target == ObligationStatus.SATISFIED.value
+                    and old in (ObligationStatus.PENDING.value, ObligationStatus.READY.value)
+                ):
+                    cur = old
+                    path = (
+                        (ObligationStatus.READY.value, ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)
+                        if old == ObligationStatus.PENDING.value
+                        else (ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)
+                    )
+                    for nxt in path:
+                        if not _machine_transition(machine, cur, nxt):
+                            raise ValueError(f"illegal {machine} transition {cur}->{nxt} for {aggregate}")
+                        cur = nxt
+                else:
+                    raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
             m[aggregate]=target
         machine=rule.get("machine")
         target=_event_target(event,rule,payload)
@@ -4951,6 +4984,8 @@ def validate_waiver(waiver: AcceptedRiskWaiver, state: EngineeringState, policy:
 
     principal_directory = dict(state.reducer_facts.get("principal_directory", FrozenMap.from_items()).items())
     principal_authority_ids = dict(state.reducer_facts.get("principal_authority_ids", FrozenMap.from_items()).items())
+    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts) and waiver.approver not in principal_directory:
+        return False
     approver_authority = principal_authority_ids.get(waiver.approver, waiver.approver)
     if approver_authority not in set(policy.waiver_rules.approver_authorities):
         return False

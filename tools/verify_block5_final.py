@@ -47,7 +47,7 @@ FROZEN_13: Dict[str, str] = {
     "10-CONFORMANCE/c1_independent.js": "3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec",
     "10-CONFORMANCE/coverage-map.v6.0.1.json": "722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20",
     "10-CONFORMANCE/sclass_kernel_v6_0_1.py": "d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c",
-    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657",
+    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "aeb0b29df7bcc57420b75d6573d11ded48219db9daa9f5224b99af2a3a966dfd",
     "10-CONFORMANCE/spec_integrity.py": "c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932",
     "10-CONFORMANCE/state-machines.v6.0.1.json": "4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e",
     "10-CONFORMANCE/test_sclass_v6_0_1_conformance.py": "ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158",

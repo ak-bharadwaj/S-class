@@ -9,7 +9,7 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | Component | Normalized LF SHA-256 | Status |
 |:---|:---|:---|
 | `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` | `53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1` | Unchanged (Byte-identical) |
-| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657` | Accepted Errata E-SEM-1..E-SEM-6 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed, fmap_replace_versioned, MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync, optional POLICY_ACTIVATED verifier_profiles whole-set replacement) |
+| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `aeb0b29df7bcc57420b75d6573d11ded48219db9daa9f5224b99af2a3a966dfd` | Accepted Errata E-SEM-1..E-SEM-7 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed, fmap_replace_versioned, MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync, optional POLICY_ACTIVATED verifier_profiles/principal_directory/principal_authority_ids whole-set replacement, OBLIGATION_SATISFIED implicit PENDING->READY->IN_PROGRESS hop chain) |
 | `10-CONFORMANCE/sclass_kernel_v6_0_1.py` | `d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/c1-vectors.v6.0.1.json` | `db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e` | Accepted Errata E-SM-1..E-SM-2 (TD-23 ObligationStatus -> WAIVED edges, R34-11 BudgetReservationLifecycle explicit terminal REJECTED: []) |
@@ -956,6 +956,21 @@ Under CL order on PR #101 (`NEON ORDER — close PR #101`, 2026-12-27), `20-RUNT
   - `satisfy_obligation(command)`: HUMAN or VERIFIER actor + valid current signature matching `key_id`; routes via `_submit_internal` (VERIFIER) or `_submit(internal=False)` (HUMAN).
 - **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`).
 - **Diff Invariant**: Stripping E-RUN-6 reproduces exact E-RUN-5 bytes `8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b`.
+
+## 24. Block 5R Frozen Semantics Erratum E-SEM-7 (O1: `OBLIGATION_SATISFIED` Hop Chain; O2: Optional `POLICY_ACTIVATED` `principal_directory` / `principal_authority_ids`)
+
+Under CL order on PR #101 (`NEON ORDER — close PR #101 for real`, 2026-12-27), `10-CONFORMANCE/sclass_semantics_v6_0_1.py` implements O1 and O2. `20-RUNTIME/sclass_runtime_v6_0_1.py` (`0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c`, E-RUN-6) and `10-CONFORMANCE/state-machines.v6.0.1.json` (`4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e`, E-SM-2) are **UNTOUCHED** (no E-RUN-7 needed).
+
+- **Superseded Hash (E-SEM-6)**: `4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657`
+- **New Accepted Hash (E-SEM-7)**: `aeb0b29df7bcc57420b75d6573d11ded48219db9daa9f5224b99af2a3a966dfd`
+- **Runtime Status**: UNTOUCHED (`0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c`, E-RUN-6).
+- **Authorized Hunks (+38/-3 lines)**:
+  1. **O1 (`apply_machine`, `ReferenceReducer.reduce`)**: For `OBLIGATION_SATISFIED` on `ObligationStatus` targeting `SATISFIED` from `PENDING` or `READY`, walks the legal chain `PENDING -> READY -> IN_PROGRESS -> SATISFIED` (or `READY -> IN_PROGRESS -> SATISFIED`), validating every hop with `_machine_transition`. All other source states remain rejected with `ValueError`. Gate-D chain checks run first and are unchanged. Logged as `DEBT-16`.
+  2. **O2 (`_is_str_to_str_map`, `EVENT_PAYLOAD_SCHEMA[EventType.POLICY_ACTIVATED]`, `POLICY_ACTIVATED` reducer branch)**: Adds optional `principal_directory` and `principal_authority_ids` (`FrozenMap` of non-empty non-whitespace `str -> str`), whole-set replacement per activation; absent fields leave `reducer_facts` untouched.
+  3. **O2 (Sybil / identity fallback hardening)**: `validate_approval_set` explicitly requires `r.principal_id in principal_directory` before the identity fallback; `validate_waiver` requires `waiver.approver in principal_directory` whenever `policy.waiver_rules.require_signature` is `True` or `"principal_directory" in state.reducer_facts` (preserving pre-existing `require_signature=False` behavior when `principal_directory` has never been seeded).
+- **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`).
+- **Diff Invariant**: Stripping E-SEM-7 reproduces exact E-SEM-6 bytes `4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657`.
+- **Remaining `DEBT-15` Note**: `reducer_facts["provenance_records"]` remains zero-producer (returns `()`); product releases carrying any non-empty provenance claim continue to fail closed.
 
 
 
