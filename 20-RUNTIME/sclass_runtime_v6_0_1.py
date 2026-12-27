@@ -3891,11 +3891,11 @@ class ExecutionGate:
 
             proof=self.control_plane.boundary_attestor.attest(request,result)
             proc_identity=ExecutionIdentity(str(self.boundary._executable_path(actual_argv[0])),str(self.boundary._executable_path(actual_argv[0])),result.executable_digest or request.execution_lease.executable_identity.digest,
-                str(result.executable_digest),"",request.execution_lease.executable_identity.digest,digest("sclass/environment/v1",env or {}),result.process_start_time_ns,
+                str(result.executable_digest),"",request.execution_lease.executable_identity.digest,digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),result.process_start_time_ns,
                 result.process_lineage or (ProcessLineageEntry(result.process_id,result.process_start_time_ns,result.executable_digest or request.execution_lease.executable_identity.digest,result.argv_digest or digest("sclass/argv/v1",tuple(actual_argv))),))
             ps=ProcessExecutionResult(TerminationKind.TIMED_OUT if result.timed_out else (TerminationKind.EXITED if result.returncode >= 0 else TerminationKind.SIGNALED),
                 result.returncode if result.returncode >= 0 else None,None,proc_identity,now,_now(),result.duration_ms,result.duration_ms,
-                result.argv_digest or digest("sclass/argv/v1",tuple(actual_argv)),digest("sclass/environment/v1",env or {}),digest("sclass/stdout/v1",result.stdout),digest("sclass/stderr/v1",result.stderr),
+                result.argv_digest or digest("sclass/argv/v1",tuple(actual_argv)),digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),digest("sclass/stdout/v1",result.stdout),digest("sclass/stderr/v1",result.stderr),
                 result.stdout_total_bytes,result.stderr_total_bytes,result.stdout[:max_output_bytes].decode("utf-8","replace"),result.stderr[:max_output_bytes].decode("utf-8","replace"),
                 result.stdout_total_bytes>max_output_bytes or result.stderr_total_bytes>max_output_bytes,0,result.process_id)
             if work is None:
@@ -3997,7 +3997,7 @@ class ExecutionGate:
                 verification_plan_revision=1,
                 acceptance_contract_revision=1,
                 verifier_config_digest=digest("sclass/verifier-config/v1", ()),
-                environment_digest=digest("sclass/environment/v1", env or {}),
+                environment_digest=digest("sclass/environment/v1", FrozenMap.from_items((env or {}).items())),
                 dependency_set=EvidenceDependencySet((),(),False),
                 evidence_receipts=(receipt,) if receipt is not None else (),
                 requirement_results=(),

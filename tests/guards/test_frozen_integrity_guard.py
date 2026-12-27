@@ -43,7 +43,7 @@ PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b
 PRIOR_E_RUN_3_RUNTIME_HASH = "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
 PRIOR_E_RUN_4_RUNTIME_HASH = "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "6f43c5ce32ca307ef477fd28f4ebdd9d8a6784ab4ab7cfcf3df844ad0d83f106",  # E-RUN-5 lease anchor state + WorkResult generation state binding baseline
+    "364edfcb63245e26ecf9f388b602f20a2fc87ca8c2e2d73315a6cde4b06787e4",  # E-RUN-5 lease anchor state + WorkResult generation binding + canonical env digest baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -648,6 +648,18 @@ E_RUN_5_REPLACEMENTS = (
         "                if isinstance(work, WorkResult) and work.state_binding_digest == request.state_binding_digest:\n"
         "                    work = replace(work, state_binding_digest=generation.state_binding_digest)\n",
         "",
+    ),
+    (
+        'digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),result.process_start_time_ns,',
+        'digest("sclass/environment/v1",env or {}),result.process_start_time_ns,',
+    ),
+    (
+        'digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),digest("sclass/stdout/v1",result.stdout)',
+        'digest("sclass/environment/v1",env or {}),digest("sclass/stdout/v1",result.stdout)',
+    ),
+    (
+        'environment_digest=digest("sclass/environment/v1", FrozenMap.from_items((env or {}).items())),',
+        'environment_digest=digest("sclass/environment/v1", env or {}),',
     ),
 )
 

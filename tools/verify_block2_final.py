@@ -32,7 +32,7 @@ FROZEN_HASHES_EXPECTED = {'00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md': '53c02
  '10-CONFORMANCE/test_sclass_v6_0_1_conformance.py': 'ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158',
  '20-RUNTIME/README.md': '254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f',
  '20-RUNTIME/requirements.txt': 'ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15',
- '20-RUNTIME/sclass_runtime_v6_0_1.py': '6f43c5ce32ca307ef477fd28f4ebdd9d8a6784ab4ab7cfcf3df844ad0d83f106',
+ '20-RUNTIME/sclass_runtime_v6_0_1.py': '364edfcb63245e26ecf9f388b602f20a2fc87ca8c2e2d73315a6cde4b06787e4',
  '20-RUNTIME/test_sclass_runtime_v6_0_1.py': '53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455'}
 
 
