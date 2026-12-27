@@ -780,7 +780,9 @@ def authorized_work_request_digest(request: AuthorizedWorkRequest) -> Digest:
         request.request_id,request.node_id,request.execution_generation,request.execution_attempt_id,
         request.governing_budget_lineage_id,request.budget_reservation_id,request.primary_obligation_id,tuple(sorted(request.satisfies_obligation_ids)),
         request.action_description,request.action_type,request.requested_effect,request.effect_scope,request.context,
-        request.constraints,request.proposal))
+        request.constraints,
+        request.proposal.proposal_id,request.proposal.node_id,request.proposal.state_binding,
+        request.proposal.context_digest,request.proposal.requested_effect))
 
 
 def authorization_lease_claims_digest(lease: AuthorizationLease) -> Digest:
@@ -1160,6 +1162,81 @@ class SClassControlPlane:
         if command.actor.kind in (ActorKind.SYSTEM, ActorKind.VERIFIER):
             return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "privileged actor requires authenticated internal ingress")
         return self._submit(command, internal=False)
+
+    def authorize_work_node(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for HUMAN-signed AUTHORIZATION_GRANTED.
+
+        Derives causal_frontier and governing_budget_lineage strictly from canonical state;
+        rejects caller-supplied frontier/lineage, tampered decision fields, and non-HUMAN actors.
+        """
+        if command.actor.kind is not ActorKind.HUMAN:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorize_work_node requires HUMAN actor")
+        if command.event_type is not EventType.AUTHORIZATION_GRANTED:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorize_work_node accepts only AUTHORIZATION_GRANTED")
+        if command.actor_signature is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authenticated actor signature required")
+        if command.actor_signature.key_id != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "actor signature key_id must match authenticated actor")
+        verification = self.keys.verify_current(command.actor_signature, command_signature_message(command), _now())
+        if verification is not SignatureVerificationResult.VALID:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"actor signature: {verification.value}")
+        if "causal_frontier" in command.payload or "governing_budget_lineage" in command.payload:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "caller-supplied causal_frontier/governing_budget_lineage is prohibited")
+        decision = command.payload.get("authorization_decision")
+        if not isinstance(decision, AuthorizationDecision) or decision.decision is not AuthorizationState.ALLOW:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "valid ALLOW AuthorizationDecision required")
+        if decision.principal != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "decision principal must match authenticated actor")
+        state = self.store._load_canonical_state(command.workspace_id)
+        if state.event_head_hash != command.expected_head and self.commands.lookup(command.workspace_id, command.command_id) is None:
+            return CommandResult(RuntimeDisposition.STALE_HEAD, command.command_id, EventHead(state.event_sequence, state.event_head_hash), "expected head does not match canonical head")
+        if state.active_policy is None or state.work_graph is None or state.objective is None or state.target_snapshot is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "complete canonical state required before authorization")
+        node_id = command.aggregate_id
+        if decision.work_node_id != node_id or decision.proposal_id != node_id or node_id not in state.work_graph._nodes:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorization target node mismatch or unknown")
+        node = state.work_graph._nodes[node_id]
+        if decision.risk_tier not in state.active_policy.risk_mapping.control_profiles:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "unknown risk tier in authorization decision")
+        expected_cp = digest("sclass/control-profile/v1", state.active_policy.risk_mapping.control_profiles[decision.risk_tier])
+        if (
+            decision.control_profile_digest != expected_cp
+            or decision.policy_version != state.policy_version
+            or decision.workspace_snapshot_id != state.workspace_snapshot_id
+            or decision.objective_revision != state.objective.revisions[-1].revision_id
+            or decision.effect_scope != node.effect_scope
+        ):
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorization decision bindings do not match canonical state")
+        internal_cmd = replace(command, actor=ActorIdentity("system", ActorKind.SYSTEM, None), actor_signature=None)
+        return self._submit_internal(internal_cmd)
+
+    def _submit_verifier_command(self, command: Command, expected_event: EventType, allowed_kinds: tuple[ActorKind, ...]) -> CommandResult:
+        if command.actor.kind not in allowed_kinds:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"event {expected_event.value} denied for actor kind {command.actor.kind.value}")
+        if command.event_type is not expected_event:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"expected event type {expected_event.value}")
+        if command.actor_signature is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authenticated actor signature required")
+        if command.actor_signature.key_id != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "actor signature key_id must match authenticated actor")
+        verification = self.keys.verify_current(command.actor_signature, command_signature_message(command), _now())
+        if verification is not SignatureVerificationResult.VALID:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"actor signature: {verification.value}")
+        if command.actor.kind is ActorKind.VERIFIER:
+            return self._submit_internal(command)
+        return self._submit(command, internal=False)
+
+    def accept_evidence(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for VERIFIER-signed EVIDENCE_ACCEPTED."""
+        return self._submit_verifier_command(command, EventType.EVIDENCE_ACCEPTED, (ActorKind.VERIFIER,))
+
+    def record_assessment(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for VERIFIER-signed ASSESSMENT_CREATED."""
+        return self._submit_verifier_command(command, EventType.ASSESSMENT_CREATED, (ActorKind.VERIFIER,))
+
+    def satisfy_obligation(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for HUMAN/VERIFIER-signed OBLIGATION_SATISFIED."""
+        return self._submit_verifier_command(command, EventType.OBLIGATION_SATISFIED, (ActorKind.HUMAN, ActorKind.VERIFIER))
 
     def _submit_internal(self, command: Command) -> CommandResult:
         """Private privileged ingress. Public callers must use submit(), which rejects privileged actors."""
@@ -3371,6 +3448,28 @@ class ExecutionGate:
                 obj=e.payload.get("execution_generation")
                 if obj is None or obj.execution_attempt_id != request.execution_attempt_id or obj.generation != request.execution_generation: raise PermissionError("execution generation lineage mismatch")
 
+    def _lease_binding_anchor_state(self, request: AuthorizedWorkRequest, canonical_lease: LeaseRecord, current_state: EngineeringState) -> EngineeringState:
+        """Return the canonical pre-LEASE_ISSUED state the admitted lease was bound to."""
+        events=self.control_plane.store._read_all_committed(current_state.workspace_id)
+        lease_id=canonical_lease.lease.lease_id
+        matches=[i for i,e in enumerate(events)
+                 if e.event_type is EventType.LEASE_ISSUED
+                 and getattr(e.payload.get("lease"),"lease",None) is not None
+                 and e.payload["lease"].lease.lease_id == lease_id]
+        if len(matches) != 1:
+            raise PermissionError("canonical execution lease lacks unique LEASE_ISSUED anchor")
+        lease_index=matches[0]
+        for e in events[lease_index+1:]:
+            if e.event_type is not EventType.EXECUTION_INTENT:
+                raise PermissionError("unrelated canonical mutation occurred after execution lease issuance")
+            intent=e.payload.get("execution_intent")
+            if intent is None or intent.execution_lease_id != lease_id or intent.node_id != request.node_id:
+                raise PermissionError("execution intent after lease issuance does not match admitted lease")
+        anchor_state=genesis_engineering_state(current_state.workspace_id)
+        for e in events[:lease_index]:
+            anchor_state=REFERENCE_REDUCER.reduce(anchor_state,e)
+        return anchor_state
+
     def _preflight(self, request: AuthorizedWorkRequest, argv: Sequence[str], *, allow_write: bool, allow_network: bool, env: Optional[Mapping[str,str]], timeout_ms: int, max_output_bytes: int):
         """Validate all side-effect-free prerequisites before internal atomic admission.
 
@@ -3677,7 +3776,9 @@ class ExecutionGate:
         if not isinstance(canonical_lease,LeaseRecord) or canonical_lease.state is not LeaseState.ACTIVE or canonical_lease.lease != request.execution_lease:
             raise PermissionError("ExecutionAdmission did not return the exact canonical active lease")
         if not validate_execution_lease(state,canonical_lease):
-            raise PermissionError("canonical execution lease failed post-admission validation")
+            lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)
+            if not validate_execution_lease(lease_anchor_state,canonical_lease):
+                raise PermissionError("canonical execution lease failed post-admission validation")
         reservation=self._verify_budget_reservation(request,state,_now())
         audience=request.authorization_lease.claims.audience
         if not self.control_plane.nonces.verify_consumed_binding(f"{state.workspace_id}:{audience}",request.authorization_lease.claims.nonce,request.authorization_lease.claims.request_content_digest,request.authorization_lease.claims.lease_id,request.execution_lease.lease_id,_now()):
@@ -3747,6 +3848,8 @@ class ExecutionGate:
                     write_paths=write_paths,
                     filesystem_accesses=request.requested_effect.filesystem,
                 )
+                if isinstance(work, WorkResult) and work.state_binding_digest == request.state_binding_digest:
+                    work = replace(work, state_binding_digest=generation.state_binding_digest)
                 result = worker_instance._last_result
             else:
                 work = worker_instance.execute(
@@ -3863,11 +3966,11 @@ class ExecutionGate:
 
             proof=self.control_plane.boundary_attestor.attest(request,result)
             proc_identity=ExecutionIdentity(str(self.boundary._executable_path(actual_argv[0])),str(self.boundary._executable_path(actual_argv[0])),result.executable_digest or request.execution_lease.executable_identity.digest,
-                str(result.executable_digest),"",request.execution_lease.executable_identity.digest,digest("sclass/environment/v1",env or {}),result.process_start_time_ns,
+                str(result.executable_digest),"",request.execution_lease.executable_identity.digest,digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),result.process_start_time_ns,
                 result.process_lineage or (ProcessLineageEntry(result.process_id,result.process_start_time_ns,result.executable_digest or request.execution_lease.executable_identity.digest,result.argv_digest or digest("sclass/argv/v1",tuple(actual_argv))),))
             ps=ProcessExecutionResult(TerminationKind.TIMED_OUT if result.timed_out else (TerminationKind.EXITED if result.returncode >= 0 else TerminationKind.SIGNALED),
                 result.returncode if result.returncode >= 0 else None,None,proc_identity,now,_now(),result.duration_ms,result.duration_ms,
-                result.argv_digest or digest("sclass/argv/v1",tuple(actual_argv)),digest("sclass/environment/v1",env or {}),digest("sclass/stdout/v1",result.stdout),digest("sclass/stderr/v1",result.stderr),
+                result.argv_digest or digest("sclass/argv/v1",tuple(actual_argv)),digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),digest("sclass/stdout/v1",result.stdout),digest("sclass/stderr/v1",result.stderr),
                 result.stdout_total_bytes,result.stderr_total_bytes,result.stdout[:max_output_bytes].decode("utf-8","replace"),result.stderr[:max_output_bytes].decode("utf-8","replace"),
                 result.stdout_total_bytes>max_output_bytes or result.stderr_total_bytes>max_output_bytes,0,result.process_id)
             if work is None:
@@ -3969,7 +4072,7 @@ class ExecutionGate:
                 verification_plan_revision=1,
                 acceptance_contract_revision=1,
                 verifier_config_digest=digest("sclass/verifier-config/v1", ()),
-                environment_digest=digest("sclass/environment/v1", env or {}),
+                environment_digest=digest("sclass/environment/v1", FrozenMap.from_items((env or {}).items())),
                 dependency_set=EvidenceDependencySet((),(),False),
                 evidence_receipts=(receipt,) if receipt is not None else (),
                 requirement_results=(),
@@ -3997,7 +4100,7 @@ class ExecutionGate:
             if assessment_verdict is AssessmentVerdict.ACCEPT and request.proposal.primary_obligation_id and assessment is not None:
                 events.append((EventType.OBLIGATION_SATISFIED, request.proposal.primary_obligation_id, FrozenMap.from_items((("obligation_id", request.proposal.primary_obligation_id), ("evidence_id", closure.evidence_id), ("assessment_id", assessment.assessment_id)))))
                 
-            events.append((EventType.EXECUTION_COMPLETED, request.request_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))
+            events.append((EventType.EXECUTION_COMPLETED, request.node_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))
             
             state = commit_events(tuple(events))
             self.boundary.exit(ctx)

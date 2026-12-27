@@ -517,7 +517,7 @@ def generate_baseline_hashes_content(
         lines.append(f"{f:<50} | {pkg_h:<64} | {int_h:<64} | {status_int}")
         int_rows.append((f, pkg_h, int_h, status_int))
         if f == "10-CONFORMANCE/sclass_semantics_v6_0_1.py":
-            lines.append(f"{'  [Accepted Errata E-SEM-1..E-SEM-4: +fmap_replace_versioned]':<50} | {'66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76':<64} | {'49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e':<64} | ACCEPTED_ERRATA")
+            lines.append(f"{'  [Accepted Errata E-SEM-1..E-SEM-7: +O1/O2]':<50} | {'66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76':<64} | {'a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880':<64} | ACCEPTED_ERRATA")
         elif f == "10-CONFORMANCE/state-machines.v6.0.1.json":
             lines.append(f"{'  [Accepted Errata E-SM-1..E-SM-2: ->WAIVED + REJECTED: []]':<50} | {'24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad':<64} | {'4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e':<64} | ACCEPTED_ERRATA")
         elif f == "10-CONFORMANCE/spec_integrity.py":
@@ -601,7 +601,10 @@ def generate_baseline_hashes_content(
         "   - E-SEM-1 (superseded): 7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592",
         "   - E-SEM-2 (superseded): c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84 (WorkProposal.__init__ + TD-22/23)",
         "   - E-SEM-3 (superseded): 6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606 (WorkProposal.__init__ + TD-22/23 + PR-K1 self-transition fail-closed)",
-        "   - E-SEM-4 (current):    49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e (E-SEM-1..3 + fmap_replace_versioned for validated versioned/monotonic updates)",
+        "   - E-SEM-4 (superseded): 49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e (E-SEM-1..3 + fmap_replace_versioned for validated versioned/monotonic updates)",
+        "   - E-SEM-5 (superseded): b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8 (E-SEM-1..4 + MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields + WorkResult gen lookup + LeaseState sync)",
+        "   - E-SEM-6 (superseded): 4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657 (E-SEM-1..5 + optional POLICY_ACTIVATED verifier_profiles whole-set replacement)",
+        "   - E-SEM-7 (current):    a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880 (E-SEM-1..6 + OBLIGATION_SATISFIED PENDING->READY->IN_PROGRESS->SATISFIED hop chain + optional POLICY_ACTIVATED principal_directory/principal_authority_ids whole-set replacement)",
         "4. 10-CONFORMANCE/test_sclass_v6_0_1_conformance.py: MATCH package bytes ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158.",
         "   10-CONFORMANCE/spec_integrity.py: DIFFERS from package due to authorized erratum E-SPEC-1:",
         "   - Package: 86056215757b8b66b4f9e405be08c82d26375ee1870a311b1957da8732a4bda5",

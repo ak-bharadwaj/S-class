@@ -51,10 +51,13 @@ PACKAGE_ORIGINAL_HASHES: Dict[str, str] = {
 # Authorized Errata Table
 AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
     "10-CONFORMANCE/sclass_semantics_v6_0_1.py": {
-        "erratum_id": "E-SEM-4",
-        "description": "WorkProposal.__init__ (E-SEM-1) + TD-22/23 (E-SEM-2) + E-SEM-3 self-transition fail-closed + E-SEM-4 fmap_replace_versioned for validated versioned/monotonic updates",
+        "erratum_id": "E-SEM-7",
+        "description": "WorkProposal.__init__ (E-SEM-1) + TD-22/23 (E-SEM-2) + E-SEM-3 self-transition fail-closed + E-SEM-4 fmap_replace_versioned + E-SEM-5 MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync + E-SEM-6 optional POLICY_ACTIVATED verifier_profiles + E-SEM-7 OBLIGATION_SATISFIED hop chain & optional POLICY_ACTIVATED principal_directory/principal_authority_ids",
         "authorized_hashes": {
-            "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e",  # E-SEM-4 erratum baseline
+            "a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880",  # E-SEM-7 erratum baseline
+            "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657",  # Superseded E-SEM-6 erratum baseline
+            "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8",  # Superseded E-SEM-5 erratum baseline
+            "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e",  # Superseded E-SEM-4 erratum baseline
             "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606",  # Superseded PR-K1 E-SEM-3 erratum baseline
             "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84",  # Superseded R1 E-SEM-2 erratum baseline
             "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592",  # Superseded E-SEM-1 baseline (PR 26 / Block 5)
@@ -80,10 +83,13 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         },
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-        "erratum_id": "E-RUN-3",
-        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration)",
+        "erratum_id": "E-RUN-6",
+        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + E-RUN-1..E-RUN-5 + E-RUN-6 authenticated public authority ingress methods)",
         "authorized_hashes": {
-            "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # X4 E-RUN-3 amended on_spawn exception-safe baseline
+            "0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c",  # E-RUN-6 public authority ingress baseline
+            "8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b",  # Superseded E-RUN-5 baseline
+            "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",  # Superseded E-RUN-4 non-circular authorized_work_request_digest baseline
+            "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # Superseded X4 E-RUN-3 amended on_spawn exception-safe baseline
             "eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7",  # Superseded X4 E-RUN-3 initial baseline
             "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9",  # Superseded X1 E-RUN-2 amended runtime baseline
             "f3510326071a0809ac4200195b53103f0a1d82bb6510f93bd2d5ea2fc3fa4b72",  # Superseded X1 E-RUN-2 initial runtime baseline

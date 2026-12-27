@@ -367,7 +367,7 @@ def _build_full_eaw_fixture(tmp_path: pathlib.Path, argv: list[str], *, request_
     req_dig = R.authorized_work_request_digest(req_tmp)
     proposal = S.WorkProposal("prop-1", node_id, req_dig, sb, ctx_dig, req_eff)
 
-    # Re-issue authorization decision bound to exact req_dig & sb_dig (anchor is st1.event_head_hash)
+    # Note: boot_dec already transitioned n-1 -> AUTHORIZED; use freshly derived req_dig & sb_dig
     decision = S.AuthorizationDecision(
         "dec-1", node_id, req_dig, sb_dig, S.AuthorizationState.ALLOW, S.Authority.USER, "human-1",
         ("rule-1",), "approved for E-SEM-4 test",
@@ -376,8 +376,7 @@ def _build_full_eaw_fixture(tmp_path: pathlib.Path, argv: list[str], *, request_
         policy.policy_version, scope, st1.workspace_snapshot_id, S.RiskTier.LOW,
         S.digest("sclass/control-profile/v1", profiles[S.RiskTier.LOW]), node_id, None,
     )
-    grant_res = _submit_sys(cp, ws, "c-auth", R.EventType.AUTHORIZATION_GRANTED, node_id, {"authorization_decision": decision, "decision_id": decision.decision_id})
-    assert grant_res.disposition is R.RuntimeDisposition.APPLIED, f"AUTHORIZATION_GRANTED failed: {grant_res}"
+    return decision, req_dig, sb_dig
 
     # 8. Issue nonce + signed AuthorizationLease
     st_auth = store._load_canonical_state(ws)
@@ -447,12 +446,12 @@ def test_e_sem_4_fmap_replace_versioned_guards(tmp_path: pathlib.Path) -> None:
         with pytest.raises(ValueError, match="invalid budget settle transition"):
             _submit_human(cp, priv, ws, "c-r2-dup", R.EventType.BUDGET_SETTLED, r2_again.reservation_id, {"reservation": r2_again, "reservation_id": r2_again.reservation_id})
 
-        # Break-glass: mathematically unreachable today (separate STOP defect — schema rejects
-        # 'break_glass' at L3272 while object_fields requires it at L3430).
-        with pytest.raises(ValueError, match="BreakGlassConsumed requires canonical payload field break_glass"):
-            _submit_sys(cp, ws, "c-bg1", R.EventType.BREAK_GLASS_CONSUMED, "bg-1", {"authority_id": "bg-1", "consumption_id": "bc-1", "consumption_number": 1, "requester": "op", "reason": "r1"})
+        # Break-glass: fixed in E-SEM-5 (removed bogus "break_glass" from object_fields).
+        # Schema-declared payload applies; unknown "break_glass" field stays rejected.
+        assert _submit_sys(cp, ws, "c-bg1", R.EventType.BREAK_GLASS_CONSUMED, "bg-1", {"authority_id": "bg-1", "consumption_id": "bc-1", "consumption_number": 1, "requester": "op", "reason": "r1"}).disposition is R.RuntimeDisposition.APPLIED
+        assert store._load_canonical_state(ws).break_glass_consumption["bg-1"] == 1
         with pytest.raises(ValueError, match="unknown payload fields for BreakGlassConsumed"):
-            _submit_sys(cp, ws, "c-bg1-obj", R.EventType.BREAK_GLASS_CONSUMED, "bg-1", {"break_glass": True, "authority_id": "bg-1", "consumption_id": "bc-1", "consumption_number": 1, "requester": "op", "reason": "r1"})
+            _submit_sys(cp, ws, "c-bg1-obj", R.EventType.BREAK_GLASS_CONSUMED, "bg-1", {"break_glass": True, "authority_id": "bg-1", "consumption_id": "bc-1", "consumption_number": 2, "requester": "op", "reason": "r1"})
 
         # Direct RETRY_CONSUMED through submit/_submit_internal is rejected by design;
         # verify the reducer guard + fmap_replace_versioned directly on canonical budget_id slot.
@@ -510,7 +509,8 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
         )
         pol_app_sig = priv.sign(S.signature_preimage("sclass/approval-signed-payload/v1", S._object_without_signature(pol_app_unsigned)))
         pol_app = replace(pol_app_unsigned, signature=R.SignatureBlock("ed25519", "k1", "root", "c1", pol_app_sig))
-        record(R.EventType.POLICY_ACTIVATED, "cp._submit_internal", _submit_sys(cp, ws, "c-pol", R.EventType.POLICY_ACTIVATED, pol.policy_id, {"policy": pol, "policy_digest": pol_dig, "activation_approvals": (pol_app,)}), lambda s: s.policy_version == "pol-1")
+        v_prof = S.IndependenceProfile(S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE)
+        record(R.EventType.POLICY_ACTIVATED, "cp._submit_internal", _submit_sys(cp, ws, "c-pol", R.EventType.POLICY_ACTIVATED, pol.policy_id, {"policy": pol, "policy_digest": pol_dig, "activation_approvals": (pol_app,), "verifier_profiles": _fmap((("verifier-1", v_prof),))}), lambda s: s.policy_version == "pol-1" and "verifier-1" in s.reducer_facts.get("verifier_profiles", _fmap()))
 
         # 2. OBJECTIVE_CREATED / 3. OBJECTIVE_REVISED
         obj = H.sample_objective(ws, "obj-1")
@@ -665,20 +665,17 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
         )
         record(R.EventType.MUTATION_OBSERVED, "cp._submit_internal", _submit_sys(cp, ws, "c-obs", R.EventType.MUTATION_OBSERVED, "obs-1", {"observation": obs}))
 
-        # 28. EXECUTION_COMPLETED (n-1: EXECUTING->OBSERVING), VERIFICATION_STARTED (->VERIFYING), VERIFICATION_COMPLETED (->COMPLETED)
-        # Note: separate STOP defect at sclass_semantics_v6_0_1.py:3758 — WorkResult lacks 'work_node_id';
-        # verify the defect and then advance n-1 with work_result=None to keep auditing remaining EventTypes.
-        wr1 = S.WorkResult("wr-1", "req-1", req_dig, R.Digest("sha256:" + "0" * 64), 1, "att-1", S.target_snapshot_digest(snap), lease_sb, "lineage-1", "GENESIS", "wg-1", "worker-1", S.WorkerClaimStatus.CLAIMED_COMPLETE, 0, 1, R.Digest("sha256:" + "0" * 64), R.Digest("sha256:" + "0" * 64), ())
-        oc1_wr = S.ExecutionOutcome("req-1", S.GateResult.EXECUTED, wr1, "obs-1")
-        with pytest.raises(AttributeError, match="work_node_id"):
-            _submit_sys(cp, ws, "c-ec1-wr", R.EventType.EXECUTION_COMPLETED, "req-1", {"execution_outcome": oc1_wr, "request_id": "req-1"})
-        oc1 = S.ExecutionOutcome("req-1", S.GateResult.EXECUTED, None, "obs-1")
-        record(R.EventType.EXECUTION_COMPLETED, "cp._submit_internal (work_result=None; wr hits STOP L3758)", _submit_sys(cp, ws, "c-ec1", R.EventType.EXECUTION_COMPLETED, "n-1", {"execution_outcome": oc1, "request_id": "req-1"}))
+        # 28. EXECUTION_COMPLETED (n-1: EXECUTING->OBSERVING) with non-None WorkResult (fixed in E-SEM-5)
+        wr1 = S.WorkResult("wr-1", "req-1", req_dig, R.Digest("sha256:" + "0" * 64), 1, "att-1", S.target_snapshot_digest(snap), gen_sb, "lineage-1", "GENESIS", "wg-1", "worker-1", S.WorkerClaimStatus.CLAIMED_COMPLETE, 0, 1, R.Digest("sha256:" + "0" * 64), R.Digest("sha256:" + "0" * 64), ())
+        oc1 = S.ExecutionOutcome("req-1", S.GateResult.EXECUTED, wr1, "obs-1")
+        record(R.EventType.EXECUTION_COMPLETED, "cp._submit_internal (non-None work_result)", _submit_sys(cp, ws, "c-ec1", R.EventType.EXECUTION_COMPLETED, "n-1", {"execution_outcome": oc1, "request_id": "req-1"}))
+        st_post_ec1 = store._load_canonical_state(ws)
+        assert st_post_ec1.leases["lease-1"].state is S.LeaseState.CONSUMED
+        assert st_post_ec1.reducer_facts["LeaseState"]["lease-1"] == "CONSUMED"
         record(R.EventType.VERIFICATION_STARTED, "cp._submit_internal", _submit_sys(cp, ws, "c-vs", R.EventType.VERIFICATION_STARTED, "n-1", {"step_id": "step-1"}))
-        # Check MUTATION_OBSERVED STOP defect: missing from object_fields (L3380-3405), so L3585 is a silent no-op.
+        # Verify MUTATION_OBSERVED stored obs-1 in canonical state (fixed in E-SEM-5).
         st_after_obs = store._load_canonical_state(ws)
-        if "obs-1" not in st_after_obs.observations:
-            results[R.EventType.MUTATION_OBSERVED.name] = ("cp._submit_internal", "STOP_DEFECT(silent no-op: missing from object_fields)", True)
+        assert "obs-1" in st_after_obs.observations
 
         art_dig = R.Digest("sha256:" + "7" * 64)
         vresult = S.VerificationResult("step-1", S.VerificationStatus.PASS, (art_dig,), "obs-1", None)
@@ -705,21 +702,32 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
             R.Digest("sha256:" + "c" * 64), snap.environment_digest, snap.dependency_digests,
             S.dependency_map_digest(snap.dependency_digests), S.invalidated_evidence_ids(st_ev),
         )
-        comp = S.evaluate_evidence_composition(st_ev.acceptance_contracts["contract-1"], (receipt,), ctx, _fmap(), frozenset({receipt.receipt_id}))
+        vp_map = st_ev.reducer_facts["verifier_profiles"]
+        comp = S.evaluate_evidence_composition(st_ev.acceptance_contracts["contract-1"], (receipt,), ctx, vp_map, frozenset({receipt.receipt_id}))
         closure = S.EvidenceClosure(
             "ev-1", "obl-1", ("obs-1",), st_ev.workspace_snapshot_id, S.target_snapshot_digest(snap),
             st_ev.workspace_snapshot_id, st_ev.event_sequence, "pol-1", "GENESIS", "wm-1", 2, 2,
             R.Digest("sha256:" + "c" * 64), snap.environment_digest, dep_set, (receipt,),
             comp.requirement_results, S.EvidenceComposition(S.CompositionMode.ALL_OF, 0), S.ClosureVerdict.SATISFIED,
         )
-        try:
-            record(
-                R.EventType.EVIDENCE_ACCEPTED,
-                "cp._submit_internal(VERIFIER)",
-                _submit_verifier(cp, v_priv, "verifier-1", ws, "c-ev", R.EventType.EVIDENCE_ACCEPTED, "ev-1", {"closure": closure, "evidence_id": "ev-1", "signature_verifications": (r_sv,)}),
-            )
-        except Exception as ev_exc:
-            results[R.EventType.EVIDENCE_ACCEPTED.name] = ("cp._submit_internal(VERIFIER)", f"STOP_DEFECT(blocked by MUTATION_OBSERVED: {type(ev_exc).__name__}: {ev_exc})", True)
+        record(
+            R.EventType.EVIDENCE_ACCEPTED,
+            "cp.accept_evidence(VERIFIER)",
+            cp.accept_evidence(R.Command(
+                command_id="c-ev", workspace_id=ws, actor=R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None),
+                event_type=R.EventType.EVIDENCE_ACCEPTED, aggregate_id="ev-1",
+                expected_head=cp.store.head(ws).hash,
+                payload=_fmap((("closure", closure), ("evidence_id", "ev-1"), ("signature_verifications", (r_sv,)))),
+                actor_signature=R.SignatureBlock("ed25519", "verifier-1", "root", "c1", v_priv.sign(R.command_signature_message(R.Command(
+                    command_id="c-ev", workspace_id=ws, actor=R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None),
+                    event_type=R.EventType.EVIDENCE_ACCEPTED, aggregate_id="ev-1",
+                    expected_head=cp.store.head(ws).hash,
+                    payload=_fmap((("closure", closure), ("evidence_id", "ev-1"), ("signature_verifications", (r_sv,)))),
+                    actor_signature=None,
+                )))),
+            )),
+            lambda s: "ev-1" in s.evidence,
+        )
 
         # 30. ASSESSMENT_CREATED
         st_as = store._load_canonical_state(ws)
@@ -732,44 +740,50 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
             R.Digest("sha256:" + "0" * 64), "policy-1", S.AssessmentVerdict.ACCEPT,
             "ok", R.UtcInstant(now_ns), R.SignatureBlock("ed25519", "assessor-1", "root", "c1", b""),
         )
-        try:
-            ass_with_in = replace(ass_tmp, input_digest=S.assessment_input_digest(ass_tmp, st_as))
-            ass_sig = a_priv.sign(S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(ass_with_in)))
-            ass = replace(ass_with_in, signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", ass_sig))
-            ass_sv = S.SignatureVerificationRecord("ass-1", S.assessment_signed_payload_digest(ass), S.signature_block_digest(ass.signature), "assessor-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
-            record(
-                R.EventType.ASSESSMENT_CREATED,
-                "cp._submit_internal(VERIFIER)",
-                _submit_verifier(cp, a_priv, "assessor-1", ws, "c-ass", R.EventType.ASSESSMENT_CREATED, "ass-1", {"assessment": ass, "assessment_id": "ass-1", "signature_verification": ass_sv}),
-            )
-        except Exception as as_exc:
-            results[R.EventType.ASSESSMENT_CREATED.name] = ("cp._submit_internal(VERIFIER)", f"STOP_DEFECT(blocked by EVIDENCE_ACCEPTED: {type(as_exc).__name__}: {as_exc})", True)
+        ass_with_in = replace(ass_tmp, input_digest=S.assessment_input_digest(ass_tmp, st_as))
+        ass_sig = a_priv.sign(S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(ass_with_in)))
+        ass = replace(ass_with_in, signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", ass_sig))
+        ass_sv = S.SignatureVerificationRecord("ass-1", S.assessment_signed_payload_digest(ass), S.signature_block_digest(ass.signature), "assessor-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
+        record(
+            R.EventType.ASSESSMENT_CREATED,
+            "cp.record_assessment(VERIFIER)",
+            cp.record_assessment(R.Command(
+                command_id="c-ass", workspace_id=ws, actor=R.ActorIdentity("assessor-1", R.ActorKind.VERIFIER, None),
+                event_type=R.EventType.ASSESSMENT_CREATED, aggregate_id="ass-1",
+                expected_head=cp.store.head(ws).hash,
+                payload=_fmap((("assessment", ass), ("assessment_id", "ass-1"), ("signature_verification", ass_sv))),
+                actor_signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", a_priv.sign(R.command_signature_message(R.Command(
+                    command_id="c-ass", workspace_id=ws, actor=R.ActorIdentity("assessor-1", R.ActorKind.VERIFIER, None),
+                    event_type=R.EventType.ASSESSMENT_CREATED, aggregate_id="ass-1",
+                    expected_head=cp.store.head(ws).hash,
+                    payload=_fmap((("assessment", ass), ("assessment_id", "ass-1"), ("signature_verification", ass_sv))),
+                    actor_signature=None,
+                )))),
+            )),
+            lambda s: "ass-1" in s.assessments,
+        )
 
-        # 31. OBLIGATION_SATISFIED
-        try:
-            record(R.EventType.OBLIGATION_SATISFIED, "cp._submit_internal", _submit_sys(cp, ws, "c-os", R.EventType.OBLIGATION_SATISFIED, "obl-1", {"obligation_id": "obl-1", "evidence_id": "ev-1", "assessment_id": "ass-1"}))
-        except Exception as os_exc:
-            results[R.EventType.OBLIGATION_SATISFIED.name] = ("cp._submit_internal", f"STOP_DEFECT(blocked by EVIDENCE_ACCEPTED: {type(os_exc).__name__}: {os_exc})", True)
+        # 31. OBLIGATION_SATISFIED (E-SEM-7: reducer walks legal PENDING->READY->IN_PROGRESS->SATISFIED chain)
+        os_cmd_u = R.Command(
+            command_id="c-os", workspace_id=ws, actor=R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None),
+            event_type=R.EventType.OBLIGATION_SATISFIED, aggregate_id="obl-1",
+            expected_head=cp.store.head(ws).hash,
+            payload=_fmap((("obligation_id", "obl-1"), ("evidence_id", "ev-1"), ("assessment_id", "ass-1"))),
+            actor_signature=None,
+        )
+        os_cmd = replace(os_cmd_u, actor_signature=R.SignatureBlock("ed25519", "verifier-1", "root", "c1", v_priv.sign(R.command_signature_message(os_cmd_u))))
+        record(
+            R.EventType.OBLIGATION_SATISFIED,
+            "cp.satisfy_obligation(VERIFIER)",
+            cp.satisfy_obligation(os_cmd),
+            lambda s: s.obligations._obligations["obl-1"].status is S.ObligationStatus.SATISFIED,
+        )
 
-        # Re-open n-1? No, n-1 is COMPLETED; check EXECUTION_STARTED gen 2 after settling res-1!
+        # Note: n-1 is now COMPLETED (terminal) because VERIFICATION_COMPLETED succeeded post E-SEM-5!
+        # Also verify BUDGET_SETTLED cleanly handles an already-CONSUMED lease (from EXECUTION_COMPLETED).
+        assert store._load_canonical_state(ws).work_graph._nodes["n-1"].status is S.WorkNodeStatus.COMPLETED
         res1_s = _make_res("res-1", ws, R.BudgetReservationState.SETTLED, 2, exp_future, lineage="lineage-1", req_id="req-1")
         record(R.EventType.BUDGET_SETTLED, "cp.submit(HUMAN)", _submit_human(cp, priv, ws, "c-bs1", R.EventType.BUDGET_SETTLED, "res-1", {"reservation": res1_s, "reservation_id": "res-1"}), lambda s: s.budget_reservations["res-1"].lifecycle_state is R.BudgetReservationState.SETTLED)
-
-        # Re-enter n-1 (COMPLETED -> READY via nothing; use n-1 gen 2 via WORKGRAPH_REVISED? No, check EXECUTION_STARTED gen 2 on n-1!)
-        # Transition n-1: VERIFYING -> IN_DOUBT -> READY -> ASSIGNED -> AUTHORIZED, then start gen 2 (exercises fmap_replace_versioned!)
-        bv_g2 = H.sample_boundary_violation("viol-g2")
-        assert _submit_sys(cp, ws, "c-bv-g2", R.EventType.BOUNDARY_VIOLATION_DETECTED, "n-1", {"violation": bv_g2, "violation_id": "viol-g2"}).disposition is R.RuntimeDisposition.APPLIED
-        id_g2 = H.sample_in_doubt_record("n-1", 1)
-        assert _submit_sys(cp, ws, "c-idr-g2", R.EventType.IN_DOUBT_RESOLVED, "n-1", {"in_doubt": id_g2, "resolved_status": S.WorkNodeStatus.READY, "node_id": "n-1"}).disposition is R.RuntimeDisposition.APPLIED
-        assert _submit_human(cp, priv, ws, "c-wa-g2", R.EventType.WORK_ASSIGNED, "n-1", {"worker_id": "worker-1"}).disposition is R.RuntimeDisposition.APPLIED
-        st_g2a = store._load_canonical_state(ws)
-        da_g2 = replace(d_allow, decision_id="adec-g2", state_binding_digest=S.state_binding_digest(S.canonical_current_state_binding(st_g2a, 2, "lineage-1")))
-        assert _submit_sys(cp, ws, "c-ag-g2", R.EventType.AUTHORIZATION_GRANTED, "n-1", {"authorization_decision": da_g2, "decision_id": da_g2.decision_id}).disposition is R.RuntimeDisposition.APPLIED
-        st_g2 = store._load_canonical_state(ws)
-        gen2_sb = S.state_binding_digest(S.canonical_current_state_binding(st_g2, 2, "lineage-1"))
-        gen2 = replace(gen1, generation=2, execution_attempt_id="att-2", authority_epoch=st_g2.causal_frontier.authorization_epoch, state_binding_digest=gen2_sb, status=S.ExecutionGenerationStatus.ACTIVE)
-        assert _submit_sys(cp, ws, "c-es2-ok", R.EventType.EXECUTION_STARTED, "n-1", {"execution_generation": gen2, "work_node_id": "n-1"}).disposition is R.RuntimeDisposition.APPLIED
-        assert store._load_canonical_state(ws).execution_generations["n-1"].generation == 2
 
         # 34. WAIVER_GRANTED (on obl-2 in PENDING state)
         obl2 = H.sample_obligation("obl-2", "obj-1", "contract-2")
@@ -861,12 +875,13 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
             gen_sb_tmp = S.state_binding_digest(S.canonical_current_state_binding(st_gen, 1, "lineage-1"))
             gen_tmp = S.ExecutionGeneration(nid, 1, f"att-{idx}", st_gen.causal_frontier.authorization_epoch, f"worker-{idx}", S.target_snapshot_digest(snap), gen_sb_tmp, "lineage-1", "GENESIS", wg_x.revision_id, S.ExecutionGenerationStatus.ACTIVE)
             assert _submit_sys(cp, ws, f"c-es{idx}", R.EventType.EXECUTION_STARTED, nid, {"execution_generation": gen_tmp, "work_node_id": nid}).disposition is R.RuntimeDisposition.APPLIED
-            wr = S.WorkResult(f"wr-{idx}", f"req-{idx}", req_dig, R.Digest("sha256:" + "0" * 64), 1, f"att-{idx}", S.target_snapshot_digest(snap), ll.state_binding_digest, "lineage-1", "GENESIS", wg_x.revision_id, f"worker-{idx}", S.WorkerClaimStatus.CLAIMED_COMPLETE, 0, 1, R.Digest("sha256:" + "0" * 64), R.Digest("sha256:" + "0" * 64), ())
+            wr = S.WorkResult(f"wr-{idx}", f"req-{idx}", req_dig, R.Digest("sha256:" + "0" * 64), 1, f"att-{idx}", S.target_snapshot_digest(snap), gen_sb_tmp, "lineage-1", "GENESIS", wg_x.revision_id, f"worker-{idx}", S.WorkerClaimStatus.CLAIMED_COMPLETE, 0, 1, R.Digest("sha256:" + "0" * 64), R.Digest("sha256:" + "0" * 64), ())
             oc_wr = S.ExecutionOutcome(f"req-{idx}", S.GateResult.EXECUTED if et is R.EventType.EXECUTION_COMPLETED else S.GateResult.DENIED_BINDING, wr, None)
-            with pytest.raises(AttributeError, match="work_node_id"):
-                _submit_sys(cp, ws, f"c-ec{idx}-wr", et, nid, {"execution_outcome": oc_wr, "request_id": f"req-{idx}"})
-            oc = S.ExecutionOutcome(f"req-{idx}", S.GateResult.EXECUTED if et is R.EventType.EXECUTION_COMPLETED else S.GateResult.DENIED_BINDING, None, None)
-            record(et, "cp._submit_internal (work_result=None; wr hits STOP L3758)", _submit_sys(cp, ws, f"c-ec{idx}", et, nid, {"execution_outcome": oc, "request_id": f"req-{idx}"}))
+            record(et, "cp._submit_internal (non-None work_result)", _submit_sys(cp, ws, f"c-ec{idx}-wr", et, nid, {"execution_outcome": oc_wr, "request_id": f"req-{idx}"}))
+            expected_lstate = S.LeaseState.CONSUMED if et is R.EventType.EXECUTION_COMPLETED else S.LeaseState.CANCELLED
+            st_post_ec = store._load_canonical_state(ws)
+            assert st_post_ec.leases[ll.lease_id].state is expected_lstate
+            assert st_post_ec.reducer_facts["LeaseState"][ll.lease_id] == expected_lstate.value
 
         # 43. BOUNDARY_VIOLATION_DETECTED (on n-2: ASSIGNED -> AUTHORIZED? Use n-4 which is OBSERVING -> IN_DOUBT!)
         viol = H.sample_boundary_violation("viol-1")
@@ -968,10 +983,19 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
         for name in all_names:
             path_used, res_s, eq = results[name]
             print(f"{name} | {path_used} | {res_s} | {eq}")
-        print(f"TOTAL_ACCOUNTED: {len(results)}/{len(all_names)}")
+        applied_n = sum(1 for _, res_s, _ in results.values() if res_s == "APPLIED")
+        stop_n = sum(1 for _, res_s, _ in results.values() if res_s != "APPLIED")
+        eq_n = sum(1 for _, _, eq in results.values() if eq)
+        print(f"TOTAL_ACCOUNTED: {len(results)}/{len(all_names)} APPLIED={applied_n} STOP={stop_n} replay_equal={eq_n}")
         assert not missing, f"Unaccounted EventTypes: {missing}"
-        # Every event that was actually appended (non-STOP_DEFECT) must replay identically.
-        assert all(eq for _, res_s, eq in results.values() if not res_s.startswith("STOP_DEFECT"))
+        assert applied_n == len(all_names), f"Expected all {len(all_names)} APPLIED, got {applied_n}"
+        assert stop_n == 0, f"Expected STOP=0, got {stop_n}"
+        assert eq_n == len(all_names), f"Expected replay_equal={len(all_names)}, got {eq_n}"
+        unexpected = [
+            (k, v) for k, v in results.items()
+            if v[1] != "APPLIED" or not v[2]
+        ]
+        assert not unexpected, unexpected
     finally:
         store.close()
 
@@ -1118,10 +1142,11 @@ def _setup_eaw_real_reducer_fixture(tmp_path: pathlib.Path, request_id: str, res
 
 
 def test_e_sem_4_eaw_work_proposal_stop_defect(tmp_path: pathlib.Path) -> None:
-    """Record pre-existing STOP defect: WorkProposal lacks @canonical_dataclass so authorized_work_request_digest raises TypeError."""
-    argv = [sys.executable, "-c", "print('stop')"]
-    with pytest.raises(TypeError, match="unsupported c1 value: WorkProposal"):
-        _build_full_eaw_fixture(tmp_path, argv, request_id="req-eaw-stop")
+    """Post E-RUN-4: authorized_work_request_digest hashes non-cyclic WorkProposal fields without TypeError."""
+    argv = [sys.executable, "-c", "print('ok')"]
+    decision, req_dig, sb_dig = _build_full_eaw_fixture(tmp_path, argv, request_id="req-eaw-ok-dig")
+    assert isinstance(req_dig, str) and req_dig.startswith("sha256:")
+    assert decision.request_content_digest == req_dig and decision.state_binding_digest == sb_dig
 
 
 def test_e_sem_4_execute_authorized_work_success_no_mocks(tmp_path: pathlib.Path) -> None:
@@ -1368,3 +1393,45 @@ def test_e_sem_4_replay_2000_random_valid_sequences() -> None:
 
     print(f"RANDOM_REPLAY_CHECK: sequences={total} mismatches={mismatches}")
     assert mismatches == 0
+
+
+def test_e_sem_4_execution_started_generation_2_reentry(tmp_path: pathlib.Path) -> None:
+    """Restored from PR #100: EXECUTION_STARTED gen 1 -> SUPERSEDED -> IN_DOUBT -> READY -> ASSIGNED
+    -> AUTHORIZED -> EXECUTION_STARTED gen 2 via fmap_replace_versioned, replay digest equal."""
+    from tests.remediation.test_e_sem_5_e_run_4_closure import _bootstrap_real_gate_env, _emit_started
+
+    argv = [sys.executable, "-c", "print('g2')"]
+    store, cp, priv, boundary, gate, req, res_id, ws, ws_dir, snap, decision, *_ = _bootstrap_real_gate_env(
+        tmp_path, "gen2_reentry.sqlite", argv, request_id="req-g2-reentry",
+    )
+    try:
+        st0, dec0, _, now0 = gate._preflight(req, argv, allow_write=False, allow_network=False, env={}, timeout_ms=30_000, max_output_bytes=1_000_000)
+        _admitted_req, lrec, _intent, _st_ad = gate._admit_request(req, st0, dec0, now0)
+        gen1 = _emit_started(cp, store, ws, lrec, req.node_id, snap)
+        assert store._load_canonical_state(ws).execution_generations["n-1"].generation == 1
+
+        # Release reservation -> transitions active lease to REVOKED and gen1 to SUPERSEDED
+        st_r = store._load_canonical_state(ws)
+        old_r = st_r.budget_reservations[res_id]
+        rel = replace(old_r, lifecycle_state=S.BudgetReservationState.RELEASED, version=old_r.version + 1, released_amount=old_r.amount)
+        assert _submit_sys(cp, ws, "c-g2-rel", R.EventType.BUDGET_RELEASED, res_id, {"reservation": rel, "reservation_id": res_id}).disposition is R.RuntimeDisposition.APPLIED
+        assert store._load_canonical_state(ws).execution_generations["n-1"].status is S.ExecutionGenerationStatus.SUPERSEDED
+
+        # n-1: EXECUTING -> IN_DOUBT -> READY -> ASSIGNED -> AUTHORIZED -> EXECUTING (gen 2)
+        bv_g2 = H.sample_boundary_violation("viol-g2")
+        assert _submit_sys(cp, ws, "c-g2-bv", R.EventType.BOUNDARY_VIOLATION_DETECTED, "n-1", {"violation": bv_g2, "violation_id": "viol-g2"}).disposition is R.RuntimeDisposition.APPLIED
+        id_g2 = H.sample_in_doubt_record("n-1", 1)
+        assert _submit_sys(cp, ws, "c-g2-idr", R.EventType.IN_DOUBT_RESOLVED, "n-1", {"in_doubt": id_g2, "resolved_status": S.WorkNodeStatus.READY, "node_id": "n-1"}).disposition is R.RuntimeDisposition.APPLIED
+        assert _submit_human(cp, priv, ws, "c-g2-wa", R.EventType.WORK_ASSIGNED, "n-1", {"worker_id": "worker-1"}).disposition is R.RuntimeDisposition.APPLIED
+        st_g2a = store._load_canonical_state(ws)
+        da_g2 = replace(decision, decision_id="dec-g2", state_binding_digest=S.state_binding_digest(S.canonical_current_state_binding(st_g2a, 2, "lineage-1")))
+        assert _submit_sys(cp, ws, "c-g2-ag", R.EventType.AUTHORIZATION_GRANTED, "n-1", {"authorization_decision": da_g2, "decision_id": da_g2.decision_id}).disposition is R.RuntimeDisposition.APPLIED
+        st_g2 = store._load_canonical_state(ws)
+        gen2_sb = S.state_binding_digest(S.canonical_current_state_binding(st_g2, 2, "lineage-1"))
+        gen2 = replace(gen1, generation=2, execution_attempt_id="att-2", authority_epoch=st_g2.causal_frontier.authorization_epoch, state_binding_digest=gen2_sb, status=S.ExecutionGenerationStatus.ACTIVE)
+        assert _submit_sys(cp, ws, "c-g2-es2", R.EventType.EXECUTION_STARTED, "n-1", {"execution_generation": gen2, "work_node_id": "n-1"}).disposition is R.RuntimeDisposition.APPLIED
+        st_fin = store._load_canonical_state(ws)
+        assert st_fin.execution_generations["n-1"].generation == 2
+        assert _state_digest(st_fin) == _state_digest(_replay_store(store, ws))
+    finally:
+        store.close()

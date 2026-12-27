@@ -330,13 +330,21 @@ def validate_approval_set(a: ApprovalSet, valid_signature_ids: frozenset[str], a
             return ApprovalSetResult.INVALID_SCOPE
         if not (r.issued_at.epoch_ns <= at.epoch_ns < r.expires_at.epoch_ns):
             return ApprovalSetResult.EXPIRED
-        if principal_directory.get(r.principal_id) != r.principal_role:
+        if r.principal_id not in principal_directory or principal_directory[r.principal_id] != r.principal_role:
             return ApprovalSetResult.INVALID_SCOPE
         if r.principal_id in principals:
             return ApprovalSetResult.DUPLICATE_PRINCIPAL
-        if require_separation_of_duties and r.principal_id == a.requester_principal_id:
-            return ApprovalSetResult.INVALID_SCOPE
         authority_id = principal_authority_ids.get(r.principal_id, r.principal_id)
+        requester_authority = (
+            principal_authority_ids.get(a.requester_principal_id, a.requester_principal_id)
+            if a.requester_principal_id
+            else None
+        )
+        if require_separation_of_duties and (
+            r.principal_id == a.requester_principal_id
+            or (requester_authority is not None and authority_id == requester_authority)
+        ):
+            return ApprovalSetResult.INVALID_SCOPE
         if authority_id in authorities:
             return ApprovalSetResult.DUPLICATE_PRINCIPAL
         principals.add(r.principal_id)
@@ -3109,6 +3117,18 @@ def _is_deferred_canonical_object(name: str, value: Any) -> bool:
 def _is_signature_verification(value: Any) -> bool:
     return isinstance(value, str) and value in {"VERIFIED", "INVALID", "VALID", "INVALID_KEY", "EXPIRED", "REVOKED", "UNKNOWN_KEY"}
 
+def _is_verifier_profiles_map(v: Any) -> bool:
+    return (
+        isinstance(v, FrozenMap)
+        and all(isinstance(k, str) and bool(k) and isinstance(prof, IndependenceProfile) for k, prof in v.items())
+    )
+
+def _is_str_to_str_map(v: Any) -> bool:
+    return (
+        isinstance(v, FrozenMap)
+        and all(isinstance(k, str) and bool(k.strip()) and isinstance(val, str) and bool(val.strip()) for k, val in v.items())
+    )
+
 # Single source of truth for event payload shape. Unknown keys are forbidden.
 EVENT_PAYLOAD_SCHEMA = {
     EventType.OBJECTIVE_CREATED: {"objective": PayloadFieldSpec(_is_canonical_object(CanonicalObjective), True)},
@@ -3123,7 +3143,7 @@ EVENT_PAYLOAD_SCHEMA = {
     EventType.ACCEPTANCE_CONTRACT_REVISED: {"acceptance_contract": PayloadFieldSpec(_is_canonical_object(AcceptanceContract), True), "contract_id": PayloadFieldSpec(str)},
     EventType.VERIFICATION_PLAN_REVISED: {"verification_plan": PayloadFieldSpec(_is_canonical_object(VerificationPlan), True), "plan_id": PayloadFieldSpec(str)},
     EventType.WORKGRAPH_REVISED: {"work_graph": PayloadFieldSpec(_is_canonical_object(WorkGraph), True)},
-    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord)))},
+    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map), "principal_directory": PayloadFieldSpec(_is_str_to_str_map), "principal_authority_ids": PayloadFieldSpec(_is_str_to_str_map)},
     EventType.APPROVAL_RECORDED: {"approval_record": PayloadFieldSpec(_is_canonical_object(ApprovalRecord), True), "approval_id": PayloadFieldSpec(str), "approval_set": PayloadFieldSpec(_is_canonical_object(ApprovalSet)), "signature_verification": PayloadFieldSpec(lambda v, _n="SignatureVerificationRecord": _is_deferred_canonical_object(_n, v))},
     EventType.WORK_ASSIGNED: {"worker_id": PayloadFieldSpec(str, True)},
     EventType.AUTHORIZATION_GRANTED: {"authorization_decision": PayloadFieldSpec(_is_canonical_object(AuthorizationDecision), True), "decision_id": PayloadFieldSpec(str), "causal_frontier": PayloadFieldSpec(_is_canonical_object(CausalFrontier)), "governing_budget_lineage": PayloadFieldSpec(_is_canonical_object(GoverningBudgetLineage))},
@@ -3395,7 +3415,8 @@ class ReferenceReducer:
             EventType.AUTHORIZATION_DENIED:"authorization_decision", EventType.BUDGET_RELEASED:"reservation",
             EventType.BUDGET_SETTLED:"reservation", EventType.BUDGET_RESERVATION_EXPIRED:"reservation", EventType.EXECUTION_STARTED:"execution_generation",
             EventType.EXECUTION_COMPLETED:"execution_outcome", EventType.EXECUTION_CANCELLED:"execution_outcome",
-            EventType.RETRY_CONSUMED:"retry_budget", EventType.BREAK_GLASS_CONSUMED:"break_glass", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",
+            EventType.MUTATION_OBSERVED:"observation",
+            EventType.RETRY_CONSUMED:"retry_budget", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",
             EventType.IN_DOUBT_RESOLVED:"in_doubt", EventType.STATE_CHECKPOINTED:"checkpoint",
             EventType.WORKSPACE_ROLLED_BACK:"target_snapshot"
         }
@@ -3486,6 +3507,21 @@ class ReferenceReducer:
             if not validate_policy_activation_event(s,obj,pd,approvals,event.recorded_at):
                 raise ValueError("policy activation validation failed")
             updates["active_policy"]=obj; updates["policy_version"]=obj.policy_version; updates["policy_digest"]=pd
+            if "verifier_profiles" in payload:
+                vp=payload["verifier_profiles"]
+                if not _is_verifier_profiles_map(vp):
+                    raise ValueError("invalid verifier_profiles map in PolicyActivated")
+                facts["verifier_profiles"]=vp
+            if "principal_directory" in payload:
+                pd_map=payload["principal_directory"]
+                if not _is_str_to_str_map(pd_map):
+                    raise ValueError("invalid principal_directory map in PolicyActivated")
+                facts["principal_directory"]=pd_map
+            if "principal_authority_ids" in payload:
+                pa_map=payload["principal_authority_ids"]
+                if not _is_str_to_str_map(pa_map):
+                    raise ValueError("invalid principal_authority_ids map in PolicyActivated")
+                facts["principal_authority_ids"]=pa_map
             # Policy activation immediately revokes all leases bound to a different policy version.
             leases=dict(s.leases.items())
             for lid,rec in list(leases.items()):
@@ -3507,6 +3543,8 @@ class ReferenceReducer:
             oid=payload.get("obligation_id",getattr(obj,"obligation_id",event.aggregate_id)); updates["obligations"]=s.obligations.add(obj)
         elif et is EventType.OBLIGATION_SATISFIED:
             oid=payload["obligation_id"]; ev_id=payload["evidence_id"]; aid=payload["assessment_id"]
+            if event.aggregate_id != oid:
+                raise ValueError(f"obligation_id mismatch: aggregate_id={event.aggregate_id} payload={oid}")
             if not validate_obligation_satisfaction(s,oid,ev_id,aid,event.recorded_at):
                 raise ValueError("Gate-D obligation satisfaction chain is not valid")
             updates["obligations"]=replace(s.obligations,_obligations=FrozenMap.from_items((k, replace(v,status=ObligationStatus.SATISFIED,satisfied_by=ev_id) if k==oid else v) for k,v in s.obligations._obligations.items()))
@@ -3755,13 +3793,16 @@ class ReferenceReducer:
             key=payload.get("request_id",getattr(obj,"request_id",event.aggregate_id))
             wr=getattr(obj,"work_result",None)
             if wr is not None:
-                gen=s.execution_generations.get(wr.work_node_id)
-                if gen is None or gen.execution_attempt_id != wr.execution_attempt_id or gen.generation != wr.execution_generation or gen.worker_identity != wr.worker_identity:
+                gen_matches=[g for g in s.execution_generations.values()
+                             if g.execution_attempt_id == wr.execution_attempt_id
+                             and g.generation == wr.execution_generation]
+                gen=gen_matches[0] if len(gen_matches) == 1 else None
+                if gen is None or gen.worker_identity != wr.worker_identity:
                     raise ValueError("execution outcome does not match canonical execution generation")
                 if wr.target_snapshot_digest != gen.target_snapshot_digest or wr.state_binding_digest != gen.state_binding_digest:
                     raise ValueError("execution outcome state binding mismatch")
                 matches=[(lid,lr) for lid,lr in s.leases.items()
-                         if lr.lease.node_id == wr.work_node_id
+                         if lr.lease.node_id == gen.work_node_id
                          and lr.lease.execution_attempt_id == wr.execution_attempt_id
                          and lr.lease.execution_generation == wr.execution_generation]
                 if len(matches) != 1:
@@ -3771,6 +3812,7 @@ class ReferenceReducer:
                     raise ValueError("execution outcome requires an active execution lease")
                 terminal=LeaseState.CONSUMED if et is EventType.EXECUTION_COMPLETED else LeaseState.CANCELLED
                 updates["leases"]=fmap_update(s.leases,lid,replace(lr,state=terminal))
+                machine_maps["LeaseState"][lid]=terminal.value
             updates["execution_outcomes"]=fmap_insert_immutable(s.execution_outcomes,key,obj,"execution outcome")
         elif et is EventType.BREAK_GLASS_CONSUMED:
             aid=payload["authority_id"]; cid=payload["consumption_id"]; num=payload["consumption_number"]
@@ -3827,7 +3869,24 @@ class ReferenceReducer:
             if old is None and not creation:
                 raise ValueError(f"unknown aggregate for {machine}: {aggregate}")
             if old is not None and not _machine_transition(machine, old, target):
-                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
+                if (
+                    event.event_type is EventType.OBLIGATION_SATISFIED
+                    and machine == "ObligationStatus"
+                    and target == ObligationStatus.SATISFIED.value
+                    and old in (ObligationStatus.PENDING.value, ObligationStatus.READY.value)
+                ):
+                    cur = old
+                    path = (
+                        (ObligationStatus.READY.value, ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)
+                        if old == ObligationStatus.PENDING.value
+                        else (ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)
+                    )
+                    for nxt in path:
+                        if not _machine_transition(machine, cur, nxt):
+                            raise ValueError(f"illegal {machine} transition {cur}->{nxt} for {aggregate}")
+                        cur = nxt
+                else:
+                    raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")
             m[aggregate]=target
         machine=rule.get("machine")
         target=_event_target(event,rule,payload)
@@ -4935,6 +4994,8 @@ def validate_waiver(waiver: AcceptedRiskWaiver, state: EngineeringState, policy:
 
     principal_directory = dict(state.reducer_facts.get("principal_directory", FrozenMap.from_items()).items())
     principal_authority_ids = dict(state.reducer_facts.get("principal_authority_ids", FrozenMap.from_items()).items())
+    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts or "principal_authority_ids" in state.reducer_facts) and waiver.approver not in principal_directory:
+        return False
     approver_authority = principal_authority_ids.get(waiver.approver, waiver.approver)
     if approver_authority not in set(policy.waiver_rules.approver_authorities):
         return False

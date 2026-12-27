@@ -26,7 +26,10 @@ PACKAGE_SEMANTICS_HASH = "66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32
 E_SEM_1_SEMANTICS_HASH = "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592"
 E_SEM_2_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
 E_SEM_3_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
-ACCEPTED_ERRATA_SEMANTICS_HASH = "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
+E_SEM_4_SEMANTICS_HASH = "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
+E_SEM_5_SEMANTICS_HASH = "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8"
+E_SEM_6_SEMANTICS_HASH = "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657"
+ACCEPTED_ERRATA_SEMANTICS_HASH = "a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880"
 
 PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
 E_SM_1_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
@@ -39,8 +42,11 @@ ACCEPTED_ERRATA_SPEC_INTEGRITY_HASH = "c3c68772e2b4ae2a945d88c9cb71e2609d5626541
 PRIOR_E_RT_16_RUNTIME_HASH = "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4"
 PRIOR_E_RUN_1_RUNTIME_HASH = "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4"
 PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9"
+PRIOR_E_RUN_3_RUNTIME_HASH = "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
+PRIOR_E_RUN_4_RUNTIME_HASH = "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d"
+PRIOR_E_RUN_5_RUNTIME_HASH = "8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # X4 E-RUN-3 amended on_spawn exception-safe baseline
+    "0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c",  # E-RUN-6 authenticated public authority ingress baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -575,8 +581,291 @@ E_SEM_4_REPLACEMENTS = (
     ),
 )
 
+E_SEM_5_REPLACEMENTS = (
+    (
+        '            EventType.MUTATION_OBSERVED:"observation",\n            EventType.RETRY_CONSUMED:"retry_budget", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",\n',
+        '            EventType.RETRY_CONSUMED:"retry_budget", EventType.BREAK_GLASS_CONSUMED:"break_glass", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",\n',
+    ),
+    (
+        """                gen_matches=[g for g in s.execution_generations.values()
+                             if g.execution_attempt_id == wr.execution_attempt_id
+                             and g.generation == wr.execution_generation]
+                gen=gen_matches[0] if len(gen_matches) == 1 else None
+                if gen is None or gen.worker_identity != wr.worker_identity:""",
+        """                gen=s.execution_generations.get(wr.work_node_id)
+                if gen is None or gen.execution_attempt_id != wr.execution_attempt_id or gen.generation != wr.execution_generation or gen.worker_identity != wr.worker_identity:""",
+    ),
+    (
+        "                         if lr.lease.node_id == gen.work_node_id\n",
+        "                         if lr.lease.node_id == wr.work_node_id\n",
+    ),
+    (
+        '                updates["leases"]=fmap_update(s.leases,lid,replace(lr,state=terminal))\n                machine_maps["LeaseState"][lid]=terminal.value\n',
+        '                updates["leases"]=fmap_update(s.leases,lid,replace(lr,state=terminal))\n',
+    ),
+)
+
+E_RUN_4_NEW_HUNK = (
+    "        request.constraints,\n"
+    "        request.proposal.proposal_id,request.proposal.node_id,request.proposal.state_binding,\n"
+    "        request.proposal.context_digest,request.proposal.requested_effect))\n"
+)
+E_RUN_4_OLD_HUNK = "        request.constraints,request.proposal))\n"
+
+E_RUN_5_REPLACEMENTS = (
+    (
+        '''    def _lease_binding_anchor_state(self, request: AuthorizedWorkRequest, canonical_lease: LeaseRecord, current_state: EngineeringState) -> EngineeringState:
+        """Return the canonical pre-LEASE_ISSUED state the admitted lease was bound to."""
+        events=self.control_plane.store._read_all_committed(current_state.workspace_id)
+        lease_id=canonical_lease.lease.lease_id
+        matches=[i for i,e in enumerate(events)
+                 if e.event_type is EventType.LEASE_ISSUED
+                 and getattr(e.payload.get("lease"),"lease",None) is not None
+                 and e.payload["lease"].lease.lease_id == lease_id]
+        if len(matches) != 1:
+            raise PermissionError("canonical execution lease lacks unique LEASE_ISSUED anchor")
+        lease_index=matches[0]
+        for e in events[lease_index+1:]:
+            if e.event_type is not EventType.EXECUTION_INTENT:
+                raise PermissionError("unrelated canonical mutation occurred after execution lease issuance")
+            intent=e.payload.get("execution_intent")
+            if intent is None or intent.execution_lease_id != lease_id or intent.node_id != request.node_id:
+                raise PermissionError("execution intent after lease issuance does not match admitted lease")
+        anchor_state=genesis_engineering_state(current_state.workspace_id)
+        for e in events[:lease_index]:
+            anchor_state=REFERENCE_REDUCER.reduce(anchor_state,e)
+        return anchor_state
+
+''',
+        "",
+    ),
+    (
+        "        if not validate_execution_lease(state,canonical_lease):\n"
+        "            lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)\n"
+        "            if not validate_execution_lease(lease_anchor_state,canonical_lease):\n"
+        "                raise PermissionError(\"canonical execution lease failed post-admission validation\")\n",
+        "        if not validate_execution_lease(state,canonical_lease):\n"
+        "            raise PermissionError(\"canonical execution lease failed post-admission validation\")\n",
+    ),
+    (
+        "                if isinstance(work, WorkResult) and work.state_binding_digest == request.state_binding_digest:\n"
+        "                    work = replace(work, state_binding_digest=generation.state_binding_digest)\n",
+        "",
+    ),
+    (
+        'digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),result.process_start_time_ns,',
+        'digest("sclass/environment/v1",env or {}),result.process_start_time_ns,',
+    ),
+    (
+        'digest("sclass/environment/v1",FrozenMap.from_items((env or {}).items())),digest("sclass/stdout/v1",result.stdout)',
+        'digest("sclass/environment/v1",env or {}),digest("sclass/stdout/v1",result.stdout)',
+    ),
+    (
+        'environment_digest=digest("sclass/environment/v1", FrozenMap.from_items((env or {}).items())),',
+        'environment_digest=digest("sclass/environment/v1", env or {}),',
+    ),
+    (
+        'events.append((EventType.EXECUTION_COMPLETED, request.node_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))',
+        'events.append((EventType.EXECUTION_COMPLETED, request.request_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))',
+    ),
+)
+
+
+E_SEM_7_REPLACEMENTS = (
+    (
+        '        if r.principal_id not in principal_directory or principal_directory[r.principal_id] != r.principal_role:\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n',
+        '        if principal_directory.get(r.principal_id) != r.principal_role:\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n',
+    ),
+    (
+        '\n'
+        'def _is_str_to_str_map(v: Any) -> bool:\n'
+        '    return (\n'
+        '        isinstance(v, FrozenMap)\n'
+        '        and all(isinstance(k, str) and bool(k.strip()) and isinstance(val, str) and bool(val.strip()) for k, val in v.items())\n'
+        '    )\n',
+        '',
+    ),
+    (
+        '    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map), "principal_directory": PayloadFieldSpec(_is_str_to_str_map), "principal_authority_ids": PayloadFieldSpec(_is_str_to_str_map)},\n',
+        '    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map)},\n',
+    ),
+    (
+        '            if "principal_directory" in payload:\n'
+        '                pd_map=payload["principal_directory"]\n'
+        '                if not _is_str_to_str_map(pd_map):\n'
+        '                    raise ValueError("invalid principal_directory map in PolicyActivated")\n'
+        '                facts["principal_directory"]=pd_map\n'
+        '            if "principal_authority_ids" in payload:\n'
+        '                pa_map=payload["principal_authority_ids"]\n'
+        '                if not _is_str_to_str_map(pa_map):\n'
+        '                    raise ValueError("invalid principal_authority_ids map in PolicyActivated")\n'
+        '                facts["principal_authority_ids"]=pa_map\n',
+        '',
+    ),
+    (
+        '            if old is not None and not _machine_transition(machine, old, target):\n'
+        '                if (\n'
+        '                    event.event_type is EventType.OBLIGATION_SATISFIED\n'
+        '                    and machine == "ObligationStatus"\n'
+        '                    and target == ObligationStatus.SATISFIED.value\n'
+        '                    and old in (ObligationStatus.PENDING.value, ObligationStatus.READY.value)\n'
+        '                ):\n'
+        '                    cur = old\n'
+        '                    path = (\n'
+        '                        (ObligationStatus.READY.value, ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)\n'
+        '                        if old == ObligationStatus.PENDING.value\n'
+        '                        else (ObligationStatus.IN_PROGRESS.value, ObligationStatus.SATISFIED.value)\n'
+        '                    )\n'
+        '                    for nxt in path:\n'
+        '                        if not _machine_transition(machine, cur, nxt):\n'
+        '                            raise ValueError(f"illegal {machine} transition {cur}->{nxt} for {aggregate}")\n'
+        '                        cur = nxt\n'
+        '                else:\n'
+        '                    raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")\n',
+        '            if old is not None and not _machine_transition(machine, old, target):\n'
+        '                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")\n',
+    ),
+    (
+        '        authority_id = principal_authority_ids.get(r.principal_id, r.principal_id)\n'
+        '        requester_authority = (\n'
+        '            principal_authority_ids.get(a.requester_principal_id, a.requester_principal_id)\n'
+        '            if a.requester_principal_id\n'
+        '            else None\n'
+        '        )\n'
+        '        if require_separation_of_duties and (\n'
+        '            r.principal_id == a.requester_principal_id\n'
+        '            or (requester_authority is not None and authority_id == requester_authority)\n'
+        '        ):\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n'
+        '        if authority_id in authorities:\n'
+        '            return ApprovalSetResult.DUPLICATE_PRINCIPAL\n',
+        '        if require_separation_of_duties and r.principal_id == a.requester_principal_id:\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n'
+        '        authority_id = principal_authority_ids.get(r.principal_id, r.principal_id)\n'
+        '        if authority_id in authorities:\n'
+        '            return ApprovalSetResult.DUPLICATE_PRINCIPAL\n',
+    ),
+    (
+        '        elif et is EventType.OBLIGATION_SATISFIED:\n'
+        '            oid=payload["obligation_id"]; ev_id=payload["evidence_id"]; aid=payload["assessment_id"]\n'
+        '            if event.aggregate_id != oid:\n'
+        '                raise ValueError(f"obligation_id mismatch: aggregate_id={event.aggregate_id} payload={oid}")\n',
+        '        elif et is EventType.OBLIGATION_SATISFIED:\n'
+        '            oid=payload["obligation_id"]; ev_id=payload["evidence_id"]; aid=payload["assessment_id"]\n',
+    ),
+    (
+        '    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts or "principal_authority_ids" in state.reducer_facts) and waiver.approver not in principal_directory:\n'
+        '        return False\n',
+        '',
+    ),
+)
+
+E_SEM_6_REPLACEMENTS = (
+    (
+        'def _is_verifier_profiles_map(v: Any) -> bool:\n'
+        '    return (\n'
+        '        isinstance(v, FrozenMap)\n'
+        '        and all(isinstance(k, str) and bool(k) and isinstance(prof, IndependenceProfile) for k, prof in v.items())\n'
+        '    )\n\n',
+        '',
+    ),
+    (
+        '    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map)},\n',
+        '    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord)))},\n',
+    ),
+    (
+        '            updates["active_policy"]=obj; updates["policy_version"]=obj.policy_version; updates["policy_digest"]=pd\n'
+        '            if "verifier_profiles" in payload:\n'
+        '                vp=payload["verifier_profiles"]\n'
+        '                if not _is_verifier_profiles_map(vp):\n'
+        '                    raise ValueError("invalid verifier_profiles map in PolicyActivated")\n'
+        '                facts["verifier_profiles"]=vp\n',
+        '            updates["active_policy"]=obj; updates["policy_version"]=obj.policy_version; updates["policy_digest"]=pd\n',
+    ),
+)
+
+E_RUN_6_NEW_HUNK = '''
+    def authorize_work_node(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for HUMAN-signed AUTHORIZATION_GRANTED.
+
+        Derives causal_frontier and governing_budget_lineage strictly from canonical state;
+        rejects caller-supplied frontier/lineage, tampered decision fields, and non-HUMAN actors.
+        """
+        if command.actor.kind is not ActorKind.HUMAN:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorize_work_node requires HUMAN actor")
+        if command.event_type is not EventType.AUTHORIZATION_GRANTED:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorize_work_node accepts only AUTHORIZATION_GRANTED")
+        if command.actor_signature is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authenticated actor signature required")
+        if command.actor_signature.key_id != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "actor signature key_id must match authenticated actor")
+        verification = self.keys.verify_current(command.actor_signature, command_signature_message(command), _now())
+        if verification is not SignatureVerificationResult.VALID:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"actor signature: {verification.value}")
+        if "causal_frontier" in command.payload or "governing_budget_lineage" in command.payload:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "caller-supplied causal_frontier/governing_budget_lineage is prohibited")
+        decision = command.payload.get("authorization_decision")
+        if not isinstance(decision, AuthorizationDecision) or decision.decision is not AuthorizationState.ALLOW:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "valid ALLOW AuthorizationDecision required")
+        if decision.principal != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "decision principal must match authenticated actor")
+        state = self.store._load_canonical_state(command.workspace_id)
+        if state.event_head_hash != command.expected_head and self.commands.lookup(command.workspace_id, command.command_id) is None:
+            return CommandResult(RuntimeDisposition.STALE_HEAD, command.command_id, EventHead(state.event_sequence, state.event_head_hash), "expected head does not match canonical head")
+        if state.active_policy is None or state.work_graph is None or state.objective is None or state.target_snapshot is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "complete canonical state required before authorization")
+        node_id = command.aggregate_id
+        if decision.work_node_id != node_id or decision.proposal_id != node_id or node_id not in state.work_graph._nodes:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorization target node mismatch or unknown")
+        node = state.work_graph._nodes[node_id]
+        if decision.risk_tier not in state.active_policy.risk_mapping.control_profiles:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "unknown risk tier in authorization decision")
+        expected_cp = digest("sclass/control-profile/v1", state.active_policy.risk_mapping.control_profiles[decision.risk_tier])
+        if (
+            decision.control_profile_digest != expected_cp
+            or decision.policy_version != state.policy_version
+            or decision.workspace_snapshot_id != state.workspace_snapshot_id
+            or decision.objective_revision != state.objective.revisions[-1].revision_id
+            or decision.effect_scope != node.effect_scope
+        ):
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorization decision bindings do not match canonical state")
+        internal_cmd = replace(command, actor=ActorIdentity("system", ActorKind.SYSTEM, None), actor_signature=None)
+        return self._submit_internal(internal_cmd)
+
+    def _submit_verifier_command(self, command: Command, expected_event: EventType, allowed_kinds: tuple[ActorKind, ...]) -> CommandResult:
+        if command.actor.kind not in allowed_kinds:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"event {expected_event.value} denied for actor kind {command.actor.kind.value}")
+        if command.event_type is not expected_event:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"expected event type {expected_event.value}")
+        if command.actor_signature is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authenticated actor signature required")
+        if command.actor_signature.key_id != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "actor signature key_id must match authenticated actor")
+        verification = self.keys.verify_current(command.actor_signature, command_signature_message(command), _now())
+        if verification is not SignatureVerificationResult.VALID:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"actor signature: {verification.value}")
+        if command.actor.kind is ActorKind.VERIFIER:
+            return self._submit_internal(command)
+        return self._submit(command, internal=False)
+
+    def accept_evidence(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for VERIFIER-signed EVIDENCE_ACCEPTED."""
+        return self._submit_verifier_command(command, EventType.EVIDENCE_ACCEPTED, (ActorKind.VERIFIER,))
+
+    def record_assessment(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for VERIFIER-signed ASSESSMENT_CREATED."""
+        return self._submit_verifier_command(command, EventType.ASSESSMENT_CREATED, (ActorKind.VERIFIER,))
+
+    def satisfy_obligation(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for HUMAN/VERIFIER-signed OBLIGATION_SATISFIED."""
+        return self._submit_verifier_command(command, EventType.OBLIGATION_SATISFIED, (ActorKind.HUMAN, ActorKind.VERIFIER))
+'''
+
+
 def test_semantics_file_errata_integrity():
-    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1..E-SEM-3."""
+    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1..E-SEM-5."""
     sem_path = ROOT / "10-CONFORMANCE" / "sclass_semantics_v6_0_1.py"
     assert sem_path.exists(), "Semantics file is missing"
 
@@ -588,10 +877,43 @@ def test_semantics_file_errata_integrity():
         f"Actual:                {actual_hash}"
     )
 
-    # 2. Stripping E-SEM-4 reproduces E-SEM-3 hash; E-SEM-3 -> E-SEM-2 -> E-SEM-1 -> package hash
+    # 2. Stripping E-SEM-7 reproduces E-SEM-6; E-SEM-6 -> E-SEM-5 -> E-SEM-4 -> E-SEM-3 -> E-SEM-2 -> E-SEM-1 -> package hash
     raw = sem_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert E_SEM_4_HELPER_HUNK in raw, "Authorized E-SEM-4 fmap_replace_versioned helper missing"
-    without_sem4 = raw.replace(E_SEM_4_HELPER_HUNK, "", 1)
+    without_sem7 = raw
+    for new_h, old_h in E_SEM_7_REPLACEMENTS:
+        assert new_h in without_sem7, f"Authorized E-SEM-7 hunk missing: {new_h.strip()[:80]}"
+        without_sem7 = without_sem7.replace(new_h, old_h, 1)
+    without_sem7_hash = hashlib.sha256(without_sem7.encode("utf-8")).hexdigest()
+    assert without_sem7_hash == E_SEM_6_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-7.\n"
+        f"Expected E-SEM-6 hash: {E_SEM_6_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem7_hash}"
+    )
+
+    without_sem6 = without_sem7
+    for new_h, old_h in E_SEM_6_REPLACEMENTS:
+        assert new_h in without_sem6, f"Authorized E-SEM-6 hunk missing: {new_h.strip()[:80]}"
+        without_sem6 = without_sem6.replace(new_h, old_h, 1)
+    without_sem6_hash = hashlib.sha256(without_sem6.encode("utf-8")).hexdigest()
+    assert without_sem6_hash == E_SEM_5_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-6.\n"
+        f"Expected E-SEM-5 hash: {E_SEM_5_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem6_hash}"
+    )
+
+    without_sem5 = without_sem6
+    for new_h, old_h in E_SEM_5_REPLACEMENTS:
+        assert new_h in without_sem5, f"Authorized E-SEM-5 hunk missing: {new_h.strip()[:80]}"
+        without_sem5 = without_sem5.replace(new_h, old_h, 1)
+    without_sem5_hash = hashlib.sha256(without_sem5.encode("utf-8")).hexdigest()
+    assert without_sem5_hash == E_SEM_4_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-5.\n"
+        f"Expected E-SEM-4 hash: {E_SEM_4_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem5_hash}"
+    )
+
+    assert E_SEM_4_HELPER_HUNK in without_sem5, "Authorized E-SEM-4 fmap_replace_versioned helper missing"
+    without_sem4 = without_sem5.replace(E_SEM_4_HELPER_HUNK, "", 1)
     for new_line, old_line in E_SEM_4_REPLACEMENTS:
         assert new_line in without_sem4, f"Authorized E-SEM-4 hunk missing: {new_line.strip()}"
         without_sem4 = without_sem4.replace(new_line, old_line, 1)
@@ -718,7 +1040,36 @@ def test_runtime_baseline_errata_integrity():
     assert sha256_lf(rt_test_path) in ACCEPTED_ERRATA_RUNTIME_TEST_HASHES, "Runtime test baseline hash mismatch"
 
     raw_rt = rt_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    reverted_run3 = raw_rt
+    assert E_RUN_6_NEW_HUNK in raw_rt, "Authorized E-RUN-6 public authority ingress hunk missing from sclass_runtime_v6_0_1.py"
+    reverted_run6 = raw_rt.replace(E_RUN_6_NEW_HUNK, "", 1)
+    reverted_run6_hash = hashlib.sha256(reverted_run6.encode("utf-8")).hexdigest()
+    assert reverted_run6_hash == PRIOR_E_RUN_5_RUNTIME_HASH, (
+        f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-6.\n"
+        f"Expected prior E-RUN-5 hash: {PRIOR_E_RUN_5_RUNTIME_HASH}\n"
+        f"Actual reverted hash:        {reverted_run6_hash}"
+    )
+
+    reverted_run5 = reverted_run6
+    for idx, (new_h, old_h) in enumerate(E_RUN_5_REPLACEMENTS, 1):
+        assert new_h in reverted_run5, f"Authorized E-RUN-5 hunk {idx} missing from sclass_runtime_v6_0_1.py"
+        reverted_run5 = reverted_run5.replace(new_h, old_h, 1)
+    reverted_run5_hash = hashlib.sha256(reverted_run5.encode("utf-8")).hexdigest()
+    assert reverted_run5_hash == PRIOR_E_RUN_4_RUNTIME_HASH, (
+        f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-5.\n"
+        f"Expected prior E-RUN-4 hash: {PRIOR_E_RUN_4_RUNTIME_HASH}\n"
+        f"Actual reverted hash:        {reverted_run5_hash}"
+    )
+
+    assert E_RUN_4_NEW_HUNK in reverted_run5, "Authorized E-RUN-4 authorized_work_request_digest hunk missing from sclass_runtime_v6_0_1.py"
+    reverted_run4 = reverted_run5.replace(E_RUN_4_NEW_HUNK, E_RUN_4_OLD_HUNK, 1)
+    reverted_run4_hash = hashlib.sha256(reverted_run4.encode("utf-8")).hexdigest()
+    assert reverted_run4_hash == PRIOR_E_RUN_3_RUNTIME_HASH, (
+        f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-4.\n"
+        f"Expected prior E-RUN-3 hash: {PRIOR_E_RUN_3_RUNTIME_HASH}\n"
+        f"Actual reverted hash:        {reverted_run4_hash}"
+    )
+
+    reverted_run3 = reverted_run4
     for idx, (new_h, old_h) in enumerate(E_RUN_3_HUNKS, 1):
         assert new_h in reverted_run3, f"Authorized E-RUN-3 hunk {idx} missing from sclass_runtime_v6_0_1.py"
         reverted_run3 = reverted_run3.replace(new_h, old_h, 1)
