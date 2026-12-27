@@ -780,7 +780,9 @@ def authorized_work_request_digest(request: AuthorizedWorkRequest) -> Digest:
         request.request_id,request.node_id,request.execution_generation,request.execution_attempt_id,
         request.governing_budget_lineage_id,request.budget_reservation_id,request.primary_obligation_id,tuple(sorted(request.satisfies_obligation_ids)),
         request.action_description,request.action_type,request.requested_effect,request.effect_scope,request.context,
-        request.constraints,request.proposal))
+        request.constraints,
+        request.proposal.proposal_id,request.proposal.node_id,request.proposal.state_binding,
+        request.proposal.context_digest,request.proposal.requested_effect))
 
 
 def authorization_lease_claims_digest(lease: AuthorizationLease) -> Digest:

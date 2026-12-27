@@ -3395,7 +3395,8 @@ class ReferenceReducer:
             EventType.AUTHORIZATION_DENIED:"authorization_decision", EventType.BUDGET_RELEASED:"reservation",
             EventType.BUDGET_SETTLED:"reservation", EventType.BUDGET_RESERVATION_EXPIRED:"reservation", EventType.EXECUTION_STARTED:"execution_generation",
             EventType.EXECUTION_COMPLETED:"execution_outcome", EventType.EXECUTION_CANCELLED:"execution_outcome",
-            EventType.RETRY_CONSUMED:"retry_budget", EventType.BREAK_GLASS_CONSUMED:"break_glass", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",
+            EventType.MUTATION_OBSERVED:"observation",
+            EventType.RETRY_CONSUMED:"retry_budget", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",
             EventType.IN_DOUBT_RESOLVED:"in_doubt", EventType.STATE_CHECKPOINTED:"checkpoint",
             EventType.WORKSPACE_ROLLED_BACK:"target_snapshot"
         }
@@ -3755,13 +3756,16 @@ class ReferenceReducer:
             key=payload.get("request_id",getattr(obj,"request_id",event.aggregate_id))
             wr=getattr(obj,"work_result",None)
             if wr is not None:
-                gen=s.execution_generations.get(wr.work_node_id)
-                if gen is None or gen.execution_attempt_id != wr.execution_attempt_id or gen.generation != wr.execution_generation or gen.worker_identity != wr.worker_identity:
+                gen_matches=[g for g in s.execution_generations.values()
+                             if g.execution_attempt_id == wr.execution_attempt_id
+                             and g.generation == wr.execution_generation]
+                gen=gen_matches[0] if len(gen_matches) == 1 else None
+                if gen is None or gen.worker_identity != wr.worker_identity:
                     raise ValueError("execution outcome does not match canonical execution generation")
                 if wr.target_snapshot_digest != gen.target_snapshot_digest or wr.state_binding_digest != gen.state_binding_digest:
                     raise ValueError("execution outcome state binding mismatch")
                 matches=[(lid,lr) for lid,lr in s.leases.items()
-                         if lr.lease.node_id == wr.work_node_id
+                         if lr.lease.node_id == gen.work_node_id
                          and lr.lease.execution_attempt_id == wr.execution_attempt_id
                          and lr.lease.execution_generation == wr.execution_generation]
                 if len(matches) != 1:
@@ -3771,6 +3775,7 @@ class ReferenceReducer:
                     raise ValueError("execution outcome requires an active execution lease")
                 terminal=LeaseState.CONSUMED if et is EventType.EXECUTION_COMPLETED else LeaseState.CANCELLED
                 updates["leases"]=fmap_update(s.leases,lid,replace(lr,state=terminal))
+                machine_maps["LeaseState"][lid]=terminal.value
             updates["execution_outcomes"]=fmap_insert_immutable(s.execution_outcomes,key,obj,"execution outcome")
         elif et is EventType.BREAK_GLASS_CONSUMED:
             aid=payload["authority_id"]; cid=payload["consumption_id"]; num=payload["consumption_number"]

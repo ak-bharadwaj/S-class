@@ -26,7 +26,8 @@ PACKAGE_SEMANTICS_HASH = "66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32
 E_SEM_1_SEMANTICS_HASH = "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592"
 E_SEM_2_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
 E_SEM_3_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
-ACCEPTED_ERRATA_SEMANTICS_HASH = "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
+E_SEM_4_SEMANTICS_HASH = "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
+ACCEPTED_ERRATA_SEMANTICS_HASH = "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8"
 
 PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
 E_SM_1_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
@@ -39,8 +40,9 @@ ACCEPTED_ERRATA_SPEC_INTEGRITY_HASH = "c3c68772e2b4ae2a945d88c9cb71e2609d5626541
 PRIOR_E_RT_16_RUNTIME_HASH = "cf8199ca836d547b8375063335191325394feb1cf74644f981cc15febfac43c4"
 PRIOR_E_RUN_1_RUNTIME_HASH = "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4"
 PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9"
+PRIOR_E_RUN_3_RUNTIME_HASH = "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # X4 E-RUN-3 amended on_spawn exception-safe baseline
+    "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",  # E-RUN-4 non-circular authorized_work_request_digest baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -575,8 +577,40 @@ E_SEM_4_REPLACEMENTS = (
     ),
 )
 
+E_SEM_5_REPLACEMENTS = (
+    (
+        '            EventType.MUTATION_OBSERVED:"observation",\n            EventType.RETRY_CONSUMED:"retry_budget", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",\n',
+        '            EventType.RETRY_CONSUMED:"retry_budget", EventType.BREAK_GLASS_CONSUMED:"break_glass", EventType.EXTERNAL_EFFECT_RECONCILED:"receipt", EventType.IN_DOUBT_DECLARED:"in_doubt",\n',
+    ),
+    (
+        """                gen_matches=[g for g in s.execution_generations.values()
+                             if g.execution_attempt_id == wr.execution_attempt_id
+                             and g.generation == wr.execution_generation]
+                gen=gen_matches[0] if len(gen_matches) == 1 else None
+                if gen is None or gen.worker_identity != wr.worker_identity:""",
+        """                gen=s.execution_generations.get(wr.work_node_id)
+                if gen is None or gen.execution_attempt_id != wr.execution_attempt_id or gen.generation != wr.execution_generation or gen.worker_identity != wr.worker_identity:""",
+    ),
+    (
+        "                         if lr.lease.node_id == gen.work_node_id\n",
+        "                         if lr.lease.node_id == wr.work_node_id\n",
+    ),
+    (
+        '                updates["leases"]=fmap_update(s.leases,lid,replace(lr,state=terminal))\n                machine_maps["LeaseState"][lid]=terminal.value\n',
+        '                updates["leases"]=fmap_update(s.leases,lid,replace(lr,state=terminal))\n',
+    ),
+)
+
+E_RUN_4_NEW_HUNK = (
+    "        request.constraints,\n"
+    "        request.proposal.proposal_id,request.proposal.node_id,request.proposal.state_binding,\n"
+    "        request.proposal.context_digest,request.proposal.requested_effect))\n"
+)
+E_RUN_4_OLD_HUNK = "        request.constraints,request.proposal))\n"
+
+
 def test_semantics_file_errata_integrity():
-    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1..E-SEM-3."""
+    """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1..E-SEM-5."""
     sem_path = ROOT / "10-CONFORMANCE" / "sclass_semantics_v6_0_1.py"
     assert sem_path.exists(), "Semantics file is missing"
 
@@ -588,10 +622,21 @@ def test_semantics_file_errata_integrity():
         f"Actual:                {actual_hash}"
     )
 
-    # 2. Stripping E-SEM-4 reproduces E-SEM-3 hash; E-SEM-3 -> E-SEM-2 -> E-SEM-1 -> package hash
+    # 2. Stripping E-SEM-5 reproduces E-SEM-4; E-SEM-4 -> E-SEM-3 -> E-SEM-2 -> E-SEM-1 -> package hash
     raw = sem_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert E_SEM_4_HELPER_HUNK in raw, "Authorized E-SEM-4 fmap_replace_versioned helper missing"
-    without_sem4 = raw.replace(E_SEM_4_HELPER_HUNK, "", 1)
+    without_sem5 = raw
+    for new_h, old_h in E_SEM_5_REPLACEMENTS:
+        assert new_h in without_sem5, f"Authorized E-SEM-5 hunk missing: {new_h.strip()[:80]}"
+        without_sem5 = without_sem5.replace(new_h, old_h, 1)
+    without_sem5_hash = hashlib.sha256(without_sem5.encode("utf-8")).hexdigest()
+    assert without_sem5_hash == E_SEM_4_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-5.\n"
+        f"Expected E-SEM-4 hash: {E_SEM_4_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem5_hash}"
+    )
+
+    assert E_SEM_4_HELPER_HUNK in without_sem5, "Authorized E-SEM-4 fmap_replace_versioned helper missing"
+    without_sem4 = without_sem5.replace(E_SEM_4_HELPER_HUNK, "", 1)
     for new_line, old_line in E_SEM_4_REPLACEMENTS:
         assert new_line in without_sem4, f"Authorized E-SEM-4 hunk missing: {new_line.strip()}"
         without_sem4 = without_sem4.replace(new_line, old_line, 1)
@@ -718,7 +763,16 @@ def test_runtime_baseline_errata_integrity():
     assert sha256_lf(rt_test_path) in ACCEPTED_ERRATA_RUNTIME_TEST_HASHES, "Runtime test baseline hash mismatch"
 
     raw_rt = rt_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    reverted_run3 = raw_rt
+    assert E_RUN_4_NEW_HUNK in raw_rt, "Authorized E-RUN-4 authorized_work_request_digest hunk missing from sclass_runtime_v6_0_1.py"
+    reverted_run4 = raw_rt.replace(E_RUN_4_NEW_HUNK, E_RUN_4_OLD_HUNK, 1)
+    reverted_run4_hash = hashlib.sha256(reverted_run4.encode("utf-8")).hexdigest()
+    assert reverted_run4_hash == PRIOR_E_RUN_3_RUNTIME_HASH, (
+        f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-4.\n"
+        f"Expected prior E-RUN-3 hash: {PRIOR_E_RUN_3_RUNTIME_HASH}\n"
+        f"Actual reverted hash:        {reverted_run4_hash}"
+    )
+
+    reverted_run3 = reverted_run4
     for idx, (new_h, old_h) in enumerate(E_RUN_3_HUNKS, 1):
         assert new_h in reverted_run3, f"Authorized E-RUN-3 hunk {idx} missing from sclass_runtime_v6_0_1.py"
         reverted_run3 = reverted_run3.replace(new_h, old_h, 1)

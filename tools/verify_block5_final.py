@@ -47,13 +47,13 @@ FROZEN_13: Dict[str, str] = {
     "10-CONFORMANCE/c1_independent.js": "3d70c4791c63d8c6d1dc2724fac5012424067a2c0dd39f6432c1edf0af1abcec",
     "10-CONFORMANCE/coverage-map.v6.0.1.json": "722893054b29448238cb7cca5a149b6262d3cc606a4aeb2711c91e45a7dd6a20",
     "10-CONFORMANCE/sclass_kernel_v6_0_1.py": "d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c",
-    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e",
+    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8",
     "10-CONFORMANCE/spec_integrity.py": "c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932",
     "10-CONFORMANCE/state-machines.v6.0.1.json": "4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e",
     "10-CONFORMANCE/test_sclass_v6_0_1_conformance.py": "ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158",
     "20-RUNTIME/README.md": "254c1a31d9a10a308c96d9c9212c487168c690f269c156bc3076b3ffdf19901f",
     "20-RUNTIME/requirements.txt": "ceeace8d072b469f31ba1a26f2c40677f225d090f76fee996ffe0f7498023c15",
-    "20-RUNTIME/sclass_runtime_v6_0_1.py": "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",
+    "20-RUNTIME/sclass_runtime_v6_0_1.py": "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",
 }
 

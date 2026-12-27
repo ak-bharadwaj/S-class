@@ -18,10 +18,10 @@
   },
   "authorized_errata": {
     "10-CONFORMANCE/sclass_semantics_v6_0_1.py": {
-      "erratum_id": "E-SEM-4",
-      "description": "E-SEM-1 (WorkProposal.__init__) + E-SEM-2 (TD-22/23) + E-SEM-3 (PR-K1 self-transition fail-closed in apply_machine) + E-SEM-4 (fmap_replace_versioned for validated versioned/monotonic updates)",
+      "erratum_id": "E-SEM-5",
+      "description": "E-SEM-1 (WorkProposal.__init__) + E-SEM-2 (TD-22/23) + E-SEM-3 (PR-K1 self-transition fail-closed) + E-SEM-4 (fmap_replace_versioned) + E-SEM-5 (MUTATION_OBSERVED object_fields, remove bogus BREAK_GLASS_CONSUMED object_fields, EXECUTION_COMPLETED/CANCELLED WorkResult generation lookup & LeaseState machine map sync)",
       "authorized_hashes": [
-        "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
+        "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8"
       ]
     },
     "10-CONFORMANCE/state-machines.v6.0.1.json": {
@@ -39,10 +39,10 @@
       ]
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-      "erratum_id": "E-RUN-3",
-      "description": "Authorized runtime baseline (H1b X1-X3 + Block 4 E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration with exception-safe kill/reap)",
+      "erratum_id": "E-RUN-4",
+      "description": "Authorized runtime baseline (H1b X1-X3 + Block 4 E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration + E-RUN-4 non-circular authorized_work_request_digest over non-digest WorkProposal fields)",
       "authorized_hashes": [
-        "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
+        "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d"
       ]
     },
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": {
