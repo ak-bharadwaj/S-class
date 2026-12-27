@@ -20752,3 +20752,511 @@ src_sclass_reference_impl_gate-M0095,src/sclass/reference_impl/gate.py,193,str_e
 src_sclass_reference_impl_gate-M0096,src/sclass/reference_impl/gate.py,193,int_inc,KILLED,tests/remediation/test_x3_closure_behavioural_kills.py::test_reference_gate_quiescence_and_worker_adapters_behavioural_kills,30000 -> 30001
 src_sclass_reference_impl_gate-M0097,src/sclass/reference_impl/gate.py,194,str_empty,KILLED,tests/remediation/test_x3_closure_behavioural_kills.py::test_reference_gate_quiescence_and_worker_adapters_behavioural_kills,non-empty str -> ''
 src_sclass_reference_impl_gate-M0098,src/sclass/reference_impl/gate.py,194,int_inc,KILLED,tests/remediation/test_x3_closure_behavioural_kills.py::test_reference_gate_quiescence_and_worker_adapters_behavioural_kills,1000000 -> 1000001
+src_sclass_lifecycle_authority-M0001,src/sclass/lifecycle/authority.py,21,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0002,src/sclass/lifecycle/authority.py,21,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0003,src/sclass/lifecycle/authority.py,21,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0004,src/sclass/lifecycle/authority.py,21,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is not -> is
+src_sclass_lifecycle_authority-M0005,src/sclass/lifecycle/authority.py,21,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0006,src/sclass/lifecycle/authority.py,22,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,non-empty str -> ''
+src_sclass_lifecycle_authority-M0007,src/sclass/lifecycle/authority.py,27,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0008,src/sclass/lifecycle/authority.py,27,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0009,src/sclass/lifecycle/authority.py,27,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,or -> and
+src_sclass_lifecycle_authority-M0010,src/sclass/lifecycle/authority.py,27,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is -> is not
+src_sclass_lifecycle_authority-M0011,src/sclass/lifecycle/authority.py,27,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0012,src/sclass/lifecycle/authority.py,28,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,non-empty str -> ''
+src_sclass_lifecycle_authority-M0013,src/sclass/lifecycle/authority.py,31,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0014,src/sclass/lifecycle/authority.py,31,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0015,src/sclass/lifecycle/authority.py,31,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0016,src/sclass/lifecycle/authority.py,31,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is not -> is
+src_sclass_lifecycle_authority-M0017,src/sclass/lifecycle/authority.py,31,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0018,src/sclass/lifecycle/authority.py,32,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,non-empty str -> ''
+src_sclass_lifecycle_authority-M0019,src/sclass/lifecycle/authority.py,33,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0020,src/sclass/lifecycle/authority.py,33,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0021,src/sclass/lifecycle/authority.py,33,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0022,src/sclass/lifecycle/authority.py,33,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is not -> is
+src_sclass_lifecycle_authority-M0023,src/sclass/lifecycle/authority.py,33,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0024,src/sclass/lifecycle/authority.py,34,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,non-empty str -> ''
+src_sclass_lifecycle_authority-M0025,src/sclass/lifecycle/authority.py,34,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,non-empty str -> ''
+src_sclass_lifecycle_authority-M0026,src/sclass/lifecycle/authority.py,40,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0027,src/sclass/lifecycle/authority.py,40,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0028,src/sclass/lifecycle/authority.py,40,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,or -> and
+src_sclass_lifecycle_authority-M0029,src/sclass/lifecycle/authority.py,40,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is -> is not
+src_sclass_lifecycle_authority-M0030,src/sclass/lifecycle/authority.py,40,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0031,src/sclass/lifecycle/authority.py,41,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0032,src/sclass/lifecycle/authority.py,44,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0033,src/sclass/lifecycle/authority.py,44,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0034,src/sclass/lifecycle/authority.py,44,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0035,src/sclass/lifecycle/authority.py,44,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is not -> is
+src_sclass_lifecycle_authority-M0036,src/sclass/lifecycle/authority.py,44,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0037,src/sclass/lifecycle/authority.py,45,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0038,src/sclass/lifecycle/authority.py,46,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0039,src/sclass/lifecycle/authority.py,46,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0040,src/sclass/lifecycle/authority.py,46,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0041,src/sclass/lifecycle/authority.py,47,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0042,src/sclass/lifecycle/authority.py,47,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,non-empty str -> ''
+src_sclass_lifecycle_authority-M0043,src/sclass/lifecycle/authority.py,49,int_inc,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,0 -> 1
+src_sclass_lifecycle_authority-M0044,src/sclass/lifecycle/authority.py,52,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,True -> False
+src_sclass_lifecycle_authority-M0045,src/sclass/lifecycle/authority.py,80,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0046,src/sclass/lifecycle/authority.py,80,branch_true_false,KILLED,tests/block6/test_6a_authority.py::test_activate_policy_missing_fields_raise,if cond -> if False
+src_sclass_lifecycle_authority-M0047,src/sclass/lifecycle/authority.py,80,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0048,src/sclass/lifecycle/authority.py,81,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authority_round2,non-empty str -> ''
+src_sclass_lifecycle_authority-M0049,src/sclass/lifecycle/authority.py,82,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0050,src/sclass/lifecycle/authority.py,83,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0051,src/sclass/lifecycle/authority.py,84,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0052,src/sclass/lifecycle/authority.py,85,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0053,src/sclass/lifecycle/authority.py,85,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0054,src/sclass/lifecycle/authority.py,85,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0055,src/sclass/lifecycle/authority.py,85,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is -> is not
+src_sclass_lifecycle_authority-M0056,src/sclass/lifecycle/authority.py,85,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0057,src/sclass/lifecycle/authority.py,87,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0058,src/sclass/lifecycle/authority.py,88,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0059,src/sclass/lifecycle/authority.py,90,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0060,src/sclass/lifecycle/authority.py,90,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0061,src/sclass/lifecycle/authority.py,90,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0062,src/sclass/lifecycle/authority.py,92,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0063,src/sclass/lifecycle/authority.py,92,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0064,src/sclass/lifecycle/authority.py,92,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0065,src/sclass/lifecycle/authority.py,94,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0066,src/sclass/lifecycle/authority.py,94,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0067,src/sclass/lifecycle/authority.py,94,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0068,src/sclass/lifecycle/authority.py,94,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is not -> is
+src_sclass_lifecycle_authority-M0069,src/sclass/lifecycle/authority.py,94,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,<= -> >
+src_sclass_lifecycle_authority-M0070,src/sclass/lifecycle/authority.py,94,int_inc,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,0 -> 1
+src_sclass_lifecycle_authority-M0071,src/sclass/lifecycle/authority.py,95,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0072,src/sclass/lifecycle/authority.py,105,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0073,src/sclass/lifecycle/authority.py,106,int_inc,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,600000000000 -> 600000000001
+src_sclass_lifecycle_authority-M0074,src/sclass/lifecycle/authority.py,110,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0075,src/sclass/lifecycle/authority.py,111,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0076,src/sclass/lifecycle/authority.py,112,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0077,src/sclass/lifecycle/authority.py,113,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0078,src/sclass/lifecycle/authority.py,113,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0079,src/sclass/lifecycle/authority.py,113,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0080,src/sclass/lifecycle/authority.py,113,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is not -> is
+src_sclass_lifecycle_authority-M0081,src/sclass/lifecycle/authority.py,113,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,<= -> >
+src_sclass_lifecycle_authority-M0082,src/sclass/lifecycle/authority.py,113,int_inc,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,0 -> 1
+src_sclass_lifecycle_authority-M0083,src/sclass/lifecycle/authority.py,114,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0084,src/sclass/lifecycle/authority.py,115,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0085,src/sclass/lifecycle/authority.py,125,int_inc,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,10000000000 -> 10000000001
+src_sclass_lifecycle_authority-M0086,src/sclass/lifecycle/authority.py,127,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,non-empty str -> ''
+src_sclass_lifecycle_authority-M0087,src/sclass/lifecycle/authority.py,127,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,non-empty str -> ''
+src_sclass_lifecycle_authority-M0088,src/sclass/lifecycle/authority.py,130,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0089,src/sclass/lifecycle/authority.py,130,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0090,src/sclass/lifecycle/authority.py,130,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0091,src/sclass/lifecycle/authority.py,130,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0092,src/sclass/lifecycle/authority.py,130,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0093,src/sclass/lifecycle/authority.py,142,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0094,src/sclass/lifecycle/authority.py,148,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0095,src/sclass/lifecycle/authority.py,149,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0096,src/sclass/lifecycle/authority.py,150,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0097,src/sclass/lifecycle/authority.py,150,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0098,src/sclass/lifecycle/authority.py,150,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0099,src/sclass/lifecycle/authority.py,151,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0100,src/sclass/lifecycle/authority.py,154,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_authority-M0101,src/sclass/lifecycle/authority.py,157,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0102,src/sclass/lifecycle/authority.py,160,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0103,src/sclass/lifecycle/authority.py,161,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0104,src/sclass/lifecycle/authority.py,162,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0105,src/sclass/lifecycle/authority.py,163,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0106,src/sclass/lifecycle/authority.py,164,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0107,src/sclass/lifecycle/authority.py,165,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0108,src/sclass/lifecycle/authority.py,168,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,is -> is not
+src_sclass_lifecycle_authority-M0109,src/sclass/lifecycle/authority.py,179,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0110,src/sclass/lifecycle/authority.py,179,branch_true_false,KILLED,tests/block6/test_6a_authority.py::test_activate_policy_malformed_maps_and_unknown_principal,if cond -> if False
+src_sclass_lifecycle_authority-M0111,src/sclass/lifecycle/authority.py,179,in_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,not in -> in
+src_sclass_lifecycle_authority-M0112,src/sclass/lifecycle/authority.py,180,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,non-empty str -> ''
+src_sclass_lifecycle_authority-M0113,src/sclass/lifecycle/authority.py,180,str_empty,KILLED,tests/block6/test_6a_authority.py::test_activate_policy_malformed_maps_and_unknown_principal,non-empty str -> ''
+src_sclass_lifecycle_authority-M0114,src/sclass/lifecycle/authority.py,182,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0115,src/sclass/lifecycle/authority.py,182,branch_true_false,KILLED,tests/block6/test_6a_authority.py::test_activate_policy_unsigned_and_empty_key_rejected,if cond -> if False
+src_sclass_lifecycle_authority-M0116,src/sclass/lifecycle/authority.py,182,bool_op_swap,KILLED,tests/block6/test_6a_authority.py::test_activate_policy_unsigned_and_empty_key_rejected,or -> and
+src_sclass_lifecycle_authority-M0117,src/sclass/lifecycle/authority.py,182,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0118,src/sclass/lifecycle/authority.py,182,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0119,src/sclass/lifecycle/authority.py,184,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0120,src/sclass/lifecycle/authority.py,184,branch_true_false,KILLED,tests/block6/test_6a_authority.py::test_activate_policy_wrong_signer_denied,if cond -> if False
+src_sclass_lifecycle_authority-M0121,src/sclass/lifecycle/authority.py,184,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,!= -> ==
+src_sclass_lifecycle_authority-M0122,src/sclass/lifecycle/authority.py,185,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,non-empty str -> ''
+src_sclass_lifecycle_authority-M0123,src/sclass/lifecycle/authority.py,185,str_empty,KILLED,tests/block6/test_6a_authority.py::test_activate_policy_wrong_signer_denied,non-empty str -> ''
+src_sclass_lifecycle_authority-M0124,src/sclass/lifecycle/authority.py,203,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0125,src/sclass/lifecycle/authority.py,204,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0126,src/sclass/lifecycle/authority.py,205,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0127,src/sclass/lifecycle/authority.py,206,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0128,src/sclass/lifecycle/authority.py,206,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0129,src/sclass/lifecycle/authority.py,206,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0130,src/sclass/lifecycle/authority.py,208,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0131,src/sclass/lifecycle/authority.py,208,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0132,src/sclass/lifecycle/authority.py,208,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0133,src/sclass/lifecycle/authority.py,209,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_authority-M0134,src/sclass/lifecycle/authority.py,211,str_empty,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,non-empty str -> ''
+src_sclass_lifecycle_authority-M0135,src/sclass/lifecycle/authority.py,212,str_empty,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,non-empty str -> ''
+src_sclass_lifecycle_authority-M0136,src/sclass/lifecycle/authority.py,214,branch_true_false,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,if cond -> if True
+src_sclass_lifecycle_authority-M0137,src/sclass/lifecycle/authority.py,214,branch_true_false,KILLED,tests/block6/test_6a_authorization.py::test_authorize_auto_and_non_auto_applied_real_path,if cond -> if False
+src_sclass_lifecycle_authority-M0138,src/sclass/lifecycle/authority.py,214,cmp_flip,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,is not -> is
+src_sclass_lifecycle_authority-M0139,src/sclass/lifecycle/authority.py,215,str_empty,KILLED,tests/block6/test_6a_authorization.py::test_authorize_auto_and_non_auto_applied_real_path,non-empty str -> ''
+src_sclass_lifecycle_authority-M0140,src/sclass/lifecycle/authority.py,216,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_lifecycle_authority-M0141,src/sclass/lifecycle/authority.py,216,branch_true_false,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,if cond -> if False
+src_sclass_lifecycle_authority-M0142,src/sclass/lifecycle/authority.py,216,cmp_flip,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,is not -> is
+src_sclass_lifecycle_authority-M0143,src/sclass/lifecycle/authority.py,217,str_empty,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,non-empty str -> ''
+src_sclass_lifecycle_authority-M0144,src/sclass/lifecycle/authority.py,218,cmp_flip,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,is -> is not
+src_sclass_lifecycle_authority-M0145,src/sclass/lifecycle/authority.py,230,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if True
+src_sclass_lifecycle_authority-M0146,src/sclass/lifecycle/authority.py,230,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0147,src/sclass/lifecycle/authority.py,230,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,or -> and
+src_sclass_lifecycle_authority-M0148,src/sclass/lifecycle/authority.py,230,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0149,src/sclass/lifecycle/authority.py,230,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,drop not
+src_sclass_lifecycle_authority-M0150,src/sclass/lifecycle/authority.py,232,branch_true_false,KILLED,tests/block6/test_6a_authority.py::test_record_approval_public_path,if cond -> if True
+src_sclass_lifecycle_authority-M0151,src/sclass/lifecycle/authority.py,232,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,if cond -> if False
+src_sclass_lifecycle_authority-M0152,src/sclass/lifecycle/authority.py,232,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,!= -> ==
+src_sclass_lifecycle_authority-M0153,src/sclass/lifecycle/authority.py,233,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_authority_round3,non-empty str -> ''
+src_sclass_lifecycle_authority-M0154,src/sclass/lifecycle/authority.py,233,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authority_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0001,src/sclass/lifecycle/collectors/authorization.py,19,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0002,src/sclass/lifecycle/collectors/authorization.py,19,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0003,src/sclass/lifecycle/collectors/authorization.py,19,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,or -> and
+src_sclass_lifecycle_collectors_authorization-M0004,src/sclass/lifecycle/collectors/authorization.py,19,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_authorization-M0005,src/sclass/lifecycle/collectors/authorization.py,19,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_authorization-M0006,src/sclass/lifecycle/collectors/authorization.py,20,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0007,src/sclass/lifecycle/collectors/authorization.py,36,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0008,src/sclass/lifecycle/collectors/authorization.py,39,int_inc,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,1 -> 2
+src_sclass_lifecycle_collectors_authorization-M0009,src/sclass/lifecycle/collectors/authorization.py,43,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0010,src/sclass/lifecycle/collectors/authorization.py,43,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0011,src/sclass/lifecycle/collectors/authorization.py,43,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_authorization-M0012,src/sclass/lifecycle/collectors/authorization.py,44,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0013,src/sclass/lifecycle/collectors/authorization.py,45,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0014,src/sclass/lifecycle/collectors/authorization.py,46,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0015,src/sclass/lifecycle/collectors/authorization.py,47,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0016,src/sclass/lifecycle/collectors/authorization.py,48,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0017,src/sclass/lifecycle/collectors/authorization.py,49,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0018,src/sclass/lifecycle/collectors/authorization.py,50,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0019,src/sclass/lifecycle/collectors/authorization.py,51,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0020,src/sclass/lifecycle/collectors/authorization.py,52,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0021,src/sclass/lifecycle/collectors/authorization.py,52,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0022,src/sclass/lifecycle/collectors/authorization.py,52,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,or -> and
+src_sclass_lifecycle_collectors_authorization-M0023,src/sclass/lifecycle/collectors/authorization.py,52,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_authorization-M0024,src/sclass/lifecycle/collectors/authorization.py,52,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_authorization-M0025,src/sclass/lifecycle/collectors/authorization.py,52,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_authorization-M0026,src/sclass/lifecycle/collectors/authorization.py,52,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_authorization-M0027,src/sclass/lifecycle/collectors/authorization.py,54,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0028,src/sclass/lifecycle/collectors/authorization.py,54,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0029,src/sclass/lifecycle/collectors/authorization.py,54,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_authorization-M0030,src/sclass/lifecycle/collectors/authorization.py,56,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0031,src/sclass/lifecycle/collectors/authorization.py,56,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0032,src/sclass/lifecycle/collectors/authorization.py,56,in_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,not in -> in
+src_sclass_lifecycle_collectors_authorization-M0033,src/sclass/lifecycle/collectors/authorization.py,57,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0034,src/sclass/lifecycle/collectors/authorization.py,61,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0035,src/sclass/lifecycle/collectors/authorization.py,62,int_inc,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,1 -> 2
+src_sclass_lifecycle_collectors_authorization-M0036,src/sclass/lifecycle/collectors/authorization.py,64,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0037,src/sclass/lifecycle/collectors/authorization.py,64,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0038,src/sclass/lifecycle/collectors/authorization.py,64,bool_op_swap,KILLED,tests/block6/test_6a_authorization.py::test_authorize_auto_and_non_auto_applied_real_path,and -> or
+src_sclass_lifecycle_collectors_authorization-M0039,src/sclass/lifecycle/collectors/authorization.py,64,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_authorization-M0040,src/sclass/lifecycle/collectors/authorization.py,64,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_authorization-M0041,src/sclass/lifecycle/collectors/authorization.py,69,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0042,src/sclass/lifecycle/collectors/authorization.py,119,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0043,src/sclass/lifecycle/collectors/authorization.py,119,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0044,src/sclass/lifecycle/collectors/authorization.py,119,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,or -> and
+src_sclass_lifecycle_collectors_authorization-M0045,src/sclass/lifecycle/collectors/authorization.py,119,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_authorization-M0046,src/sclass/lifecycle/collectors/authorization.py,119,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_authorization-M0047,src/sclass/lifecycle/collectors/authorization.py,123,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0048,src/sclass/lifecycle/collectors/authorization.py,124,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0049,src/sclass/lifecycle/collectors/authorization.py,125,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_authorization_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0050,src/sclass/lifecycle/collectors/authorization.py,126,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0051,src/sclass/lifecycle/collectors/authorization.py,126,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0052,src/sclass/lifecycle/collectors/authorization.py,126,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_authorization-M0053,src/sclass/lifecycle/collectors/authorization.py,128,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_authorization-M0054,src/sclass/lifecycle/collectors/authorization.py,128,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_authorization-M0055,src/sclass/lifecycle/collectors/authorization.py,128,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_authorization-M0056,src/sclass/lifecycle/collectors/authorization.py,129,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0057,src/sclass/lifecycle/collectors/authorization.py,130,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_authorization-M0058,src/sclass/lifecycle/collectors/authorization.py,140,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_authorization-M0059,src/sclass/lifecycle/collectors/authorization.py,141,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0001,src/sclass/lifecycle/collectors/digests.py,16,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0002,src/sclass/lifecycle/collectors/digests.py,18,bool_return_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,return expr -> return not expr
+src_sclass_lifecycle_collectors_digests-M0003,src/sclass/lifecycle/collectors/digests.py,18,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,== -> !=
+src_sclass_lifecycle_collectors_digests-M0004,src/sclass/lifecycle/collectors/digests.py,18,int_inc,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,7 -> 8
+src_sclass_lifecycle_collectors_digests-M0005,src/sclass/lifecycle/collectors/digests.py,18,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0006,src/sclass/lifecycle/collectors/digests.py,27,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0007,src/sclass/lifecycle/collectors/digests.py,27,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_digest_helper_rejects_wrong_types_and_subclasses,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0008,src/sclass/lifecycle/collectors/digests.py,27,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_digests-M0009,src/sclass/lifecycle/collectors/digests.py,28,bool_return_flip,KILLED,tests/block6/test_6a_digests.py::test_digest_helper_rejects_wrong_types_and_subclasses,return False -> True
+src_sclass_lifecycle_collectors_digests-M0010,src/sclass/lifecycle/collectors/digests.py,28,early_return_remove,KILLED,tests/block6/test_6a_digests.py::test_digest_helper_rejects_wrong_types_and_subclasses,remove early return
+src_sclass_lifecycle_collectors_digests-M0011,src/sclass/lifecycle/collectors/digests.py,29,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0012,src/sclass/lifecycle/collectors/digests.py,29,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_digest_helper_rejects_wrong_types_and_subclasses,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0013,src/sclass/lifecycle/collectors/digests.py,29,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,drop not
+src_sclass_lifecycle_collectors_digests-M0014,src/sclass/lifecycle/collectors/digests.py,30,bool_return_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,return False -> True
+src_sclass_lifecycle_collectors_digests-M0015,src/sclass/lifecycle/collectors/digests.py,30,early_return_remove,KILLED,tests/block6/test_6a_digests.py::test_digest_helper_rejects_wrong_types_and_subclasses,remove early return
+src_sclass_lifecycle_collectors_digests-M0016,src/sclass/lifecycle/collectors/digests.py,31,bool_return_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,return expr -> return not expr
+src_sclass_lifecycle_collectors_digests-M0017,src/sclass/lifecycle/collectors/digests.py,31,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,drop not
+src_sclass_lifecycle_collectors_digests-M0018,src/sclass/lifecycle/collectors/digests.py,34,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_digests_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0019,src/sclass/lifecycle/collectors/digests.py,36,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0020,src/sclass/lifecycle/collectors/digests.py,36,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0021,src/sclass/lifecycle/collectors/digests.py,36,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_digests-M0022,src/sclass/lifecycle/collectors/digests.py,37,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_digests_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0023,src/sclass/lifecycle/collectors/digests.py,38,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0024,src/sclass/lifecycle/collectors/digests.py,38,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0025,src/sclass/lifecycle/collectors/digests.py,38,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,drop not
+src_sclass_lifecycle_collectors_digests-M0026,src/sclass/lifecycle/collectors/digests.py,39,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_digests_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0027,src/sclass/lifecycle/collectors/digests.py,40,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0028,src/sclass/lifecycle/collectors/digests.py,40,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0029,src/sclass/lifecycle/collectors/digests.py,41,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_digests_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0030,src/sclass/lifecycle/collectors/digests.py,47,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0031,src/sclass/lifecycle/collectors/digests.py,47,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0032,src/sclass/lifecycle/collectors/digests.py,47,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_digests-M0033,src/sclass/lifecycle/collectors/digests.py,48,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0034,src/sclass/lifecycle/collectors/digests.py,50,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0035,src/sclass/lifecycle/collectors/digests.py,55,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0036,src/sclass/lifecycle/collectors/digests.py,55,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0037,src/sclass/lifecycle/collectors/digests.py,55,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_digests-M0038,src/sclass/lifecycle/collectors/digests.py,56,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0039,src/sclass/lifecycle/collectors/digests.py,57,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0040,src/sclass/lifecycle/collectors/digests.py,57,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0041,src/sclass/lifecycle/collectors/digests.py,57,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0042,src/sclass/lifecycle/collectors/digests.py,63,bool_const_flip,KILLED,tests/block6/test_6a_digests.py::test_digest_helper_canonical_sha256_64hex,True -> False
+src_sclass_lifecycle_collectors_digests-M0043,src/sclass/lifecycle/collectors/digests.py,63,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_digests_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0044,src/sclass/lifecycle/collectors/digests.py,63,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0045,src/sclass/lifecycle/collectors/digests.py,63,bool_const_flip,KILLED,tests/block6/test_6a_digests.py::test_digest_helper_rejects_wrong_types_and_subclasses,False -> True
+src_sclass_lifecycle_collectors_digests-M0046,src/sclass/lifecycle/collectors/digests.py,63,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,True -> False
+src_sclass_lifecycle_collectors_digests-M0047,src/sclass/lifecycle/collectors/digests.py,64,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0048,src/sclass/lifecycle/collectors/digests.py,68,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0049,src/sclass/lifecycle/collectors/digests.py,68,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0050,src/sclass/lifecycle/collectors/digests.py,68,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_digests-M0051,src/sclass/lifecycle/collectors/digests.py,69,bool_return_flip,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,return False -> True
+src_sclass_lifecycle_collectors_digests-M0052,src/sclass/lifecycle/collectors/digests.py,69,early_return_remove,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,remove early return
+src_sclass_lifecycle_collectors_digests-M0053,src/sclass/lifecycle/collectors/digests.py,71,bool_return_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,return expr -> return not expr
+src_sclass_lifecycle_collectors_digests-M0054,src/sclass/lifecycle/collectors/digests.py,71,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,or -> and
+src_sclass_lifecycle_collectors_digests-M0055,src/sclass/lifecycle/collectors/digests.py,71,in_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,in -> not in
+src_sclass_lifecycle_collectors_digests-M0056,src/sclass/lifecycle/collectors/digests.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0057,src/sclass/lifecycle/collectors/digests.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0058,src/sclass/lifecycle/collectors/digests.py,71,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,== -> !=
+src_sclass_lifecycle_collectors_digests-M0059,src/sclass/lifecycle/collectors/digests.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_digests_empty_key_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0060,src/sclass/lifecycle/collectors/digests.py,77,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0061,src/sclass/lifecycle/collectors/digests.py,77,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0062,src/sclass/lifecycle/collectors/digests.py,79,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0063,src/sclass/lifecycle/collectors/digests.py,80,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0064,src/sclass/lifecycle/collectors/digests.py,80,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0065,src/sclass/lifecycle/collectors/digests.py,81,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0066,src/sclass/lifecycle/collectors/digests.py,81,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0067,src/sclass/lifecycle/collectors/digests.py,83,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0068,src/sclass/lifecycle/collectors/digests.py,83,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0069,src/sclass/lifecycle/collectors/digests.py,83,not_drop,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,drop not
+src_sclass_lifecycle_collectors_digests-M0070,src/sclass/lifecycle/collectors/digests.py,84,str_empty,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0071,src/sclass/lifecycle/collectors/digests.py,84,str_empty,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0072,src/sclass/lifecycle/collectors/digests.py,85,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0073,src/sclass/lifecycle/collectors/digests.py,85,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0074,src/sclass/lifecycle/collectors/digests.py,85,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_digests-M0075,src/sclass/lifecycle/collectors/digests.py,88,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0076,src/sclass/lifecycle/collectors/digests.py,88,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0077,src/sclass/lifecycle/collectors/digests.py,88,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,drop not
+src_sclass_lifecycle_collectors_digests-M0078,src/sclass/lifecycle/collectors/digests.py,89,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_digests_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0079,src/sclass/lifecycle/collectors/digests.py,92,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if True
+src_sclass_lifecycle_collectors_digests-M0080,src/sclass/lifecycle/collectors/digests.py,92,branch_true_false,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,if cond -> if False
+src_sclass_lifecycle_collectors_digests-M0081,src/sclass/lifecycle/collectors/digests.py,92,bool_op_swap,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,and -> or
+src_sclass_lifecycle_collectors_digests-M0082,src/sclass/lifecycle/collectors/digests.py,92,not_drop,KILLED,tests/block6/test_6a_digests.py::test_td30_emitted_digests_scan,drop not
+src_sclass_lifecycle_collectors_digests-M0083,src/sclass/lifecycle/collectors/digests.py,94,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_digests_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_digests-M0084,src/sclass/lifecycle/collectors/digests.py,94,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_digests_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0001,src/sclass/lifecycle/collectors/raw.py,33,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0002,src/sclass/lifecycle/collectors/raw.py,33,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0003,src/sclass/lifecycle/collectors/raw.py,33,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,drop not
+src_sclass_lifecycle_collectors_raw-M0004,src/sclass/lifecycle/collectors/raw.py,34,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0005,src/sclass/lifecycle/collectors/raw.py,36,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0006,src/sclass/lifecycle/collectors/raw.py,36,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0007,src/sclass/lifecycle/collectors/raw.py,36,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,drop not
+src_sclass_lifecycle_collectors_raw-M0008,src/sclass/lifecycle/collectors/raw.py,39,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,True -> False
+src_sclass_lifecycle_collectors_raw-M0009,src/sclass/lifecycle/collectors/raw.py,39,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,True -> False
+src_sclass_lifecycle_collectors_raw-M0010,src/sclass/lifecycle/collectors/raw.py,48,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_raw_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0011,src/sclass/lifecycle/collectors/raw.py,49,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0012,src/sclass/lifecycle/collectors/raw.py,49,int_inc,SURVIVED,,1 -> 2
+src_sclass_lifecycle_collectors_raw-M0013,src/sclass/lifecycle/collectors/raw.py,49,int_inc,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,1 -> 2
+src_sclass_lifecycle_collectors_raw-M0014,src/sclass/lifecycle/collectors/raw.py,51,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0015,src/sclass/lifecycle/collectors/raw.py,51,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0016,src/sclass/lifecycle/collectors/raw.py,51,bool_op_swap,SURVIVED,,or -> and
+src_sclass_lifecycle_collectors_raw-M0017,src/sclass/lifecycle/collectors/raw.py,51,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,!= -> ==
+src_sclass_lifecycle_collectors_raw-M0018,src/sclass/lifecycle/collectors/raw.py,51,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,!= -> ==
+src_sclass_lifecycle_collectors_raw-M0019,src/sclass/lifecycle/collectors/raw.py,52,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0020,src/sclass/lifecycle/collectors/raw.py,53,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0021,src/sclass/lifecycle/collectors/raw.py,53,branch_true_false,KILLED,tests/block6/test_6a_raw_store.py::test_raw_store_missing_and_invalid_inputs_fail_closed,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0022,src/sclass/lifecycle/collectors/raw.py,54,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_raw_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0023,src/sclass/lifecycle/collectors/raw.py,59,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0024,src/sclass/lifecycle/collectors/raw.py,59,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0025,src/sclass/lifecycle/collectors/raw.py,59,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_raw-M0026,src/sclass/lifecycle/collectors/raw.py,60,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0027,src/sclass/lifecycle/collectors/raw.py,63,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0028,src/sclass/lifecycle/collectors/raw.py,63,branch_true_false,KILLED,tests/block6/test_6a_raw_store.py::test_raw_store_tampered_byte_fails_verify,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0029,src/sclass/lifecycle/collectors/raw.py,66,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0030,src/sclass/lifecycle/collectors/raw.py,66,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0031,src/sclass/lifecycle/collectors/raw.py,66,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,!= -> ==
+src_sclass_lifecycle_collectors_raw-M0032,src/sclass/lifecycle/collectors/raw.py,67,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0033,src/sclass/lifecycle/collectors/raw.py,68,early_return_remove,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_raw_round2,remove early return
+src_sclass_lifecycle_collectors_raw-M0034,src/sclass/lifecycle/collectors/raw.py,69,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0035,src/sclass/lifecycle/collectors/raw.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0036,src/sclass/lifecycle/collectors/raw.py,77,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0037,src/sclass/lifecycle/collectors/raw.py,77,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0038,src/sclass/lifecycle/collectors/raw.py,84,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_raw_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0039,src/sclass/lifecycle/collectors/raw.py,86,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0040,src/sclass/lifecycle/collectors/raw.py,86,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0041,src/sclass/lifecycle/collectors/raw.py,86,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,drop not
+src_sclass_lifecycle_collectors_raw-M0042,src/sclass/lifecycle/collectors/raw.py,87,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0043,src/sclass/lifecycle/collectors/raw.py,90,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_raw-M0044,src/sclass/lifecycle/collectors/raw.py,90,branch_true_false,KILLED,tests/block6/test_6a_raw_store.py::test_raw_store_tampered_byte_fails_verify,if cond -> if False
+src_sclass_lifecycle_collectors_raw-M0045,src/sclass/lifecycle/collectors/raw.py,90,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,!= -> ==
+src_sclass_lifecycle_collectors_raw-M0046,src/sclass/lifecycle/collectors/raw.py,91,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_raw_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0047,src/sclass/lifecycle/collectors/raw.py,91,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_raw_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_raw-M0048,src/sclass/lifecycle/collectors/raw.py,98,bool_return_flip,KILLED,tests/block6/test_6a_raw_store.py::test_raw_store_content_addressed_roundtrip,return True -> False
+src_sclass_lifecycle_collectors_raw-M0049,src/sclass/lifecycle/collectors/raw.py,100,bool_return_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_raw_store_survivor_kills,return False -> True
+src_sclass_lifecycle_collectors_snapshot-M0001,src/sclass/lifecycle/collectors/snapshot.py,39,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_deterministic_real_git_worktree,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0002,src/sclass/lifecycle/collectors/snapshot.py,40,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0003,src/sclass/lifecycle/collectors/snapshot.py,41,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0004,src/sclass/lifecycle/collectors/snapshot.py,42,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0005,src/sclass/lifecycle/collectors/snapshot.py,43,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0006,src/sclass/lifecycle/collectors/snapshot.py,44,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0007,src/sclass/lifecycle/collectors/snapshot.py,57,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0008,src/sclass/lifecycle/collectors/snapshot.py,57,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0009,src/sclass/lifecycle/collectors/snapshot.py,57,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,or -> and
+src_sclass_lifecycle_collectors_snapshot-M0010,src/sclass/lifecycle/collectors/snapshot.py,57,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is not -> is
+src_sclass_lifecycle_collectors_snapshot-M0011,src/sclass/lifecycle/collectors/snapshot.py,57,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0012,src/sclass/lifecycle/collectors/snapshot.py,58,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0013,src/sclass/lifecycle/collectors/snapshot.py,64,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0014,src/sclass/lifecycle/collectors/snapshot.py,66,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,True -> False
+src_sclass_lifecycle_collectors_snapshot-M0015,src/sclass/lifecycle/collectors/snapshot.py,67,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,False -> True
+src_sclass_lifecycle_collectors_snapshot-M0016,src/sclass/lifecycle/collectors/snapshot.py,69,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0017,src/sclass/lifecycle/collectors/snapshot.py,69,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0018,src/sclass/lifecycle/collectors/snapshot.py,69,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,!= -> ==
+src_sclass_lifecycle_collectors_snapshot-M0019,src/sclass/lifecycle/collectors/snapshot.py,69,int_inc,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,0 -> 1
+src_sclass_lifecycle_collectors_snapshot-M0020,src/sclass/lifecycle/collectors/snapshot.py,70,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0021,src/sclass/lifecycle/collectors/snapshot.py,70,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0022,src/sclass/lifecycle/collectors/snapshot.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0023,src/sclass/lifecycle/collectors/snapshot.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0024,src/sclass/lifecycle/collectors/snapshot.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0025,src/sclass/lifecycle/collectors/snapshot.py,71,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0026,src/sclass/lifecycle/collectors/snapshot.py,79,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0027,src/sclass/lifecycle/collectors/snapshot.py,79,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0028,src/sclass/lifecycle/collectors/snapshot.py,79,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0029,src/sclass/lifecycle/collectors/snapshot.py,86,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0030,src/sclass/lifecycle/collectors/snapshot.py,87,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0031,src/sclass/lifecycle/collectors/snapshot.py,87,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0032,src/sclass/lifecycle/collectors/snapshot.py,88,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,False -> True
+src_sclass_lifecycle_collectors_snapshot-M0033,src/sclass/lifecycle/collectors/snapshot.py,92,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0034,src/sclass/lifecycle/collectors/snapshot.py,92,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0035,src/sclass/lifecycle/collectors/snapshot.py,93,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0036,src/sclass/lifecycle/collectors/snapshot.py,94,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0037,src/sclass/lifecycle/collectors/snapshot.py,94,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0038,src/sclass/lifecycle/collectors/snapshot.py,94,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0039,src/sclass/lifecycle/collectors/snapshot.py,95,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0040,src/sclass/lifecycle/collectors/snapshot.py,95,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0041,src/sclass/lifecycle/collectors/snapshot.py,95,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0042,src/sclass/lifecycle/collectors/snapshot.py,103,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0043,src/sclass/lifecycle/collectors/snapshot.py,104,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0044,src/sclass/lifecycle/collectors/snapshot.py,105,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0045,src/sclass/lifecycle/collectors/snapshot.py,106,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0046,src/sclass/lifecycle/collectors/snapshot.py,113,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0047,src/sclass/lifecycle/collectors/snapshot.py,114,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0048,src/sclass/lifecycle/collectors/snapshot.py,114,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0049,src/sclass/lifecycle/collectors/snapshot.py,114,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0050,src/sclass/lifecycle/collectors/snapshot.py,115,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0051,src/sclass/lifecycle/collectors/snapshot.py,115,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0052,src/sclass/lifecycle/collectors/snapshot.py,131,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0053,src/sclass/lifecycle/collectors/snapshot.py,131,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0054,src/sclass/lifecycle/collectors/snapshot.py,131,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0055,src/sclass/lifecycle/collectors/snapshot.py,132,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0056,src/sclass/lifecycle/collectors/snapshot.py,133,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0057,src/sclass/lifecycle/collectors/snapshot.py,134,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0058,src/sclass/lifecycle/collectors/snapshot.py,135,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0059,src/sclass/lifecycle/collectors/snapshot.py,136,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0060,src/sclass/lifecycle/collectors/snapshot.py,136,branch_true_false,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_symlink_escape_and_non_regular_file_rejected,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0061,src/sclass/lifecycle/collectors/snapshot.py,136,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0062,src/sclass/lifecycle/collectors/snapshot.py,137,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0063,src/sclass/lifecycle/collectors/snapshot.py,140,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0064,src/sclass/lifecycle/collectors/snapshot.py,140,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0065,src/sclass/lifecycle/collectors/snapshot.py,140,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0066,src/sclass/lifecycle/collectors/snapshot.py,141,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0067,src/sclass/lifecycle/collectors/snapshot.py,142,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0068,src/sclass/lifecycle/collectors/snapshot.py,142,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0069,src/sclass/lifecycle/collectors/snapshot.py,142,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0070,src/sclass/lifecycle/collectors/snapshot.py,143,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0071,src/sclass/lifecycle/collectors/snapshot.py,143,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0072,src/sclass/lifecycle/collectors/snapshot.py,143,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,!= -> ==
+src_sclass_lifecycle_collectors_snapshot-M0073,src/sclass/lifecycle/collectors/snapshot.py,144,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0074,src/sclass/lifecycle/collectors/snapshot.py,144,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0075,src/sclass/lifecycle/collectors/snapshot.py,146,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0076,src/sclass/lifecycle/collectors/snapshot.py,146,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0077,src/sclass/lifecycle/collectors/snapshot.py,146,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0078,src/sclass/lifecycle/collectors/snapshot.py,147,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0079,src/sclass/lifecycle/collectors/snapshot.py,147,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0080,src/sclass/lifecycle/collectors/snapshot.py,148,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0081,src/sclass/lifecycle/collectors/snapshot.py,149,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0082,src/sclass/lifecycle/collectors/snapshot.py,149,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0083,src/sclass/lifecycle/collectors/snapshot.py,149,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0084,src/sclass/lifecycle/collectors/snapshot.py,149,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0085,src/sclass/lifecycle/collectors/snapshot.py,150,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0086,src/sclass/lifecycle/collectors/snapshot.py,152,bool_const_flip,SURVIVED,,False -> True
+src_sclass_lifecycle_collectors_snapshot-M0087,src/sclass/lifecycle/collectors/snapshot.py,153,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,!= -> ==
+src_sclass_lifecycle_collectors_snapshot-M0088,src/sclass/lifecycle/collectors/snapshot.py,153,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0089,src/sclass/lifecycle/collectors/snapshot.py,158,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0090,src/sclass/lifecycle/collectors/snapshot.py,158,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0091,src/sclass/lifecycle/collectors/snapshot.py,159,bool_const_flip,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,False -> True
+src_sclass_lifecycle_collectors_snapshot-M0092,src/sclass/lifecycle/collectors/snapshot.py,163,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_symlink_escape_and_non_regular_file_rejected,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0093,src/sclass/lifecycle/collectors/snapshot.py,163,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0094,src/sclass/lifecycle/collectors/snapshot.py,164,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0095,src/sclass/lifecycle/collectors/snapshot.py,165,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0096,src/sclass/lifecycle/collectors/snapshot.py,165,branch_true_false,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_symlink_escape_and_non_regular_file_rejected,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0097,src/sclass/lifecycle/collectors/snapshot.py,165,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,and -> or
+src_sclass_lifecycle_collectors_snapshot-M0098,src/sclass/lifecycle/collectors/snapshot.py,165,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0099,src/sclass/lifecycle/collectors/snapshot.py,165,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0100,src/sclass/lifecycle/collectors/snapshot.py,166,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_symlink_escape_and_non_regular_file_rejected,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0101,src/sclass/lifecycle/collectors/snapshot.py,166,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0102,src/sclass/lifecycle/collectors/snapshot.py,166,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0103,src/sclass/lifecycle/collectors/snapshot.py,173,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0104,src/sclass/lifecycle/collectors/snapshot.py,173,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0105,src/sclass/lifecycle/collectors/snapshot.py,178,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,and -> or
+src_sclass_lifecycle_collectors_snapshot-M0106,src/sclass/lifecycle/collectors/snapshot.py,178,not_drop,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_deterministic_real_git_worktree,drop not
+src_sclass_lifecycle_collectors_snapshot-M0107,src/sclass/lifecycle/collectors/snapshot.py,184,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0108,src/sclass/lifecycle/collectors/snapshot.py,184,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0109,src/sclass/lifecycle/collectors/snapshot.py,184,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_snapshot-M0110,src/sclass/lifecycle/collectors/snapshot.py,187,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0111,src/sclass/lifecycle/collectors/snapshot.py,187,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0112,src/sclass/lifecycle/collectors/snapshot.py,187,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0113,src/sclass/lifecycle/collectors/snapshot.py,191,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0114,src/sclass/lifecycle/collectors/snapshot.py,192,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0115,src/sclass/lifecycle/collectors/snapshot.py,192,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0116,src/sclass/lifecycle/collectors/snapshot.py,197,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_snapshot-M0117,src/sclass/lifecycle/collectors/snapshot.py,198,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0118,src/sclass/lifecycle/collectors/snapshot.py,202,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_snapshot-M0119,src/sclass/lifecycle/collectors/snapshot.py,203,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0120,src/sclass/lifecycle/collectors/snapshot.py,206,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0121,src/sclass/lifecycle/collectors/snapshot.py,229,branch_true_false,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_deterministic_real_git_worktree,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0122,src/sclass/lifecycle/collectors/snapshot.py,229,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0123,src/sclass/lifecycle/collectors/snapshot.py,229,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0124,src/sclass/lifecycle/collectors/snapshot.py,230,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0125,src/sclass/lifecycle/collectors/snapshot.py,240,branch_true_false,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_deterministic_real_git_worktree,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0126,src/sclass/lifecycle/collectors/snapshot.py,240,branch_true_false,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_tampered_byte_and_added_file_stale,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0127,src/sclass/lifecycle/collectors/snapshot.py,241,bool_op_swap,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_tampered_byte_and_added_file_stale,or -> and
+src_sclass_lifecycle_collectors_snapshot-M0128,src/sclass/lifecycle/collectors/snapshot.py,241,cmp_flip,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_deterministic_real_git_worktree,!= -> ==
+src_sclass_lifecycle_collectors_snapshot-M0129,src/sclass/lifecycle/collectors/snapshot.py,242,cmp_flip,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_deterministic_real_git_worktree,!= -> ==
+src_sclass_lifecycle_collectors_snapshot-M0130,src/sclass/lifecycle/collectors/snapshot.py,243,cmp_flip,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_deterministic_real_git_worktree,!= -> ==
+src_sclass_lifecycle_collectors_snapshot-M0131,src/sclass/lifecycle/collectors/snapshot.py,246,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_tampered_byte_and_added_file_stale,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0132,src/sclass/lifecycle/collectors/snapshot.py,266,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0133,src/sclass/lifecycle/collectors/snapshot.py,267,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0134,src/sclass/lifecycle/collectors/snapshot.py,268,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0135,src/sclass/lifecycle/collectors/snapshot.py,269,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0136,src/sclass/lifecycle/collectors/snapshot.py,269,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0137,src/sclass/lifecycle/collectors/snapshot.py,269,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0138,src/sclass/lifecycle/collectors/snapshot.py,270,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0139,src/sclass/lifecycle/collectors/snapshot.py,271,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0140,src/sclass/lifecycle/collectors/snapshot.py,271,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0141,src/sclass/lifecycle/collectors/snapshot.py,271,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0142,src/sclass/lifecycle/collectors/snapshot.py,273,cmp_flip,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,is -> is not
+src_sclass_lifecycle_collectors_snapshot-M0143,src/sclass/lifecycle/collectors/snapshot.py,281,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0144,src/sclass/lifecycle/collectors/snapshot.py,301,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0145,src/sclass/lifecycle/collectors/snapshot.py,302,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0146,src/sclass/lifecycle/collectors/snapshot.py,303,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0147,src/sclass/lifecycle/collectors/snapshot.py,304,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0148,src/sclass/lifecycle/collectors/snapshot.py,305,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0149,src/sclass/lifecycle/collectors/snapshot.py,305,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0150,src/sclass/lifecycle/collectors/snapshot.py,305,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0151,src/sclass/lifecycle/collectors/snapshot.py,306,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0152,src/sclass/lifecycle/collectors/snapshot.py,307,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0153,src/sclass/lifecycle/collectors/snapshot.py,307,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0154,src/sclass/lifecycle/collectors/snapshot.py,307,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0155,src/sclass/lifecycle/collectors/snapshot.py,308,str_empty,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0156,src/sclass/lifecycle/collectors/snapshot.py,309,branch_true_false,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_absent_stays_blocked_and_bootstrap_sets_id,if cond -> if True
+src_sclass_lifecycle_collectors_snapshot-M0157,src/sclass/lifecycle/collectors/snapshot.py,309,branch_true_false,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,if cond -> if False
+src_sclass_lifecycle_collectors_snapshot-M0158,src/sclass/lifecycle/collectors/snapshot.py,309,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_snapshot_survivor_kills,drop not
+src_sclass_lifecycle_collectors_snapshot-M0159,src/sclass/lifecycle/collectors/snapshot.py,311,cmp_flip,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_absent_stays_blocked_and_bootstrap_sets_id,is -> is not
+src_sclass_lifecycle_collectors_snapshot-M0160,src/sclass/lifecycle/collectors/snapshot.py,321,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_absent_stays_blocked_and_bootstrap_sets_id,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0161,src/sclass/lifecycle/collectors/snapshot.py,322,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_absent_stays_blocked_and_bootstrap_sets_id,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0162,src/sclass/lifecycle/collectors/snapshot.py,323,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_absent_stays_blocked_and_bootstrap_sets_id,non-empty str -> ''

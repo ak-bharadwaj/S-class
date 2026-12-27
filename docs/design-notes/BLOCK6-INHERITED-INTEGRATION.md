@@ -40,7 +40,7 @@ through `ControlPlane.submit()`.
 
 1. Canonical snapshot/frontier/lineage events are produced by real Block 6
    collectors and persisted in the `ControlPlane` event stream.
-2. `resolve_state_binding_provenance(st)` returns a `VERIFIED` / resolved
+2. `resolve_state_binding_provenance(st)` returns a `SOURCED` (`reason_code == "OK"`) / resolved
    provenance object whose digests match the committed event stream (zero
    placeholder or zero digests).
 3. `tests/e2e/test_cross_block_trace.py` asserts resolved provenance on the

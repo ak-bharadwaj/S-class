@@ -143,3 +143,84 @@ def test_cross_block_trace_e2e(tmp_path: pathlib.Path) -> None:
     so_res = lines[1]["result"]
     assert so_res["gate_output"]["state"] in ("MISSING", "BLOCKED_ON_HUMAN")
     assert "workspace_id" not in str(so_res.get("error") or "")
+
+
+def test_cross_block_trace_e2e_populated_provenance(tmp_path: pathlib.Path) -> None:
+    """TD-32 #3: populated path via Block 6 collectors resolves SOURCED provenance with matching digests."""
+    from dataclasses import replace
+    from sclass.lifecycle.authority import activate_policy
+    from sclass.lifecycle.collectors.authorization import build_authorization_decision, submit_authorization
+    from sclass.lifecycle.collectors.digests import digest_bytes, scan_emitted_digests
+    from sclass.lifecycle.collectors.snapshot import bootstrap_workspace_snapshot, collect_worktree_snapshot
+    from tests.e2e import helpers as H
+    from tests.helpers.block6_authority import make_ephemeral_keyring
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init"], cwd=str(repo), check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=str(repo), check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=str(repo), check=True)
+    (repo / "mod.py").write_text("VALUE = 1\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=str(repo), check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=str(repo), check=True, capture_output=True)
+
+    ring = make_ephemeral_keyring()
+    store = R.TestSQLiteEventStore(str(tmp_path / "sclass_pop.sqlite"))
+    cp = R.SClassControlPlane(store)
+    ring.register_on(cp)
+    ws = "ws-e2e-pop"
+    try:
+        bundle = ring.make_bundle()
+        pol_base = H.make_minimal_policy("policy-1", "pol-1")
+        pol = replace(pol_base, authorization_rules=replace(pol_base.authorization_rules, lease_ttl_ms=600_000))
+        assert activate_policy(cp, ws, bundle, pol, command_id="c-pol").disposition is R.RuntimeDisposition.APPLIED
+
+        def pub(cid: str, et: R.EventType, agg: str, payload: dict):
+            u = R.Command(command_id=cid, workspace_id=ws, actor=R.ActorIdentity("human-1", R.ActorKind.HUMAN, None), event_type=et, aggregate_id=agg, payload=R.FrozenMap.from_items(tuple(payload.items())), expected_head=cp.store.head(ws).hash, actor_signature=None)
+            res = cp.submit(replace(u, actor_signature=bundle.sign_command(u)))  # type: ignore[misc]
+            assert res.disposition is R.RuntimeDisposition.APPLIED, res
+
+        obj = H.sample_objective(ws, "obj-1")
+        obj = replace(obj, revisions=(replace(obj.revisions[0], snapshot=replace(obj.revisions[0].snapshot, policy_version="pol-1")),))
+        pub("c-obj1", R.EventType.OBJECTIVE_CREATED, obj.objective_id, {"objective": obj})
+        rev2 = replace(obj.revisions[0], revision_id="GENESIS", revision_number=2, parent_revision_id="rev-1")
+        pub("c-obj2", R.EventType.OBJECTIVE_REVISED, obj.objective_id, {"objective": replace(obj, revisions=(obj.revisions[0], rev2))})
+        snap = collect_worktree_snapshot(repo, workspace_id=ws, snapshot_id="snap-e2e-1", target_policy_version="pol-1", created_at=S.UtcInstant(ring.now_ns))
+        assert bootstrap_workspace_snapshot(cp, ws, snap, actor_id="human-1", sign_command=bundle.sign_command, command_id="c-snap").disposition is R.RuntimeDisposition.APPLIED  # type: ignore[arg-type]
+        pub("c-rq", R.EventType.REQUIREMENT_DISCOVERED, "rq-1", {"requirement": H.sample_requirement("rq-1", "GENESIS")})
+        pub("c-obl", R.EventType.OBLIGATION_CREATED, "obl-1", {"obligation": H.sample_obligation("obl-1", "obj-1", "contract-1"), "obligation_id": "obl-1"})
+        pub("c-ac", R.EventType.ACCEPTANCE_CONTRACT_REVISED, "contract-1", {"acceptance_contract": H.sample_acceptance_contract("contract-1", "obl-1"), "contract_id": "contract-1"})
+        pub("c-vp", R.EventType.VERIFICATION_PLAN_REVISED, "plan-1", {"verification_plan": H.sample_verification_plan("plan-1", "obl-1", 1), "plan_id": "plan-1"})
+        st_pre_wg = store._load_canonical_state(ws)
+        req_b = R.ResourceBudget(100, 100, 0, 60_000, 0, 0, 0, 0, 0, 0, 10)
+        req_eff = S.RequestedEffect((), (), (), R.FrozenMap.from_items(), (), (), req_b, None)
+        scope = S.EffectScope((), (), (), R.FrozenMap.from_items(), "work", (), (), req_b)
+        node = S.WorkNode("n-1", "obl-1", frozenset({"obl-1"}), "TD-32 node", S.ActionType.CODE_READ, req_eff, scope, 100, 50, S.WorkNodeStatus.READY, S.Idempotency.IDEMPOTENT, None, "retry-1", S.RiskTier.LOW, 1, "lineage-1")
+        wg = S.WorkGraph("wg-1", st_pre_wg.work_graph.objective_revision, st_pre_wg.work_graph.obligation_graph_revision, st_pre_wg.work_graph.policy_version, "wm-1", S.SemanticGraph(("n-1",), ()), R.FrozenMap.from_items((("n-1", node),)))
+        pub("c-wg", R.EventType.WORKGRAPH_REVISED, "wg-1", {"work_graph": wg})
+        pub("c-wa", R.EventType.WORK_ASSIGNED, "n-1", {"worker_id": "worker-1"})
+
+        st_pre = store._load_canonical_state(ws)
+        dec = build_authorization_decision(
+            st_pre, decision_id="dec-td32", work_node_id="n-1",
+            request_content_digest=digest_bytes(b"req-td32"), principal="human-1",
+            worker_identity="worker-1", capability_attestation_digest=digest_bytes(b"cap-td32"),
+            rationale="td32", issued_at=S.UtcInstant(ring.now_ns - 1_000_000_000),
+            expires_at=S.UtcInstant(ring.now_ns + 60_000_000_000),
+        )
+        assert submit_authorization(cp, ws, command_id="c-auth-td32", actor_id="human-1", sign_command=bundle.sign_command, decision=dec).disposition is R.RuntimeDisposition.APPLIED  # type: ignore[arg-type]
+
+        st_live = store._load_canonical_state(ws)
+        prov = resolve_state_binding_provenance(st_live, execution_generation=1, governing_budget_lineage_id="lineage-1")
+        assert prov.status == "SOURCED"
+        assert prov.reason_code == "OK"
+        assert prov.binding is not None
+        assert prov.binding.target_snapshot_digest == S.target_snapshot_digest(snap)
+        assert scan_emitted_digests({
+            "target_snapshot_digest": str(prov.binding.target_snapshot_digest),
+            "causal_frontier_digest": str(prov.binding.causal_frontier_digest),
+            "event_head_hash": str(prov.binding.event_head_hash),
+        }) == []
+        assert S.engineering_state_digest(store.replay(ws)) == S.engineering_state_digest(st_live)
+    finally:
+        store.close()
