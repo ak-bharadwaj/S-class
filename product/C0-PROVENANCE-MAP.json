@@ -3,7 +3,7 @@
   "rows": [
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4790,
+      "authoritative_source_line": 4800,
       "authoritative_symbol": "state.workspace_id",
       "category": "StateBinding",
       "consumed_by": "sclass_semantics_v6_0_1.canonical_current_state_binding, resolve_state_binding_provenance, ExecutionGate",
@@ -15,7 +15,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4791,
+      "authoritative_source_line": 4801,
       "authoritative_symbol": "state.objective.revisions[-1].revision_id",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, StepPack mandatory anchor objective_revision",
@@ -27,7 +27,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4792,
+      "authoritative_source_line": 4802,
       "authoritative_symbol": "state.work_graph.revision_id",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, PatchAgentWorker.execute, WorkResult",
@@ -39,7 +39,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4793,
+      "authoritative_source_line": 4803,
       "authoritative_symbol": "state.policy_version",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, MultiEngineVerificationPlane, StepPack policy floor",
@@ -51,7 +51,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4794,
+      "authoritative_source_line": 4804,
       "authoritative_symbol": "state.workspace_snapshot_id",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, ExecutionGate, MCP session_open/patch_validate",
@@ -75,7 +75,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4796,
+      "authoritative_source_line": 4806,
       "authoritative_symbol": "digest(\"sclass/causal-frontier/v1\",state.causal_frontier)",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, resolve_state_binding_provenance, client.py Path-2 gate",
@@ -87,7 +87,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4797,
+      "authoritative_source_line": 4807,
       "authoritative_symbol": "governing_budget_lineage_id",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, WorkResult, BudgetManager",
@@ -99,7 +99,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4798,
+      "authoritative_source_line": 4808,
       "authoritative_symbol": "execution_generation",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, WorkResult, kill matrix recovery",
@@ -111,7 +111,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4799,
+      "authoritative_source_line": 4809,
       "authoritative_symbol": "state.causal_frontier.authorization_epoch",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, ExecutionGate execution generation check",
@@ -123,7 +123,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4800,
+      "authoritative_source_line": 4810,
       "authoritative_symbol": "state.event_head_hash",
       "category": "StateBinding",
       "consumed_by": "canonical_current_state_binding, Command.expected_head concurrency check, client.py",
@@ -135,7 +135,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4773,
+      "authoritative_source_line": 4783,
       "authoritative_symbol": "frontier_id=str(digest(",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier dataclass identity, StateBinding.causal_frontier_digest",
@@ -147,7 +147,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4777,
+      "authoritative_source_line": 4787,
       "authoritative_symbol": "profile_id=str(digest(",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier control profile binding",
@@ -159,7 +159,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4778,
+      "authoritative_source_line": 4788,
       "authoritative_symbol": "state.policy_version",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier policy version check",
@@ -171,7 +171,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4778,
+      "authoritative_source_line": 4788,
       "authoritative_symbol": "objective.revision_id",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier, StepPack anchor verification",
@@ -183,7 +183,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4779,
+      "authoritative_source_line": 4789,
       "authoritative_symbol": "state.work_graph.obligation_graph_revision",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier, AcceptanceSnapshot",
@@ -195,7 +195,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4779,
+      "authoritative_source_line": 4789,
       "authoritative_symbol": "state.work_graph.revision_id",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier, WorkNode execution binding",
@@ -207,7 +207,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4779,
+      "authoritative_source_line": 4789,
       "authoritative_symbol": "state.policy_digest",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier digest verification",
@@ -219,7 +219,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4780,
+      "authoritative_source_line": 4790,
       "authoritative_symbol": "target_snapshot_digest(state.target_snapshot)",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier, workspace staleness detection",
@@ -231,7 +231,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4774,
+      "authoritative_source_line": 4784,
       "authoritative_symbol": "authorization_epoch=str(digest(",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier, StateBinding.authorization_epoch, ExecutionGeneration",
@@ -243,7 +243,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4780,
+      "authoritative_source_line": 4790,
       "authoritative_symbol": "decision.capability_attestation_digest",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier capability binding",
@@ -255,7 +255,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4781,
+      "authoritative_source_line": 4791,
       "authoritative_symbol": "digest(\"sclass/budget-lineage/v1\",lineage)",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier budget reservation lineage binding",
@@ -267,7 +267,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4775,
+      "authoritative_source_line": 4785,
       "authoritative_symbol": "deps=tuple(sorted(state.target_snapshot.dependency_digests.values()))",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier, evidence invalidation check",
@@ -279,7 +279,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 4776,
+      "authoritative_source_line": 4786,
       "authoritative_symbol": "reasons=tuple(sorted((\"AUTHORIZATION_DECISION\",",
       "category": "CausalFrontier",
       "consumed_by": "CausalFrontier audit explainability",
@@ -291,7 +291,7 @@
     },
     {
       "authoritative_source_file": "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
-      "authoritative_source_line": 3213,
+      "authoritative_source_line": 3221,
       "authoritative_symbol": "def create(cls, event_id: str, commit_id: str, workspace_id: str, event_sequence: int,",
       "category": "EventLineage",
       "consumed_by": "REFERENCE_REDUCER.reduce, _commit_for_events, SQLiteEventStore",

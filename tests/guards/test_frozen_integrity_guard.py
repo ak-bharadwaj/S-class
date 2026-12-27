@@ -29,7 +29,7 @@ E_SEM_3_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1a
 E_SEM_4_SEMANTICS_HASH = "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
 E_SEM_5_SEMANTICS_HASH = "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8"
 E_SEM_6_SEMANTICS_HASH = "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657"
-ACCEPTED_ERRATA_SEMANTICS_HASH = "aeb0b29df7bcc57420b75d6573d11ded48219db9daa9f5224b99af2a3a966dfd"
+ACCEPTED_ERRATA_SEMANTICS_HASH = "a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880"
 
 PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
 E_SM_1_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
@@ -728,7 +728,35 @@ E_SEM_7_REPLACEMENTS = (
         '                raise ValueError(f"illegal {machine} transition {old}->{target} for {aggregate}")\n',
     ),
     (
-        '    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts) and waiver.approver not in principal_directory:\n'
+        '        authority_id = principal_authority_ids.get(r.principal_id, r.principal_id)\n'
+        '        requester_authority = (\n'
+        '            principal_authority_ids.get(a.requester_principal_id, a.requester_principal_id)\n'
+        '            if a.requester_principal_id\n'
+        '            else None\n'
+        '        )\n'
+        '        if require_separation_of_duties and (\n'
+        '            r.principal_id == a.requester_principal_id\n'
+        '            or (requester_authority is not None and authority_id == requester_authority)\n'
+        '        ):\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n'
+        '        if authority_id in authorities:\n'
+        '            return ApprovalSetResult.DUPLICATE_PRINCIPAL\n',
+        '        if require_separation_of_duties and r.principal_id == a.requester_principal_id:\n'
+        '            return ApprovalSetResult.INVALID_SCOPE\n'
+        '        authority_id = principal_authority_ids.get(r.principal_id, r.principal_id)\n'
+        '        if authority_id in authorities:\n'
+        '            return ApprovalSetResult.DUPLICATE_PRINCIPAL\n',
+    ),
+    (
+        '        elif et is EventType.OBLIGATION_SATISFIED:\n'
+        '            oid=payload["obligation_id"]; ev_id=payload["evidence_id"]; aid=payload["assessment_id"]\n'
+        '            if event.aggregate_id != oid:\n'
+        '                raise ValueError(f"obligation_id mismatch: aggregate_id={event.aggregate_id} payload={oid}")\n',
+        '        elif et is EventType.OBLIGATION_SATISFIED:\n'
+        '            oid=payload["obligation_id"]; ev_id=payload["evidence_id"]; aid=payload["assessment_id"]\n',
+    ),
+    (
+        '    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts or "principal_authority_ids" in state.reducer_facts) and waiver.approver not in principal_directory:\n'
         '        return False\n',
         '',
     ),

@@ -344,10 +344,10 @@ def test_o2_principal_directory_and_authority_ids_public_api(tmp_path: pathlib.P
         c2 = H.sample_acceptance_contract("contract-2", "obl-2")
         assert cp.submit(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-o2-ac2", R.EventType.ACCEPTANCE_CONTRACT_REVISED, "contract-2", cp.store.head(ws).hash, {"acceptance_contract": c2, "contract_id": "contract-2"})).disposition is R.RuntimeDisposition.APPLIED
 
-        def make_waiver(wid: str, approver: str, aset_id: str, priv: Ed25519PrivateKey, key_id: str):
+        def make_waiver(wid: str, approver: str, aset_id: str, priv: Ed25519PrivateKey, key_id: str, obl_id: str = "obl-2", policy_version: str = "pol-2"):
             ts_w = time.time_ns()
             wu = S.AcceptedRiskWaiver(
-                wid, "obl-2", (S.EvidenceKind.PERFORMANCE,), H.req_effect(), "pol-2", "GENESIS", ws,
+                wid, obl_id, (S.EvidenceKind.PERFORMANCE,), H.req_effect(), policy_version, "GENESIS", ws,
                 approver, aset_id, "signed waiver rationale",
                 R.UtcInstant(ts_w - 50_000_000), R.UtcInstant(ts_w + 900_000_000),
                 R.SignatureBlock("ed25519", key_id, "root", "c1", b""),
@@ -394,24 +394,116 @@ def test_o2_principal_directory_and_authority_ids_public_api(tmp_path: pathlib.P
         assert cp.submit(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-o2-pol3", R.EventType.POLICY_ACTIVATED, pol_3.policy_id, cp.store.head(ws).hash, {"policy": pol_3, "policy_digest": pol_3_dig, "activation_approvals": (pa_3,), "principal_directory": pdir_3})).disposition is R.RuntimeDisposition.APPLIED
         assert "alice-1" not in store._load_canonical_state(ws).reducer_facts["principal_directory"]
 
-        # Create obl-3 and verify revoked alice-1 is rejected both as waiver approver & approval_set member
+        # Negative 2a (revoked principal on AUTHORIZATION via public API): re-assign n-1, build pol-3 approvals with alice-1 + bob-1 -> rejected!
+        assert cp.submit(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-o2-wa-n1-p3", R.EventType.WORK_ASSIGNED, "n-1", cp.store.head(ws).hash, {"worker_id": "worker-1"})).disposition is R.RuntimeDisposition.APPLIED
+        dec_p3 = replace(dec_base, policy_version="pol-3")
+        t_dig_p3 = S.authorization_target_digest(dec_p3)
+        s_dig_p3 = S.effect_scope_digest(dec_p3.effect_scope)
+        a_rev_alice, sv_rev_alice = _make_signed_approval(alice1_priv, "alice-1", "aa-p3-alice", S.ApprovalKind.DUAL_AUTHORIZATION, "alice-1", "sec-reviewer", ws, t_dig_p3, "pol-3", s_dig_p3, now_ns)
+        a_rev_bob, sv_rev_bob = _make_signed_approval(bob_priv, "bob-1", "aa-p3-bob", S.ApprovalKind.DUAL_AUTHORIZATION, "bob-1", "sec-reviewer", ws, t_dig_p3, "pol-3", s_dig_p3, now_ns)
+        aset_rev_auth = S.ApprovalSet("aset-auth-rev", S.ApprovalKind.DUAL_AUTHORIZATION, ws, t_dig_p3, "pol-3", s_dig_p3, 2, (a_rev_alice, a_rev_bob), "human-1")
+        assert rec_approval("c-p3-aa", a_rev_alice, sv_rev_alice).disposition is R.RuntimeDisposition.APPLIED
+        assert rec_approval("c-p3-ab", a_rev_bob, sv_rev_bob, aset_rev_auth).disposition is R.RuntimeDisposition.APPLIED
+        with pytest.raises(ValueError, match="authorization decision is not valid against canonical state"):
+            cp.authorize_work_node(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-auth-rev", R.EventType.AUTHORIZATION_GRANTED, "n-1", cp.store.head(ws).hash, {"authorization_decision": replace(dec_p3, decision_id="dec-rev", approval_set_id="aset-auth-rev"), "decision_id": "dec-rev"}))
+
+        # Create obl-3 and verify revoked alice-1 & unknown ghost-1 are rejected via public API and inside a valid timestamp window
         obl3 = H.sample_obligation("obl-3", "obj-1", "contract-3")
         assert cp.submit(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-o2-obl3", R.EventType.OBLIGATION_CREATED, "obl-3", cp.store.head(ws).hash, {"obligation": obl3, "obligation_id": "obl-3"})).disposition is R.RuntimeDisposition.APPLIED
         c3 = H.sample_acceptance_contract("contract-3", "obl-3")
         assert cp.submit(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-o2-ac3", R.EventType.ACCEPTANCE_CONTRACT_REVISED, "contract-3", cp.store.head(ws).hash, {"acceptance_contract": c3, "contract_id": "contract-3"})).disposition is R.RuntimeDisposition.APPLIED
         st_w3 = store._load_canonical_state(ws)
-        w_rev, wsv_rev = make_waiver("waiver-rev", "alice-1", "aset-w-rev", alice1_priv, "alice-1")
-        assert S.validate_waiver(w_rev, st_w3, pol_3, R.UtcInstant(now_ns), wsv_rev) is False
 
-        # Negative 7: validate_waiver with require_signature=False and explicitly empty principal_directory fails closed
+        # Negative 2b (revoked waiver via public API): alice-1 removed from principal_directory -> rejected!
+        w_rev, wsv_rev = make_waiver("waiver-rev", "alice-1", "aset-w-rev", alice1_priv, "alice-1", obl_id="obl-3", policy_version="pol-3")
+        with pytest.raises(ValueError, match="waiver failed canonical validation"):
+            cp.submit(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-wg-rev", R.EventType.WAIVER_GRANTED, "obl-3", cp.store.head(ws).hash, {"waiver": w_rev, "waiver_id": w_rev.waiver_id, "signature_verification": wsv_rev}))
+
+        # Negative 1b (unknown principal on waiver via public API): ghost-1 absent from principal_directory -> rejected!
+        w_unk, wsv_unk = make_waiver("waiver-unk", "ghost-1", "aset-w-unk", rogue_priv, "rogue-1", obl_id="obl-3", policy_version="pol-3")
+        with pytest.raises(ValueError, match="waiver failed canonical validation"):
+            cp.submit(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-wg-unk", R.EventType.WAIVER_GRANTED, "obl-3", cp.store.head(ws).hash, {"waiver": w_unk, "waiver_id": w_unk.waiver_id, "signature_verification": wsv_unk}))
+
+        # Direct validate_waiver checks MUST use an evaluation instant strictly inside w_rev's validity window
+        # (never stale now_ns) and prove a positive control passes when alice-1 IS in principal_directory.
+        eval_ts = R.UtcInstant(w_rev.issued_at.epoch_ns + 50_000_000)
+        assert w_rev.issued_at.epoch_ns <= eval_ts.epoch_ns < w_rev.expires_at.epoch_ns
+        assert S.validate_waiver(w_rev, st_w3, pol_3, eval_ts, wsv_rev) is False
+
+        # Negative 7: validate_waiver with require_signature=False and empty principal_directory (or only principal_authority_ids set) fails closed;
+        # positive control with alice-1 present in principal_directory returns True (proving rejection is NOT due to timestamp/other fields).
         pol_nosig = replace(pol_3, waiver_rules=S.WaiverRules(("alice-1", "sec-admin"), pol_3.waiver_rules.max_ttl_ms, False))
         st_empty_dir = replace(st_w3, reducer_facts=_fmap((k, _fmap(()) if k == "principal_directory" else v) for k, v in st_w3.reducer_facts.items()))
-        assert S.validate_waiver(w_rev, st_empty_dir, pol_nosig, R.UtcInstant(now_ns)) is False
+        st_only_auth_ids = replace(st_w3, reducer_facts=_fmap((k, v) for k, v in st_w3.reducer_facts.items() if k != "principal_directory"))
+        st_with_alice = replace(st_w3, reducer_facts=_fmap((k, _fmap((("alice-1", "sec-reviewer"), ("bob-1", "sec-reviewer"))) if k == "principal_directory" else v) for k, v in st_w3.reducer_facts.items()))
+        assert S.validate_waiver(w_rev, st_empty_dir, pol_nosig, eval_ts) is False
+        assert S.validate_waiver(w_rev, st_only_auth_ids, pol_nosig, eval_ts) is False
+        assert S.validate_waiver(w_rev, st_with_alice, pol_nosig, eval_ts) is True
 
         # Verify full replay equality
         assert _state_digest(store._load_canonical_state(ws)) == _state_digest(_replay(store, ws))
     finally:
         store.close()
+
+
+def test_e_sem_7_obligation_satisfied_aggregate_mismatch_and_sod_alias(tmp_path: pathlib.Path) -> None:
+    """Regression tests for E-SEM-7 hardening:
+    - OBLIGATION_SATISFIED rejects event.aggregate_id != payload['obligation_id'] without mutating either obligation.
+    - validate_approval_set enforces separation of duties on mapped authority_id (not only raw principal_id).
+    """
+    env, st = _seed_obligation_state(tmp_path, "o1_mismatch.sqlite")
+    store, ws, now_ns = env["store"], env["ws"], env["now_ns"]
+    try:
+        obl2 = H.sample_obligation("obl-2", "obj-1", "contract-2")
+        ev_o2 = S.CanonicalEvent.create(
+            "evt-o2-mm", "c-o2-mm", ws, st.event_sequence + 1, R.EventType.OBLIGATION_CREATED, 1, "obl-2",
+            R.ActorIdentity("human-1", R.ActorKind.HUMAN, None), "ca", "co",
+            _fmap((("obligation", obl2), ("obligation_id", "obl-2"))),
+            st.event_head_hash, "6.0.1", "6.0.1", R.UtcInstant(now_ns),
+        )
+        st2 = S.REFERENCE_REDUCER.reduce(st, ev_o2)
+        ev_bad = S.CanonicalEvent.create(
+            "evt-bad-os-mm", "c-bad-os-mm", ws, st2.event_sequence + 1, R.EventType.OBLIGATION_SATISFIED, 1, "obl-2",
+            R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None), "ca", "co",
+            _fmap((("obligation_id", "obl-1"), ("evidence_id", "ev-1"), ("assessment_id", "ass-1"))),
+            st2.event_head_hash, "6.0.1", "6.0.1", R.UtcInstant(now_ns),
+        )
+        with pytest.raises(ValueError, match="obligation_id mismatch"):
+            S.REFERENCE_REDUCER.reduce(st2, ev_bad)
+        assert st2.obligations._obligations["obl-1"].status is S.ObligationStatus.PENDING
+        assert st2.obligations._obligations["obl-1"].satisfied_by is None
+        assert st2.obligations._obligations["obl-2"].status is S.ObligationStatus.PENDING
+        assert st2.obligations._obligations["obl-2"].satisfied_by is None
+    finally:
+        store.close()
+
+    # Separation-of-duties aliasing: requester alice-1 and approver alice-2 share authority sec-admin -> INVALID_SCOPE.
+    t_dig = R.Digest("sha256:" + "1" * 64)
+    s_dig = R.Digest("sha256:" + "2" * 64)
+    app_alias = S.ApprovalRecord(
+        "a-sod-1", S.ApprovalKind.DUAL_AUTHORIZATION, "alice-2", "sec-reviewer", "ws-1", t_dig, "pol-1", s_dig,
+        R.UtcInstant(now_ns - 10_000_000_000), R.UtcInstant(now_ns + 10_000_000_000),
+        R.SignatureBlock("ed25519", "alice-2", "root", "c1", b"x"),
+    )
+    aset_sod = S.ApprovalSet("as-sod-1", S.ApprovalKind.DUAL_AUTHORIZATION, "ws-1", t_dig, "pol-1", s_dig, 1, (app_alias,), "alice-1")
+    res_sod = S.validate_approval_set(
+        aset_sod, frozenset({"a-sod-1"}), R.UtcInstant(now_ns),
+        {"alice-1": "sec-reviewer", "alice-2": "sec-reviewer", "bob-1": "sec-reviewer"}, 1,
+        {"alice-1": "sec-admin", "alice-2": "sec-admin", "bob-1": "policy-admin"},
+        require_separation_of_duties=True,
+    )
+    assert res_sod is S.ApprovalSetResult.INVALID_SCOPE
+
+    # Positive control: distinct authority (bob-1 -> policy-admin) is VALID.
+    app_bob = replace(app_alias, approval_id="a-sod-bob", principal_id="bob-1", signature=R.SignatureBlock("ed25519", "bob-1", "root", "c1", b"y"))
+    aset_ok = S.ApprovalSet("as-sod-ok", S.ApprovalKind.DUAL_AUTHORIZATION, "ws-1", t_dig, "pol-1", s_dig, 1, (app_bob,), "alice-1")
+    res_ok = S.validate_approval_set(
+        aset_ok, frozenset({"a-sod-bob"}), R.UtcInstant(now_ns),
+        {"alice-1": "sec-reviewer", "alice-2": "sec-reviewer", "bob-1": "sec-reviewer"}, 1,
+        {"alice-1": "sec-admin", "alice-2": "sec-admin", "bob-1": "policy-admin"},
+        require_separation_of_duties=True,
+    )
+    assert res_ok is S.ApprovalSetResult.VALID
 
 
 def test_e_sem_7_gate_execute_failure_releases_reservation_unmocked(tmp_path: pathlib.Path) -> None:

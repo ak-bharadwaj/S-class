@@ -54,7 +54,7 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         "erratum_id": "E-SEM-7",
         "description": "WorkProposal.__init__ (E-SEM-1) + TD-22/23 (E-SEM-2) + E-SEM-3 self-transition fail-closed + E-SEM-4 fmap_replace_versioned + E-SEM-5 MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync + E-SEM-6 optional POLICY_ACTIVATED verifier_profiles + E-SEM-7 OBLIGATION_SATISFIED hop chain & optional POLICY_ACTIVATED principal_directory/principal_authority_ids",
         "authorized_hashes": {
-            "aeb0b29df7bcc57420b75d6573d11ded48219db9daa9f5224b99af2a3a966dfd",  # E-SEM-7 erratum baseline
+            "a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880",  # E-SEM-7 erratum baseline
             "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657",  # Superseded E-SEM-6 erratum baseline
             "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8",  # Superseded E-SEM-5 erratum baseline
             "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e",  # Superseded E-SEM-4 erratum baseline

@@ -334,9 +334,17 @@ def validate_approval_set(a: ApprovalSet, valid_signature_ids: frozenset[str], a
             return ApprovalSetResult.INVALID_SCOPE
         if r.principal_id in principals:
             return ApprovalSetResult.DUPLICATE_PRINCIPAL
-        if require_separation_of_duties and r.principal_id == a.requester_principal_id:
-            return ApprovalSetResult.INVALID_SCOPE
         authority_id = principal_authority_ids.get(r.principal_id, r.principal_id)
+        requester_authority = (
+            principal_authority_ids.get(a.requester_principal_id, a.requester_principal_id)
+            if a.requester_principal_id
+            else None
+        )
+        if require_separation_of_duties and (
+            r.principal_id == a.requester_principal_id
+            or (requester_authority is not None and authority_id == requester_authority)
+        ):
+            return ApprovalSetResult.INVALID_SCOPE
         if authority_id in authorities:
             return ApprovalSetResult.DUPLICATE_PRINCIPAL
         principals.add(r.principal_id)
@@ -3535,6 +3543,8 @@ class ReferenceReducer:
             oid=payload.get("obligation_id",getattr(obj,"obligation_id",event.aggregate_id)); updates["obligations"]=s.obligations.add(obj)
         elif et is EventType.OBLIGATION_SATISFIED:
             oid=payload["obligation_id"]; ev_id=payload["evidence_id"]; aid=payload["assessment_id"]
+            if event.aggregate_id != oid:
+                raise ValueError(f"obligation_id mismatch: aggregate_id={event.aggregate_id} payload={oid}")
             if not validate_obligation_satisfaction(s,oid,ev_id,aid,event.recorded_at):
                 raise ValueError("Gate-D obligation satisfaction chain is not valid")
             updates["obligations"]=replace(s.obligations,_obligations=FrozenMap.from_items((k, replace(v,status=ObligationStatus.SATISFIED,satisfied_by=ev_id) if k==oid else v) for k,v in s.obligations._obligations.items()))
@@ -4984,7 +4994,7 @@ def validate_waiver(waiver: AcceptedRiskWaiver, state: EngineeringState, policy:
 
     principal_directory = dict(state.reducer_facts.get("principal_directory", FrozenMap.from_items()).items())
     principal_authority_ids = dict(state.reducer_facts.get("principal_authority_ids", FrozenMap.from_items()).items())
-    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts) and waiver.approver not in principal_directory:
+    if (policy.waiver_rules.require_signature or "principal_directory" in state.reducer_facts or "principal_authority_ids" in state.reducer_facts) and waiver.approver not in principal_directory:
         return False
     approver_authority = principal_authority_ids.get(waiver.approver, waiver.approver)
     if approver_authority not in set(policy.waiver_rules.approver_authorities):
