@@ -3373,6 +3373,28 @@ class ExecutionGate:
                 obj=e.payload.get("execution_generation")
                 if obj is None or obj.execution_attempt_id != request.execution_attempt_id or obj.generation != request.execution_generation: raise PermissionError("execution generation lineage mismatch")
 
+    def _lease_binding_anchor_state(self, request: AuthorizedWorkRequest, canonical_lease: LeaseRecord, current_state: EngineeringState) -> EngineeringState:
+        """Return the canonical pre-LEASE_ISSUED state the admitted lease was bound to."""
+        events=self.control_plane.store._read_all_committed(current_state.workspace_id)
+        lease_id=canonical_lease.lease.lease_id
+        matches=[i for i,e in enumerate(events)
+                 if e.event_type is EventType.LEASE_ISSUED
+                 and getattr(e.payload.get("lease"),"lease",None) is not None
+                 and e.payload["lease"].lease.lease_id == lease_id]
+        if len(matches) != 1:
+            raise PermissionError("canonical execution lease lacks unique LEASE_ISSUED anchor")
+        lease_index=matches[0]
+        for e in events[lease_index+1:]:
+            if e.event_type is not EventType.EXECUTION_INTENT:
+                raise PermissionError("unrelated canonical mutation occurred after execution lease issuance")
+            intent=e.payload.get("execution_intent")
+            if intent is None or intent.execution_lease_id != lease_id or intent.node_id != request.node_id:
+                raise PermissionError("execution intent after lease issuance does not match admitted lease")
+        anchor_state=genesis_engineering_state(current_state.workspace_id)
+        for e in events[:lease_index]:
+            anchor_state=REFERENCE_REDUCER.reduce(anchor_state,e)
+        return anchor_state
+
     def _preflight(self, request: AuthorizedWorkRequest, argv: Sequence[str], *, allow_write: bool, allow_network: bool, env: Optional[Mapping[str,str]], timeout_ms: int, max_output_bytes: int):
         """Validate all side-effect-free prerequisites before internal atomic admission.
 
@@ -3678,7 +3700,8 @@ class ExecutionGate:
         canonical_lease=state.leases.get(request.execution_lease.lease_id)
         if not isinstance(canonical_lease,LeaseRecord) or canonical_lease.state is not LeaseState.ACTIVE or canonical_lease.lease != request.execution_lease:
             raise PermissionError("ExecutionAdmission did not return the exact canonical active lease")
-        if not validate_execution_lease(state,canonical_lease):
+        lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)
+        if not validate_execution_lease(lease_anchor_state,canonical_lease):
             raise PermissionError("canonical execution lease failed post-admission validation")
         reservation=self._verify_budget_reservation(request,state,_now())
         audience=request.authorization_lease.claims.audience
@@ -3749,6 +3772,8 @@ class ExecutionGate:
                     write_paths=write_paths,
                     filesystem_accesses=request.requested_effect.filesystem,
                 )
+                if isinstance(work, WorkResult) and work.state_binding_digest == request.state_binding_digest:
+                    work = replace(work, state_binding_digest=generation.state_binding_digest)
                 result = worker_instance._last_result
             else:
                 work = worker_instance.execute(

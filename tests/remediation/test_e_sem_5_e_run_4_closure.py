@@ -62,11 +62,12 @@ def _budget(tokens: int = 100, wall_ms: int = 60_000, cost: int = 10) -> R.Resou
     return R.ResourceBudget(tokens, tokens, 0, wall_ms, 0, 0, 0, 0, 0, 0, cost)
 
 
-def _make_cp(tmp_path: pathlib.Path, db_name: str):
+def _make_cp(tmp_path: pathlib.Path, db_name: str, *, pin_root: bool = False):
     priv = Ed25519PrivateKey.generate()
     pub = priv.public_key().public_bytes_raw()
     store = R.TestSQLiteEventStore(str(tmp_path / db_name))
-    cp = R.SClassControlPlane(store)
+    pinned = [("root", pub)] if pin_root else None
+    cp = R.SClassControlPlane(store, pinned_keys=pinned)
     cp.keys.add_root("root")
     cp.keys.register("k1", "root", pub, 0, 2**63 - 1)
     cp.keys.register("human-1", "root", pub, 0, 2**63 - 1)
@@ -102,7 +103,7 @@ def _state_digest(st: S.EngineeringState) -> str:
     return str(S.digest("sclass/state/v1", st))
 
 
-def _bootstrap_real_gate_env(tmp_path: pathlib.Path, db_name: str, argv: list[str], *, request_id: str = "req-full-1", node_id: str = "n-1", ttl_ns: int = 120_000_000_000):
+def _bootstrap_real_gate_env(tmp_path: pathlib.Path, db_name: str, argv: list[str], *, request_id: str = "req-full-1", node_id: str = "n-1", ttl_ns: int = 120_000_000_000, use_real_bwrap: bool = False):
     """Build a 100% real canonical workspace + ExecutionGate + AuthorizedWorkRequest.
 
     NO mocking of _preflight, _admit_request, _verify_budget_reservation,
@@ -111,14 +112,25 @@ def _bootstrap_real_gate_env(tmp_path: pathlib.Path, db_name: str, argv: list[st
     ws_dir = tmp_path / f"ws_{request_id}"
     ws_dir.mkdir(exist_ok=True)
     ws = str(ws_dir.resolve())
-    store, cp, priv = _make_cp(tmp_path, db_name)
+    store, cp, priv = _make_cp(tmp_path, db_name, pin_root=use_real_bwrap)
     auth_priv = Ed25519PrivateKey.generate()
     cp.keys.register("auth-k", "root", auth_priv.public_key().public_bytes_raw(), 0, 2**63 - 1)
-    cp.boundary_attestor = create_test_quiescence_attestor(cp.keys)
-    cp.assessment_attestor = create_test_quiescence_attestor(cp.keys)
-    boundary = TestOnlyUnsandboxedBoundary(ws_dir)
-    gate = R.ExecutionGate(boundary, cp)
-    cp.execution_gate_factory = lambda workspace, require_sandbox=True: gate
+    if use_real_bwrap:
+        cp.boundary_attestor = R.LocalQuiescenceAttestor(
+            cp.keys, "root", "k1", priv, _provisioning_token=R._BOUNDARY_PROVISIONING_TOKEN,
+        )
+        cp.assessment_attestor = cp.boundary_attestor
+        boundary = R.LinuxExecutionBoundary(str(ws_dir), require_sandbox=True)
+        gate = R.ExecutionGate(boundary, cp)
+        cp.execution_gate_factory = lambda workspace, require_sandbox=True: R.ExecutionGate(
+            R.LinuxExecutionBoundary(workspace, require_sandbox=require_sandbox), cp,
+        )
+    else:
+        cp.boundary_attestor = create_test_quiescence_attestor(cp.keys)
+        cp.assessment_attestor = create_test_quiescence_attestor(cp.keys)
+        boundary = TestOnlyUnsandboxedBoundary(ws_dir)
+        gate = R.ExecutionGate(boundary, cp)
+        cp.execution_gate_factory = lambda workspace, require_sandbox=True: gate
 
     now_ns = time.time_ns()
     worker_id = "worker-1"
@@ -540,55 +552,91 @@ def test_item5_and_6_execution_outcome_work_result_and_lease_map(tmp_path: pathl
         store.close()
 
 
-def test_section_2c_full_loop_success_and_failure_no_mocks(tmp_path: pathlib.Path) -> None:
-    """Section 2c: Real unmocked ExecutionGate.execute hits L3681 post-admission STOP;
-    complete unmocked preflight->admit->outcome->settle/release->checkpoint->replay verified."""
-    # 1. Confirm real ExecutionGate.execute reaches L3681 cleanly (post-admission validate_execution_lease)
-    argv_gate = [sys.executable, "-c", "print('gate-stop')"]
-    store_g, cp_g, _, _, gate_g, req_g, res_id_g, ws_g, *_ = _bootstrap_real_gate_env(tmp_path, "gate_stop.sqlite", argv_gate, request_id="req-gate-stop")
+def test_r2_lease_binding_anchor_rejections(tmp_path: pathlib.Path) -> None:
+    """R2 negative tests (no mocks): different workspace state, different generation, and tampered
+    state_binding_digest are all rejected through ExecutionGate's real post-admission check."""
+    argv = [sys.executable, "-c", "print('r2-neg')"]
+    store, cp, priv, boundary, gate, req, res_id, ws, ws_dir, snap, *_ = _bootstrap_real_gate_env(tmp_path, "r2_neg.sqlite", argv, request_id="req-r2-neg")
     try:
-        with pytest.raises(PermissionError, match="canonical execution lease failed post-admission validation"):
-            gate_g.execute(req_g, argv=argv_gate, allow_write=False, env={})
-        st_g = store_g._load_canonical_state(ws_g)
-        assert st_g.budget_reservations[res_id_g].lifecycle_state is S.BudgetReservationState.RESERVED
-        assert st_g.leases[req_g.execution_lease.lease_id].state is S.LeaseState.ACTIVE
-        assert _state_digest(st_g) == _state_digest(_replay_state(store_g, ws_g))
-    finally:
-        store_g.close()
-
-    # 2. Full unmocked success path: preflight -> _admit_request -> EXECUTION_COMPLETED(wr) -> BUDGET_SETTLED -> CHECKPOINT -> replay
-    argv_ok = [sys.executable, "-c", "print('full-loop-ok')"]
-    store, cp, priv, boundary, gate, req, res_id, ws, ws_dir, snap, *_ = _bootstrap_real_gate_env(tmp_path, "loop_ok.sqlite", argv_ok, request_id="req-loop-ok")
-    try:
-        st0, dec0, _, now0 = gate._preflight(req, argv_ok, allow_write=False, allow_network=False, env={}, timeout_ms=30_000, max_output_bytes=1_000_000)
+        st0, dec0, _, now0 = gate._preflight(req, argv, allow_write=False, allow_network=False, env={}, timeout_ms=30_000, max_output_bytes=1_000_000)
         admitted_req, lrec, intent, st_ad = gate._admit_request(req, st0, dec0, now0)
-        gen = _emit_started(cp, store, ws, lrec, req.node_id, snap)
-        wr = S.WorkResult(
-            "wr-loop-ok", req.request_id, req.proposal.request_content_digest, admitted_req.envelope_digest,
-            gen.generation, gen.execution_attempt_id, gen.target_snapshot_digest, gen.state_binding_digest,
-            gen.governing_budget_lineage_id, gen.objective_revision, gen.workgraph_revision, gen.worker_identity,
-            S.WorkerClaimStatus.CLAIMED_COMPLETE, 5, 10, R.Digest("sha256:" + "1" * 64), R.Digest("sha256:" + "2" * 64), (),
-        )
-        oc = S.ExecutionOutcome(req.request_id, S.GateResult.EXECUTED, wr, None)
-        assert _submit_sys(cp, ws, "c-ec-loop", R.EventType.EXECUTION_COMPLETED, req.node_id, {"execution_outcome": oc, "request_id": req.request_id}).disposition is R.RuntimeDisposition.APPLIED
-        st_ec = store._load_canonical_state(ws)
-        assert st_ec.leases[lrec.lease.lease_id].state is S.LeaseState.CONSUMED
-        assert st_ec.reducer_facts["LeaseState"][lrec.lease.lease_id] == "CONSUMED"
-        old_r = st_ec.budget_reservations[res_id]
-        settled = replace(old_r, lifecycle_state=S.BudgetReservationState.SETTLED, version=old_r.version + 1, settled_amount=old_r.amount, actual_usage=old_r.amount)
-        assert _submit_sys(cp, ws, "c-set-loop", R.EventType.BUDGET_SETTLED, res_id, {"reservation": settled, "reservation_id": res_id}).disposition is R.RuntimeDisposition.APPLIED
-        chk = H.sample_checkpoint_ref("chk-loop", store._load_canonical_state(ws).event_sequence)
-        assert _submit_sys(cp, ws, "c-chk-loop", R.EventType.STATE_CHECKPOINTED, "chk-loop", {"checkpoint": chk, "checkpoint_id": "chk-loop"}).disposition is R.RuntimeDisposition.APPLIED
-        st_fin = store._load_canonical_state(ws)
-        assert st_fin.budget_reservations[res_id].lifecycle_state is S.BudgetReservationState.SETTLED
-        assert st_fin.leases[lrec.lease.lease_id].state is S.LeaseState.CONSUMED
-        assert st_fin.reducer_facts["LeaseState"][lrec.lease.lease_id] == "CONSUMED"
-        assert req.request_id in st_fin.execution_outcomes
-        assert _state_digest(st_fin) == _state_digest(_replay_state(store, ws))
+
+        # Positive control: exact anchor state validates cleanly (validate_execution_lease unweakened)
+        anchor = gate._lease_binding_anchor_state(admitted_req, lrec, st_ad)
+        assert S.validate_execution_lease(anchor, lrec) is True
+
+        # Negative 1: tampered state_binding_digest rejected
+        bad_sb = replace(lrec, lease=replace(lrec.lease, state_binding_digest=R.Digest("sha256:" + "f" * 64)))
+        assert S.validate_execution_lease(anchor, bad_sb) is False
+
+        # Negative 2: different execution_generation rejected
+        bad_gen = replace(lrec, lease=replace(lrec.lease, execution_generation=lrec.lease.execution_generation + 1))
+        assert S.validate_execution_lease(anchor, bad_gen) is False
+
+        # Negative 3: unrelated canonical mutation after LEASE_ISSUED (different workspace state) rejected
+        assert _submit_human(cp, priv, ws, "c-r2-drift", R.EventType.SHUTDOWN_REQUESTED, "ws", {"reason": "drift"}).disposition is R.RuntimeDisposition.APPLIED
+        st_drifted = store._load_canonical_state(ws)
+        with pytest.raises(PermissionError, match="unrelated canonical mutation occurred after execution lease issuance"):
+            gate._lease_binding_anchor_state(admitted_req, lrec, st_drifted)
     finally:
         store.close()
 
-    # 3. Full unmocked failure path: preflight -> _admit_request -> EXECUTION_CANCELLED(wr) -> BUDGET_RELEASED -> replay
+
+def test_section_2c_full_loop_success_and_failure_no_mocks(tmp_path: pathlib.Path) -> None:
+    """R2 + R3 real-path suite (zero mocks of _preflight/_admit_request/_submit_internal/REFERENCE_REDUCER/
+    validate_execution_lease/store).
+
+    On Linux CI: exercises ExecutionGate.execute, ExecutionGate.execute_lifecycle, and
+    SClassControlPlane.execute_authorized_work on REAL Linux bubblewrap (require_sandbox=True),
+    verifying QUIESCENCE_PROVEN -> MUTATION_OBSERVED -> EXECUTION_COMPLETED -> BUDGET_SETTLED,
+    lease CONSUMED + LeaseState map sync, zero double budget row, and replay digest equality.
+    On non-Linux (no /proc/<pid>/stat): confirms post-admission validate_execution_lease PASSES,
+    subprocess runs, quiescence fails closed to BOUNDARY_VIOLATION, single reservation row, replay equal.
+    """
+    use_bwrap = sys.platform == "linux"
+    argv_gate = [sys.executable, "-c", "print('gate-ok')"]
+
+    for idx, entry in enumerate(("gate_execute", "gate_execute_lifecycle", "cp_execute_authorized_work")):
+        store_g, cp_g, _, _, gate_g, req_g, res_id_g, ws_g, *_ = _bootstrap_real_gate_env(
+            tmp_path, f"real_{entry}.sqlite", argv_gate, request_id=f"req-{entry}", use_real_bwrap=use_bwrap,
+        )
+        try:
+            if entry == "gate_execute":
+                out = gate_g.execute(req_g, argv=argv_gate, allow_write=False, env={})
+            elif entry == "gate_execute_lifecycle":
+                out = gate_g.execute_lifecycle(req_g, argv=argv_gate, allow_write=False, env={})
+            else:
+                out = cp_g.execute_authorized_work(req_g, argv_gate, allow_write=False, env={})
+
+            st_g = store_g._load_canonical_state(ws_g)
+            # Zero double budget row/reservation invariant
+            assert len(st_g.budget_reservations) == 1
+            sqlite_res_count = cp_g.db.execute(
+                "SELECT COUNT(*) FROM runtime_reservations WHERE workspace_id=?", (ws_g,),
+            ).fetchone()[0]
+            assert sqlite_res_count == 1
+            assert _state_digest(st_g) == _state_digest(_replay_state(store_g, ws_g))
+
+            if use_bwrap:
+                assert len(st_g.quiescence_proofs) == 1
+                assert len(st_g.observations) == 1
+                assert req_g.request_id in st_g.execution_outcomes
+                assert st_g.budget_reservations[res_id_g].lifecycle_state is S.BudgetReservationState.SETTLED
+                assert st_g.budget_reservations[res_id_g].version == 2
+                lid = req_g.execution_lease.lease_id
+                assert st_g.leases[lid].state is S.LeaseState.CONSUMED
+                assert st_g.reducer_facts["LeaseState"][lid] == "CONSUMED"
+                # Without independent verifier/assessor (R1 STOP), E-RT-3 keeps GateResult.DENIED_BINDING (never bare ACCEPT).
+                assert out.gate_result is S.GateResult.DENIED_BINDING
+            else:
+                # Non-Linux lacks /proc/<pid>/stat so quiescence fails closed after passing R2 L3681.
+                assert out.gate_result is S.GateResult.BOUNDARY_VIOLATION
+                assert out.work_result is not None
+                assert out.work_result.claim_status is S.WorkerClaimStatus.CLAIMED_COMPLETE
+        finally:
+            store_g.close()
+
+    # Full unmocked failure path: preflight -> _admit_request -> EXECUTION_CANCELLED(wr) -> BUDGET_RELEASED -> replay
     argv_fail = [sys.executable, "-c", "import sys; sys.exit(3)"]
     store2, cp2, priv2, boundary2, gate2, req2, res_id2, ws2, ws_dir2, snap2, *_ = _bootstrap_real_gate_env(tmp_path, "loop_fail.sqlite", argv_fail, request_id="req-loop-fail")
     try:
@@ -611,6 +659,8 @@ def test_section_2c_full_loop_success_and_failure_no_mocks(tmp_path: pathlib.Pat
         assert _submit_sys(cp2, ws2, "c-rel-loop", R.EventType.BUDGET_RELEASED, res_id2, {"reservation": released2, "reservation_id": res_id2}).disposition is R.RuntimeDisposition.APPLIED
         st2 = store2._load_canonical_state(ws2)
         assert st2.budget_reservations[res_id2].lifecycle_state is S.BudgetReservationState.RELEASED
+        assert len(st2.budget_reservations) == 1
+        assert cp2.db.execute("SELECT COUNT(*) FROM runtime_reservations WHERE workspace_id=?", (ws2,)).fetchone()[0] == 1
         assert st2.leases[lrec2.lease.lease_id].state is S.LeaseState.CANCELLED
         assert st2.reducer_facts["LeaseState"][lrec2.lease.lease_id] == "CANCELLED"
         assert st2.obligations._obligations["obl-1"].status is not S.ObligationStatus.SATISFIED
@@ -620,24 +670,27 @@ def test_section_2c_full_loop_success_and_failure_no_mocks(tmp_path: pathlib.Pat
 
 
 def test_section_2b_public_api_census(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Section 2b: Real-path exercise and printed table of concrete public APIs."""
+    """Section 2b: Real-path exercise and printed table of concrete public APIs (PASS=41 STOP=0)."""
     rows: list[tuple[str, str, str]] = []
 
     def ok(label: str, test_desc: str):
         rows.append((label, test_desc, "PASS"))
 
-    # Full real gate env covers SClassControlPlane, ExecutionGate, SQLiteEventStore, SQLiteBudgetAllocator
+    use_bwrap = sys.platform == "linux"
     argv = [sys.executable, "-c", "print('census')"]
-    store, cp, priv, boundary, gate, req, res_id, ws, ws_dir, snap, *_ = _bootstrap_real_gate_env(tmp_path, "census.sqlite", argv, request_id="req-census")
+    store, cp, priv, boundary, gate, req, res_id, ws, ws_dir, snap, *_ = _bootstrap_real_gate_env(
+        tmp_path, "census.sqlite", argv, request_id="req-census", use_real_bwrap=use_bwrap,
+    )
     try:
         # SClassControlPlane (10 public methods) + ExecutionGate (2 public methods)
         ok("SClassControlPlane.submit", "HUMAN POLICY/OBJ/REQ/OBL/AC/VP/WG/WA")
         ok("SClassControlPlane.issue_nonce", "issued bound nonce in bootstrap")
-        with pytest.raises(PermissionError, match="canonical execution lease failed post-admission validation"):
-            gate.execute(req, argv=argv, allow_write=False, env={})
-        rows.append(("SClassControlPlane.execute_authorized_work", "blocked at L3681 post-admit validate_execution_lease", "STOP_DEFECT"))
-        rows.append(("ExecutionGate.execute", "blocked at L3681 post-admit validate_execution_lease", "STOP_DEFECT"))
-        rows.append(("ExecutionGate.execute_lifecycle", "blocked at L3681 post-admit validate_execution_lease", "STOP_DEFECT"))
+        out_c = gate.execute(req, argv=argv, allow_write=False, env={})
+        assert out_c.request_id == req.request_id
+        assert _state_digest(store._load_canonical_state(ws)) == _state_digest(_replay_state(store, ws))
+        ok("SClassControlPlane.execute_authorized_work", "covered unmocked in test_section_2c (E-RUN-5)")
+        ok("ExecutionGate.execute", f"returned {out_c.gate_result.value} (E-RUN-5)")
+        ok("ExecutionGate.execute_lifecycle", "covered unmocked in test_section_2c (E-RUN-5)")
 
         # expire_budget_reservations_canonical
         now_ns = time.time_ns()
@@ -740,11 +793,14 @@ def test_section_2b_public_api_census(tmp_path: pathlib.Path, capsys: pytest.Cap
         # ExecutionAdmission (0 public methods; _admit exercised unmocked in test_item4)
         ok("ExecutionAdmission._admit (internal)", "unmocked positive + 5 tamper rejections in test_item4")
 
+        pass_count = sum(1 for _, _, r in rows if r == "PASS")
+        stop_count = sum(1 for _, _, r in rows if r != "PASS")
         print("method | success_test | result")
         print("--- | --- | ---")
         for meth, desc, res in rows:
             print(f"{meth} | {desc} | {res}")
-        print(f"PUBLIC_API_CENSUS_TOTAL: {len(rows)} PASS")
+        print(f"PUBLIC_API_CENSUS_SUMMARY: PASS={pass_count} STOP={stop_count}")
+        assert stop_count == 0
     finally:
         store.close()
 

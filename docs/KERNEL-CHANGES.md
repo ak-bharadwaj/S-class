@@ -15,10 +15,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e` | Accepted Errata E-SM-1..E-SM-2 (TD-23 ObligationStatus -> WAIVED edges, R34-11 BudgetReservationLifecycle explicit terminal REJECTED: []) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 (amended) + E-RUN-4 Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `ee4912e3890c9347a7f54080316ec09d87bcac8b418a07dcc09365a414af3cb4` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 (amended) + E-RUN-4 + E-RUN-5 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: 5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d
+BASELINE_20_RUNTIME_SHA256: ee4912e3890c9347a7f54080316ec09d87bcac8b418a07dcc09365a414af3cb4
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -908,6 +908,22 @@ Under CL ruling `NEON — FROZEN ERRATA E-SEM-5 + E-RUN-4` (2026-12-27), `20-RUN
   1. **`reducer_facts["verifier_profiles"]` zero-producer gap** (`sclass_semantics_v6_0_1.py:1341-1343, 4621, 4994, 5068`; `00-SPEC:1969, 4385`): no `EventType`/reducer branch writes `verifier_profiles` (only `tests/stage_exit/test_release_exit.py:98` injects it directly). Blocks `EVIDENCE_ACCEPTED`, `ASSESSMENT_CREATED`, and `OBLIGATION_SATISFIED` from genesis.
   2. **`ExecutionGate.execute_lifecycle` post-admission `validate_execution_lease` bug** (`sclass_runtime_v6_0_1.py:1025, 1038, 3681` vs `sclass_semantics_v6_0_1.py:4859-4860`): `execute_lifecycle` validates `canonical_lease` against post-admission `state3` (after `LEASE_ISSUED` + `EXECUTION_INTENT` advanced `event_head_hash`), while `lease.state_binding_digest` was bound to pre-lease `state1`. Masked in 6 existing test sites by `monkeypatch.setattr(R, "validate_execution_lease", lambda s, l: True)`. Blocks `ExecutionGate.execute`, `ExecutionGate.execute_lifecycle`, and `SClassControlPlane.execute_authorized_work` without mocks.
   3. **Admission bootstrap catch-22s**: (a) `canonical_current_state_binding` requires `state.causal_frontier is not None`, while `AUTHORIZATION_GRANTED` (`sclass_semantics_v6_0_1.py:3827`) is the sole producer and `sclass_runtime_v6_0_1.py:3361` forbids an unrelated `AUTHORIZATION_GRANTED` after the anchor; (b) `ExecutionGate._preflight` calls `verify_authorization_lease` (`sclass_runtime_v6_0_1.py:868`) requiring `state.budget_reservations[rid]` exist as `RESERVED` before `ExecutionAdmission._admit` creates `BUDGET_RESERVED` (`L1012`).
+
+## 21. Block 5R Frozen Runtime Erratum E-RUN-5 (R2: Lease Binding Anchor Validation & `SubprocessWorker` Generation Binding)
+
+Under CL order on PR #101 (`NEON ORDER — finish PR #101`, 2026-12-27), `20-RUNTIME/sclass_runtime_v6_0_1.py` fixes R2 (`validate_execution_lease(state3)` post-admission bug and `SubprocessWorker` `WorkResult.state_binding_digest` pre-admission mismatch). `10-CONFORMANCE/sclass_semantics_v6_0_1.py` is unchanged (`b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8`).
+
+- **Superseded Hash (E-RUN-4)**: `5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d`
+- **New Accepted Hash (E-RUN-5)**: `ee4912e3890c9347a7f54080316ec09d87bcac8b418a07dcc09365a414af3cb4`
+- **Authorized Hunks (+26/-1 lines)**:
+  1. Added `ExecutionGate._lease_binding_anchor_state` (`L3376-3396`) which locates the unique committed `LEASE_ISSUED` event, rejects any unrelated event after it (allowing only matching `EXECUTION_INTENT`), and replays `events[:lease_index]` to obtain the exact pre-`LEASE_ISSUED` canonical `state1` the lease was bound to.
+  2. At `ExecutionGate.execute_lifecycle` (`L3703-3705`), called `validate_execution_lease(lease_anchor_state, canonical_lease)` without weakening `validate_execution_lease`.
+  3. At `ExecutionGate.execute_lifecycle` (`L3775-3776`), when the runtime's own `SubprocessWorker` returns a `WorkResult` carrying `request.state_binding_digest`, updated it to `generation.state_binding_digest` (the canonical `state3` binding committed by `EXECUTION_STARTED`); mismatched digests from tampered/custom workers are still rejected by the reducer.
+- **Unresolved STOP-Items (NOT edited)**:
+  1. **R1 (`reducer_facts["verifier_profiles"]` zero-producer gap)**: Rule R1.4 STOP — no runtime key writes `reducer_facts`, no `EventType`/payload schema carries `IndependenceProfile`, and `00-SPEC:3312-3315` forbids inferring independence. Blocks `EVIDENCE_ACCEPTED`, `ASSESSMENT_CREATED`, `OBLIGATION_SATISFIED` (3/56 `STOP_DEFECT`).
+  2. **R3 Catch-22 (a) (`AUTHORIZATION_GRANTED` privileged-only)**: `SClassControlPlane.submit` rejects `ActorKind.SYSTEM`, and no public `SClassControlPlane` method emits `AUTHORIZATION_GRANTED` / `POLICY_ACTIVATED` / `APPROVAL_RECORDED`.
+- **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`, head `sha256:8e2e52f13ee17addf9b60bc8e2850f7c911e4a894e507b842db614854599be3d`).
+- **Diff Invariant**: Stripping the E-RUN-5 hunks reproduces exact E-RUN-4 bytes `5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d`, chaining back through E-RUN-3, E-RUN-2, and E-RUN-1 (`tests/guards/test_frozen_integrity_guard.py::test_runtime_baseline_errata_integrity`).
 
 
 

@@ -1357,3 +1357,45 @@ def test_e_sem_4_replay_2000_random_valid_sequences() -> None:
 
     print(f"RANDOM_REPLAY_CHECK: sequences={total} mismatches={mismatches}")
     assert mismatches == 0
+
+
+def test_e_sem_4_execution_started_generation_2_reentry(tmp_path: pathlib.Path) -> None:
+    """Restored from PR #100: EXECUTION_STARTED gen 1 -> SUPERSEDED -> IN_DOUBT -> READY -> ASSIGNED
+    -> AUTHORIZED -> EXECUTION_STARTED gen 2 via fmap_replace_versioned, replay digest equal."""
+    from tests.remediation.test_e_sem_5_e_run_4_closure import _bootstrap_real_gate_env, _emit_started
+
+    argv = [sys.executable, "-c", "print('g2')"]
+    store, cp, priv, boundary, gate, req, res_id, ws, ws_dir, snap, decision, *_ = _bootstrap_real_gate_env(
+        tmp_path, "gen2_reentry.sqlite", argv, request_id="req-g2-reentry",
+    )
+    try:
+        st0, dec0, _, now0 = gate._preflight(req, argv, allow_write=False, allow_network=False, env={}, timeout_ms=30_000, max_output_bytes=1_000_000)
+        _admitted_req, lrec, _intent, _st_ad = gate._admit_request(req, st0, dec0, now0)
+        gen1 = _emit_started(cp, store, ws, lrec, req.node_id, snap)
+        assert store._load_canonical_state(ws).execution_generations["n-1"].generation == 1
+
+        # Release reservation -> transitions active lease to REVOKED and gen1 to SUPERSEDED
+        st_r = store._load_canonical_state(ws)
+        old_r = st_r.budget_reservations[res_id]
+        rel = replace(old_r, lifecycle_state=S.BudgetReservationState.RELEASED, version=old_r.version + 1, released_amount=old_r.amount)
+        assert _submit_sys(cp, ws, "c-g2-rel", R.EventType.BUDGET_RELEASED, res_id, {"reservation": rel, "reservation_id": res_id}).disposition is R.RuntimeDisposition.APPLIED
+        assert store._load_canonical_state(ws).execution_generations["n-1"].status is S.ExecutionGenerationStatus.SUPERSEDED
+
+        # n-1: EXECUTING -> IN_DOUBT -> READY -> ASSIGNED -> AUTHORIZED -> EXECUTING (gen 2)
+        bv_g2 = H.sample_boundary_violation("viol-g2")
+        assert _submit_sys(cp, ws, "c-g2-bv", R.EventType.BOUNDARY_VIOLATION_DETECTED, "n-1", {"violation": bv_g2, "violation_id": "viol-g2"}).disposition is R.RuntimeDisposition.APPLIED
+        id_g2 = H.sample_in_doubt_record("n-1", 1)
+        assert _submit_sys(cp, ws, "c-g2-idr", R.EventType.IN_DOUBT_RESOLVED, "n-1", {"in_doubt": id_g2, "resolved_status": S.WorkNodeStatus.READY, "node_id": "n-1"}).disposition is R.RuntimeDisposition.APPLIED
+        assert _submit_human(cp, priv, ws, "c-g2-wa", R.EventType.WORK_ASSIGNED, "n-1", {"worker_id": "worker-1"}).disposition is R.RuntimeDisposition.APPLIED
+        st_g2a = store._load_canonical_state(ws)
+        da_g2 = replace(decision, decision_id="dec-g2", state_binding_digest=S.state_binding_digest(S.canonical_current_state_binding(st_g2a, 2, "lineage-1")))
+        assert _submit_sys(cp, ws, "c-g2-ag", R.EventType.AUTHORIZATION_GRANTED, "n-1", {"authorization_decision": da_g2, "decision_id": da_g2.decision_id}).disposition is R.RuntimeDisposition.APPLIED
+        st_g2 = store._load_canonical_state(ws)
+        gen2_sb = S.state_binding_digest(S.canonical_current_state_binding(st_g2, 2, "lineage-1"))
+        gen2 = replace(gen1, generation=2, execution_attempt_id="att-2", authority_epoch=st_g2.causal_frontier.authorization_epoch, state_binding_digest=gen2_sb, status=S.ExecutionGenerationStatus.ACTIVE)
+        assert _submit_sys(cp, ws, "c-g2-es2", R.EventType.EXECUTION_STARTED, "n-1", {"execution_generation": gen2, "work_node_id": "n-1"}).disposition is R.RuntimeDisposition.APPLIED
+        st_fin = store._load_canonical_state(ws)
+        assert st_fin.execution_generations["n-1"].generation == 2
+        assert _state_digest(st_fin) == _state_digest(_replay_store(store, ws))
+    finally:
+        store.close()

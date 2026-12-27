@@ -81,10 +81,11 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         },
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-        "erratum_id": "E-RUN-4",
-        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration + E-RUN-4 non-circular authorized_work_request_digest)",
+        "erratum_id": "E-RUN-5",
+        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration + E-RUN-4 non-circular authorized_work_request_digest + E-RUN-5 lease binding anchor state validation & SubprocessWorker generation state binding)",
         "authorized_hashes": {
-            "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",  # E-RUN-4 non-circular authorized_work_request_digest baseline
+            "ee4912e3890c9347a7f54080316ec09d87bcac8b418a07dcc09365a414af3cb4",  # E-RUN-5 lease anchor + WorkResult state binding baseline
+            "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",  # Superseded E-RUN-4 non-circular authorized_work_request_digest baseline
             "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # Superseded X4 E-RUN-3 amended on_spawn exception-safe baseline
             "eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7",  # Superseded X4 E-RUN-3 initial baseline
             "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9",  # Superseded X1 E-RUN-2 amended runtime baseline

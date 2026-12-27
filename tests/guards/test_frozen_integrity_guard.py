@@ -41,8 +41,9 @@ PRIOR_E_RT_16_RUNTIME_HASH = "cf8199ca836d547b8375063335191325394feb1cf74644f981
 PRIOR_E_RUN_1_RUNTIME_HASH = "655405654a58a9cd771cdf80c1b8c54b38357753cdf08cb73434a279e98642d4"
 PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b28533b09ce6ae9"
 PRIOR_E_RUN_3_RUNTIME_HASH = "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
+PRIOR_E_RUN_4_RUNTIME_HASH = "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",  # E-RUN-4 non-circular authorized_work_request_digest baseline
+    "ee4912e3890c9347a7f54080316ec09d87bcac8b418a07dcc09365a414af3cb4",  # E-RUN-5 lease anchor state + WorkResult generation state binding baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -608,6 +609,45 @@ E_RUN_4_NEW_HUNK = (
 )
 E_RUN_4_OLD_HUNK = "        request.constraints,request.proposal))\n"
 
+E_RUN_5_REPLACEMENTS = (
+    (
+        '''    def _lease_binding_anchor_state(self, request: AuthorizedWorkRequest, canonical_lease: LeaseRecord, current_state: EngineeringState) -> EngineeringState:
+        """Return the canonical pre-LEASE_ISSUED state the admitted lease was bound to."""
+        events=self.control_plane.store._read_all_committed(current_state.workspace_id)
+        lease_id=canonical_lease.lease.lease_id
+        matches=[i for i,e in enumerate(events)
+                 if e.event_type is EventType.LEASE_ISSUED
+                 and getattr(e.payload.get("lease"),"lease",None) is not None
+                 and e.payload["lease"].lease.lease_id == lease_id]
+        if len(matches) != 1:
+            raise PermissionError("canonical execution lease lacks unique LEASE_ISSUED anchor")
+        lease_index=matches[0]
+        for e in events[lease_index+1:]:
+            if e.event_type is not EventType.EXECUTION_INTENT:
+                raise PermissionError("unrelated canonical mutation occurred after execution lease issuance")
+            intent=e.payload.get("execution_intent")
+            if intent is None or intent.execution_lease_id != lease_id or intent.node_id != request.node_id:
+                raise PermissionError("execution intent after lease issuance does not match admitted lease")
+        anchor_state=genesis_engineering_state(current_state.workspace_id)
+        for e in events[:lease_index]:
+            anchor_state=REFERENCE_REDUCER.reduce(anchor_state,e)
+        return anchor_state
+
+''',
+        "",
+    ),
+    (
+        "        lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)\n"
+        "        if not validate_execution_lease(lease_anchor_state,canonical_lease):\n",
+        "        if not validate_execution_lease(state,canonical_lease):\n",
+    ),
+    (
+        "                if isinstance(work, WorkResult) and work.state_binding_digest == request.state_binding_digest:\n"
+        "                    work = replace(work, state_binding_digest=generation.state_binding_digest)\n",
+        "",
+    ),
+)
+
 
 def test_semantics_file_errata_integrity():
     """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1..E-SEM-5."""
@@ -763,8 +803,19 @@ def test_runtime_baseline_errata_integrity():
     assert sha256_lf(rt_test_path) in ACCEPTED_ERRATA_RUNTIME_TEST_HASHES, "Runtime test baseline hash mismatch"
 
     raw_rt = rt_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert E_RUN_4_NEW_HUNK in raw_rt, "Authorized E-RUN-4 authorized_work_request_digest hunk missing from sclass_runtime_v6_0_1.py"
-    reverted_run4 = raw_rt.replace(E_RUN_4_NEW_HUNK, E_RUN_4_OLD_HUNK, 1)
+    reverted_run5 = raw_rt
+    for idx, (new_h, old_h) in enumerate(E_RUN_5_REPLACEMENTS, 1):
+        assert new_h in reverted_run5, f"Authorized E-RUN-5 hunk {idx} missing from sclass_runtime_v6_0_1.py"
+        reverted_run5 = reverted_run5.replace(new_h, old_h, 1)
+    reverted_run5_hash = hashlib.sha256(reverted_run5.encode("utf-8")).hexdigest()
+    assert reverted_run5_hash == PRIOR_E_RUN_4_RUNTIME_HASH, (
+        f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-5.\n"
+        f"Expected prior E-RUN-4 hash: {PRIOR_E_RUN_4_RUNTIME_HASH}\n"
+        f"Actual reverted hash:        {reverted_run5_hash}"
+    )
+
+    assert E_RUN_4_NEW_HUNK in reverted_run5, "Authorized E-RUN-4 authorized_work_request_digest hunk missing from sclass_runtime_v6_0_1.py"
+    reverted_run4 = reverted_run5.replace(E_RUN_4_NEW_HUNK, E_RUN_4_OLD_HUNK, 1)
     reverted_run4_hash = hashlib.sha256(reverted_run4.encode("utf-8")).hexdigest()
     assert reverted_run4_hash == PRIOR_E_RUN_3_RUNTIME_HASH, (
         f"INTEGRITY VIOLATION: Runtime file contains changes outside authorized E-RUN-4.\n"
