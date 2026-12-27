@@ -167,16 +167,14 @@ def test_e_sm_2_b_reducer_never_reaches_proposed_or_rejected() -> None:
         persisted_states.add(st.budget_reservations[res_id].lifecycle_state.name)
 
         terminal = _make_budget_reservation(res_id, ws_id, terminal_state, version=2, expires_ns=base_ns)
-        # Note: frozen sclass_semantics_v6_0_1.py:3722 calls fmap_insert_immutable() on budget_reservations
-        # after requiring version == old_res.version + 1 and lifecycle_state != RESERVED, so terminal
-        # transitions raise ValueError on the unmodified frozen kernel (reported to CL separately; no frozen
-        # semantics edit is authorized in E-SM-2). Even across attempted transitions, persisted states remain
-        # a subset of BudgetReservationState and never include PROPOSED or REJECTED.
-        with pytest.raises(ValueError, match="duplicate budget reservation identity with different canonical content"):
-            sem.REFERENCE_REDUCER.reduce(st, _make_budget_event(f"ev-t-{idx}", st, terminal_ev, terminal, term_ns))
+        # E-SEM-4 fixed sclass_semantics_v6_0_1.py to use fmap_replace_versioned() for validated
+        # RESERVED -> SETTLED / RELEASED / EXPIRED transitions.
+        st = sem.REFERENCE_REDUCER.reduce(st, _make_budget_event(f"ev-t-{idx}", st, terminal_ev, terminal, term_ns))
         persisted_states.add(st.budget_reservations[res_id].lifecycle_state.name)
+        assert st.budget_reservations[res_id].lifecycle_state is terminal_state
+        assert st.budget_reservations[res_id].version == 2
 
-    assert persisted_states == {"RESERVED"}
+    assert persisted_states == {"RESERVED", "SETTLED", "RELEASED", "EXPIRED"}
     assert persisted_states.issubset(enum_names)
     assert "PROPOSED" not in persisted_states
     assert "REJECTED" not in persisted_states

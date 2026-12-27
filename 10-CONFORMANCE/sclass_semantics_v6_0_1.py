@@ -3373,6 +3373,12 @@ class ReferenceReducer:
                 raise ValueError(f"duplicate {name} identity with different canonical content: {key}")
             d[key]=value
             return FrozenMap.from_items(d.items())
+        def fmap_replace_versioned(m, key, new, name):
+            d=dict(m.items()) if isinstance(m, FrozenMap) else {}
+            if key not in d:
+                raise ValueError(f"missing {name} identity for versioned update: {key}")
+            d[key]=new
+            return FrozenMap.from_items(d.items())
         et=event.event_type
         object_fields={
             EventType.OBJECTIVE_CREATED:"objective", EventType.OBJECTIVE_REVISED:"objective",
@@ -3513,7 +3519,7 @@ class ReferenceReducer:
             else:
                 if obj.obligation_id != old.obligation_id or obj.revision != old.revision + 1:
                     raise ValueError("acceptance contract revision lineage invalid")
-            updates["acceptance_contracts"]=fmap_insert_immutable(s.acceptance_contracts,key,obj,"acceptance contract")
+            updates["acceptance_contracts"]=fmap_insert_immutable(s.acceptance_contracts,key,obj,"acceptance contract") if old is None else fmap_replace_versioned(s.acceptance_contracts,key,obj,"acceptance contract")
             inv=_revision_change_invalidations(s,et,key)
             updates["evidence_invalidations"]=_mark_invalidation(s,machine_maps,inv,event.event_id)
         elif et is EventType.VERIFICATION_PLAN_REVISED and obj is not None:
@@ -3525,7 +3531,7 @@ class ReferenceReducer:
             else:
                 if obj.plan_id != old.plan_id or obj.obligation_id != old.obligation_id or obj.contract_revision != old.contract_revision or obj.revision != old.revision + 1:
                     raise ValueError("verification plan revision lineage invalid")
-            updates["verification_plans"]=fmap_insert_immutable(s.verification_plans,key,obj,"verification plan")
+            updates["verification_plans"]=fmap_insert_immutable(s.verification_plans,key,obj,"verification plan") if old is None else fmap_replace_versioned(s.verification_plans,key,obj,"verification plan")
             inv=_revision_change_invalidations(s,et,key)
             updates["evidence_invalidations"]=_mark_invalidation(s,machine_maps,inv,event.event_id)
         elif et is EventType.LEASE_ISSUED and obj is not None:
@@ -3719,7 +3725,7 @@ class ReferenceReducer:
             if et is EventType.BUDGET_RELEASED and (old_res.lifecycle_state is not BudgetReservationState.RESERVED or obj.lifecycle_state is not BudgetReservationState.RELEASED): raise ValueError("invalid budget release transition")
             if et is EventType.BUDGET_SETTLED and (old_res.lifecycle_state is not BudgetReservationState.RESERVED or obj.lifecycle_state is not BudgetReservationState.SETTLED): raise ValueError("invalid budget settle transition")
             if et is EventType.BUDGET_RESERVATION_EXPIRED and (old_res.lifecycle_state is not BudgetReservationState.RESERVED or obj.lifecycle_state is not BudgetReservationState.EXPIRED or event.recorded_at.epoch_ns < old_res.expires_at.epoch_ns): raise ValueError("invalid budget expiry transition")
-            updates["budget_reservations"]=fmap_insert_immutable(s.budget_reservations,key,obj,"budget reservation")
+            updates["budget_reservations"]=fmap_replace_versioned(s.budget_reservations,key,obj,"budget reservation")
             leases=dict(s.leases.items())
             gens=dict(s.execution_generations.items())
             for lid,lrec in list(leases.items()):
@@ -3744,7 +3750,7 @@ class ReferenceReducer:
         elif et is EventType.EXECUTION_STARTED and obj is not None:
             key=payload.get("work_node_id",getattr(obj,"work_node_id",event.aggregate_id))
             if key != obj.work_node_id or not validate_execution_generation(s,obj): raise ValueError("invalid execution generation lineage")
-            updates["execution_generations"]=fmap_insert_immutable(s.execution_generations,key,obj,"execution generation")
+            updates["execution_generations"]=fmap_replace_versioned(s.execution_generations,key,obj,"execution generation") if key in s.execution_generations else fmap_insert_immutable(s.execution_generations,key,obj,"execution generation")
         elif et in (EventType.EXECUTION_COMPLETED,EventType.EXECUTION_CANCELLED) and obj is not None:
             key=payload.get("request_id",getattr(obj,"request_id",event.aggregate_id))
             wr=getattr(obj,"work_result",None)
@@ -3773,7 +3779,7 @@ class ReferenceReducer:
             prior_count=s.break_glass_consumption.get(aid,0)
             if num != prior_count + 1:
                 raise ValueError("break-glass consumption must be monotonic")
-            updates["break_glass_consumption"]=fmap_insert_immutable(s.break_glass_consumption,aid,num,"break-glass consumption")
+            updates["break_glass_consumption"]=fmap_replace_versioned(s.break_glass_consumption,aid,num,"break-glass consumption") if aid in s.break_glass_consumption else fmap_insert_immutable(s.break_glass_consumption,aid,num,"break-glass consumption")
         elif et is EventType.EXTERNAL_EFFECT_RECONCILED:
             receipt=payload.get("receipt")
             if not isinstance(receipt,SideEffectReceipt) or event.aggregate_id != receipt.effect_id:
@@ -3785,7 +3791,7 @@ class ReferenceReducer:
                 if obj.version != old_retry.version + 1 or obj.consumed != old_retry.consumed + 1 or obj.consumed > obj.max_retries:
                     raise ValueError("non-monotonic retry budget consumption")
                 if obj.last_failure_fingerprint is None: raise ValueError("retry consumption requires failure fingerprint")
-            updates["retry_budgets"]=fmap_insert_immutable(s.retry_budgets,key,obj,"retry budget"); updates["retry_consumptions"]=fmap_insert_immutable(s.retry_consumptions,key,obj,"retry consumption")
+            updates["retry_budgets"]=fmap_replace_versioned(s.retry_budgets,key,obj,"retry budget") if old_retry is not None else fmap_insert_immutable(s.retry_budgets,key,obj,"retry budget"); updates["retry_consumptions"]=fmap_replace_versioned(s.retry_consumptions,key,obj,"retry consumption") if old_retry is not None else fmap_insert_immutable(s.retry_consumptions,key,obj,"retry consumption")
         elif et is EventType.IN_DOUBT_DECLARED and obj is not None:
             key=payload.get("node_id",getattr(obj,"node_id",event.aggregate_id)); updates["in_doubt"]=fmap_update(s.in_doubt,key,obj)
         elif et is EventType.IN_DOUBT_RESOLVED and obj is not None:

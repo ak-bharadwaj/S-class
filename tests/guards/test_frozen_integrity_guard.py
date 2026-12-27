@@ -25,7 +25,8 @@ FROZEN_MANIFEST = ROOT / "governance" / "FROZEN-MANIFEST.sha256"
 PACKAGE_SEMANTICS_HASH = "66387014aba28ce307ce630b58dcd3799da8251ca9955583a33a32a5f7b17a76"
 E_SEM_1_SEMANTICS_HASH = "7ecc935246b057a3414faa3cfce36daa4f1be2a198c8265cb224990052064592"
 E_SEM_2_SEMANTICS_HASH = "c47c012eedf496bcc50e35d9380334f193ca2afb71e6dfd6e92e6f5cdc0d2c84"
-ACCEPTED_ERRATA_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
+E_SEM_3_SEMANTICS_HASH = "6340e5acf8793fe37b3fb051d0cfeadab43b69dff3cb1a9e9aef1ad0b9cf1606"
+ACCEPTED_ERRATA_SEMANTICS_HASH = "49ea6972b15d17c8304f506dcdfcb461e9bfeabee54f122a24b75b03b318085e"
 
 PACKAGE_STATE_MACHINES_HASH = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
 E_SM_1_STATE_MACHINES_HASH = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
@@ -539,6 +540,41 @@ def test_frozen_file_sha256_exact(rel_path: str, expected_hash: str):
     )
 
 
+E_SEM_4_HELPER_HUNK = """        def fmap_replace_versioned(m, key, new, name):
+            d=dict(m.items()) if isinstance(m, FrozenMap) else {}
+            if key not in d:
+                raise ValueError(f"missing {name} identity for versioned update: {key}")
+            d[key]=new
+            return FrozenMap.from_items(d.items())
+"""
+
+E_SEM_4_REPLACEMENTS = (
+    (
+        '            updates["acceptance_contracts"]=fmap_insert_immutable(s.acceptance_contracts,key,obj,"acceptance contract") if old is None else fmap_replace_versioned(s.acceptance_contracts,key,obj,"acceptance contract")\n',
+        '            updates["acceptance_contracts"]=fmap_insert_immutable(s.acceptance_contracts,key,obj,"acceptance contract")\n',
+    ),
+    (
+        '            updates["verification_plans"]=fmap_insert_immutable(s.verification_plans,key,obj,"verification plan") if old is None else fmap_replace_versioned(s.verification_plans,key,obj,"verification plan")\n',
+        '            updates["verification_plans"]=fmap_insert_immutable(s.verification_plans,key,obj,"verification plan")\n',
+    ),
+    (
+        '            updates["budget_reservations"]=fmap_replace_versioned(s.budget_reservations,key,obj,"budget reservation")\n',
+        '            updates["budget_reservations"]=fmap_insert_immutable(s.budget_reservations,key,obj,"budget reservation")\n',
+    ),
+    (
+        '            updates["execution_generations"]=fmap_replace_versioned(s.execution_generations,key,obj,"execution generation") if key in s.execution_generations else fmap_insert_immutable(s.execution_generations,key,obj,"execution generation")\n',
+        '            updates["execution_generations"]=fmap_insert_immutable(s.execution_generations,key,obj,"execution generation")\n',
+    ),
+    (
+        '            updates["break_glass_consumption"]=fmap_replace_versioned(s.break_glass_consumption,aid,num,"break-glass consumption") if aid in s.break_glass_consumption else fmap_insert_immutable(s.break_glass_consumption,aid,num,"break-glass consumption")\n',
+        '            updates["break_glass_consumption"]=fmap_insert_immutable(s.break_glass_consumption,aid,num,"break-glass consumption")\n',
+    ),
+    (
+        '            updates["retry_budgets"]=fmap_replace_versioned(s.retry_budgets,key,obj,"retry budget") if old_retry is not None else fmap_insert_immutable(s.retry_budgets,key,obj,"retry budget"); updates["retry_consumptions"]=fmap_replace_versioned(s.retry_consumptions,key,obj,"retry consumption") if old_retry is not None else fmap_insert_immutable(s.retry_consumptions,key,obj,"retry consumption")\n',
+        '            updates["retry_budgets"]=fmap_insert_immutable(s.retry_budgets,key,obj,"retry budget"); updates["retry_consumptions"]=fmap_insert_immutable(s.retry_consumptions,key,obj,"retry consumption")\n',
+    ),
+)
+
 def test_semantics_file_errata_integrity():
     """Verify sclass_semantics_v6_0_1.py matches accepted errata hash and differs only by E-SEM-1..E-SEM-3."""
     sem_path = ROOT / "10-CONFORMANCE" / "sclass_semantics_v6_0_1.py"
@@ -552,16 +588,28 @@ def test_semantics_file_errata_integrity():
         f"Actual:                {actual_hash}"
     )
 
-    # 2. Stripping E-SEM-3 reproduces E-SEM-2 hash; E-SEM-2 -> E-SEM-1 -> package hash
+    # 2. Stripping E-SEM-4 reproduces E-SEM-3 hash; E-SEM-3 -> E-SEM-2 -> E-SEM-1 -> package hash
     raw = sem_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert E_SEM_1_HUNK in raw, "Authorized E-SEM-1 hunk missing from sclass_semantics_v6_0_1.py"
-    assert E_SEM_2_OBJECT_FIELDS_HUNK in raw, "Authorized E-SEM-2 object_fields hunk missing"
-    assert E_SEM_2_VALIDATE_WAIVER_RATIONALE_HUNK in raw, "Authorized E-SEM-2 validate_waiver rationale hunk missing"
-    assert E_SEM_2_VALIDATE_WAIVER_STATUS_HUNK in raw, "Authorized E-SEM-2 validate_waiver status hunk missing"
-    assert E_SEM_3_MOVED_HUNK in raw, "Authorized E-SEM-3 apply_machine hunk missing"
-    assert "        _MISSING=object()\n" in raw, "Expected anchor _MISSING=object() missing"
+    assert E_SEM_4_HELPER_HUNK in raw, "Authorized E-SEM-4 fmap_replace_versioned helper missing"
+    without_sem4 = raw.replace(E_SEM_4_HELPER_HUNK, "", 1)
+    for new_line, old_line in E_SEM_4_REPLACEMENTS:
+        assert new_line in without_sem4, f"Authorized E-SEM-4 hunk missing: {new_line.strip()}"
+        without_sem4 = without_sem4.replace(new_line, old_line, 1)
+    without_sem4_hash = hashlib.sha256(without_sem4.encode("utf-8")).hexdigest()
+    assert without_sem4_hash == E_SEM_3_SEMANTICS_HASH, (
+        f"INTEGRITY VIOLATION: Semantics file contains changes outside authorized E-SEM-4.\n"
+        f"Expected E-SEM-3 hash: {E_SEM_3_SEMANTICS_HASH}\n"
+        f"Actual hash:           {without_sem4_hash}"
+    )
 
-    without_sem3 = raw.replace(E_SEM_3_MOVED_HUNK, "", 1).replace(
+    assert E_SEM_1_HUNK in without_sem4, "Authorized E-SEM-1 hunk missing from sclass_semantics_v6_0_1.py"
+    assert E_SEM_2_OBJECT_FIELDS_HUNK in without_sem4, "Authorized E-SEM-2 object_fields hunk missing"
+    assert E_SEM_2_VALIDATE_WAIVER_RATIONALE_HUNK in without_sem4, "Authorized E-SEM-2 validate_waiver rationale hunk missing"
+    assert E_SEM_2_VALIDATE_WAIVER_STATUS_HUNK in without_sem4, "Authorized E-SEM-2 validate_waiver status hunk missing"
+    assert E_SEM_3_MOVED_HUNK in without_sem4, "Authorized E-SEM-3 apply_machine hunk missing"
+    assert "        _MISSING=object()\n" in without_sem4, "Expected anchor _MISSING=object() missing"
+
+    without_sem3 = without_sem4.replace(E_SEM_3_MOVED_HUNK, "", 1).replace(
         "        _MISSING=object()\n", E_SEM_3_ORIG_HUNK + "        _MISSING=object()\n", 1
     )
     without_sem3_hash = hashlib.sha256(without_sem3.encode("utf-8")).hexdigest()
