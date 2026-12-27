@@ -28,7 +28,7 @@ BASELINE_COMMIT = "5420797"
 # Pinned SHA256 hashes of canonical authority files at baseline 5420797 / accepted errata (normalized LF)
 BASELINE_HASHES = {
     "00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md": "53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1",
-    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8",
+    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657",
     "20-RUNTIME/sclass_runtime_v6_0_1.py": "629eae9d7c52be865dbc66a72f9359b5732bddfc90055464fa2ccfadabe6526a",
     "10-CONFORMANCE/sclass_kernel_v6_0_1.py": "d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c",
     "10-CONFORMANCE/c1-vectors.v6.0.1.json": "db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8",

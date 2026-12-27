@@ -3109,6 +3109,12 @@ def _is_deferred_canonical_object(name: str, value: Any) -> bool:
 def _is_signature_verification(value: Any) -> bool:
     return isinstance(value, str) and value in {"VERIFIED", "INVALID", "VALID", "INVALID_KEY", "EXPIRED", "REVOKED", "UNKNOWN_KEY"}
 
+def _is_verifier_profiles_map(v: Any) -> bool:
+    return (
+        isinstance(v, FrozenMap)
+        and all(isinstance(k, str) and bool(k) and isinstance(prof, IndependenceProfile) for k, prof in v.items())
+    )
+
 # Single source of truth for event payload shape. Unknown keys are forbidden.
 EVENT_PAYLOAD_SCHEMA = {
     EventType.OBJECTIVE_CREATED: {"objective": PayloadFieldSpec(_is_canonical_object(CanonicalObjective), True)},
@@ -3123,7 +3129,7 @@ EVENT_PAYLOAD_SCHEMA = {
     EventType.ACCEPTANCE_CONTRACT_REVISED: {"acceptance_contract": PayloadFieldSpec(_is_canonical_object(AcceptanceContract), True), "contract_id": PayloadFieldSpec(str)},
     EventType.VERIFICATION_PLAN_REVISED: {"verification_plan": PayloadFieldSpec(_is_canonical_object(VerificationPlan), True), "plan_id": PayloadFieldSpec(str)},
     EventType.WORKGRAPH_REVISED: {"work_graph": PayloadFieldSpec(_is_canonical_object(WorkGraph), True)},
-    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord)))},
+    EventType.POLICY_ACTIVATED: {"policy": PayloadFieldSpec(_is_canonical_object(Policy), True), "policy_digest": PayloadFieldSpec(_is_digest_value, True), "activation_approvals": PayloadFieldSpec(_tuple_of(_is_canonical_object(ApprovalRecord))), "verifier_profiles": PayloadFieldSpec(_is_verifier_profiles_map)},
     EventType.APPROVAL_RECORDED: {"approval_record": PayloadFieldSpec(_is_canonical_object(ApprovalRecord), True), "approval_id": PayloadFieldSpec(str), "approval_set": PayloadFieldSpec(_is_canonical_object(ApprovalSet)), "signature_verification": PayloadFieldSpec(lambda v, _n="SignatureVerificationRecord": _is_deferred_canonical_object(_n, v))},
     EventType.WORK_ASSIGNED: {"worker_id": PayloadFieldSpec(str, True)},
     EventType.AUTHORIZATION_GRANTED: {"authorization_decision": PayloadFieldSpec(_is_canonical_object(AuthorizationDecision), True), "decision_id": PayloadFieldSpec(str), "causal_frontier": PayloadFieldSpec(_is_canonical_object(CausalFrontier)), "governing_budget_lineage": PayloadFieldSpec(_is_canonical_object(GoverningBudgetLineage))},
@@ -3487,6 +3493,11 @@ class ReferenceReducer:
             if not validate_policy_activation_event(s,obj,pd,approvals,event.recorded_at):
                 raise ValueError("policy activation validation failed")
             updates["active_policy"]=obj; updates["policy_version"]=obj.policy_version; updates["policy_digest"]=pd
+            if "verifier_profiles" in payload:
+                vp=payload["verifier_profiles"]
+                if not _is_verifier_profiles_map(vp):
+                    raise ValueError("invalid verifier_profiles map in PolicyActivated")
+                facts["verifier_profiles"]=vp
             # Policy activation immediately revokes all leases bound to a different policy version.
             leases=dict(s.leases.items())
             for lid,rec in list(leases.items()):

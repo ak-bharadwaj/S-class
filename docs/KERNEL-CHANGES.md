@@ -9,16 +9,16 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | Component | Normalized LF SHA-256 | Status |
 |:---|:---|:---|
 | `00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md` | `53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1` | Unchanged (Byte-identical) |
-| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8` | Accepted Errata E-SEM-1..E-SEM-5 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed, fmap_replace_versioned, MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync) |
+| `10-CONFORMANCE/sclass_semantics_v6_0_1.py` | `4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657` | Accepted Errata E-SEM-1..E-SEM-6 (WorkProposal.__init__, TD-22/23, PR-K1 self-transition fail-closed, fmap_replace_versioned, MUTATION_OBSERVED/BREAK_GLASS_CONSUMED object_fields, WorkResult gen lookup, LeaseState sync, optional POLICY_ACTIVATED verifier_profiles whole-set replacement) |
 | `10-CONFORMANCE/sclass_kernel_v6_0_1.py` | `d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/c1-vectors.v6.0.1.json` | `db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e` | Accepted Errata E-SM-1..E-SM-2 (TD-23 ObligationStatus -> WAIVED edges, R34-11 BudgetReservationLifecycle explicit terminal REJECTED: []) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 (amended) + E-RUN-4 + E-RUN-5 Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c` | Declared Runtime Errata E-RT-8..E-RT-16 + E-RUN-1..E-RUN-6 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: 8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b
+BASELINE_20_RUNTIME_SHA256: 0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -926,6 +926,36 @@ Under CL order on PR #101 (`NEON ORDER — finish PR #101`, 2026-12-27), `20-RUN
   2. **R3 Catch-22 (a) (`AUTHORIZATION_GRANTED` privileged-only)**: `SClassControlPlane.submit` rejects `ActorKind.SYSTEM`, and no public `SClassControlPlane` method emits `AUTHORIZATION_GRANTED` / `POLICY_ACTIVATED` / `APPROVAL_RECORDED`.
 - **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`, head `sha256:8e2e52f13ee17addf9b60bc8e2850f7c911e4a894e507b842db614854599be3d`).
 - **Diff Invariant**: Stripping the E-RUN-5 hunks reproduces exact E-RUN-4 bytes `5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d`, chaining back through E-RUN-3, E-RUN-2, and E-RUN-1 (`tests/guards/test_frozen_integrity_guard.py::test_runtime_baseline_errata_integrity`).
+
+## 22. Block 5R Frozen Semantics Erratum E-SEM-6 (R1 Option B: Optional `POLICY_ACTIVATED` `verifier_profiles`)
+
+Under CL order on PR #101 (`NEON ORDER — close PR #101`, 2026-12-27), `10-CONFORMANCE/sclass_semantics_v6_0_1.py` adds optional `verifier_profiles` to `EVENT_PAYLOAD_SCHEMA[EventType.POLICY_ACTIVATED]` (Option B; whole-set replacement per activation; absent field leaves `reducer_facts["verifier_profiles"]` untouched so all golden/existing replays are byte-identical).
+
+- **Superseded Hash (E-SEM-5)**: `b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8`
+- **New Accepted Hash (E-SEM-6)**: `4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657`
+- **Authorized Hunks (+12/-1 lines)**:
+  1. Added `_is_verifier_profiles_map(v)` validating `FrozenMap` with non-empty `str` keys and `IndependenceProfile` values (`L3112-3116`).
+  2. Added optional `"verifier_profiles"` entry to `EVENT_PAYLOAD_SCHEMA[EventType.POLICY_ACTIVATED]` (`L3132`).
+  3. In `POLICY_ACTIVATED` reducer branch (`L3496-3500`), if `"verifier_profiles" in payload`, validates and assigns `facts["verifier_profiles"] = vp` (whole-set replacement; omitted verifiers are revoked).
+- **Note on `verifier_id`**: `IndependenceProfile` (`L1246-1251`) carries only the 5 spec fields (`model`, `context`, `execution`, `verifier`, `configuration`) and has no `verifier_id` attribute; the map key itself is `verifier_id: str` (matching `evaluate_evidence_composition` `L1341`).
+- **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`).
+- **Diff Invariant**: Stripping E-SEM-6 reproduces exact E-SEM-5 bytes `b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8`.
+- **Unresolved STOP-Items (NOT edited — require CL ruling)**:
+  1. **`ObligationStatus: PENDING -> SATISFIED` (`10-CONFORMANCE/state-machines.v6.0.1.json:100-103, 282-307`; `sclass_semantics_v6_0_1.py:3850`)**: `OBLIGATION_CREATED` sets `ObligationStatus` to `PENDING`, zero events in `state-machines.v6.0.1.json` transition to `IN_PROGRESS` or `READY`, and `ObligationStatus` allows `-> SATISFIED` only from `IN_PROGRESS`. Real-path `OBLIGATION_SATISFIED` fails with `ValueError: illegal ObligationStatus transition PENDING->SATISFIED for obl-1`. `state-machines.v6.0.1.json` (`4fc82f40…`) is not authorized for editing in this order.
+  2. **`principal_authority_ids` identity-fallback note (`sclass_semantics_v6_0_1.py:339, 4821, 4942-4943`)**: falls back to `r.principal_id` / `waiver.approver` when absent from `reducer_facts["principal_authority_ids"]` (potential Sybil/alias fail-open if two distinct `principal_id`s belong to one authority). Logged in `DEBT-15`; not silently modified.
+
+## 23. Block 5R Frozen Runtime Erratum E-RUN-6 (R2: Authenticated Public Authority Ingress)
+
+Under CL order on PR #101 (`NEON ORDER — close PR #101`, 2026-12-27), `20-RUNTIME/sclass_runtime_v6_0_1.py` adds authenticated public authority ingress methods on `SClassControlPlane` without widening `submit()` (which still denies `ActorKind.SYSTEM` and `ActorKind.VERIFIER`):
+
+- **Superseded Hash (E-RUN-5)**: `8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b`
+- **New Accepted Hash (E-RUN-6)**: `0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c`
+- **Authorized Hunk (+75 lines)**:
+  - `authorize_work_node(command)`: HUMAN actor + valid current Ed25519 signature matching `key_id`/`principal`; rejects caller-supplied `causal_frontier`/`governing_budget_lineage`; verifies node, risk tier, `control_profile_digest`, `policy_version`, `workspace_snapshot_id`, `objective_revision`, and `effect_scope` against canonical state; derives frontier/lineage via internal `_submit_internal`.
+  - `accept_evidence(command)` / `record_assessment(command)`: VERIFIER actor + valid current signature matching `key_id`; routes via `_submit_internal`.
+  - `satisfy_obligation(command)`: HUMAN or VERIFIER actor + valid current signature matching `key_id`; routes via `_submit_internal` (VERIFIER) or `_submit(internal=False)` (HUMAN).
+- **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`).
+- **Diff Invariant**: Stripping E-RUN-6 reproduces exact E-RUN-5 bytes `8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b`.
 
 
 

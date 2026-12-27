@@ -1163,6 +1163,81 @@ class SClassControlPlane:
             return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "privileged actor requires authenticated internal ingress")
         return self._submit(command, internal=False)
 
+    def authorize_work_node(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for HUMAN-signed AUTHORIZATION_GRANTED.
+
+        Derives causal_frontier and governing_budget_lineage strictly from canonical state;
+        rejects caller-supplied frontier/lineage, tampered decision fields, and non-HUMAN actors.
+        """
+        if command.actor.kind is not ActorKind.HUMAN:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorize_work_node requires HUMAN actor")
+        if command.event_type is not EventType.AUTHORIZATION_GRANTED:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorize_work_node accepts only AUTHORIZATION_GRANTED")
+        if command.actor_signature is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authenticated actor signature required")
+        if command.actor_signature.key_id != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "actor signature key_id must match authenticated actor")
+        verification = self.keys.verify_current(command.actor_signature, command_signature_message(command), _now())
+        if verification is not SignatureVerificationResult.VALID:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"actor signature: {verification.value}")
+        if "causal_frontier" in command.payload or "governing_budget_lineage" in command.payload:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "caller-supplied causal_frontier/governing_budget_lineage is prohibited")
+        decision = command.payload.get("authorization_decision")
+        if not isinstance(decision, AuthorizationDecision) or decision.decision is not AuthorizationState.ALLOW:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "valid ALLOW AuthorizationDecision required")
+        if decision.principal != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "decision principal must match authenticated actor")
+        state = self.store._load_canonical_state(command.workspace_id)
+        if state.event_head_hash != command.expected_head and self.commands.lookup(command.workspace_id, command.command_id) is None:
+            return CommandResult(RuntimeDisposition.STALE_HEAD, command.command_id, EventHead(state.event_sequence, state.event_head_hash), "expected head does not match canonical head")
+        if state.active_policy is None or state.work_graph is None or state.objective is None or state.target_snapshot is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "complete canonical state required before authorization")
+        node_id = command.aggregate_id
+        if decision.work_node_id != node_id or decision.proposal_id != node_id or node_id not in state.work_graph._nodes:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorization target node mismatch or unknown")
+        node = state.work_graph._nodes[node_id]
+        if decision.risk_tier not in state.active_policy.risk_mapping.control_profiles:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "unknown risk tier in authorization decision")
+        expected_cp = digest("sclass/control-profile/v1", state.active_policy.risk_mapping.control_profiles[decision.risk_tier])
+        if (
+            decision.control_profile_digest != expected_cp
+            or decision.policy_version != state.policy_version
+            or decision.workspace_snapshot_id != state.workspace_snapshot_id
+            or decision.objective_revision != state.objective.revisions[-1].revision_id
+            or decision.effect_scope != node.effect_scope
+        ):
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authorization decision bindings do not match canonical state")
+        internal_cmd = replace(command, actor=ActorIdentity("system", ActorKind.SYSTEM, None), actor_signature=None)
+        return self._submit_internal(internal_cmd)
+
+    def _submit_verifier_command(self, command: Command, expected_event: EventType, allowed_kinds: tuple[ActorKind, ...]) -> CommandResult:
+        if command.actor.kind not in allowed_kinds:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"event {expected_event.value} denied for actor kind {command.actor.kind.value}")
+        if command.event_type is not expected_event:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"expected event type {expected_event.value}")
+        if command.actor_signature is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authenticated actor signature required")
+        if command.actor_signature.key_id != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "actor signature key_id must match authenticated actor")
+        verification = self.keys.verify_current(command.actor_signature, command_signature_message(command), _now())
+        if verification is not SignatureVerificationResult.VALID:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"actor signature: {verification.value}")
+        if command.actor.kind is ActorKind.VERIFIER:
+            return self._submit_internal(command)
+        return self._submit(command, internal=False)
+
+    def accept_evidence(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for VERIFIER-signed EVIDENCE_ACCEPTED."""
+        return self._submit_verifier_command(command, EventType.EVIDENCE_ACCEPTED, (ActorKind.VERIFIER,))
+
+    def record_assessment(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for VERIFIER-signed ASSESSMENT_CREATED."""
+        return self._submit_verifier_command(command, EventType.ASSESSMENT_CREATED, (ActorKind.VERIFIER,))
+
+    def satisfy_obligation(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for HUMAN/VERIFIER-signed OBLIGATION_SATISFIED."""
+        return self._submit_verifier_command(command, EventType.OBLIGATION_SATISFIED, (ActorKind.HUMAN, ActorKind.VERIFIER))
+
     def _submit_internal(self, command: Command) -> CommandResult:
         """Private privileged ingress. Public callers must use submit(), which rejects privileged actors."""
         if command.actor.kind not in (ActorKind.SYSTEM, ActorKind.VERIFIER):

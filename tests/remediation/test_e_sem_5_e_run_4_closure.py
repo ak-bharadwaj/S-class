@@ -794,6 +794,12 @@ def test_section_2b_public_api_census(tmp_path: pathlib.Path, capsys: pytest.Cap
         # ExecutionAdmission (0 public methods; _admit exercised unmocked in test_item4)
         ok("ExecutionAdmission._admit (internal)", "unmocked positive + 5 tamper rejections in test_item4")
 
+        # E-RUN-6 authenticated public authority ingress methods (exercised in test_e_sem_6_e_run_6_public_api.py)
+        ok("SClassControlPlane.authorize_work_node", "covered unmocked in test_r2/test_r3 (E-RUN-6)")
+        ok("SClassControlPlane.accept_evidence", "covered unmocked in test_r2/test_r3/all56 (E-RUN-6)")
+        ok("SClassControlPlane.record_assessment", "covered unmocked in test_r2/test_r3/all56 (E-RUN-6)")
+        ok("SClassControlPlane.satisfy_obligation", "covered unmocked in test_r2/test_r3/all56 (E-RUN-6)")
+
         pass_count = sum(1 for _, _, r in rows if r == "PASS")
         stop_count = sum(1 for _, _, r in rows if r != "PASS")
         print("method | success_test | result")

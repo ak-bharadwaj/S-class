@@ -509,7 +509,8 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
         )
         pol_app_sig = priv.sign(S.signature_preimage("sclass/approval-signed-payload/v1", S._object_without_signature(pol_app_unsigned)))
         pol_app = replace(pol_app_unsigned, signature=R.SignatureBlock("ed25519", "k1", "root", "c1", pol_app_sig))
-        record(R.EventType.POLICY_ACTIVATED, "cp._submit_internal", _submit_sys(cp, ws, "c-pol", R.EventType.POLICY_ACTIVATED, pol.policy_id, {"policy": pol, "policy_digest": pol_dig, "activation_approvals": (pol_app,)}), lambda s: s.policy_version == "pol-1")
+        v_prof = S.IndependenceProfile(S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE)
+        record(R.EventType.POLICY_ACTIVATED, "cp._submit_internal", _submit_sys(cp, ws, "c-pol", R.EventType.POLICY_ACTIVATED, pol.policy_id, {"policy": pol, "policy_digest": pol_dig, "activation_approvals": (pol_app,), "verifier_profiles": _fmap((("verifier-1", v_prof),))}), lambda s: s.policy_version == "pol-1" and "verifier-1" in s.reducer_facts.get("verifier_profiles", _fmap()))
 
         # 2. OBJECTIVE_CREATED / 3. OBJECTIVE_REVISED
         obj = H.sample_objective(ws, "obj-1")
@@ -701,21 +702,32 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
             R.Digest("sha256:" + "c" * 64), snap.environment_digest, snap.dependency_digests,
             S.dependency_map_digest(snap.dependency_digests), S.invalidated_evidence_ids(st_ev),
         )
-        comp = S.evaluate_evidence_composition(st_ev.acceptance_contracts["contract-1"], (receipt,), ctx, _fmap(), frozenset({receipt.receipt_id}))
+        vp_map = st_ev.reducer_facts["verifier_profiles"]
+        comp = S.evaluate_evidence_composition(st_ev.acceptance_contracts["contract-1"], (receipt,), ctx, vp_map, frozenset({receipt.receipt_id}))
         closure = S.EvidenceClosure(
             "ev-1", "obl-1", ("obs-1",), st_ev.workspace_snapshot_id, S.target_snapshot_digest(snap),
             st_ev.workspace_snapshot_id, st_ev.event_sequence, "pol-1", "GENESIS", "wm-1", 2, 2,
             R.Digest("sha256:" + "c" * 64), snap.environment_digest, dep_set, (receipt,),
             comp.requirement_results, S.EvidenceComposition(S.CompositionMode.ALL_OF, 0), S.ClosureVerdict.SATISFIED,
         )
-        try:
-            record(
-                R.EventType.EVIDENCE_ACCEPTED,
-                "cp._submit_internal(VERIFIER)",
-                _submit_verifier(cp, v_priv, "verifier-1", ws, "c-ev", R.EventType.EVIDENCE_ACCEPTED, "ev-1", {"closure": closure, "evidence_id": "ev-1", "signature_verifications": (r_sv,)}),
-            )
-        except Exception as ev_exc:
-            results[R.EventType.EVIDENCE_ACCEPTED.name] = ("cp._submit_internal(VERIFIER)", f"STOP_DEFECT(no producer for reducer_facts['verifier_profiles']: {type(ev_exc).__name__}: {ev_exc})", True)
+        record(
+            R.EventType.EVIDENCE_ACCEPTED,
+            "cp.accept_evidence(VERIFIER)",
+            cp.accept_evidence(R.Command(
+                command_id="c-ev", workspace_id=ws, actor=R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None),
+                event_type=R.EventType.EVIDENCE_ACCEPTED, aggregate_id="ev-1",
+                expected_head=cp.store.head(ws).hash,
+                payload=_fmap((("closure", closure), ("evidence_id", "ev-1"), ("signature_verifications", (r_sv,)))),
+                actor_signature=R.SignatureBlock("ed25519", "verifier-1", "root", "c1", v_priv.sign(R.command_signature_message(R.Command(
+                    command_id="c-ev", workspace_id=ws, actor=R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None),
+                    event_type=R.EventType.EVIDENCE_ACCEPTED, aggregate_id="ev-1",
+                    expected_head=cp.store.head(ws).hash,
+                    payload=_fmap((("closure", closure), ("evidence_id", "ev-1"), ("signature_verifications", (r_sv,)))),
+                    actor_signature=None,
+                )))),
+            )),
+            lambda s: "ev-1" in s.evidence,
+        )
 
         # 30. ASSESSMENT_CREATED
         st_as = store._load_canonical_state(ws)
@@ -728,24 +740,57 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
             R.Digest("sha256:" + "0" * 64), "policy-1", S.AssessmentVerdict.ACCEPT,
             "ok", R.UtcInstant(now_ns), R.SignatureBlock("ed25519", "assessor-1", "root", "c1", b""),
         )
-        try:
-            ass_with_in = replace(ass_tmp, input_digest=S.assessment_input_digest(ass_tmp, st_as))
-            ass_sig = a_priv.sign(S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(ass_with_in)))
-            ass = replace(ass_with_in, signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", ass_sig))
-            ass_sv = S.SignatureVerificationRecord("ass-1", S.assessment_signed_payload_digest(ass), S.signature_block_digest(ass.signature), "assessor-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
-            record(
-                R.EventType.ASSESSMENT_CREATED,
-                "cp._submit_internal(VERIFIER)",
-                _submit_verifier(cp, a_priv, "assessor-1", ws, "c-ass", R.EventType.ASSESSMENT_CREATED, "ass-1", {"assessment": ass, "assessment_id": "ass-1", "signature_verification": ass_sv}),
-            )
-        except Exception as as_exc:
-            results[R.EventType.ASSESSMENT_CREATED.name] = ("cp._submit_internal(VERIFIER)", f"STOP_DEFECT(blocked by EVIDENCE_ACCEPTED: {type(as_exc).__name__}: {as_exc})", True)
+        ass_with_in = replace(ass_tmp, input_digest=S.assessment_input_digest(ass_tmp, st_as))
+        ass_sig = a_priv.sign(S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(ass_with_in)))
+        ass = replace(ass_with_in, signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", ass_sig))
+        ass_sv = S.SignatureVerificationRecord("ass-1", S.assessment_signed_payload_digest(ass), S.signature_block_digest(ass.signature), "assessor-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
+        record(
+            R.EventType.ASSESSMENT_CREATED,
+            "cp.record_assessment(VERIFIER)",
+            cp.record_assessment(R.Command(
+                command_id="c-ass", workspace_id=ws, actor=R.ActorIdentity("assessor-1", R.ActorKind.VERIFIER, None),
+                event_type=R.EventType.ASSESSMENT_CREATED, aggregate_id="ass-1",
+                expected_head=cp.store.head(ws).hash,
+                payload=_fmap((("assessment", ass), ("assessment_id", "ass-1"), ("signature_verification", ass_sv))),
+                actor_signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", a_priv.sign(R.command_signature_message(R.Command(
+                    command_id="c-ass", workspace_id=ws, actor=R.ActorIdentity("assessor-1", R.ActorKind.VERIFIER, None),
+                    event_type=R.EventType.ASSESSMENT_CREATED, aggregate_id="ass-1",
+                    expected_head=cp.store.head(ws).hash,
+                    payload=_fmap((("assessment", ass), ("assessment_id", "ass-1"), ("signature_verification", ass_sv))),
+                    actor_signature=None,
+                )))),
+            )),
+            lambda s: "ass-1" in s.assessments,
+        )
 
-        # 31. OBLIGATION_SATISFIED
+        # 31. OBLIGATION_SATISFIED — NEW STOP-DEFECT in frozen state-machines.v6.0.1.json:
+        # OBLIGATION_CREATED sets ObligationStatus->PENDING, zero events target IN_PROGRESS,
+        # and ObligationStatus allows ->SATISFIED only from IN_PROGRESS.
+        os_cmd_u = R.Command(
+            command_id="c-os", workspace_id=ws, actor=R.ActorIdentity("verifier-1", R.ActorKind.VERIFIER, None),
+            event_type=R.EventType.OBLIGATION_SATISFIED, aggregate_id="obl-1",
+            expected_head=cp.store.head(ws).hash,
+            payload=_fmap((("obligation_id", "obl-1"), ("evidence_id", "ev-1"), ("assessment_id", "ass-1"))),
+            actor_signature=None,
+        )
+        os_cmd = replace(os_cmd_u, actor_signature=R.SignatureBlock("ed25519", "verifier-1", "root", "c1", v_priv.sign(R.command_signature_message(os_cmd_u))))
         try:
-            record(R.EventType.OBLIGATION_SATISFIED, "cp._submit_internal", _submit_sys(cp, ws, "c-os", R.EventType.OBLIGATION_SATISFIED, "obl-1", {"obligation_id": "obl-1", "evidence_id": "ev-1", "assessment_id": "ass-1"}))
-        except Exception as os_exc:
-            results[R.EventType.OBLIGATION_SATISFIED.name] = ("cp._submit_internal", f"STOP_DEFECT(blocked by EVIDENCE_ACCEPTED: {type(os_exc).__name__}: {os_exc})", True)
+            record(
+                R.EventType.OBLIGATION_SATISFIED,
+                "cp.satisfy_obligation(VERIFIER)",
+                cp.satisfy_obligation(os_cmd),
+                lambda s: s.obligations._obligations["obl-1"].status is S.ObligationStatus.SATISFIED,
+            )
+        except ValueError as os_exc:
+            if "illegal ObligationStatus transition PENDING->SATISFIED" not in str(os_exc):
+                raise
+            # Verify canonical state was not mutated by the rejected transition and replay matches.
+            assert _state_digest(store._load_canonical_state(ws)) == _state_digest(_replay_store(store, ws))
+            results[R.EventType.OBLIGATION_SATISFIED.name] = (
+                "cp.satisfy_obligation(VERIFIER)",
+                f"STOP_DEFECT(state-machines.v6.0.1.json has zero events reaching IN_PROGRESS: {os_exc})",
+                True,
+            )
 
         # Note: n-1 is now COMPLETED (terminal) because VERIFICATION_COMPLETED succeeded post E-SEM-5!
         # Also verify BUDGET_SETTLED cleanly handles an already-CONSUMED lease (from EXECUTION_COMPLETED).
@@ -951,15 +996,16 @@ def test_e_sem_4_all_56_event_types_real_path(tmp_path: pathlib.Path, capsys: py
         for name in all_names:
             path_used, res_s, eq = results[name]
             print(f"{name} | {path_used} | {res_s} | {eq}")
-        print(f"TOTAL_ACCOUNTED: {len(results)}/{len(all_names)}")
+        applied_n = sum(1 for _, res_s, _ in results.values() if res_s == "APPLIED")
+        stop_n = sum(1 for _, res_s, _ in results.values() if res_s != "APPLIED")
+        eq_n = sum(1 for _, _, eq in results.values() if eq)
+        print(f"TOTAL_ACCOUNTED: {len(results)}/{len(all_names)} APPLIED={applied_n} STOP={stop_n} replay_equal={eq_n}")
         assert not missing, f"Unaccounted EventTypes: {missing}"
-        # All 53 reachable EventTypes must be APPLIED and replay identically; only the 3 events
-        # blocked by the zero-producer reducer_facts['verifier_profiles'] gap remain STOP_DEFECT.
-        verifier_profile_stop = {"EVIDENCE_ACCEPTED", "ASSESSMENT_CREATED", "OBLIGATION_SATISFIED"}
-        assert all(
-            (res_s == "APPLIED" and eq) if name not in verifier_profile_stop else (res_s.startswith("STOP_DEFECT") and eq)
-            for name, (_, res_s, eq) in results.items()
-        ), [(k, v) for k, v in results.items() if (v[1] != "APPLIED" or not v[2]) and k not in verifier_profile_stop]
+        unexpected = [
+            (k, v) for k, v in results.items()
+            if (v[1] != "APPLIED" and k != R.EventType.OBLIGATION_SATISFIED.name) or not v[2]
+        ]
+        assert not unexpected, unexpected
     finally:
         store.close()
 
