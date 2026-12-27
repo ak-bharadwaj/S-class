@@ -43,7 +43,7 @@ PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b
 PRIOR_E_RUN_3_RUNTIME_HASH = "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
 PRIOR_E_RUN_4_RUNTIME_HASH = "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "ee4912e3890c9347a7f54080316ec09d87bcac8b418a07dcc09365a414af3cb4",  # E-RUN-5 lease anchor state + WorkResult generation state binding baseline
+    "6f43c5ce32ca307ef477fd28f4ebdd9d8a6784ab4ab7cfcf3df844ad0d83f106",  # E-RUN-5 lease anchor state + WorkResult generation state binding baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -637,9 +637,12 @@ E_RUN_5_REPLACEMENTS = (
         "",
     ),
     (
-        "        lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)\n"
-        "        if not validate_execution_lease(lease_anchor_state,canonical_lease):\n",
-        "        if not validate_execution_lease(state,canonical_lease):\n",
+        "        if not validate_execution_lease(state,canonical_lease):\n"
+        "            lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)\n"
+        "            if not validate_execution_lease(lease_anchor_state,canonical_lease):\n"
+        "                raise PermissionError(\"canonical execution lease failed post-admission validation\")\n",
+        "        if not validate_execution_lease(state,canonical_lease):\n"
+        "            raise PermissionError(\"canonical execution lease failed post-admission validation\")\n",
     ),
     (
         "                if isinstance(work, WorkResult) and work.state_binding_digest == request.state_binding_digest:\n"

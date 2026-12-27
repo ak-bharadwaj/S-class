@@ -62,11 +62,11 @@ def _budget(tokens: int = 100, wall_ms: int = 60_000, cost: int = 10) -> R.Resou
     return R.ResourceBudget(tokens, tokens, 0, wall_ms, 0, 0, 0, 0, 0, 0, cost)
 
 
-def _make_cp(tmp_path: pathlib.Path, db_name: str, *, pin_root: bool = False):
+def _make_cp(tmp_path: pathlib.Path, db_name: str, *, pin_root: bool = False, extra_pubkeys: tuple[bytes, ...] = ()):
     priv = Ed25519PrivateKey.generate()
     pub = priv.public_key().public_bytes_raw()
     store = R.TestSQLiteEventStore(str(tmp_path / db_name))
-    pinned = [("root", pub)] if pin_root else None
+    pinned = [("root", pub)] + [("root", pk) for pk in extra_pubkeys] if pin_root else None
     cp = R.SClassControlPlane(store, pinned_keys=pinned)
     cp.keys.add_root("root")
     cp.keys.register("k1", "root", pub, 0, 2**63 - 1)
@@ -112,9 +112,10 @@ def _bootstrap_real_gate_env(tmp_path: pathlib.Path, db_name: str, argv: list[st
     ws_dir = tmp_path / f"ws_{request_id}"
     ws_dir.mkdir(exist_ok=True)
     ws = str(ws_dir.resolve())
-    store, cp, priv = _make_cp(tmp_path, db_name, pin_root=use_real_bwrap)
     auth_priv = Ed25519PrivateKey.generate()
-    cp.keys.register("auth-k", "root", auth_priv.public_key().public_bytes_raw(), 0, 2**63 - 1)
+    auth_pub = auth_priv.public_key().public_bytes_raw()
+    store, cp, priv = _make_cp(tmp_path, db_name, pin_root=use_real_bwrap, extra_pubkeys=(auth_pub,))
+    cp.keys.register("auth-k", "root", auth_pub, 0, 2**63 - 1)
     if use_real_bwrap:
         cp.boundary_attestor = R.LocalQuiescenceAttestor(
             cp.keys, "root", "k1", priv, _provisioning_token=R._BOUNDARY_PROVISIONING_TOKEN,

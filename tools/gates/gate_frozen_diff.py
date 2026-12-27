@@ -84,7 +84,7 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         "erratum_id": "E-RUN-5",
         "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + PR-K1 E-RUN-1 minimal /etc bind + X1 E-RUN-2 confirmed cancel/heartbeat + X4 E-RUN-3 on_spawn mid-run PID registration + E-RUN-4 non-circular authorized_work_request_digest + E-RUN-5 lease binding anchor state validation & SubprocessWorker generation state binding)",
         "authorized_hashes": {
-            "ee4912e3890c9347a7f54080316ec09d87bcac8b418a07dcc09365a414af3cb4",  # E-RUN-5 lease anchor + WorkResult state binding baseline
+            "6f43c5ce32ca307ef477fd28f4ebdd9d8a6784ab4ab7cfcf3df844ad0d83f106",  # E-RUN-5 lease anchor + WorkResult state binding baseline
             "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",  # Superseded E-RUN-4 non-circular authorized_work_request_digest baseline
             "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # Superseded X4 E-RUN-3 amended on_spawn exception-safe baseline
             "eefbaeca836c2ef4c8483d8519ba00f80c65570c7c2ea5721c4223e98839b8b7",  # Superseded X4 E-RUN-3 initial baseline

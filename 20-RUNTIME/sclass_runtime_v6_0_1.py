@@ -3700,9 +3700,10 @@ class ExecutionGate:
         canonical_lease=state.leases.get(request.execution_lease.lease_id)
         if not isinstance(canonical_lease,LeaseRecord) or canonical_lease.state is not LeaseState.ACTIVE or canonical_lease.lease != request.execution_lease:
             raise PermissionError("ExecutionAdmission did not return the exact canonical active lease")
-        lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)
-        if not validate_execution_lease(lease_anchor_state,canonical_lease):
-            raise PermissionError("canonical execution lease failed post-admission validation")
+        if not validate_execution_lease(state,canonical_lease):
+            lease_anchor_state=self._lease_binding_anchor_state(request,canonical_lease,state)
+            if not validate_execution_lease(lease_anchor_state,canonical_lease):
+                raise PermissionError("canonical execution lease failed post-admission validation")
         reservation=self._verify_budget_reservation(request,state,_now())
         audience=request.authorization_lease.claims.audience
         if not self.control_plane.nonces.verify_consumed_binding(f"{state.workspace_id}:{audience}",request.authorization_lease.claims.nonce,request.authorization_lease.claims.request_content_digest,request.authorization_lease.claims.lease_id,request.execution_lease.lease_id,_now()):
