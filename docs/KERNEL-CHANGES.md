@@ -15,10 +15,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e` | Accepted Errata E-SM-1..E-SM-2 (TD-23 ObligationStatus -> WAIVED edges, R34-11 BudgetReservationLifecycle explicit terminal REJECTED: []) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `364edfcb63245e26ecf9f388b602f20a2fc87ca8c2e2d73315a6cde4b06787e4` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 (amended) + E-RUN-4 + E-RUN-5 Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b` | Declared Runtime Errata E-RT-8..E-RT-16 + PR-K1 E-RUN-1 + X1 E-RUN-2 (amended) + X4 E-RUN-3 (amended) + E-RUN-4 + E-RUN-5 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: 364edfcb63245e26ecf9f388b602f20a2fc87ca8c2e2d73315a6cde4b06787e4
+BASELINE_20_RUNTIME_SHA256: 8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -914,12 +914,13 @@ Under CL ruling `NEON — FROZEN ERRATA E-SEM-5 + E-RUN-4` (2026-12-27), `20-RUN
 Under CL order on PR #101 (`NEON ORDER — finish PR #101`, 2026-12-27), `20-RUNTIME/sclass_runtime_v6_0_1.py` fixes R2 (`validate_execution_lease(state3)` post-admission bug and `SubprocessWorker` `WorkResult.state_binding_digest` pre-admission mismatch). `10-CONFORMANCE/sclass_semantics_v6_0_1.py` is unchanged (`b0e1a61e812ab3e1f32b2a9da60794ff32c9e56d0e90cad2f0b2d242bca58bc8`).
 
 - **Superseded Hash (E-RUN-4)**: `5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d`
-- **New Accepted Hash (E-RUN-5)**: `364edfcb63245e26ecf9f388b602f20a2fc87ca8c2e2d73315a6cde4b06787e4`
+- **New Accepted Hash (E-RUN-5)**: `8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b`
 - **Authorized Hunks (+26/-1 lines)**:
   1. Added `ExecutionGate._lease_binding_anchor_state` (`L3376-3396`) which locates the unique committed `LEASE_ISSUED` event, rejects any unrelated event after it (allowing only matching `EXECUTION_INTENT`), and replays `events[:lease_index]` to obtain the exact pre-`LEASE_ISSUED` canonical `state1` the lease was bound to.
   2. At `ExecutionGate.execute_lifecycle` (`L3703-3705`), called `validate_execution_lease(lease_anchor_state, canonical_lease)` without weakening `validate_execution_lease`.
   3. At `ExecutionGate.execute_lifecycle` (`L3775-3776`), when the runtime's own `SubprocessWorker` returns a `WorkResult` carrying `request.state_binding_digest`, updated it to `generation.state_binding_digest` (the canonical `state3` binding committed by `EXECUTION_STARTED`); mismatched digests from tampered/custom workers are still rejected by the reducer.
   4. At `ExecutionGate.execute_lifecycle` (`L3894, L3898, L4000`), wrapped `env or {}` in `FrozenMap.from_items((env or {}).items())` before `digest("sclass/environment/v1", ...)` (previously raised `TypeError: mutable mapping is not canonical` on real Linux `bwrap` execution).
+  5. At `ExecutionGate.execute_lifecycle` (`L4028`), changed `EXECUTION_COMPLETED` `aggregate_id` from `request.request_id` to `request.node_id` (keeping `("request_id", request.request_id)` in payload; previously raised `ValueError: unknown aggregate for WorkNodeStatus: req-...`).
 - **Unresolved STOP-Items (NOT edited)**:
   1. **R1 (`reducer_facts["verifier_profiles"]` zero-producer gap)**: Rule R1.4 STOP — no runtime key writes `reducer_facts`, no `EventType`/payload schema carries `IndependenceProfile`, and `00-SPEC:3312-3315` forbids inferring independence. Blocks `EVIDENCE_ACCEPTED`, `ASSESSMENT_CREATED`, `OBLIGATION_SATISFIED` (3/56 `STOP_DEFECT`).
   2. **R3 Catch-22 (a) (`AUTHORIZATION_GRANTED` privileged-only)**: `SClassControlPlane.submit` rejects `ActorKind.SYSTEM`, and no public `SClassControlPlane` method emits `AUTHORIZATION_GRANTED` / `POLICY_ACTIVATED` / `APPROVAL_RECORDED`.

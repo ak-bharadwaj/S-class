@@ -43,7 +43,7 @@ PRIOR_E_RUN_2_RUNTIME_HASH = "3b89acac5b179324cee20d18473fe0df27c729fd883a74e46b
 PRIOR_E_RUN_3_RUNTIME_HASH = "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc"
 PRIOR_E_RUN_4_RUNTIME_HASH = "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d"
 ACCEPTED_ERRATA_RUNTIME_HASHES = {
-    "364edfcb63245e26ecf9f388b602f20a2fc87ca8c2e2d73315a6cde4b06787e4",  # E-RUN-5 lease anchor state + WorkResult generation binding + canonical env digest baseline
+    "8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b",  # E-RUN-5 lease anchor + WorkResult binding + canonical env digest + EXECUTION_COMPLETED node_id baseline
 }
 ACCEPTED_ERRATA_RUNTIME_TEST_HASHES = {
     "53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455",  # Current authorized runtime test baseline (E-RT-TEST-1)
@@ -660,6 +660,10 @@ E_RUN_5_REPLACEMENTS = (
     (
         'environment_digest=digest("sclass/environment/v1", FrozenMap.from_items((env or {}).items())),',
         'environment_digest=digest("sclass/environment/v1", env or {}),',
+    ),
+    (
+        'events.append((EventType.EXECUTION_COMPLETED, request.node_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))',
+        'events.append((EventType.EXECUTION_COMPLETED, request.request_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))',
     ),
 )
 

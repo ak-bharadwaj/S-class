@@ -4025,7 +4025,7 @@ class ExecutionGate:
             if assessment_verdict is AssessmentVerdict.ACCEPT and request.proposal.primary_obligation_id and assessment is not None:
                 events.append((EventType.OBLIGATION_SATISFIED, request.proposal.primary_obligation_id, FrozenMap.from_items((("obligation_id", request.proposal.primary_obligation_id), ("evidence_id", closure.evidence_id), ("assessment_id", assessment.assessment_id)))))
                 
-            events.append((EventType.EXECUTION_COMPLETED, request.request_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))
+            events.append((EventType.EXECUTION_COMPLETED, request.node_id, FrozenMap.from_items((("execution_outcome", completion), ("request_id", request.request_id)))))
             
             state = commit_events(tuple(events))
             self.boundary.exit(ctx)
