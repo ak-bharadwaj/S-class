@@ -59,3 +59,23 @@ def test_b6_verify_v10_passes_on_live_repo_targets() -> None:
     mod.fails.clear()
     mod.v10_no_fake_t0_or_replay()
     assert mod.fails == [], mod.fails
+
+
+def test_b6_verify_v10_forbids_legacy_run_t0_vertical_slice() -> None:
+    mod = _load_b6_verify()
+    bad_src = (
+        "from sclass.lifecycle.run import run_t0_vertical_slice\n"
+        "def run_t0_vertical_slice():\n"
+        "    return 1\n"
+        "run_t0_vertical_slice()\n"
+    )
+    hits = sorted(h[2] for h in mod._v10_scan_source(bad_src, "src/sclass/lifecycle/fake.py"))
+    assert hits == [
+        "FORBIDDEN_LEGACY_FUNC:run_t0_vertical_slice",
+        "FORBIDDEN_LEGACY_IMPORT:run_t0_vertical_slice",
+        "FORBIDDEN_LEGACY_REF:run_t0_vertical_slice",
+    ], hits
+    bad_attr = "mod.run_t0_vertical_slice()\n"
+    assert [h[2] for h in mod._v10_scan_source(bad_attr, "tools/fake.py")] == [
+        "FORBIDDEN_LEGACY_ATTR:run_t0_vertical_slice",
+    ]

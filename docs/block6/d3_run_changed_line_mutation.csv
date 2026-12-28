@@ -114,7 +114,6 @@ src_sclass_lifecycle_run-M0717,src/sclass/lifecycle/run.py,841,str_empty,KILLED,
 src_sclass_lifecycle_run-M0723,src/sclass/lifecycle/run.py,846,int_inc,SURVIVED,,0 -> 1
 src_sclass_lifecycle_run-M0729,src/sclass/lifecycle/run.py,856,bool_const_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,True -> False
 src_sclass_lifecycle_run-M0735,src/sclass/lifecycle/run.py,861,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
-src_sclass_lifecycle_run-M0752,src/sclass/lifecycle/run.py,904,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0002,src/sclass/lifecycle/run.py,28,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0008,src/sclass/lifecycle/run.py,30,int_inc,SURVIVED,,0 -> 1
 src_sclass_lifecycle_run-M0014,src/sclass/lifecycle/run.py,60,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
@@ -230,7 +229,6 @@ src_sclass_lifecycle_run-M0718,src/sclass/lifecycle/run.py,842,str_empty,KILLED,
 src_sclass_lifecycle_run-M0724,src/sclass/lifecycle/run.py,846,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,== -> !=
 src_sclass_lifecycle_run-M0730,src/sclass/lifecycle/run.py,856,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
 src_sclass_lifecycle_run-M0736,src/sclass/lifecycle/run.py,861,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,!= -> ==
-src_sclass_lifecycle_run-M0765,src/sclass/lifecycle/run.py,930,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0003,src/sclass/lifecycle/run.py,28,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0009,src/sclass/lifecycle/run.py,55,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0015,src/sclass/lifecycle/run.py,61,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
@@ -346,7 +344,6 @@ src_sclass_lifecycle_run-M0719,src/sclass/lifecycle/run.py,846,bool_op_swap,SURV
 src_sclass_lifecycle_run-M0725,src/sclass/lifecycle/run.py,846,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,== -> !=
 src_sclass_lifecycle_run-M0731,src/sclass/lifecycle/run.py,857,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_cli_t0_run_rehearsal_reports_real_events_and_digests,non-empty str -> ''
 src_sclass_lifecycle_run-M0737,src/sclass/lifecycle/run.py,861,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
-src_sclass_lifecycle_run-M0767,src/sclass/lifecycle/run.py,932,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0004,src/sclass/lifecycle/run.py,29,branch_true_false,SURVIVED,,if cond -> if True
 src_sclass_lifecycle_run-M0010,src/sclass/lifecycle/run.py,56,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0016,src/sclass/lifecycle/run.py,62,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
@@ -461,7 +458,6 @@ src_sclass_lifecycle_run-M0714,src/sclass/lifecycle/run.py,841,str_empty,KILLED,
 src_sclass_lifecycle_run-M0720,src/sclass/lifecycle/run.py,846,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,> -> <=
 src_sclass_lifecycle_run-M0726,src/sclass/lifecycle/run.py,854,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
 src_sclass_lifecycle_run-M0732,src/sclass/lifecycle/run.py,858,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_cli_t0_run_rehearsal_reports_real_events_and_digests,non-empty str -> ''
-src_sclass_lifecycle_run-M0749,src/sclass/lifecycle/run.py,902,branch_true_false,SURVIVED,,if cond -> if True
 src_sclass_lifecycle_run-M0005,src/sclass/lifecycle/run.py,29,branch_true_false,SURVIVED,,if cond -> if False
 src_sclass_lifecycle_run-M0011,src/sclass/lifecycle/run.py,57,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_lifecycle_run-M0017,src/sclass/lifecycle/run.py,63,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
@@ -576,7 +572,6 @@ src_sclass_lifecycle_run-M0715,src/sclass/lifecycle/run.py,841,str_empty,KILLED,
 src_sclass_lifecycle_run-M0721,src/sclass/lifecycle/run.py,846,len_off_by_one,SURVIVED,,len() +1
 src_sclass_lifecycle_run-M0727,src/sclass/lifecycle/run.py,855,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
 src_sclass_lifecycle_run-M0733,src/sclass/lifecycle/run.py,859,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
-src_sclass_lifecycle_run-M0750,src/sclass/lifecycle/run.py,902,branch_true_false,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_helpers_and_low_level_validation,if cond -> if False
 src_sclass_lifecycle_run-M0006,src/sclass/lifecycle/run.py,29,bool_op_swap,SURVIVED,,and -> or
 src_sclass_lifecycle_run-M0012,src/sclass/lifecycle/run.py,58,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_helpers_and_low_level_validation,non-empty str -> ''
 src_sclass_lifecycle_run-M0018,src/sclass/lifecycle/run.py,64,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
@@ -691,4 +686,3 @@ src_sclass_lifecycle_run-M0716,src/sclass/lifecycle/run.py,841,bool_const_flip,S
 src_sclass_lifecycle_run-M0722,src/sclass/lifecycle/run.py,846,len_off_by_one,SURVIVED,,len() -1
 src_sclass_lifecycle_run-M0728,src/sclass/lifecycle/run.py,856,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_product_flow_real_path_double_replay_and_tamper,non-empty str -> ''
 src_sclass_lifecycle_run-M0734,src/sclass/lifecycle/run.py,860,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_cli_t0_run_rehearsal_reports_real_events_and_digests,non-empty str -> ''
-src_sclass_lifecycle_run-M0751,src/sclass/lifecycle/run.py,902,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_helpers_and_low_level_validation,is -> is not

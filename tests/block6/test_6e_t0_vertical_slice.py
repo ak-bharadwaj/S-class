@@ -22,7 +22,6 @@ from sclass.lifecycle.collectors.raw import RawArtifactStore
 from sclass.lifecycle.run import (
     replay_from_genesis_twice,
     run_t0_product_flow,
-    run_t0_vertical_slice,
 )
 from sclass.lifecycle.t0_authority import (
     T0AuthorityError,
@@ -315,14 +314,12 @@ def test_6e_run_helpers_and_low_level_validation(tmp_path: pathlib.Path) -> None
     assert _is_mcp_batch_ok([{"id": 1}, {"id": 2}, {"id": 3}, {}]) is False
     assert _is_mcp_batch_ok([{"id": 1}, {"id": 2}, {"id": 3}, "bad"]) is False
 
-    # AUTHORITATIVE without validated bundle raises T0AuthorityError
-    d = digest_bytes(b"state")
-    with pytest.raises(T0AuthorityError, match="BLOCKED_ON_HUMAN"):
-        run_t0_vertical_slice(
+    # Missing authority bundle fails closed in run_t0_product_flow (replaces legacy run_t0_vertical_slice check)
+    with pytest.raises(T0AuthorityError, match="ValidatedT0AuthorityBundle"):
+        run_t0_product_flow(
             workspace_root=_ROOT, db_path=tmp_path / "d.sqlite", evidence_dir=tmp_path / "ev",
             bundle_path=tmp_path / "b.json", workspace_id="ws-def",
-            authority_mode="AUTHORITATIVE", authority_bundle_path=None,
-            live_state_digest=d, replay_1_digest=d, replay_2_digest=d,
+            authority=None,  # type: ignore[arg-type]
         )
 
     # Low-level MCP echo script check

@@ -2405,40 +2405,6 @@ src_sclass_lifecycle_run-M0053,src/sclass/lifecycle/run.py,105,int_inc,KILLED,te
 src_sclass_lifecycle_run-M0054,src/sclass/lifecycle/run.py,105,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,non-empty str -> ''
 src_sclass_lifecycle_run-M0055,src/sclass/lifecycle/run.py,105,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,non-empty str -> ''
 src_sclass_lifecycle_run-M0056,src/sclass/lifecycle/run.py,105,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,non-empty str -> ''
-src_sclass_lifecycle_run-M0057,src/sclass/lifecycle/run.py,119,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,non-empty str -> ''
-src_sclass_lifecycle_run-M0058,src/sclass/lifecycle/run.py,129,branch_true_false,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,if cond -> if True
-src_sclass_lifecycle_run-M0059,src/sclass/lifecycle/run.py,129,branch_true_false,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,if cond -> if False
-src_sclass_lifecycle_run-M0060,src/sclass/lifecycle/run.py,129,in_swap,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,not in -> in
-src_sclass_lifecycle_run-M0061,src/sclass/lifecycle/run.py,129,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0062,src/sclass/lifecycle/run.py,129,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0063,src/sclass/lifecycle/run.py,130,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0064,src/sclass/lifecycle/run.py,131,branch_true_false,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,if cond -> if True
-src_sclass_lifecycle_run-M0065,src/sclass/lifecycle/run.py,131,branch_true_false,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,if cond -> if False
-src_sclass_lifecycle_run-M0066,src/sclass/lifecycle/run.py,131,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,== -> !=
-src_sclass_lifecycle_run-M0067,src/sclass/lifecycle/run.py,131,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0068,src/sclass/lifecycle/run.py,132,branch_true_false,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_final_kills,if cond -> if True
-src_sclass_lifecycle_run-M0069,src/sclass/lifecycle/run.py,132,branch_true_false,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,if cond -> if False
-src_sclass_lifecycle_run-M0070,src/sclass/lifecycle/run.py,132,bool_op_swap,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,or -> and
-src_sclass_lifecycle_run-M0071,src/sclass/lifecycle/run.py,132,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,is -> is not
-src_sclass_lifecycle_run-M0072,src/sclass/lifecycle/run.py,132,not_drop,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,drop not
-src_sclass_lifecycle_run-M0073,src/sclass/lifecycle/run.py,137,bool_op_swap,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,or -> and
-src_sclass_lifecycle_run-M0074,src/sclass/lifecycle/run.py,145,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,non-empty str -> ''
-src_sclass_lifecycle_run-M0075,src/sclass/lifecycle/run.py,145,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,non-empty str -> ''
-src_sclass_lifecycle_run-M0076,src/sclass/lifecycle/run.py,145,bool_const_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,True -> False
-src_sclass_lifecycle_run-M0077,src/sclass/lifecycle/run.py,145,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0078,src/sclass/lifecycle/run.py,146,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0079,src/sclass/lifecycle/run.py,155,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0080,src/sclass/lifecycle/run.py,156,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0081,src/sclass/lifecycle/run.py,157,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0082,src/sclass/lifecycle/run.py,157,bool_const_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,True -> False
-src_sclass_lifecycle_run-M0083,src/sclass/lifecycle/run.py,157,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0084,src/sclass/lifecycle/run.py,158,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_run_survivor_kills,non-empty str -> ''
-src_sclass_lifecycle_run-M0085,src/sclass/lifecycle/run.py,159,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0086,src/sclass/lifecycle/run.py,160,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0087,src/sclass/lifecycle/run.py,160,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,!= -> ==
-src_sclass_lifecycle_run-M0088,src/sclass/lifecycle/run.py,160,str_empty,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,non-empty str -> ''
-src_sclass_lifecycle_run-M0089,src/sclass/lifecycle/run.py,164,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,== -> !=
-src_sclass_lifecycle_run-M0090,src/sclass/lifecycle/run.py,164,cmp_flip,KILLED,tests/block6/test_6e_t0_vertical_slice.py::test_6e_t0_vertical_slice_mcp_and_double_replay,== -> !=
 src_sclass_lifecycle_schemas_b6-M0001,src/sclass/lifecycle/schemas_b6.py,10,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
 src_sclass_lifecycle_schemas_b6-M0002,src/sclass/lifecycle/schemas_b6.py,10,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
 src_sclass_lifecycle_schemas_b6-M0003,src/sclass/lifecycle/schemas_b6.py,10,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''

@@ -243,11 +243,24 @@ def v9_no_kernel_fact_literals() -> None:
 
 
 
+V10_FORBIDDEN_NAMES = frozenset({"run_t0_vertical_slice"})
+
+
 def _v10_scan_source(source: str, filename: str) -> list[tuple[str, int, str]]:
-    """Detect tautological live/replay digest args and AUTHORITATIVE existence-only checks."""
+    """Detect tautological live/replay digests, AUTHORITATIVE existence-only checks, and legacy run_t0_vertical_slice."""
     hits: list[tuple[str, int, str]] = []
     tree = ast.parse(source, filename=filename)
     for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in V10_FORBIDDEN_NAMES:
+            hits.append((filename, node.lineno, f"FORBIDDEN_LEGACY_FUNC:{node.name}"))
+        elif isinstance(node, ast.Name) and node.id in V10_FORBIDDEN_NAMES:
+            hits.append((filename, node.lineno, f"FORBIDDEN_LEGACY_REF:{node.id}"))
+        elif isinstance(node, ast.Attribute) and node.attr in V10_FORBIDDEN_NAMES:
+            hits.append((filename, node.lineno, f"FORBIDDEN_LEGACY_ATTR:{node.attr}"))
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name in V10_FORBIDDEN_NAMES or alias.asname in V10_FORBIDDEN_NAMES:
+                    hits.append((filename, node.lineno, f"FORBIDDEN_LEGACY_IMPORT:{alias.name}"))
         if isinstance(node, ast.Call):
             live_args: dict[str, str] = {}
             rep_args: dict[str, str] = {}
