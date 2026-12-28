@@ -22433,3 +22433,423 @@ src_sclass_lifecycle_steppacks_b6-M0040,src/sclass/lifecycle/steppacks_b6.py,45,
 src_sclass_lifecycle_steppacks_b6-M0042,src/sclass/lifecycle/steppacks_b6.py,45,not_drop,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,drop not
 src_sclass_lifecycle_steppacks_b6-M0044,src/sclass/lifecycle/steppacks_b6.py,48,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
 src_sclass_lifecycle_steppacks_b6-M0046,src/sclass/lifecycle/steppacks_b6.py,48,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0001,src/sclass/lifecycle/ast_matcher.py,13,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0003,src/sclass/lifecycle/ast_matcher.py,15,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0005,src/sclass/lifecycle/ast_matcher.py,17,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0007,src/sclass/lifecycle/ast_matcher.py,32,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0009,src/sclass/lifecycle/ast_matcher.py,32,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,or -> and
+src_sclass_lifecycle_ast_matcher-M0011,src/sclass/lifecycle/ast_matcher.py,32,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,not in -> in
+src_sclass_lifecycle_ast_matcher-M0013,src/sclass/lifecycle/ast_matcher.py,34,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0015,src/sclass/lifecycle/ast_matcher.py,34,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,in -> not in
+src_sclass_lifecycle_ast_matcher-M0017,src/sclass/lifecycle/ast_matcher.py,34,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0019,src/sclass/lifecycle/ast_matcher.py,35,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0021,src/sclass/lifecycle/ast_matcher.py,35,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_ast_matcher-M0023,src/sclass/lifecycle/ast_matcher.py,36,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0025,src/sclass/lifecycle/ast_matcher.py,37,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0027,src/sclass/lifecycle/ast_matcher.py,37,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_ast_matcher-M0029,src/sclass/lifecycle/ast_matcher.py,42,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0031,src/sclass/lifecycle/ast_matcher.py,44,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0033,src/sclass/lifecycle/ast_matcher.py,45,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,remove early return
+src_sclass_lifecycle_ast_matcher-M0035,src/sclass/lifecycle/ast_matcher.py,57,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0037,src/sclass/lifecycle/ast_matcher.py,59,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0039,src/sclass/lifecycle/ast_matcher.py,59,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,or -> and
+src_sclass_lifecycle_ast_matcher-M0041,src/sclass/lifecycle/ast_matcher.py,59,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,drop not
+src_sclass_lifecycle_ast_matcher-M0043,src/sclass/lifecycle/ast_matcher.py,67,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0045,src/sclass/lifecycle/ast_matcher.py,67,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_ast_matcher-M0047,src/sclass/lifecycle/ast_matcher.py,67,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0049,src/sclass/lifecycle/ast_matcher.py,69,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0051,src/sclass/lifecycle/ast_matcher.py,69,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_ast_matcher-M0053,src/sclass/lifecycle/ast_matcher.py,69,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0055,src/sclass/lifecycle/ast_matcher.py,71,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0057,src/sclass/lifecycle/ast_matcher.py,71,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_ast_matcher-M0059,src/sclass/lifecycle/ast_matcher.py,71,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0061,src/sclass/lifecycle/ast_matcher.py,73,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0063,src/sclass/lifecycle/ast_matcher.py,73,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_ast_matcher-M0065,src/sclass/lifecycle/ast_matcher.py,73,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0067,src/sclass/lifecycle/ast_matcher.py,75,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0069,src/sclass/lifecycle/ast_matcher.py,75,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_ast_matcher-M0071,src/sclass/lifecycle/ast_matcher.py,75,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0073,src/sclass/lifecycle/ast_matcher.py,77,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0075,src/sclass/lifecycle/ast_matcher.py,80,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,1 -> 2
+src_sclass_lifecycle_ast_matcher-M0077,src/sclass/lifecycle/ast_matcher.py,101,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0079,src/sclass/lifecycle/ast_matcher.py,101,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is -> is not
+src_sclass_lifecycle_ast_matcher-M0081,src/sclass/lifecycle/ast_matcher.py,104,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,and -> or
+src_sclass_lifecycle_ast_matcher-M0083,src/sclass/lifecycle/ast_matcher.py,104,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0085,src/sclass/lifecycle/ast_matcher.py,109,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0087,src/sclass/lifecycle/ast_matcher.py,109,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,or -> and
+src_sclass_lifecycle_ast_matcher-M0089,src/sclass/lifecycle/ast_matcher.py,109,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,drop not
+src_sclass_lifecycle_ast_matcher-M0091,src/sclass/lifecycle/ast_matcher.py,112,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0093,src/sclass/lifecycle/ast_matcher.py,115,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0095,src/sclass/lifecycle/ast_matcher.py,115,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_ast_matcher-M0097,src/sclass/lifecycle/ast_matcher.py,115,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,!= -> ==
+src_sclass_lifecycle_ast_matcher-M0099,src/sclass/lifecycle/ast_matcher.py,117,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0101,src/sclass/lifecycle/ast_matcher.py,117,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,and -> or
+src_sclass_lifecycle_ast_matcher-M0103,src/sclass/lifecycle/ast_matcher.py,117,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0105,src/sclass/lifecycle/ast_matcher.py,122,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0107,src/sclass/lifecycle/ast_matcher.py,124,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0109,src/sclass/lifecycle/ast_matcher.py,124,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,or -> and
+src_sclass_lifecycle_ast_matcher-M0111,src/sclass/lifecycle/ast_matcher.py,124,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,drop not
+src_sclass_lifecycle_ast_matcher-M0002,src/sclass/lifecycle/ast_matcher.py,14,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0004,src/sclass/lifecycle/ast_matcher.py,16,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0006,src/sclass/lifecycle/ast_matcher.py,21,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,True -> False
+src_sclass_lifecycle_ast_matcher-M0008,src/sclass/lifecycle/ast_matcher.py,32,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0010,src/sclass/lifecycle/ast_matcher.py,32,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_ast_matcher-M0012,src/sclass/lifecycle/ast_matcher.py,33,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0014,src/sclass/lifecycle/ast_matcher.py,34,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0016,src/sclass/lifecycle/ast_matcher.py,34,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0018,src/sclass/lifecycle/ast_matcher.py,35,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0020,src/sclass/lifecycle/ast_matcher.py,35,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,or -> and
+src_sclass_lifecycle_ast_matcher-M0022,src/sclass/lifecycle/ast_matcher.py,35,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,drop not
+src_sclass_lifecycle_ast_matcher-M0024,src/sclass/lifecycle/ast_matcher.py,36,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0026,src/sclass/lifecycle/ast_matcher.py,37,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0028,src/sclass/lifecycle/ast_matcher.py,42,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0030,src/sclass/lifecycle/ast_matcher.py,43,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,remove early return
+src_sclass_lifecycle_ast_matcher-M0032,src/sclass/lifecycle/ast_matcher.py,44,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0034,src/sclass/lifecycle/ast_matcher.py,57,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0036,src/sclass/lifecycle/ast_matcher.py,57,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_ast_matcher-M0038,src/sclass/lifecycle/ast_matcher.py,59,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0040,src/sclass/lifecycle/ast_matcher.py,59,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_ast_matcher-M0042,src/sclass/lifecycle/ast_matcher.py,66,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,False -> True
+src_sclass_lifecycle_ast_matcher-M0044,src/sclass/lifecycle/ast_matcher.py,67,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0046,src/sclass/lifecycle/ast_matcher.py,67,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0048,src/sclass/lifecycle/ast_matcher.py,68,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0050,src/sclass/lifecycle/ast_matcher.py,69,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0052,src/sclass/lifecycle/ast_matcher.py,69,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0054,src/sclass/lifecycle/ast_matcher.py,70,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is -> is not
+src_sclass_lifecycle_ast_matcher-M0056,src/sclass/lifecycle/ast_matcher.py,71,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0058,src/sclass/lifecycle/ast_matcher.py,71,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0060,src/sclass/lifecycle/ast_matcher.py,72,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,True -> False
+src_sclass_lifecycle_ast_matcher-M0062,src/sclass/lifecycle/ast_matcher.py,73,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0064,src/sclass/lifecycle/ast_matcher.py,73,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0066,src/sclass/lifecycle/ast_matcher.py,74,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,True -> False
+src_sclass_lifecycle_ast_matcher-M0068,src/sclass/lifecycle/ast_matcher.py,75,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0070,src/sclass/lifecycle/ast_matcher.py,75,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0072,src/sclass/lifecycle/ast_matcher.py,76,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0074,src/sclass/lifecycle/ast_matcher.py,77,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0076,src/sclass/lifecycle/ast_matcher.py,87,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0078,src/sclass/lifecycle/ast_matcher.py,101,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0080,src/sclass/lifecycle/ast_matcher.py,103,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0082,src/sclass/lifecycle/ast_matcher.py,104,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,not in -> in
+src_sclass_lifecycle_ast_matcher-M0084,src/sclass/lifecycle/ast_matcher.py,104,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,drop not
+src_sclass_lifecycle_ast_matcher-M0086,src/sclass/lifecycle/ast_matcher.py,109,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0088,src/sclass/lifecycle/ast_matcher.py,109,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_ast_matcher-M0090,src/sclass/lifecycle/ast_matcher.py,112,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_ast_matcher-M0092,src/sclass/lifecycle/ast_matcher.py,113,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0094,src/sclass/lifecycle/ast_matcher.py,115,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0096,src/sclass/lifecycle/ast_matcher.py,115,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,not in -> in
+src_sclass_lifecycle_ast_matcher-M0098,src/sclass/lifecycle/ast_matcher.py,116,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0100,src/sclass/lifecycle/ast_matcher.py,117,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0102,src/sclass/lifecycle/ast_matcher.py,117,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,== -> !=
+src_sclass_lifecycle_ast_matcher-M0104,src/sclass/lifecycle/ast_matcher.py,121,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0106,src/sclass/lifecycle/ast_matcher.py,123,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_ast_matcher-M0108,src/sclass/lifecycle/ast_matcher.py,124,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_ast_matcher-M0110,src/sclass/lifecycle/ast_matcher.py,124,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_ast_matcher-M0112,src/sclass/lifecycle/ast_matcher.py,129,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0001,src/sclass/lifecycle/import_graph.py,22,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0003,src/sclass/lifecycle/import_graph.py,22,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,or -> and
+src_sclass_lifecycle_import_graph-M0005,src/sclass/lifecycle/import_graph.py,22,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,drop not
+src_sclass_lifecycle_import_graph-M0007,src/sclass/lifecycle/import_graph.py,24,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_import_graph-M0009,src/sclass/lifecycle/import_graph.py,24,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,in -> not in
+src_sclass_lifecycle_import_graph-M0011,src/sclass/lifecycle/import_graph.py,30,branch_true_false,TIMEOUT,,TIMEOUT-NONTERMINATING: disabling `if dep not in seen:` creates infinite BFS loop on cyclic import graph (a -> b -> a)
+src_sclass_lifecycle_import_graph-M0013,src/sclass/lifecycle/import_graph.py,30,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,not in -> in
+src_sclass_lifecycle_import_graph-M0015,src/sclass/lifecycle/import_graph.py,37,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0017,src/sclass/lifecycle/import_graph.py,37,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0019,src/sclass/lifecycle/import_graph.py,39,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if True
+src_sclass_lifecycle_import_graph-M0021,src/sclass/lifecycle/import_graph.py,39,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0023,src/sclass/lifecycle/import_graph.py,43,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0025,src/sclass/lifecycle/import_graph.py,47,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0027,src/sclass/lifecycle/import_graph.py,49,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,1 -> 2
+src_sclass_lifecycle_import_graph-M0029,src/sclass/lifecycle/import_graph.py,50,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_import_graph-M0031,src/sclass/lifecycle/import_graph.py,50,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,0 -> 1
+src_sclass_lifecycle_import_graph-M0033,src/sclass/lifecycle/import_graph.py,52,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_import_graph-M0035,src/sclass/lifecycle/import_graph.py,54,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0037,src/sclass/lifecycle/import_graph.py,63,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0039,src/sclass/lifecycle/import_graph.py,63,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,or -> and
+src_sclass_lifecycle_import_graph-M0041,src/sclass/lifecycle/import_graph.py,63,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0043,src/sclass/lifecycle/import_graph.py,68,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0045,src/sclass/lifecycle/import_graph.py,76,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0047,src/sclass/lifecycle/import_graph.py,79,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0049,src/sclass/lifecycle/import_graph.py,80,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0051,src/sclass/lifecycle/import_graph.py,80,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,> -> <=
+src_sclass_lifecycle_import_graph-M0053,src/sclass/lifecycle/import_graph.py,84,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0055,src/sclass/lifecycle/import_graph.py,90,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0057,src/sclass/lifecycle/import_graph.py,90,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_import_graph-M0059,src/sclass/lifecycle/import_graph.py,90,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,!= -> ==
+src_sclass_lifecycle_import_graph-M0002,src/sclass/lifecycle/import_graph.py,22,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_import_graph-M0004,src/sclass/lifecycle/import_graph.py,22,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,is not -> is
+src_sclass_lifecycle_import_graph-M0006,src/sclass/lifecycle/import_graph.py,24,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0008,src/sclass/lifecycle/import_graph.py,24,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,and -> or
+src_sclass_lifecycle_import_graph-M0010,src/sclass/lifecycle/import_graph.py,24,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,not in -> in
+src_sclass_lifecycle_import_graph-M0012,src/sclass/lifecycle/import_graph.py,30,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_import_graph-M0014,src/sclass/lifecycle/import_graph.py,11,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,True -> False
+src_sclass_lifecycle_import_graph-M0016,src/sclass/lifecycle/import_graph.py,37,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_import_graph-M0018,src/sclass/lifecycle/import_graph.py,38,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0020,src/sclass/lifecycle/import_graph.py,39,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_import_graph-M0022,src/sclass/lifecycle/import_graph.py,40,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0024,src/sclass/lifecycle/import_graph.py,43,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0026,src/sclass/lifecycle/import_graph.py,48,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,1 -> 2
+src_sclass_lifecycle_import_graph-M0028,src/sclass/lifecycle/import_graph.py,50,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if True
+src_sclass_lifecycle_import_graph-M0030,src/sclass/lifecycle/import_graph.py,50,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,> -> <=
+src_sclass_lifecycle_import_graph-M0032,src/sclass/lifecycle/import_graph.py,52,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if True
+src_sclass_lifecycle_import_graph-M0034,src/sclass/lifecycle/import_graph.py,53,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0036,src/sclass/lifecycle/import_graph.py,62,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0038,src/sclass/lifecycle/import_graph.py,63,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_import_graph-M0040,src/sclass/lifecycle/import_graph.py,63,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,in -> not in
+src_sclass_lifecycle_import_graph-M0042,src/sclass/lifecycle/import_graph.py,63,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,drop not
+src_sclass_lifecycle_import_graph-M0044,src/sclass/lifecycle/import_graph.py,73,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0046,src/sclass/lifecycle/import_graph.py,76,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,if cond -> if False
+src_sclass_lifecycle_import_graph-M0048,src/sclass/lifecycle/import_graph.py,79,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_import_graph-M0050,src/sclass/lifecycle/import_graph.py,80,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_import_graph-M0052,src/sclass/lifecycle/import_graph.py,80,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,0 -> 1
+src_sclass_lifecycle_import_graph-M0054,src/sclass/lifecycle/import_graph.py,88,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_import_graph-M0056,src/sclass/lifecycle/import_graph.py,90,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,if cond -> if False
+src_sclass_lifecycle_import_graph-M0058,src/sclass/lifecycle/import_graph.py,90,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_ast_matcher_and_import_graph,in -> not in
+src_sclass_lifecycle_phases_p10-M0001,src/sclass/lifecycle/phases/p10.py,13,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,True -> False
+src_sclass_lifecycle_phases_p10-M0003,src/sclass/lifecycle/phases/p10.py,25,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0005,src/sclass/lifecycle/phases/p10.py,28,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0007,src/sclass/lifecycle/phases/p10.py,32,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if True
+src_sclass_lifecycle_phases_p10-M0009,src/sclass/lifecycle/phases/p10.py,32,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,is -> is not
+src_sclass_lifecycle_phases_p10-M0011,src/sclass/lifecycle/phases/p10.py,33,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0013,src/sclass/lifecycle/phases/p10.py,34,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0015,src/sclass/lifecycle/phases/p10.py,35,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,if cond -> if False
+src_sclass_lifecycle_phases_p10-M0017,src/sclass/lifecycle/phases/p10.py,37,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0019,src/sclass/lifecycle/phases/p10.py,43,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0021,src/sclass/lifecycle/phases/p10.py,44,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,== -> !=
+src_sclass_lifecycle_phases_p10-M0023,src/sclass/lifecycle/phases/p10.py,44,len_off_by_one,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,len() -1
+src_sclass_lifecycle_phases_p10-M0002,src/sclass/lifecycle/phases/p10.py,24,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0004,src/sclass/lifecycle/phases/p10.py,26,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0006,src/sclass/lifecycle/phases/p10.py,29,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0008,src/sclass/lifecycle/phases/p10.py,32,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,if cond -> if False
+src_sclass_lifecycle_phases_p10-M0010,src/sclass/lifecycle/phases/p10.py,33,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0012,src/sclass/lifecycle/phases/p10.py,34,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0014,src/sclass/lifecycle/phases/p10.py,35,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,if cond -> if True
+src_sclass_lifecycle_phases_p10-M0016,src/sclass/lifecycle/phases/p10.py,37,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0018,src/sclass/lifecycle/phases/p10.py,39,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0020,src/sclass/lifecycle/phases/p10.py,44,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,non-empty str -> ''
+src_sclass_lifecycle_phases_p10-M0022,src/sclass/lifecycle/phases/p10.py,44,len_off_by_one,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,len() +1
+src_sclass_lifecycle_phases_p10-M0024,src/sclass/lifecycle/phases/p10.py,44,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,0 -> 1
+src_sclass_lifecycle_phases_p11-M0001,src/sclass/lifecycle/phases/p11.py,23,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0003,src/sclass/lifecycle/phases/p11.py,25,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0005,src/sclass/lifecycle/phases/p11.py,29,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,if cond -> if True
+src_sclass_lifecycle_phases_p11-M0007,src/sclass/lifecycle/phases/p11.py,29,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,and -> or
+src_sclass_lifecycle_phases_p11-M0009,src/sclass/lifecycle/phases/p11.py,29,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,drop not
+src_sclass_lifecycle_phases_p11-M0011,src/sclass/lifecycle/phases/p11.py,34,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0013,src/sclass/lifecycle/phases/p11.py,38,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,if cond -> if True
+src_sclass_lifecycle_phases_p11-M0015,src/sclass/lifecycle/phases/p11.py,38,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,and -> or
+src_sclass_lifecycle_phases_p11-M0017,src/sclass/lifecycle/phases/p11.py,41,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0019,src/sclass/lifecycle/phases/p11.py,46,str_empty,KILLED,tests/block6/test_6d_real_path.py::test_6d_p5_to_p11_real_path_and_invalidation,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0021,src/sclass/lifecycle/phases/p11.py,45,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0002,src/sclass/lifecycle/phases/p11.py,24,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0004,src/sclass/lifecycle/phases/p11.py,27,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0006,src/sclass/lifecycle/phases/p11.py,29,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,if cond -> if False
+src_sclass_lifecycle_phases_p11-M0008,src/sclass/lifecycle/phases/p11.py,29,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,is -> is not
+src_sclass_lifecycle_phases_p11-M0010,src/sclass/lifecycle/phases/p11.py,32,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0012,src/sclass/lifecycle/phases/p11.py,36,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0014,src/sclass/lifecycle/phases/p11.py,38,branch_true_false,KILLED,tests/block6/test_6d_real_path.py::test_6d_p5_to_p11_real_path_and_invalidation,if cond -> if False
+src_sclass_lifecycle_phases_p11-M0016,src/sclass/lifecycle/phases/p11.py,38,cmp_flip,KILLED,tests/block6/test_6d_real_path.py::test_6d_p5_to_p11_real_path_and_invalidation,is not -> is
+src_sclass_lifecycle_phases_p11-M0018,src/sclass/lifecycle/phases/p11.py,45,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p11-M0020,src/sclass/lifecycle/phases/p11.py,47,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0001,src/sclass/lifecycle/phases/p5.py,15,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if True
+src_sclass_lifecycle_phases_p5-M0003,src/sclass/lifecycle/phases/p5.py,15,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,or -> and
+src_sclass_lifecycle_phases_p5-M0005,src/sclass/lifecycle/phases/p5.py,15,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,drop not
+src_sclass_lifecycle_phases_p5-M0007,src/sclass/lifecycle/phases/p5.py,16,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,remove early return
+src_sclass_lifecycle_phases_p5-M0009,src/sclass/lifecycle/phases/p5.py,17,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if False
+src_sclass_lifecycle_phases_p5-M0011,src/sclass/lifecycle/phases/p5.py,17,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0013,src/sclass/lifecycle/phases/p5.py,17,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,0 -> 1
+src_sclass_lifecycle_phases_p5-M0015,src/sclass/lifecycle/phases/p5.py,18,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,remove early return
+src_sclass_lifecycle_phases_p5-M0017,src/sclass/lifecycle/phases/p5.py,19,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if False
+src_sclass_lifecycle_phases_p5-M0019,src/sclass/lifecycle/phases/p5.py,19,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0021,src/sclass/lifecycle/phases/p5.py,19,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,False -> True
+src_sclass_lifecycle_phases_p5-M0023,src/sclass/lifecycle/phases/p5.py,20,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,remove early return
+src_sclass_lifecycle_phases_p5-M0025,src/sclass/lifecycle/phases/p5.py,21,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if False
+src_sclass_lifecycle_phases_p5-M0027,src/sclass/lifecycle/phases/p5.py,21,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0029,src/sclass/lifecycle/phases/p5.py,21,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,0 -> 1
+src_sclass_lifecycle_phases_p5-M0031,src/sclass/lifecycle/phases/p5.py,22,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,remove early return
+src_sclass_lifecycle_phases_p5-M0033,src/sclass/lifecycle/phases/p5.py,24,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if True
+src_sclass_lifecycle_phases_p5-M0035,src/sclass/lifecycle/phases/p5.py,24,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,drop not
+src_sclass_lifecycle_phases_p5-M0037,src/sclass/lifecycle/phases/p5.py,25,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,remove early return
+src_sclass_lifecycle_phases_p5-M0039,src/sclass/lifecycle/phases/p5.py,26,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,in -> not in
+src_sclass_lifecycle_phases_p5-M0041,src/sclass/lifecycle/phases/p5.py,59,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0043,src/sclass/lifecycle/phases/p5.py,61,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0045,src/sclass/lifecycle/phases/p5.py,64,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0047,src/sclass/lifecycle/phases/p5.py,66,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0049,src/sclass/lifecycle/phases/p5.py,68,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0051,src/sclass/lifecycle/phases/p5.py,70,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0053,src/sclass/lifecycle/phases/p5.py,73,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0055,src/sclass/lifecycle/phases/p5.py,75,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0057,src/sclass/lifecycle/phases/p5.py,78,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0059,src/sclass/lifecycle/phases/p5.py,80,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0061,src/sclass/lifecycle/phases/p5.py,82,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0063,src/sclass/lifecycle/phases/p5.py,84,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0065,src/sclass/lifecycle/phases/p5.py,86,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0067,src/sclass/lifecycle/phases/p5.py,88,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0069,src/sclass/lifecycle/phases/p5.py,91,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0071,src/sclass/lifecycle/phases/p5.py,93,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0073,src/sclass/lifecycle/phases/p5.py,98,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,in -> not in
+src_sclass_lifecycle_phases_p5-M0075,src/sclass/lifecycle/phases/p5.py,102,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0077,src/sclass/lifecycle/phases/p5.py,107,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0079,src/sclass/lifecycle/phases/p5.py,109,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0002,src/sclass/lifecycle/phases/p5.py,15,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,if cond -> if False
+src_sclass_lifecycle_phases_p5-M0004,src/sclass/lifecycle/phases/p5.py,15,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,is not -> is
+src_sclass_lifecycle_phases_p5-M0006,src/sclass/lifecycle/phases/p5.py,16,bool_return_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,return False -> True
+src_sclass_lifecycle_phases_p5-M0008,src/sclass/lifecycle/phases/p5.py,17,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if True
+src_sclass_lifecycle_phases_p5-M0010,src/sclass/lifecycle/phases/p5.py,17,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,!= -> ==
+src_sclass_lifecycle_phases_p5-M0012,src/sclass/lifecycle/phases/p5.py,17,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,0 -> 1
+src_sclass_lifecycle_phases_p5-M0014,src/sclass/lifecycle/phases/p5.py,18,bool_return_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,return False -> True
+src_sclass_lifecycle_phases_p5-M0016,src/sclass/lifecycle/phases/p5.py,19,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if True
+src_sclass_lifecycle_phases_p5-M0018,src/sclass/lifecycle/phases/p5.py,19,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,is not -> is
+src_sclass_lifecycle_phases_p5-M0020,src/sclass/lifecycle/phases/p5.py,19,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,False -> True
+src_sclass_lifecycle_phases_p5-M0022,src/sclass/lifecycle/phases/p5.py,20,bool_return_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,return False -> True
+src_sclass_lifecycle_phases_p5-M0024,src/sclass/lifecycle/phases/p5.py,21,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if True
+src_sclass_lifecycle_phases_p5-M0026,src/sclass/lifecycle/phases/p5.py,21,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,!= -> ==
+src_sclass_lifecycle_phases_p5-M0028,src/sclass/lifecycle/phases/p5.py,21,int_inc,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,0 -> 1
+src_sclass_lifecycle_phases_p5-M0030,src/sclass/lifecycle/phases/p5.py,22,bool_return_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,return False -> True
+src_sclass_lifecycle_phases_p5-M0032,src/sclass/lifecycle/phases/p5.py,23,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0034,src/sclass/lifecycle/phases/p5.py,24,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,if cond -> if False
+src_sclass_lifecycle_phases_p5-M0036,src/sclass/lifecycle/phases/p5.py,25,bool_return_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,return False -> True
+src_sclass_lifecycle_phases_p5-M0038,src/sclass/lifecycle/phases/p5.py,26,bool_return_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_junit_red_validator_and_determinism,return expr -> return not expr
+src_sclass_lifecycle_phases_p5-M0040,src/sclass/lifecycle/phases/p5.py,48,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,False -> True
+src_sclass_lifecycle_phases_p5-M0042,src/sclass/lifecycle/phases/p5.py,60,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0044,src/sclass/lifecycle/phases/p5.py,63,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0046,src/sclass/lifecycle/phases/p5.py,65,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0048,src/sclass/lifecycle/phases/p5.py,67,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0050,src/sclass/lifecycle/phases/p5.py,69,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0052,src/sclass/lifecycle/phases/p5.py,71,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0054,src/sclass/lifecycle/phases/p5.py,74,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0056,src/sclass/lifecycle/phases/p5.py,76,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0058,src/sclass/lifecycle/phases/p5.py,79,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0060,src/sclass/lifecycle/phases/p5.py,81,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0062,src/sclass/lifecycle/phases/p5.py,83,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0064,src/sclass/lifecycle/phases/p5.py,84,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0066,src/sclass/lifecycle/phases/p5.py,87,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0068,src/sclass/lifecycle/phases/p5.py,90,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0070,src/sclass/lifecycle/phases/p5.py,92,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0072,src/sclass/lifecycle/phases/p5.py,96,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,or -> and
+src_sclass_lifecycle_phases_p5-M0074,src/sclass/lifecycle/phases/p5.py,98,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0076,src/sclass/lifecycle/phases/p5.py,106,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p5-M0078,src/sclass/lifecycle/phases/p5.py,108,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0001,src/sclass/lifecycle/phases/p6.py,25,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,False -> True
+src_sclass_lifecycle_phases_p6-M0003,src/sclass/lifecycle/phases/p6.py,32,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0005,src/sclass/lifecycle/phases/p6.py,34,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0007,src/sclass/lifecycle/phases/p6.py,37,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0009,src/sclass/lifecycle/phases/p6.py,39,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0011,src/sclass/lifecycle/phases/p6.py,42,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0013,src/sclass/lifecycle/phases/p6.py,44,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0015,src/sclass/lifecycle/phases/p6.py,47,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0017,src/sclass/lifecycle/phases/p6.py,49,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0019,src/sclass/lifecycle/phases/p6.py,52,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0021,src/sclass/lifecycle/phases/p6.py,56,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,or -> and
+src_sclass_lifecycle_phases_p6-M0023,src/sclass/lifecycle/phases/p6.py,58,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0025,src/sclass/lifecycle/phases/p6.py,66,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0027,src/sclass/lifecycle/phases/p6.py,68,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0002,src/sclass/lifecycle/phases/p6.py,31,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0004,src/sclass/lifecycle/phases/p6.py,33,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0006,src/sclass/lifecycle/phases/p6.py,35,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0008,src/sclass/lifecycle/phases/p6.py,38,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0010,src/sclass/lifecycle/phases/p6.py,40,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0012,src/sclass/lifecycle/phases/p6.py,43,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0014,src/sclass/lifecycle/phases/p6.py,46,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0016,src/sclass/lifecycle/phases/p6.py,48,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0018,src/sclass/lifecycle/phases/p6.py,51,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0020,src/sclass/lifecycle/phases/p6.py,53,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0022,src/sclass/lifecycle/phases/p6.py,58,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,in -> not in
+src_sclass_lifecycle_phases_p6-M0024,src/sclass/lifecycle/phases/p6.py,62,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p6-M0026,src/sclass/lifecycle/phases/p6.py,67,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0001,src/sclass/lifecycle/phases/p7.py,10,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,False -> True
+src_sclass_lifecycle_phases_p7-M0003,src/sclass/lifecycle/phases/p7.py,11,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0005,src/sclass/lifecycle/phases/p7.py,28,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_final_mutant_kills,False -> True
+src_sclass_lifecycle_phases_p7-M0007,src/sclass/lifecycle/phases/p7.py,43,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0009,src/sclass/lifecycle/phases/p7.py,45,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0011,src/sclass/lifecycle/phases/p7.py,48,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0013,src/sclass/lifecycle/phases/p7.py,50,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0015,src/sclass/lifecycle/phases/p7.py,52,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0017,src/sclass/lifecycle/phases/p7.py,54,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0019,src/sclass/lifecycle/phases/p7.py,56,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0021,src/sclass/lifecycle/phases/p7.py,58,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0023,src/sclass/lifecycle/phases/p7.py,61,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0025,src/sclass/lifecycle/phases/p7.py,63,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0027,src/sclass/lifecycle/phases/p7.py,66,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0029,src/sclass/lifecycle/phases/p7.py,69,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0031,src/sclass/lifecycle/phases/p7.py,72,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0033,src/sclass/lifecycle/phases/p7.py,74,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0035,src/sclass/lifecycle/phases/p7.py,78,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,or -> and
+src_sclass_lifecycle_phases_p7-M0037,src/sclass/lifecycle/phases/p7.py,80,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0039,src/sclass/lifecycle/phases/p7.py,85,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if True
+src_sclass_lifecycle_phases_p7-M0041,src/sclass/lifecycle/phases/p7.py,85,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,or -> and
+src_sclass_lifecycle_phases_p7-M0043,src/sclass/lifecycle/phases/p7.py,85,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,is not -> is
+src_sclass_lifecycle_phases_p7-M0045,src/sclass/lifecycle/phases/p7.py,87,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,is -> is not
+src_sclass_lifecycle_phases_p7-M0047,src/sclass/lifecycle/phases/p7.py,89,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,== -> !=
+src_sclass_lifecycle_phases_p7-M0049,src/sclass/lifecycle/phases/p7.py,93,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,drop not
+src_sclass_lifecycle_phases_p7-M0051,src/sclass/lifecycle/phases/p7.py,93,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,in -> not in
+src_sclass_lifecycle_phases_p7-M0053,src/sclass/lifecycle/phases/p7.py,95,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,if cond -> if True
+src_sclass_lifecycle_phases_p7-M0055,src/sclass/lifecycle/phases/p7.py,95,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,and -> or
+src_sclass_lifecycle_phases_p7-M0057,src/sclass/lifecycle/phases/p7.py,95,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,drop not
+src_sclass_lifecycle_phases_p7-M0059,src/sclass/lifecycle/phases/p7.py,95,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,is -> is not
+src_sclass_lifecycle_phases_p7-M0061,src/sclass/lifecycle/phases/p7.py,102,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0063,src/sclass/lifecycle/phases/p7.py,104,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0002,src/sclass/lifecycle/phases/p7.py,11,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0004,src/sclass/lifecycle/phases/p7.py,11,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0006,src/sclass/lifecycle/phases/p7.py,37,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0008,src/sclass/lifecycle/phases/p7.py,44,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0010,src/sclass/lifecycle/phases/p7.py,46,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0012,src/sclass/lifecycle/phases/p7.py,49,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0014,src/sclass/lifecycle/phases/p7.py,51,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0016,src/sclass/lifecycle/phases/p7.py,53,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0018,src/sclass/lifecycle/phases/p7.py,54,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0020,src/sclass/lifecycle/phases/p7.py,57,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0022,src/sclass/lifecycle/phases/p7.py,60,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0024,src/sclass/lifecycle/phases/p7.py,62,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0026,src/sclass/lifecycle/phases/p7.py,65,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0028,src/sclass/lifecycle/phases/p7.py,67,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0030,src/sclass/lifecycle/phases/p7.py,70,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0032,src/sclass/lifecycle/phases/p7.py,73,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0034,src/sclass/lifecycle/phases/p7.py,75,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0036,src/sclass/lifecycle/phases/p7.py,80,in_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,in -> not in
+src_sclass_lifecycle_phases_p7-M0038,src/sclass/lifecycle/phases/p7.py,84,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,True -> False
+src_sclass_lifecycle_phases_p7-M0040,src/sclass/lifecycle/phases/p7.py,85,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,if cond -> if False
+src_sclass_lifecycle_phases_p7-M0042,src/sclass/lifecycle/phases/p7.py,85,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,is not -> is
+src_sclass_lifecycle_phases_p7-M0044,src/sclass/lifecycle/phases/p7.py,87,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,and -> or
+src_sclass_lifecycle_phases_p7-M0046,src/sclass/lifecycle/phases/p7.py,88,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,is -> is not
+src_sclass_lifecycle_phases_p7-M0048,src/sclass/lifecycle/phases/p7.py,90,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,!= -> ==
+src_sclass_lifecycle_phases_p7-M0050,src/sclass/lifecycle/phases/p7.py,93,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,and -> or
+src_sclass_lifecycle_phases_p7-M0052,src/sclass/lifecycle/phases/p7.py,93,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,drop not
+src_sclass_lifecycle_phases_p7-M0054,src/sclass/lifecycle/phases/p7.py,95,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,if cond -> if False
+src_sclass_lifecycle_phases_p7-M0056,src/sclass/lifecycle/phases/p7.py,95,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,or -> and
+src_sclass_lifecycle_phases_p7-M0058,src/sclass/lifecycle/phases/p7.py,95,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,drop not
+src_sclass_lifecycle_phases_p7-M0060,src/sclass/lifecycle/phases/p7.py,98,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0062,src/sclass/lifecycle/phases/p7.py,103,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,non-empty str -> ''
+src_sclass_lifecycle_phases_p7-M0064,src/sclass/lifecycle/phases/p7.py,105,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0001,src/sclass/lifecycle/phases/p8.py,12,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0003,src/sclass/lifecycle/phases/p8.py,15,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,== -> !=
+src_sclass_lifecycle_phases_p8-M0005,src/sclass/lifecycle/phases/p8.py,15,cmp_flip,KILLED,tests/block6/test_6d_real_path.py::test_6d_p5_to_p11_real_path_and_invalidation,is -> is not
+src_sclass_lifecycle_phases_p8-M0007,src/sclass/lifecycle/phases/p8.py,17,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,if cond -> if False
+src_sclass_lifecycle_phases_p8-M0009,src/sclass/lifecycle/phases/p8.py,18,early_return_remove,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,remove early return
+src_sclass_lifecycle_phases_p8-M0011,src/sclass/lifecycle/phases/p8.py,32,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0013,src/sclass/lifecycle/phases/p8.py,34,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0015,src/sclass/lifecycle/phases/p8.py,45,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0017,src/sclass/lifecycle/phases/p8.py,47,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0002,src/sclass/lifecycle/phases/p8.py,15,bool_op_swap,KILLED,tests/block6/test_6d_real_path.py::test_6d_p5_to_p11_real_path_and_invalidation,or -> and
+src_sclass_lifecycle_phases_p8-M0004,src/sclass/lifecycle/phases/p8.py,15,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,and -> or
+src_sclass_lifecycle_phases_p8-M0006,src/sclass/lifecycle/phases/p8.py,17,branch_true_false,KILLED,tests/block6/test_6d_real_path.py::test_6d_p5_to_p11_real_path_and_invalidation,if cond -> if True
+src_sclass_lifecycle_phases_p8-M0008,src/sclass/lifecycle/phases/p8.py,17,not_drop,KILLED,tests/block6/test_6d_real_path.py::test_6d_p5_to_p11_real_path_and_invalidation,drop not
+src_sclass_lifecycle_phases_p8-M0010,src/sclass/lifecycle/phases/p8.py,31,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0012,src/sclass/lifecycle/phases/p8.py,33,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0014,src/sclass/lifecycle/phases/p8.py,41,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p8-M0016,src/sclass/lifecycle/phases/p8.py,46,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0001,src/sclass/lifecycle/phases/p9.py,15,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,True -> False
+src_sclass_lifecycle_phases_p9-M0003,src/sclass/lifecycle/phases/p9.py,26,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0005,src/sclass/lifecycle/phases/p9.py,28,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0007,src/sclass/lifecycle/phases/p9.py,35,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,True -> False
+src_sclass_lifecycle_phases_p9-M0009,src/sclass/lifecycle/phases/p9.py,36,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,if cond -> if False
+src_sclass_lifecycle_phases_p9-M0011,src/sclass/lifecycle/phases/p9.py,36,not_drop,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,drop not
+src_sclass_lifecycle_phases_p9-M0013,src/sclass/lifecycle/phases/p9.py,39,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0015,src/sclass/lifecycle/phases/p9.py,44,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0017,src/sclass/lifecycle/phases/p9.py,44,bool_const_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,True -> False
+src_sclass_lifecycle_phases_p9-M0002,src/sclass/lifecycle/phases/p9.py,25,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0004,src/sclass/lifecycle/phases/p9.py,27,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0006,src/sclass/lifecycle/phases/p9.py,35,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,is -> is not
+src_sclass_lifecycle_phases_p9-M0008,src/sclass/lifecycle/phases/p9.py,36,branch_true_false,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,if cond -> if True
+src_sclass_lifecycle_phases_p9-M0010,src/sclass/lifecycle/phases/p9.py,36,bool_op_swap,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_all_22_musts_happy_with_rehearsal_grants,and -> or
+src_sclass_lifecycle_phases_p9-M0012,src/sclass/lifecycle/phases/p9.py,36,cmp_flip,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,is -> is not
+src_sclass_lifecycle_phases_p9-M0014,src/sclass/lifecycle/phases/p9.py,43,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_gaming_fixtures_and_r34_tokens,non-empty str -> ''
+src_sclass_lifecycle_phases_p9-M0016,src/sclass/lifecycle/phases/p9.py,45,str_empty,KILLED,tests/block6/test_6d_p5_p11_musts.py::test_6d_survivor_kills,non-empty str -> ''
