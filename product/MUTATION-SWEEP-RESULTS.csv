@@ -22176,3 +22176,260 @@ src_sclass_qualification_adapters_ruff_reference-M0013,src/sclass/qualification/
 src_sclass_qualification_adapters_ruff_reference-M0014,src/sclass/qualification/adapters/ruff_reference.py,17,str_empty,KILLED,tests/block6/test_6b_adapters_bwrap.py::test_all_nine_reference_oracles_match_and_fail_closed,non-empty str -> ''
 src_sclass_qualification_adapters_ruff_reference-M0015,src/sclass/qualification/adapters/ruff_reference.py,18,str_empty,KILLED,tests/block6/test_6b_adapters_bwrap.py::test_all_nine_reference_oracles_match_and_fail_closed,non-empty str -> ''
 src_sclass_qualification_adapters_ruff_reference-M0016,src/sclass/qualification/adapters/ruff_reference.py,18,str_empty,KILLED,tests/block6/test_6b_adapters_bwrap.py::test_all_nine_reference_oracles_match_and_fail_closed,non-empty str -> ''
+src_sclass_lifecycle_phases_base-M0001,src/sclass/lifecycle/phases/base.py,25,bool_return_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,return expr -> return not expr
+src_sclass_lifecycle_phases_base-M0003,src/sclass/lifecycle/phases/base.py,25,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is -> is not
+src_sclass_lifecycle_phases_base-M0005,src/sclass/lifecycle/phases/base.py,14,bool_const_flip,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,True -> False
+src_sclass_lifecycle_phases_base-M0007,src/sclass/lifecycle/phases/base.py,52,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_base-M0009,src/sclass/lifecycle/phases/base.py,53,early_return_remove,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,remove early return
+src_sclass_lifecycle_phases_base-M0011,src/sclass/lifecycle/phases/base.py,54,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_base-M0013,src/sclass/lifecycle/phases/base.py,55,early_return_remove,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,remove early return
+src_sclass_lifecycle_phases_base-M0015,src/sclass/lifecycle/phases/base.py,56,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_base-M0017,src/sclass/lifecycle/phases/base.py,57,early_return_remove,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,remove early return
+src_sclass_lifecycle_phases_base-M0019,src/sclass/lifecycle/phases/base.py,66,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if False
+src_sclass_lifecycle_phases_base-M0021,src/sclass/lifecycle/phases/base.py,67,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_base-M0023,src/sclass/lifecycle/phases/base.py,69,in_swap,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,not in -> in
+src_sclass_lifecycle_phases_base-M0025,src/sclass/lifecycle/phases/base.py,71,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_phases_base-M0027,src/sclass/lifecycle/phases/base.py,71,not_drop,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,drop not
+src_sclass_lifecycle_phases_base-M0029,src/sclass/lifecycle/phases/base.py,75,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_phases_base-M0031,src/sclass/lifecycle/phases/base.py,77,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,if cond -> if True
+src_sclass_lifecycle_phases_base-M0033,src/sclass/lifecycle/phases/base.py,79,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,if cond -> if True
+src_sclass_lifecycle_phases_base-M0002,src/sclass/lifecycle/phases/base.py,25,bool_op_swap,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,and -> or
+src_sclass_lifecycle_phases_base-M0004,src/sclass/lifecycle/phases/base.py,26,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is -> is not
+src_sclass_lifecycle_phases_base-M0006,src/sclass/lifecycle/phases/base.py,52,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_base-M0008,src/sclass/lifecycle/phases/base.py,52,not_drop,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,drop not
+src_sclass_lifecycle_phases_base-M0010,src/sclass/lifecycle/phases/base.py,54,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_base-M0012,src/sclass/lifecycle/phases/base.py,54,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is -> is not
+src_sclass_lifecycle_phases_base-M0014,src/sclass/lifecycle/phases/base.py,56,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_base-M0016,src/sclass/lifecycle/phases/base.py,56,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is not -> is
+src_sclass_lifecycle_phases_base-M0018,src/sclass/lifecycle/phases/base.py,66,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_phases_base-M0020,src/sclass/lifecycle/phases/base.py,66,cmp_flip,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,is not -> is
+src_sclass_lifecycle_phases_base-M0022,src/sclass/lifecycle/phases/base.py,69,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_base-M0024,src/sclass/lifecycle/phases/base.py,69,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_base-M0026,src/sclass/lifecycle/phases/base.py,71,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if False
+src_sclass_lifecycle_phases_base-M0028,src/sclass/lifecycle/phases/base.py,73,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_base-M0030,src/sclass/lifecycle/phases/base.py,75,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if False
+src_sclass_lifecycle_phases_base-M0032,src/sclass/lifecycle/phases/base.py,77,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if False
+src_sclass_lifecycle_phases_base-M0034,src/sclass/lifecycle/phases/base.py,79,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if False
+src_sclass_lifecycle_phases_p0-M0001,src/sclass/lifecycle/phases/p0.py,20,bool_const_flip,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,False -> True
+src_sclass_lifecycle_phases_p0-M0003,src/sclass/lifecycle/phases/p0.py,26,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0005,src/sclass/lifecycle/phases/p0.py,28,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0007,src/sclass/lifecycle/phases/p0.py,30,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0009,src/sclass/lifecycle/phases/p0.py,33,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_phases_p0-M0011,src/sclass/lifecycle/phases/p0.py,37,bool_op_swap,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,and -> or
+src_sclass_lifecycle_phases_p0-M0013,src/sclass/lifecycle/phases/p0.py,37,not_drop,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,drop not
+src_sclass_lifecycle_phases_p0-M0015,src/sclass/lifecycle/phases/p0.py,42,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0002,src/sclass/lifecycle/phases/p0.py,25,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0004,src/sclass/lifecycle/phases/p0.py,27,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0006,src/sclass/lifecycle/phases/p0.py,29,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0008,src/sclass/lifecycle/phases/p0.py,33,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_phases_p0-M0010,src/sclass/lifecycle/phases/p0.py,33,cmp_flip,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,is not -> is
+src_sclass_lifecycle_phases_p0-M0012,src/sclass/lifecycle/phases/p0.py,37,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0014,src/sclass/lifecycle/phases/p0.py,41,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p0-M0016,src/sclass/lifecycle/phases/p0.py,44,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0001,src/sclass/lifecycle/phases/p1.py,26,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0003,src/sclass/lifecycle/phases/p1.py,30,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0005,src/sclass/lifecycle/phases/p1.py,32,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0007,src/sclass/lifecycle/phases/p1.py,31,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0009,src/sclass/lifecycle/phases/p1.py,39,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0011,src/sclass/lifecycle/phases/p1.py,43,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0013,src/sclass/lifecycle/phases/p1.py,45,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0015,src/sclass/lifecycle/phases/p1.py,52,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0017,src/sclass/lifecycle/phases/p1.py,54,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0019,src/sclass/lifecycle/phases/p1.py,56,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_p1-M0021,src/sclass/lifecycle/phases/p1.py,58,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0023,src/sclass/lifecycle/phases/p1.py,60,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0002,src/sclass/lifecycle/phases/p1.py,28,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0004,src/sclass/lifecycle/phases/p1.py,31,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0006,src/sclass/lifecycle/phases/p1.py,33,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0008,src/sclass/lifecycle/phases/p1.py,32,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0010,src/sclass/lifecycle/phases/p1.py,41,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0012,src/sclass/lifecycle/phases/p1.py,44,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0014,src/sclass/lifecycle/phases/p1.py,45,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0016,src/sclass/lifecycle/phases/p1.py,53,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p1-M0018,src/sclass/lifecycle/phases/p1.py,56,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_p1-M0020,src/sclass/lifecycle/phases/p1.py,56,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is not -> is
+src_sclass_lifecycle_phases_p1-M0022,src/sclass/lifecycle/phases/p1.py,58,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p2-M0001,src/sclass/lifecycle/phases/p2.py,14,int_inc,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,3 -> 4
+src_sclass_lifecycle_phases_p2-M0003,src/sclass/lifecycle/phases/p2.py,19,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_p2-M0005,src/sclass/lifecycle/phases/p2.py,19,bool_op_swap,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,or -> and
+src_sclass_lifecycle_phases_p2-M0007,src/sclass/lifecycle/phases/p2.py,19,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,< -> >=
+src_sclass_lifecycle_phases_p2-M0009,src/sclass/lifecycle/phases/p2.py,21,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_p2-M0011,src/sclass/lifecycle/phases/p2.py,21,bool_op_swap,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,or -> and
+src_sclass_lifecycle_phases_p2-M0013,src/sclass/lifecycle/phases/p2.py,21,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,< -> >=
+src_sclass_lifecycle_phases_p2-M0015,src/sclass/lifecycle/phases/p2.py,24,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p2-M0017,src/sclass/lifecycle/phases/p2.py,27,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_p2-M0019,src/sclass/lifecycle/phases/p2.py,27,bool_op_swap,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,and -> or
+src_sclass_lifecycle_phases_p2-M0021,src/sclass/lifecycle/phases/p2.py,27,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,> -> <=
+src_sclass_lifecycle_phases_p2-M0023,src/sclass/lifecycle/phases/p2.py,29,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_phases_p2-M0025,src/sclass/lifecycle/phases/p2.py,29,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,> -> <=
+src_sclass_lifecycle_phases_p2-M0027,src/sclass/lifecycle/phases/p2.py,36,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p2-M0029,src/sclass/lifecycle/phases/p2.py,38,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p2-M0002,src/sclass/lifecycle/phases/p2.py,15,int_inc,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,0 -> 1
+src_sclass_lifecycle_phases_p2-M0004,src/sclass/lifecycle/phases/p2.py,19,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_p2-M0006,src/sclass/lifecycle/phases/p2.py,19,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is not -> is
+src_sclass_lifecycle_phases_p2-M0008,src/sclass/lifecycle/phases/p2.py,19,int_inc,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,0 -> 1
+src_sclass_lifecycle_phases_p2-M0010,src/sclass/lifecycle/phases/p2.py,21,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_p2-M0012,src/sclass/lifecycle/phases/p2.py,21,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is not -> is
+src_sclass_lifecycle_phases_p2-M0014,src/sclass/lifecycle/phases/p2.py,21,int_inc,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,0 -> 1
+src_sclass_lifecycle_phases_p2-M0016,src/sclass/lifecycle/phases/p2.py,24,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p2-M0018,src/sclass/lifecycle/phases/p2.py,27,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_p2-M0020,src/sclass/lifecycle/phases/p2.py,27,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is -> is not
+src_sclass_lifecycle_phases_p2-M0022,src/sclass/lifecycle/phases/p2.py,27,int_inc,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,0 -> 1
+src_sclass_lifecycle_phases_p2-M0024,src/sclass/lifecycle/phases/p2.py,29,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if False
+src_sclass_lifecycle_phases_p2-M0026,src/sclass/lifecycle/phases/p2.py,32,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p2-M0028,src/sclass/lifecycle/phases/p2.py,37,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0001,src/sclass/lifecycle/phases/p3.py,26,bool_const_flip,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,False -> True
+src_sclass_lifecycle_phases_p3-M0003,src/sclass/lifecycle/phases/p3.py,33,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0005,src/sclass/lifecycle/phases/p3.py,34,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0007,src/sclass/lifecycle/phases/p3.py,35,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0009,src/sclass/lifecycle/phases/p3.py,36,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0011,src/sclass/lifecycle/phases/p3.py,37,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0013,src/sclass/lifecycle/phases/p3.py,38,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0015,src/sclass/lifecycle/phases/p3.py,39,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0017,src/sclass/lifecycle/phases/p3.py,40,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0019,src/sclass/lifecycle/phases/p3.py,42,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0021,src/sclass/lifecycle/phases/p3.py,43,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0023,src/sclass/lifecycle/phases/p3.py,45,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0025,src/sclass/lifecycle/phases/p3.py,46,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0027,src/sclass/lifecycle/phases/p3.py,50,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0029,src/sclass/lifecycle/phases/p3.py,54,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0031,src/sclass/lifecycle/phases/p3.py,55,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0033,src/sclass/lifecycle/phases/p3.py,61,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0002,src/sclass/lifecycle/phases/p3.py,33,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0004,src/sclass/lifecycle/phases/p3.py,34,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0006,src/sclass/lifecycle/phases/p3.py,35,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0008,src/sclass/lifecycle/phases/p3.py,36,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0010,src/sclass/lifecycle/phases/p3.py,36,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0012,src/sclass/lifecycle/phases/p3.py,37,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0014,src/sclass/lifecycle/phases/p3.py,38,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0016,src/sclass/lifecycle/phases/p3.py,39,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0018,src/sclass/lifecycle/phases/p3.py,40,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0020,src/sclass/lifecycle/phases/p3.py,43,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0022,src/sclass/lifecycle/phases/p3.py,45,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0024,src/sclass/lifecycle/phases/p3.py,46,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0026,src/sclass/lifecycle/phases/p3.py,48,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0028,src/sclass/lifecycle/phases/p3.py,51,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0030,src/sclass/lifecycle/phases/p3.py,54,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0032,src/sclass/lifecycle/phases/p3.py,55,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p3-M0034,src/sclass/lifecycle/phases/p3.py,64,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0001,src/sclass/lifecycle/phases/p4.py,21,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0003,src/sclass/lifecycle/phases/p4.py,21,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0005,src/sclass/lifecycle/phases/p4.py,22,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0007,src/sclass/lifecycle/phases/p4.py,23,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0009,src/sclass/lifecycle/phases/p4.py,29,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0011,src/sclass/lifecycle/phases/p4.py,32,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0002,src/sclass/lifecycle/phases/p4.py,21,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0004,src/sclass/lifecycle/phases/p4.py,21,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0006,src/sclass/lifecycle/phases/p4.py,22,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0008,src/sclass/lifecycle/phases/p4.py,23,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_phases_p4-M0010,src/sclass/lifecycle/phases/p4.py,32,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0001,src/sclass/lifecycle/schemas_b6.py,8,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0003,src/sclass/lifecycle/schemas_b6.py,8,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0005,src/sclass/lifecycle/schemas_b6.py,8,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0007,src/sclass/lifecycle/schemas_b6.py,9,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0009,src/sclass/lifecycle/schemas_b6.py,10,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0011,src/sclass/lifecycle/schemas_b6.py,10,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0013,src/sclass/lifecycle/schemas_b6.py,19,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_schemas_b6-M0015,src/sclass/lifecycle/schemas_b6.py,19,bool_op_swap,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,or -> and
+src_sclass_lifecycle_schemas_b6-M0017,src/sclass/lifecycle/schemas_b6.py,19,not_drop,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,drop not
+src_sclass_lifecycle_schemas_b6-M0019,src/sclass/lifecycle/schemas_b6.py,26,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_schemas_b6-M0021,src/sclass/lifecycle/schemas_b6.py,26,in_swap,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,not in -> in
+src_sclass_lifecycle_schemas_b6-M0023,src/sclass/lifecycle/schemas_b6.py,33,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_schemas_b6-M0025,src/sclass/lifecycle/schemas_b6.py,33,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is not -> is
+src_sclass_lifecycle_schemas_b6-M0027,src/sclass/lifecycle/schemas_b6.py,35,bool_return_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,return expr -> return not expr
+src_sclass_lifecycle_schemas_b6-M0029,src/sclass/lifecycle/schemas_b6.py,40,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_schemas_b6-M0031,src/sclass/lifecycle/schemas_b6.py,41,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0033,src/sclass/lifecycle/schemas_b6.py,47,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_schemas_b6-M0035,src/sclass/lifecycle/schemas_b6.py,50,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0037,src/sclass/lifecycle/schemas_b6.py,52,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0039,src/sclass/lifecycle/schemas_b6.py,54,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0041,src/sclass/lifecycle/schemas_b6.py,50,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0043,src/sclass/lifecycle/schemas_b6.py,52,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0045,src/sclass/lifecycle/schemas_b6.py,54,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0047,src/sclass/lifecycle/schemas_b6.py,61,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_schemas_b6-M0049,src/sclass/lifecycle/schemas_b6.py,61,not_drop,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,drop not
+src_sclass_lifecycle_schemas_b6-M0051,src/sclass/lifecycle/schemas_b6.py,64,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_schemas_b6-M0053,src/sclass/lifecycle/schemas_b6.py,64,bool_op_swap,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,or -> and
+src_sclass_lifecycle_schemas_b6-M0055,src/sclass/lifecycle/schemas_b6.py,64,not_drop,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,drop not
+src_sclass_lifecycle_schemas_b6-M0057,src/sclass/lifecycle/schemas_b6.py,64,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,> -> <=
+src_sclass_lifecycle_schemas_b6-M0059,src/sclass/lifecycle/schemas_b6.py,68,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0061,src/sclass/lifecycle/schemas_b6.py,70,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0063,src/sclass/lifecycle/schemas_b6.py,69,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0002,src/sclass/lifecycle/schemas_b6.py,8,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0004,src/sclass/lifecycle/schemas_b6.py,8,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0006,src/sclass/lifecycle/schemas_b6.py,9,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0008,src/sclass/lifecycle/schemas_b6.py,9,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0010,src/sclass/lifecycle/schemas_b6.py,10,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0012,src/sclass/lifecycle/schemas_b6.py,10,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0014,src/sclass/lifecycle/schemas_b6.py,19,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_schemas_b6-M0016,src/sclass/lifecycle/schemas_b6.py,19,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is not -> is
+src_sclass_lifecycle_schemas_b6-M0018,src/sclass/lifecycle/schemas_b6.py,20,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0020,src/sclass/lifecycle/schemas_b6.py,26,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_schemas_b6-M0022,src/sclass/lifecycle/schemas_b6.py,27,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0024,src/sclass/lifecycle/schemas_b6.py,33,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_schemas_b6-M0026,src/sclass/lifecycle/schemas_b6.py,34,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0028,src/sclass/lifecycle/schemas_b6.py,40,branch_true_false,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,if cond -> if True
+src_sclass_lifecycle_schemas_b6-M0030,src/sclass/lifecycle/schemas_b6.py,40,not_drop,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,drop not
+src_sclass_lifecycle_schemas_b6-M0032,src/sclass/lifecycle/schemas_b6.py,47,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_schemas_b6-M0034,src/sclass/lifecycle/schemas_b6.py,47,not_drop,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,drop not
+src_sclass_lifecycle_schemas_b6-M0036,src/sclass/lifecycle/schemas_b6.py,51,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0038,src/sclass/lifecycle/schemas_b6.py,53,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0040,src/sclass/lifecycle/schemas_b6.py,55,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0042,src/sclass/lifecycle/schemas_b6.py,51,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0044,src/sclass/lifecycle/schemas_b6.py,53,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0046,src/sclass/lifecycle/schemas_b6.py,55,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0048,src/sclass/lifecycle/schemas_b6.py,61,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_schemas_b6-M0050,src/sclass/lifecycle/schemas_b6.py,63,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0052,src/sclass/lifecycle/schemas_b6.py,64,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_schemas_and_p0_gate,if cond -> if False
+src_sclass_lifecycle_schemas_b6-M0054,src/sclass/lifecycle/schemas_b6.py,64,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,is -> is not
+src_sclass_lifecycle_schemas_b6-M0056,src/sclass/lifecycle/schemas_b6.py,64,cmp_flip,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,< -> >=
+src_sclass_lifecycle_schemas_b6-M0058,src/sclass/lifecycle/schemas_b6.py,67,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0060,src/sclass/lifecycle/schemas_b6.py,69,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0062,src/sclass/lifecycle/schemas_b6.py,67,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_schemas_b6-M0064,src/sclass/lifecycle/schemas_b6.py,70,str_empty,KILLED,tests/block6/test_6c_p0_p4_musts.py::test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0001,src/sclass/lifecycle/steppacks_b6.py,11,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0003,src/sclass/lifecycle/steppacks_b6.py,13,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0005,src/sclass/lifecycle/steppacks_b6.py,15,str_empty,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0007,src/sclass/lifecycle/steppacks_b6.py,17,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0009,src/sclass/lifecycle/steppacks_b6.py,19,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0011,src/sclass/lifecycle/steppacks_b6.py,21,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0013,src/sclass/lifecycle/steppacks_b6.py,11,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0015,src/sclass/lifecycle/steppacks_b6.py,13,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0017,src/sclass/lifecycle/steppacks_b6.py,15,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0019,src/sclass/lifecycle/steppacks_b6.py,17,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0021,src/sclass/lifecycle/steppacks_b6.py,19,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0023,src/sclass/lifecycle/steppacks_b6.py,21,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0025,src/sclass/lifecycle/steppacks_b6.py,32,int_inc,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,8192 -> 8193
+src_sclass_lifecycle_steppacks_b6-M0027,src/sclass/lifecycle/steppacks_b6.py,40,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,if cond -> if False
+src_sclass_lifecycle_steppacks_b6-M0029,src/sclass/lifecycle/steppacks_b6.py,40,cmp_flip,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,is not -> is
+src_sclass_lifecycle_steppacks_b6-M0031,src/sclass/lifecycle/steppacks_b6.py,41,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0033,src/sclass/lifecycle/steppacks_b6.py,42,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,if cond -> if False
+src_sclass_lifecycle_steppacks_b6-M0035,src/sclass/lifecycle/steppacks_b6.py,42,cmp_flip,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,is not -> is
+src_sclass_lifecycle_steppacks_b6-M0037,src/sclass/lifecycle/steppacks_b6.py,42,int_inc,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,0 -> 1
+src_sclass_lifecycle_steppacks_b6-M0039,src/sclass/lifecycle/steppacks_b6.py,45,branch_true_false,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,if cond -> if False
+src_sclass_lifecycle_steppacks_b6-M0041,src/sclass/lifecycle/steppacks_b6.py,45,cmp_flip,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,is not -> is
+src_sclass_lifecycle_steppacks_b6-M0043,src/sclass/lifecycle/steppacks_b6.py,46,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0045,src/sclass/lifecycle/steppacks_b6.py,48,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0002,src/sclass/lifecycle/steppacks_b6.py,12,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0004,src/sclass/lifecycle/steppacks_b6.py,14,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0006,src/sclass/lifecycle/steppacks_b6.py,16,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0008,src/sclass/lifecycle/steppacks_b6.py,18,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0010,src/sclass/lifecycle/steppacks_b6.py,20,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0012,src/sclass/lifecycle/steppacks_b6.py,22,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0014,src/sclass/lifecycle/steppacks_b6.py,12,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0016,src/sclass/lifecycle/steppacks_b6.py,14,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0018,src/sclass/lifecycle/steppacks_b6.py,16,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0020,src/sclass/lifecycle/steppacks_b6.py,18,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0022,src/sclass/lifecycle/steppacks_b6.py,20,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0024,src/sclass/lifecycle/steppacks_b6.py,22,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0026,src/sclass/lifecycle/steppacks_b6.py,40,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_steppacks_b6-M0028,src/sclass/lifecycle/steppacks_b6.py,40,bool_op_swap,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,or -> and
+src_sclass_lifecycle_steppacks_b6-M0030,src/sclass/lifecycle/steppacks_b6.py,40,in_swap,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,not in -> in
+src_sclass_lifecycle_steppacks_b6-M0032,src/sclass/lifecycle/steppacks_b6.py,42,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_steppacks_b6-M0034,src/sclass/lifecycle/steppacks_b6.py,42,bool_op_swap,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,or -> and
+src_sclass_lifecycle_steppacks_b6-M0036,src/sclass/lifecycle/steppacks_b6.py,42,cmp_flip,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,<= -> >
+src_sclass_lifecycle_steppacks_b6-M0038,src/sclass/lifecycle/steppacks_b6.py,45,branch_true_false,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,if cond -> if True
+src_sclass_lifecycle_steppacks_b6-M0040,src/sclass/lifecycle/steppacks_b6.py,45,bool_op_swap,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_steppack_determinism_and_budget_overflow,or -> and
+src_sclass_lifecycle_steppacks_b6-M0042,src/sclass/lifecycle/steppacks_b6.py,45,not_drop,KILLED,tests/block6/test_6c_real_path.py::test_6c_real_path_p0_to_p4_export_and_replay,drop not
+src_sclass_lifecycle_steppacks_b6-M0044,src/sclass/lifecycle/steppacks_b6.py,48,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_steppacks_b6-M0046,src/sclass/lifecycle/steppacks_b6.py,48,str_empty,KILLED,tests/block6/test_6c_steppack_determinism.py::test_6c_survivor_kills,non-empty str -> ''

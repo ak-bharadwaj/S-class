@@ -255,7 +255,7 @@ def test_o2_principal_directory_and_authority_ids_public_api(tmp_path: pathlib.P
     7. validate_waiver with require_signature=False and explicitly empty principal_directory fails closed.
     """
     argv = [sys.executable, "-c", "print('o2')"]
-    env = _public_bootstrap(tmp_path, "o2_pub.sqlite", argv, request_id="req-o2")
+    env = _public_bootstrap(tmp_path, "o2_pub.sqlite", argv, request_id="req-o2", waiver_max_ttl_ms=600_000)
     cp, store, ws, now_ns, ttl_ns = env["cp"], env["store"], env["ws"], env["now_ns"], env["ttl_ns"]
     human_priv = env["human_priv"]
 
@@ -389,7 +389,7 @@ def test_o2_principal_directory_and_authority_ids_public_api(tmp_path: pathlib.P
             wu = S.AcceptedRiskWaiver(
                 wid, obl_id, (S.EvidenceKind.PERFORMANCE,), H.req_effect(), policy_version, "GENESIS", ws,
                 approver, aset_id, "signed waiver rationale",
-                R.UtcInstant(ts_w - 50_000_000), R.UtcInstant(ts_w + 900_000_000),
+                R.UtcInstant(ts_w - 50_000_000), R.UtcInstant(ts_w + 590_000_000_000),
                 R.SignatureBlock("ed25519", key_id, "root", "c1", b""),
             )
             wsig = priv.sign(S.signature_preimage("sclass/waiver-signed-payload/v1", S._object_without_signature(wu)))
