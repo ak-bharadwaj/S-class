@@ -57,6 +57,28 @@ def changed(base: str) -> list[str]:
     return [x for x in sh("git", "diff", "--name-only", f"{base}...HEAD").splitlines() if x]
 
 
+def _e_run_7_runtime_authorized() -> tuple[bool, str]:
+    """Allow 20-RUNTIME/sclass_runtime_v6_0_1.py iff its LF sha256 matches tools/b6_frozen_hashes.txt
+    AND docs/KERNEL-CHANGES.md contains an E-RUN-7 entry."""
+    rt_rel = "20-RUNTIME/sclass_runtime_v6_0_1.py"
+    rt_path = ROOT / rt_rel
+    kc_path = ROOT / "docs/KERNEL-CHANGES.md"
+    if not rt_path.is_file():
+        return False, "runtime file missing"
+    expected_map = {}
+    for line in FROZEN_LIST.read_text(encoding="utf-8").splitlines():
+        h, f = line.split("  ", 1)
+        expected_map[f] = h
+    expected_sha = expected_map.get(rt_rel)
+    actual_sha = lf_sha(rt_path)
+    if not expected_sha or actual_sha != expected_sha:
+        return False, f"runtime LF sha256 mismatch: actual={actual_sha} expected={expected_sha}"
+    kc_text = kc_path.read_text(encoding="utf-8") if kc_path.is_file() else ""
+    if "E-RUN-7" not in kc_text:
+        return False, "docs/KERNEL-CHANGES.md missing E-RUN-7 entry"
+    return True, f"E-RUN-7 authorized ({actual_sha[:12]})"
+
+
 def v2_protected(base: str) -> None:
     ch = changed(base)
     prot = [c for c in ch if c.startswith(PROTECTED_PREFIXES)]
@@ -64,8 +86,17 @@ def v2_protected(base: str) -> None:
     for p in prot:
         print(f"V2_PROTECTED_TOUCHED {p}")
     frozen = [p for p in prot if p.startswith(("00-SPEC/", "10-CONFORMANCE/", "20-RUNTIME/"))]
-    if frozen:
-        fails.append("V2:frozen files touched (Block 6 has NO frozen erratum)")
+    unauthorized: list[str] = []
+    for p in frozen:
+        if p == "20-RUNTIME/sclass_runtime_v6_0_1.py":
+            ok, reason = _e_run_7_runtime_authorized()
+            print(f"V2_ERUN7_CHECK {p} ok={ok} reason={reason}")
+            if not ok:
+                unauthorized.append(f"{p} ({reason})")
+        else:
+            unauthorized.append(p)
+    if unauthorized:
+        fails.append(f"V2:unauthorized frozen files touched: {unauthorized}")
 
 
 def v3_closure() -> None:
