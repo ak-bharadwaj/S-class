@@ -14,3 +14,6 @@ Verified directly against repo files on the Block 6 stack (`f12037de` -> `b6e-t0
 
 ## S-Bench N1 Status (WI-290)
 - `N1: NOT RUN, BLOCKED_ON_OWNER (model access)` (requires flash + flagship baseline models not available to builder).
+
+## Open Debts Recorded in Block 6
+- **DEBT-17** (`OPEN`, target: Block 7 / PR 7a, scope: `src/sclass/lifecycle/phases/p5.py..p11.py`, `tests/block6/test_6d_p5_p11_musts.py`): phase packs P5–P11 accept caller-asserted non-kernel claims (`rerun_results`, `evidence_identity_bound` and similar) and read state by duck-typed `getattr`, including the private `state.obligations._obligations`. Evaluator unit tests use `SimpleNamespace` fakes and are labelled as such. It will be closed in Block 7 (first PR, 7a) by consuming real evidence objects with exact type checks.
