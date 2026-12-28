@@ -29,3 +29,7 @@ python tools/b6_no_fabrication_scan.py \
 - `t0_owner_run.py` exits `0` (`OWNER_INPUTS_VALIDATED`), refusing with exit `2` (`BLOCKED_ON_HUMAN`) if any owner input is missing.
 - `sclass t0 run` prints `T0 mode=AUTHORITATIVE mcp_ok=True replays_equal=True bundle=sha256:...`.
 - `b6_no_fabrication_scan.py` prints `NO_FABRICATION_SCAN: PASS unresolved=0`.
+
+## VS Code MCP Config (CL Ruling D)
+- Tracked template: `docs/block6/vscode-mcp.example.json`
+- `.vscode/` is ignored by `.gitignore:55:.vscode/`; copy the template to `.vscode/mcp.json` locally instead of force-adding it.

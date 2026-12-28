@@ -37,13 +37,16 @@ class T0RunResult:
     replays_equal: bool
 
 
+def _is_mcp_batch_ok(responses: Sequence[Any]) -> bool:
+    return len(responses) == 4 and all(isinstance(r, Mapping) and "id" in r for r in responses)
+
+
 def _mcp_rpc(
     proc: subprocess.Popen[str],
     req_id: int,
     method: str,
     params: Mapping[str, Any],
 ) -> Mapping[str, Any]:
-    assert proc.stdin is not None and proc.stdout is not None
     payload = {"jsonrpc": "2.0", "id": req_id, "method": method, "params": dict(params)}
     proc.stdin.write(json.dumps(payload) + "\n")
     proc.stdin.flush()
@@ -75,7 +78,6 @@ def drive_stdio_mcp_script(
         "--expose-v1-tools",
     ]
     env = dict(os.environ)
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
     proc = subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE,
@@ -105,13 +107,8 @@ def drive_stdio_mcp_script(
         called.append("status")
         responses.append(_mcp_rpc(proc, 4, "status", {"session_id": session_id, "workspace_id": workspace_id}))
     finally:
-        if proc.stdin is not None:
-            proc.stdin.close()
-        try:
-            proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait(timeout=5)
+        proc.stdin.close()
+        proc.wait()
     return tuple(called), tuple(responses)
 
 
@@ -150,7 +147,7 @@ def run_t0_vertical_slice(
     )
     mcp_transcript = json.dumps({"called": called, "responses": responses}, sort_keys=True).encode("utf-8")
     raw_digests["mcp_transcript"] = raw_store.store_bytes(mcp_transcript)
-    mcp_ok = len(responses) == 4 and all(isinstance(r, Mapping) and "id" in r for r in responses)
+    mcp_ok = _is_mcp_batch_ok(responses)
 
     bundle = export_audit_bundle(
         list(gate_records),

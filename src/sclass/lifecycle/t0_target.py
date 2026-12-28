@@ -21,8 +21,6 @@ def normalize_repo_relpath(raw: str) -> str:
     if len(raw) >= 2 and raw[1] == ":" and raw[0].isalpha():
         raise ValueError("drive-prefixed path rejected")
     parts = [seg for seg in raw.split("/") if seg != ""]
-    if not parts:
-        raise ValueError("path resolves to empty")
     for seg in parts:
         if seg in (".", ".."):
             raise ValueError(f"traversal segment rejected: {seg}")
