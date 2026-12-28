@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+import jsonschema
+
 from sclass.lifecycle.collectors.digests import is_canonical_digest
 
 WORK_TYPES = frozenset({"BUGFIX", "FEATURE", "REFACTOR", "MAINTENANCE", "SECURITY"})
@@ -69,3 +71,28 @@ def validate_discovery_bundle(bundle: object) -> dict[str, Any]:
         "high_impact_unknowns_resolved": _req_bool(bundle, "high_impact_unknowns_resolved"),
         "policy_floor_respected": _req_bool(bundle, "policy_floor_respected"),
     }
+
+
+F6_MODE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["mode"],
+    "properties": {
+        "mode": {"type": "string", "enum": ["planned", "realized"]},
+    },
+    "additionalProperties": True,
+}
+_F6_MODE_VALIDATOR = jsonschema.Draft202012Validator(F6_MODE_SCHEMA)
+
+
+def validate_f6_mode(record: object) -> str:
+    """Validate F6 traceability ``mode`` strictly against JSON Schema (planned|realized)."""
+    if not isinstance(record, Mapping):
+        raise SchemaValidationError("F6 record must be a mapping")
+    plain = dict(record)
+    raw_mode = plain.get("mode")
+    if raw_mode is not None and type(raw_mode) is not str:
+        raise SchemaValidationError("mode must be an exact str")
+    errors = sorted(_F6_MODE_VALIDATOR.iter_errors(plain), key=lambda e: list(e.path))
+    if errors:
+        raise SchemaValidationError(f"invalid F6 mode schema: {errors[0].message}")
+    return str(raw_mode)

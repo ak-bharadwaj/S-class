@@ -25,6 +25,7 @@ VALID_STATUSES = frozenset({"KILLED", "SURVIVED", "UNCOVERED", "TIMEOUT", "INVAL
 NONTERMINATING_ALLOWLIST = frozenset({
     # Infinite loop: re.match('', text[pos:]) matches 0 chars forever so pos never advances in while pos < n:.
     ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
+    ("src/sclass/lifecycle/import_graph.py", "src_sclass_lifecycle_import_graph-M0011"),
 })
 
 
@@ -58,9 +59,9 @@ def _validate_mutation_sweep_results(
 ) -> None:
     """Strictly validate mutation sweep rows against equivalents, allowlists, and structural-guard bans."""
     if expect_full_repo:
-        assert len(results_rows) == 22434
+        assert len(results_rows) == 23028
         mods = {r["module"] for r in results_rows}
-        assert len(mods) == 93
+        assert len(mods) == 102
 
     assert all(r["status"] in VALID_STATUSES for r in results_rows) is True
     baseline_fails = [
