@@ -53,3 +53,17 @@ def test_lockfiles_pinned_and_records_unverified_reviewer() -> None:
         assert ok is True, f"{eng}: {detail}"
         assert rec["reviewer_reference"] == "UNVERIFIED"
         assert rec["_header"]["qualification_status"] if "qualification_status" in rec["_header"] else rec["qualification_status"]
+
+
+def test_non_pypi_checksum_manifests_verified() -> None:
+    manifest = json.loads((FACTS_DIR / "manifest.json").read_text(encoding="utf-8"))
+    by_eng = {r["engine"]: r for r in manifest["engines"]}
+    for eng in ("ripgrep", "gitleaks"):
+        row = by_eng[eng]
+        assert row["kind"] != "pypi"
+        lock_path = LOCKS_DIR / f"{eng}.txt"
+        sha_path = LOCKS_DIR / f"{eng}.txt.sha256"
+        assert lock_path.is_file() and sha_path.is_file()
+        lock_txt = lock_path.read_text(encoding="utf-8")
+        assert "sha256:" in lock_txt and "linux" in lock_txt
+        assert sha_path.read_text(encoding="utf-8").split()[0] == hashlib.sha256(lock_path.read_bytes()).hexdigest()

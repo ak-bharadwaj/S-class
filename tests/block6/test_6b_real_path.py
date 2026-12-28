@@ -65,3 +65,23 @@ def test_6b_real_path_pytest_in_bwrap_and_rehearsal_rejected(tmp_path: pathlib.P
     with pytest.raises(RehearsalRegistryError):
         verify_production_export({"authority_mode": "PRODUCTION", "gate_records": [{"authority_mode": "REHEARSAL"}]})
     assert verify_production_export({"authority_mode": "PRODUCTION", "gate_records": []}) is True
+
+
+def test_rehearsal_export_rejected_by_production_verifier(tmp_path: pathlib.Path) -> None:
+    reg = create_rehearsal_registry(tmp_path, ["pytest"])
+    assert reg["authority_mode"] == "REHEARSAL"
+    reh = tag_rehearsal_export({"authority_mode": "REHEARSAL", "gate_records": []})
+    with pytest.raises(RehearsalRegistryError):
+        verify_production_export(reh)
+
+
+def test_engine_table_script_zero_blanks() -> None:
+    import subprocess
+    repo_root = pathlib.Path(__file__).resolve().parents[2]
+    p = subprocess.run([sys.executable, str(repo_root / "tools/b6_engine_table.py")], cwd=repo_root, capture_output=True, text=True, check=True)
+    rows = [ln for ln in p.stdout.splitlines() if ln.startswith("|") and not ln.startswith("| ---")]
+    assert len(rows) == 11  # header + 10 engines
+    for r in rows[1:]:
+        cells = [c.strip() for c in r.strip("|").split("|")]
+        assert len(cells) == 10 and all(cells), r
+        assert "records_b6/" in cells[8], r

@@ -48,3 +48,40 @@ def handle_request_text(raw_request: str) -> Dict[str, Any]:
         category=ADAPTER_CATEGORY,
         parse_payload=_parse_mypy,
     )
+
+
+def execute_in_sandbox(
+    work_dir: "pathlib.Path",
+    *,
+    request_id: str,
+    input_digest: str,
+    target_snapshot_digest: str,
+    args: "Sequence[str]" = (),
+    binary: str | None = None,
+    timeout_s: int = 30,
+    require_sandbox: bool = True,
+) -> Dict[str, Any]:
+    """Execute tool inside real bwrap and parse its structured stdout."""
+    import pathlib as _pl
+    from sclass.qualification.adapters.b6_common import execute_engine_in_bwrap
+
+    argv = list(["mypy", "--output", "json", *args])
+    if binary is not None:
+        argv[0] = binary
+    return execute_engine_in_bwrap(
+        argv,
+        cwd=_pl.Path(work_dir),
+        request_id=request_id,
+        input_digest=input_digest,
+        target_snapshot_digest=target_snapshot_digest,
+        payload_key="mypy_jsonl",
+        handle_request=handle_request_text,
+        adapter_id=ADAPTER_ID,
+        adapter_version=ADAPTER_VERSION,
+        adapter_digest=compute_adapter_digest(__file__, ADAPTER_VERSION),
+        category=ADAPTER_CATEGORY,
+        output_file=None,
+        claim_class="EVIDENCE_CANDIDATE",
+        timeout_s=timeout_s,
+        require_sandbox=require_sandbox,
+    )

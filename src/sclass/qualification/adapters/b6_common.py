@@ -259,3 +259,68 @@ def check_freshness(
 def detect_differential_disagreement(adapter_verdict: str, reference_verdict: str) -> bool:
     """A2 differential check: return True when adapter disagrees with independent oracle."""
     return adapter_verdict != reference_verdict
+
+
+def execute_engine_in_bwrap(
+    argv: Sequence[str],
+    *,
+    cwd: pathlib.Path,
+    request_id: str,
+    input_digest: str,
+    target_snapshot_digest: str,
+    payload_key: str,
+    handle_request: Callable[[str], Dict[str, Any]],
+    adapter_id: str,
+    adapter_version: str,
+    adapter_digest: str,
+    category: str,
+    output_file: Optional[pathlib.Path] = None,
+    claim_class: str = "EVIDENCE_CANDIDATE",
+    timeout_s: int = 30,
+    require_sandbox: bool = True,
+) -> Dict[str, Any]:
+    """Run an engine inside real bwrap and feed structured output into the adapter envelope."""
+    proc = run_in_bwrap(
+        argv, cwd=cwd, timeout_s=timeout_s, allow_network=False, require_sandbox=require_sandbox
+    )
+    if not proc["ok"]:
+        return missing_response(
+            request_id=request_id,
+            adapter_id=adapter_id,
+            adapter_version=adapter_version,
+            adapter_digest=adapter_digest,
+            category=category,
+            input_digest=input_digest,
+            target_snapshot_digest=target_snapshot_digest,
+            reason=str(proc["reason"]),
+            claim_class=claim_class,
+        )
+    if output_file is not None:
+        if not output_file.is_file():
+            return missing_response(
+                request_id=request_id,
+                adapter_id=adapter_id,
+                adapter_version=adapter_version,
+                adapter_digest=adapter_digest,
+                category=category,
+                input_digest=input_digest,
+                target_snapshot_digest=target_snapshot_digest,
+                reason="missing_structured_output",
+                claim_class=claim_class,
+            )
+        raw_out = output_file.read_text(encoding="utf-8")
+    else:
+        raw_out = str(proc["stdout"])
+    exe = shutil.which(argv[0]) if argv else None
+    bin_path = pathlib.Path(exe) if exe else (pathlib.Path(argv[0]) if argv else None)
+    bin_dig = "sha256:" + sha256_bytes(bin_path.read_bytes()) if (bin_path is not None and bin_path.is_file()) else "UNAVAILABLE"
+    env = json.dumps(
+        {
+            "protocol_version": ADAPTER_PROTOCOL_VERSION,
+            "request_id": request_id,
+            "input_digest": input_digest,
+            "target_snapshot_digest": target_snapshot_digest,
+            "payload": {payload_key: raw_out, "binary_digest": bin_dig},
+        }
+    )
+    return handle_request(env)
