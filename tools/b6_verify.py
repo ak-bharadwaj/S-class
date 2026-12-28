@@ -186,6 +186,62 @@ def v8_must_tests(mode: str) -> None:
         fails.append("V8:musts without tests/block6 reference")
 
 
+
+
+V9_EXACT_KWARGS = frozenset({"is_f10_qualified", "has_kernel_receipt", "agent_asserts_closure"})
+V9_PACK_CALL_RE = re.compile(r"^run_p\d+$")
+
+
+def _v9_is_literal_expr(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant):
+        return True
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Mult)):
+        return _v9_is_literal_expr(node.left) and _v9_is_literal_expr(node.right)
+    return False
+
+
+def _v9_scan_source(source: str, filename: str) -> list[tuple[str, int, str]]:
+    """Return (filename, lineno, kwarg) for any literal passed to forbidden kwargs in run_p* calls."""
+    hits: list[tuple[str, int, str]] = []
+    tree = ast.parse(source, filename=filename)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        fn_name = ""
+        if isinstance(node.func, ast.Name):
+            fn_name = node.func.id
+        elif isinstance(node.func, ast.Attribute):
+            fn_name = node.func.attr
+        if not V9_PACK_CALL_RE.match(fn_name):
+            continue
+        for kw in node.keywords:
+            if kw.arg is None:
+                continue
+            if kw.arg.startswith("kernel_") or kw.arg in V9_EXACT_KWARGS:
+                if _v9_is_literal_expr(kw.value):
+                    hits.append((filename, kw.lineno, f"{fn_name}({kw.arg}={ast.unparse(kw.value)})"))
+    return hits
+
+
+def v9_no_kernel_fact_literals() -> None:
+    hits: list[tuple[str, int, str]] = []
+    targets: list[pathlib.Path] = []
+    t_dir = ROOT / "tests" / "block6"
+    if t_dir.is_dir():
+        targets.extend(sorted(t_dir.glob("*real_path*.py")))
+    lc_dir = ROOT / "src" / "sclass" / "lifecycle"
+    if lc_dir.is_dir():
+        targets.extend(sorted(lc_dir.rglob("*.py")))
+    for fp in targets:
+        rel = fp.relative_to(ROOT).as_posix()
+        hits.extend(_v9_scan_source(fp.read_text(encoding="utf-8"), rel))
+    print(f"V9_NO_KERNEL_FACT_LITERALS count={len(hits)}")
+    for h in hits:
+        print(f"V9_HIT {h}")
+    if hits:
+        fails.append("V9:kernel fact literals passed to run_p* pack")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
@@ -193,7 +249,7 @@ def main() -> int:
     a = ap.parse_args()
     print("B6_VERIFY head", sh("git", "rev-parse", "HEAD").strip(), "base", a.base, "mode", a.mode)
     v1_frozen(); v2_protected(a.base); v3_closure(); v4_alloc(a.mode)
-    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode)
+    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode); v9_no_kernel_fact_literals()
     print("B6_VERIFY_RESULT", "PASS" if not fails else "FAIL " + "; ".join(fails))
     return 0 if not fails else 1
 

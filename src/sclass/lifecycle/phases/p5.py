@@ -1,10 +1,16 @@
-"""P5 Test Design & Red Run phase pack (WI-220: PD-CH2-033, 034, 035, 036, 046, 047)."""
+"""P5 Test Design & Red Run phase pack (WI-220: PD-CH2-033, 034, 035, 036, 046, 047).
+
+Derives adapter F10 qualification directly from sclass.qualification.adapter_registry
+(never from caller-supplied is_f10_qualified/adapter_qualified booleans).
+"""
 from __future__ import annotations
 
-from typing import Any, Collection, Mapping, Optional, Tuple
+import pathlib
+from typing import Any, Mapping, Optional, Tuple
 
 from sclass.lifecycle.phases.base import PhaseResult, aggregate_phase_state, evaluate_must
 from sclass.product.gate import GateOutput
+from sclass.qualification.adapter_registry import is_adapter_qualified
 
 
 def is_valid_junit_red(junit_summary: Mapping[str, Any], *, expected_test_id: str) -> bool:
@@ -30,7 +36,6 @@ def run_p5(
     *,
     test_delta_seq: int,
     impl_delta_seq: int,
-    adapter_qualified: bool,
     run_failed_designed_test: bool,
     failure_class: str,
     designed_class: str,
@@ -42,26 +47,35 @@ def run_p5(
     finite_domain: bool,
     is_prose_only: Optional[bool] = None,
     adapter_name: str,
-    qualified_adapters: Optional[Collection[str]] = None,
     adapter_digest: Optional[str] = None,
     category: Optional[str] = None,
-    is_f10_qualified: bool = False,
     primary_test_digest: Optional[str],
     bound_test_input_set: Mapping[str, str],
     adapter_structured_result: Mapping[str, Any],
     designed_test_tuple: Tuple[str, str],
     agent_assertion_used: Optional[bool] = None,
     adapter_refs: Mapping[str, Any] | None = None,
+    adapter_store_path: Optional[pathlib.Path | str] = None,
     authority: object | None,
 ) -> PhaseResult:
-    """Evaluate all 6 P5 MUSTs strictly through registry.evaluate."""
+    """Evaluate all 6 P5 MUSTs strictly through registry.evaluate.
+
+    Qualification is derived from adapter_registry.is_adapter_qualified (tracked
+    qualified_adapters.json by default), never from a caller boolean.
+    """
+    derived_qualified = is_adapter_qualified(
+        adapter_name,
+        adapter_digest=adapter_digest,
+        category=category,
+        store_path=adapter_store_path,
+    )
     checks: list[Tuple[str, Mapping[str, Any]]] = [
         ("PD-CH2-033", {
             "test_delta_seq": test_delta_seq,
             "impl_delta_seq": impl_delta_seq,
         }),
         ("PD-CH2-034", {
-            "adapter_qualified": adapter_qualified,
+            "adapter_qualified": derived_qualified,
             "run_failed_designed_test": run_failed_designed_test,
             "failure_class": failure_class,
             "designed_class": designed_class,
@@ -77,10 +91,9 @@ def run_p5(
         }),
         ("PD-CH2-036", {
             "adapter_name": adapter_name,
-            "qualified_adapters": qualified_adapters,
             "adapter_digest": adapter_digest,
             "category": category,
-            "is_f10_qualified": is_f10_qualified,
+            "is_f10_qualified": derived_qualified,
             "phase": "P5",
         }),
         ("PD-CH2-046", {
@@ -105,6 +118,7 @@ def run_p5(
         artifacts={
             "primary_test_digest": primary_test_digest,
             "adapter_name": adapter_name,
+            "adapter_qualified": derived_qualified,
             "test_delta_seq": test_delta_seq,
             "impl_delta_seq": impl_delta_seq,
         },
