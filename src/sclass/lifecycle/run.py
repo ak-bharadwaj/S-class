@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
-import os
 import pathlib
 import subprocess
 import sys
@@ -77,14 +76,12 @@ def drive_stdio_mcp_script(
         workspace_id,
         "--expose-v1-tools",
     ]
-    env = dict(os.environ)
     proc = subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        env=env,
     )
     called: list[str] = []
     responses: list[Mapping[str, Any]] = []
