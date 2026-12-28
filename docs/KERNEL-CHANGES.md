@@ -15,10 +15,10 @@ Per normative specification, `00-SPEC` and `10-CONFORMANCE` remain 100% byte-ide
 | `10-CONFORMANCE/state-machines.v6.0.1.json` | `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e` | Accepted Errata E-SM-1..E-SM-2 (TD-23 ObligationStatus -> WAIVED edges, R34-11 BudgetReservationLifecycle explicit terminal REJECTED: []) |
 | `10-CONFORMANCE/test_sclass_v6_0_1_conformance.py` | `ca4dafd9ab75096e9d92a3b15fbbac8693d03c172da444847657d42fd3b79158` | Unchanged (Byte-identical) |
 | `10-CONFORMANCE/spec_integrity.py` | `c3c68772e2b4ae2a945d88c9cb71e2609d5626541f7bfacbc1294e628a384932` | Accepted Erratum E-SPEC-1 (seven utf-8 edits) |
-| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c` | Declared Runtime Errata E-RT-8..E-RT-16 + E-RUN-1..E-RUN-6 Baseline |
+| `20-RUNTIME/sclass_runtime_v6_0_1.py` | `c408bbcc147145657f9686ec35831cc7f8e6c14c235f9442396919c1b17fd5f7` | Declared Runtime Errata E-RT-8..E-RT-16 + E-RUN-1..E-RUN-7 Baseline |
 | `20-RUNTIME/test_sclass_runtime_v6_0_1.py` | `53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455` | Declared H1b X1-X3 Test Baseline with E-RT-TEST-1 |
 
-BASELINE_20_RUNTIME_SHA256: 0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c
+BASELINE_20_RUNTIME_SHA256: c408bbcc147145657f9686ec35831cc7f8e6c14c235f9442396919c1b17fd5f7
 BASELINE_20_RUNTIME_TEST_SHA256: 53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455
 
 > [!NOTE]
@@ -972,5 +972,16 @@ Under CL order on PR #101 (`NEON ORDER — close PR #101 for real`, 2026-12-27),
 - **Diff Invariant**: Stripping E-SEM-7 reproduces exact E-SEM-6 bytes `4de2416c069cb8d1e7052289555c4e2c150045c63a45c0f7aa9ac7c663a8d657`.
 - **Remaining `DEBT-15` Note**: `reducer_facts["provenance_records"]` remains zero-producer (returns `()`); product releases carrying any non-empty provenance claim continue to fail closed.
 
+## 25. Block 6 Frozen Runtime Erratum E-RUN-7 (`record_release_evaluation` Authenticated Public Ingress, Closes KF-2)
 
+Under CL ruling on `KF-2` (`Option A`, 2026-12-28), `20-RUNTIME/sclass_runtime_v6_0_1.py` adds a single public method `SClassControlPlane.record_release_evaluation(command)`. `10-CONFORMANCE/` (including `sclass_semantics_v6_0_1.py` `a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880` and `state-machines.v6.0.1.json` `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e`), `00-SPEC/`, Master, and `20-RUNTIME/test_sclass_runtime_v6_0_1.py` (`53d20129e7003c7b19b4bbf62f1f71a68001acfacd4818446063ca58f90b0455`) are **UNTOUCHED**.
 
+- **Superseded Hash (E-RUN-6)**: `0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c`
+- **New Accepted Hash (E-RUN-7)**: `c408bbcc147145657f9686ec35831cc7f8e6c14c235f9442396919c1b17fd5f7`
+- **Authorized Hunk (+78/-0 lines)**:
+  - Adds `SClassControlPlane.record_release_evaluation(self, command: Command) -> CommandResult` directly after `authorize_work_node`.
+  - Requires `ActorKind.HUMAN`, `EventType.RELEASE_EVALUATED`, valid signature with `key_id == actor.actor_id`, rejects caller-supplied `evaluation` and unexpected payload fields, requires `ReleaseState` with matching `release_id`/`aggregate_id`, preserves idempotency and stale-head checks.
+  - Inside `store.begin_immediate()`, captures `t = _now()` once, computes `evaluation = S.evaluate_release(state, release, state.active_policy, t)`, builds the event with `recorded_at=t` and that `evaluation` in payload, reduces, appends atomically, and commits.
+  - Public `submit()` for `RELEASE_EVALUATED` is unchanged.
+- **Golden Replay Digest**: Unchanged (`sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674`).
+- **Diff Invariant**: Stripping `record_release_evaluation` reproduces exact E-RUN-6 bytes `0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c`.

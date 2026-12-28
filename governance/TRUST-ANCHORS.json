@@ -39,10 +39,10 @@
       ]
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-      "erratum_id": "E-RUN-6",
-      "description": "Authorized runtime baseline (E-RT-8..E-RT-16 + E-RUN-1..E-RUN-5 + E-RUN-6 authenticated public authority ingress methods authorize_work_node/accept_evidence/record_assessment/satisfy_obligation)",
+      "erratum_id": "E-RUN-7",
+      "description": "Authorized runtime baseline (E-RT-8..E-RT-16 + E-RUN-1..E-RUN-5 + E-RUN-6..E-RUN-7 authenticated public authority ingress methods authorize_work_node/record_release_evaluation/accept_evidence/record_assessment/satisfy_obligation)",
       "authorized_hashes": [
-        "0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c"
+        "c408bbcc147145657f9686ec35831cc7f8e6c14c235f9442396919c1b17fd5f7"
       ]
     },
     "20-RUNTIME/test_sclass_runtime_v6_0_1.py": {

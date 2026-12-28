@@ -83,10 +83,11 @@ AUTHORIZED_ERRATA: Dict[str, Dict[str, str]] = {
         },
     },
     "20-RUNTIME/sclass_runtime_v6_0_1.py": {
-        "erratum_id": "E-RUN-6",
-        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + E-RUN-1..E-RUN-5 + E-RUN-6 authenticated public authority ingress methods)",
+        "erratum_id": "E-RUN-7",
+        "description": "Authorized runtime baseline and documented errata (E-RT-8..E-RT-16 + E-RUN-1..E-RUN-6 + E-RUN-7 record_release_evaluation authenticated public ingress)",
         "authorized_hashes": {
-            "0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c",  # E-RUN-6 public authority ingress baseline
+            "c408bbcc147145657f9686ec35831cc7f8e6c14c235f9442396919c1b17fd5f7",  # E-RUN-7 record_release_evaluation public ingress baseline
+            "0d77c2e51c8ed5bbe7f85776e1c8e7abc0b96db20891446faea56f3e639d289c",  # Superseded E-RUN-6 public authority ingress baseline
             "8a9d9aa95adddd87a155e0cbcbd74b2461a1e49c0a42db02e7b62c0650b83b3b",  # Superseded E-RUN-5 baseline
             "5bee9bfb1cdfad840072ba9b7e4a743fec567dc3262496ba8244a3f5ed876e2d",  # Superseded E-RUN-4 non-circular authorized_work_request_digest baseline
             "43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc",  # Superseded X4 E-RUN-3 amended on_spawn exception-safe baseline
