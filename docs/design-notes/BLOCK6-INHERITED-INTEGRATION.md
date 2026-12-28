@@ -1,7 +1,7 @@
 # Block 6 Inherited Integration Design Note (MF-06 / BP-1 → TD-32)
 
-Status: **DEBT (TD-32)** — recorded under X4 closure (`NEON-BLOCK0-5-CLOSURE-ORDER.md` §X4).
-Target closure block: **Block 6** (live canonical snapshot/frontier/lineage producers).
+Status: **CLOSED in Block 6 PR 6a (`b6a-producers`)** — originally recorded as `DEBT (TD-32)` under X4 closure (`NEON-BLOCK0-5-CLOSURE-ORDER.md` §X4).
+Closed by: `src/sclass/lifecycle/collectors/snapshot.py` (`collect_worktree_snapshot`, `bootstrap_workspace_snapshot`, `record_workspace_delta_snapshot`) and `src/sclass/lifecycle/collectors/authorization.py`.
 
 ## Background (MF-06 / BP-1)
 
@@ -13,36 +13,35 @@ exercised the full chain:
 `ExecutionGate` → MCP stdio (`--workspace-id` / `--expose-v1-tools`) →
 `export_audit_bundle` → replay verification.
 
-On `BP-1` (`resolve_state_binding_provenance(st)`), a freshly opened client
-workspace has committed `IntentSubmitted` events (`st.event_head_hash` present),
-but **no canonical `TargetSnapshot`, frontier binding, or lineage record** has
-been emitted by any Block 0–5 producer yet.
+Before Block 6 PR 6a, a freshly opened workspace had no live canonical
+`TargetSnapshot`, frontier binding, or lineage producer.
 
-## Honest Current Behavior (Fail-Closed Path-2)
+## Resolved Behavior (Both Paths Preserved)
 
-- `resolve_state_binding_provenance(st)` returns:
+- **Populated path (PR 6a)**: `bootstrap_workspace_snapshot` emits a real
+  SHA-256-bound `TargetSnapshot` via public `ControlPlane.submit()` (using
+  HUMAN-signed `WORKSPACE_ROLLED_BACK` per CL Ruling 2 / `KF-0`). After
+  authorization, `resolve_state_binding_provenance(st)` returns:
+  - `status == "SOURCED"` (note: earlier draft wording said "VERIFIED"; CL Ruling 3 pins `"SOURCED"` without changing `provenance.py`)
+  - `reason_code == "OK"`
+  - digests matching the committed event stream (zero placeholder or zero digests).
+- **Absent path (negative contract preserved)**: when canonical snapshot /
+  frontier / lineage records are absent, `resolve_state_binding_provenance(st)`
+  continues to return fail-closed:
   - `status == "BLOCKED"`
   - `reason_code == "MISSING_CANONICAL_TARGET_SNAPSHOT"`
-- It **never** synthesizes a fake snapshot digest, placeholder frontier, or
-  unbacked lineage entry.
-- Downstream MCP `session_open` honestly reports `MISSING`/`BLOCKED` rather than
-  misreporting `STALE_BINDING` workspace mismatch.
+- Downstream MCP `session_open` reports `MISSING`/`BLOCKED` rather than
+  misreporting `STALE_BINDING`.
 
-## Why Deferred to Block 6 (`TD-32`)
-
-Synthesizing `TargetSnapshot`, frontier, and lineage records inside Block 0–5
-would violate the anti-fabrication rule ("never invent canonical authority").
-Block 6 owns the live workspace snapshotter and canonical collector producers
-that emit genuine SHA-256-bound `TargetSnapshot`, frontier, and lineage events
-through `ControlPlane.submit()`.
-
-## Acceptance Criteria to Close `TD-32` in Block 6
+## Acceptance Criteria Verification (`TD-32` CLOSED)
 
 1. Canonical snapshot/frontier/lineage events are produced by real Block 6
-   collectors and persisted in the `ControlPlane` event stream.
-2. `resolve_state_binding_provenance(st)` returns a `VERIFIED` / resolved
-   provenance object whose digests match the committed event stream (zero
-   placeholder or zero digests).
-3. `tests/e2e/test_cross_block_trace.py` asserts resolved provenance on the
-   populated path while keeping a negative test asserting `BLOCKED`
-   (`MISSING_CANONICAL_TARGET_SNAPSHOT`) when those canonical records are absent.
+   collectors and persisted in the `ControlPlane` event stream — **MET**
+   (`tests/block6/test_6a_snapshot.py`, `tests/block6/test_6a_real_path.py`).
+2. `resolve_state_binding_provenance(st)` returns `status == "SOURCED"` /
+   `reason_code == "OK"` with digests matching the committed event stream (zero
+   placeholder or zero digests) — **MET** (`scan_emitted_digests` returns `[]`).
+3. `tests/e2e/test_cross_block_trace.py` asserts `SOURCED` provenance on the
+   populated path (`test_cross_block_trace_e2e_populated_provenance`) while
+   keeping the negative test asserting `BLOCKED`
+   (`MISSING_CANONICAL_TARGET_SNAPSHOT`) when absent — **MET**.

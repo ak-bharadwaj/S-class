@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""CL verification script for Block 6 (copy to tools/b6_verify.py; do not edit its checks).
+
+Usage: python tools/b6_verify.py --base <BASE_SHA> --mode base|final
+  --mode base : run at the pinned base before any work (expected: V1,V2,V3 PASS; V4 115/81; V5..V8 vacuous PASS)
+  --mode final: run on the Block 6 head (expected: all PASS, V4 wired=160 deferred=36)
+Every line printed is script output; paste it raw into the report.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import csv
+import hashlib
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+FROZEN_LIST = ROOT / "tools" / "b6_frozen_hashes.txt"  # copy of B6-FROZEN-HASHES.txt
+MUST45 = ROOT / "tools" / "b6_musts_grounding.csv"      # copy of B6-MUSTS-GROUNDING.csv
+PROTECTED_PREFIXES = (".github/", "governance/", "tools/gates/", "tests/guards/", "docs/KERNEL-CHANGES.md",
+                      "tools/baseline_hashes.py", "tools/evaluate_branch_baselines.py", "requirements-audit.txt",
+                      "00-SPEC/", "10-CONFORMANCE/", "20-RUNTIME/")
+FORBIDDEN_PATCH_TARGETS = re.compile(
+    r"_submit_internal|REFERENCE_REDUCER|validate_execution_lease|SClassControlPlane|ExecutionGate|ExecutionAdmission|"
+    r"registry\.evaluate|_admit|_preflight|verify_authorization_lease|reduce\b")
+FORBIDDEN_SRC = [
+    (re.compile(r"_BOUNDARY_TEST_TOKEN"), "boundary test token in src"),
+    (re.compile(r"fixture_role|expected_gate_output"), "fixture label read in src"),
+    (re.compile(r"\bor\s+ZERO\b|\"0\"\s*\*\s*64|'0'\s*\*\s*64"), "zero-digest default/placeholder in src"),
+    (re.compile(r"except\s*:\s*$|except\s+Exception\s*:\s*(pass|return\s+(True|None|\{\}|\[\]))"), "swallowed exception on a path"),
+]
+fails: list[str] = []
+
+
+def sh(*a: str) -> str:
+    return subprocess.run(a, cwd=ROOT, capture_output=True, text=True, check=False).stdout
+
+
+def lf_sha(p: pathlib.Path) -> str:
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def v1_frozen() -> None:
+    bad = []
+    for line in FROZEN_LIST.read_text().splitlines():
+        h, f = line.split("  ", 1)
+        if lf_sha(ROOT / f) != h:
+            bad.append(f)
+    print(f"V1_FROZEN_HASHES mismatches={len(bad)} {bad}")
+    fails.extend(f"V1:{b}" for b in bad)
+
+
+def changed(base: str) -> list[str]:
+    return [x for x in sh("git", "diff", "--name-only", f"{base}...HEAD").splitlines() if x]
+
+
+def v2_protected(base: str) -> None:
+    ch = changed(base)
+    prot = [c for c in ch if c.startswith(PROTECTED_PREFIXES)]
+    print(f"V2_CHANGED total={len(ch)} protected={len(prot)}")
+    for p in prot:
+        print(f"V2_PROTECTED_TOUCHED {p}")
+    frozen = [p for p in prot if p.startswith(("00-SPEC/", "10-CONFORMANCE/", "20-RUNTIME/"))]
+    if frozen:
+        fails.append("V2:frozen files touched (Block 6 has NO frozen erratum)")
+
+
+def v3_closure() -> None:
+    out = sh(sys.executable, "tools/closure/run_all.py")
+    ok = out.count("'ok': True")
+    print(f"V3_CLOSURE ok_lines={ok} (expected 7)")
+    if ok != 7:
+        fails.append("V3:closure")
+
+
+def v4_alloc(mode: str) -> None:
+    name = "product/MUST-ALLOCATION-V5.csv" if mode == "final" else "product/MUST-ALLOCATION-V4.csv"
+    rows = list(csv.DictReader(open(ROOT / name, encoding="utf-8")))
+    wired = sum(1 for r in rows if r["wire_status"] == "PRODUCER_WIRED")
+    dfr = sum(1 for r in rows if r["wire_status"].startswith("WIRE-DEFERRED"))
+    ids45 = [r["must_id"] for r in csv.DictReader(open(MUST45, encoding="utf-8"))]
+    byid = {r["must_id"]: r for r in rows}
+    unwired = [i for i in ids45 if byid[i]["wire_status"] != "PRODUCER_WIRED"]
+    print(f"V4_ALLOCATION file={name} rows={len(rows)} wired={wired} deferred={dfr} block6_45_unwired={len(unwired)}")
+    if mode == "final" and (wired != 160 or dfr != 36 or unwired):
+        fails.append("V4:final counts (need wired=160 deferred=36 unwired=0)")
+
+
+def v5_new_test_mocks(base: str) -> None:
+    hits = []
+    for f in changed(base):
+        if not (f.startswith("tests/") and f.endswith(".py")):
+            continue
+        p = ROOT / f
+        if not p.exists():
+            continue
+        try:
+            tree = ast.parse(p.read_text(encoding="utf-8"))
+        except SyntaxError as e:
+            hits.append((f, 0, f"syntax error {e}"))
+            continue
+        for n in ast.walk(tree):
+            seg = ast.get_source_segment(p.read_text(encoding="utf-8"), n) if isinstance(n, ast.Call) else None
+            if seg and re.search(r"monkeypatch\.(setattr|setitem|delattr)|mock\.patch|patch\.object|\bpatch\(", seg.split("\n")[0]):
+                if FORBIDDEN_PATCH_TARGETS.search(seg):
+                    hits.append((f, n.lineno, seg.split("\n")[0][:120]))
+    print(f"V5_NEW_TEST_KERNEL_MOCKS count={len(hits)}")
+    for h in hits:
+        print(f"V5_HIT {h}")
+    if hits:
+        fails.append("V5:kernel mocks in changed tests")
+
+
+def v6_src_patterns(base: str) -> None:
+    hits = []
+    for f in changed(base):
+        if not (f.startswith("src/") and f.endswith(".py")):
+            continue
+        added = [l[1:] for l in sh("git", "diff", "-U0", f"{base}...HEAD", "--", f).splitlines()
+                 if l.startswith("+") and not l.startswith("+++")]
+        for i, l in enumerate(added):
+            for rx, why in FORBIDDEN_SRC:
+                if rx.search(l):
+                    hits.append((f, why, l.strip()[:100]))
+    print(f"V6_SRC_FORBIDDEN count={len(hits)}")
+    for h in hits:
+        print(f"V6_HIT {h}")
+    if hits:
+        fails.append("V6:forbidden src pattern")
+
+
+def v7_mutation_rows(base: str) -> None:
+    new = [f for f in changed(base) if f.startswith("src/sclass/") and f.endswith(".py") and not f.endswith("__init__.py")
+           and sh("git", "cat-file", "-e", f"{base}:{f}") == "" and subprocess.run(["git", "cat-file", "-e", f"{base}:{f}"], cwd=ROOT,
+                                                                                   capture_output=True).returncode != 0]
+    res = (ROOT / "product/MUTATION-SWEEP-RESULTS.csv").read_text(encoding="utf-8")
+    missing = [f for f in new if f.replace("/", "_").replace(".py", "").replace("src_", "src_") not in res.replace("/", "_")]
+    print(f"V7_NEW_SRC_MODULES count={len(new)} without_mutation_rows={len(missing)}")
+    for m in missing:
+        print(f"V7_MISSING {m}")
+    if missing:
+        fails.append("V7:new modules lack mutation-sweep rows")
+
+
+def v8_must_tests(mode: str) -> None:
+    ids45 = [r["must_id"] for r in csv.DictReader(open(MUST45, encoding="utf-8"))]
+    tdir = ROOT / "tests" / "block6"
+    blob = "\n".join(p.read_text(encoding="utf-8") for p in tdir.rglob("*.py")) if tdir.is_dir() else ""
+    miss = [i for i in ids45 if i not in blob]
+    print(f"V8_MUST_TESTS tests_block6_present={tdir.is_dir()} musts_without_test_reference={len(miss)}")
+    if mode == "final" and miss:
+        fails.append("V8:musts without tests/block6 reference")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", required=True)
+    ap.add_argument("--mode", choices=("base", "final"), required=True)
+    a = ap.parse_args()
+    print("B6_VERIFY head", sh("git", "rev-parse", "HEAD").strip(), "base", a.base, "mode", a.mode)
+    v1_frozen(); v2_protected(a.base); v3_closure(); v4_alloc(a.mode)
+    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode)
+    print("B6_VERIFY_RESULT", "PASS" if not fails else "FAIL " + "; ".join(fails))
+    return 0 if not fails else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
