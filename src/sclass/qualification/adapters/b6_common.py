@@ -216,6 +216,7 @@ def run_in_bwrap(
             "--dev", "/dev",
             "--proc", "/proc",
             "--tmpfs", "/tmp",
+            *(("--ro-bind", str(pathlib.Path(sys.prefix).absolute()), str(pathlib.Path(sys.prefix).absolute())) if pathlib.Path("/tmp") in pathlib.Path(sys.prefix).absolute().parents else ()),
             "--bind", work, work,
             "--unshare-pid",
             "--die-with-parent",

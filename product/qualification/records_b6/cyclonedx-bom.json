@@ -1,0 +1,71 @@
+{
+  "_header": {
+    "as_of": "2026-12-27",
+    "category": "security/supply-chain",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
+    "reasons": [
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD"
+    ],
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "cyclonedx-bom"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/cyclonedx-bom.txt",
+      "sha256": "9f57dc92d83d189c947f6346c4c35dedcc449487028540f049bf691ecdd7247e"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_file": "product/qualification/locks/cyclonedx-bom.txt",
+      "lock_sha256": "9f57dc92d83d189c947f6346c4c35dedcc449487028540f049bf691ecdd7247e",
+      "version": "9.0.2"
+    }
+  },
+  "fallback": "UNVERIFIED",
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/cyclonedx-bom/facts.json",
+      "sha256": "35d9f20f2cc7007811fabf195839341b1a1ac5938f3fd25205276ce95a484dfc"
+    },
+    "status": "VERIFIED",
+    "value": "9.0.2"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/cyclonedx-bom.txt",
+      "sha256": "9f57dc92d83d189c947f6346c4c35dedcc449487028540f049bf691ecdd7247e"
+    },
+    "status": "VERIFIED",
+    "value": "9f57dc92d83d189c947f6346c4c35dedcc449487028540f049bf691ecdd7247e"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/cyclonedx-bom/facts.json",
+      "sha256": "35d9f20f2cc7007811fabf195839341b1a1ac5938f3fd25205276ce95a484dfc"
+    },
+    "status": "VERIFIED",
+    "value": "Apache-2.0"
+  },
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "ac2d3e1f4ef517895983e13f1aef678571f7f66eb0a8b46909166950cfe6fa6c",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/cyclonedx-bom/facts.json",
+      "sha256": "35d9f20f2cc7007811fabf195839341b1a1ac5938f3fd25205276ce95a484dfc"
+    },
+    "status": "VERIFIED",
+    "value": "https://github.com/CycloneDX/cyclonedx-python"
+  }
+}

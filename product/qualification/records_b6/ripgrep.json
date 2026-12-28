@@ -1,0 +1,71 @@
+{
+  "_header": {
+    "as_of": "2026-12-27",
+    "category": "repository-intelligence",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
+    "reasons": [
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD"
+    ],
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "ripgrep"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/ripgrep.txt",
+      "sha256": "e36420d0c38da609418fec891374d4d4fe6017a57381f9e155896e466f07db82"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_file": "product/qualification/locks/ripgrep.txt",
+      "lock_sha256": "e36420d0c38da609418fec891374d4d4fe6017a57381f9e155896e466f07db82",
+      "version": "16.0.0"
+    }
+  },
+  "fallback": "UNVERIFIED",
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/ripgrep/facts.json",
+      "sha256": "f4510a3768d19fa1c722db67945a5ff2180436df41b80e176ffd8e3f6ff1fc1b"
+    },
+    "status": "VERIFIED",
+    "value": "16.0.0"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/ripgrep.txt",
+      "sha256": "e36420d0c38da609418fec891374d4d4fe6017a57381f9e155896e466f07db82"
+    },
+    "status": "VERIFIED",
+    "value": "e36420d0c38da609418fec891374d4d4fe6017a57381f9e155896e466f07db82"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/ripgrep/facts.json",
+      "sha256": "f4510a3768d19fa1c722db67945a5ff2180436df41b80e176ffd8e3f6ff1fc1b"
+    },
+    "status": "VERIFIED",
+    "value": "Unlicense"
+  },
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "5207e23993d1f4f4598aa9808dde830cafb0ac396227f2661f6dcca031faca73",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/ripgrep/facts.json",
+      "sha256": "f4510a3768d19fa1c722db67945a5ff2180436df41b80e176ffd8e3f6ff1fc1b"
+    },
+    "status": "VERIFIED",
+    "value": "https://github.com/BurntSushi/ripgrep"
+  }
+}

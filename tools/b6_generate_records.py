@@ -17,7 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from sclass.qualification.record_generator import generate_qualification_record, verify_qualification_record
 
 MANIFEST_PATH = REPO_ROOT / "product" / "qualification" / "facts" / "manifest.json"
-RECORDS_DIR = REPO_ROOT / "product" / "qualification" / "records"
+RECORDS_DIR = REPO_ROOT / "product" / "qualification" / "records_b6"
 
 
 def main() -> int:

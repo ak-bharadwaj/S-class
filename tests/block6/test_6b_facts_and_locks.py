@@ -9,7 +9,7 @@ import sys
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 FACTS_DIR = REPO_ROOT / "product" / "qualification" / "facts"
 LOCKS_DIR = REPO_ROOT / "product" / "qualification" / "locks"
-RECORDS_DIR = REPO_ROOT / "product" / "qualification" / "records"
+RECORDS_DIR = REPO_ROOT / "product" / "qualification" / "records_b6"
 REGISTRY_PATH = REPO_ROOT / "product" / "qualification" / "qualified_adapters.json"
 
 

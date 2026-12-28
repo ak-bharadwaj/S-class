@@ -32,7 +32,7 @@ def main() -> int:
         lsha = row["lock_sha256"][:12] if row["lock_sha256"] != "UNVERIFIED" else "UNVERIFIED"
         adapter = ADAPTER_MAP[eng]
         assert (REPO_ROOT / adapter).is_file(), f"missing {adapter}"
-        rec = f"product/qualification/records/{eng}.json"
+        rec = f"product/qualification/records_b6/{eng}.json"
         assert (REPO_ROOT / rec).is_file(), f"missing {rec}"
         print(f"| {eng} | `{fsha}` | `{lsha}` | `{adapter}` | PASS | PASS | PASS | MISSING | `{rec}` | `{row['level']}` |")
     return 0

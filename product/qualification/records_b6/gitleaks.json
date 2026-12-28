@@ -1,0 +1,72 @@
+{
+  "_header": {
+    "as_of": "2026-12-27",
+    "category": "security/supply-chain",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
+    "reasons": [
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD",
+      "OPTIONAL_L1_BINARY_UNQUALIFIED"
+    ],
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "gitleaks"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/gitleaks.txt",
+      "sha256": "0ced13db60c0c481786897e4a4fe10b8a24dfe9ea6aa571a3e3915c518200cb9"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_file": "product/qualification/locks/gitleaks.txt",
+      "lock_sha256": "0ced13db60c0c481786897e4a4fe10b8a24dfe9ea6aa571a3e3915c518200cb9",
+      "version": "v8.30.1"
+    }
+  },
+  "fallback": "UNVERIFIED",
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/gitleaks/facts.json",
+      "sha256": "317a854233a9575ec85957aa1927e06ea443a5c380e93e784ea83cebb61ba2ad"
+    },
+    "status": "VERIFIED",
+    "value": "v8.30.1"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/gitleaks.txt",
+      "sha256": "0ced13db60c0c481786897e4a4fe10b8a24dfe9ea6aa571a3e3915c518200cb9"
+    },
+    "status": "VERIFIED",
+    "value": "0ced13db60c0c481786897e4a4fe10b8a24dfe9ea6aa571a3e3915c518200cb9"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/gitleaks/facts.json",
+      "sha256": "317a854233a9575ec85957aa1927e06ea443a5c380e93e784ea83cebb61ba2ad"
+    },
+    "status": "VERIFIED",
+    "value": "MIT"
+  },
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "887c4641ea2fc1be0e60ca96477d0277adada5c8ee372b0660813f428b84f43a",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/gitleaks/facts.json",
+      "sha256": "317a854233a9575ec85957aa1927e06ea443a5c380e93e784ea83cebb61ba2ad"
+    },
+    "status": "VERIFIED",
+    "value": "https://github.com/gitleaks/gitleaks"
+  }
+}

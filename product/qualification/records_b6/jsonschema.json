@@ -1,0 +1,71 @@
+{
+  "_header": {
+    "as_of": "2026-12-27",
+    "category": "schema validators",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
+    "reasons": [
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD"
+    ],
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "jsonschema"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/jsonschema.txt",
+      "sha256": "95ee6fe56b11aea78d0dbf8b0f19a9c14d8ecb600d0ef74701a91db69cc42e1a"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_file": "product/qualification/locks/jsonschema.txt",
+      "lock_sha256": "95ee6fe56b11aea78d0dbf8b0f19a9c14d8ecb600d0ef74701a91db69cc42e1a",
+      "version": "4.26.0"
+    }
+  },
+  "fallback": "UNVERIFIED",
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/jsonschema/facts.json",
+      "sha256": "23843a0ea1d2555bac7a7a79c58894eb1c43f45113d2f5f5aa4a52b038135954"
+    },
+    "status": "VERIFIED",
+    "value": "4.26.0"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/jsonschema.txt",
+      "sha256": "95ee6fe56b11aea78d0dbf8b0f19a9c14d8ecb600d0ef74701a91db69cc42e1a"
+    },
+    "status": "VERIFIED",
+    "value": "95ee6fe56b11aea78d0dbf8b0f19a9c14d8ecb600d0ef74701a91db69cc42e1a"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/jsonschema/facts.json",
+      "sha256": "23843a0ea1d2555bac7a7a79c58894eb1c43f45113d2f5f5aa4a52b038135954"
+    },
+    "status": "VERIFIED",
+    "value": "MIT"
+  },
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "4a89dac88f30cd823440d3cf2ab9f29afb5e5bfc35fc4820003b501216c59164",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/jsonschema/facts.json",
+      "sha256": "23843a0ea1d2555bac7a7a79c58894eb1c43f45113d2f5f5aa4a52b038135954"
+    },
+    "status": "VERIFIED",
+    "value": "https://github.com/python-jsonschema/jsonschema"
+  }
+}

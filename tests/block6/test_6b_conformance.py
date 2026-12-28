@@ -477,3 +477,25 @@ def test_b6_survivor_kills_common_and_adapters(tmp_path: pathlib.Path) -> None:
         _env({"rg_jsonl": json.dumps({"type": "begin"}) + "\n"})
     )
     assert r_rg_ns["verdict"] == "MISSING" and r_rg_ns["reason"] == "truncated_rg_output"
+
+
+def test_run_in_bwrap_preserves_tmp_venv(tmp_path: pathlib.Path) -> None:
+    import subprocess
+    import venv
+
+    b6_common_path = pathlib.Path(__file__).resolve().parents[2] / "src/sclass/qualification/adapters/b6_common.py"
+    vdir = tmp_path / "venv"
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    venv.create(vdir, with_pip=False, symlinks=True)
+    vpy = str(vdir / "bin/python")
+    script = (
+        "import json, pathlib, sys, importlib.util; "
+        f"spec = importlib.util.spec_from_file_location('b6_common', {str(b6_common_path)!r}); "
+        "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); "
+        f"res = m.run_in_bwrap([sys.executable, '-c', 'print(123)'], cwd=pathlib.Path({str(ws)!r}), require_sandbox=True); "
+        "print(json.dumps(res))"
+    )
+    sp = subprocess.run([vpy, "-c", script], capture_output=True, text=True, check=True)
+    res = json.loads(sp.stdout)
+    assert res["ok"] is True and res["returncode"] == 0 and res["stdout"].strip() == "123"
