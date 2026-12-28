@@ -90,6 +90,7 @@ def _public_bootstrap(
     request_id: str = "req-pub-1",
     include_verifier_profiles: bool = True,
     use_real_bwrap: bool = False,
+    waiver_max_ttl_ms: int = 1000,
 ):
     """Bootstrap workspace using ONLY public ControlPlane methods (zero _submit_* helpers)."""
     ws_dir = tmp_path / f"ws_{db_name}"
@@ -149,6 +150,7 @@ def _public_bootstrap(
         H.make_minimal_policy("policy-1", "pol-1"),
         budget_rules=replace(H.make_minimal_policy("policy-1", "pol-1").budget_rules, default_objective_budget=max_b),
         authorization_rules=replace(H.make_minimal_policy("policy-1", "pol-1").authorization_rules, lease_ttl_ms=600_000),
+        waiver_rules=replace(H.make_minimal_policy("policy-1", "pol-1").waiver_rules, max_ttl_ms=waiver_max_ttl_ms),
     )
     pol_dig = S.digest("sclass/policy/v1", pol)
     pa = _make_pol_approval(human_priv, "human-1", "app-pol-1", ws, pol, now_ns)
