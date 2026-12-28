@@ -242,6 +242,68 @@ def v9_no_kernel_fact_literals() -> None:
         fails.append("V9:kernel fact literals passed to run_p* pack")
 
 
+
+def _v10_scan_source(source: str, filename: str) -> list[tuple[str, int, str]]:
+    """Detect tautological live/replay digest args and AUTHORITATIVE existence-only checks."""
+    hits: list[tuple[str, int, str]] = []
+    tree = ast.parse(source, filename=filename)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            live_args: dict[str, str] = {}
+            rep_args: dict[str, str] = {}
+            for kw in node.keywords:
+                if kw.arg is None:
+                    continue
+                if kw.arg.startswith("live_") and kw.arg.endswith("_digest"):
+                    live_args[kw.arg] = ast.dump(kw.value)
+                elif kw.arg.startswith("replay_") and kw.arg.endswith("_digest"):
+                    rep_args[kw.arg] = ast.dump(kw.value)
+            for lk, lv in live_args.items():
+                for rk, rv in rep_args.items():
+                    if lv == rv:
+                        hits.append((filename, node.lineno, f"SAME_LIVE_REPLAY_EXPR:{lk}=={rk}"))
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            has_auth = False
+            has_exists = False
+            has_parse = False
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Constant) and sub.value == "AUTHORITATIVE":
+                    has_auth = True
+                if isinstance(sub, ast.Attribute) and sub.attr in ("is_file", "exists", "isfile"):
+                    has_exists = True
+                if isinstance(sub, ast.Name) and (
+                    sub.id.startswith("validate_")
+                    or sub.id.startswith("load_")
+                    or sub.id in ("strict_json_loads", "loads")
+                ):
+                    has_parse = True
+                if isinstance(sub, ast.Attribute) and (
+                    sub.attr.startswith("validate_")
+                    or sub.attr.startswith("load_")
+                    or sub.attr in ("loads", "verify")
+                ):
+                    has_parse = True
+            if has_auth and has_exists and not has_parse:
+                hits.append((filename, node.lineno, f"AUTH_EXISTENCE_ONLY:{node.name}"))
+    return hits
+
+
+def v10_no_fake_t0_or_replay() -> None:
+    hits: list[tuple[str, int, str]] = []
+    targets: list[pathlib.Path] = []
+    for base_name in ("src", "tools"):
+        base_dir = ROOT / base_name
+        if base_dir.is_dir():
+            targets.extend(sorted(base_dir.rglob("*.py")))
+    for fp in targets:
+        rel = fp.relative_to(ROOT).as_posix()
+        hits.extend(_v10_scan_source(fp.read_text(encoding="utf-8", errors="replace"), rel))
+    print(f"V10_NO_FAKE_T0_OR_REPLAY count={len(hits)}")
+    for h in hits:
+        print(f"V10_HIT {h}")
+    if hits:
+        fails.append("V10:fake live/replay digest or AUTHORITATIVE existence-only check")
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
@@ -249,7 +311,7 @@ def main() -> int:
     a = ap.parse_args()
     print("B6_VERIFY head", sh("git", "rev-parse", "HEAD").strip(), "base", a.base, "mode", a.mode)
     v1_frozen(); v2_protected(a.base); v3_closure(); v4_alloc(a.mode)
-    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode); v9_no_kernel_fact_literals()
+    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode); v9_no_kernel_fact_literals(); v10_no_fake_t0_or_replay()
     print("B6_VERIFY_RESULT", "PASS" if not fails else "FAIL " + "; ".join(fails))
     return 0 if not fails else 1
 

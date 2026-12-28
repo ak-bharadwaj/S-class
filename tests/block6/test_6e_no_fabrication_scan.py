@@ -57,3 +57,14 @@ def test_scan_fails_on_flipped_event_payload_byte(tmp_path: pathlib.Path) -> Non
     ok, errors = scan_bundle(bpath, ev_dir)
     assert ok is False
     assert any("replay_digest != event_store_digest" in e for e in errors)
+
+
+def test_scan_fails_on_missing_event_store_digest_with_nonzero_events(tmp_path: pathlib.Path) -> None:
+    bpath, ev_dir, _ = _make_clean_bundle(tmp_path)
+    bundle = json.loads(bpath.read_text(encoding="utf-8"))
+    del bundle["event_store_digest"]
+    bundle["event_count"] = 12
+    bpath.write_text(json.dumps(bundle, sort_keys=True), encoding="utf-8")
+    ok, errors = scan_bundle(bpath, ev_dir)
+    assert ok is False
+    assert any("missing event_store_digest" in e for e in errors)

@@ -59,10 +59,18 @@ def scan_bundle(bundle_path: pathlib.Path, evidence_dir: pathlib.Path) -> tuple[
         actual = _sha256_prefixed(fp.read_bytes())
         if actual != dig:
             errors.append(f"{name}: raw artifact hash mismatch expected={dig} actual={actual}")
-    # Verify bundle event_store_digest / replay_digest equality
-    if bundle.get("replay_digest") and bundle.get("event_store_digest"):
-        if bundle["replay_digest"] != bundle["event_store_digest"]:
+    # Verify bundle event_store_digest / replay_digest equality (fail closed when absent)
+    ev_dig = bundle.get("event_store_digest") or (
+        bundle.get("sources", {}).get("EventStore", {}).get("digest")
+        if isinstance(bundle.get("sources"), dict)
+        else None
+    )
+    rep_dig = bundle.get("replay_digest")
+    if rep_dig and ev_dig and ev_dig != "GENESIS":
+        if rep_dig != ev_dig:
             errors.append("replay_digest != event_store_digest")
+    elif bundle.get("event_count", 0):
+        errors.append("missing event_store_digest or replay_digest for non-empty event_count")
     return len(errors) == 0, errors
 
 
