@@ -21,7 +21,6 @@ def test_raw_store_content_addressed_roundtrip(tmp_path: pathlib.Path) -> None:
     assert dig == digest_bytes(data)
     assert store.has_valid(dig) is True
     assert store.load_bytes(dig) == data
-    # Idempotent re-store of identical bytes
     assert store.store_bytes(data) == dig
 
 
@@ -37,30 +36,29 @@ def test_raw_store_tampered_byte_fails_verify(tmp_path: pathlib.Path) -> None:
         store.store_bytes(b"original-bytes")
 
 
-def test_raw_store_missing_and_invalid_inputs_fail_closed(tmp_path: pathlib.Path) -> None:
-    with pytest.raises(RawArtifactError):
-        RawArtifactStore(123)  # type: ignore[arg-type]
-    with pytest.raises(RawArtifactError):
-        RawArtifactStore("   ")
-
+def test_raw_store_path_traversal_rejected(tmp_path: pathlib.Path) -> None:
     store = RawArtifactStore(tmp_path / "evidence")
-    missing_dig = digest_bytes(b"never-stored")
-    assert store.has_valid(missing_dig) is False
-    with pytest.raises(RawArtifactMissing):
-        store.load_bytes(missing_dig)
-
-    for bad in ("../../etc/passwd", "sha256:" + "0" * 64, "not-a-digest"):
+    for bad in ("../../etc/passwd", "/etc/passwd", "sha256:" + "0" * 64, "not-a-digest"):
         with pytest.raises(ValueError):
             store.artifact_path(bad)
         assert store.has_valid(bad) is False
-
-    with pytest.raises(RawArtifactError):
-        store.store_bytes("not-bytes")
-
-    # Symlink placed at content-addressed path must fail closed
     other = tmp_path / "outside.bin"
     other.write_bytes(b"secret")
     sym_dig = digest_bytes(b"secret")
     (store.root / sym_dig.split(":", 1)[1]).symlink_to(other)
     with pytest.raises(RawArtifactCorrupt):
         store.load_bytes(sym_dig)
+
+
+def test_raw_store_missing_digest_fails_closed(tmp_path: pathlib.Path) -> None:
+    with pytest.raises(RawArtifactError):
+        RawArtifactStore(123)  # type: ignore[arg-type]
+    with pytest.raises(RawArtifactError):
+        RawArtifactStore("   ")
+    store = RawArtifactStore(tmp_path / "evidence")
+    missing_dig = digest_bytes(b"never-stored")
+    assert store.has_valid(missing_dig) is False
+    with pytest.raises(RawArtifactMissing):
+        store.load_bytes(missing_dig)
+    with pytest.raises(RawArtifactError):
+        store.store_bytes("not-bytes")

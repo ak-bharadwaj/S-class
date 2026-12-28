@@ -21138,7 +21138,7 @@ src_sclass_lifecycle_collectors_snapshot-M0037,src/sclass/lifecycle/collectors/s
 src_sclass_lifecycle_collectors_snapshot-M0038,src/sclass/lifecycle/collectors/snapshot.py,94,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
 src_sclass_lifecycle_collectors_snapshot-M0039,src/sclass/lifecycle/collectors/snapshot.py,95,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0040,src/sclass/lifecycle/collectors/snapshot.py,95,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
-src_sclass_lifecycle_collectors_snapshot-M0041,src/sclass/lifecycle/collectors/snapshot.py,95,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0041,src/sclass/lifecycle/collectors/snapshot.py,95,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0042,src/sclass/lifecycle/collectors/snapshot.py,103,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0043,src/sclass/lifecycle/collectors/snapshot.py,104,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0044,src/sclass/lifecycle/collectors/snapshot.py,105,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
@@ -21199,7 +21199,7 @@ src_sclass_lifecycle_collectors_snapshot-M0098,src/sclass/lifecycle/collectors/s
 src_sclass_lifecycle_collectors_snapshot-M0099,src/sclass/lifecycle/collectors/snapshot.py,165,not_drop,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,drop not
 src_sclass_lifecycle_collectors_snapshot-M0100,src/sclass/lifecycle/collectors/snapshot.py,166,str_empty,KILLED,tests/block6/test_6a_snapshot.py::test_snapshot_symlink_escape_and_non_regular_file_rejected,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0101,src/sclass/lifecycle/collectors/snapshot.py,166,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
-src_sclass_lifecycle_collectors_snapshot-M0102,src/sclass/lifecycle/collectors/snapshot.py,166,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_lifecycle_collectors_snapshot-M0102,src/sclass/lifecycle/collectors/snapshot.py,166,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r3.py::test_snapshot_round3,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0103,src/sclass/lifecycle/collectors/snapshot.py,173,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0104,src/sclass/lifecycle/collectors/snapshot.py,173,str_empty,KILLED,tests/block6/test_6a_survivor_kills_r2.py::test_snapshot_round2,non-empty str -> ''
 src_sclass_lifecycle_collectors_snapshot-M0105,src/sclass/lifecycle/collectors/snapshot.py,178,bool_op_swap,KILLED,tests/block6/test_6a_survivor_kills.py::test_authorization_survivor_kills,and -> or
