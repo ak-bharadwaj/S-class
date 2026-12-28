@@ -12,6 +12,11 @@ src/sclass/cli/__init__.py,177,release_or_kill,release_parser,BENIGN-NAME,argpar
 src/sclass/cli/__init__.py,178,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
 src/sclass/client.py,481,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict enum return value variable (not a lease/resource release)
 src/sclass/guidance/developer_actions.py,183,except_terminal_or_ok,SATISFIED,SAFE-FAIL-CLOSED,Checks g.state != GateState.SATISFIED and returns authorized=False FROZEN_REDUCER_REJECTED
+src/sclass/lifecycle/phases/p10.py,16,release_or_kill,release_id,BENIGN-NAME,Input ID validation parameter for canonical state.release_evaluations lookup in _derive_release_verdict (not a lease/resource release)
+src/sclass/lifecycle/phases/p10.py,18,release_or_kill,release_evaluations,SAFE-READ-ONLY,Read-only lookup of canonical state.release_evaluations mapping in _derive_release_verdict (D-1)
+src/sclass/lifecycle/phases/p10.py,19,release_or_kill,release_id,BENIGN-NAME,Dictionary key for read-only lookup into canonical state.release_evaluations (not a lease/resource release)
+src/sclass/lifecycle/phases/p10.py,45,release_or_kill,release_id,BENIGN-NAME,Parameter passed to _derive_release_verdict for canonical state.release_evaluations lookup (not a lease/resource release)
+src/sclass/lifecycle/phases/p10.py,68,release_or_kill,release_id,BENIGN-NAME,Echoed identifier in PhaseResult.artifacts dict (not a lease/resource release)
 src/sclass/product/workspace_producers.py,141,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict field name in producer dict (not a lease/resource release)
 src/sclass/reference_impl/gate.py,143,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe only; PermissionError returns False (not quiescent)
 src/sclass/reference_impl/gate.py,145,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe fallback only; PermissionError returns False (not quiescent)
