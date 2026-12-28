@@ -24,7 +24,7 @@ def test_b6_verify_v2_rejects_semantics_file_touched(monkeypatch) -> None:
         "20-RUNTIME/sclass_runtime_v6_0_1.py",
     ])
     mod.v2_protected("dummy-base")
-    assert any("10-CONFORMANCE/sclass_semantics_v6_0_1.py" in f for f in mod.fails), mod.fails
+    assert mod.fails == ["V2:unauthorized frozen files touched: ['10-CONFORMANCE/sclass_semantics_v6_0_1.py']"], mod.fails
 
 
 def test_b6_verify_v2_rejects_mismatched_runtime_hash(tmp_path: pathlib.Path, monkeypatch) -> None:
@@ -45,7 +45,7 @@ def test_b6_verify_v2_rejects_mismatched_runtime_hash(tmp_path: pathlib.Path, mo
     monkeypatch.setattr(mod, "FROZEN_LIST", fake_hashes)
     monkeypatch.setattr(mod, "changed", lambda _base: ["20-RUNTIME/sclass_runtime_v6_0_1.py"])
     mod.v2_protected("dummy-base")
-    assert any("sha256 mismatch" in f for f in mod.fails), mod.fails
+    assert len(mod.fails) == 1 and "sha256 mismatch" in mod.fails[0], mod.fails
 
 
 def test_b6_verify_v2_rejects_missing_erun7_entry_in_kernel_changes(tmp_path: pathlib.Path, monkeypatch) -> None:
@@ -66,7 +66,7 @@ def test_b6_verify_v2_rejects_missing_erun7_entry_in_kernel_changes(tmp_path: pa
     monkeypatch.setattr(mod, "FROZEN_LIST", fake_hashes)
     monkeypatch.setattr(mod, "changed", lambda _base: ["20-RUNTIME/sclass_runtime_v6_0_1.py"])
     mod.v2_protected("dummy-base")
-    assert any("missing E-RUN-7 entry" in f for f in mod.fails), mod.fails
+    assert mod.fails == ["V2:unauthorized frozen files touched: ['20-RUNTIME/sclass_runtime_v6_0_1.py (docs/KERNEL-CHANGES.md missing E-RUN-7 entry)']"], mod.fails
 
 
 def test_b6_verify_v2_allows_authorized_erun7_runtime_only(monkeypatch) -> None:
