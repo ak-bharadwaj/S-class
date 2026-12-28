@@ -43,7 +43,7 @@ for tf in test_files:
                 "block": block,
                 "file": str(tf).replace("\\", "/"),
                 "line": line_idx,
-                "file_line": f"{str(tf).replace('\\', '/')}:{line_idx}",
+                "file_line": f"{tf.as_posix()}:{line_idx}",
                 "evaluator": evaluator,
                 "module": mod,
                 "description": desc,

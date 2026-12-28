@@ -11,9 +11,10 @@ import os
 import pathlib
 import sys
 
-from sclass_semantics_v6_0_1 import ChainStatus, canonical_state_digest
+from sclass_semantics_v6_0_1 import ChainStatus
 from sclass.client import SClassClient
-from sclass.lifecycle.run import run_t0_vertical_slice
+from sclass.lifecycle.run import run_t0_product_flow
+from sclass.lifecycle.t0_authority import T0AuthorityError, validate_t0_authority_bundle
 
 
 def cmd_init(args: argparse.Namespace) -> None:
@@ -116,28 +117,26 @@ def cmd_t0(args: argparse.Namespace) -> None:
     ws_root = pathlib.Path(args.t0_workspace).resolve()
     auth_path = pathlib.Path(args.authority)
     mode = "REHEARSAL" if args.rehearsal else "AUTHORITATIVE"
-    if mode == "AUTHORITATIVE" and not auth_path.is_file():
-        print(f"ERROR: missing owner authority bundle: {auth_path}", file=sys.stderr)
-        sys.exit(2)
-    client = SClassClient.connect(args.db)
     try:
-        state = client.get_state(args.workspace)
-        dig = str(canonical_state_digest(state))
-    finally:
-        client.close()
-    res = run_t0_vertical_slice(
-        workspace_root=ws_root,
-        db_path=pathlib.Path(args.db),
-        evidence_dir=ws_root / ".sclass" / "evidence",
-        bundle_path=ws_root / ".sclass" / "t0_audit_bundle.json",
-        workspace_id=args.workspace,
-        authority_mode=mode,
-        authority_bundle_path=auth_path if mode == "AUTHORITATIVE" else None,
-        live_state_digest=dig,
-        replay_1_digest=dig,
-        replay_2_digest=dig,
+        authority = validate_t0_authority_bundle(auth_path, expected_mode=mode)
+        res = run_t0_product_flow(
+            workspace_root=ws_root,
+            db_path=pathlib.Path(args.db),
+            evidence_dir=ws_root / ".sclass" / "evidence",
+            bundle_path=ws_root / ".sclass" / "t0_audit_bundle.json",
+            workspace_id=args.workspace,
+            authority=authority,
+        )
+    except T0AuthorityError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(2)
+    print(
+        f"T0 mode={res.authority_mode} events={res.event_count} mcp_ok={res.mcp_responses_ok} "
+        f"replays_equal={res.replays_equal} live={res.live_digest} "
+        f"replay1={res.replay_1_digest} replay2={res.replay_2_digest} bundle={res.bundle_sha256}"
     )
-    print(f"T0 mode={res.authority_mode} mcp_ok={res.mcp_responses_ok} replays_equal={res.replays_equal} bundle={res.bundle_sha256}")
+    if not res.replays_equal or not res.mcp_responses_ok:
+        sys.exit(1)
 
 
 def main(argv: list[str] | None = None) -> None:
