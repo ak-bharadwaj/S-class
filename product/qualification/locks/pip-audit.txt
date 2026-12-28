@@ -1,0 +1,6 @@
+# Hash-locked single-package pin for pip-audit (captured 2026-12-27T15:49:45Z)
+# License: CLASSIFIER_ONLY:License :: OSI Approved :: Apache Software License | Category: security/supply-chain
+# Transitive dependency audit status: UNVERIFIED (TD-26)
+pip-audit==2.10.1 \
+    --hash=sha256:99ef3f600a317c1945f1e89e227ef26e1c2d618429b8bd3fa6f4f7c440c4611a \
+    --hash=sha256:1eb4565d19ebe5d48996f4b770b4d2b32887e12cb12cfa637f1a064011b55ffc

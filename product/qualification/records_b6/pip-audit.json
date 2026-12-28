@@ -1,0 +1,72 @@
+{
+  "_header": {
+    "as_of": "2026-12-27",
+    "category": "security/supply-chain",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
+    "reasons": [
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD",
+      "SPDX_UNVERIFIED_CLASSIFIER_ONLY"
+    ],
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "pip-audit"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/pip-audit.txt",
+      "sha256": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_file": "product/qualification/locks/pip-audit.txt",
+      "lock_sha256": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b",
+      "version": "2.10.1"
+    }
+  },
+  "fallback": "UNVERIFIED",
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/pip-audit/facts.json",
+      "sha256": "df4baf32e2d19c5c1c2f3fffcc12912fb493920e0f893068eba4223f3daed659"
+    },
+    "status": "VERIFIED",
+    "value": "2.10.1"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/pip-audit.txt",
+      "sha256": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b"
+    },
+    "status": "VERIFIED",
+    "value": "44a61a5ea5987338b34c511d289348cb5182830d8c1f59e68f4e3c410729566b"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/pip-audit/facts.json",
+      "sha256": "df4baf32e2d19c5c1c2f3fffcc12912fb493920e0f893068eba4223f3daed659"
+    },
+    "status": "VERIFIED",
+    "value": "CLASSIFIER_ONLY:License :: OSI Approved :: Apache Software License"
+  },
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "0be19f7040f4d389137881e58b2e022bd0cd32f2de3591c9b4b455d5ce240e9d",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/pip-audit/facts.json",
+      "sha256": "df4baf32e2d19c5c1c2f3fffcc12912fb493920e0f893068eba4223f3daed659"
+    },
+    "status": "VERIFIED",
+    "value": "https://github.com/pypa/pip-audit"
+  }
+}

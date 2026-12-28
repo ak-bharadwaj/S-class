@@ -1,0 +1,16 @@
+{
+  "artifact_sha256s": {
+    "pip_audit-2.10.1-py3-none-any.whl": "99ef3f600a317c1945f1e89e227ef26e1c2d618429b8bd3fa6f4f7c440c4611a",
+    "pip_audit-2.10.1.tar.gz": "1eb4565d19ebe5d48996f4b770b4d2b32887e12cb12cfa637f1a064011b55ffc"
+  },
+  "captured_at_utc": "2026-12-27T15:49:45Z",
+  "engine": "pip-audit",
+  "first_release_date": "2021-09-16T13:26:48.065042Z",
+  "latest_release_date": "2026-06-10T22:17:01.744735Z",
+  "license": "CLASSIFIER_ONLY:License :: OSI Approved :: Apache Software License",
+  "requires_python": ">=3.10",
+  "reviewer_reference": "UNVERIFIED",
+  "source_raw_sha256": "6eab39a220f58874f5c1576e73d18e399ad6cabc836d24e0dea5d70258ec24c9",
+  "source_url": "https://pypi.org/pypi/pip-audit/json",
+  "version": "2.10.1"
+}

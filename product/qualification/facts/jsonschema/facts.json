@@ -1,0 +1,16 @@
+{
+  "artifact_sha256s": {
+    "jsonschema-4.26.0-py3-none-any.whl": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+    "jsonschema-4.26.0.tar.gz": "0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326"
+  },
+  "captured_at_utc": "2026-12-27T15:49:45Z",
+  "engine": "jsonschema",
+  "first_release_date": "2012-01-02T03:52:12.562044Z",
+  "latest_release_date": "2026-01-07T13:41:07.246891Z",
+  "license": "MIT",
+  "requires_python": ">=3.10",
+  "reviewer_reference": "UNVERIFIED",
+  "source_raw_sha256": "697a0d4384e479461a5c84357a5d0d495dd1aeec1f42ad13ae7209112faaaec9",
+  "source_url": "https://pypi.org/pypi/jsonschema/json",
+  "version": "4.26.0"
+}

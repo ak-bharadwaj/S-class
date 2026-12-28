@@ -1,0 +1,6 @@
+# Hash-locked single-package pin for cyclonedx-bom (captured 2026-12-27T15:49:45Z)
+# License: Apache-2.0 | Category: security/supply-chain
+# Transitive dependency audit status: UNVERIFIED (TD-26)
+cyclonedx-bom==9.0.2 \
+    --hash=sha256:80db0bba11a2dcfdabd7383e374ad3b0aab9d359bb107ff12dd0e8da85bd2398 \
+    --hash=sha256:0a5ef63f9e22fd68058fa775666cfd5c77b5764911e56f2094f6d0ffad81973d

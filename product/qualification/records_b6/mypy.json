@@ -1,0 +1,71 @@
+{
+  "_header": {
+    "as_of": "2026-12-27",
+    "category": "type checkers",
+    "generator_sha256": "c79f4b69194faa103e279eda2fd7e8f2a98d6dcd7f72e6edb0c5f27e2194d3e7",
+    "reasons": [
+      "BLOCK6_L1_CANDIDATE_NO_OWNER_GRANT",
+      "NO_OWNER_APPROVAL_RECORD"
+    ],
+    "t2_verdict": "UNRUN",
+    "t3_transcript_sha256": "",
+    "t3_verdict": "UNRUN",
+    "t4_verdict": "UNRUN",
+    "tool_id": "mypy"
+  },
+  "adapter_contract_version": "UNVERIFIED",
+  "consumed_api": "UNVERIFIED",
+  "dependency_summary": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/mypy.txt",
+      "sha256": "1249d34e0a0b27876e6900a877071e36fded3b2c802b804f3e6d498096ae298b"
+    },
+    "status": "VERIFIED",
+    "value": {
+      "lock_file": "product/qualification/locks/mypy.txt",
+      "lock_sha256": "1249d34e0a0b27876e6900a877071e36fded3b2c802b804f3e6d498096ae298b",
+      "version": "2.5.0"
+    }
+  },
+  "fallback": "UNVERIFIED",
+  "immutable_ref": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/mypy/facts.json",
+      "sha256": "6db530836a1dfdab20ba314d51c4f0c652b9644920f7a1b8e936e57e86ae2581"
+    },
+    "status": "VERIFIED",
+    "value": "2.5.0"
+  },
+  "install_digest": {
+    "evidence_ref": {
+      "file_path": "product/qualification/locks/mypy.txt",
+      "sha256": "1249d34e0a0b27876e6900a877071e36fded3b2c802b804f3e6d498096ae298b"
+    },
+    "status": "VERIFIED",
+    "value": "1249d34e0a0b27876e6900a877071e36fded3b2c802b804f3e6d498096ae298b"
+  },
+  "known_failure_modes": "UNVERIFIED",
+  "license_obligations": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/mypy/facts.json",
+      "sha256": "6db530836a1dfdab20ba314d51c4f0c652b9644920f7a1b8e936e57e86ae2581"
+    },
+    "status": "VERIFIED",
+    "value": "MIT"
+  },
+  "os_runtime_assumptions": "UNVERIFIED",
+  "qualification_status": "UNVERIFIED",
+  "record_digest": "8f547e37b86b7be07428a2f22b1f8895d4703fc9a592e3403e3194f1643886d5",
+  "replacement_candidate": "UNVERIFIED",
+  "reviewer_reference": "UNVERIFIED",
+  "security_review": "UNVERIFIED",
+  "test_ci_evidence": "UNVERIFIED",
+  "upstream_repository": {
+    "evidence_ref": {
+      "file_path": "product/qualification/facts/mypy/facts.json",
+      "sha256": "6db530836a1dfdab20ba314d51c4f0c652b9644920f7a1b8e936e57e86ae2581"
+    },
+    "status": "VERIFIED",
+    "value": "https://github.com/python/mypy"
+  }
+}
