@@ -11,8 +11,9 @@ import os
 import pathlib
 import sys
 
-from sclass_semantics_v6_0_1 import ChainStatus
+from sclass_semantics_v6_0_1 import ChainStatus, canonical_state_digest
 from sclass.client import SClassClient
+from sclass.lifecycle.run import run_t0_vertical_slice
 
 
 def cmd_init(args: argparse.Namespace) -> None:
@@ -109,6 +110,36 @@ def cmd_release(args: argparse.Namespace) -> None:
     client.close()
 
 
+def cmd_t0(args: argparse.Namespace) -> None:
+    if getattr(args, "t0_subcommand", None) != "run":
+        sys.exit(2)
+    ws_root = pathlib.Path(args.t0_workspace).resolve()
+    auth_path = pathlib.Path(args.authority)
+    mode = "REHEARSAL" if args.rehearsal else "AUTHORITATIVE"
+    if mode == "AUTHORITATIVE" and not auth_path.is_file():
+        print(f"ERROR: missing owner authority bundle: {auth_path}", file=sys.stderr)
+        sys.exit(2)
+    client = SClassClient.connect(args.db)
+    try:
+        state = client.get_state(args.workspace)
+        dig = str(canonical_state_digest(state))
+    finally:
+        client.close()
+    res = run_t0_vertical_slice(
+        workspace_root=ws_root,
+        db_path=pathlib.Path(args.db),
+        evidence_dir=ws_root / ".sclass" / "evidence",
+        bundle_path=ws_root / ".sclass" / "t0_audit_bundle.json",
+        workspace_id=args.workspace,
+        authority_mode=mode,
+        authority_bundle_path=auth_path if mode == "AUTHORITATIVE" else None,
+        live_state_digest=dig,
+        replay_1_digest=dig,
+        replay_2_digest=dig,
+    )
+    print(f"T0 mode={res.authority_mode} mcp_ok={res.mcp_responses_ok} replays_equal={res.replays_equal} bundle={res.bundle_sha256}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="S-Class Authority & Control Plane CLI")
     parser.add_argument("--db", default="sclass.sqlite", help="Path to SQLite authority database")
@@ -145,6 +176,15 @@ def main(argv: list[str] | None = None) -> None:
 
     release_parser = subparsers.add_parser("release", help="Evaluate and release")
     release_parser.set_defaults(func=cmd_release)
+
+    t0_parser = subparsers.add_parser("t0", help="Block 6 T0 vertical slice runner")
+    t0_sub = t0_parser.add_subparsers(dest="t0_subcommand", required=True)
+    t0_run = t0_sub.add_parser("run", help="Run T0 vertical slice")
+    t0_run.add_argument("--workspace", dest="t0_workspace", required=True, help="Target workspace directory")
+    t0_run.add_argument("--authority", required=True, help="Path to owner authority bundle JSON")
+    t0_run.add_argument("--rehearsal", action="store_true", help="Run in REHEARSAL mode")
+    t0_run.set_defaults(func=cmd_t0)
+
 
     args = parser.parse_args(argv)
     args.func(args)

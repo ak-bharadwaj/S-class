@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "sclass": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "sclass.mcp",
+        "--workspace",
+        "${workspaceFolder}",
+        "--db",
+        "${workspaceFolder}/sclass.sqlite",
+        "--workspace-id",
+        "default",
+        "--expose-v1-tools"
+      ]
+    }
+  }
+}
