@@ -89,19 +89,24 @@ def _build_dec(ring, store, ws, nid="n-1", did="dec-1", principal="human-1", wor
     )
 
 
-def test_authorize_auto_and_non_auto_applied_real_path(tmp_path: pathlib.Path) -> None:
-    ring, store, cp, ws, bundle, pol, _ = _setup_auth_env(tmp_path)
+
+def test_authorize_auto_applied_real_path(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
     try:
         dec1 = _build_dec(ring, store, ws, nid="n-1", did="dec-auto-1")
         r1 = submit_authorization(cp, ws, command_id="c-auth-1", actor_id="human-1", sign_command=bundle.sign_command, decision=dec1)  # type: ignore[arg-type]
         assert r1.disposition is R.RuntimeDisposition.APPLIED
+    finally:
+        store.close()
 
-        # Non-AUTO path with signed ApprovalRecord + ApprovalSet recorded on stream
+
+def test_authorize_non_auto_applied_real_path(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, pol, _ = _setup_auth_env(tmp_path)
+    try:
         dec2_pre = _build_dec(ring, store, ws, nid="n-2", did="dec-nonauto-2", worker_identity="worker-2", approval_set_id="aset-2")
         target = S.authorization_target_digest(dec2_pre)
         t0 = S.UtcInstant(ring.now_ns - 1_000_000_000)
         t1 = S.UtcInstant(ring.now_ns + 60_000_000_000)
-        # Check required approvers from policy control profile for HIGH risk
         prof_h = pol.risk_mapping.control_profiles[S.RiskTier.HIGH]
         req_n = 1 if prof_h.authorization_mode is S.AuthorizationMode.HUMAN_APPROVAL else int(pol.approval_quorums.get(S.ApprovalKind.DUAL_AUTHORIZATION, 2))
         u_a1 = S.ApprovalRecord("app-auth-2a", S.ApprovalKind.DUAL_AUTHORIZATION, "human-1", "human", ws, target, pol.policy_version, S.effect_scope_digest(dec2_pre.effect_scope), t0, t1, R.SignatureBlock("ed25519", "human-1", "root", "c1", b""))
@@ -115,53 +120,95 @@ def test_authorize_auto_and_non_auto_applied_real_path(tmp_path: pathlib.Path) -
         assert record_approval(cp, ws, command_id="c-rec-app-2a", actor_id="human-1", sign_command=bundle.sign_command, approval_record=r_a1, approval_set=aset, signature_verification=sv1).disposition is R.RuntimeDisposition.APPLIED  # type: ignore[arg-type]
         if req_n > 1:
             assert record_approval(cp, ws, command_id="c-rec-app-2b", actor_id="other-h", sign_command=lambda c: ring.sign_command_with(ring.extra_privs["other-h"], "other-h", c), approval_record=r_a2, signature_verification=sv2).disposition is R.RuntimeDisposition.APPLIED
-
         r2 = submit_authorization(cp, ws, command_id="c-auth-2", actor_id="human-1", sign_command=bundle.sign_command, decision=dec2_pre)  # type: ignore[arg-type]
         assert r2.disposition is R.RuntimeDisposition.APPLIED
     finally:
         store.close()
 
 
-def test_authorize_negatives(tmp_path: pathlib.Path) -> None:
+def test_authorize_unsigned_denied(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
+    try:
+        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-unsig")
+        res = submit_authorization(cp, ws, command_id="c-unsig", actor_id="human-1", sign_command=lambda _c: R.SignatureBlock("ed25519", "human-1", "root", "c1", b"x" * 64), decision=dec)
+        assert res.disposition is R.RuntimeDisposition.DENIED
+    finally:
+        store.close()
+
+
+def test_authorize_expired_key_denied(tmp_path: pathlib.Path) -> None:
     ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path, expired=True)
     try:
-        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-neg")
-
-        # 1. Caller-supplied causal_frontier / governing_budget_lineage rejected
-        with pytest.raises(AuthorizationCollectorError):
-            submit_authorization(cp, ws, command_id="c-cf", actor_id="human-1", sign_command=bundle.sign_command, decision=dec, causal_frontier="bad")  # type: ignore[arg-type]
-
-        # 2. Unsigned / invalid signature denied
-        bad_sig = submit_authorization(cp, ws, command_id="c-unsig", actor_id="human-1", sign_command=lambda _c: R.SignatureBlock("ed25519", "human-1", "root", "c1", b"x" * 64), decision=dec)
-        assert bad_sig.disposition is R.RuntimeDisposition.DENIED
-
-        # 3. Expired key denied
         exp_dec = _build_dec(ring, store, ws, nid="n-1", did="dec-exp", principal="exp-h")
-        exp_res = submit_authorization(cp, ws, command_id="c-exp", actor_id="exp-h", sign_command=lambda c: ring.sign_command_with(ring.extra_privs["exp-h"], "exp-h", c), decision=exp_dec)
-        assert exp_res.disposition is R.RuntimeDisposition.DENIED
+        res = submit_authorization(cp, ws, command_id="c-exp", actor_id="exp-h", sign_command=lambda c: ring.sign_command_with(ring.extra_privs["exp-h"], "exp-h", c), decision=exp_dec)
+        assert res.disposition is R.RuntimeDisposition.DENIED
+    finally:
+        store.close()
 
-        # 4. Wrong node (mismatched proposal_id) denied
+
+def test_authorize_wrong_node_denied(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
+    try:
+        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-wn")
         wrong_node = replace(dec, proposal_id="n-other")
-        wn_res = submit_authorization(cp, ws, command_id="c-wn", actor_id="human-1", sign_command=bundle.sign_command, decision=wrong_node)  # type: ignore[arg-type]
-        assert wn_res.disposition is R.RuntimeDisposition.DENIED
+        res = submit_authorization(cp, ws, command_id="c-wn", actor_id="human-1", sign_command=bundle.sign_command, decision=wrong_node)  # type: ignore[arg-type]
+        assert res.disposition is R.RuntimeDisposition.DENIED
+    finally:
+        store.close()
 
-        # 5. Stale head denied
+
+def test_authorize_stale_head_denied(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
+    try:
+        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-stale")
         stale = submit_authorization(cp, ws, command_id="c-stale", actor_id="human-1", sign_command=bundle.sign_command, decision=dec, expected_head=S.genesis_engineering_state(ws).event_head_hash)  # type: ignore[arg-type]
         assert stale.disposition is R.RuntimeDisposition.STALE_HEAD
+    finally:
+        store.close()
 
-        # 6. Actor without matching principal denied
-        other_res = submit_authorization(cp, ws, command_id="c-other", actor_id="other-h", sign_command=lambda c: ring.sign_command_with(ring.extra_privs["other-h"], "other-h", c), decision=dec)
-        assert other_res.disposition is R.RuntimeDisposition.DENIED
 
-        # 7. Tampered decision digests denied
-        tampered = replace(dec, control_profile_digest=S.Digest(digest_bytes(b"tampered-cp")))
-        tamp_res = submit_authorization(cp, ws, command_id="c-tamp", actor_id="human-1", sign_command=bundle.sign_command, decision=tampered)  # type: ignore[arg-type]
-        assert tamp_res.disposition is R.RuntimeDisposition.DENIED
-
-        # 8. Replay same command_id with different content raises ValueError
+def test_authorize_replayed_command_id_different_content_denied(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
+    try:
+        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-rep")
         assert submit_authorization(cp, ws, command_id="c-ok-rep", actor_id="human-1", sign_command=bundle.sign_command, decision=dec).disposition is R.RuntimeDisposition.APPLIED  # type: ignore[arg-type]
         dec_diff = replace(dec, rationale="different-rationale")
         with pytest.raises(ValueError, match="different content"):
             submit_authorization(cp, ws, command_id="c-ok-rep", actor_id="human-1", sign_command=bundle.sign_command, decision=dec_diff)  # type: ignore[arg-type]
+    finally:
+        store.close()
+
+
+def test_authorize_actor_without_authority_denied(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
+    try:
+        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-other")
+        res = submit_authorization(cp, ws, command_id="c-other", actor_id="other-h", sign_command=lambda c: ring.sign_command_with(ring.extra_privs["other-h"], "other-h", c), decision=dec)
+        assert res.disposition is R.RuntimeDisposition.DENIED
+    finally:
+        store.close()
+
+
+def test_authorize_tampered_decision_digests_denied(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
+    try:
+        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-tamp")
+        tampered = replace(dec, control_profile_digest=S.Digest(digest_bytes(b"tampered-cp")))
+        res = submit_authorization(cp, ws, command_id="c-tamp", actor_id="human-1", sign_command=bundle.sign_command, decision=tampered)  # type: ignore[arg-type]
+        assert res.disposition is R.RuntimeDisposition.DENIED
+    finally:
+        store.close()
+
+
+def test_authorize_caller_supplied_frontier_or_lineage_denied(tmp_path: pathlib.Path) -> None:
+    ring, store, cp, ws, bundle, _, _ = _setup_auth_env(tmp_path)
+    try:
+        dec = _build_dec(ring, store, ws, nid="n-1", did="dec-cf")
+        with pytest.raises(AuthorizationCollectorError):
+            submit_authorization(cp, ws, command_id="c-cf", actor_id="human-1", sign_command=bundle.sign_command, decision=dec, causal_frontier="bad")  # type: ignore[arg-type]
+        with pytest.raises(AuthorizationCollectorError):
+            submit_authorization(cp, ws, command_id="c-lin", actor_id="human-1", sign_command=bundle.sign_command, decision=dec, governing_budget_lineage="bad")  # type: ignore[arg-type]
+        with pytest.raises(TypeError):
+            submit_authorization(cp, ws, command_id="c-sb", actor_id="human-1", sign_command=bundle.sign_command, decision=dec, state_binding_digest="bad")  # type: ignore[arg-type]
     finally:
         store.close()

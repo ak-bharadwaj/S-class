@@ -107,7 +107,7 @@ def test_snapshot_round3(tmp_path: pathlib.Path) -> None:
     # Kill directory -> S_ISREG mutant WITHOUT blocking on FIFO
     sub = repo / "sub"
     sub.mkdir()
-    with pytest.raises(SnapshotError, match=r"non-regular file rejected: sub \(mode=0o"):
+    with pytest.raises(SnapshotError, match=r"non-regular file rejected: sub \(mode=0o[0-7]+\)$"):
         _manifest_for_paths(repo, ["sub"])
 
     # Kill git error message literal mutations
@@ -141,6 +141,6 @@ def test_snapshot_round3(tmp_path: pathlib.Path) -> None:
 
     sub_fifo = sub / "caught.fifo"
     os.mkfifo(sub_fifo)
-    with pytest.raises(SnapshotError, match=r"non-regular file rejected: sub/caught\.fifo \(mode=0o"):
+    with pytest.raises(SnapshotError, match=r"non-regular file rejected: sub/caught\.fifo \(mode=0o[0-7]+\)$"):
         collect_worktree_snapshot(repo, workspace_id="w", snapshot_id="s", target_policy_version="p", created_at=now)
     sub_fifo.unlink()
