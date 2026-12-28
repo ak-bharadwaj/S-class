@@ -561,3 +561,112 @@ def test_6d_final_mutant_kills(tmp_path: pathlib.Path) -> None:
         assert r11_b.by_must()["PD-CH2-054"].must_id == "PD-CH2-054"
         r11_ng = run_p11(digest_binding=DIG, source_event_ref="evt-1", terminal_state="PROPOSED_P0", import_graph=None, changed_modules=["a"], authority=auth)
         assert r11_ng.artifacts["impacted_modules"] == ()
+
+
+def _must_eval_pairs() -> dict[str, tuple[callable, dict, dict, GateState]]:
+    """Map all 22 PR 6d MUSTs to (runner_fn, happy_overrides, gaming_overrides, expected_gaming_state)."""
+    def _eval_p5(kw):
+        return run_p5(**kw)
+    def _eval_p6(kw):
+        return run_p6(**kw)
+    def _eval_p7(kw):
+        return run_p7(**kw)
+    def _eval_p8(kw):
+        return run_p8(**kw)
+    def _eval_p9(kw):
+        return run_p9(**kw)
+    def _eval_p10(kw):
+        return run_p10(**kw)
+    def _eval_p11(kw):
+        return run_p11(**kw)
+
+    auth = test_only_registry_authority()
+    p5_h = _p5_kwargs(authority=auth)
+    p6_h = _p6_kwargs(authority=auth)
+    p7_h = _p7_kwargs(authority=auth)
+    p8_h = dict(retry_budget_remaining=1, earliest_affected_phase="P6", routed_phase="P6", authority=auth)
+    p9_h = dict(required_p7_tasks=["t-1"], aggregated_p7_tasks=["t-1"], open_mandatory_findings=[], category7_adapter_available=True, authority=auth)
+    p10_h = dict(kernel_release_evaluation="ALLOW", product_checks_pass=True, provenance=(), authority=auth)
+    p11_h = dict(digest_binding=DIG, source_event_ref="evt-1", terminal_state="PROPOSED_P0", authority=auth)
+
+    return {
+        "PD-CH2-033": (_eval_p5, p5_h, {**p5_h, "test_delta_seq": 2, "impl_delta_seq": 1}, GateState.MISSING),
+        "PD-CH2-034": (_eval_p5, p5_h, {**p5_h, "harness_error": True}, GateState.MISSING),
+        "PD-CH2-035": (_eval_p5, p5_h, {**p5_h, "is_prose_only": True}, GateState.MISSING),
+        "PD-CH2-036": (_eval_p5, p5_h, {**p5_h, "adapter_name": "unqual"}, GateState.MISSING),
+        "PD-CH2-046": (_eval_p5, p5_h, {**p5_h, "primary_test_digest": DIG_B}, GateState.MISSING),
+        "PD-CH2-047": (_eval_p5, p5_h, {**p5_h, "agent_assertion_used": True}, GateState.MISSING),
+        "PD-CH2-037": (_eval_p6, p6_h, {**p6_h, "has_execution_gate_auth": False}, GateState.MISSING),
+        "PD-CH2-038": (_eval_p6, p6_h, {**p6_h, "delta_files": ["src/outside.py"]}, GateState.MISSING),
+        "PD-CH2-039": (_eval_p6, p6_h, {**p6_h, "claimed_symbols": ["ghost"]}, GateState.MISSING),
+        "PD-CH2-040": (_eval_p6, p6_h, {**p6_h, "has_kernel_receipt": False, "kernel_receipt_digest": None}, GateState.MISSING),
+        "PD-CH2-048": (_eval_p6, p6_h, {**p6_h, "p6_tests_frozen_invoked": False}, GateState.MISSING),
+        "PD-CH2-041": (_eval_p7, p7_h, {**p7_h, "current_target_bound": False}, GateState.MISSING),
+        "PD-CH2-042": (_eval_p7, p7_h, {**p7_h, "is_f10_qualified": False}, GateState.MISSING),
+        "PD-CH2-043": (_eval_p7, p7_h, {**p7_h, "independence_level": 0, "required_floor": 2}, GateState.MISSING),
+        "PD-CH2-044": (_eval_p7, p7_h, {**p7_h, "evidence_digest": DIG, "current_code_digest": DIG_B}, GateState.MISSING),
+        "PD-CH2-045": (_eval_p7, p7_h, {**p7_h, "kernel_closure_result": None, "agent_asserts_closure": True}, GateState.MISSING),
+        "PD-CH2-050": (_eval_p7, p7_h, {**p7_h, "rerun_results": ["PASS", "FAIL"]}, GateState.MISSING),
+        "PD-CH4-002": (_eval_p7, p7_h, {**p7_h, "has_structured_results": False}, GateState.MISSING),
+        "PD-CH2-051": (_eval_p8, p8_h, {**p8_h, "retry_budget_remaining": 0}, GateState.BLOCKED_ON_HUMAN),
+        "PD-CH2-052": (_eval_p9, p9_h, {**p9_h, "open_mandatory_findings": ["f-1"]}, GateState.MISSING),
+        "PD-CH2-053": (_eval_p10, p10_h, {**p10_h, "kernel_release_evaluation": "DENIED"}, GateState.MISSING),
+        "PD-CH2-054": (_eval_p11, p11_h, {**p11_h, "source_event_ref": None}, GateState.MISSING),
+    }
+
+
+ALL_22_6D = list(_must_eval_pairs().keys())
+assert len(ALL_22_6D) == 22
+
+
+@pytest.mark.parametrize("must_id", ALL_22_6D)
+def test_6d_must_a_to_e(must_id: str) -> None:
+    """Systematically verify (a) happy, (b) gaming, (c) omission, (d) type-confusion + zero-digest, (e) replay equality for all 22 MUSTs."""
+    from sclass.product.registry import evaluate as registry_evaluate
+
+    auth = test_only_registry_authority()
+    runner, happy_kw, gaming_kw, expected_gaming = _must_eval_pairs()[must_id]
+    with test_only_qualified_registry():
+        # (a) Happy path via phase pack
+        r1 = runner(happy_kw)
+        out1 = r1.by_must()[must_id]
+        assert out1.state is GateState.SATISFIED, f"{must_id}: {out1}"
+        # (e) Replay equality
+        r2 = runner(happy_kw)
+        out2 = r2.by_must()[must_id]
+        assert out2 == out1, f"{must_id}: replay mismatch {out1} != {out2}"
+        # (b) Gaming rejected with exact expected GateState
+        rg = runner(gaming_kw).by_must()[must_id]
+        assert rg.state is expected_gaming, f"{must_id}: expected {expected_gaming}, got {rg}"
+        # (c) Omitted evidence ({}) rejected
+        ro = registry_evaluate(must_id, {}, authority=auth)
+        assert ro.state in (GateState.MISSING, GateState.BLOCKED_ON_HUMAN), f"{must_id}: empty {ro}"
+        # (d) Type-confusion rejected
+        rt = registry_evaluate(must_id, "not-a-mapping", authority=auth)  # type: ignore[arg-type]
+        assert rt.state is GateState.MISSING, f"{must_id}: type-confusion {rt}"
+        # (d) Zero-digest evidence rejected at central registry guard
+        rz = registry_evaluate(must_id, {"evidence_digest": ZERO_DIG}, authority=auth)
+        assert rz.state is GateState.MISSING, f"{must_id}: zero-digest {rz}"
+
+
+def test_schemas_b6_validate_f6_mode_jsonschema() -> None:
+    """Verify F6 mode validation uses jsonschema and rejects invalid/missing/non-str modes."""
+    from sclass.lifecycle.schemas_b6 import F6_MODE_SCHEMA, SchemaValidationError, validate_f6_mode
+
+    assert F6_MODE_SCHEMA == {
+        "type": "object",
+        "required": ["mode"],
+        "properties": {"mode": {"type": "string", "enum": ["planned", "realized"]}},
+        "additionalProperties": True,
+    }
+
+    assert validate_f6_mode({"mode": "planned"}) == "planned"
+    assert validate_f6_mode({"mode": "realized", "extra": 1}) == "realized"
+    class SubStr(str):
+        pass
+    for bad in ("not-a-mapping", {"mode": 123}, {"mode": True}, {"mode": None}, {"mode": SubStr("planned")}):
+        with pytest.raises(SchemaValidationError):
+            validate_f6_mode(bad)
+    for bad in ({}, {"mode": "invalid"}, {"mode": ""}):
+        with pytest.raises(SchemaValidationError, match="invalid F6 mode schema:"):
+            validate_f6_mode(bad)
