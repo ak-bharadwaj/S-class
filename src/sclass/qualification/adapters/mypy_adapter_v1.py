@@ -6,6 +6,7 @@ from typing import Any, Dict, Mapping, Sequence, Tuple
 
 from sclass.qualification.adapters.b6_common import (
     compute_adapter_digest,
+    execute_engine_in_bwrap,
     handle_structured_request,
     parse_strict_json,
 )
@@ -63,15 +64,12 @@ def execute_in_sandbox(
     require_sandbox: bool = True,
 ) -> Dict[str, Any]:
     """Execute tool inside real bwrap and parse its structured stdout."""
-    import pathlib as _pl
-    from sclass.qualification.adapters.b6_common import execute_engine_in_bwrap
-
     argv = list(["mypy", "--output", "json", *args])
     if binary is not None:
         argv[0] = binary
     return execute_engine_in_bwrap(
         argv,
-        cwd=_pl.Path(work_dir),
+        cwd=pathlib.Path(work_dir),
         request_id=request_id,
         input_digest=input_digest,
         target_snapshot_digest=target_snapshot_digest,

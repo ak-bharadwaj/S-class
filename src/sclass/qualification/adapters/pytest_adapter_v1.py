@@ -5,7 +5,7 @@ import pathlib
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, Mapping, Sequence, Tuple
 
-from sclass.qualification.adapters.b6_common import compute_adapter_digest, handle_structured_request
+from sclass.qualification.adapters.b6_common import compute_adapter_digest, execute_engine_in_bwrap, handle_structured_request
 
 ADAPTER_ID = "pytest"
 ADAPTER_VERSION = "9.2.0"
@@ -73,16 +73,13 @@ def execute_in_sandbox(
     require_sandbox: bool = True,
 ) -> Dict[str, Any]:
     """Execute tool inside real bwrap and parse its structured output file."""
-    import pathlib as _pl
-    from sclass.qualification.adapters.b6_common import execute_engine_in_bwrap
-
-    out_file = output_file if output_file is not None else (_pl.Path(work_dir) / "junit_xml.out")
+    out_file = output_file if output_file is not None else (pathlib.Path(work_dir) / "junit_xml.out")
     argv = list(["pytest", "-q", f"--junitxml={out_file}", *args])
     if binary is not None:
         argv[0] = binary
     return execute_engine_in_bwrap(
         argv,
-        cwd=_pl.Path(work_dir),
+        cwd=pathlib.Path(work_dir),
         request_id=request_id,
         input_digest=input_digest,
         target_snapshot_digest=target_snapshot_digest,
