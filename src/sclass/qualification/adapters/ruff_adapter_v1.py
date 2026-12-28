@@ -1,7 +1,8 @@
 """L1 CLAIM-ONLY Adapter for ruff (WI-014 memo: NEVER satisfies a gate)."""
 from __future__ import annotations
+import pathlib
 
-from typing import Any, Dict, Mapping, Tuple
+from typing import Any, Dict, Mapping, Sequence, Tuple
 
 from sclass.qualification.adapters.b6_common import (
     compute_adapter_digest,
@@ -42,12 +43,12 @@ def handle_request_text(raw_request: str) -> Dict[str, Any]:
 
 
 def execute_in_sandbox(
-    work_dir: "pathlib.Path",
+    work_dir: pathlib.Path,
     *,
     request_id: str,
     input_digest: str,
     target_snapshot_digest: str,
-    args: "Sequence[str]" = (),
+    args: Sequence[str] = (),
     binary: str | None = None,
     timeout_s: int = 30,
     require_sandbox: bool = True,

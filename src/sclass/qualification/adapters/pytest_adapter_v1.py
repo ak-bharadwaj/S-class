@@ -1,8 +1,9 @@
 """F10 Protocol v1 Adapter for pytest (parses structured JUnit XML; exit code never decides)."""
 from __future__ import annotations
+import pathlib
 
 import xml.etree.ElementTree as ET
-from typing import Any, Dict, Mapping, Tuple
+from typing import Any, Dict, Mapping, Sequence, Tuple
 
 from sclass.qualification.adapters.b6_common import compute_adapter_digest, handle_structured_request
 
@@ -60,14 +61,14 @@ def handle_request_text(raw_request: str) -> Dict[str, Any]:
 
 
 def execute_in_sandbox(
-    work_dir: "pathlib.Path",
+    work_dir: pathlib.Path,
     *,
     request_id: str,
     input_digest: str,
     target_snapshot_digest: str,
-    args: "Sequence[str]" = (),
+    args: Sequence[str] = (),
     binary: str | None = None,
-    output_file: "pathlib.Path | None" = None,
+    output_file: pathlib.Path | None = None,
     timeout_s: int = 30,
     require_sandbox: bool = True,
 ) -> Dict[str, Any]:
