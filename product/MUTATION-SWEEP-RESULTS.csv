@@ -23402,3 +23402,622 @@ src_sclass_reference_impl_gate-M0095,src/sclass/reference_impl/gate.py,193,str_e
 src_sclass_reference_impl_gate-M0096,src/sclass/reference_impl/gate.py,193,int_inc,KILLED,tests/remediation/test_x3_closure_behavioural_kills.py::test_reference_gate_quiescence_and_worker_adapters_behavioural_kills,30000 -> 30001
 src_sclass_reference_impl_gate-M0097,src/sclass/reference_impl/gate.py,194,str_empty,KILLED,tests/remediation/test_x3_closure_behavioural_kills.py::test_reference_gate_quiescence_and_worker_adapters_behavioural_kills,non-empty str -> ''
 src_sclass_reference_impl_gate-M0098,src/sclass/reference_impl/gate.py,194,int_inc,KILLED,tests/remediation/test_x3_closure_behavioural_kills.py::test_reference_gate_quiescence_and_worker_adapters_behavioural_kills,1000000 -> 1000001
+src_sclass_lifecycle_t0_inputs-M0001,src/sclass/lifecycle/t0_inputs.py,27,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0007,src/sclass/lifecycle/t0_inputs.py,33,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0013,src/sclass/lifecycle/t0_inputs.py,40,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0019,src/sclass/lifecycle/t0_inputs.py,48,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0025,src/sclass/lifecycle/t0_inputs.py,50,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0031,src/sclass/lifecycle/t0_inputs.py,54,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0037,src/sclass/lifecycle/t0_inputs.py,57,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,1 -> 2
+src_sclass_lifecycle_t0_inputs-M0043,src/sclass/lifecycle/t0_inputs.py,66,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0049,src/sclass/lifecycle/t0_inputs.py,75,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,1 -> 2
+src_sclass_lifecycle_t0_inputs-M0055,src/sclass/lifecycle/t0_inputs.py,79,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0061,src/sclass/lifecycle/t0_inputs.py,85,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0067,src/sclass/lifecycle/t0_inputs.py,86,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0073,src/sclass/lifecycle/t0_inputs.py,88,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0079,src/sclass/lifecycle/t0_inputs.py,94,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0085,src/sclass/lifecycle/t0_inputs.py,96,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,drop not
+src_sclass_lifecycle_t0_inputs-M0091,src/sclass/lifecycle/t0_inputs.py,101,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0097,src/sclass/lifecycle/t0_inputs.py,104,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,or -> and
+src_sclass_lifecycle_t0_inputs-M0103,src/sclass/lifecycle/t0_inputs.py,109,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0109,src/sclass/lifecycle/t0_inputs.py,119,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0115,src/sclass/lifecycle/t0_inputs.py,122,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0121,src/sclass/lifecycle/t0_inputs.py,131,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0127,src/sclass/lifecycle/t0_inputs.py,135,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is -> is not
+src_sclass_lifecycle_t0_inputs-M0133,src/sclass/lifecycle/t0_inputs.py,137,early_return_remove,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,remove early return
+src_sclass_lifecycle_t0_inputs-M0139,src/sclass/lifecycle/t0_inputs.py,138,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0145,src/sclass/lifecycle/t0_inputs.py,140,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0151,src/sclass/lifecycle/t0_inputs.py,153,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0157,src/sclass/lifecycle/t0_inputs.py,156,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is not -> is
+src_sclass_lifecycle_t0_inputs-M0163,src/sclass/lifecycle/t0_inputs.py,179,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0169,src/sclass/lifecycle/t0_inputs.py,179,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,drop not
+src_sclass_lifecycle_t0_inputs-M0175,src/sclass/lifecycle/t0_inputs.py,184,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0181,src/sclass/lifecycle/t0_inputs.py,187,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0187,src/sclass/lifecycle/t0_inputs.py,234,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0193,src/sclass/lifecycle/t0_inputs.py,239,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0199,src/sclass/lifecycle/t0_inputs.py,242,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0205,src/sclass/lifecycle/t0_inputs.py,243,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0211,src/sclass/lifecycle/t0_inputs.py,244,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0217,src/sclass/lifecycle/t0_inputs.py,247,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0223,src/sclass/lifecycle/t0_inputs.py,251,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0229,src/sclass/lifecycle/t0_inputs.py,266,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,or -> and
+src_sclass_lifecycle_t0_inputs-M0235,src/sclass/lifecycle/t0_inputs.py,271,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0241,src/sclass/lifecycle/t0_inputs.py,274,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,is not -> is
+src_sclass_lifecycle_t0_inputs-M0247,src/sclass/lifecycle/t0_inputs.py,279,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,or -> and
+src_sclass_lifecycle_t0_inputs-M0253,src/sclass/lifecycle/t0_inputs.py,284,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0259,src/sclass/lifecycle/t0_inputs.py,290,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0265,src/sclass/lifecycle/t0_inputs.py,296,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0271,src/sclass/lifecycle/t0_inputs.py,302,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0277,src/sclass/lifecycle/t0_inputs.py,308,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0283,src/sclass/lifecycle/t0_inputs.py,314,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0289,src/sclass/lifecycle/t0_inputs.py,320,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0295,src/sclass/lifecycle/t0_inputs.py,326,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0301,src/sclass/lifecycle/t0_inputs.py,332,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0307,src/sclass/lifecycle/t0_inputs.py,348,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0313,src/sclass/lifecycle/t0_inputs.py,354,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0319,src/sclass/lifecycle/t0_inputs.py,360,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0325,src/sclass/lifecycle/t0_inputs.py,414,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0331,src/sclass/lifecycle/t0_inputs.py,482,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0337,src/sclass/lifecycle/t0_inputs.py,548,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0343,src/sclass/lifecycle/t0_inputs.py,364,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0349,src/sclass/lifecycle/t0_inputs.py,366,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0355,src/sclass/lifecycle/t0_inputs.py,380,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0361,src/sclass/lifecycle/t0_inputs.py,377,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0367,src/sclass/lifecycle/t0_inputs.py,376,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0373,src/sclass/lifecycle/t0_inputs.py,384,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0379,src/sclass/lifecycle/t0_inputs.py,383,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0385,src/sclass/lifecycle/t0_inputs.py,387,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0391,src/sclass/lifecycle/t0_inputs.py,392,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0397,src/sclass/lifecycle/t0_inputs.py,397,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0403,src/sclass/lifecycle/t0_inputs.py,405,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0409,src/sclass/lifecycle/t0_inputs.py,410,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0415,src/sclass/lifecycle/t0_inputs.py,415,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0421,src/sclass/lifecycle/t0_inputs.py,421,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0427,src/sclass/lifecycle/t0_inputs.py,427,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0433,src/sclass/lifecycle/t0_inputs.py,432,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0439,src/sclass/lifecycle/t0_inputs.py,442,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0445,src/sclass/lifecycle/t0_inputs.py,440,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0451,src/sclass/lifecycle/t0_inputs.py,444,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0457,src/sclass/lifecycle/t0_inputs.py,450,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0463,src/sclass/lifecycle/t0_inputs.py,455,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0469,src/sclass/lifecycle/t0_inputs.py,456,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0475,src/sclass/lifecycle/t0_inputs.py,465,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0481,src/sclass/lifecycle/t0_inputs.py,467,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0487,src/sclass/lifecycle/t0_inputs.py,472,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0493,src/sclass/lifecycle/t0_inputs.py,477,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0499,src/sclass/lifecycle/t0_inputs.py,478,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0505,src/sclass/lifecycle/t0_inputs.py,485,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0511,src/sclass/lifecycle/t0_inputs.py,491,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0517,src/sclass/lifecycle/t0_inputs.py,493,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0523,src/sclass/lifecycle/t0_inputs.py,498,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0529,src/sclass/lifecycle/t0_inputs.py,503,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0535,src/sclass/lifecycle/t0_inputs.py,514,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0541,src/sclass/lifecycle/t0_inputs.py,512,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0547,src/sclass/lifecycle/t0_inputs.py,516,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0553,src/sclass/lifecycle/t0_inputs.py,524,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0559,src/sclass/lifecycle/t0_inputs.py,529,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0565,src/sclass/lifecycle/t0_inputs.py,534,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0571,src/sclass/lifecycle/t0_inputs.py,539,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0577,src/sclass/lifecycle/t0_inputs.py,545,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0583,src/sclass/lifecycle/t0_inputs.py,550,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0589,src/sclass/lifecycle/t0_inputs.py,555,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0595,src/sclass/lifecycle/t0_inputs.py,557,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0601,src/sclass/lifecycle/t0_inputs.py,562,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0607,src/sclass/lifecycle/t0_inputs.py,569,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0613,src/sclass/lifecycle/t0_inputs.py,575,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0619,src/sclass/lifecycle/t0_inputs.py,575,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0002,src/sclass/lifecycle/t0_inputs.py,28,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0008,src/sclass/lifecycle/t0_inputs.py,34,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0014,src/sclass/lifecycle/t0_inputs.py,41,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0020,src/sclass/lifecycle/t0_inputs.py,48,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0026,src/sclass/lifecycle/t0_inputs.py,50,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,is not -> is
+src_sclass_lifecycle_t0_inputs-M0032,src/sclass/lifecycle/t0_inputs.py,54,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,is not -> is
+src_sclass_lifecycle_t0_inputs-M0038,src/sclass/lifecycle/t0_inputs.py,60,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0044,src/sclass/lifecycle/t0_inputs.py,67,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0050,src/sclass/lifecycle/t0_inputs.py,79,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0056,src/sclass/lifecycle/t0_inputs.py,79,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,True -> False
+src_sclass_lifecycle_t0_inputs-M0062,src/sclass/lifecycle/t0_inputs.py,85,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0068,src/sclass/lifecycle/t0_inputs.py,86,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0074,src/sclass/lifecycle/t0_inputs.py,89,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0080,src/sclass/lifecycle/t0_inputs.py,95,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,True -> False
+src_sclass_lifecycle_t0_inputs-M0086,src/sclass/lifecycle/t0_inputs.py,97,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0092,src/sclass/lifecycle/t0_inputs.py,101,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0098,src/sclass/lifecycle/t0_inputs.py,105,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,and -> or
+src_sclass_lifecycle_t0_inputs-M0104,src/sclass/lifecycle/t0_inputs.py,110,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0110,src/sclass/lifecycle/t0_inputs.py,119,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is -> is not
+src_sclass_lifecycle_t0_inputs-M0116,src/sclass/lifecycle/t0_inputs.py,122,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0122,src/sclass/lifecycle/t0_inputs.py,132,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0128,src/sclass/lifecycle/t0_inputs.py,135,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0134,src/sclass/lifecycle/t0_inputs.py,137,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,True -> False
+src_sclass_lifecycle_t0_inputs-M0140,src/sclass/lifecycle/t0_inputs.py,139,early_return_remove,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,remove early return
+src_sclass_lifecycle_t0_inputs-M0146,src/sclass/lifecycle/t0_inputs.py,140,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0152,src/sclass/lifecycle/t0_inputs.py,153,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0158,src/sclass/lifecycle/t0_inputs.py,165,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,1 -> 2
+src_sclass_lifecycle_t0_inputs-M0164,src/sclass/lifecycle/t0_inputs.py,179,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0170,src/sclass/lifecycle/t0_inputs.py,179,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0176,src/sclass/lifecycle/t0_inputs.py,185,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0182,src/sclass/lifecycle/t0_inputs.py,229,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,== -> !=
+src_sclass_lifecycle_t0_inputs-M0188,src/sclass/lifecycle/t0_inputs.py,235,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0194,src/sclass/lifecycle/t0_inputs.py,239,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0200,src/sclass/lifecycle/t0_inputs.py,242,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,> -> <=
+src_sclass_lifecycle_t0_inputs-M0206,src/sclass/lifecycle/t0_inputs.py,244,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,or -> and
+src_sclass_lifecycle_t0_inputs-M0212,src/sclass/lifecycle/t0_inputs.py,245,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,> -> <=
+src_sclass_lifecycle_t0_inputs-M0218,src/sclass/lifecycle/t0_inputs.py,248,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0224,src/sclass/lifecycle/t0_inputs.py,252,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0230,src/sclass/lifecycle/t0_inputs.py,266,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0236,src/sclass/lifecycle/t0_inputs.py,272,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,is not -> is
+src_sclass_lifecycle_t0_inputs-M0242,src/sclass/lifecycle/t0_inputs.py,274,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0248,src/sclass/lifecycle/t0_inputs.py,279,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,!= -> ==
+src_sclass_lifecycle_t0_inputs-M0254,src/sclass/lifecycle/t0_inputs.py,285,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0260,src/sclass/lifecycle/t0_inputs.py,291,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0266,src/sclass/lifecycle/t0_inputs.py,297,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0272,src/sclass/lifecycle/t0_inputs.py,303,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0278,src/sclass/lifecycle/t0_inputs.py,309,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0284,src/sclass/lifecycle/t0_inputs.py,315,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0290,src/sclass/lifecycle/t0_inputs.py,321,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0296,src/sclass/lifecycle/t0_inputs.py,327,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0302,src/sclass/lifecycle/t0_inputs.py,333,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0308,src/sclass/lifecycle/t0_inputs.py,349,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0314,src/sclass/lifecycle/t0_inputs.py,355,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0320,src/sclass/lifecycle/t0_inputs.py,361,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0326,src/sclass/lifecycle/t0_inputs.py,424,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0332,src/sclass/lifecycle/t0_inputs.py,496,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0338,src/sclass/lifecycle/t0_inputs.py,554,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0344,src/sclass/lifecycle/t0_inputs.py,364,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0350,src/sclass/lifecycle/t0_inputs.py,366,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0356,src/sclass/lifecycle/t0_inputs.py,372,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0362,src/sclass/lifecycle/t0_inputs.py,378,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0368,src/sclass/lifecycle/t0_inputs.py,377,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0374,src/sclass/lifecycle/t0_inputs.py,385,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0380,src/sclass/lifecycle/t0_inputs.py,384,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0386,src/sclass/lifecycle/t0_inputs.py,391,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0392,src/sclass/lifecycle/t0_inputs.py,393,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0398,src/sclass/lifecycle/t0_inputs.py,398,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0404,src/sclass/lifecycle/t0_inputs.py,406,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0410,src/sclass/lifecycle/t0_inputs.py,411,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0416,src/sclass/lifecycle/t0_inputs.py,419,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0422,src/sclass/lifecycle/t0_inputs.py,420,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0428,src/sclass/lifecycle/t0_inputs.py,428,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0434,src/sclass/lifecycle/t0_inputs.py,433,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0440,src/sclass/lifecycle/t0_inputs.py,438,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0446,src/sclass/lifecycle/t0_inputs.py,443,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0452,src/sclass/lifecycle/t0_inputs.py,445,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0458,src/sclass/lifecycle/t0_inputs.py,451,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0464,src/sclass/lifecycle/t0_inputs.py,456,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0470,src/sclass/lifecycle/t0_inputs.py,456,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0476,src/sclass/lifecycle/t0_inputs.py,462,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0482,src/sclass/lifecycle/t0_inputs.py,466,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0488,src/sclass/lifecycle/t0_inputs.py,473,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0494,src/sclass/lifecycle/t0_inputs.py,478,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0500,src/sclass/lifecycle/t0_inputs.py,479,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0506,src/sclass/lifecycle/t0_inputs.py,486,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0512,src/sclass/lifecycle/t0_inputs.py,492,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0518,src/sclass/lifecycle/t0_inputs.py,497,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0524,src/sclass/lifecycle/t0_inputs.py,499,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0530,src/sclass/lifecycle/t0_inputs.py,503,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0536,src/sclass/lifecycle/t0_inputs.py,510,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0542,src/sclass/lifecycle/t0_inputs.py,515,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0548,src/sclass/lifecycle/t0_inputs.py,517,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0554,src/sclass/lifecycle/t0_inputs.py,522,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0560,src/sclass/lifecycle/t0_inputs.py,533,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0566,src/sclass/lifecycle/t0_inputs.py,536,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0572,src/sclass/lifecycle/t0_inputs.py,540,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0578,src/sclass/lifecycle/t0_inputs.py,546,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0584,src/sclass/lifecycle/t0_inputs.py,549,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0590,src/sclass/lifecycle/t0_inputs.py,560,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0596,src/sclass/lifecycle/t0_inputs.py,561,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0602,src/sclass/lifecycle/t0_inputs.py,562,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0608,src/sclass/lifecycle/t0_inputs.py,570,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0614,src/sclass/lifecycle/t0_inputs.py,573,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0003,src/sclass/lifecycle/t0_inputs.py,29,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0009,src/sclass/lifecycle/t0_inputs.py,27,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0015,src/sclass/lifecycle/t0_inputs.py,41,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0021,src/sclass/lifecycle/t0_inputs.py,48,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0027,src/sclass/lifecycle/t0_inputs.py,52,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,or -> and
+src_sclass_lifecycle_t0_inputs-M0033,src/sclass/lifecycle/t0_inputs.py,56,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0039,src/sclass/lifecycle/t0_inputs.py,62,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0045,src/sclass/lifecycle/t0_inputs.py,68,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0051,src/sclass/lifecycle/t0_inputs.py,79,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0057,src/sclass/lifecycle/t0_inputs.py,82,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0063,src/sclass/lifecycle/t0_inputs.py,85,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,is -> is not
+src_sclass_lifecycle_t0_inputs-M0069,src/sclass/lifecycle/t0_inputs.py,86,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0075,src/sclass/lifecycle/t0_inputs.py,92,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0081,src/sclass/lifecycle/t0_inputs.py,96,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0087,src/sclass/lifecycle/t0_inputs.py,97,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0093,src/sclass/lifecycle/t0_inputs.py,101,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,and -> or
+src_sclass_lifecycle_t0_inputs-M0099,src/sclass/lifecycle/t0_inputs.py,105,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,drop not
+src_sclass_lifecycle_t0_inputs-M0105,src/sclass/lifecycle/t0_inputs.py,109,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,drop not
+src_sclass_lifecycle_t0_inputs-M0111,src/sclass/lifecycle/t0_inputs.py,119,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0117,src/sclass/lifecycle/t0_inputs.py,122,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,== -> !=
+src_sclass_lifecycle_t0_inputs-M0123,src/sclass/lifecycle/t0_inputs.py,133,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0129,src/sclass/lifecycle/t0_inputs.py,136,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0135,src/sclass/lifecycle/t0_inputs.py,137,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0141,src/sclass/lifecycle/t0_inputs.py,139,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,False -> True
+src_sclass_lifecycle_t0_inputs-M0147,src/sclass/lifecycle/t0_inputs.py,150,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is not -> is
+src_sclass_lifecycle_t0_inputs-M0153,src/sclass/lifecycle/t0_inputs.py,153,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is not -> is
+src_sclass_lifecycle_t0_inputs-M0159,src/sclass/lifecycle/t0_inputs.py,165,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is not -> is
+src_sclass_lifecycle_t0_inputs-M0165,src/sclass/lifecycle/t0_inputs.py,179,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,or -> and
+src_sclass_lifecycle_t0_inputs-M0171,src/sclass/lifecycle/t0_inputs.py,180,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0177,src/sclass/lifecycle/t0_inputs.py,186,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0183,src/sclass/lifecycle/t0_inputs.py,229,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0189,src/sclass/lifecycle/t0_inputs.py,232,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0195,src/sclass/lifecycle/t0_inputs.py,240,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0201,src/sclass/lifecycle/t0_inputs.py,242,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0207,src/sclass/lifecycle/t0_inputs.py,244,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0213,src/sclass/lifecycle/t0_inputs.py,245,len_off_by_one,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,len() +1
+src_sclass_lifecycle_t0_inputs-M0219,src/sclass/lifecycle/t0_inputs.py,249,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,drop not
+src_sclass_lifecycle_t0_inputs-M0225,src/sclass/lifecycle/t0_inputs.py,252,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0231,src/sclass/lifecycle/t0_inputs.py,266,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0237,src/sclass/lifecycle/t0_inputs.py,273,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,and -> or
+src_sclass_lifecycle_t0_inputs-M0243,src/sclass/lifecycle/t0_inputs.py,275,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,is not -> is
+src_sclass_lifecycle_t0_inputs-M0249,src/sclass/lifecycle/t0_inputs.py,279,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,!= -> ==
+src_sclass_lifecycle_t0_inputs-M0255,src/sclass/lifecycle/t0_inputs.py,286,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0261,src/sclass/lifecycle/t0_inputs.py,292,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0267,src/sclass/lifecycle/t0_inputs.py,298,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0273,src/sclass/lifecycle/t0_inputs.py,304,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0279,src/sclass/lifecycle/t0_inputs.py,310,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0285,src/sclass/lifecycle/t0_inputs.py,316,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0291,src/sclass/lifecycle/t0_inputs.py,322,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0297,src/sclass/lifecycle/t0_inputs.py,328,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0303,src/sclass/lifecycle/t0_inputs.py,334,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0309,src/sclass/lifecycle/t0_inputs.py,350,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0315,src/sclass/lifecycle/t0_inputs.py,356,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0321,src/sclass/lifecycle/t0_inputs.py,363,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0327,src/sclass/lifecycle/t0_inputs.py,436,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0333,src/sclass/lifecycle/t0_inputs.py,508,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0339,src/sclass/lifecycle/t0_inputs.py,566,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0345,src/sclass/lifecycle/t0_inputs.py,364,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0351,src/sclass/lifecycle/t0_inputs.py,367,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0357,src/sclass/lifecycle/t0_inputs.py,373,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0363,src/sclass/lifecycle/t0_inputs.py,372,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0369,src/sclass/lifecycle/t0_inputs.py,378,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0375,src/sclass/lifecycle/t0_inputs.py,386,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0381,src/sclass/lifecycle/t0_inputs.py,385,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0387,src/sclass/lifecycle/t0_inputs.py,396,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0393,src/sclass/lifecycle/t0_inputs.py,394,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0399,src/sclass/lifecycle/t0_inputs.py,399,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0405,src/sclass/lifecycle/t0_inputs.py,404,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0411,src/sclass/lifecycle/t0_inputs.py,409,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0417,src/sclass/lifecycle/t0_inputs.py,416,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0423,src/sclass/lifecycle/t0_inputs.py,421,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0429,src/sclass/lifecycle/t0_inputs.py,426,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0435,src/sclass/lifecycle/t0_inputs.py,431,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0441,src/sclass/lifecycle/t0_inputs.py,439,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0447,src/sclass/lifecycle/t0_inputs.py,444,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0453,src/sclass/lifecycle/t0_inputs.py,445,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0459,src/sclass/lifecycle/t0_inputs.py,452,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0465,src/sclass/lifecycle/t0_inputs.py,457,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0471,src/sclass/lifecycle/t0_inputs.py,457,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0477,src/sclass/lifecycle/t0_inputs.py,463,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0483,src/sclass/lifecycle/t0_inputs.py,466,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0489,src/sclass/lifecycle/t0_inputs.py,474,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0495,src/sclass/lifecycle/t0_inputs.py,479,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0501,src/sclass/lifecycle/t0_inputs.py,479,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0507,src/sclass/lifecycle/t0_inputs.py,487,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0513,src/sclass/lifecycle/t0_inputs.py,493,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0519,src/sclass/lifecycle/t0_inputs.py,502,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0525,src/sclass/lifecycle/t0_inputs.py,500,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0531,src/sclass/lifecycle/t0_inputs.py,504,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0537,src/sclass/lifecycle/t0_inputs.py,511,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0543,src/sclass/lifecycle/t0_inputs.py,516,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0549,src/sclass/lifecycle/t0_inputs.py,521,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0555,src/sclass/lifecycle/t0_inputs.py,523,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0561,src/sclass/lifecycle/t0_inputs.py,538,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0567,src/sclass/lifecycle/t0_inputs.py,539,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0573,src/sclass/lifecycle/t0_inputs.py,541,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0579,src/sclass/lifecycle/t0_inputs.py,546,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0585,src/sclass/lifecycle/t0_inputs.py,549,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0591,src/sclass/lifecycle/t0_inputs.py,556,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0597,src/sclass/lifecycle/t0_inputs.py,562,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0603,src/sclass/lifecycle/t0_inputs.py,563,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0609,src/sclass/lifecycle/t0_inputs.py,569,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0615,src/sclass/lifecycle/t0_inputs.py,573,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0004,src/sclass/lifecycle/t0_inputs.py,30,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0010,src/sclass/lifecycle/t0_inputs.py,28,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0016,src/sclass/lifecycle/t0_inputs.py,41,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,drop not
+src_sclass_lifecycle_t0_inputs-M0022,src/sclass/lifecycle/t0_inputs.py,48,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_missing_failure_type_and_blank_classname,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0028,src/sclass/lifecycle/t0_inputs.py,52,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0034,src/sclass/lifecycle/t0_inputs.py,56,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0040,src/sclass/lifecycle/t0_inputs.py,63,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0046,src/sclass/lifecycle/t0_inputs.py,69,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0052,src/sclass/lifecycle/t0_inputs.py,79,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0058,src/sclass/lifecycle/t0_inputs.py,82,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0064,src/sclass/lifecycle/t0_inputs.py,86,early_return_remove,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,remove early return
+src_sclass_lifecycle_t0_inputs-M0070,src/sclass/lifecycle/t0_inputs.py,86,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0076,src/sclass/lifecycle/t0_inputs.py,92,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0082,src/sclass/lifecycle/t0_inputs.py,96,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0088,src/sclass/lifecycle/t0_inputs.py,97,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,and -> or
+src_sclass_lifecycle_t0_inputs-M0094,src/sclass/lifecycle/t0_inputs.py,101,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,drop not
+src_sclass_lifecycle_t0_inputs-M0100,src/sclass/lifecycle/t0_inputs.py,105,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,drop not
+src_sclass_lifecycle_t0_inputs-M0106,src/sclass/lifecycle/t0_inputs.py,116,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0112,src/sclass/lifecycle/t0_inputs.py,120,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0118,src/sclass/lifecycle/t0_inputs.py,124,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0124,src/sclass/lifecycle/t0_inputs.py,134,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0130,src/sclass/lifecycle/t0_inputs.py,136,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0136,src/sclass/lifecycle/t0_inputs.py,137,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0142,src/sclass/lifecycle/t0_inputs.py,139,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0148,src/sclass/lifecycle/t0_inputs.py,150,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0154,src/sclass/lifecycle/t0_inputs.py,155,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0160,src/sclass/lifecycle/t0_inputs.py,166,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0166,src/sclass/lifecycle/t0_inputs.py,179,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,drop not
+src_sclass_lifecycle_t0_inputs-M0172,src/sclass/lifecycle/t0_inputs.py,181,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0178,src/sclass/lifecycle/t0_inputs.py,187,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0184,src/sclass/lifecycle/t0_inputs.py,229,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0190,src/sclass/lifecycle/t0_inputs.py,234,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0196,src/sclass/lifecycle/t0_inputs.py,241,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0202,src/sclass/lifecycle/t0_inputs.py,242,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0208,src/sclass/lifecycle/t0_inputs.py,244,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0214,src/sclass/lifecycle/t0_inputs.py,245,len_off_by_one,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,len() -1
+src_sclass_lifecycle_t0_inputs-M0220,src/sclass/lifecycle/t0_inputs.py,249,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0226,src/sclass/lifecycle/t0_inputs.py,259,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,and -> or
+src_sclass_lifecycle_t0_inputs-M0232,src/sclass/lifecycle/t0_inputs.py,268,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,or -> and
+src_sclass_lifecycle_t0_inputs-M0238,src/sclass/lifecycle/t0_inputs.py,273,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,is not -> is
+src_sclass_lifecycle_t0_inputs-M0244,src/sclass/lifecycle/t0_inputs.py,276,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,and -> or
+src_sclass_lifecycle_t0_inputs-M0250,src/sclass/lifecycle/t0_inputs.py,280,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,== -> !=
+src_sclass_lifecycle_t0_inputs-M0256,src/sclass/lifecycle/t0_inputs.py,287,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0262,src/sclass/lifecycle/t0_inputs.py,293,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0268,src/sclass/lifecycle/t0_inputs.py,299,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0274,src/sclass/lifecycle/t0_inputs.py,305,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0280,src/sclass/lifecycle/t0_inputs.py,311,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0286,src/sclass/lifecycle/t0_inputs.py,317,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0292,src/sclass/lifecycle/t0_inputs.py,323,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0298,src/sclass/lifecycle/t0_inputs.py,329,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0304,src/sclass/lifecycle/t0_inputs.py,335,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0310,src/sclass/lifecycle/t0_inputs.py,351,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0316,src/sclass/lifecycle/t0_inputs.py,357,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0322,src/sclass/lifecycle/t0_inputs.py,370,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0328,src/sclass/lifecycle/t0_inputs.py,448,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0334,src/sclass/lifecycle/t0_inputs.py,520,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0340,src/sclass/lifecycle/t0_inputs.py,364,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0346,src/sclass/lifecycle/t0_inputs.py,366,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0352,src/sclass/lifecycle/t0_inputs.py,367,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0358,src/sclass/lifecycle/t0_inputs.py,374,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0364,src/sclass/lifecycle/t0_inputs.py,373,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0370,src/sclass/lifecycle/t0_inputs.py,381,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0376,src/sclass/lifecycle/t0_inputs.py,387,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0382,src/sclass/lifecycle/t0_inputs.py,386,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0388,src/sclass/lifecycle/t0_inputs.py,392,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0394,src/sclass/lifecycle/t0_inputs.py,397,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0400,src/sclass/lifecycle/t0_inputs.py,403,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0406,src/sclass/lifecycle/t0_inputs.py,405,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0412,src/sclass/lifecycle/t0_inputs.py,410,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0418,src/sclass/lifecycle/t0_inputs.py,417,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0424,src/sclass/lifecycle/t0_inputs.py,425,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0430,src/sclass/lifecycle/t0_inputs.py,427,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0436,src/sclass/lifecycle/t0_inputs.py,432,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0442,src/sclass/lifecycle/t0_inputs.py,440,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0448,src/sclass/lifecycle/t0_inputs.py,445,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0454,src/sclass/lifecycle/t0_inputs.py,445,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0460,src/sclass/lifecycle/t0_inputs.py,450,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0466,src/sclass/lifecycle/t0_inputs.py,455,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0472,src/sclass/lifecycle/t0_inputs.py,457,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0478,src/sclass/lifecycle/t0_inputs.py,462,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0484,src/sclass/lifecycle/t0_inputs.py,467,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0490,src/sclass/lifecycle/t0_inputs.py,472,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0496,src/sclass/lifecycle/t0_inputs.py,477,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0502,src/sclass/lifecycle/t0_inputs.py,483,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0508,src/sclass/lifecycle/t0_inputs.py,484,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0514,src/sclass/lifecycle/t0_inputs.py,490,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0520,src/sclass/lifecycle/t0_inputs.py,498,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0526,src/sclass/lifecycle/t0_inputs.py,503,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0532,src/sclass/lifecycle/t0_inputs.py,505,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0538,src/sclass/lifecycle/t0_inputs.py,512,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0544,src/sclass/lifecycle/t0_inputs.py,517,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0550,src/sclass/lifecycle/t0_inputs.py,526,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0556,src/sclass/lifecycle/t0_inputs.py,527,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0562,src/sclass/lifecycle/t0_inputs.py,534,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0568,src/sclass/lifecycle/t0_inputs.py,540,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0574,src/sclass/lifecycle/t0_inputs.py,545,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0580,src/sclass/lifecycle/t0_inputs.py,546,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0586,src/sclass/lifecycle/t0_inputs.py,551,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0592,src/sclass/lifecycle/t0_inputs.py,557,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0598,src/sclass/lifecycle/t0_inputs.py,563,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0604,src/sclass/lifecycle/t0_inputs.py,567,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0610,src/sclass/lifecycle/t0_inputs.py,570,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0616,src/sclass/lifecycle/t0_inputs.py,574,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0005,src/sclass/lifecycle/t0_inputs.py,31,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0011,src/sclass/lifecycle/t0_inputs.py,31,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0017,src/sclass/lifecycle/t0_inputs.py,42,early_return_remove,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,remove early return
+src_sclass_lifecycle_t0_inputs-M0023,src/sclass/lifecycle/t0_inputs.py,49,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0029,src/sclass/lifecycle/t0_inputs.py,53,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0035,src/sclass/lifecycle/t0_inputs.py,56,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,is not -> is
+src_sclass_lifecycle_t0_inputs-M0041,src/sclass/lifecycle/t0_inputs.py,64,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0047,src/sclass/lifecycle/t0_inputs.py,62,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,True -> False
+src_sclass_lifecycle_t0_inputs-M0053,src/sclass/lifecycle/t0_inputs.py,79,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0059,src/sclass/lifecycle/t0_inputs.py,82,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,and -> or
+src_sclass_lifecycle_t0_inputs-M0065,src/sclass/lifecycle/t0_inputs.py,86,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0071,src/sclass/lifecycle/t0_inputs.py,86,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,True -> False
+src_sclass_lifecycle_t0_inputs-M0077,src/sclass/lifecycle/t0_inputs.py,93,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,True -> False
+src_sclass_lifecycle_t0_inputs-M0083,src/sclass/lifecycle/t0_inputs.py,96,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,and -> or
+src_sclass_lifecycle_t0_inputs-M0089,src/sclass/lifecycle/t0_inputs.py,99,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0095,src/sclass/lifecycle/t0_inputs.py,102,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,True -> False
+src_sclass_lifecycle_t0_inputs-M0101,src/sclass/lifecycle/t0_inputs.py,107,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0107,src/sclass/lifecycle/t0_inputs.py,117,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0113,src/sclass/lifecycle/t0_inputs.py,121,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0119,src/sclass/lifecycle/t0_inputs.py,124,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0125,src/sclass/lifecycle/t0_inputs.py,135,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,and -> or
+src_sclass_lifecycle_t0_inputs-M0131,src/sclass/lifecycle/t0_inputs.py,136,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,and -> or
+src_sclass_lifecycle_t0_inputs-M0137,src/sclass/lifecycle/t0_inputs.py,137,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0143,src/sclass/lifecycle/t0_inputs.py,139,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0149,src/sclass/lifecycle/t0_inputs.py,151,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0155,src/sclass/lifecycle/t0_inputs.py,156,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0161,src/sclass/lifecycle/t0_inputs.py,166,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0167,src/sclass/lifecycle/t0_inputs.py,179,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,drop not
+src_sclass_lifecycle_t0_inputs-M0173,src/sclass/lifecycle/t0_inputs.py,182,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0179,src/sclass/lifecycle/t0_inputs.py,188,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0185,src/sclass/lifecycle/t0_inputs.py,232,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0191,src/sclass/lifecycle/t0_inputs.py,235,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0197,src/sclass/lifecycle/t0_inputs.py,242,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,or -> and
+src_sclass_lifecycle_t0_inputs-M0203,src/sclass/lifecycle/t0_inputs.py,243,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,> -> <=
+src_sclass_lifecycle_t0_inputs-M0209,src/sclass/lifecycle/t0_inputs.py,244,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,or -> and
+src_sclass_lifecycle_t0_inputs-M0215,src/sclass/lifecycle/t0_inputs.py,245,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,1 -> 2
+src_sclass_lifecycle_t0_inputs-M0221,src/sclass/lifecycle/t0_inputs.py,250,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,or -> and
+src_sclass_lifecycle_t0_inputs-M0227,src/sclass/lifecycle/t0_inputs.py,260,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,!= -> ==
+src_sclass_lifecycle_t0_inputs-M0233,src/sclass/lifecycle/t0_inputs.py,268,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0239,src/sclass/lifecycle/t0_inputs.py,274,bool_op_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_negative_and_edge_cases,and -> or
+src_sclass_lifecycle_t0_inputs-M0245,src/sclass/lifecycle/t0_inputs.py,276,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0251,src/sclass/lifecycle/t0_inputs.py,280,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0257,src/sclass/lifecycle/t0_inputs.py,288,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0263,src/sclass/lifecycle/t0_inputs.py,294,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0269,src/sclass/lifecycle/t0_inputs.py,300,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0275,src/sclass/lifecycle/t0_inputs.py,306,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0281,src/sclass/lifecycle/t0_inputs.py,312,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0287,src/sclass/lifecycle/t0_inputs.py,318,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0293,src/sclass/lifecycle/t0_inputs.py,324,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0299,src/sclass/lifecycle/t0_inputs.py,330,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0305,src/sclass/lifecycle/t0_inputs.py,336,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0311,src/sclass/lifecycle/t0_inputs.py,352,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0317,src/sclass/lifecycle/t0_inputs.py,358,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0323,src/sclass/lifecycle/t0_inputs.py,390,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0329,src/sclass/lifecycle/t0_inputs.py,460,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0335,src/sclass/lifecycle/t0_inputs.py,532,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0341,src/sclass/lifecycle/t0_inputs.py,365,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0347,src/sclass/lifecycle/t0_inputs.py,367,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0353,src/sclass/lifecycle/t0_inputs.py,367,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0359,src/sclass/lifecycle/t0_inputs.py,375,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0365,src/sclass/lifecycle/t0_inputs.py,374,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0371,src/sclass/lifecycle/t0_inputs.py,382,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0377,src/sclass/lifecycle/t0_inputs.py,381,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0383,src/sclass/lifecycle/t0_inputs.py,386,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0389,src/sclass/lifecycle/t0_inputs.py,393,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0395,src/sclass/lifecycle/t0_inputs.py,398,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0401,src/sclass/lifecycle/t0_inputs.py,408,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0407,src/sclass/lifecycle/t0_inputs.py,406,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0413,src/sclass/lifecycle/t0_inputs.py,410,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0419,src/sclass/lifecycle/t0_inputs.py,417,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0425,src/sclass/lifecycle/t0_inputs.py,430,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0431,src/sclass/lifecycle/t0_inputs.py,428,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0437,src/sclass/lifecycle/t0_inputs.py,433,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0443,src/sclass/lifecycle/t0_inputs.py,438,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0449,src/sclass/lifecycle/t0_inputs.py,443,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0455,src/sclass/lifecycle/t0_inputs.py,449,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0461,src/sclass/lifecycle/t0_inputs.py,451,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0467,src/sclass/lifecycle/t0_inputs.py,455,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0473,src/sclass/lifecycle/t0_inputs.py,457,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0479,src/sclass/lifecycle/t0_inputs.py,463,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0485,src/sclass/lifecycle/t0_inputs.py,471,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0491,src/sclass/lifecycle/t0_inputs.py,473,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0497,src/sclass/lifecycle/t0_inputs.py,477,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0503,src/sclass/lifecycle/t0_inputs.py,489,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0509,src/sclass/lifecycle/t0_inputs.py,485,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0515,src/sclass/lifecycle/t0_inputs.py,491,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0521,src/sclass/lifecycle/t0_inputs.py,499,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0527,src/sclass/lifecycle/t0_inputs.py,504,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0533,src/sclass/lifecycle/t0_inputs.py,505,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0539,src/sclass/lifecycle/t0_inputs.py,510,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0545,src/sclass/lifecycle/t0_inputs.py,515,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0551,src/sclass/lifecycle/t0_inputs.py,522,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0557,src/sclass/lifecycle/t0_inputs.py,528,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0563,src/sclass/lifecycle/t0_inputs.py,535,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0569,src/sclass/lifecycle/t0_inputs.py,541,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0575,src/sclass/lifecycle/t0_inputs.py,546,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0581,src/sclass/lifecycle/t0_inputs.py,546,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0587,src/sclass/lifecycle/t0_inputs.py,551,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0593,src/sclass/lifecycle/t0_inputs.py,558,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0599,src/sclass/lifecycle/t0_inputs.py,561,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0605,src/sclass/lifecycle/t0_inputs.py,572,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0611,src/sclass/lifecycle/t0_inputs.py,573,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0617,src/sclass/lifecycle/t0_inputs.py,574,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0006,src/sclass/lifecycle/t0_inputs.py,32,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0012,src/sclass/lifecycle/t0_inputs.py,32,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0018,src/sclass/lifecycle/t0_inputs.py,46,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0024,src/sclass/lifecycle/t0_inputs.py,50,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0030,src/sclass/lifecycle/t0_inputs.py,54,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0036,src/sclass/lifecycle/t0_inputs.py,56,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0042,src/sclass/lifecycle/t0_inputs.py,65,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_parse_junit_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0048,src/sclass/lifecycle/t0_inputs.py,75,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0054,src/sclass/lifecycle/t0_inputs.py,79,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0060,src/sclass/lifecycle/t0_inputs.py,82,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,== -> !=
+src_sclass_lifecycle_t0_inputs-M0066,src/sclass/lifecycle/t0_inputs.py,86,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0072,src/sclass/lifecycle/t0_inputs.py,87,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,False -> True
+src_sclass_lifecycle_t0_inputs-M0078,src/sclass/lifecycle/t0_inputs.py,94,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0084,src/sclass/lifecycle/t0_inputs.py,96,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,is not -> is
+src_sclass_lifecycle_t0_inputs-M0090,src/sclass/lifecycle/t0_inputs.py,99,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0096,src/sclass/lifecycle/t0_inputs.py,103,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0102,src/sclass/lifecycle/t0_inputs.py,108,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_test_contract_facts_all_branches,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0108,src/sclass/lifecycle/t0_inputs.py,119,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0114,src/sclass/lifecycle/t0_inputs.py,121,int_inc,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,0 -> 1
+src_sclass_lifecycle_t0_inputs-M0120,src/sclass/lifecycle/t0_inputs.py,124,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,== -> !=
+src_sclass_lifecycle_t0_inputs-M0126,src/sclass/lifecycle/t0_inputs.py,135,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is not -> is
+src_sclass_lifecycle_t0_inputs-M0132,src/sclass/lifecycle/t0_inputs.py,136,cmp_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,is not -> is
+src_sclass_lifecycle_t0_inputs-M0138,src/sclass/lifecycle/t0_inputs.py,138,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if True
+src_sclass_lifecycle_t0_inputs-M0144,src/sclass/lifecycle/t0_inputs.py,140,bool_const_flip,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,False -> True
+src_sclass_lifecycle_t0_inputs-M0150,src/sclass/lifecycle/t0_inputs.py,152,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0156,src/sclass/lifecycle/t0_inputs.py,156,branch_true_false,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,if cond -> if False
+src_sclass_lifecycle_t0_inputs-M0162,src/sclass/lifecycle/t0_inputs.py,166,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_delta_seqs_auth_and_floor,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0168,src/sclass/lifecycle/t0_inputs.py,179,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0174,src/sclass/lifecycle/t0_inputs.py,182,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0180,src/sclass/lifecycle/t0_inputs.py,187,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_build_derived_gate_records_positive_and_errors,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0186,src/sclass/lifecycle/t0_inputs.py,233,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_t0_inputs_targeted_survivor_kills,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0192,src/sclass/lifecycle/t0_inputs.py,239,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0198,src/sclass/lifecycle/t0_inputs.py,242,not_drop,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,drop not
+src_sclass_lifecycle_t0_inputs-M0204,src/sclass/lifecycle/t0_inputs.py,243,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0210,src/sclass/lifecycle/t0_inputs.py,244,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0216,src/sclass/lifecycle/t0_inputs.py,246,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0222,src/sclass/lifecycle/t0_inputs.py,250,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0228,src/sclass/lifecycle/t0_inputs.py,261,in_swap,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,not in -> in
+src_sclass_lifecycle_t0_inputs-M0234,src/sclass/lifecycle/t0_inputs.py,270,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0240,src/sclass/lifecycle/t0_inputs.py,274,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0246,src/sclass/lifecycle/t0_inputs.py,277,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0252,src/sclass/lifecycle/t0_inputs.py,283,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0258,src/sclass/lifecycle/t0_inputs.py,289,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0264,src/sclass/lifecycle/t0_inputs.py,295,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0270,src/sclass/lifecycle/t0_inputs.py,301,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0276,src/sclass/lifecycle/t0_inputs.py,307,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0282,src/sclass/lifecycle/t0_inputs.py,313,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0288,src/sclass/lifecycle/t0_inputs.py,319,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0294,src/sclass/lifecycle/t0_inputs.py,325,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0300,src/sclass/lifecycle/t0_inputs.py,331,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0306,src/sclass/lifecycle/t0_inputs.py,347,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0312,src/sclass/lifecycle/t0_inputs.py,353,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0318,src/sclass/lifecycle/t0_inputs.py,359,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0324,src/sclass/lifecycle/t0_inputs.py,402,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0330,src/sclass/lifecycle/t0_inputs.py,470,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0336,src/sclass/lifecycle/t0_inputs.py,544,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0342,src/sclass/lifecycle/t0_inputs.py,364,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0348,src/sclass/lifecycle/t0_inputs.py,366,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0354,src/sclass/lifecycle/t0_inputs.py,371,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0360,src/sclass/lifecycle/t0_inputs.py,376,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0366,src/sclass/lifecycle/t0_inputs.py,375,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0372,src/sclass/lifecycle/t0_inputs.py,383,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0378,src/sclass/lifecycle/t0_inputs.py,382,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0384,src/sclass/lifecycle/t0_inputs.py,387,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0390,src/sclass/lifecycle/t0_inputs.py,394,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0396,src/sclass/lifecycle/t0_inputs.py,399,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0402,src/sclass/lifecycle/t0_inputs.py,404,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0408,src/sclass/lifecycle/t0_inputs.py,409,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0414,src/sclass/lifecycle/t0_inputs.py,411,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0420,src/sclass/lifecycle/t0_inputs.py,420,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0426,src/sclass/lifecycle/t0_inputs.py,426,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0432,src/sclass/lifecycle/t0_inputs.py,431,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0438,src/sclass/lifecycle/t0_inputs.py,437,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0444,src/sclass/lifecycle/t0_inputs.py,439,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0450,src/sclass/lifecycle/t0_inputs.py,444,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0456,src/sclass/lifecycle/t0_inputs.py,454,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0462,src/sclass/lifecycle/t0_inputs.py,452,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0468,src/sclass/lifecycle/t0_inputs.py,455,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0474,src/sclass/lifecycle/t0_inputs.py,461,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0480,src/sclass/lifecycle/t0_inputs.py,466,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0486,src/sclass/lifecycle/t0_inputs.py,476,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0492,src/sclass/lifecycle/t0_inputs.py,474,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0498,src/sclass/lifecycle/t0_inputs.py,478,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0504,src/sclass/lifecycle/t0_inputs.py,484,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0510,src/sclass/lifecycle/t0_inputs.py,490,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0516,src/sclass/lifecycle/t0_inputs.py,492,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0522,src/sclass/lifecycle/t0_inputs.py,500,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0528,src/sclass/lifecycle/t0_inputs.py,505,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0534,src/sclass/lifecycle/t0_inputs.py,509,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0540,src/sclass/lifecycle/t0_inputs.py,511,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0546,src/sclass/lifecycle/t0_inputs.py,516,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0552,src/sclass/lifecycle/t0_inputs.py,523,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0558,src/sclass/lifecycle/t0_inputs.py,529,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0564,src/sclass/lifecycle/t0_inputs.py,536,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0570,src/sclass/lifecycle/t0_inputs.py,539,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0576,src/sclass/lifecycle/t0_inputs.py,545,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0582,src/sclass/lifecycle/t0_inputs.py,549,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0588,src/sclass/lifecycle/t0_inputs.py,551,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0594,src/sclass/lifecycle/t0_inputs.py,556,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0600,src/sclass/lifecycle/t0_inputs.py,561,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0606,src/sclass/lifecycle/t0_inputs.py,568,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0612,src/sclass/lifecycle/t0_inputs.py,574,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''
+src_sclass_lifecycle_t0_inputs-M0618,src/sclass/lifecycle/t0_inputs.py,575,str_empty,KILLED,tests/block6/test_6e_t0_inputs.py::test_derive_t0_gate_inputs_and_meta_exact_equality,non-empty str -> ''

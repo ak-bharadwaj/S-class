@@ -1,12 +1,13 @@
-"""Block 6 T0 vertical slice orchestrator (WI-290 / D-2).
+"""Block 6 T0 vertical slice orchestrator (WI-290 / D-2 / D-3).
 
-Single product flow (`run_t0_product_flow`) shared by both `sclass.cli` (`t0 run`) and
-`tests/block6/test_6e_t0_vertical_slice.py`. Drives the real kernel strictly through the
-public `SClassControlPlane` API (zero `_submit_*`, zero mocks, zero key generation in src/),
-executes red-to-green `normalize_repo_relpath` inside real Linux bwrap via `pytest_adapter_v1`,
-runs the kernel stdio MCP server (`session_open`, `next_step`, `patch_validate`, `status`),
-persists raw tool outputs in `RawArtifactStore`, exports the audit bundle, and replays the
-event log from genesis into TWO fresh SQLite stores.
+Single product flow (`run_t0_product_flow`) shared by both `sclass.cli` (`t0 run`),
+`tools/t0_owner_run.py`, and `tests/block6/test_6e_t0_vertical_slice.py`. Drives the real
+kernel strictly through the public `SClassControlPlane` API (zero `_submit_*`, zero mocks,
+zero asserts around kernel commands, zero key generation in src/), executes red and TWO green
+reruns of `normalize_repo_relpath` inside real Linux bwrap via `pytest_adapter_v1`, derives
+every P5/P6/P7/P10 input from real artifacts/events/state (recording provenance in every
+audit bundle gate record), runs the kernel stdio MCP server, persists raw outputs in
+`RawArtifactStore`, exports the audit bundle, and replays from genesis into TWO fresh stores.
 """
 from __future__ import annotations
 
@@ -33,10 +34,16 @@ import sclass_semantics_v6_0_1 as S  # noqa: E402
 
 from sclass.lifecycle.collectors.digests import digest_bytes
 from sclass.lifecycle.collectors.raw import RawArtifactStore
-from sclass.lifecycle.phases.p5 import is_valid_junit_red, run_p5
+from sclass.lifecycle.phases.base import PhaseResult, collect_python_symbols
+from sclass.lifecycle.phases.p5 import run_p5
 from sclass.lifecycle.phases.p6 import run_p6
 from sclass.lifecycle.phases.p7 import run_p7
 from sclass.lifecycle.phases.p10 import run_p10
+from sclass.lifecycle.t0_inputs import (
+    build_derived_gate_records,
+    build_t0_gate_meta,
+    derive_t0_gate_inputs,
+)
 from sclass.lifecycle.t0_authority import (
     T0AuthorityError,
     ValidatedT0AuthorityBundle,
@@ -44,6 +51,20 @@ from sclass.lifecycle.t0_authority import (
 )
 from sclass.product.audit_export import _compute_bundle_sha256, export_audit_bundle, write_audit_bundle
 from sclass.qualification.adapters import pytest_adapter_v1
+
+_T0_DEPTH = "D1"
+_T0_TASK_ID = "t0-task"
+_T0_TEST_ID = "test_target::test_norm"
+_T0_TARGET_REL = "src/sclass/lifecycle/t0_target.py"
+_T0_TEST_DELTA_ID = "delta-t0-tests"
+_T0_IMPL_DELTA_ID = "delta-t0-impl"
+_T0_DECISION_ID = "dec-t0"
+_T0_LEASE_ID = "lease-t0"
+_T0_EVIDENCE_ID = "ev-t0"
+_T0_OBLIGATION_ID = "obl-t0"
+_T0_RELEASE_ID = "rel-t0"
+_T0_CLAIMED_SYMBOL = "normalize_repo_relpath"
+_T0_FAIL_CLOSED_AUTHORITY: object | None = None
 
 
 @dataclass(frozen=True)
@@ -63,6 +84,138 @@ class T0RunResult:
     replays_equal: bool
 
 
+def _require_applied(result: R.CommandResult, operation: str) -> R.CommandResult:
+    """Explicit fail-closed check for kernel CommandResult (replaces assert)."""
+    if result.disposition is not R.RuntimeDisposition.APPLIED:
+        raise RuntimeError(f"kernel command {operation} not APPLIED: {result}")
+    return result
+
+
+def evaluate_t0_gates_from_artifacts(
+    *,
+    raw_digests: Mapping[str, str],
+    red_res: Mapping[str, Any],
+    green_res_1: Mapping[str, Any],
+    green_res_2: Mapping[str, Any],
+    red_junit_bytes: bytes,
+    test_file_path: pathlib.Path,
+    red_test_digest: str,
+    target_impl_path: pathlib.Path,
+    events: Sequence[Any],
+    state: Any,
+    exec_outcome: Any,
+    authority_mode: str,
+) -> Tuple[Tuple[PhaseResult, PhaseResult, PhaseResult, PhaseResult], list[dict[str, Any]]]:
+    """Read artifact bytes from disk, derive inputs via t0_inputs, run P5/P6/P7/P10, emit records."""
+    test_source_now = test_file_path.read_text(encoding="utf-8")
+    test_file_bytes = test_file_path.read_bytes()
+    target_impl_bytes = target_impl_path.read_bytes()
+    post_delta_symbols = collect_python_symbols(target_impl_path.parent, rel_paths=[target_impl_path.name])
+    derived = derive_t0_gate_inputs(
+        raw_digests=raw_digests,
+        red_res=red_res,
+        green_res_1=green_res_1,
+        green_res_2=green_res_2,
+        red_junit_bytes=red_junit_bytes,
+        test_source_now=test_source_now,
+        test_file_bytes=test_file_bytes,
+        red_test_digest=red_test_digest,
+        target_impl_bytes=target_impl_bytes,
+        post_delta_symbols=post_delta_symbols,
+        events=events,
+        state=state,
+        exec_outcome=exec_outcome,
+        adapter_name=pytest_adapter_v1.ADAPTER_ID,
+        adapter_category=pytest_adapter_v1.ADAPTER_CATEGORY,
+        depth=_T0_DEPTH,
+        task_id=_T0_TASK_ID,
+        test_id=_T0_TEST_ID,
+        target_rel=_T0_TARGET_REL,
+        test_delta_id=_T0_TEST_DELTA_ID,
+        impl_delta_id=_T0_IMPL_DELTA_ID,
+        decision_id=_T0_DECISION_ID,
+        lease_id=_T0_LEASE_ID,
+        evidence_id=_T0_EVIDENCE_ID,
+        obligation_id=_T0_OBLIGATION_ID,
+        release_id=_T0_RELEASE_ID,
+        claimed_symbol=_T0_CLAIMED_SYMBOL,
+    )
+    r5 = run_p5(
+        test_delta_seq=derived["test_delta_seq"],
+        impl_delta_seq=derived["impl_delta_seq"],
+        run_failed_designed_test=derived["red_valid"],
+        failure_class=derived["red_failure_class"],
+        designed_class=derived["designed_class"],
+        harness_error=derived["harness_error"],
+        skipped_or_xfail=derived["skipped_or_xfail"],
+        timeout=derived["red_timeout"],
+        unstable_flaky=derived["unstable_flaky"],
+        is_executable_f1_f2=derived["is_exec"],
+        finite_domain=derived["finite_dom"],
+        is_prose_only=derived["is_prose"],
+        adapter_name=derived["adapter_name"],
+        adapter_digest=derived["adapter_digest"],
+        category=derived["adapter_category"],
+        primary_test_digest=derived["red_test_digest"],
+        bound_test_input_set=derived["bound_test_input_set"],
+        adapter_structured_result=derived["adapter_structured_result"],
+        designed_test_tuple=derived["designed_test_tuple"],
+        agent_assertion_used=derived["agent_assertion_used"],
+        authority=_T0_FAIL_CLOSED_AUTHORITY,
+    )
+    r6 = run_p6(
+        has_execution_gate_auth=derived["has_gate_auth"],
+        task_id=derived["task_id"],
+        scope=derived["target_rel"],
+        target=derived["target_rel"],
+        is_out_of_scope=derived["is_out_of_scope"],
+        delta_files=derived["delta_files"],
+        declared_scope=derived["declared_scope"],
+        claimed_symbols=derived["claimed_symbols"],
+        post_delta_symbols=derived["post_delta_symbols"],
+        execution_outcome=exec_outcome,
+        state=state,
+        delta_id=derived["impl_delta_id"],
+        p6_tests_frozen_invoked=derived["p6_tests_frozen_invoked"],
+        p6_modifies_test_input_set=derived["p6_modifies_test_input_set"],
+        authority=_T0_FAIL_CLOSED_AUTHORITY,
+    )
+    r7 = run_p7(
+        evidence_identity_bound=derived["ev_identity_bound"],
+        current_target_bound=derived["current_target_bound"],
+        current_step_bound=derived["current_step_bound"],
+        adapter_name=derived["adapter_name"],
+        adapter_digest=derived["adapter_digest"],
+        category=derived["adapter_category"],
+        independence_level=derived["ind_level"],
+        required_floor=derived["req_floor"],
+        evidence_digest=derived["evidence_digest"],
+        current_code_digest=derived["current_code_digest"],
+        is_stale=derived["is_stale"],
+        rerun_results=derived["rerun_results"],
+        has_execution_claim=derived["has_exec_claim"],
+        has_structured_results=derived["has_struct_results"],
+        raw_result_digest=derived["raw_result_digest"],
+        red_test_input_set_digest=derived["red_test_digest"],
+        green_test_input_set_digest=derived["green_test_digest"],
+        depth=derived["depth"],
+        state=state,
+        evidence_id=derived["evidence_id"],
+        obligation_id=derived["obligation_id"],
+        authority=_T0_FAIL_CLOSED_AUTHORITY,
+    )
+    r10 = run_p10(
+        state=state,
+        release_id=derived["release_id"],
+        product_checks_pass=derived["all_green_pass"],
+        provenance=(),
+        authority=_T0_FAIL_CLOSED_AUTHORITY,
+    )
+    meta_by_must = build_t0_gate_meta(derived, r6, r7, r10)
+    records = build_derived_gate_records((r5, r6, r7, r10), meta_by_must, authority_mode)
+    return (r5, r6, r7, r10), records
+
+
 def _is_mcp_batch_ok(responses: Sequence[Any]) -> bool:
     return len(responses) == 4 and all(isinstance(r, Mapping) and "id" in r for r in responses)
 
@@ -73,7 +226,8 @@ def _mcp_rpc(
     method: str,
     params: Mapping[str, Any],
 ) -> Mapping[str, Any]:
-    assert proc.stdin is not None and proc.stdout is not None
+    if proc.stdin is None or proc.stdout is None:
+        raise RuntimeError(f"MCP server pipes unavailable during {method}")
     payload = {"jsonrpc": "2.0", "id": req_id, "method": method, "params": dict(params)}
     proc.stdin.write(json.dumps(payload) + "\n")
     proc.stdin.flush()
@@ -124,11 +278,12 @@ def drive_stdio_mcp_script(
         called.append("next_step")
         responses.append(_mcp_rpc(proc, 2, "next_step", {"session_id": session_id, "workspace_id": workspace_id}))
         called.append("patch_validate")
-        responses.append(_mcp_rpc(proc, 3, "patch_validate", {"session_id": session_id, "workspace_id": workspace_id, "changed_files": ["src/sclass/lifecycle/t0_target.py"]}))
+        responses.append(_mcp_rpc(proc, 3, "patch_validate", {"session_id": session_id, "workspace_id": workspace_id, "changed_files": [_T0_TARGET_REL]}))
         called.append("status")
         responses.append(_mcp_rpc(proc, 4, "status", {"session_id": session_id, "workspace_id": workspace_id}))
     finally:
-        proc.stdin.close()
+        if proc.stdin is not None:
+            proc.stdin.close()
         proc.wait()
     return tuple(called), tuple(responses)
 
@@ -243,65 +398,100 @@ def _require_signing_key(authority: ValidatedT0AuthorityBundle, role: str) -> Ed
 
 
 def _run_bwrap_red_green_t0_target(
+    wt: pathlib.Path,
     raw_store: RawArtifactStore,
     *,
     require_sandbox: bool,
-) -> Tuple[dict[str, str], Mapping[str, Any], Mapping[str, Any], str]:
-    """Run real red-to-green pytest via pytest_adapter_v1 on normalize_repo_relpath."""
+) -> dict[str, Any]:
+    """Run real RED and TWO GREEN reruns inside bwrap via pytest_adapter_v1."""
+    wt.mkdir(parents=True, exist_ok=True)
+    target = wt / "t0_target.py"
+    test_file = wt / "test_target.py"
+    test_file.write_text(
+        "from t0_target import normalize_repo_relpath\n"
+        "def test_norm():\n"
+        "    assert normalize_repo_relpath('a//b///c.py') == 'a/b/c.py'\n",
+        encoding="utf-8",
+    )
+    red_test_digest = digest_bytes(test_file.read_bytes())
+
+    py_wrap = wt / "run_pytest.sh"
+    py_wrap.write_text(
+        f"#!/bin/sh\nPYTHONPATH={str(wt)!r} exec {sys.executable!r} -B -m pytest \"$@\"\n",
+        encoding="utf-8",
+    )
+    py_wrap.chmod(0o755)
+
     digs: dict[str, str] = {}
-    with tempfile.TemporaryDirectory(prefix="sclass_t0_rg_") as td:
-        wt = pathlib.Path(td)
-        target = wt / "t0_target.py"
-        test_file = wt / "test_target.py"
-        test_file.write_text(
-            "from t0_target import normalize_repo_relpath\n"
-            "def test_norm():\n"
-            "    assert normalize_repo_relpath('a//b///c.py') == 'a/b/c.py'\n",
-            encoding="utf-8",
-        )
-        test_digest = digest_bytes(test_file.read_bytes())
+    # Genuine RED on stub
+    target.write_text("def normalize_repo_relpath(raw: str) -> str:\n    return raw\n", encoding="utf-8")
+    red_xml = wt / "red.xml"
+    red_res = pytest_adapter_v1.execute_in_sandbox(
+        wt,
+        request_id="t0-red",
+        input_digest=red_test_digest,
+        target_snapshot_digest=digest_bytes(target.read_bytes()),
+        args=("-p", "no:cacheprovider", str(test_file)),
+        binary=str(py_wrap),
+        output_file=red_xml,
+        require_sandbox=require_sandbox,
+    )
+    red_junit_bytes = red_xml.read_bytes() if red_xml.is_file() else b""
+    if red_junit_bytes:
+        digs["pytest_red_junit"] = raw_store.store_bytes(red_junit_bytes)
+    digs["t0_red_result"] = raw_store.store_bytes(
+        json.dumps(red_res, sort_keys=True, default=str).encode("utf-8")
+    )
 
-        # Wrapper invokes the active Python's pytest inside bwrap
-        py_wrap = wt / "run_pytest.sh"
-        py_wrap.write_text(
-            f"#!/bin/sh\nPYTHONPATH={str(wt)!r} exec {sys.executable!r} -B -m pytest \"$@\"\n",
-            encoding="utf-8",
-        )
-        py_wrap.chmod(0o755)
+    # Apply real src/sclass/lifecycle/t0_target.py -> GREEN rerun 1 & rerun 2
+    real_target = pathlib.Path(__file__).resolve().parent / "t0_target.py"
+    shutil.copyfile(real_target, target)
+    target_snap_dig = digest_bytes(target.read_bytes())
 
-        # Genuine RED on stub
-        target.write_text("def normalize_repo_relpath(raw: str) -> str:\n    return raw\n", encoding="utf-8")
-        red_xml = wt / "red.xml"
-        red_res = pytest_adapter_v1.execute_in_sandbox(
-            wt,
-            request_id="t0-red",
-            input_digest=test_digest,
-            target_snapshot_digest=digest_bytes(target.read_bytes()),
-            args=("-p", "no:cacheprovider", str(test_file)),
-            binary=str(py_wrap),
-            output_file=red_xml,
-            require_sandbox=require_sandbox,
-        )
-        if red_xml.is_file():
-            digs["pytest_red_junit"] = raw_store.store_bytes(red_xml.read_bytes())
+    green_xml_1 = wt / "green_1.xml"
+    green_res_1 = pytest_adapter_v1.execute_in_sandbox(
+        wt,
+        request_id="t0-green-1",
+        input_digest=red_test_digest,
+        target_snapshot_digest=target_snap_dig,
+        args=("-p", "no:cacheprovider", str(test_file)),
+        binary=str(py_wrap),
+        output_file=green_xml_1,
+        require_sandbox=require_sandbox,
+    )
+    if green_xml_1.is_file():
+        digs["pytest_green_junit_1"] = raw_store.store_bytes(green_xml_1.read_bytes())
+    digs["t0_green_result_1"] = raw_store.store_bytes(
+        json.dumps(green_res_1, sort_keys=True, default=str).encode("utf-8")
+    )
 
-        # Apply real src/sclass/lifecycle/t0_target.py -> GREEN
-        real_target = pathlib.Path(__file__).resolve().parent / "t0_target.py"
-        shutil.copyfile(real_target, target)
-        green_xml = wt / "green.xml"
-        green_res = pytest_adapter_v1.execute_in_sandbox(
-            wt,
-            request_id="t0-green",
-            input_digest=test_digest,
-            target_snapshot_digest=digest_bytes(target.read_bytes()),
-            args=("-p", "no:cacheprovider", str(test_file)),
-            binary=str(py_wrap),
-            output_file=green_xml,
-            require_sandbox=require_sandbox,
-        )
-        if green_xml.is_file():
-            digs["pytest_green_junit"] = raw_store.store_bytes(green_xml.read_bytes())
-    return digs, red_res, green_res, test_digest
+    green_xml_2 = wt / "green_2.xml"
+    green_res_2 = pytest_adapter_v1.execute_in_sandbox(
+        wt,
+        request_id="t0-green-2",
+        input_digest=red_test_digest,
+        target_snapshot_digest=target_snap_dig,
+        args=("-p", "no:cacheprovider", str(test_file)),
+        binary=str(py_wrap),
+        output_file=green_xml_2,
+        require_sandbox=require_sandbox,
+    )
+    if green_xml_2.is_file():
+        digs["pytest_green_junit_2"] = raw_store.store_bytes(green_xml_2.read_bytes())
+    digs["t0_green_result_2"] = raw_store.store_bytes(
+        json.dumps(green_res_2, sort_keys=True, default=str).encode("utf-8")
+    )
+
+    return {
+        "raw_digests": digs,
+        "red_res": red_res,
+        "green_res_1": green_res_1,
+        "green_res_2": green_res_2,
+        "red_junit_bytes": red_junit_bytes,
+        "red_test_digest": red_test_digest,
+        "test_file_path": test_file,
+        "target_impl_path": target,
+    }
 
 
 def _minimal_policy(policy_id: str, policy_version: str) -> S.Policy:
@@ -356,11 +546,7 @@ def run_t0_product_flow(
     authority: ValidatedT0AuthorityBundle,
     require_sandbox: bool | None = None,
 ) -> T0RunResult:
-    """Execute the single real T0 lifecycle flow over the kernel public API.
-
-    Shared by both `sclass.cli` (`t0 run`) and `tests/block6/test_6e_t0_vertical_slice.py`.
-    The only difference between AUTHORITATIVE and REHEARSAL is the injected authority bundle.
-    """
+    """Execute the single real T0 lifecycle flow over the kernel public API."""
     if not isinstance(authority, ValidatedT0AuthorityBundle):
         raise T0AuthorityError("expected ValidatedT0AuthorityBundle")
     if authority.authority_mode not in ("AUTHORITATIVE", "REHEARSAL"):
@@ -375,295 +561,280 @@ def run_t0_product_flow(
     raw_store = RawArtifactStore(evidence_dir)
     raw_digests: dict[str, str] = {}
 
-    # 1. Real red-to-green pytest run inside bwrap (when on Linux) via pytest_adapter_v1
-    rg_digs, red_res, green_res, test_digest = _run_bwrap_red_green_t0_target(
-        raw_store, require_sandbox=use_bwrap
-    )
-    raw_digests.update(rg_digs)
-    raw_digests["t0_red_result"] = raw_store.store_bytes(
-        json.dumps(red_res, sort_keys=True, default=str).encode("utf-8")
-    )
-    raw_digests["t0_green_result"] = raw_store.store_bytes(
-        json.dumps(green_res, sort_keys=True, default=str).encode("utf-8")
-    )
+    with tempfile.TemporaryDirectory(prefix="sclass_t0_rg_") as rg_td:
+        rg = _run_bwrap_red_green_t0_target(pathlib.Path(rg_td), raw_store, require_sandbox=use_bwrap)
+        raw_digests.update(rg["raw_digests"])
+        test_digest = str(rg["red_test_digest"])
 
-    # 2. Real kernel lifecycle through public SClassControlPlane API only
-    ws = workspace_id
-    now_ns = time.time_ns()
-    ttl_ns = 120_000_000_000
-    human_pub = human_priv.public_key().public_bytes_raw()
-    auth_pub = auth_priv.public_key().public_bytes_raw()
-    v_pub = v_priv.public_key().public_bytes_raw()
-    a_pub = a_priv.public_key().public_bytes_raw()
+        ws = workspace_id
+        now_ns = time.time_ns()
+        ttl_ns = 120_000_000_000
+        human_pub = human_priv.public_key().public_bytes_raw()
+        auth_pub = auth_priv.public_key().public_bytes_raw()
+        v_pub = v_priv.public_key().public_bytes_raw()
+        a_pub = a_priv.public_key().public_bytes_raw()
 
-    pinned = [("root", human_pub), ("root", auth_pub), ("root", v_pub), ("root", a_pub)]
-    store = R.SQLiteEventStore(str(db_path))
-    cp = R.SClassControlPlane(store, pinned_keys=pinned)
-    try:
-        cp.keys.add_root("root")
-        cp.keys.register("human-1", "root", human_pub, 0, 2**63 - 1)
-        cp.keys.register("worker-1", "root", human_pub, 0, 2**63 - 1)
-        cp.keys.register("worker-boot", "root", human_pub, 0, 2**63 - 1)
-        cp.keys.register("auth-k", "root", auth_pub, 0, 2**63 - 1)
-        cp.keys.register("verifier-1", "root", v_pub, 0, 2**63 - 1)
-        cp.keys.register("assessor-1", "root", a_pub, 0, 2**63 - 1)
+        pinned = [("root", human_pub), ("root", auth_pub), ("root", v_pub), ("root", a_pub)]
+        store = R.SQLiteEventStore(str(db_path))
+        cp = R.SClassControlPlane(store, pinned_keys=pinned)
+        try:
+            cp.keys.add_root("root")
+            cp.keys.register("human-1", "root", human_pub, 0, 2**63 - 1)
+            cp.keys.register("worker-1", "root", human_pub, 0, 2**63 - 1)
+            cp.keys.register("worker-boot", "root", human_pub, 0, 2**63 - 1)
+            cp.keys.register("auth-k", "root", auth_pub, 0, 2**63 - 1)
+            cp.keys.register("verifier-1", "root", v_pub, 0, 2**63 - 1)
+            cp.keys.register("assessor-1", "root", a_pub, 0, 2**63 - 1)
 
-        cp.boundary_attestor = R.LocalQuiescenceAttestor(
-            cp.keys, "root", "human-1", human_priv, _provisioning_token=R._BOUNDARY_PROVISIONING_TOKEN,
-        )
-        cp.assessment_attestor = cp.boundary_attestor
-        boundary = R.LinuxExecutionBoundary(str(workspace_root), require_sandbox=use_bwrap)
-        cp.execution_gate_factory = lambda workspace, require_sandbox=use_bwrap: R.ExecutionGate(
-            R.LinuxExecutionBoundary(
-                str(workspace_root) if workspace == ws else workspace,
-                require_sandbox=require_sandbox,
-            ),
-            cp,
-        )
-
-        def pub_submit(cid: str, et: R.EventType, agg: str, payload: Mapping[str, Any]) -> R.CommandResult:
-            res = cp.submit(
-                _sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, cid, et, agg, cp.store.head(ws).hash, payload)
+            cp.boundary_attestor = R.LocalQuiescenceAttestor(
+                cp.keys, "root", "human-1", human_priv, _provisioning_token=R._BOUNDARY_PROVISIONING_TOKEN,
             )
-            if res.disposition is not R.RuntimeDisposition.APPLIED:
-                raise RuntimeError(f"public submit {et.value} failed: {res}")
-            return res
+            cp.assessment_attestor = cp.boundary_attestor
+            boundary = R.LinuxExecutionBoundary(str(workspace_root), require_sandbox=use_bwrap)
+            cp.execution_gate_factory = lambda workspace, require_sandbox=use_bwrap: R.ExecutionGate(
+                R.LinuxExecutionBoundary(
+                    str(workspace_root) if workspace == ws else workspace,
+                    require_sandbox=require_sandbox,
+                ),
+                cp,
+            )
 
-        def _make_pol_approval(aid: str, pol: S.Policy) -> S.ApprovalRecord:
+            def pub_submit(cid: str, et: R.EventType, agg: str, payload: Mapping[str, Any]) -> R.CommandResult:
+                return _require_applied(
+                    cp.submit(
+                        _sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, cid, et, agg, cp.store.head(ws).hash, payload)
+                    ),
+                    et.value,
+                )
+
+            def _make_pol_approval(aid: str, pol: S.Policy) -> S.ApprovalRecord:
+                pol_dig = S.digest("sclass/policy/v1", pol)
+                pa_u = S.ApprovalRecord(
+                    aid, S.ApprovalKind.POLICY_RELAXATION, "human-1", "sec-admin",
+                    ws, pol_dig, pol.policy_version, pol_dig,
+                    R.UtcInstant(now_ns - 10_000_000_000), R.UtcInstant(now_ns + 600_000_000_000),
+                    R.SignatureBlock("ed25519", "human-1", "root", "c1", b""),
+                )
+                sig = human_priv.sign(S.signature_preimage("sclass/approval-signed-payload/v1", S._object_without_signature(pa_u)))
+                return replace(pa_u, signature=R.SignatureBlock("ed25519", "human-1", "root", "c1", sig))
+
+            # Bootstrap KF-0: HUMAN-signed WORKSPACE_ROLLED_BACK sets workspace_snapshot_id
+            art_dig = R.Digest(raw_digests.get("pytest_green_junit_1", test_digest))
+            env_dig = R.Digest(digest_bytes(f"env:{sys.platform}:{sys.version_info[:2]}".encode("utf-8")))
+            tc_dig = R.Digest(digest_bytes(f"tc:{sys.executable}:{sys.version.split()[0]}".encode("utf-8")))
+            ext_dig = R.Digest(digest_bytes(b"sclass/t0/ext-ref"))
+            dep_dig = R.Digest(digest_bytes(b"sclass/t0/dep-ref"))
+            snap = S.TargetSnapshot(
+                "snap-t0", ws, R.Digest(digest_bytes(str(workspace_root).encode("utf-8"))),
+                R.Digest(test_digest), None, None, env_dig, tc_dig, ext_dig, (), _fmap(), "pol-t0", R.UtcInstant(now_ns),
+            )
+            pub_submit("c-kf0-rb", R.EventType.WORKSPACE_ROLLED_BACK, "snap-t0", {"target_snapshot": snap})
+
+            ind = S.IndependenceProfile(S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE)
+            pol = _minimal_policy("policy-t0", "pol-t0")
             pol_dig = S.digest("sclass/policy/v1", pol)
-            pa_u = S.ApprovalRecord(
-                aid, S.ApprovalKind.POLICY_RELAXATION, "human-1", "sec-admin",
-                ws, pol_dig, pol.policy_version, pol_dig,
-                R.UtcInstant(now_ns - 10_000_000_000), R.UtcInstant(now_ns + 600_000_000_000),
-                R.SignatureBlock("ed25519", "human-1", "root", "c1", b""),
+            pub_submit("c-pol", R.EventType.POLICY_ACTIVATED, pol.policy_id, {
+                "policy": pol,
+                "policy_digest": pol_dig,
+                "activation_approvals": (_make_pol_approval("app-pol-t0", pol),),
+                "verifier_profiles": _fmap((("verifier-1", ind),)),
+                "principal_directory": _fmap((("human-1", "HUMAN"), ("verifier-1", "VERIFIER"), ("assessor-1", "ASSESSOR"))),
+                "principal_authority_ids": _fmap((("human-1", "owner-auth"), ("verifier-1", "verifier-auth"), ("assessor-1", "assessor-auth"))),
+            })
+
+            # Objective + test delta BEFORE impl delta + requirement + obligation + contract + plan
+            es_base = S.EngineeringSnapshot(
+                "es-t0", 1, R.Digest(digest_bytes(b"sclass/t0/es-base")),
+                S.ContentManifestState(R.Digest(test_digest), 1),
+                "wm-t0", "pol-t0", "risk-t0", "sdk-1", "toolchain-1", tc_dig,
             )
-            sig = human_priv.sign(S.signature_preimage("sclass/approval-signed-payload/v1", S._object_without_signature(pa_u)))
-            return replace(pa_u, signature=R.SignatureBlock("ed25519", "human-1", "root", "c1", sig))
+            intent = S.StructuredIntent(1, "Verify normalize_repo_relpath red-to-green", ("t0",), (), (_T0_TARGET_REL,), ("tests pass",))
+            obj_rev = S.ObjectiveRevision("rev-1", 1, intent, (), (), (), es_base, None)
+            obj = S.CanonicalObjective("obj-t0", ws, (obj_rev,))
+            pub_submit("c-obj1", R.EventType.OBJECTIVE_CREATED, obj.objective_id, {"objective": obj})
+            rev2 = replace(obj_rev, revision_id="GENESIS", revision_number=2, parent_revision_id="rev-1")
+            pub_submit("c-obj2", R.EventType.OBJECTIVE_REVISED, obj.objective_id, {"objective": replace(obj, revisions=(obj_rev, rev2))})
 
-        # Bootstrap KF-0: HUMAN-signed WORKSPACE_ROLLED_BACK sets workspace_snapshot_id
-        art_dig = R.Digest(raw_digests.get("pytest_green_junit", test_digest))
-        env_dig = R.Digest(digest_bytes(f"env:{sys.platform}:{sys.version_info[:2]}".encode("utf-8")))
-        tc_dig = R.Digest(digest_bytes(f"tc:{sys.executable}:{sys.version.split()[0]}".encode("utf-8")))
-        ext_dig = R.Digest(digest_bytes(b"sclass/t0/ext-ref"))
-        dep_dig = R.Digest(digest_bytes(b"sclass/t0/dep-ref"))
-        snap = S.TargetSnapshot(
-            "snap-t0", ws, R.Digest(digest_bytes(str(workspace_root).encode("utf-8"))),
-            R.Digest(test_digest), None, None, env_dig, tc_dig, ext_dig, (), _fmap(), "pol-t0", R.UtcInstant(now_ns),
-        )
-        pub_submit("c-kf0-rb", R.EventType.WORKSPACE_ROLLED_BACK, "snap-t0", {"target_snapshot": snap})
+            delta_tests = S.VerifiedWorkspaceDelta(
+                _T0_TEST_DELTA_ID, "snap-t0", R.Digest(digest_bytes(b"sclass/t0/tests-before")),
+                R.Digest(test_digest), R.Digest(raw_digests.get("pytest_red_junit", test_digest)),
+                (), _T0_EVIDENCE_ID, "verifier-1", ext_dig, dep_dig,
+            )
+            pub_submit("c-delta-tests", R.EventType.VERIFIED_WORKSPACE_DELTA_RECORDED, _T0_TEST_DELTA_ID, {"verified_delta": delta_tests, "delta_id": _T0_TEST_DELTA_ID, "target_snapshot": snap})
 
-        ind = S.IndependenceProfile(S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE, S.IndependenceLevel.NONE)
-        pol = _minimal_policy("policy-t0", "pol-t0")
-        pol_dig = S.digest("sclass/policy/v1", pol)
-        pub_submit("c-pol", R.EventType.POLICY_ACTIVATED, pol.policy_id, {
-            "policy": pol,
-            "policy_digest": pol_dig,
-            "activation_approvals": (_make_pol_approval("app-pol-t0", pol),),
-            "verifier_profiles": _fmap((("verifier-1", ind),)),
-            "principal_directory": _fmap((("human-1", "HUMAN"), ("verifier-1", "VERIFIER"), ("assessor-1", "ASSESSOR"))),
-            "principal_authority_ids": _fmap((("human-1", "owner-auth"), ("verifier-1", "verifier-auth"), ("assessor-1", "assessor-auth"))),
-        })
+            delta_impl = S.VerifiedWorkspaceDelta(
+                _T0_IMPL_DELTA_ID, "snap-t0", R.Digest(digest_bytes(b"sclass/t0/impl-before")),
+                R.Digest(digest_bytes(rg["target_impl_path"].read_bytes())), art_dig,
+                (), _T0_EVIDENCE_ID, "verifier-1", ext_dig, dep_dig,
+            )
+            pub_submit("c-delta-impl", R.EventType.VERIFIED_WORKSPACE_DELTA_RECORDED, _T0_IMPL_DELTA_ID, {"verified_delta": delta_impl, "delta_id": _T0_IMPL_DELTA_ID, "target_snapshot": snap})
 
-        # Objective + delta + requirement + obligation + acceptance contract + verification plan
-        es_base = S.EngineeringSnapshot(
-            "es-t0", 1, R.Digest(digest_bytes(b"sclass/t0/es-base")),
-            S.ContentManifestState(R.Digest(test_digest), 1),
-            "wm-t0", "pol-t0", "risk-t0", "sdk-1", "toolchain-1", tc_dig,
-        )
-        intent = S.StructuredIntent(1, "Verify normalize_repo_relpath red-to-green", ("t0",), (), ("src/sclass/lifecycle/t0_target.py",), ("tests pass",))
-        obj_rev = S.ObjectiveRevision("rev-1", 1, intent, (), (), (), es_base, None)
-        obj = S.CanonicalObjective("obj-t0", ws, (obj_rev,))
-        pub_submit("c-obj1", R.EventType.OBJECTIVE_CREATED, obj.objective_id, {"objective": obj})
-        rev2 = replace(obj_rev, revision_id="GENESIS", revision_number=2, parent_revision_id="rev-1")
-        pub_submit("c-obj2", R.EventType.OBJECTIVE_REVISED, obj.objective_id, {"objective": replace(obj, revisions=(obj_rev, rev2))})
+            req_rec = S.Requirement("rq-t0", "Normalize repo relative path", S.Authority.USER, S.SourceType.USER_INPUT, R.Digest(test_digest), S.DiscoveryMethod.USER_STATED, 10000, "GENESIS", None, ())
+            pub_submit("c-rq", R.EventType.REQUIREMENT_DISCOVERED, "rq-t0", {"requirement": req_rec})
+            obl = S.Obligation(_T0_OBLIGATION_ID, "obj-t0", 1, "Verify normalize_repo_relpath", S.ObligationKind.FUNCTIONAL, S.RiskTier.LOW, S.ObligationStatus.PENDING, frozenset(), "contract-t0", None, "plan-t0")
+            pub_submit("c-obl", R.EventType.OBLIGATION_CREATED, _T0_OBLIGATION_ID, {"obligation": obl, "obligation_id": _T0_OBLIGATION_ID})
+            req_ev = S.RequiredEvidence("req-key-t0", S.EvidenceKind.BEHAVIORAL, "verifier-1", ind, (), True, 1)
+            ac = S.AcceptanceContract("contract-t0", _T0_OBLIGATION_ID, 1, (req_ev,), S.EvidenceComposition(S.CompositionMode.ALL_OF, 0), S.WaiverRules((), 1000, False), S.Authority.USER)
+            pub_submit("c-ac", R.EventType.ACCEPTANCE_CONTRACT_REVISED, "contract-t0", {"acceptance_contract": ac, "contract_id": "contract-t0"})
+            vstep = S.VerificationStep("step-t0", S.EvidenceKind.BEHAVIORAL, "verifier-1", "1.0", art_dig, 5000, R._ZERO_BUDGET)
+            vp = S.VerificationPlan("plan-t0", _T0_OBLIGATION_ID, 1, 1, (vstep,))
+            pub_submit("c-vp", R.EventType.VERIFICATION_PLAN_REVISED, "plan-t0", {"verification_plan": vp, "plan_id": "plan-t0"})
 
-        delta = S.VerifiedWorkspaceDelta(
-            "delta-t0", "snap-t0", R.Digest(digest_bytes(b"sclass/t0/before")),
-            R.Digest(test_digest), art_dig, (), "ev-t0", "verifier-1", ext_dig, dep_dig,
-        )
-        pub_submit("c-snap", R.EventType.VERIFIED_WORKSPACE_DELTA_RECORDED, "delta-t0", {"verified_delta": delta, "delta_id": "delta-t0", "target_snapshot": snap})
+            argv_ok = [sys.executable, "-c", "print('t0-authorized')"]
+            exe_path = boundary._executable_path(argv_ok[0])
+            exe_dig = boundary._file_digest(exe_path)
+            req_b = _budget(tokens=100, wall_ms=60_000, cost=10)
+            argv_dig = S.digest("sclass/argv/v1", tuple(argv_ok))
+            pspec = S.ProcessSpec(exe_dig, argv_dig, "work", (), False)
+            prule = S.ProcessRule(exe_dig, argv_dig, False, ())
+            req_eff = S.RequestedEffect((), (pspec,), (), _fmap(), (), (), req_b, None)
+            scope = S.EffectScope((), (prule,), (), _fmap(), "work", (), (), req_b)
+            node = S.WorkNode("n-1", _T0_OBLIGATION_ID, frozenset({_T0_OBLIGATION_ID}), "Run T0 authorized command", S.ActionType.CODE_READ, req_eff, scope, 100, 50, S.WorkNodeStatus.READY, S.Idempotency.IDEMPOTENT, None, "retry-t0", S.RiskTier.LOW, 1, "lineage-t0")
+            node_boot = replace(node, node_id="n-boot")
+            st_pre_wg = store._load_canonical_state(ws)
+            wg = S.WorkGraph("wg-t0", st_pre_wg.work_graph.objective_revision, st_pre_wg.work_graph.obligation_graph_revision, st_pre_wg.work_graph.policy_version, "wm-t0", S.SemanticGraph(("n-1", "n-boot"), ()), _fmap((("n-1", node), ("n-boot", node_boot))))
+            pub_submit("c-wg", R.EventType.WORKGRAPH_REVISED, "wg-t0", {"work_graph": wg})
+            pub_submit("c-wa-boot", R.EventType.WORK_ASSIGNED, "n-boot", {"worker_id": "worker-boot"})
+            pub_submit("c-wa", R.EventType.WORK_ASSIGNED, "n-1", {"worker_id": "worker-1"})
 
-        req_rec = S.Requirement("rq-t0", "Normalize repo relative path", S.Authority.USER, S.SourceType.USER_INPUT, R.Digest(test_digest), S.DiscoveryMethod.USER_STATED, 10000, "GENESIS", None, ())
-        pub_submit("c-rq", R.EventType.REQUIREMENT_DISCOVERED, "rq-t0", {"requirement": req_rec})
-        obl = S.Obligation("obl-t0", "obj-t0", 1, "Verify normalize_repo_relpath", S.ObligationKind.FUNCTIONAL, S.RiskTier.LOW, S.ObligationStatus.PENDING, frozenset(), "contract-t0", None, "plan-t0")
-        pub_submit("c-obl", R.EventType.OBLIGATION_CREATED, "obl-t0", {"obligation": obl, "obligation_id": "obl-t0"})
-        req_ev = S.RequiredEvidence("req-key-t0", S.EvidenceKind.BEHAVIORAL, "verifier-1", ind, (), True, 1)
-        ac = S.AcceptanceContract("contract-t0", "obl-t0", 1, (req_ev,), S.EvidenceComposition(S.CompositionMode.ALL_OF, 0), S.WaiverRules((), 1000, False), S.Authority.USER)
-        pub_submit("c-ac", R.EventType.ACCEPTANCE_CONTRACT_REVISED, "contract-t0", {"acceptance_contract": ac, "contract_id": "contract-t0"})
-        vstep = S.VerificationStep("step-t0", S.EvidenceKind.BEHAVIORAL, "verifier-1", "1.0", art_dig, 5000, R._ZERO_BUDGET)
-        vp = S.VerificationPlan("plan-t0", "obl-t0", 1, 1, (vstep,))
-        pub_submit("c-vp", R.EventType.VERIFICATION_PLAN_REVISED, "plan-t0", {"verification_plan": vp, "plan_id": "plan-t0"})
+            cap = S.Capability(S.ActionType.CODE_READ, scope, (), R.UtcInstant(now_ns - 60_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2))
+            att_u = S.AdapterAttestation(1, "worker-issuer", "root", "worker-1", "worker-1", exe_dig, (cap,), R.UtcInstant(now_ns - 60_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2), R.SignatureBlock("ed25519", "worker-1", "root", "c1", b""))
+            att = replace(att_u, signature=R.SignatureBlock("ed25519", "worker-1", "root", "c1", human_priv.sign(R.adapter_attestation_signature_message(att_u))))
+            cp.workers.register_attestation(att)
 
-        argv_ok = [sys.executable, "-c", "print('t0-authorized')"]
-        exe_path = boundary._executable_path(argv_ok[0])
-        exe_dig = boundary._file_digest(exe_path)
-        req_b = _budget(tokens=100, wall_ms=60_000, cost=10)
-        argv_dig = S.digest("sclass/argv/v1", tuple(argv_ok))
-        pspec = S.ProcessSpec(exe_dig, argv_dig, "work", (), False)
-        prule = S.ProcessRule(exe_dig, argv_dig, False, ())
-        req_eff = S.RequestedEffect((), (pspec,), (), _fmap(), (), (), req_b, None)
-        scope = S.EffectScope((), (prule,), (), _fmap(), "work", (), (), req_b)
-        node = S.WorkNode("n-1", "obl-t0", frozenset({"obl-t0"}), "Run T0 authorized command", S.ActionType.CODE_READ, req_eff, scope, 100, 50, S.WorkNodeStatus.READY, S.Idempotency.IDEMPOTENT, None, "retry-t0", S.RiskTier.LOW, 1, "lineage-t0")
-        node_boot = replace(node, node_id="n-boot")
-        st_pre_wg = store._load_canonical_state(ws)
-        wg = S.WorkGraph("wg-t0", st_pre_wg.work_graph.objective_revision, st_pre_wg.work_graph.obligation_graph_revision, st_pre_wg.work_graph.policy_version, "wm-t0", S.SemanticGraph(("n-1", "n-boot"), ()), _fmap((("n-1", node), ("n-boot", node_boot))))
-        pub_submit("c-wg", R.EventType.WORKGRAPH_REVISED, "wg-t0", {"work_graph": wg})
-        pub_submit("c-wa-boot", R.EventType.WORK_ASSIGNED, "n-boot", {"worker_id": "worker-boot"})
-        pub_submit("c-wa", R.EventType.WORK_ASSIGNED, "n-1", {"worker_id": "worker-1"})
+            low_prof = pol.risk_mapping.control_profiles[S.RiskTier.LOW]
+            st_pb = store._load_canonical_state(ws)
+            pend_a = R.Digest(digest_bytes(b"sclass/t0/boot-req"))
+            pend_b = R.Digest(digest_bytes(b"sclass/t0/boot-sb"))
+            boot_dec = S.AuthorizationDecision(
+                "dec-boot", "n-boot", pend_a, pend_b,
+                S.AuthorizationState.ALLOW, S.Authority.USER, "human-1", ("rule-1",), "bootstrap frontier",
+                R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2),
+                "GENESIS", "worker-boot", S.adapter_attestation_digest(att), pol.policy_version,
+                scope, st_pb.workspace_snapshot_id, S.RiskTier.LOW, S.digest("sclass/control-profile/v1", low_prof), "n-boot", None,
+            )
+            _require_applied(
+                cp.authorize_work_node(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-auth-boot", R.EventType.AUTHORIZATION_GRANTED, "n-boot", cp.store.head(ws).hash, {"authorization_decision": boot_dec, "decision_id": "dec-boot"})),
+                "authorize_work_node(boot)",
+            )
 
-        cap = S.Capability(S.ActionType.CODE_READ, scope, (), R.UtcInstant(now_ns - 60_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2))
-        att_u = S.AdapterAttestation(1, "worker-issuer", "root", "worker-1", "worker-1", exe_dig, (cap,), R.UtcInstant(now_ns - 60_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2), R.SignatureBlock("ed25519", "worker-1", "root", "c1", b""))
-        att = replace(att_u, signature=R.SignatureBlock("ed25519", "worker-1", "root", "c1", human_priv.sign(R.adapter_attestation_signature_message(att_u))))
-        cp.workers.register_attestation(att)
+            st0 = store._load_canonical_state(ws)
+            pend_dig = R.Digest(digest_bytes(b"sclass/t0/pending"))
+            ctx_pkg = S.ContextPackage(
+                4000, S.ContextItem("rm", S.ContextItemKind.REPO_MAP, "s", None, None, None, pend_dig, S.DataClassification.INTERNAL, S.TrustLevel.TRUSTED, 1, 100),
+                (), _T0_OBLIGATION_ID, (), (), R.TokenUsage(0, 0, 0, 0, 100, 100, 0), R.RedactionReport("pol", (), 0, pend_dig), "c1",
+            )
+            ctx_dig = S.digest("sclass/context/v1", ctx_pkg)
+            res_id = R._stable_id("res", ("req-t0", "attempt-1", "lineage-t0", req_b))
+            sb = S.canonical_current_state_binding(st0, 1, "lineage-t0")
+            sb_dig = S.state_binding_digest(sb)
+            ex_id = S.ExecutionIdentity(str(exe_path), str(exe_path), exe_dig, "1.0", "python", exe_dig, S.digest("sclass/environment/v1", _fmap()), 1, ())
+            lease_tmpl = S.ExecutionLease(_T0_LEASE_ID, ws, "n-1", pend_dig, 1, "attempt-1", sb_dig, "lineage-t0", res_id, st0.workspace_snapshot_id, S.target_snapshot_digest(snap), "auth-lease-t0", "GENESIS", pol.policy_version, "worker-1", ex_id, pend_dig, str(st0.state_revision), 1, R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns))
+            prop_tmp = S.WorkProposal("n-1", "n-1", pend_dig, sb, ctx_dig, req_eff)
+            req_tmp = S.AuthorizedWorkRequest("req-t0", "n-1", 1, "attempt-1", "lineage-t0", res_id, sb_dig, _T0_OBLIGATION_ID, frozenset({_T0_OBLIGATION_ID}), "Run T0 authorized command", S.ActionType.CODE_READ, req_eff, scope, ctx_pkg, (), prop_tmp, None, lease_tmpl, pend_dig, pend_dig)  # type: ignore[arg-type]
+            req_dig = R.authorized_work_request_digest(req_tmp)
+            prop = S.WorkProposal("n-1", "n-1", req_dig, sb, ctx_dig, req_eff)
+            prop.primary_obligation_id = _T0_OBLIGATION_ID
+            decision = S.AuthorizationDecision(
+                _T0_DECISION_ID, "n-1", req_dig, sb_dig,
+                S.AuthorizationState.ALLOW, S.Authority.USER, "human-1", ("rule-1",), "t0 auth",
+                R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2),
+                "GENESIS", "worker-1", S.adapter_attestation_digest(att), pol.policy_version,
+                scope, st0.workspace_snapshot_id, S.RiskTier.LOW, S.digest("sclass/control-profile/v1", low_prof), "n-1", None,
+            )
+            _require_applied(
+                cp.authorize_work_node(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-auth-t0", R.EventType.AUTHORIZATION_GRANTED, "n-1", cp.store.head(ws).hash, {"authorization_decision": decision, "decision_id": _T0_DECISION_ID})),
+                "authorize_work_node(n-1)",
+            )
+            res_canon = S.BudgetReservation(res_id, ws, "req-t0", S.BudgetLevel.ATTEMPT, None, "lineage-t0", req_b, lease_tmpl.expires_at, S.BudgetReservationState.RESERVED, req_b, R._ZERO_BUDGET, R._ZERO_BUDGET, R._ZERO_BUDGET, 1)
+            pub_submit("c-br", R.EventType.BUDGET_RESERVED, res_id, {"reservation": res_canon, "reservation_id": res_id})
 
-        low_prof = pol.risk_mapping.control_profiles[S.RiskTier.LOW]
-        st_pb = store._load_canonical_state(ws)
-        pend_a = R.Digest(digest_bytes(b"sclass/t0/boot-req"))
-        pend_b = R.Digest(digest_bytes(b"sclass/t0/boot-sb"))
-        boot_dec = S.AuthorizationDecision(
-            "dec-boot", "n-boot", pend_a, pend_b,
-            S.AuthorizationState.ALLOW, S.Authority.USER, "human-1", ("rule-1",), "bootstrap frontier",
-            R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2),
-            "GENESIS", "worker-boot", S.adapter_attestation_digest(att), pol.policy_version,
-            scope, st_pb.workspace_snapshot_id, S.RiskTier.LOW, S.digest("sclass/control-profile/v1", low_prof), "n-boot", None,
-        )
-        assert cp.authorize_work_node(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-auth-boot", R.EventType.AUTHORIZATION_GRANTED, "n-boot", cp.store.head(ws).hash, {"authorization_decision": boot_dec, "decision_id": "dec-boot"})).disposition is R.RuntimeDisposition.APPLIED
+            nonce = cp.issue_nonce(ws, "worker-1", req_dig, R.UtcInstant(now_ns + ttl_ns * 2), "nonce-t0")
+            claims = S.AuthorizationLeaseClaims("auth-lease-t0", _T0_DECISION_ID, req_dig, sb_dig, pol.policy_version, scope, ws, st0.workspace_snapshot_id, "worker-1", nonce, "auth-k", R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns))
+            auth_lease = S.AuthorizationLease(claims, R.SignatureBlock("ed25519", "auth-k", "root", "c1", auth_priv.sign(R.authorization_lease_signature_message(claims))))
+            lease_final = replace(lease_tmpl, request_content_digest=req_dig)
+            st_auth = store._load_canonical_state(ws)
+            req_pre = S.AuthorizedWorkRequest("req-t0", "n-1", 1, "attempt-1", "lineage-t0", res_id, sb_dig, _T0_OBLIGATION_ID, frozenset({_T0_OBLIGATION_ID}), "Run T0 authorized command", S.ActionType.CODE_READ, req_eff, scope, ctx_pkg, (), prop, auth_lease, lease_final, R.authorization_binding_digest(decision, auth_lease), pend_dig)
+            awr = replace(req_pre, envelope_digest=R.authorized_work_request_envelope_digest(req_pre, st_auth, decision))
+            exec_outcome = cp.execute_authorized_work(awr, argv_ok, allow_write=False, env={})
+            raw_digests["t0_exec_outcome"] = raw_store.store_bytes(
+                json.dumps({"gate_result": str(exec_outcome.gate_result), "observation_id": str(getattr(exec_outcome, "observation_id", ""))}, sort_keys=True).encode("utf-8")
+            )
 
-        st0 = store._load_canonical_state(ws)
-        pend_dig = R.Digest(digest_bytes(b"sclass/t0/pending"))
-        ctx_pkg = S.ContextPackage(
-            4000, S.ContextItem("rm", S.ContextItemKind.REPO_MAP, "s", None, None, None, pend_dig, S.DataClassification.INTERNAL, S.TrustLevel.TRUSTED, 1, 100),
-            (), "obl-t0", (), (), R.TokenUsage(0, 0, 0, 0, 100, 100, 0), R.RedactionReport("pol", (), 0, pend_dig), "c1",
-        )
-        ctx_dig = S.digest("sclass/context/v1", ctx_pkg)
-        res_id = R._stable_id("res", ("req-t0", "attempt-1", "lineage-t0", req_b))
-        sb = S.canonical_current_state_binding(st0, 1, "lineage-t0")
-        sb_dig = S.state_binding_digest(sb)
-        ex_id = S.ExecutionIdentity(str(exe_path), str(exe_path), exe_dig, "1.0", "python", exe_dig, S.digest("sclass/environment/v1", _fmap()), 1, ())
-        lease_tmpl = S.ExecutionLease("lease-t0", ws, "n-1", pend_dig, 1, "attempt-1", sb_dig, "lineage-t0", res_id, st0.workspace_snapshot_id, S.target_snapshot_digest(snap), "auth-lease-t0", "GENESIS", pol.policy_version, "worker-1", ex_id, pend_dig, str(st0.state_revision), 1, R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns))
-        prop_tmp = S.WorkProposal("n-1", "n-1", pend_dig, sb, ctx_dig, req_eff)
-        req_tmp = S.AuthorizedWorkRequest("req-t0", "n-1", 1, "attempt-1", "lineage-t0", res_id, sb_dig, "obl-t0", frozenset({"obl-t0"}), "Run T0 authorized command", S.ActionType.CODE_READ, req_eff, scope, ctx_pkg, (), prop_tmp, None, lease_tmpl, pend_dig, pend_dig)  # type: ignore[arg-type]
-        req_dig = R.authorized_work_request_digest(req_tmp)
-        prop = S.WorkProposal("n-1", "n-1", req_dig, sb, ctx_dig, req_eff)
-        prop.primary_obligation_id = "obl-t0"
-        decision = S.AuthorizationDecision(
-            "dec-t0", "n-1", req_dig, sb_dig,
-            S.AuthorizationState.ALLOW, S.Authority.USER, "human-1", ("rule-1",), "t0 auth",
-            R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns * 2),
-            "GENESIS", "worker-1", S.adapter_attestation_digest(att), pol.policy_version,
-            scope, st0.workspace_snapshot_id, S.RiskTier.LOW, S.digest("sclass/control-profile/v1", low_prof), "n-1", None,
-        )
-        assert cp.authorize_work_node(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-auth-t0", R.EventType.AUTHORIZATION_GRANTED, "n-1", cp.store.head(ws).hash, {"authorization_decision": decision, "decision_id": "dec-t0"})).disposition is R.RuntimeDisposition.APPLIED
-        res_canon = S.BudgetReservation(res_id, ws, "req-t0", S.BudgetLevel.ATTEMPT, None, "lineage-t0", req_b, lease_tmpl.expires_at, S.BudgetReservationState.RESERVED, req_b, R._ZERO_BUDGET, R._ZERO_BUDGET, R._ZERO_BUDGET, 1)
-        pub_submit("c-br", R.EventType.BUDGET_RESERVED, res_id, {"reservation": res_canon, "reservation_id": res_id})
+            st_post = store._load_canonical_state(ws)
+            obs_id = next(iter(st_post.observations.keys()))
+            pub_submit("c-t0-vs", R.EventType.VERIFICATION_STARTED, "n-1", {"step_id": "step-t0"})
+            vresult = S.VerificationResult("step-t0", S.VerificationStatus.PASS, (art_dig,), obs_id, None)
+            pub_submit("c-t0-vc", R.EventType.VERIFICATION_COMPLETED, "n-1", {"verification_result": vresult, "result_status": S.VerificationStatus.PASS})
 
-        nonce = cp.issue_nonce(ws, "worker-1", req_dig, R.UtcInstant(now_ns + ttl_ns * 2), "nonce-t0")
-        claims = S.AuthorizationLeaseClaims("auth-lease-t0", "dec-t0", req_dig, sb_dig, pol.policy_version, scope, ws, st0.workspace_snapshot_id, "worker-1", nonce, "auth-k", R.UtcInstant(now_ns - 1_000_000_000), R.UtcInstant(now_ns + ttl_ns))
-        auth_lease = S.AuthorizationLease(claims, R.SignatureBlock("ed25519", "auth-k", "root", "c1", auth_priv.sign(R.authorization_lease_signature_message(claims))))
-        lease_final = replace(lease_tmpl, request_content_digest=req_dig)
-        st_auth = store._load_canonical_state(ws)
-        req_pre = S.AuthorizedWorkRequest("req-t0", "n-1", 1, "attempt-1", "lineage-t0", res_id, sb_dig, "obl-t0", frozenset({"obl-t0"}), "Run T0 authorized command", S.ActionType.CODE_READ, req_eff, scope, ctx_pkg, (), prop, auth_lease, lease_final, R.authorization_binding_digest(decision, auth_lease), pend_dig)
-        awr = replace(req_pre, envelope_digest=R.authorized_work_request_envelope_digest(req_pre, st_auth, decision))
-        exec_outcome = cp.execute_authorized_work(awr, argv_ok, allow_write=False, env={})
-        raw_digests["t0_exec_outcome"] = raw_store.store_bytes(
-            json.dumps({"gate_result": str(exec_outcome.gate_result), "observation_id": str(getattr(exec_outcome, "observation_id", ""))}, sort_keys=True).encode("utf-8")
-        )
+            st_ev = store._load_canonical_state(ws)
+            dep_set = S.EvidenceDependencySet((), (), True)
+            r_payload = S.SignedEvidencePayload(
+                "c1", "verifier-1", "step-t0", S.EvidenceKind.BEHAVIORAL, _T0_OBLIGATION_ID, "req-key-t0", obs_id,
+                S.target_snapshot_digest(snap), "GENESIS", 1, 1, S.dependency_set_digest(dep_set),
+                S.VerificationStatus.PASS, art_dig, st_ev.policy_digest, art_dig, snap.environment_digest,
+                "verifier-1", "1.0", R.UtcInstant(now_ns), (),
+            )
+            r_tmp = S.EvidenceReceipt("tmp", S.EvidenceKind.BEHAVIORAL, r_payload, R.SignatureBlock("ed25519", "verifier-1", "root", "c1", v_priv.sign(S.signature_preimage("sclass/evidence-signed-payload/v1", r_payload))))
+            receipt = replace(r_tmp, receipt_id=str(S.evidence_receipt_identity(r_tmp)))
+            r_sv = S.SignatureVerificationRecord(receipt.receipt_id, S.evidence_signed_payload_digest(receipt), S.signature_block_digest(receipt.signature), "verifier-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
+            ctx = S.FreshnessContext(st_ev.workspace_snapshot_id, S.target_snapshot_digest(snap), "GENESIS", st_ev.policy_version, 1, 1, art_dig, snap.environment_digest, snap.dependency_digests, S.dependency_map_digest(snap.dependency_digests), S.invalidated_evidence_ids(st_ev))
+            vp_map = st_ev.reducer_facts.get("verifier_profiles", _fmap())
+            comp = S.evaluate_evidence_composition(st_ev.acceptance_contracts["contract-t0"], (receipt,), ctx, vp_map, frozenset({receipt.receipt_id}))
+            closure = S.EvidenceClosure(_T0_EVIDENCE_ID, _T0_OBLIGATION_ID, (obs_id,), st_ev.workspace_snapshot_id, S.target_snapshot_digest(snap), st_ev.workspace_snapshot_id, st_ev.event_sequence, st_ev.policy_version, "GENESIS", "wm-t0", 1, 1, art_dig, snap.environment_digest, dep_set, (receipt,), comp.requirement_results, S.EvidenceComposition(S.CompositionMode.ALL_OF, 0), S.ClosureVerdict.SATISFIED)
+            _require_applied(
+                cp.accept_evidence(_sign_cmd(v_priv, "verifier-1", R.ActorKind.VERIFIER, ws, "c-ev-t0", R.EventType.EVIDENCE_ACCEPTED, _T0_EVIDENCE_ID, cp.store.head(ws).hash, {"closure": closure, "evidence_id": _T0_EVIDENCE_ID, "signature_verifications": (r_sv,)})),
+                "accept_evidence",
+            )
 
-        # Public verifier ingress: verification -> evidence -> assessment -> obligation -> acceptance snapshot -> release eval
-        st_post = store._load_canonical_state(ws)
-        obs_id = next(iter(st_post.observations.keys()))
-        pub_submit("c-t0-vs", R.EventType.VERIFICATION_STARTED, "n-1", {"step_id": "step-t0"})
-        vresult = S.VerificationResult("step-t0", S.VerificationStatus.PASS, (art_dig,), obs_id, None)
-        pub_submit("c-t0-vc", R.EventType.VERIFICATION_COMPLETED, "n-1", {"verification_result": vresult, "result_status": S.VerificationStatus.PASS})
+            st_as = store._load_canonical_state(ws)
+            ass_u = S.IndependentAssessment("ass-t0", _T0_EVIDENCE_ID, st_as.policy_version, st_as.workspace_snapshot_id, "1.0", S.ActorIdentity("assessor-1", S.ActorKind.VERIFIER, None), ind, art_dig, S.AssessmentMethod.AUTOMATED_RULE, pend_dig, S.target_snapshot_digest(snap), pend_dig, "policy-t0", S.AssessmentVerdict.ACCEPT, "ok", R.UtcInstant(now_ns), R.SignatureBlock("ed25519", "assessor-1", "root", "c1", b""))
+            ass_in = replace(ass_u, input_digest=S.assessment_input_digest(ass_u, st_as))
+            ass = replace(ass_in, signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", a_priv.sign(S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(ass_in)))))
+            ass_sv = S.SignatureVerificationRecord("ass-t0", S.assessment_signed_payload_digest(ass), S.signature_block_digest(ass.signature), "assessor-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
+            _require_applied(
+                cp.record_assessment(_sign_cmd(a_priv, "assessor-1", R.ActorKind.VERIFIER, ws, "c-ass-t0", R.EventType.ASSESSMENT_CREATED, "ass-t0", cp.store.head(ws).hash, {"assessment": ass, "assessment_id": "ass-t0", "signature_verification": ass_sv})),
+                "record_assessment",
+            )
+            _require_applied(
+                cp.satisfy_obligation(_sign_cmd(v_priv, "verifier-1", R.ActorKind.VERIFIER, ws, "c-obl-sat", R.EventType.OBLIGATION_SATISFIED, _T0_OBLIGATION_ID, cp.store.head(ws).hash, {"obligation_id": _T0_OBLIGATION_ID, "evidence_id": _T0_EVIDENCE_ID, "assessment_id": "ass-t0"})),
+                "satisfy_obligation",
+            )
 
-        st_ev = store._load_canonical_state(ws)
-        dep_set = S.EvidenceDependencySet((), (), True)
-        r_payload = S.SignedEvidencePayload(
-            "c1", "verifier-1", "step-t0", S.EvidenceKind.BEHAVIORAL, "obl-t0", "req-key-t0", obs_id,
-            S.target_snapshot_digest(snap), "GENESIS", 1, 1, S.dependency_set_digest(dep_set),
-            S.VerificationStatus.PASS, art_dig, st_ev.policy_digest, art_dig, snap.environment_digest,
-            "verifier-1", "1.0", R.UtcInstant(now_ns), (),
-        )
-        r_tmp = S.EvidenceReceipt("tmp", S.EvidenceKind.BEHAVIORAL, r_payload, R.SignatureBlock("ed25519", "verifier-1", "root", "c1", v_priv.sign(S.signature_preimage("sclass/evidence-signed-payload/v1", r_payload))))
-        receipt = replace(r_tmp, receipt_id=str(S.evidence_receipt_identity(r_tmp)))
-        r_sv = S.SignatureVerificationRecord(receipt.receipt_id, S.evidence_signed_payload_digest(receipt), S.signature_block_digest(receipt.signature), "verifier-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
-        ctx = S.FreshnessContext(st_ev.workspace_snapshot_id, S.target_snapshot_digest(snap), "GENESIS", st_ev.policy_version, 1, 1, art_dig, snap.environment_digest, snap.dependency_digests, S.dependency_map_digest(snap.dependency_digests), S.invalidated_evidence_ids(st_ev))
-        vp_map = st_ev.reducer_facts.get("verifier_profiles", _fmap())
-        comp = S.evaluate_evidence_composition(st_ev.acceptance_contracts["contract-t0"], (receipt,), ctx, vp_map, frozenset({receipt.receipt_id}))
-        closure = S.EvidenceClosure("ev-t0", "obl-t0", (obs_id,), st_ev.workspace_snapshot_id, S.target_snapshot_digest(snap), st_ev.workspace_snapshot_id, st_ev.event_sequence, st_ev.policy_version, "GENESIS", "wm-t0", 1, 1, art_dig, snap.environment_digest, dep_set, (receipt,), comp.requirement_results, S.EvidenceComposition(S.CompositionMode.ALL_OF, 0), S.ClosureVerdict.SATISFIED)
-        assert cp.accept_evidence(_sign_cmd(v_priv, "verifier-1", R.ActorKind.VERIFIER, ws, "c-ev-t0", R.EventType.EVIDENCE_ACCEPTED, "ev-t0", cp.store.head(ws).hash, {"closure": closure, "evidence_id": "ev-t0", "signature_verifications": (r_sv,)})).disposition is R.RuntimeDisposition.APPLIED
+            st_rb = store._load_canonical_state(ws)
+            asnap = S.canonical_acceptance_snapshot(st_rb, "asnap-t0")
+            pub_submit("c-as-t0", R.EventType.ACCEPTANCE_SNAPSHOT_RECORDED, "asnap-t0", {"acceptance_snapshot": asnap, "snapshot_id": "asnap-t0"})
+            st_rel = store._load_canonical_state(ws)
+            rel_snap = replace(es_base, baseline_state_hash=S.canonical_state_digest(st_rel))
+            release = S.ReleaseState(
+                _T0_RELEASE_ID, st_rel.policy_version, art_dig, "test",
+                tuple(sorted(S._release_scope_obligations(st_rel))), (), ("ass-t0",), (),
+                rel_snap, "asnap-t0", S.acceptance_snapshot_digest(st_rel.acceptance_snapshots["asnap-t0"]),
+            )
+            _require_applied(
+                cp.record_release_evaluation(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-rel-t0", R.EventType.RELEASE_EVALUATED, _T0_RELEASE_ID, cp.store.head(ws).hash, {"release": release})),
+                "record_release_evaluation",
+            )
 
-        st_as = store._load_canonical_state(ws)
-        ass_u = S.IndependentAssessment("ass-t0", "ev-t0", st_as.policy_version, st_as.workspace_snapshot_id, "1.0", S.ActorIdentity("assessor-1", S.ActorKind.VERIFIER, None), ind, art_dig, S.AssessmentMethod.AUTOMATED_RULE, pend_dig, S.target_snapshot_digest(snap), pend_dig, "policy-t0", S.AssessmentVerdict.ACCEPT, "ok", R.UtcInstant(now_ns), R.SignatureBlock("ed25519", "assessor-1", "root", "c1", b""))
-        ass_in = replace(ass_u, input_digest=S.assessment_input_digest(ass_u, st_as))
-        ass = replace(ass_in, signature=R.SignatureBlock("ed25519", "assessor-1", "root", "c1", a_priv.sign(S.signature_preimage("sclass/assessment-signed-payload/v1", S._object_without_signature(ass_in)))))
-        ass_sv = S.SignatureVerificationRecord("ass-t0", S.assessment_signed_payload_digest(ass), S.signature_block_digest(ass.signature), "assessor-1", S.SignatureVerificationResult.VALID, R.UtcInstant(now_ns))
-        assert cp.record_assessment(_sign_cmd(a_priv, "assessor-1", R.ActorKind.VERIFIER, ws, "c-ass-t0", R.EventType.ASSESSMENT_CREATED, "ass-t0", cp.store.head(ws).hash, {"assessment": ass, "assessment_id": "ass-t0", "signature_verification": ass_sv})).disposition is R.RuntimeDisposition.APPLIED
-        assert cp.satisfy_obligation(_sign_cmd(v_priv, "verifier-1", R.ActorKind.VERIFIER, ws, "c-obl-sat", R.EventType.OBLIGATION_SATISFIED, "obl-t0", cp.store.head(ws).hash, {"obligation_id": "obl-t0", "evidence_id": "ev-t0", "assessment_id": "ass-t0"})).disposition is R.RuntimeDisposition.APPLIED
+            st_end = store._load_canonical_state(ws)
+            committed_events = tuple(store._read_all_committed(ws))
+            _, gate_records = evaluate_t0_gates_from_artifacts(
+                raw_digests=raw_digests,
+                red_res=rg["red_res"],
+                green_res_1=rg["green_res_1"],
+                green_res_2=rg["green_res_2"],
+                red_junit_bytes=rg["red_junit_bytes"],
+                test_file_path=rg["test_file_path"],
+                red_test_digest=test_digest,
+                target_impl_path=rg["target_impl_path"],
+                events=committed_events,
+                state=st_end,
+                exec_outcome=exec_outcome,
+                authority_mode=authority.authority_mode,
+            )
+        finally:
+            store.close()
 
-        st_rb = store._load_canonical_state(ws)
-        asnap = S.canonical_acceptance_snapshot(st_rb, "asnap-t0")
-        pub_submit("c-as-t0", R.EventType.ACCEPTANCE_SNAPSHOT_RECORDED, "asnap-t0", {"acceptance_snapshot": asnap, "snapshot_id": "asnap-t0"})
-        st_rel = store._load_canonical_state(ws)
-        rel_snap = replace(es_base, baseline_state_hash=S.canonical_state_digest(st_rel))
-        release = S.ReleaseState(
-            "rel-t0", st_rel.policy_version, art_dig, "test",
-            tuple(sorted(S._release_scope_obligations(st_rel))), (), ("ass-t0",), (),
-            rel_snap, "asnap-t0", S.acceptance_snapshot_digest(st_rel.acceptance_snapshots["asnap-t0"]),
-        )
-        assert cp.record_release_evaluation(_sign_cmd(human_priv, "human-1", R.ActorKind.HUMAN, ws, "c-rel-t0", R.EventType.RELEASE_EVALUATED, "rel-t0", cp.store.head(ws).hash, {"release": release})).disposition is R.RuntimeDisposition.APPLIED
-
-        st_end = store._load_canonical_state(ws)
-
-        # Evaluate P5/P6/P7/P10 honestly against real canonical state (no caller-supplied kernel facts)
-        red_valid = is_valid_junit_red({"errors": 0, "timeout": False, "skipped": 0, "failed_test_ids": red_res.get("canonical_output", {}).get("failed_ids", [])}, expected_test_id="test_target::test_norm")
-        r5 = run_p5(
-            test_delta_seq=1, impl_delta_seq=2, run_failed_designed_test=red_valid,
-            failure_class="AssertionError", designed_class="AssertionError",
-            harness_error=False, skipped_or_xfail=False, timeout=False, unstable_flaky=False,
-            is_executable_f1_f2=True, finite_domain=True, is_prose_only=False,
-            adapter_name="pytest", adapter_digest=str(green_res.get("adapter_digest") or ""),
-            category="contract testers", primary_test_digest=test_digest,
-            bound_test_input_set={"primary": test_digest},
-            adapter_structured_result={"failed_test": "test_target::test_norm", "failure_reason": "AssertionError"},
-            designed_test_tuple=("test_target::test_norm", "AssertionError"),
-            agent_assertion_used=False, authority=None,
-        )
-        r6 = run_p6(
-            has_execution_gate_auth=True, task_id="t0-task", scope="src/sclass/lifecycle/t0_target.py",
-            target="src/sclass/lifecycle/t0_target.py", is_out_of_scope=False,
-            delta_files=["src/sclass/lifecycle/t0_target.py"],
-            declared_scope={"src/sclass/lifecycle/t0_target.py"},
-            claimed_symbols=["normalize_repo_relpath"], post_delta_symbols={"normalize_repo_relpath"},
-            execution_outcome=exec_outcome, state=st_end, delta_id="delta-t0",
-            p6_tests_frozen_invoked=True, p6_modifies_test_input_set=False, authority=None,
-        )
-        r7 = run_p7(
-            evidence_identity_bound=True, current_target_bound=True, current_step_bound=True,
-            adapter_name="pytest", adapter_digest=str(green_res.get("adapter_digest") or ""),
-            category="contract testers", independence_level=0, required_floor=0,
-            evidence_digest=str(art_dig), current_code_digest=str(art_dig), is_stale=False,
-            rerun_results=["PASS", "PASS"], has_execution_claim=True, has_structured_results=True,
-            raw_result_digest=str(art_dig), red_test_input_set_digest=test_digest,
-            green_test_input_set_digest=test_digest, depth="D1",
-            state=st_end, evidence_id="ev-t0", obligation_id="obl-t0", authority=None,
-        )
-        r10 = run_p10(state=st_end, release_id="rel-t0", product_checks_pass=True, provenance=(), authority=None)
-
-        gate_records: list[dict[str, Any]] = []
-        for pr in (r5, r6, r7, r10):
-            for mid, gout in pr.gate_outputs:
-                gate_records.append({
-                    "must_id": mid,
-                    "state": gout.state.value,
-                    "inputs": {},
-                    "output": {"state": gout.state.value, "detail": gout.detail},
-                    "authority_mode": authority.authority_mode,
-                })
-    finally:
-        store.close()
-
-    # 3. MCP scripted client
     called, responses = drive_stdio_mcp_script(
         workspace_root=workspace_root, db_path=db_path, workspace_id=ws
     )
@@ -671,11 +842,9 @@ def run_t0_product_flow(
     raw_digests["mcp_transcript"] = raw_store.store_bytes(mcp_transcript)
     mcp_ok = _is_mcp_batch_ok(responses)
 
-    # 4. Real event collection + DOUBLE genesis replay into TWO fresh SQLite stores
     live_digest, rep1_digest, rep2_digest, events = replay_from_genesis_twice(db_path, ws)
     replays_eq = (len(events) > 0) and (live_digest == rep1_digest == rep2_digest)
 
-    # 5. Export audit bundle with real event_store_digest and replay_digest
     bundle = export_audit_bundle(
         gate_records,
         workspace_id=ws,

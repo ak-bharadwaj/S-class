@@ -304,6 +304,72 @@ def v10_no_fake_t0_or_replay() -> None:
     if hits:
         fails.append("V10:fake live/replay digest or AUTHORITATIVE existence-only check")
 
+
+V11_TARGET_PACKS = frozenset({"run_p5", "run_p6", "run_p7"})
+# Explicit justified constant allowlist for literals passed to run_p5 / run_p6 / run_p7 outside tests/ (D-3):
+V11_ALLOWED_LITERALS: dict[str, set[object]] = {
+    # Pinned WI-014 Python category-2 engine name
+    "adapter_name": {"pytest"},
+    # Pinned F10 adapter category for pytest
+    "category": {"contract testers"},
+    # WI-290 T0 vertical slice declared evaluation depth
+    "depth": {"D1"},
+    # Fail-closed evaluator authority (never forged in orchestrator)
+    "authority": {None},
+}
+_V11_KERNEL_CALL_PREFIXES = ("cp.", "control_plane.")
+
+
+def _v11_is_forbidden_literal(node: ast.AST) -> bool:
+    return isinstance(node, (ast.Constant, ast.List, ast.Dict, ast.Set, ast.Tuple))
+
+
+def _v11_scan_source(source: str, filename: str) -> list[tuple[str, int, str]]:
+    """Reject literal kwargs in run_p5/run_p6/run_p7 calls (outside allowlist) and asserts on kernel calls."""
+    hits: list[tuple[str, int, str]] = []
+    tree = ast.parse(source, filename=filename)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            fn_name = ""
+            if isinstance(node.func, ast.Name):
+                fn_name = node.func.id
+            elif isinstance(node.func, ast.Attribute):
+                fn_name = node.func.attr
+            if fn_name in V11_TARGET_PACKS:
+                for kw in node.keywords:
+                    if kw.arg is None:
+                        continue
+                    if _v11_is_forbidden_literal(kw.value):
+                        if (
+                            isinstance(kw.value, ast.Constant)
+                            and kw.arg in V11_ALLOWED_LITERALS
+                            and kw.value.value in V11_ALLOWED_LITERALS[kw.arg]
+                        ):
+                            continue
+                        hits.append((filename, kw.lineno, f"LITERAL_ARG:{fn_name}({kw.arg}={ast.unparse(kw.value)})"))
+        elif isinstance(node, ast.Assert):
+            test_src = ast.unparse(node.test)
+            if any(pfx in test_src for pfx in _V11_KERNEL_CALL_PREFIXES):
+                hits.append((filename, node.lineno, f"ASSERT_KERNEL_CMD:{test_src[:80]}"))
+    hits.sort(key=lambda h: (h[0], h[1], h[2]))
+    return hits
+
+
+def v11_no_t0_literals_or_kernel_asserts() -> None:
+    hits: list[tuple[str, int, str]] = []
+    src_dir = ROOT / "src"
+    if src_dir.is_dir():
+        for fp in sorted(src_dir.rglob("*.py")):
+            rel = fp.relative_to(ROOT).as_posix()
+            text = fp.read_text(encoding="utf-8", errors="replace")
+            if rel == "src/sclass/lifecycle/run.py" or any(p in text for p in ("run_p5(", "run_p6(", "run_p7(")):
+                hits.extend(_v11_scan_source(text, rel))
+    print(f"V11_NO_T0_LITERALS_OR_KERNEL_ASSERTS count={len(hits)}")
+    for h in hits:
+        print(f"V11_HIT {h}")
+    if hits:
+        fails.append("V11:literal arg to run_p5/p6/p7 or assert on kernel command")
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
@@ -311,7 +377,7 @@ def main() -> int:
     a = ap.parse_args()
     print("B6_VERIFY head", sh("git", "rev-parse", "HEAD").strip(), "base", a.base, "mode", a.mode)
     v1_frozen(); v2_protected(a.base); v3_closure(); v4_alloc(a.mode)
-    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode); v9_no_kernel_fact_literals(); v10_no_fake_t0_or_replay()
+    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode); v9_no_kernel_fact_literals(); v10_no_fake_t0_or_replay(); v11_no_t0_literals_or_kernel_asserts()
     print("B6_VERIFY_RESULT", "PASS" if not fails else "FAIL " + "; ".join(fails))
     return 0 if not fails else 1
 

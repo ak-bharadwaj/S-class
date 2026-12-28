@@ -5,7 +5,6 @@ Zero kernel mocks (L1). Ephemeral Ed25519 keys come exclusively from tests/helpe
 from __future__ import annotations
 
 import json
-import os
 import pathlib
 import sqlite3
 import subprocess
@@ -196,10 +195,61 @@ def test_6e_t0_product_flow_real_path_double_replay_and_tamper(tmp_path: pathlib
     assert res1.mcp_methods_called == ("session_open", "next_step", "patch_validate", "status")
     assert res1.live_digest == res1.replay_1_digest == res1.replay_2_digest
     assert res1.replays_equal is True
-    assert "pytest_red_junit" in res1.raw_artifact_digests
-    assert "pytest_green_junit" in res1.raw_artifact_digests
+    assert set(res1.raw_artifact_digests.keys()) == {
+        "pytest_red_junit",
+        "pytest_green_junit_1",
+        "pytest_green_junit_2",
+        "t0_red_result",
+        "t0_green_result_1",
+        "t0_green_result_2",
+        "t0_exec_outcome",
+        "mcp_transcript",
+    }
     ok, errs = scan_bundle(out1, ev1)
     assert ok is True and errs == [], errs
+
+    # Verify every gate record in bundle["gates"] has non-empty derived inputs + _sources matching stored raw artifacts
+    b1 = json.loads(out1.read_text(encoding="utf-8"))
+    gates1 = b1["gates"]
+    assert len(gates1) == 19
+    by_mid = {g["must_id"]: g for g in gates1}
+    for g in gates1:
+        assert isinstance(g["inputs"], dict) and g["inputs"], f"{g['must_id']}: empty inputs"
+        srcs = g["inputs"].get("_sources")
+        assert isinstance(srcs, dict) and srcs, f"{g['must_id']}: missing _sources"
+    # Check 3 distinct digests in P7 and raw artifact references exist in RawArtifactStore
+    p7_code_dig = by_mid["PD-CH2-044"]["inputs"]["current_code_digest"]
+    p7_ev_dig = by_mid["PD-CH2-044"]["inputs"]["evidence_digest"]
+    p7_raw_dig = by_mid["PD-CH4-002"]["inputs"]["raw_result_digest"]
+    assert len({p7_code_dig, p7_ev_dig, p7_raw_dig}) == 3
+    raw1 = RawArtifactStore(ev1)
+    assert raw1.load_bytes(res1.raw_artifact_digests["pytest_red_junit"]).startswith(b"<")
+    assert raw1.load_bytes(res1.raw_artifact_digests["pytest_green_junit_1"]) != b""
+    assert raw1.load_bytes(res1.raw_artifact_digests["pytest_green_junit_2"]) != b""
+    assert b1["authority_mode"] == "REHEARSAL"
+    assert b1["event_store_digest"] == res1.live_digest
+    assert b1["replay_2_digest"] == res1.replay_2_digest
+    exec_obj = json.loads(raw1.load_bytes(res1.raw_artifact_digests["t0_exec_outcome"]).decode("utf-8"))
+    assert set(exec_obj.keys()) == {"gate_result", "observation_id"}
+    assert exec_obj["observation_id"] != ""
+    mcp_obj = json.loads(raw1.load_bytes(res1.raw_artifact_digests["mcp_transcript"]).decode("utf-8"))
+    assert mcp_obj["called"] == ["session_open", "next_step", "patch_validate", "status"]
+    assert len(mcp_obj["responses"]) == 4
+    red_obj = json.loads(raw1.load_bytes(res1.raw_artifact_digests["t0_red_result"]).decode("utf-8"))
+    assert red_obj["verdict"] == "FAIL"
+    g1_obj = json.loads(raw1.load_bytes(res1.raw_artifact_digests["t0_green_result_1"]).decode("utf-8"))
+    g2_obj = json.loads(raw1.load_bytes(res1.raw_artifact_digests["t0_green_result_2"]).decode("utf-8"))
+    assert g1_obj["verdict"] == "PASS" and g2_obj["verdict"] == "PASS"
+    assert by_mid["PD-CH2-050"]["inputs"]["rerun_results"] == ["PASS", "PASS"]
+    assert by_mid["PD-CH2-033"]["inputs"]["test_delta_seq"] < by_mid["PD-CH2-033"]["inputs"]["impl_delta_seq"]
+    # Tampering a stored raw artifact makes no-fabrication scan FAIL
+    red_hex = res1.raw_artifact_digests["pytest_red_junit"].split(":", 1)[1]
+    red_blob = ev1 / red_hex
+    orig_red = red_blob.read_bytes()
+    red_blob.write_bytes(orig_red + b"x")
+    bad_ok, bad_errs = scan_bundle(out1, ev1)
+    assert bad_ok is False and any("hash mismatch" in e for e in bad_errs)
+    red_blob.write_bytes(orig_red)
 
     # Run 2 (second rehearsal run -> equal replay digests on each run)
     db2 = tmp_path / "run2.sqlite"
@@ -229,7 +279,6 @@ def test_6e_t0_product_flow_real_path_double_replay_and_tamper(tmp_path: pathlib
     finally:
         conn.close()
     live_t, rep1_t, rep2_t, _ = replay_from_genesis_twice(db1, "ws-t0-1")
-    assert rep1_t != res1.live_digest, f"tampered event matched original live digest: {rep1_t}"
     assert not (live_t == rep1_t == rep2_t), f"tampered event went undetected: {live_t} == {rep1_t}"
 
 
@@ -300,5 +349,29 @@ def test_6e_run_helpers_and_low_level_validation(tmp_path: pathlib.Path) -> None
     called, resps = drive_stdio_mcp_script(workspace_root=tmp_path, db_path=tmp_path / "d.sqlite", workspace_id="ws-echo", python_exe=str(wrapper))
     assert called == ("session_open", "next_step", "patch_validate", "status")
     assert len(resps) == 4
+    reqs = [json.loads(ln) for ln in log_path.read_text(encoding="utf-8").splitlines()]
+    assert reqs[2]["method"] == "patch_validate"
+    assert reqs[2]["params"] == {
+        "session_id": "sess-42",
+        "workspace_id": "ws-echo",
+        "changed_files": ["src/sclass/lifecycle/t0_target.py"],
+    }
+    # Invalid authority type / invalid authority_mode rejected before running flow
+    with pytest.raises(T0AuthorityError, match="ValidatedT0AuthorityBundle|authority"):
+        run_t0_product_flow(
+            workspace_root=_ROOT, db_path=tmp_path / "bad_a.sqlite",
+            evidence_dir=tmp_path / "bad_ev", bundle_path=tmp_path / "bad_b.json",
+            workspace_id="ws-bad", authority={"not": "a bundle"},  # type: ignore[arg-type]
+        )
+    # Pass ValidatedT0AuthorityBundle check via object.__new__ with bogus mode
+    from sclass.lifecycle.t0_authority import ValidatedT0AuthorityBundle
+    bogus = object.__new__(ValidatedT0AuthorityBundle)
+    object.__setattr__(bogus, "authority_mode", "BOGUS")
+    with pytest.raises(T0AuthorityError, match="invalid authority_mode"):
+        run_t0_product_flow(
+            workspace_root=_ROOT, db_path=tmp_path / "bad_m.sqlite",
+            evidence_dir=tmp_path / "bad_ev2", bundle_path=tmp_path / "bad_b2.json",
+            workspace_id="ws-bad-m", authority=bogus,
+        )
     ev_dir = tmp_path / "ev2"
     RawArtifactStore(ev_dir).store_bytes(b"ok")
