@@ -1210,6 +1210,84 @@ class SClassControlPlane:
         internal_cmd = replace(command, actor=ActorIdentity("system", ActorKind.SYSTEM, None), actor_signature=None)
         return self._submit_internal(internal_cmd)
 
+    def record_release_evaluation(self, command: Command) -> CommandResult:
+        """Authenticated public ingress for HUMAN-signed RELEASE_EVALUATED (E-RUN-7).
+
+        Computes ReleaseEvaluation inside the transaction using a single canonical timestamp
+        ``t = _now()`` and records ``event.recorded_at = t`` with that evaluation. Rejects
+        caller-supplied evaluations, non-HUMAN actors, unsigned/invalid commands, and stale heads.
+        """
+        if command.actor.kind is not ActorKind.HUMAN:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "record_release_evaluation requires HUMAN actor")
+        if command.event_type is not EventType.RELEASE_EVALUATED:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "record_release_evaluation accepts only RELEASE_EVALUATED")
+        if command.actor_signature is None:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "authenticated actor signature required")
+        if command.actor_signature.key_id != command.actor.actor_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "actor signature key_id must match authenticated actor")
+        verification = self.keys.verify_current(command.actor_signature, command_signature_message(command), _now())
+        if verification is not SignatureVerificationResult.VALID:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"actor signature: {verification.value}")
+        if "evaluation" in command.payload:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "caller-supplied evaluation is prohibited")
+        if set(command.payload.keys()) - {"release", "release_id"}:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "unexpected payload fields for record_release_evaluation")
+        release = command.payload.get("release")
+        if not isinstance(release, S.ReleaseState):
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "valid ReleaseState required")
+        if "release_id" in command.payload and command.payload["release_id"] != release.release_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "release_id must match release.release_id")
+        if release.release_id != command.aggregate_id:
+            return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "aggregate_id must match release.release_id")
+        request_digest = digest("sclass/command/v2", command)
+        existing = self.commands.lookup(command.workspace_id, command.command_id)
+        if existing is not None:
+            if existing[0] != str(request_digest):
+                raise ValueError("command ID reused with different content")
+            head = None if existing[2] is None else EventHead(existing[2], Digest(existing[3]))
+            return CommandResult(RuntimeDisposition.IDEMPOTENT_REPLAY, command.command_id, head, existing[4])
+        self.store.begin_immediate()
+        try:
+            state = self.store._load_canonical_state(command.workspace_id)
+            if state.event_head_hash != command.expected_head:
+                self.store.rollback_transaction()
+                return CommandResult(RuntimeDisposition.STALE_HEAD, command.command_id, EventHead(state.event_sequence, state.event_head_hash), "expected head does not match canonical head")
+            if state.active_policy is None:
+                self.store.rollback_transaction()
+                return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, "active policy required before release evaluation")
+            t = _now()
+            evaluation = S.evaluate_release(state, release, state.active_policy, t)
+            payload = FrozenMap.from_items((("release", release), ("release_id", release.release_id), ("evaluation", evaluation)))
+            event = _make_event(
+                state,
+                EventType.RELEASE_EVALUATED,
+                command.aggregate_id,
+                payload,
+                command.actor,
+                state.policy_version,
+                event_id=_stable_id("evt", (command.command_id, request_digest)),
+                commit_id=_stable_id("commit", (command.command_id, request_digest)),
+                recorded_at=t,
+            )
+            derived = REFERENCE_REDUCER.reduce(state, event)
+            commit = _commit_for_events((event,), state, derived, event.commit_id, event.recorded_at)
+            append_result, head = self.store.append_batch_in_transaction((event,), commit, state.event_head_hash)
+            if append_result is not AppendResult.APPENDED:
+                self.store.rollback_transaction()
+                return CommandResult(RuntimeDisposition.STALE_HEAD, command.command_id, head, "canonical append rejected")
+            result = CommandResult(RuntimeDisposition.APPLIED, command.command_id, head, "canonical event committed")
+            self.commands.put_in_transaction(command, request_digest, result)
+            self.store._fault("K5_BEFORE_COMMIT")
+            self.store.commit_transaction()
+            self.store._fault("K6_AFTER_COMMIT")
+            return result
+        except Exception:
+            try:
+                self.store.rollback_transaction()
+            except Exception:
+                pass
+            raise
+
     def _submit_verifier_command(self, command: Command, expected_event: EventType, allowed_kinds: tuple[ActorKind, ...]) -> CommandResult:
         if command.actor.kind not in allowed_kinds:
             return CommandResult(RuntimeDisposition.DENIED, command.command_id, None, f"event {expected_event.value} denied for actor kind {command.actor.kind.value}")
