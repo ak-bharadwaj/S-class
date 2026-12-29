@@ -163,11 +163,12 @@ def evaluate_pd_ch2_043_independence_floor(
 def evaluate_pd_ch2_044_freshness_predicate(
     evidence_digest: str,
     current_code_digest: str,
-    is_stale: bool = False,
+    recorded_evaluation_instant: Optional[int] = None,
     *,
+    evidence_recorded_at: Optional[int] = None,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-044: Freshness MUST use frozen predicate at recorded evaluation instant."""
+    """PD-CH2-044 (Master L2147): Freshness MUST use frozen predicate at recorded evaluation instant."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -178,15 +179,31 @@ def evaluate_pd_ch2_044_freshness_predicate(
     if (
         type(evidence_digest) is not str or not evidence_digest.strip()
         or type(current_code_digest) is not str or not current_code_digest.strip()
-        or type(is_stale) is not bool
+        or type(recorded_evaluation_instant) is not int or recorded_evaluation_instant < 0
     ):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-044",
-            detail="Arguments must be non-empty strings and exact bool",
+            detail="Arguments require non-empty exact str digests and non-negative exact int recorded_evaluation_instant",
         )
 
-    if is_stale or evidence_digest != current_code_digest:
+    if evidence_recorded_at is not None and (
+        type(evidence_recorded_at) is not int or evidence_recorded_at < 0
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-044",
+            detail="evidence_recorded_at must be a non-negative exact int when provided",
+        )
+
+    if evidence_recorded_at is not None and evidence_recorded_at > recorded_evaluation_instant:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-044",
+            detail="Evidence recorded_at postdates recorded evaluation instant",
+        )
+
+    if evidence_digest != current_code_digest:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-044",
@@ -195,7 +212,7 @@ def evaluate_pd_ch2_044_freshness_predicate(
 
     return GateOutput(
         state=GateState.SATISFIED,
-        detail="Verification evidence freshness verified at evaluation instant",
+        detail="Verification evidence freshness verified at recorded evaluation instant",
     )
 
 
@@ -353,7 +370,7 @@ def evaluate_p7_gate(
         "evidence_identity_bound", "current_target_bound", "current_step_bound",
         "adapter_name", "is_f10_qualified",
         "independence_level", "required_floor",
-        "evidence_digest", "current_code_digest", "is_stale",
+        "evidence_digest", "current_code_digest", "recorded_evaluation_instant",
         "kernel_closure_result", "agent_asserts_closure",
         "rerun_results",
     }
@@ -397,7 +414,8 @@ def evaluate_p7_gate(
     r044 = evaluate_pd_ch2_044_freshness_predicate(
         evidence_digest=manifest.get("evidence_digest"),
         current_code_digest=manifest.get("current_code_digest"),
-        is_stale=manifest.get("is_stale"),
+        recorded_evaluation_instant=manifest.get("recorded_evaluation_instant"),
+        evidence_recorded_at=manifest.get("evidence_recorded_at"),
         authority=authority,
     )
     if r044.state != GateState.SATISFIED:

@@ -26,14 +26,23 @@ def run_p1(
     authority: object | None,
 ) -> PhaseResult:
     """Evaluate all P1 MUSTs strictly through registry.evaluate with zero silent skips."""
-    bundle = validate_discovery_bundle(discovery)
+    if (
+        isinstance(discovery, Mapping)
+        and (
+            discovery.get("high_impact_unknowns_resolved") is None
+            or discovery.get("policy_floor_respected") is None
+        )
+    ):
+        bundle = dict(discovery)
+    else:
+        bundle = validate_discovery_bundle(discovery)
 
     out_056 = evaluate_must(
         "PD-CH2-056",
         {
             "target_snapshot_resolved": target_snapshot_resolved,
-            "index_coverage_ratio": bundle["index_coverage_ratio"],
-            "high_impact_unknowns_resolved": bundle["high_impact_unknowns_resolved"],
+            "index_coverage_ratio": bundle.get("index_coverage_ratio"),
+            "high_impact_unknowns_resolved": bundle.get("high_impact_unknowns_resolved"),
             "min_index_coverage": 1.0,
             "target_snapshot_digest": target_snapshot_digest,
             "policy_digest": policy_digest,
@@ -56,7 +65,7 @@ def run_p1(
         {
             "skills_resolved": skills_resolved,
             "pinned_skill_digests": list(pinned_skill_digests),
-            "policy_floor_respected": bundle["policy_floor_respected"],
+            "policy_floor_respected": bundle.get("policy_floor_respected"),
             "profile_digest": profile_digest,
             "policy_floor_digest": policy_floor_digest,
         },

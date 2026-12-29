@@ -361,7 +361,7 @@ def evaluate_pd_ch2_032_write_set_overlap(
     """PD-CH2-032: Known write-set overlap MUST serialize mechanically; unknown write sets block for human."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
-            state=GateState.BLOCKED_ON_HUMAN,
+            state=GateState.MISSING,
             must_id="PD-CH2-032",
             detail="Caller lacks qualified evaluator authority",
         )

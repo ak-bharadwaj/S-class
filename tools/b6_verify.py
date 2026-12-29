@@ -12,6 +12,7 @@ import argparse
 import ast
 import csv
 import hashlib
+import json
 import pathlib
 import re
 import subprocess
@@ -383,6 +384,134 @@ def v11_no_t0_literals_or_kernel_asserts() -> None:
     if hits:
         fails.append("V11:literal arg to run_p5/p6/p7 or assert on kernel command")
 
+
+
+V12_PLAN_KEYS_FILE = "product/t0_plan_declaration_keys.json"
+V12_FORBIDDEN_KEY_STEMS = (
+    "resolved", "checked", "passed", "stale", "contradiction", "waiver",
+    "serialized", "supported", "claimed", "executable", "finite_domain",
+    "available", "approved", "verdict", "digest", "coverage", "remaining",
+    "open_", "earliest_", "routed_", "terminal_",
+)
+V12_TARGET_FUNCS = frozenset({
+    "derive_t0_full_lifecycle_inputs",
+    "derive_t0_gate_inputs",
+    "_derive_p3_from_sources",
+    "_derive_p1_f7_evidence",
+})
+
+
+def _v12_is_literal_value(node: ast.AST) -> bool:
+    if isinstance(node, ast.Constant):
+        return node.value is not None
+    return isinstance(node, (ast.List, ast.Dict, ast.Set, ast.Tuple))
+
+
+def _v12_collect_dict_literals(
+    node: ast.AST,
+    allowed_keys: set[str],
+    filename: str,
+    hits: list[tuple[str, int, str]],
+    parent_key: str = "",
+) -> None:
+    if isinstance(node, ast.Dict):
+        for k, v in zip(node.keys, node.values):
+            if k is None or not isinstance(k, ast.Constant) or not isinstance(k.value, str):
+                continue
+            key_name = k.value
+            if key_name in allowed_keys or parent_key in allowed_keys:
+                continue
+            if isinstance(v, ast.Dict):
+                _v12_collect_dict_literals(v, allowed_keys, filename, hits, parent_key=key_name)
+            elif isinstance(v, ast.List):
+                for el in v.elts:
+                    if isinstance(el, ast.Dict):
+                        _v12_collect_dict_literals(el, allowed_keys, filename, hits, parent_key=key_name)
+                    elif _v12_is_literal_value(el):
+                        hits.append((filename, el.lineno, f"T0_INPUT_LITERAL:{key_name}[]={ast.unparse(el)[:60]}"))
+            elif _v12_is_literal_value(v):
+                hits.append((filename, v.lineno, f"T0_INPUT_LITERAL:{key_name}={ast.unparse(v)[:60]}"))
+
+
+def _v12_scan_allowlist(data: object, filename: str) -> list[tuple[str, int, str]]:
+    hits: list[tuple[str, int, str]] = []
+    if not isinstance(data, dict) or not isinstance(data.get("plan_declaration_keys"), list):
+        return [(filename, 1, "ALLOWLIST_MALFORMED")]
+    keys = data["plan_declaration_keys"]
+    for idx, k in enumerate(keys, 1):
+        if type(k) is not str or not k.strip():
+            hits.append((filename, idx, f"ALLOWLIST_BAD_KEY:{k!r}"))
+            continue
+        low = k.lower()
+        for stem in V12_FORBIDDEN_KEY_STEMS:
+            if stem in low:
+                hits.append((filename, idx, f"ALLOWLIST_FACT_KEY:{k}:stem={stem}"))
+    return hits
+
+
+def _v12_scan_t0_inputs_source(source: str, filename: str, allowed_keys: set[str]) -> list[tuple[str, int, str]]:
+    """Scan derive_t0_full_lifecycle_inputs and derive_t0_gate_inputs for literal fact values and digest `or` fallbacks."""
+    hits: list[tuple[str, int, str]] = []
+    tree = ast.parse(source, filename=filename)
+    for fn in tree.body:
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or fn.name not in V12_TARGET_FUNCS:
+            continue
+        for node in ast.walk(fn):
+            # Dict literals assigned to local vars or returned
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                tname = node.targets[0].id
+                if isinstance(node.value, ast.Dict):
+                    _v12_collect_dict_literals(node.value, allowed_keys, filename, hits, parent_key=tname)
+                elif isinstance(node.value, ast.List):
+                    for el in node.value.elts:
+                        if isinstance(el, ast.Dict):
+                            _v12_collect_dict_literals(el, allowed_keys, filename, hits, parent_key=tname)
+            elif isinstance(node, ast.Return) and isinstance(node.value, ast.Dict):
+                _v12_collect_dict_literals(node.value, allowed_keys, filename, hits)
+            # Digest `or` fallback: e.g. egm_dig or current_code_digest (exclude boolean comparisons)
+            if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
+                first = node.values[0]
+                if isinstance(first, (ast.Name, ast.Attribute, ast.Subscript, ast.Call)):
+                    first_src = ast.unparse(first).lower()
+                    if "dig" in first_src:
+                        hits.append((filename, node.lineno, f"DIGEST_OR_FALLBACK:{ast.unparse(node)[:80]}"))
+    # Deduplicate while preserving deterministic order
+    seen: set[tuple[str, int, str]] = set()
+    uniq: list[tuple[str, int, str]] = []
+    for h in sorted(hits, key=lambda x: (x[0], x[1], x[2])):
+        if h not in seen:
+            seen.add(h)
+            uniq.append(h)
+    return uniq
+
+
+def v12_no_t0_input_literals() -> None:
+    hits: list[tuple[str, int, str]] = []
+    allow_path = ROOT / V12_PLAN_KEYS_FILE
+    allowed_keys: set[str] = set()
+    if not allow_path.is_file():
+        hits.append((V12_PLAN_KEYS_FILE, 1, "ALLOWLIST_MISSING"))
+    else:
+        try:
+            allow_data = json.loads(allow_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            hits.append((V12_PLAN_KEYS_FILE, 1, f"ALLOWLIST_JSON_ERR:{exc}"))
+            allow_data = None
+        if allow_data is not None:
+            al_hits = _v12_scan_allowlist(allow_data, V12_PLAN_KEYS_FILE)
+            hits.extend(al_hits)
+            if not al_hits:
+                allowed_keys = set(allow_data["plan_declaration_keys"])
+    t0_path = ROOT / "src/sclass/lifecycle/t0_inputs.py"
+    if t0_path.is_file():
+        hits.extend(_v12_scan_t0_inputs_source(t0_path.read_text(encoding="utf-8"), "src/sclass/lifecycle/t0_inputs.py", allowed_keys))
+    print(f"V12_NO_T0_INPUT_LITERALS count={len(hits)}")
+    for h in hits:
+        print(f"V12_HIT {h}")
+    if hits:
+        fails.append("V12:literal verification fact or digest fallback in t0_inputs.py")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
@@ -390,7 +519,7 @@ def main() -> int:
     a = ap.parse_args()
     print("B6_VERIFY head", sh("git", "rev-parse", "HEAD").strip(), "base", a.base, "mode", a.mode)
     v1_frozen(); v2_protected(a.base); v3_closure(); v4_alloc(a.mode)
-    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode); v9_no_kernel_fact_literals(); v10_no_fake_t0_or_replay(); v11_no_t0_literals_or_kernel_asserts()
+    v5_new_test_mocks(a.base); v6_src_patterns(a.base); v7_mutation_rows(a.base); v8_must_tests(a.mode); v9_no_kernel_fact_literals(); v10_no_fake_t0_or_replay(); v11_no_t0_literals_or_kernel_asserts(); v12_no_t0_input_literals()
     print("B6_VERIFY_RESULT", "PASS" if not fails else "FAIL " + "; ".join(fails))
     return 0 if not fails else 1
 

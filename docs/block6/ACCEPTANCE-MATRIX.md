@@ -217,3 +217,17 @@ Fail-before evidence captured verbatim on base `83fb47c3beb009e66af83ddc9084e669
 - **`SD-21` (`PD-CH2-057` missing policy/profile digest checks)**: `lifecycle_p1_p4.py:103-144` never accepts or validates `profile_digest` or `policy_floor_digest` and accepts arbitrary non-digest strings in `pinned_skill_digests` (`["not-a-digest"]` → `SATISFIED`).
   - Options: (A) Require canonical `profile_digest`, `policy_floor_digest`, and canonical sha256 entries in `pinned_skill_digests` (Block 7 `7a`); (B) Enforce digest checks inside `phases/p1.py` only to preserve opaque Master fixture tokens in evaluators.
   - 6h Disposition: **FIXED & PASS (6h)**
+
+---
+
+## 6h-2 Closure Fixes Addendum (F1–F5)
+
+- **F1 (T0 gate inputs derived, no hand-typed verification facts)**: Added `product/t0_plan.json`, `product/t0_plan_declaration_keys.json`, and `src/sclass/lifecycle/t0_plan.py`; refactored `src/sclass/lifecycle/t0_inputs.py` (63 keys classified in `T0_INPUT_CLASSIFICATION`) and `src/sclass/lifecycle/run.py` (`_verify_egm_manifest`, real `pre_delta_symbols`, `post_impl_test_digest`, `test_input_paths`, `--plan` CLI flag). Removed all constant verification booleans/ints and all digest `or` fallbacks (incl. `egm_dig or current_code_digest`).
+- **F2 (V12 gate in `tools/b6_verify.py`)**: Added `v12_no_t0_input_literals()` scanning `t0_inputs.py` and `product/t0_plan_declaration_keys.json`. Fail-before on `5894abbf`: `V12_NO_T0_INPUT_LITERALS count=62` (`FAIL`); after F1: `count=0` (`PASS`).
+- **F3 (`PD-CH2-048`, `PD-CH2-044`, `PD-CH2-032`)**:
+  - `PD-CH2-048`: `phases/p6.py` invokes real `PD-CH4-010` via `evaluate_must("PD-CH4-010", ...)`; `p6_tests_frozen_invoked` and `p6_modifies_test_input_set` derive from invocation and frozen TestInputSet digest comparison.
+  - `PD-CH2-044`: Removed `is_stale` from `product/lifecycle_p7.py` and `evaluate_p7_gate`; requires exact non-negative `int` `recorded_evaluation_instant` (with optional `evidence_recorded_at <= recorded_evaluation_instant`). Resolution recorded in `DEBT-19`.
+  - `PD-CH2-032`: Missing authority returns `GateState.MISSING`; unknown write set (`declared_write_set is None`) stays `GateState.BLOCKED_ON_HUMAN`.
+- **F4 (25-MUST definition conformance)**: Created `tools/b6_definition_conformance.py` and generated `docs/block6/DEFINITION-CONFORMANCE-25.csv` (25 rows, 0 empty `clause_mapping`; `PD-CH2-014` marked `GAP_DEBT_22`).
+- **F5 (Debts & mutation closure)**: Added `DEBT-22` (`PD-CH2-014` required-invariants gap) to `product/DEBT-LEDGER.csv`; updated `DEBT-19`; kept `DEBT-17` open. Swept 8 modules (1,137 changed/new rows incl. all 129 `t0_plan.py` rows -> `product/MUTATION-SWEEP-RESULTS.csv` 25,227 rows / 107 modules, `product/MUTATION-EQUIVALENTS.csv` 329:329 bijection, `t0_inputs-M0364` allowlisted `TIMEOUT-NONTERMINATING`).
+

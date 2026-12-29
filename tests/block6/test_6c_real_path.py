@@ -109,6 +109,8 @@ def test_6c_real_path_p0_to_p4_export_and_replay(tmp_path: pathlib.Path) -> None
                     "adapter_adequacy_verified": True,
                     "adapter_ref": _adapter_ref("PD-F1-004"),
                 },
+                question_budget_remaining=3,
+                open_high_impact_questions=0,
                 authority=auth,
             )
             assert r_p2.all_satisfied() is True

@@ -211,7 +211,7 @@ def test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate() -> None:
             assert r_p1_min.by_must()[_fm].state is GateState.MISSING
 
         # P2 happy, blocked-on-human, budget overflow, invalid inputs
-        r_p2 = run_p2(requirements=[{"id": "R1"}], f1_004_evidence=h["PD-F1-004"], authority=auth)
+        r_p2 = run_p2(requirements=[{"id": "R1"}], f1_004_evidence=h["PD-F1-004"], question_budget_remaining=3, open_high_impact_questions=0, authority=auth)
         assert r_p2.all_satisfied() is True
         assert r_p2.artifacts["question_budget_remaining"] == 3
         r_p2_b = run_p2(requirements=[{"id": "R1"}], f1_004_evidence=h["PD-F1-004"], question_budget_remaining=2, open_high_impact_questions=1, authority=auth)

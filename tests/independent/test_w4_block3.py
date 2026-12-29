@@ -455,7 +455,7 @@ def test_w4_scenario_pd_ch2_032():
     ]
     unauth = p1p4.evaluate_pd_ch2_032_write_set_overlap(tasks=tasks, authority=None)
     assert isinstance(unauth, GateOutput)
-    assert unauth.state == GateState.BLOCKED_ON_HUMAN
+    assert unauth.state == GateState.MISSING
     assert unauth.must_id == "PD-CH2-032"
 
     auth = p1p4.evaluate_pd_ch2_032_write_set_overlap(tasks=tasks, authority=AUTH)
@@ -960,13 +960,13 @@ def test_w4_scenario_pd_ch2_043():
 
 def test_w4_scenario_pd_ch2_044():
     """W4 Scenario for PD-CH2-044: Freshness predicate."""
-    unauth = p7.evaluate_pd_ch2_044_freshness_predicate("sha256:target100", "sha256:target100", False, authority=None)
+    unauth = p7.evaluate_pd_ch2_044_freshness_predicate("sha256:target100", "sha256:target100", 1_000, authority=None)
     assert isinstance(unauth, GateOutput)
     assert unauth.state == GateState.MISSING
     assert unauth.must_id == "PD-CH2-044"
 
     auth = p7.evaluate_pd_ch2_044_freshness_predicate(
-        evidence_digest="sha256:target100", current_code_digest="sha256:target100", is_stale=False, authority=AUTH
+        evidence_digest="sha256:target100", current_code_digest="sha256:target100", recorded_evaluation_instant=1_000, authority=AUTH
     )
     assert isinstance(auth, GateOutput)
     assert auth.state == GateState.SATISFIED

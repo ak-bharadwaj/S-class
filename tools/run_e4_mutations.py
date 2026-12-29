@@ -541,7 +541,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p7.py",
         "bypass_freshness_check",
         "Allow stale evidence digest in evaluate_pd_ch2_044_freshness_predicate",
-        "if is_stale or evidence_digest != current_code_digest:\n        return GateOutput(",
+        "if evidence_digest != current_code_digest:\n        return GateOutput(",
         "if False:\n        return GateOutput(",
         expected_count=1,
     ),

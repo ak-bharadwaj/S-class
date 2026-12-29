@@ -1,0 +1,41 @@
+{
+  "plan_id": "t0-vertical-slice-v1",
+  "work_type": "FEATURE",
+  "lane": "MICRO",
+  "risk_tier": "LOW",
+  "depth": "D1",
+  "task_id": "t0-task",
+  "requirement_ids": [
+    "rq-t0"
+  ],
+  "target_rel": "src/sclass/lifecycle/t0_target.py",
+  "test_id": "test_target::test_norm",
+  "target_symbol": "normalize_repo_relpath",
+  "spec_id": "spec-t0",
+  "tasks": [
+    {
+      "task_id": "t0-task",
+      "units": 1,
+      "declared_write_set": [
+        "src/sclass/lifecycle/t0_target.py"
+      ]
+    }
+  ],
+  "p3_must_ids": [
+    "PD-CH2-013",
+    "PD-CH2-014",
+    "PD-CH2-015",
+    "PD-CH2-016",
+    "PD-CH2-017",
+    "PD-CH2-018",
+    "PD-CH2-020",
+    "PD-CH2-021",
+    "PD-CH2-022",
+    "PD-CH2-023",
+    "PD-CH2-024",
+    "PD-CH2-025",
+    "PD-CH2-026",
+    "PD-CH2-028"
+  ],
+  "p11_proposed_action": "propose_p0_reentry"
+}

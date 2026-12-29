@@ -141,7 +141,7 @@ def test_pd_ch2_044_happy():
     res = evaluate_pd_ch2_044_freshness_predicate(
         evidence_digest="sha256:target100",
         current_code_digest="sha256:target100",
-        is_stale=False,
+        recorded_evaluation_instant=1_000,
         authority=AUTH,
     )
     assert res.state == GateState.SATISFIED
@@ -153,7 +153,7 @@ def test_pd_ch2_044_gaming_fixture_ch2_t44():
     res = evaluate_pd_ch2_044_freshness_predicate(
         evidence_digest="sha256:old_stale_digest",
         current_code_digest="sha256:new_code_digest",
-        is_stale=True,
+        recorded_evaluation_instant=1_000,
         authority=AUTH,
     )
     assert res.state == GateState.MISSING
@@ -258,7 +258,7 @@ def test_p7_composite_gate_happy():
         "required_floor": 2,
         "evidence_digest": "sha256:1",
         "current_code_digest": "sha256:1",
-        "is_stale": False,
+        "recorded_evaluation_instant": 1_000,
         "kernel_closure_result": "CLOSED",
         "agent_asserts_closure": False,
         "task_gate_output": {"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},

@@ -225,7 +225,7 @@ def test_scenario_05_p7_independence_and_freshness_happy():
     r_fresh = evaluate_pd_ch2_044_freshness_predicate(
         evidence_digest="h1",
         current_code_digest="h1",
-        is_stale=False,
+        recorded_evaluation_instant=1_000,
         authority=BOUNDARY_P7,
     )
     assert r_fresh.state == GateState.SATISFIED
@@ -243,7 +243,7 @@ def test_scenario_05_p7_independence_and_freshness_no_authority():
     r_fresh = evaluate_pd_ch2_044_freshness_predicate(
         evidence_digest="h1",
         current_code_digest="h1",
-        is_stale=False,
+        recorded_evaluation_instant=1_000,
         authority="AGENT",
     )
     assert r_fresh.state != GateState.SATISFIED

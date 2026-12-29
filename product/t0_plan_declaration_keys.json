@@ -1,0 +1,19 @@
+{
+  "description": "Explicit PLAN_DECLARATION keys allowed to carry literal values inside T0 gate-input dicts in src/sclass/lifecycle/t0_inputs.py. Scanned by tools/b6_verify.py V12 to forbid verification-fact stems.",
+  "plan_declaration_keys": [
+    "workspace_id",
+    "work_type",
+    "lane",
+    "risk_tier",
+    "depth",
+    "task_id",
+    "target_rel",
+    "test_id",
+    "p2_requirements",
+    "p3_must_ids",
+    "p4_tasks",
+    "p9_required_p7_tasks",
+    "p11_proposed_action",
+    "authority"
+  ]
+}

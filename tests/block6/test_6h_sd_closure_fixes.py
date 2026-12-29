@@ -497,7 +497,7 @@ def test_unsampled_25_musts_closure_hardening() -> None:
         ("PD-CH2-032", {"tasks": [{"task_id": "T1", "declared_write_set": ["a.py"], "serialized": "no"}, {"task_id": "T2", "declared_write_set": ["a.py"], "serialized": "no"}]}),
         ("PD-CH2-037", {"has_execution_gate_auth": True, "task_id": "   ", "scope": "s", "target": "t"}),
         ("PD-CH2-038", {"is_out_of_scope": False, "delta_files": [123], "declared_scope": {123}}),
-        ("PD-CH2-044", {"evidence_digest": "   ", "current_code_digest": "   ", "is_stale": False}),
+        ("PD-CH2-044", {"evidence_digest": "   ", "current_code_digest": "   ", "recorded_evaluation_instant": 1_000}),
         ("PD-CH2-046", {"primary_test_digest": 123, "bound_test_input_set": {"a": 123}}),
         ("PD-CH2-052", {"required_p7_tasks": [123], "aggregated_p7_tasks": [123], "open_mandatory_findings": []}),
         ("PD-CH2-052", {"required_p7_tasks": ["T1"], "aggregated_p7_tasks": [{}], "open_mandatory_findings": []}),

@@ -302,7 +302,7 @@ def _valid_p7_manifest() -> dict:
         "required_floor": 2,
         "evidence_digest": "sha256:1",
         "current_code_digest": "sha256:1",
-        "is_stale": False,
+        "recorded_evaluation_instant": 100,
         "kernel_closure_result": "CLOSED",
         "agent_asserts_closure": False,
         "task_gate_output": {"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
@@ -341,14 +341,14 @@ def test_p7_all_functions_and_composite_short_circuits() -> None:
     assert ok43.state == GateState.SATISFIED
     assert ok43.detail == "Independence level (2) meets depth-derived floor (2)"
 
-    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("d", "d", False, authority=None), "PD-CH2-044", "Caller lacks qualified evaluator authority")
-    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("", "d", False, authority=AUTH), "PD-CH2-044", "Arguments must be non-empty strings and exact bool")
-    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("d1", "d2", False, authority=AUTH), "PD-CH2-044", "Stale evidence digest: verification evidence does not match current code digest")
-    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("d", "d", True, authority=AUTH), "PD-CH2-044", "Stale evidence digest: verification evidence does not match current code digest")
-    assert evaluate_pd_ch2_044_freshness_predicate("d", "d", authority=AUTH).state == GateState.SATISFIED
-    ok44 = evaluate_pd_ch2_044_freshness_predicate("d", "d", False, authority=AUTH)
+    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("d", "d", 100, authority=None), "PD-CH2-044", "Caller lacks qualified evaluator authority")
+    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("", "d", 100, authority=AUTH), "PD-CH2-044", "Arguments require non-empty exact str digests and non-negative exact int recorded_evaluation_instant")
+    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("d1", "d2", 100, authority=AUTH), "PD-CH2-044", "Stale evidence digest: verification evidence does not match current code digest")
+    _assert_fail(evaluate_pd_ch2_044_freshness_predicate("d", "d", 100, evidence_recorded_at=101, authority=AUTH), "PD-CH2-044", "Evidence recorded_at postdates recorded evaluation instant")
+    assert evaluate_pd_ch2_044_freshness_predicate("d", "d", 100, authority=AUTH).state == GateState.SATISFIED
+    ok44 = evaluate_pd_ch2_044_freshness_predicate("d", "d", 100, evidence_recorded_at=100, authority=AUTH)
     assert ok44.state == GateState.SATISFIED
-    assert ok44.detail == "Verification evidence freshness verified at evaluation instant"
+    assert ok44.detail == "Verification evidence freshness verified at recorded evaluation instant"
 
     _assert_fail(evaluate_pd_ch2_045_closure_ownership("CLOSED", False, authority=None), "PD-CH2-045", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_045_closure_ownership("CLOSED", True, authority=AUTH), "PD-CH2-045", "agent_asserts_closure must be explicitly False")
@@ -385,7 +385,7 @@ def test_p7_all_functions_and_composite_short_circuits() -> None:
             ("current_step_bound", False, "PD-CH2-041"),
             ("adapter_name", "unknown-ad", "PD-CH2-042"),
             ("independence_level", 1, "PD-CH2-043"),
-            ("is_stale", True, "PD-CH2-044"),
+            ("recorded_evaluation_instant", -1, "PD-CH2-044"),
             ("kernel_closure_result", "OPEN", "PD-CH2-045"),
             ("rerun_results", ["PASS", "FAIL"], "PD-CH2-050"),
         ):

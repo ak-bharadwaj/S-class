@@ -704,7 +704,7 @@ def test_p1_p4_constants_and_all_functions() -> None:
     assert ok31_chain.state == GateState.SATISFIED
     assert ok31_chain.detail == "WorkGraph dependency graph is strictly acyclic"
 
-    _assert_fail(evaluate_pd_ch2_032_write_set_overlap([{"declared_write_set": ["a"]}], authority=None), "PD-CH2-032", "Caller lacks qualified evaluator authority", state=GateState.BLOCKED_ON_HUMAN)
+    _assert_fail(evaluate_pd_ch2_032_write_set_overlap([{"declared_write_set": ["a"]}], authority=None), "PD-CH2-032", "Caller lacks qualified evaluator authority", state=GateState.MISSING)
     _assert_fail(evaluate_pd_ch2_032_write_set_overlap([], authority=AUTH), "PD-CH2-032", "Empty sequence not allowed for key 'tasks'", failures=[])
     _assert_fail(evaluate_pd_ch2_032_write_set_overlap([{"declared_write_set": None}], authority=AUTH), "PD-CH2-032", "Task unknown has unknown/undeclared write set", state=GateState.BLOCKED_ON_HUMAN)
     _assert_fail(evaluate_pd_ch2_032_write_set_overlap([{"task_id": "t9", "declared_write_set": None}], authority=AUTH), "PD-CH2-032", "Task t9 has unknown/undeclared write set", state=GateState.BLOCKED_ON_HUMAN)

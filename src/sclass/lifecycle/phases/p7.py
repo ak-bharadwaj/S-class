@@ -64,7 +64,8 @@ def run_p7(
     required_floor: int,
     evidence_digest: str,
     current_code_digest: str,
-    is_stale: bool = False,
+    recorded_evaluation_instant: Optional[int] = None,
+    evidence_recorded_at: Optional[int] = None,
     rerun_results: Sequence[str],
     rerun_cap: Optional[int] = None,
     has_execution_claim: bool,
@@ -113,7 +114,8 @@ def run_p7(
         ("PD-CH2-044", {
             "evidence_digest": evidence_digest,
             "current_code_digest": current_code_digest,
-            "is_stale": is_stale,
+            "recorded_evaluation_instant": recorded_evaluation_instant,
+            "evidence_recorded_at": evidence_recorded_at,
         }),
         ("PD-CH2-050", (
             {"rerun_results": rerun_results, "rerun_cap": rerun_cap}

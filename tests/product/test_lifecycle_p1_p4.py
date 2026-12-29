@@ -293,9 +293,9 @@ def test_pd_ch2_032_no_authority():
         {"task_id": "T1", "declared_write_set": {"fileA.py"}},
     ]
     res = evaluate_pd_ch2_032_write_set_overlap(tasks=tasks, authority=None)
-    assert res.state == GateState.BLOCKED_ON_HUMAN
+    assert res.state == GateState.MISSING
     assert res.must_id == "PD-CH2-032"
-    assert str(res) == "BLOCKED_ON_HUMAN[PD-CH2-032]"
+    assert str(res) == "MISSING[PD-CH2-032]"
 
 
 # -------------------------------------------------------------------------

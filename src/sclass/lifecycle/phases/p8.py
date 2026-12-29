@@ -21,7 +21,7 @@ def latest_retry_budget(state: Any, budget_id: str) -> Any | None:
 
 def run_p8(
     *,
-    retry_budget_remaining: int,
+    retry_budget_remaining: Optional[int],
     earliest_affected_phase: Optional[str] = None,
     routed_phase: Optional[str] = None,
     authority: object | None,

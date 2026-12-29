@@ -16,6 +16,7 @@ import sclass_runtime_v6_0_1 as R  # noqa: E402
 import sclass_semantics_v6_0_1 as S  # noqa: E402
 
 from sclass.lifecycle.collectors.digests import digest_bytes
+from sclass.lifecycle.t0_plan import load_t0_plan
 from sclass.lifecycle.run import (
     _T0_DECISION_ID,
     _T0_EVIDENCE_ID,
@@ -80,6 +81,10 @@ def test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change(t
         state=st,
         exec_outcome=SimpleNamespace(gate_result="EXECUTED", observation_id="obs-1", work_result=None),
         authority_mode="REHEARSAL",
+        workspace_id="ws-t0",
+        target_snapshot_digest=digest_bytes(target_f.read_bytes()),
+        plan=load_t0_plan(),
+        recorded_evaluation_instant=1_000,
     )
     by_mid_ok = {r["must_id"]: r for r in recs_ok}
     d_code = by_mid_ok["PD-CH2-044"]["inputs"]["current_code_digest"]
@@ -105,6 +110,10 @@ def test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change(t
         state=st,
         exec_outcome=SimpleNamespace(gate_result="EXECUTED", observation_id="obs-1", work_result=None),
         authority_mode="REHEARSAL",
+        workspace_id="ws-t0",
+        target_snapshot_digest=digest_bytes(target_f.read_bytes()),
+        plan=load_t0_plan(),
+        recorded_evaluation_instant=1_000,
     )
     by_mid_mod = {r["must_id"]: r for r in recs_mod}
     assert by_mid_mod["PD-CH2-048"]["inputs"]["p6_modifies_test_input_set"] is True
@@ -158,7 +167,11 @@ def test_evaluate_t0_gates_uses_supplied_import_graph(tmp_path: pathlib.Path) ->
         state=st,
         exec_outcome=SimpleNamespace(gate_result="EXECUTED", observation_id="obs-1", work_result=None),
         authority_mode="REHEARSAL",
+        workspace_id="ws-t0",
+        target_snapshot_digest=digest_bytes(target_f.read_bytes()),
+        plan=load_t0_plan(),
         import_graph=custom_graph,
+        recorded_evaluation_instant=1_000,
     )
     by_mid = {r["must_id"]: r for r in recs}
-    assert by_mid["PD-CH2-031"]["inputs"]["graph_nodes"] == 3
+    assert len(by_mid["PD-CH2-031"]["inputs"]["graph_edges"]) == 3

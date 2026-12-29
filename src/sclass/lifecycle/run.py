@@ -55,6 +55,7 @@ from sclass.lifecycle.t0_inputs import (
     derive_t0_full_lifecycle_inputs,
     derive_t0_gate_inputs,
 )
+from sclass.lifecycle.t0_plan import DEFAULT_T0_PLAN_PATH, load_t0_plan
 from sclass.lifecycle.t0_authority import (
     T0AuthorityError,
     ValidatedT0AuthorityBundle,
@@ -95,14 +96,30 @@ class T0RunResult:
     replays_equal: bool
 
 
-def _read_egm_manifest_digest(workspace_root: pathlib.Path) -> str:
-    """Return canonical sha256 digest of packs/egm-review/MANIFEST.json when present."""
-    manifest = workspace_root / "packs" / "egm-review" / "MANIFEST.json"
+def _verify_egm_manifest(workspace_root: pathlib.Path) -> Tuple[str | None, bool]:
+    """Read packs/egm-review/MANIFEST.json and verify all listed per-file SHA-256 hashes."""
+    pack_dir = workspace_root / "packs" / "egm-review"
+    manifest = pack_dir / "MANIFEST.json"
     try:
         data = manifest.read_bytes()
-    except OSError:
-        return ""
-    return digest_bytes(data)
+        parsed = json.loads(data.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None, False
+    dig = digest_bytes(data)
+    files = parsed.get("files") if isinstance(parsed, dict) else None
+    if not isinstance(files, dict) or not files:
+        return dig, False
+    for rel, expected in files.items():
+        if type(rel) is not str or type(expected) is not str:
+            return dig, False
+        fp = pack_dir / rel
+        try:
+            actual = digest_bytes(fp.read_bytes()).split(":", 1)[1]
+        except OSError:
+            return dig, False
+        if actual != expected:
+            return dig, False
+    return dig, True
 
 
 def _require_applied(result: R.CommandResult, operation: str) -> R.CommandResult:
@@ -129,9 +146,19 @@ def evaluate_t0_gates_from_artifacts(
     ruff_res: Mapping[str, Any] | None = None,
     mypy_res: Mapping[str, Any] | None = None,
     workspace_id: str = "",
-    target_snapshot_digest: str = "",
-    egm_manifest_digest: str = "",
+    target_snapshot_digest: str | None = None,
+    egm_manifest_digest: str | None = None,
     import_graph: ImportGraph | None = None,
+    egm_manifest_valid: bool | None = None,
+    plan: Mapping[str, Any] | None = None,
+    pre_delta_symbols: set[str] | None = None,
+    test_input_paths: Sequence[str] | None = None,
+    post_impl_test_digest: str | None = None,
+    recorded_evaluation_instant: int | None = None,
+    question_log: Sequence[Mapping[str, Any]] | None = None,
+    invariants: Sequence[Mapping[str, Any]] | None = None,
+    contradictions: Sequence[Any] | None = None,
+    invalidation_phase: str | None = None,
 ) -> Tuple[Tuple[PhaseResult, ...], list[dict[str, Any]], list[dict[str, Any]]]:
     """Read artifact bytes from disk, derive inputs via t0_inputs, run ALL P0..P11 packs, emit records."""
     test_source_now = test_file_path.read_text(encoding="utf-8")
@@ -166,6 +193,9 @@ def evaluate_t0_gates_from_artifacts(
         obligation_id=_T0_OBLIGATION_ID,
         release_id=_T0_RELEASE_ID,
         claimed_symbol=_T0_CLAIMED_SYMBOL,
+        test_input_paths=test_input_paths,
+        post_impl_test_digest=post_impl_test_digest,
+        recorded_evaluation_instant=recorded_evaluation_instant,
     )
     r5 = run_p5(
         test_delta_seq=derived["test_delta_seq"],
@@ -203,7 +233,11 @@ def evaluate_t0_gates_from_artifacts(
         execution_outcome=exec_outcome,
         state=state,
         delta_id=derived["impl_delta_id"],
-        p6_tests_frozen_invoked=derived["p6_tests_frozen_invoked"],
+        test_input_paths=derived["test_input_paths"],
+        frozen_test_input_set_digest=derived["red_test_digest"],
+        post_impl_test_input_set_digest=derived["post_impl_test_digest"],
+        environment_digest_match=derived["environment_digest_match"],
+        test_is_green=derived["all_green_pass"],
         p6_modifies_test_input_set=derived["p6_modifies_test_input_set"],
         authority=_T0_FAIL_CLOSED_AUTHORITY,
     )
@@ -218,7 +252,8 @@ def evaluate_t0_gates_from_artifacts(
         required_floor=derived["req_floor"],
         evidence_digest=derived["evidence_digest"],
         current_code_digest=derived["current_code_digest"],
-        is_stale=derived["is_stale"],
+        recorded_evaluation_instant=derived["recorded_evaluation_instant"],
+        evidence_recorded_at=derived["evidence_recorded_at"],
         rerun_results=derived["rerun_results"],
         has_execution_claim=derived["has_exec_claim"],
         has_structured_results=derived["has_struct_results"],
@@ -249,6 +284,14 @@ def evaluate_t0_gates_from_artifacts(
         ruff_res=ruff_res,
         mypy_res=mypy_res,
         egm_manifest_digest=egm_manifest_digest,
+        egm_manifest_valid=egm_manifest_valid,
+        plan=plan,
+        pre_delta_symbols=pre_delta_symbols,
+        target_impl_source=target_impl_path.read_text(encoding="utf-8"),
+        question_log=question_log,
+        invariants=invariants,
+        contradictions=contradictions,
+        invalidation_phase=invalidation_phase,
         authority=_T0_FAIL_CLOSED_AUTHORITY,
     )
     r0 = run_p0(
@@ -568,10 +611,13 @@ def _run_bwrap_red_green_t0_target(
         json.dumps(red_res, sort_keys=True, default=str).encode("utf-8")
     )
 
+    # Capture pre-delta symbols before applying t0_target.py (real F7-004/006 input)
+    pre_delta_syms = collect_python_symbols(target.parent, rel_paths=[target.name]) if target.is_file() else set()
     # Apply real src/sclass/lifecycle/t0_target.py -> GREEN rerun 1 & rerun 2
     real_target = pathlib.Path(__file__).resolve().parent / "t0_target.py"
     shutil.copyfile(real_target, target)
     target_snap_dig = digest_bytes(target.read_bytes())
+    post_impl_test_digest = digest_bytes(test_file.read_bytes())
 
     green_xml_1 = wt / "green_1.xml"
     green_res_1 = pytest_adapter_v1.execute_in_sandbox(
@@ -649,6 +695,9 @@ def _run_bwrap_red_green_t0_target(
         "red_test_digest": red_test_digest,
         "test_file_path": test_file,
         "target_impl_path": target,
+        "pre_delta_symbols": pre_delta_syms,
+        "post_impl_test_digest": post_impl_test_digest,
+        "test_input_paths": [str(test_file.name)],
     }
 
 
@@ -702,6 +751,7 @@ def run_t0_product_flow(
     bundle_path: pathlib.Path,
     workspace_id: str,
     authority: ValidatedT0AuthorityBundle,
+    plan_path: pathlib.Path | str | None = None,
     require_sandbox: bool | None = None,
 ) -> T0RunResult:
     """Execute the single real T0 lifecycle flow over the kernel public API."""
@@ -976,7 +1026,8 @@ def run_t0_product_flow(
 
             st_end = store._load_canonical_state(ws)
             committed_events = tuple(store._read_all_committed(ws))
-            egm_manifest_digest = _read_egm_manifest_digest(workspace_root)
+            plan = load_t0_plan(plan_path if plan_path is not None else DEFAULT_T0_PLAN_PATH)
+            egm_manifest_digest, egm_manifest_valid = _verify_egm_manifest(workspace_root)
             _, gate_records, phases_summary = evaluate_t0_gates_from_artifacts(
                 raw_digests=raw_digests,
                 red_res=rg["red_res"],
@@ -995,6 +1046,11 @@ def run_t0_product_flow(
                 workspace_id=ws,
                 target_snapshot_digest=digest_bytes(rg["target_impl_path"].read_bytes()),
                 egm_manifest_digest=egm_manifest_digest,
+                egm_manifest_valid=egm_manifest_valid,
+                plan=plan,
+                pre_delta_symbols=rg.get("pre_delta_symbols"),
+                test_input_paths=rg.get("test_input_paths"),
+                post_impl_test_digest=rg.get("post_impl_test_digest"),
             )
         finally:
             store.close()
