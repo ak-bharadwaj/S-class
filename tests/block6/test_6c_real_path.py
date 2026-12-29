@@ -67,6 +67,11 @@ def test_6c_real_path_p0_to_p4_export_and_replay(tmp_path: pathlib.Path) -> None
                 target_snapshot_resolved=True,
                 skills_resolved=True,
                 pinned_skill_digests=[skill_dig],
+                target_snapshot_digest=snap_dig,
+                policy_digest=snap_dig,
+                evaluator_record_ref="rec-6c-rp",
+                profile_digest=skill_dig,
+                policy_floor_digest=snap_dig,
                 f7_003_evidence={
                     "claim": {"claim_id": "CL-6C-1", "type": "behavioral", "subject": "helper_fn", "evidence_refs": ["EV-1"], "created_by_delta": False},
                     "evidence_resolver": InMemoryKernelEvidenceResolver(["EV-1"]),
@@ -75,6 +80,22 @@ def test_6c_real_path_p0_to_p4_export_and_replay(tmp_path: pathlib.Path) -> None
                     "obligation_resolver": InMemoryObligationClosureResolver(["OBL-1"]),
                     "dependency_resolution_checked": True,
                     "adapter_ref": _adapter_ref("PD-F7-003"),
+                },
+                f7_004_evidence={
+                    "claim": {"claim_id": "CL-6C-2", "type": "reference", "subject": "helper_fn", "evidence_refs": [], "created_by_delta": False},
+                    "evidence_resolver": InMemoryKernelEvidenceResolver(["EV-1"]),
+                    "repo_index": InMemoryRepositoryIntelligenceIndex(pre_delta_symbols=sorted(syms), post_delta_overlay=sorted(syms)),
+                    "dependency_resolver": InMemoryCanonicalDependencyResolver({"pkg": snap_dig}),
+                    "obligation_resolver": InMemoryObligationClosureResolver(["OBL-1"]),
+                    "pre_delta_symbol_checked": True,
+                    "adapter_ref": _adapter_ref("PD-F7-004"),
+                },
+                f7_006_evidence={
+                    "claimed_symbols": sorted(syms)[:1],
+                    "created_by_delta": True,
+                    "post_delta_symbols": sorted(syms),
+                    "post_delta_claim_checked": True,
+                    "adapter_ref": _adapter_ref("PD-F7-006"),
                 },
                 authority=auth,
             )
@@ -98,14 +119,14 @@ def test_6c_real_path_p0_to_p4_export_and_replay(tmp_path: pathlib.Path) -> None
                 architecture_elements=[{"name": "mod", "provenance": {"source_digest": snap_dig}}],
                 material_dependencies=[{"source": "Svc", "destination": "helper_fn"}],
                 represented_edges=[("Svc", "helper_fn")],
-                domain_model={"entities": [{"name": "Svc", "fields": ["id"]}]},
-                architecture_record={"components": ["mod"], "contracts": ["C1"]},
+                domain_model={"entities": [{"name": "Svc", "attributes": ["id"], "invariants": ["const == 1"], "contracts": ["C1"]}]},
+                architecture_record={"components": ["mod"], "interfaces": ["helper_fn"], "dependency_edges": [("Svc", "helper_fn")], "data_flows": [{"id": "f1", "source": "Svc", "destination": "helper_fn"}], "source_refs": ["REQ-1"]},
                 invariants=[{"name": "i1", "fragment": "BOUNDED_ARITHMETIC", "supported": True}],
                 constraints=[{"id": "c1", "relationship": "uses", "cardinality": "1:1"}],
                 change_surface_boundaries=["Svc"],
                 dependency_edges=[("Svc", "helper_fn")],
                 data_flows=[{"id": "f1", "source": "Svc", "destination": "helper_fn", "contract": "C1", "transformation": "id"}],
-                interfaces=[{"name": "helper_fn", "signature_type": "int", "domain_contract_type": "int"}],
+                interfaces=[{"name": "helper_fn", "signature_type": "int", "domain_contract_type": "int", "requirement_predicate_type": "int"}],
                 has_unknown_contradiction=False,
                 adr_sources=[{"id": "ADR-1", "digest": snap_dig, "lint_passed": True, "is_stale": False}],
                 must_ids=["PD-CH2-013", "PD-CH2-014"],
@@ -138,9 +159,9 @@ def test_6c_real_path_p0_to_p4_export_and_replay(tmp_path: pathlib.Path) -> None
         for pr in (r_p1, r_p2, r_p3, r_p4):
             for mid, out in pr.gate_outputs:
                 gate_records.append({"must_id": mid, "inputs": {"phase": pr.phase, "snapshot": snap_dig}, "output": out})
-        assert len(gate_records) == 21  # P1(3)+P2(1)+P3(14)+P4(3)
+        assert len(gate_records) == 23  # P1(5)+P2(1)+P3(14)+P4(3) (SD-15 no silent skip)
         bundle_doc = export_audit_bundle(gate_records, event_store=store, workspace_id=ws)
-        assert bundle_doc["exported_count"] == 21
+        assert bundle_doc["exported_count"] == 23
         assert scan_emitted_digests({"bundle_digest": "sha256:" + bundle_doc["bundle_sha256"]}) == []
 
         import json, os

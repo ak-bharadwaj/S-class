@@ -59,8 +59,8 @@ def _valid_p3a_manifest() -> dict:
         "architecture_elements": [{"name": "API", "provenance": {"requirement_id": "R1"}}],
         "material_dependencies": [{"source": "A", "destination": "B"}],
         "represented_edges": [("A", "B")],
-        "domain_model": {"entities": [{"name": "Order", "fields": ["id:str"]}]},
-        "architecture_record": {"components": ["API"], "interactions": ["A->B"]},
+        "domain_model": {"entities": [{"name": "Order", "attributes": ["id:str"], "invariants": ["amount >= 0"], "contracts": ["c1"]}]},
+        "architecture_record": {"components": ["API"], "interfaces": ["I1"], "dependency_edges": [("A", "B")], "data_flows": [{"id": "F1", "source": "A", "destination": "B"}], "source_refs": ["R1"]},
     }
 
 
@@ -75,16 +75,16 @@ def test_p3a_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_014_domain_invariants([{"name": "E", "invariants": ["x"]}], authority=None), "PD-CH2-014", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_014_domain_invariants([], authority=AUTH), "PD-CH2-014", "Empty sequence not allowed for key 'domain_entities'", failures=[])
-    _assert_fail(evaluate_pd_ch2_014_domain_invariants([{}], authority=AUTH), "PD-CH2-014", "Domain entity unknown has no invariants represented")
-    _assert_fail(evaluate_pd_ch2_014_domain_invariants([{"name": "Ord"}], authority=AUTH), "PD-CH2-014", "Domain entity Ord has no invariants represented")
+    _assert_fail(evaluate_pd_ch2_014_domain_invariants([{}], authority=AUTH), "PD-CH2-014", "Domain entity unknown has no valid invariants sequence represented")
+    _assert_fail(evaluate_pd_ch2_014_domain_invariants([{"name": "Ord"}], authority=AUTH), "PD-CH2-014", "Domain entity Ord has no valid invariants sequence represented")
     ok14 = evaluate_pd_ch2_014_domain_invariants([{"name": "E", "invariants": ["x"]}], authority=AUTH)
     assert ok14.state == GateState.SATISFIED
     assert ok14.detail == "Required domain and data invariants are fully represented"
 
     _assert_fail(evaluate_pd_ch2_015_architecture_provenance([{"name": "A", "provenance": {"decision_id": "D1"}}], authority=None), "PD-CH2-015", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_015_architecture_provenance([], authority=AUTH), "PD-CH2-015", "Empty sequence not allowed for key 'architecture_elements'", failures=[])
-    _assert_fail(evaluate_pd_ch2_015_architecture_provenance([{}], authority=AUTH), "PD-CH2-015", "Architecture element unknown provenance absent")
-    _assert_fail(evaluate_pd_ch2_015_architecture_provenance([{"name": "Svc"}], authority=AUTH), "PD-CH2-015", "Architecture element Svc provenance absent")
+    _assert_fail(evaluate_pd_ch2_015_architecture_provenance([{}], authority=AUTH), "PD-CH2-015", "Architecture element unknown provenance absent or not a mapping")
+    _assert_fail(evaluate_pd_ch2_015_architecture_provenance([{"name": "Svc"}], authority=AUTH), "PD-CH2-015", "Architecture element Svc provenance absent or not a mapping")
     _assert_fail(evaluate_pd_ch2_015_architecture_provenance([{"provenance": {"other": "x"}}], authority=AUTH), "PD-CH2-015", "Architecture element unknown lacks attributable requirement, Decision or source-digest")
     ok15_dec = evaluate_pd_ch2_015_architecture_provenance([{"name": "A", "provenance": {"decision_id": "D1"}}], authority=AUTH)
     assert ok15_dec.state == GateState.SATISFIED
@@ -102,19 +102,18 @@ def test_p3a_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_017_domain_model_substance({"entities": [{"fields": ["id"]}]}, authority=None), "PD-CH2-017", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_017_domain_model_substance({}, authority=AUTH), "PD-CH2-017", "DomainModel has no entities declared")
-    _assert_fail(evaluate_pd_ch2_017_domain_model_substance({"entities": [{}]}, authority=AUTH), "PD-CH2-017", "Domain entity unknown contains names only without fields or constraints")
-    _assert_fail(evaluate_pd_ch2_017_domain_model_substance({"entities": [{"name": "Ent"}]}, authority=AUTH), "PD-CH2-017", "Domain entity Ent contains names only without fields or constraints")
-    ok17 = evaluate_pd_ch2_017_domain_model_substance({"entities": [{"name": "E", "constraints": ["c1"]}]}, authority=AUTH)
+    _assert_fail(evaluate_pd_ch2_017_domain_model_substance({"entities": [{}]}, authority=AUTH), "PD-CH2-017", "Domain entity unknown contains names only without attributes, invariants, or contracts")
+    _assert_fail(evaluate_pd_ch2_017_domain_model_substance({"entities": [{"name": "Ent"}]}, authority=AUTH), "PD-CH2-017", "Domain entity Ent contains names only without attributes, invariants, or contracts")
+    ok17 = evaluate_pd_ch2_017_domain_model_substance({"entities": [{"name": "E", "attributes": ["id:str"], "invariants": ["c1"], "contracts": ["k1"]}]}, authority=AUTH)
     assert ok17.state == GateState.SATISFIED
-    assert ok17.detail == "DomainModel satisfies measurable substance predicate with typed fields and constraints"
+    assert ok17.detail == "DomainModel satisfies measurable substance predicate with attributes, invariants, or contracts"
 
     _assert_fail(evaluate_pd_ch2_018_architecture_record_substance({"components": ["C"], "contracts": ["K"]}, authority=None), "PD-CH2-018", "Caller lacks qualified evaluator authority")
-    _assert_fail(evaluate_pd_ch2_018_architecture_record_substance({}, authority=AUTH), "PD-CH2-018", "ArchitectureRecord has no components declared")
-    _assert_fail(evaluate_pd_ch2_018_architecture_record_substance({"components": ["C"]}, authority=AUTH), "PD-CH2-018", "ArchitectureRecord contains components only without interactions, boundaries, or contracts")
-    ok18 = evaluate_pd_ch2_018_architecture_record_substance({"components": ["C"], "boundaries": ["B"]}, authority=AUTH)
+    _assert_fail(evaluate_pd_ch2_018_architecture_record_substance({}, authority=AUTH), "PD-CH2-018", "ArchitectureRecord missing required Master fields: components, interfaces, dependency_edges, data_flows, source_refs")
+    _assert_fail(evaluate_pd_ch2_018_architecture_record_substance({"components": ["C"]}, authority=AUTH), "PD-CH2-018", "ArchitectureRecord missing required Master fields: interfaces, dependency_edges, data_flows, source_refs")
+    ok18 = evaluate_pd_ch2_018_architecture_record_substance({"components": ["C"], "interfaces": ["I1"], "dependency_edges": [("C", "D")], "data_flows": [{"id": "F1", "source": "C", "destination": "D"}], "source_refs": ["R1"]}, authority=AUTH)
     assert ok18.state == GateState.SATISFIED
-    assert ok18.detail == "ArchitectureRecord satisfies measurable substance predicate"
-    assert evaluate_pd_ch2_018_architecture_record_substance({"components": ["C"], "contracts": ["K"]}, authority=AUTH).state == GateState.SATISFIED
+    assert ok18.detail == "ArchitectureRecord satisfies Master measurable substance predicate"
 
     _assert_fail(
         evaluate_p3a_gate({}, authority=None),
@@ -155,7 +154,7 @@ def _valid_p3b_manifest() -> dict:
         "change_surface_boundaries": ["B1"],
         "dependency_edges": [("B1", "B2")],
         "data_flows": [{"id": "F1", "source": "A", "destination": "B", "contract": "C", "transformation": "T"}],
-        "interfaces": [{"name": "IF1", "signature_type": "int", "domain_contract_type": "int"}],
+        "interfaces": [{"name": "IF1", "signature_type": "int", "domain_contract_type": "int", "requirement_predicate_type": "int"}],
         "has_unknown_contradiction": False,
         "human_waiver_attempted": False,
     }
@@ -169,21 +168,20 @@ def test_p3b_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_020_decidable_invariants([], authority=None), "PD-CH2-020", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_020_decidable_invariants([], authority=AUTH), "PD-CH2-020", "Empty sequence not allowed for key 'invariants'", failures=[])
-    _assert_fail(evaluate_pd_ch2_020_decidable_invariants([{"claimed_pass": True}], authority=AUTH), "PD-CH2-020", "Unsupported/undecidable invariant unknown attempted self-asserted PASS")
+    _assert_fail(evaluate_pd_ch2_020_decidable_invariants([{"fragment": "UNDECIDABLE", "supported": False, "claimed_pass": True}], authority=AUTH), "PD-CH2-020", "Unsupported/undecidable invariant unknown attempted self-asserted PASS")
     _assert_fail(evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "FIRST_ORDER_MONADIC", "supported": False, "claimed_pass": True}], authority=AUTH), "PD-CH2-020", "Unsupported/undecidable invariant I attempted self-asserted PASS")
     _assert_fail(evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "HIGHER_ORDER", "supported": True, "claimed_pass": True}], authority=AUTH), "PD-CH2-020", "Unsupported/undecidable invariant I attempted self-asserted PASS")
     _assert_fail(evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "FIRST_ORDER_MONADIC", "claimed_pass": True}], authority=AUTH), "PD-CH2-020", "Unsupported/undecidable invariant I attempted self-asserted PASS")
     assert evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "FIRST_ORDER_MONADIC", "supported": True}], authority=AUTH).state == GateState.SATISFIED
     assert evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "FIRST_ORDER_MONADIC", "supported": True, "claimed_pass": True}], authority=AUTH).state == GateState.SATISFIED
     ok20_unclaimed = evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "HIGHER_ORDER", "supported": False, "claimed_pass": False}], authority=AUTH)
-    assert ok20_unclaimed.state == GateState.SATISFIED
-    assert ok20_unclaimed.detail == "All invariants conform to decidable fragments without illegal PASS self-assertion"
-    assert evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "HIGHER_ORDER", "supported": False}], authority=AUTH).state == GateState.SATISFIED
+    assert ok20_unclaimed.state == GateState.BLOCKED_ON_HUMAN
+    assert evaluate_pd_ch2_020_decidable_invariants([{"name": "I", "fragment": "HIGHER_ORDER", "supported": False}], authority=AUTH).state == GateState.BLOCKED_ON_HUMAN
 
     _assert_fail(evaluate_pd_ch2_021_cross_entity_constraints([], authority=None), "PD-CH2-021", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_021_cross_entity_constraints([], authority=AUTH), "PD-CH2-021", "Empty sequence not allowed for key 'constraints'", failures=[])
-    _assert_fail(evaluate_pd_ch2_021_cross_entity_constraints([{"relationship": "owns"}], authority=AUTH), "PD-CH2-021", "Cross-entity constraint unknown lacks explicit relationship or cardinality")
-    _assert_fail(evaluate_pd_ch2_021_cross_entity_constraints([{"id": "C9", "relationship": "owns"}], authority=AUTH), "PD-CH2-021", "Cross-entity constraint C9 lacks explicit relationship or cardinality")
+    _assert_fail(evaluate_pd_ch2_021_cross_entity_constraints([{"relationship": "owns"}], authority=AUTH), "PD-CH2-021", "Cross-entity constraint unknown lacks explicit non-empty str relationship or cardinality")
+    _assert_fail(evaluate_pd_ch2_021_cross_entity_constraints([{"id": "C9", "relationship": "owns"}], authority=AUTH), "PD-CH2-021", "Cross-entity constraint C9 lacks explicit non-empty str relationship or cardinality")
     ok21 = evaluate_pd_ch2_021_cross_entity_constraints([{"id": "C1", "relationship": "owns", "cardinality": "1:N"}], authority=AUTH)
     assert ok21.state == GateState.SATISFIED
     assert ok21.detail == "All cross-entity constraints declare explicit relationships and cardinalities"
@@ -198,17 +196,17 @@ def test_p3b_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_023_boundary_data_flow_contracts([], authority=None), "PD-CH2-023", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_023_boundary_data_flow_contracts([], authority=AUTH), "PD-CH2-023", "Empty sequence not allowed for key 'data_flows'", failures=[])
-    _assert_fail(evaluate_pd_ch2_023_boundary_data_flow_contracts([{"source": "A", "destination": "B", "contract": "C"}], authority=AUTH), "PD-CH2-023", "Data flow unknown lacks complete binding of source, destination, contract, or transformation")
-    _assert_fail(evaluate_pd_ch2_023_boundary_data_flow_contracts([{"id": "F9", "source": "A", "destination": "B", "contract": "C"}], authority=AUTH), "PD-CH2-023", "Data flow F9 lacks complete binding of source, destination, contract, or transformation")
+    _assert_fail(evaluate_pd_ch2_023_boundary_data_flow_contracts([{"source": "A", "destination": "B", "contract": "C"}], authority=AUTH), "PD-CH2-023", "Data flow unknown lacks complete non-empty str binding of source, destination, contract, or transformation")
+    _assert_fail(evaluate_pd_ch2_023_boundary_data_flow_contracts([{"id": "F9", "source": "A", "destination": "B", "contract": "C"}], authority=AUTH), "PD-CH2-023", "Data flow F9 lacks complete non-empty str binding of source, destination, contract, or transformation")
     ok23 = evaluate_pd_ch2_023_boundary_data_flow_contracts([{"id": "F1", "source": "A", "destination": "B", "contract": "C", "transformation": "T"}], authority=AUTH)
     assert ok23.state == GateState.SATISFIED
     assert ok23.detail == "All boundary-crossing data flows bind source, destination, contract and transformation"
 
     _assert_fail(evaluate_pd_ch2_024_interface_signatures_typed_contracts([], authority=None), "PD-CH2-024", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_024_interface_signatures_typed_contracts([], authority=AUTH), "PD-CH2-024", "Empty sequence not allowed for key 'interfaces'", failures=[])
-    _assert_fail(evaluate_pd_ch2_024_interface_signatures_typed_contracts([{"signature_type": "int", "domain_contract_type": "str"}], authority=AUTH), "PD-CH2-024", "Interface unknown signature type (int) mismatches domain contract (str)")
-    _assert_fail(evaluate_pd_ch2_024_interface_signatures_typed_contracts([{"name": "IF1", "signature_type": "int", "domain_contract_type": "int", "requirement_predicate_type": "str"}], authority=AUTH), "PD-CH2-024", "Interface IF1 signature type (int) mismatches domain contract (int)")
-    ok24 = evaluate_pd_ch2_024_interface_signatures_typed_contracts([{"name": "IF1", "signature_type": "int", "domain_contract_type": "int"}], authority=AUTH)
+    _assert_fail(evaluate_pd_ch2_024_interface_signatures_typed_contracts([{"signature_type": "int", "domain_contract_type": "str", "requirement_predicate_type": "int"}], authority=AUTH), "PD-CH2-024", "Interface unknown signature_type ('int'), domain_contract_type ('str'), and requirement_predicate_type ('int') must be explicit matching non-empty strings")
+    _assert_fail(evaluate_pd_ch2_024_interface_signatures_typed_contracts([{"name": "IF1", "signature_type": "int", "domain_contract_type": "int", "requirement_predicate_type": "str"}], authority=AUTH), "PD-CH2-024", "Interface IF1 signature_type ('int'), domain_contract_type ('int'), and requirement_predicate_type ('str') must be explicit matching non-empty strings")
+    ok24 = evaluate_pd_ch2_024_interface_signatures_typed_contracts([{"name": "IF1", "signature_type": "int", "domain_contract_type": "int", "requirement_predicate_type": "int"}], authority=AUTH)
     assert ok24.state == GateState.SATISFIED
     assert ok24.detail == "Interface signatures strictly agree with typed domain contracts and predicates"
 
@@ -281,19 +279,19 @@ def test_p3c_p8_p10_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([], authority=None), "PD-CH2-026", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([], authority=AUTH), "PD-CH2-026", "Empty sequence not allowed for key 'adr_sources'", failures=[])
-    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"digest": "", "lint_passed": True, "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source unknown is stale, un-digest-bound, or failed structure lint")
-    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": False, "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, or failed structure lint")
-    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": True, "is_stale": True}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, or failed structure lint")
-    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, or failed structure lint")
+    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"digest": "", "lint_passed": True, "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source unknown is stale, un-digest-bound, failed structure lint, or omitted required fields")
+    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": False, "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, failed structure lint, or omitted required fields")
+    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": True, "is_stale": True}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, failed structure lint, or omitted required fields")
+    _assert_fail(evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "is_stale": False}], authority=AUTH), "PD-CH2-026", "ADR source A is stale, un-digest-bound, failed structure lint, or omitted required fields")
     ok26_def = evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": True}], authority=AUTH)
-    assert ok26_def.state == GateState.SATISFIED
+    assert ok26_def.state == GateState.MISSING
     ok26 = evaluate_pd_ch2_026_adr_design_digest_binding([{"id": "A", "digest": "d", "lint_passed": True, "is_stale": False}], authority=AUTH)
     assert ok26.state == GateState.SATISFIED
     assert ok26.detail == "All ADR and design sources are digest-bound and pass structure/reference lint"
 
     _assert_fail(evaluate_pd_ch2_028_unique_must_ids(["A"], authority=None), "PD-CH2-028", "Caller lacks qualified evaluator authority")
     for bad in ([], "AB"):
-        _assert_fail(evaluate_pd_ch2_028_unique_must_ids(bad, authority=AUTH), "PD-CH2-028", "must_ids must be a non-empty sequence")  # type: ignore[arg-type]
+        _assert_fail(evaluate_pd_ch2_028_unique_must_ids(bad, authority=AUTH), "PD-CH2-028", "must_ids must be a non-empty list or tuple")  # type: ignore[arg-type]
     _assert_fail(evaluate_pd_ch2_028_unique_must_ids(["M1", "M1"], authority=AUTH), "PD-CH2-028", "Duplicate or reassigned MUST ID detected: M1")
     ok28 = evaluate_pd_ch2_028_unique_must_ids(["M1", "M2"], authority=AUTH)
     assert ok28.state == GateState.SATISFIED

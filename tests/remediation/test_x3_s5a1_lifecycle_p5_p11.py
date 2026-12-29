@@ -79,8 +79,8 @@ def _valid_p5_manifest() -> dict:
 def test_p5_all_functions_and_composite_short_circuits() -> None:
     _assert_fail(evaluate_pd_ch2_033_delta_sequence(1, 2, authority=None), "PD-CH2-033", "Caller lacks qualified evaluator authority")
     for ts, im in (([], [1]), ([1], []), ([1], 2), (1, [2])):
-        _assert_fail(evaluate_pd_ch2_033_delta_sequence(ts, im, authority=AUTH), "PD-CH2-033", "test_delta_seq and impl_delta_seq sequences must be non-empty")  # type: ignore[arg-type]
-    assert evaluate_pd_ch2_033_delta_sequence([1], [2], authority=AUTH).state == GateState.SATISFIED
+        _assert_fail(evaluate_pd_ch2_033_delta_sequence(ts, im, authority=AUTH), "PD-CH2-033", "test_delta_seq and impl_delta_seq must be exact ints")  # type: ignore[arg-type]
+    _assert_fail(evaluate_pd_ch2_033_delta_sequence([1], [2], authority=AUTH), "PD-CH2-033", "test_delta_seq and impl_delta_seq must be exact ints")  # type: ignore[arg-type]
     _assert_fail(evaluate_pd_ch2_033_delta_sequence(2, 2, authority=AUTH), "PD-CH2-033", "Implementation delta seq (2) ordered before or at test delta seq (2)")
     ok33 = evaluate_pd_ch2_033_delta_sequence(1, 2, authority=AUTH)
     assert ok33.state == GateState.SATISFIED
@@ -221,7 +221,7 @@ def test_p6_all_functions_and_composite_short_circuits() -> None:
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(None, ["a"], {"a"}, authority=AUTH), "PD-CH2-038", "is_out_of_scope must be explicitly provided as a bool")
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(0, ["a"], {"a"}, authority=AUTH), "PD-CH2-038", "is_out_of_scope must be explicitly provided as a bool")  # type: ignore[arg-type]
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(False, [], {"a"}, authority=AUTH), "PD-CH2-038", "Empty sequence not allowed for key 'delta_files'", failures=[])
-    _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(False, ["a"], set(), authority=AUTH), "PD-CH2-038", "declared_scope must be a non-empty collection of path strings")
+    _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(False, ["a"], set(), authority=AUTH), "PD-CH2-038", "declared_scope and delta_files must be non-empty collections of non-empty path strings")
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(True, ["a"], {"a"}, authority=AUTH), "PD-CH2-038", "Out-of-scope delta detected; work stopped and routed to P4")
     _assert_fail(evaluate_pd_ch2_038_scope_growth_stop(False, ["b"], {"a"}, authority=AUTH), "PD-CH2-038", "File b exceeds declared scope boundary; work stopped and routed to P4")
     ok38 = evaluate_pd_ch2_038_scope_growth_stop(False, ["a"], {"a"}, authority=AUTH)
@@ -305,6 +305,8 @@ def _valid_p7_manifest() -> dict:
         "is_stale": False,
         "kernel_closure_result": "CLOSED",
         "agent_asserts_closure": False,
+        "task_gate_output": {"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
+        "aggregation_destinations": ["P9", "P10"],
         "rerun_results": ["PASS", "PASS"],
     }
 
@@ -351,9 +353,9 @@ def test_p7_all_functions_and_composite_short_circuits() -> None:
     _assert_fail(evaluate_pd_ch2_045_closure_ownership("CLOSED", False, authority=None), "PD-CH2-045", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_045_closure_ownership("CLOSED", True, authority=AUTH), "PD-CH2-045", "agent_asserts_closure must be explicitly False")
     _assert_fail(evaluate_pd_ch2_045_closure_ownership("OPEN", False, authority=AUTH), "PD-CH2-045", "Agent asserts closure without authoritative kernel result")
-    ok45 = evaluate_pd_ch2_045_closure_ownership("closed", False, authority=AUTH)
+    ok45 = evaluate_pd_ch2_045_closure_ownership("closed", False, task_gate_output={"state": "SATISFIED", "failures": [], "explain": {}}, aggregation_destinations=("P9", "P10"), authority=AUTH)
     assert ok45.state == GateState.SATISFIED
-    assert ok45.detail == "Task closure verified by authoritative kernel evaluation"
+    assert ok45.detail == "Closure verified under kernel ownership with F5 schema and P9/P10 feeds"
 
     _assert_fail(evaluate_pd_ch2_050_deterministic_rerun(["PASS"], authority=None), "PD-CH2-050", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_050_deterministic_rerun([], authority=AUTH), "PD-CH2-050", "Empty sequence not allowed for key 'rerun_results'", failures=[])
@@ -406,8 +408,8 @@ def test_p11_all_functions_and_composite_gate() -> None:
     _assert_fail(evaluate_pd_ch2_054_signal({}, caller_authority=None), "PD-CH2-054", "Unauthorized evaluation: caller_authority must be QUALIFIED_EVALUATOR", failures=["MISSING[PD-CH2-054]"])
     _assert_fail(evaluate_pd_ch2_054_signal({"source_event_ref": 123}, caller_authority=AUTH), "PD-CH2-054", "Invalid type for key 'source_event_ref': expected str, got int", failures=["MISSING[PD-CH2-054]"])
     _assert_fail(evaluate_pd_ch2_054_signal({"source_event_ref": "absent"}, caller_authority=AUTH), "PD-CH2-054", "P11 signal lacks canonical source_event_ref or digest binding", failures=["MISSING[PD-CH2-054]"])
-    _assert_fail(evaluate_pd_ch2_054_signal({"source_event_ref": "ev-1", "proposed_action": "please_MUTATE"}, caller_authority=AUTH), "PD-CH2-054", "P11 signal may only propose P0 re-entry, never autonomous canonical mutation", failures=["MISSING[PD-CH2-054]"])
-    assert evaluate_pd_ch2_054_signal({"source_event_ref": "ev-1"}, caller_authority=AUTH).state == GateState.SATISFIED
+    _assert_fail(evaluate_pd_ch2_054_signal({"source_event_ref": "ev-1", "digest_binding": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "proposed_action": "please_MUTATE"}, caller_authority=AUTH), "PD-CH2-054", "P11 signal may only propose P0 re-entry, never autonomous canonical mutation or phase skip", failures=["MISSING[PD-CH2-054]"])
+    assert evaluate_pd_ch2_054_signal({"source_event_ref": "ev-1", "digest_binding": "sha256:" + "a" * 64, "proposed_action": "propose_p0_reentry"}, caller_authority=AUTH).state == GateState.SATISFIED
 
     full_dict = {p: "APPLICABLE" for p in STANDARD_LIFECYCLE_PHASES}
     full_list = ["APPLICABLE"] * 12
@@ -459,7 +461,7 @@ def test_p11_all_functions_and_composite_gate() -> None:
     for bad in ("bad", {}):
         _assert_fail(evaluate_p11_gate(bad, authority=AUTH), "PD-CH2-054", "Payload is empty or missing required fields")  # type: ignore[arg-type]
     _assert_fail(evaluate_p11_gate({"must_id": "UNKNOWN"}, authority=AUTH), "PD-CH2-054", "Unrecognized P11 MUST ID or payload", failures=["MISSING[PD-CH2-054]"])
-    assert evaluate_p11_gate({"must_id": "PD-CH2-054", "source_event_ref": "ev-1"}, caller_authority=AUTH).state == GateState.SATISFIED
+    assert evaluate_p11_gate({"must_id": "PD-CH2-054", "source_event_ref": "ev-1", "digest_binding": "sha256:" + "a" * 64, "proposed_action": "propose_p0_reentry"}, caller_authority=AUTH).state == GateState.SATISFIED
     assert evaluate_p11_gate({"must_id": "PD-CH2-058", "work_type": WT, "applicability_records": full_list, "evaluator_record_ref": "ev-r"}, authority=AUTH).state == GateState.SATISFIED
     assert evaluate_p11_gate({"must_id": "PD-CH2-060", "phase_order": ["P0"], "defect_origin_phase": "P0", "replay_start_phase": "P0"}, authority=AUTH).state == GateState.SATISFIED
     assert evaluate_p11_gate({"must_id": "PD-CH2-061", "rollback_condition_digest": "r", "entry_predicate_digest": "e", "gate_output_digests": ["g"]}, authority=AUTH).state == GateState.SATISFIED

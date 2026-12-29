@@ -398,7 +398,7 @@ def test_f4_f5_f6_f7_f8_f9_ch2_053_adapters_exact_and_missing_branches() -> None
     # F7
     _assert_missing(ra.evaluate_pd_f7_001({"x": 1}, authority=AUTH), "PD-F7-001", "PD-F7-001 requires claim_structure_checked=True")
     _assert_missing(ra.evaluate_pd_f7_001({"claim_structure_checked": True, "claim": 123}, authority=AUTH), "PD-F7-001", "claim must be ClaimRecord, Mapping, or str")
-    _assert_missing(ra.evaluate_pd_f7_006({"post_delta_claim_checked": True, "claimed_symbols": [], "post_delta_symbols": set()}, authority=AUTH), "PD-F7-006", "non-empty claimed_symbols sequence and post_delta_symbols set required")
+    _assert_missing(ra.evaluate_pd_f7_006({"post_delta_claim_checked": True, "created_by_delta": True, "claimed_symbols": [], "post_delta_symbols": set()}, authority=AUTH), "PD-F7-006", "non-empty claimed_symbols sequence and post_delta_symbols set required")
 
     # F8: cross-MUST keys (1168->1169, 1170->1171), budget=0 boundary (L1202), total_bytes exact (L1208)
     _assert_missing(ra.evaluate_pd_f8_001({"expected_digest": _DIG_1}, authority=AUTH), "PD-F8-001", "unexpected key 'expected_digest' for PD-F8-001")

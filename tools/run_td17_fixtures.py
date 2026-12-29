@@ -982,6 +982,7 @@ def _translate_48_case(
                 f"{fid}:present",
                 {
                     "claimed_symbols": [str(yd["claim_subject"])],
+                    "created_by_delta": True,
                     "post_delta_symbols": list(yd.get("post_delta_overlay", [])),
                     "post_delta_claim_checked": True,
                 },
@@ -991,6 +992,7 @@ def _translate_48_case(
                 f"{fid}:absent",
                 {
                     "claimed_symbols": [str(yd["absent_case_subject"])],
+                    "created_by_delta": True,
                     "post_delta_symbols": list(yd.get("post_delta_overlay", [])),
                     "post_delta_claim_checked": True,
                 },

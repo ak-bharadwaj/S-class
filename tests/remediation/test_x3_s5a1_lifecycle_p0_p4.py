@@ -619,12 +619,17 @@ def _valid_p1_p4_manifest() -> dict:
         "target_snapshot_resolved": True,
         "index_coverage_ratio": 1.0,
         "high_impact_unknowns_resolved": True,
+        "target_snapshot_digest": "sha256:" + "a" * 64,
+        "policy_digest": "sha256:" + "b" * 64,
+        "evaluator_record_ref": "rec-056",
         "skills_resolved": True,
-        "pinned_skill_digests": ["sha256:abc"],
+        "pinned_skill_digests": ["sha256:" + "a" * 64],
         "policy_floor_respected": True,
+        "profile_digest": "sha256:" + "b" * 64,
+        "policy_floor_digest": "sha256:" + "c" * 64,
         "lane_type": "MICRO",
         "task_units": 4,
-        "task_count": 8,
+        "task_count": 2,
         "graph_edges": {"A": ["B"], "B": []},
         "tasks": [{"task_id": "t1", "declared_write_set": ["a.py"]}],
     }
@@ -632,32 +637,33 @@ def _valid_p1_p4_manifest() -> dict:
 
 def test_p1_p4_constants_and_all_functions() -> None:
     assert DEFAULT_POLICY_CAPS == {
-        "MICRO": {"max_task_count": 8, "max_task_units": 4, "max_total_units": 16},
-        "STANDARD": {"max_task_count": 32, "max_task_units": 16, "max_total_units": 128},
-        "EXPANDED": {"max_task_count": 64, "max_task_units": 32, "max_total_units": 512},
+        "MICRO": {"max_task_count": 4, "max_task_units": 4, "max_total_units": 8},
+        "STANDARD": {"max_task_count": 16, "max_task_units": 12, "max_total_units": 64},
+        "CRITICAL": {"max_task_count": 64, "max_task_units": 32, "max_total_units": 512},
     }
-    assert PINNED_MIN_INDEX_COVERAGE == 0.8
+    assert PINNED_MIN_INDEX_COVERAGE == 1.0
 
-    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 1.0, True, authority=None), "PD-CH2-056", "Caller lacks qualified evaluator authority")
-    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(1, 1.0, True, authority=AUTH), "PD-CH2-056", "Arguments must be exact bool/float types")  # type: ignore[arg-type]
-    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(False, 1.0, True, authority=AUTH), "PD-CH2-056", "Unresolvable target snapshot classified as MISSING")
-    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 1.0, True, min_index_coverage=0.79, authority=AUTH), "PD-CH2-056", "Caller min_index_coverage 0.79 violates pinned policy floor 0.8")
-    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 1.0, True, min_index_coverage=1.01, authority=AUTH), "PD-CH2-056", "Caller min_index_coverage 1.01 violates pinned policy floor 0.8")
-    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 0.79, True, min_index_coverage=0.8, authority=AUTH), "PD-CH2-056", "Incomplete index coverage (0.79 < 0.8) classified as MISSING")
-    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 0.8, False, min_index_coverage=0.8, authority=AUTH), "PD-CH2-056", "Missing high-impact unknown outcome classified as MISSING")
-    ok56 = evaluate_pd_ch2_056_discovery_completeness(True, 0.8, True, min_index_coverage=0.8, authority=AUTH)
+    _b56 = dict(target_snapshot_digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", policy_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", evaluator_record_ref="rec-056")
+    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 1.0, True, **_b56, authority=None), "PD-CH2-056", "Caller lacks qualified evaluator authority")
+    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(1, 1.0, True, **_b56, authority=AUTH), "PD-CH2-056", "Arguments must be exact bool/float types")  # type: ignore[arg-type]
+    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(False, 1.0, True, **_b56, authority=AUTH), "PD-CH2-056", "Unresolvable target snapshot classified as MISSING")
+    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 1.0, True, min_index_coverage=0.99, **_b56, authority=AUTH), "PD-CH2-056", "Caller min_index_coverage 0.99 violates pinned policy floor 1.0")
+    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 1.0, True, min_index_coverage=1.01, **_b56, authority=AUTH), "PD-CH2-056", "Caller min_index_coverage 1.01 violates pinned policy floor 1.0")
+    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 0.99, True, min_index_coverage=1.0, **_b56, authority=AUTH), "PD-CH2-056", "Incomplete index coverage (0.99 < 1.0) classified as MISSING")
+    _assert_fail(evaluate_pd_ch2_056_discovery_completeness(True, 1.0, False, min_index_coverage=1.0, **_b56, authority=AUTH), "PD-CH2-056", "Missing high-impact unknown outcome classified as MISSING")
+    ok56 = evaluate_pd_ch2_056_discovery_completeness(True, 1.0, True, min_index_coverage=1.0, **_b56, authority=AUTH)
     assert ok56.state == GateState.SATISFIED
     assert ok56.detail == "P1 target snapshot, index coverage, and unknowns completely resolved"
 
-    # PD-CH2-057 including carry-forward M0074 (line 119: require_bool_field("PD-CH2-057", "policy_floor_respected", ...))
-    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, ["d"], True, authority=None), "PD-CH2-057", "Caller lacks qualified evaluator authority")
-    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence("yes", ["d"], True, authority=AUTH), "PD-CH2-057", "Invalid type for boolean key 'skills_resolved': expected bool, got str", failures=[])  # type: ignore[arg-type]
-    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, ["d"], "yes", authority=AUTH), "PD-CH2-057", "Invalid type for boolean key 'policy_floor_respected': expected bool, got str", failures=[])  # type: ignore[arg-type]
-    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, "sha256:bad", True, authority=AUTH), "PD-CH2-057", "Invalid type for key 'pinned_skill_digests': expected Sequence/Mapping, got str")
-    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(False, ["d"], True, authority=AUTH), "PD-CH2-057", "Required skills, pinned digests, or policy depth floors missing")
-    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, [], True, authority=AUTH), "PD-CH2-057", "Required skills, pinned digests, or policy depth floors missing")
-    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, ["d"], False, authority=AUTH), "PD-CH2-057", "Required skills, pinned digests, or policy depth floors missing")
-    ok57 = evaluate_pd_ch2_057_skill_depth_precedence(True, {"s1": "sha256:1"}, True, authority=AUTH)
+    _b57 = dict(profile_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", policy_floor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc")
+    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, ["d"], True, **_b57, authority=None), "PD-CH2-057", "Caller lacks qualified evaluator authority")
+    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence("yes", ["d"], True, **_b57, authority=AUTH), "PD-CH2-057", "Invalid type for boolean key 'skills_resolved': expected bool, got str", failures=[])  # type: ignore[arg-type]
+    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, ["d"], "yes", **_b57, authority=AUTH), "PD-CH2-057", "Invalid type for boolean key 'policy_floor_respected': expected bool, got str", failures=[])  # type: ignore[arg-type]
+    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, "sha256:bad", True, **_b57, authority=AUTH), "PD-CH2-057", "Invalid type for key 'pinned_skill_digests': expected Sequence/Mapping, got str")
+    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(False, ["d"], True, **_b57, authority=AUTH), "PD-CH2-057", "Required skills, pinned digests, or policy depth floors missing")
+    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, [], True, **_b57, authority=AUTH), "PD-CH2-057", "Required skills, pinned digests, or policy depth floors missing")
+    _assert_fail(evaluate_pd_ch2_057_skill_depth_precedence(True, ["d"], False, **_b57, authority=AUTH), "PD-CH2-057", "Required skills, pinned digests, or policy depth floors missing")
+    ok57 = evaluate_pd_ch2_057_skill_depth_precedence(True, {"s1": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, True, **_b57, authority=AUTH)
     assert ok57.state == GateState.SATISFIED
     assert ok57.detail == "Skills resolved against policy precedence and pinned into context/step-pack"
 
@@ -669,17 +675,16 @@ def test_p1_p4_constants_and_all_functions() -> None:
     _assert_fail(evaluate_pd_ch2_029_task_caps("MICRO", 1, 0, authority=AUTH), "PD-CH2-029", "task_units (1) and task_count (0) must be positive integers")
     _assert_fail(evaluate_pd_ch2_029_task_caps("UNKNOWN", 1, 1, authority=AUTH), "PD-CH2-029", "Unknown lane type: UNKNOWN")
     _assert_fail(evaluate_pd_ch2_029_task_caps("MICRO", 5, 1, authority=AUTH), "PD-CH2-029", "MICRO task of 5 units exceeds 4-unit cap")
-    _assert_fail(evaluate_pd_ch2_029_task_caps("MICRO", 4, 9, authority=AUTH), "PD-CH2-029", "MICRO task count of 9 exceeds 8 cap")
-    ok29 = evaluate_pd_ch2_029_task_caps("MICRO", 4, 8, authority=AUTH)
+    _assert_fail(evaluate_pd_ch2_029_task_caps("MICRO", 4, 5, authority=AUTH), "PD-CH2-029", "MICRO task count of 5 exceeds 4 cap")
+    ok29 = evaluate_pd_ch2_029_task_caps("MICRO", 4, 2, authority=AUTH)
     assert ok29.state == GateState.SATISFIED
-    assert ok29.detail == "MICRO tasks within policy caps (4<=4, 8<=8)"
+    assert ok29.detail == "MICRO tasks within policy caps (4<=4, 2<=4, 8<=8)"
     ok29_def = evaluate_pd_ch2_029_task_caps("MICRO", 4, authority=AUTH)
     assert ok29_def.state == GateState.SATISFIED
-    assert ok29_def.detail == "MICRO tasks within policy caps (4<=4, 1<=8)"
-    # Kill lane_caps.get("max_task_units"/"max_task_count", fallback) using STANDARD lane (> MICRO defaults)
+    assert ok29_def.detail == "MICRO tasks within policy caps (4<=4, 1<=4, 4<=8)"
     ok29_std = evaluate_pd_ch2_029_task_caps("STANDARD", 5, 9, authority=AUTH)
     assert ok29_std.state == GateState.SATISFIED
-    assert ok29_std.detail == "STANDARD tasks within policy caps (5<=16, 9<=32)"
+    assert ok29_std.detail == "STANDARD tasks within policy caps (5<=12, 9<=16, 45<=64)"
 
     _assert_fail(evaluate_pd_ch2_031_work_graph_acyclic({"A": ["B"]}, authority=None), "PD-CH2-031", "Caller lacks qualified evaluator authority")
     cyc_graph = {"A": ["B"], "B": ["A"]}

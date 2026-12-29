@@ -471,7 +471,8 @@ def test_w4_scenario_pd_ch2_056():
     assert unauth.must_id == "PD-CH2-056"
 
     auth = p1p4.evaluate_pd_ch2_056_discovery_completeness(
-        target_snapshot_resolved=True, index_coverage_ratio=1.0, high_impact_unknowns_resolved=True, authority=AUTH
+        target_snapshot_resolved=True, index_coverage_ratio=1.0, high_impact_unknowns_resolved=True,
+        target_snapshot_digest="sha256:" + "a" * 64, policy_digest="sha256:" + "b" * 64, evaluator_record_ref="rec-056", authority=AUTH
     )
     assert isinstance(auth, GateOutput)
     assert auth.state == GateState.SATISFIED
@@ -485,7 +486,8 @@ def test_w4_scenario_pd_ch2_057():
     assert unauth.must_id == "PD-CH2-057"
 
     auth = p1p4.evaluate_pd_ch2_057_skill_depth_precedence(
-        skills_resolved=True, pinned_skill_digests=["SK-1"], policy_floor_respected=True, authority=AUTH
+        skills_resolved=True, pinned_skill_digests=["SK-1"], policy_floor_respected=True,
+        profile_digest="sha256:" + "a" * 64, policy_floor_digest="sha256:" + "b" * 64, authority=AUTH
     )
     assert isinstance(auth, GateOutput)
     assert auth.state == GateState.SATISFIED
@@ -550,7 +552,7 @@ def test_w4_scenario_pd_ch2_016():
 
 def test_w4_scenario_pd_ch2_017():
     """W4 Scenario for PD-CH2-017: Domain model substance."""
-    model = {"entities": [{"name": "User", "fields": ["id: UUID"], "constraints": ["email != empty"]}]}
+    model = {"entities": [{"name": "User", "attributes": ["id: UUID"], "invariants": ["email != empty"], "contracts": ["c1"]}]}
     unauth = p3a.evaluate_pd_ch2_017_domain_model_substance(model, authority=None)
     assert isinstance(unauth, GateOutput)
     assert unauth.state == GateState.MISSING
@@ -563,7 +565,7 @@ def test_w4_scenario_pd_ch2_017():
 
 def test_w4_scenario_pd_ch2_018():
     """W4 Scenario for PD-CH2-018: Architecture record substance."""
-    record = {"components": ["API"], "boundaries": ["TrustBoundary"], "contracts": ["ProtobufV1"]}
+    record = {"components": ["API"], "interfaces": ["I1"], "dependency_edges": [("API", "DB")], "data_flows": [{"id": "F1", "source": "API", "destination": "DB"}], "source_refs": ["REQ-1"]}
     unauth = p3a.evaluate_pd_ch2_018_architecture_record_substance(record, authority=None)
     assert isinstance(unauth, GateOutput)
     assert unauth.state == GateState.MISSING
@@ -978,7 +980,9 @@ def test_w4_scenario_pd_ch2_045():
     assert unauth.must_id == "PD-CH2-045"
 
     auth = p7.evaluate_pd_ch2_045_closure_ownership(
-        kernel_closure_result="CLOSED", agent_asserts_closure=False, authority=AUTH
+        kernel_closure_result="CLOSED", agent_asserts_closure=False,
+        task_gate_output={"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
+        aggregation_destinations=["P9", "P10"], authority=AUTH
     )
     assert isinstance(auth, GateOutput)
     assert auth.state == GateState.SATISFIED
@@ -1004,6 +1008,7 @@ def test_w4_scenario_pd_ch2_054():
     """W4 Scenario for PD-CH2-054: Signal source event ref proposing P0 re-entry."""
     payload = {
         "source_event_ref": "EVT-CANONICAL-10",
+        "digest_binding": "sha256:" + "a" * 64,
         "baseline_digest": "D1",
         "observed_digest": "D2",
         "proposed_action": "propose_p0_reentry",

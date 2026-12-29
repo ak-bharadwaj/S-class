@@ -203,6 +203,8 @@ def test_6e_t0_product_flow_real_path_double_replay_and_tamper(tmp_path: pathlib
         "t0_green_result_2",
         "t0_exec_outcome",
         "mcp_transcript",
+        "ruff_l1_claim_json",
+        "mypy_adapter_result",
     }
     ok, errs = scan_bundle(out1, ev1)
     assert ok is True and errs == [], errs
@@ -210,7 +212,7 @@ def test_6e_t0_product_flow_real_path_double_replay_and_tamper(tmp_path: pathlib
     # Verify every gate record in bundle["gates"] has non-empty derived inputs + _sources matching stored raw artifacts
     b1 = json.loads(out1.read_text(encoding="utf-8"))
     gates1 = b1["gates"]
-    assert len(gates1) == 19
+    assert len(gates1) >= 44  # all P1..P11 MUSTs
     by_mid = {g["must_id"]: g for g in gates1}
     for g in gates1:
         assert isinstance(g["inputs"], dict) and g["inputs"], f"{g['must_id']}: empty inputs"

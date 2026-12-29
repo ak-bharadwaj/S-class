@@ -53,8 +53,8 @@ def _happy_23() -> dict[str, dict]:
     ref_76 = _adapter_ref("PD-F7-006")
     return {
         # WI-200 (6)
-        "PD-CH2-056": {"target_snapshot_resolved": True, "index_coverage_ratio": 1.0, "high_impact_unknowns_resolved": True, "min_index_coverage": 1.0},
-        "PD-CH2-057": {"skills_resolved": True, "pinned_skill_digests": [DIG], "policy_floor_respected": True},
+        "PD-CH2-056": {"target_snapshot_resolved": True, "index_coverage_ratio": 1.0, "high_impact_unknowns_resolved": True, "min_index_coverage": 1.0, "target_snapshot_digest": DIG, "policy_digest": DIG2, "evaluator_record_ref": "rec-6c"},
+        "PD-CH2-057": {"skills_resolved": True, "pinned_skill_digests": [DIG], "policy_floor_respected": True, "profile_digest": DIG, "policy_floor_digest": DIG2},
         "PD-F1-004": {
             "artifact": {
                 "artifact_class": "data",
@@ -68,19 +68,19 @@ def _happy_23() -> dict[str, dict]:
         },
         "PD-F7-003": {**_f7_base(ref_73), "dependency_resolution_checked": True},
         "PD-F7-004": {**_f7_base(ref_74), "pre_delta_symbol_checked": True},
-        "PD-F7-006": {"claimed_symbols": ["sym_a"], "post_delta_symbols": ["sym_a", "sym_b"], "post_delta_claim_checked": True, "adapter_ref": ref_76},
+        "PD-F7-006": {"claimed_symbols": ["sym_a"], "created_by_delta": True, "post_delta_symbols": ["sym_a", "sym_b"], "post_delta_claim_checked": True, "adapter_ref": ref_76},
         # WI-210 (17)
         "PD-CH2-013": {"requirements": [{"id": "REQ-1", "semantic_coverage": True}]},
         "PD-CH2-014": {"domain_entities": [{"name": "Order", "invariants": ["amount >= 0"]}]},
         "PD-CH2-015": {"architecture_elements": [{"name": "Gateway", "provenance": {"source_digest": DIG}}]},
         "PD-CH2-016": {"material_dependencies": [{"source": "A", "destination": "B"}], "represented_edges": [("A", "B")]},
-        "PD-CH2-017": {"domain_model": {"entities": [{"name": "Order", "fields": ["id"]}]}},
-        "PD-CH2-018": {"architecture_record": {"components": ["A"], "contracts": ["C1"]}},
+        "PD-CH2-017": {"domain_model": {"entities": [{"name": "Order", "attributes": ["id:str"], "invariants": ["id != ''"], "contracts": ["c1"]}]}},
+        "PD-CH2-018": {"architecture_record": {"components": ["A", "B"], "interfaces": ["I1"], "dependency_edges": [["A", "B"]], "data_flows": [{"source": "A", "destination": "B"}], "source_refs": ["REQ-1"]}},
         "PD-CH2-020": {"invariants": [{"name": "inv1", "fragment": "BOUNDED_ARITHMETIC", "supported": True}]},
         "PD-CH2-021": {"constraints": [{"id": "c1", "relationship": "owns", "cardinality": "1:N"}]},
         "PD-CH2-022": {"change_surface_boundaries": ["A"], "dependency_edges": [("A", "B")]},
         "PD-CH2-023": {"data_flows": [{"id": "f1", "source": "A", "destination": "B", "contract": "C", "transformation": "T"}]},
-        "PD-CH2-024": {"interfaces": [{"name": "I1", "signature_type": "int", "domain_contract_type": "int"}]},
+        "PD-CH2-024": {"interfaces": [{"name": "I1", "signature_type": "int", "domain_contract_type": "int", "requirement_predicate_type": "int"}]},
         "PD-CH2-025": {"has_unknown_contradiction": False, "human_waiver_attempted": False},
         "PD-CH2-026": {"adr_sources": [{"id": "ADR-1", "digest": DIG, "lint_passed": True, "is_stale": False}]},
         "PD-CH2-028": {"must_ids": ["PD-CH2-013", "PD-CH2-014"]},
@@ -175,6 +175,11 @@ def test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate() -> None:
             target_snapshot_resolved=True,
             skills_resolved=True,
             pinned_skill_digests=[DIG],
+            target_snapshot_digest=DIG,
+            policy_digest=DIG2,
+            evaluator_record_ref="rec-6c",
+            profile_digest=DIG,
+            policy_floor_digest=DIG2,
             f7_003_evidence=h["PD-F7-003"],
             f7_004_evidence=h["PD-F7-004"],
             f7_006_evidence=h["PD-F7-006"],
@@ -183,7 +188,7 @@ def test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate() -> None:
         assert r_p1.all_satisfied() is True
         assert set(r_p1.by_must().keys()) == {"PD-CH2-056", "PD-CH2-057", "PD-F7-003", "PD-F7-004", "PD-F7-006"}
 
-        # Without optional F7 args
+        # Without F7 args -> SD-15/16 no silent skip: all 5 MUSTs emitted, F7 -> MISSING
         r_p1_min = run_p1(
             discovery={
                 "target_snapshot_digest": DIG,
@@ -194,9 +199,16 @@ def test_6c_phase_wrappers_p1_p2_p3_p4_and_aggregate() -> None:
             target_snapshot_resolved=True,
             skills_resolved=True,
             pinned_skill_digests=[DIG],
+            target_snapshot_digest=DIG,
+            policy_digest=DIG2,
+            evaluator_record_ref="rec-6c",
+            profile_digest=DIG,
+            policy_floor_digest=DIG2,
             authority=auth,
         )
-        assert r_p1_min.all_satisfied() is True and len(r_p1_min.gate_outputs) == 2
+        assert r_p1_min.all_satisfied() is False and len(r_p1_min.gate_outputs) == 5
+        for _fm in ("PD-F7-003", "PD-F7-004", "PD-F7-006"):
+            assert r_p1_min.by_must()[_fm].state is GateState.MISSING
 
         # P2 happy, blocked-on-human, budget overflow, invalid inputs
         r_p2 = run_p2(requirements=[{"id": "R1"}], f1_004_evidence=h["PD-F1-004"], authority=auth)

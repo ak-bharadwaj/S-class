@@ -176,8 +176,8 @@ def evaluate_pd_ch2_044_freshness_predicate(
         )
 
     if (
-        not isinstance(evidence_digest, str) or not evidence_digest
-        or not isinstance(current_code_digest, str) or not current_code_digest
+        type(evidence_digest) is not str or not evidence_digest.strip()
+        or type(current_code_digest) is not str or not current_code_digest.strip()
         or type(is_stale) is not bool
     ):
         return GateOutput(
@@ -202,10 +202,12 @@ def evaluate_pd_ch2_044_freshness_predicate(
 def evaluate_pd_ch2_045_closure_ownership(
     kernel_closure_result: Optional[str],
     agent_asserts_closure: Optional[bool] = None,
+    task_gate_output: Optional[Mapping[str, Any]] = None,
+    aggregation_destinations: Optional[Sequence[str]] = None,
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-045: Closure MUST be kernel-owned; agent assertions without kernel closure rejected."""
+    """PD-CH2-045 (Master L2148, L641, L5858-5895, AppF L10290-10296): kernel closure + F5 schema + P9/P10 feeds."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -220,25 +222,56 @@ def evaluate_pd_ch2_045_closure_ownership(
             detail="agent_asserts_closure must be explicitly False",
         )
 
-    if not kernel_closure_result or kernel_closure_result.upper() != "CLOSED":
+    if type(kernel_closure_result) is not str or kernel_closure_result.upper() != "CLOSED":
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-045",
             detail="Agent asserts closure without authoritative kernel result",
         )
 
+    # Validate Master F5 GateOutput schema (L641, L5858-5895)
+    f5_allowed_keys = {"state", "failures", "explain"}
+    f5_valid_states = {"SATISFIED", "MISSING", "BLOCKED_ON_HUMAN"}
+    if (
+        not isinstance(task_gate_output, Mapping)
+        or set(task_gate_output.keys()) != f5_allowed_keys
+        or type(task_gate_output.get("state")) is not str
+        or task_gate_output["state"] not in f5_valid_states
+        or not isinstance(task_gate_output.get("failures"), (list, tuple))
+        or not isinstance(task_gate_output.get("explain"), Mapping)
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-045",
+            detail="task_gate_output missing or does not conform to Master F5 GateOutput schema",
+        )
+
+    # Validate P9 and P10 aggregation destinations (Master L2148, AppF L10295)
+    if (
+        not isinstance(aggregation_destinations, Sequence)
+        or isinstance(aggregation_destinations, (str, bytes))
+        or any(type(d) is not str for d in aggregation_destinations)
+        or not {"P9", "P10"}.issubset(set(aggregation_destinations))
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-045",
+            detail="aggregation_destinations must include both P9 and P10",
+        )
+
     return GateOutput(
         state=GateState.SATISFIED,
-        detail="Task closure verified by authoritative kernel evaluation",
+        detail="Closure verified under kernel ownership with F5 schema and P9/P10 feeds",
     )
 
 
 def evaluate_pd_ch2_050_deterministic_rerun(
     rerun_results: Sequence[str],
+    rerun_cap: Optional[int] = None,
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-050: P7 MUST reject nondeterministic test reruns; [PASS, FAIL] -> non-SATISFIED."""
+    """PD-CH2-050 (Master L2149, L4363, R34-09): P7 rejects nondeterministic reruns; >=2 unless rerun_cap==0."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -249,15 +282,37 @@ def evaluate_pd_ch2_050_deterministic_rerun(
     if err := require_sequence_field("PD-CH2-050", "rerun_results", rerun_results, allow_empty=False):
         return err
 
-    distinct = set(rerun_results)
-    if len(distinct) > 1:
+    if rerun_cap is not None and (type(rerun_cap) is not int or rerun_cap < 0):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-050",
+            detail="rerun_cap must be a non-negative exact int when provided",
+        )
+
+    if any(type(r) is not str or r.strip().upper() not in ("PASS", "FAIL", "SATISFIED") for r in rerun_results):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-050",
+            detail="rerun_results items must be exact strings in {'PASS', 'FAIL', 'SATISFIED'}",
+        )
+
+    min_required = 1 if rerun_cap == 0 else 2
+    if len(rerun_results) < min_required:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-050",
+            detail=f"At least {min_required} rerun results required, got {len(rerun_results)}",
+        )
+
+    normalized = [r.strip().upper() for r in rerun_results]
+    if len(set(normalized)) > 1:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-050",
             detail=f"Nondeterministic rerun results across identical inputs: {list(rerun_results)}",
         )
 
-    if any(r.upper() not in ("PASS", "SATISFIED") for r in rerun_results):
+    if any(r not in ("PASS", "SATISFIED") for r in normalized):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-050",
@@ -352,6 +407,8 @@ def evaluate_p7_gate(
     r045 = evaluate_pd_ch2_045_closure_ownership(
         kernel_closure_result=manifest.get("kernel_closure_result"),
         agent_asserts_closure=manifest.get("agent_asserts_closure"),
+        task_gate_output=manifest.get("task_gate_output"),
+        aggregation_destinations=manifest.get("aggregation_destinations"),
         authority=authority,
     )
     if r045.state != GateState.SATISFIED:

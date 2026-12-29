@@ -27,6 +27,9 @@ def test_pd_ch2_056_happy_fixture_ch2_t58():
         target_snapshot_resolved=True,
         index_coverage_ratio=1.0,
         high_impact_unknowns_resolved=True,
+        target_snapshot_digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        policy_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        evaluator_record_ref="rec-056",
         authority=AUTH,
     )
     assert res.state == GateState.SATISFIED
@@ -52,6 +55,9 @@ def test_pd_ch2_056_unresolvable_snapshot_isolated():
         target_snapshot_resolved=False,
         index_coverage_ratio=1.0,
         high_impact_unknowns_resolved=True,
+        target_snapshot_digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        policy_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        evaluator_record_ref="rec-056",
         authority=AUTH,
     )
     assert res.state == GateState.MISSING
@@ -65,6 +71,9 @@ def test_pd_ch2_056_incomplete_coverage_isolated():
         target_snapshot_resolved=True,
         index_coverage_ratio=0.85,
         high_impact_unknowns_resolved=True,
+        target_snapshot_digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        policy_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        evaluator_record_ref="rec-056",
         authority=AUTH,
     )
     assert res.state == GateState.MISSING
@@ -101,8 +110,10 @@ def test_pd_ch2_056_no_authority():
 def test_pd_ch2_057_happy_fixture_ch2_t60():
     res = evaluate_pd_ch2_057_skill_depth_precedence(
         skills_resolved=True,
-        pinned_skill_digests=["sha256:abc1234"],
+        pinned_skill_digests=["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
         policy_floor_respected=True,
+        profile_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        policy_floor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         authority=AUTH,
     )
     assert res.state == GateState.SATISFIED
@@ -290,9 +301,14 @@ def test_p1_p4_composite_gate_happy():
         "target_snapshot_resolved": True,
         "index_coverage_ratio": 1.0,
         "high_impact_unknowns_resolved": True,
+        "target_snapshot_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "evaluator_record_ref": "rec-056",
         "skills_resolved": True,
-        "pinned_skill_digests": ["sha256:123"],
+        "pinned_skill_digests": ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
         "policy_floor_respected": True,
+        "profile_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "policy_floor_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         "lane_type": "MICRO",
         "task_units": 3,
         "task_count": 2,

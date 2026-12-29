@@ -34,7 +34,7 @@ def evaluate_pd_ch2_033_delta_sequence(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-033: Test-carrying canonical delta MUST precede implementation delta by sequence."""
+    """PD-CH2-033 (Master L1996): Test-carrying canonical delta MUST precede implementation delta by exact int sequence."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -42,18 +42,19 @@ def evaluate_pd_ch2_033_delta_sequence(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if isinstance(test_delta_seq, (list, tuple)) or isinstance(impl_delta_seq, (list, tuple)):
-        if (
-            not isinstance(test_delta_seq, (list, tuple))
-            or not isinstance(impl_delta_seq, (list, tuple))
-            or not test_delta_seq
-            or not impl_delta_seq
-        ):
-            return GateOutput(
-                state=GateState.MISSING,
-                must_id="PD-CH2-033",
-                detail="test_delta_seq and impl_delta_seq sequences must be non-empty",
-            )
+    if type(test_delta_seq) is not int or type(impl_delta_seq) is not int:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-033",
+            detail="test_delta_seq and impl_delta_seq must be exact ints",
+        )
+
+    if test_delta_seq < 0 or impl_delta_seq < 0:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-033",
+            detail="test_delta_seq and impl_delta_seq must be non-negative ints",
+        )
 
     if impl_delta_seq <= test_delta_seq:
         return GateOutput(
@@ -106,6 +107,18 @@ def evaluate_pd_ch2_034_red_run_validity(
             state=GateState.MISSING,
             must_id="PD-CH2-034",
             detail="Red run did not fail the designed test",
+        )
+
+    if (
+        type(failure_class) is not str
+        or not failure_class.strip()
+        or type(designed_class) is not str
+        or not designed_class.strip()
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-034",
+            detail="failure_class and designed_class must be non-empty strings",
         )
 
     if failure_class != designed_class:
@@ -257,7 +270,20 @@ def evaluate_pd_ch2_046_test_input_set_binding(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if not primary_test_digest or primary_test_digest not in bound_test_input_set.values():
+    if (
+        type(primary_test_digest) is not str
+        or not primary_test_digest.strip()
+        or not isinstance(bound_test_input_set, Mapping)
+        or not bound_test_input_set
+        or any(type(k) is not str or not k.strip() or type(v) is not str or not v.strip() for k, v in bound_test_input_set.items())
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-046",
+            detail="primary_test_digest must be a non-empty string and bound_test_input_set a non-empty str->str mapping",
+        )
+
+    if primary_test_digest not in bound_test_input_set.values():
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-046",
@@ -292,10 +318,41 @@ def evaluate_pd_ch2_047_red_classification_source(
             detail="agent_assertion_used must be explicitly False",
         )
 
+    if not isinstance(adapter_structured_result, Mapping):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-047",
+            detail="adapter_structured_result must be a mapping",
+        )
+    if (
+        not isinstance(designed_test_tuple, (tuple, list))
+        or len(designed_test_tuple) != 2
+        or type(designed_test_tuple[0]) is not str
+        or not designed_test_tuple[0].strip()
+        or type(designed_test_tuple[1]) is not str
+        or not designed_test_tuple[1].strip()
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-047",
+            detail="designed_test_tuple must be a 2-element (test_id, failure_reason) sequence of non-empty strings",
+        )
+
     failed_test = adapter_structured_result.get("failed_test")
     failed_reason = adapter_structured_result.get("failure_reason")
+    if (
+        type(failed_test) is not str
+        or not failed_test.strip()
+        or type(failed_reason) is not str
+        or not failed_reason.strip()
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-047",
+            detail="adapter_structured_result must provide non-empty str failed_test and failure_reason",
+        )
 
-    if (failed_test, failed_reason) != designed_test_tuple:
+    if (failed_test, failed_reason) != tuple(designed_test_tuple):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-047",

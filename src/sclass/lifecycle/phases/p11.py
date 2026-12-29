@@ -14,6 +14,7 @@ def run_p11(
     digest_binding: str | None,
     source_event_ref: str | None,
     terminal_state: str | None,
+    proposed_action: str = "propose_p0_reentry",
     import_graph: ImportGraph | None = None,
     changed_modules: Sequence[str] = (),
     authority: object | None,
@@ -23,6 +24,7 @@ def run_p11(
         "digest_binding": digest_binding,
         "source_event_ref": source_event_ref,
         "terminal_state": terminal_state,
+        "proposed_action": proposed_action,
     }
     raw_out = evaluate_must("PD-CH2-054", payload, authority=authority)
     digest_ok = is_canonical_digest(digest_binding)
@@ -43,6 +45,7 @@ def run_p11(
         gate_outputs=outputs,
         artifacts={
             "reentry_phase": "P0",
+            "proposed_action": proposed_action,
             "impacted_modules": impacted,
             "digest_binding_valid": digest_ok,
         },

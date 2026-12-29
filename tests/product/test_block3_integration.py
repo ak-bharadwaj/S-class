@@ -257,6 +257,8 @@ def test_scenario_06_p7_closure_ownership_happy_and_negative():
     r_pass = evaluate_pd_ch2_045_closure_ownership(
         kernel_closure_result="CLOSED",
         agent_asserts_closure=False,
+        task_gate_output={"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
+        aggregation_destinations=["P9", "P10"],
         authority=BOUNDARY_P7,
     )
     assert r_pass.state == GateState.SATISFIED

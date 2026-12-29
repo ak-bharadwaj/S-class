@@ -179,6 +179,8 @@ def test_pd_ch2_045_happy():
     res = evaluate_pd_ch2_045_closure_ownership(
         kernel_closure_result="CLOSED",
         agent_asserts_closure=False,
+        task_gate_output={"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
+        aggregation_destinations=["P9", "P10"],
         authority=AUTH,
     )
     assert res.state == GateState.SATISFIED
@@ -259,6 +261,8 @@ def test_p7_composite_gate_happy():
         "is_stale": False,
         "kernel_closure_result": "CLOSED",
         "agent_asserts_closure": False,
+        "task_gate_output": {"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
+        "aggregation_destinations": ["P9", "P10"],
         "rerun_results": ["PASS", "PASS"],
     }
     with use_test_only_qualified_registry():

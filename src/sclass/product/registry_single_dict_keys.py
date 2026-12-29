@@ -73,11 +73,16 @@ SINGLE_DICT_ALLOWED_KEYS: Dict[str, FrozenSet[str]] = {
     }),
     "PD-CH2-053": frozenset({
         "detail",
+        "expected_policy_version",
+        "expected_target_snapshot",
         "kernel_release_evaluation",
         "product_checks_pass",
+        "release_policy_version",
+        "release_target_snapshot",
     }),
     "PD-CH2-054": frozenset({
         "digest_binding",
+        "proposed_action",
         "source_event_ref",
         "terminal_state",
     }),
@@ -486,6 +491,7 @@ SINGLE_DICT_ALLOWED_KEYS: Dict[str, FrozenSet[str]] = {
     "PD-F7-006": frozenset({
         "adapter_qualified",
         "claimed_symbols",
+        "created_by_delta",
         "post_delta_claim_checked",
         "post_delta_symbols",
     }),

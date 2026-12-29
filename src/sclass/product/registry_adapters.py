@@ -1202,10 +1202,13 @@ def evaluate_pd_f7_005(
 def evaluate_pd_f7_006(
     evidence: Mapping[str, Any], *, authority: Optional[str] = None
 ) -> GateOutput:
+    """PD-F7-006 (Master L778, L799, AppF L9764-9770): delta-created symbol must resolve post-delta."""
     if err := (_auth_fail("PD-F7-006", authority) or _require_mapping("PD-F7-006", evidence)):
         return err
     if evidence.get("post_delta_claim_checked") is not True:
         return _missing_gate("PD-F7-006", "PD-F7-006 requires post_delta_claim_checked=True")
+    if evidence.get("created_by_delta") is not True:
+        return _missing_gate("PD-F7-006", "PD-F7-006 requires created_by_delta=True (exact bool)")
     claimed = evidence.get("claimed_symbols")
     post_delta = evidence.get("post_delta_symbols")
     if (
@@ -1481,6 +1484,29 @@ def evaluate_pd_ch2_053(
         return _missing_gate("PD-CH2-053", "product_checks_pass is required and cannot be omitted")
     if type(product_checks_pass) is not bool:
         return _missing_gate("PD-CH2-053", "product_checks_pass must be an exact boolean")
+
+    # Master L2347: verify release policy_version & target_snapshot match when provided
+    for exp_k, act_k in (
+        ("expected_policy_version", "release_policy_version"),
+        ("expected_target_snapshot", "release_target_snapshot"),
+    ):
+        if exp_k in evidence or act_k in evidence:
+            exp_v = evidence.get(exp_k)
+            act_v = evidence.get(act_k)
+            if (
+                type(exp_v) is not str
+                or not exp_v.strip()
+                or type(act_v) is not str
+                or not act_v.strip()
+                or exp_v != act_v
+            ):
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-CH2-053",
+                    detail=f"Release binding mismatch: {exp_k}={exp_v!r} vs {act_k}={act_v!r}",
+                    failures=["MISSING[PD-CH2-053]"],
+                    explain={"combined": "DENIED", "action_result": "BLOCKED"},
+                )
 
     from sclass.product.lifecycle_p3c_p8_p10 import (
         QUALIFIED_EVALUATOR_BOUNDARY as P10_AUTH,
