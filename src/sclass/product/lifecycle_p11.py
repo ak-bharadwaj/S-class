@@ -19,6 +19,7 @@ from sclass.config.canonical import (
     QUALIFIED_EVALUATOR_BOUNDARY,
     REGISTERED_WORK_TYPES,
     STANDARD_LIFECYCLE_PHASES as ALL_PHASES,
+    is_nonzero_canonical_digest,
 )
 from sclass.product.gate import GateOutput, GateState, require_bool_field
 
@@ -37,11 +38,14 @@ __all__ = [
 ]
 
 
+ALLOWED_P11_PROPOSED_ACTIONS = frozenset({"propose_p0_reentry", "p0_reentry"})
+
+
 def evaluate_pd_ch2_054_signal(
     payload: Mapping[str, Any],
     caller_authority: Optional[str] = None,
 ) -> GateOutput:
-    """Evaluates P11 monitoring signals (PD-CH2-054)."""
+    """Evaluates P11 monitoring signals (PD-CH2-054, Master L2413)."""
     if caller_authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -59,7 +63,7 @@ def evaluate_pd_ch2_054_signal(
             detail=f"Invalid type for key 'source_event_ref': expected str, got {type(source_event).__name__}",
             failures=["MISSING[PD-CH2-054]"],
         )
-    if not source_event or source_event == "absent":
+    if not source_event or not source_event.strip() or source_event == "absent":
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-054",
@@ -67,13 +71,23 @@ def evaluate_pd_ch2_054_signal(
             failures=["MISSING[PD-CH2-054]"],
         )
 
-    # Proposed action cannot be autonomous workspace mutation
-    action = payload.get("proposed_action", "")
-    if action == "mutate_workspace" or "mutate" in str(action).lower():
+    # Enforce non-zero canonical sha256 digest_binding
+    dig = payload.get("digest_binding")
+    if type(dig) is not str or not is_nonzero_canonical_digest(dig):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-054",
-            detail="P11 signal may only propose P0 re-entry, never autonomous canonical mutation",
+            detail="P11 signal digest_binding must be a canonical non-zero sha256 digest",
+            failures=["MISSING[PD-CH2-054]"],
+        )
+
+    # Enforce closed proposed_action set (only P0 re-entry allowed)
+    action = payload.get("proposed_action")
+    if type(action) is not str or action not in ALLOWED_P11_PROPOSED_ACTIONS:
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-054",
+            detail="P11 signal may only propose P0 re-entry, never autonomous canonical mutation or phase skip",
             failures=["MISSING[PD-CH2-054]"],
         )
 

@@ -230,7 +230,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p3a.py",
         "bypass_domain_entity_invariants",
         "Allow domain entity without invariants in evaluate_pd_ch2_014_domain_invariants",
-        "if not invs:\n            return GateOutput(",
+        "if not _is_valid_substance_seq(invs):\n            return GateOutput(",
         "if False:\n            return GateOutput(",
         expected_count=1,
     ),
@@ -250,7 +250,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p3a.py",
         "bypass_dependency_relationships",
         "Allow unrepresented material dependency in evaluate_pd_ch2_016_dependency_relationships",
-        "if not src or not dst or (src, dst) not in represented_set:\n            return GateOutput(",
+        "if not _is_nonempty_str(src) or not _is_nonempty_str(dst) or (src, dst) not in represented_set:\n            return GateOutput(",
         "if False:\n            return GateOutput(",
         expected_count=1,
     ),
@@ -260,7 +260,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p3a.py",
         "bypass_domain_model_substance",
         "Allow domain entity with names only in evaluate_pd_ch2_017_domain_model_substance",
-        "if not fields_decl and not constraints_decl:\n            return GateOutput(",
+        "if not has_substance:\n            return GateOutput(",
         "if False:\n            return GateOutput(",
         expected_count=1,
     ),
@@ -284,7 +284,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p3b.py",
         "bypass_cross_entity_cardinality",
         "Allow cross-entity constraint lacking cardinality in evaluate_pd_ch2_021_cross_entity_constraints",
-        "if not rel or not card:\n            return GateOutput(",
+        "if not _is_nonempty_str(rel) or not _is_nonempty_str(card):\n            return GateOutput(",
         "if False:\n            return GateOutput(",
         expected_count=1,
     ),
@@ -304,7 +304,13 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p3b.py",
         "bypass_data_flow_contracts",
         "Allow data flow lacking contract or transform in evaluate_pd_ch2_023_boundary_data_flow_contracts",
-        "if not (src and dst and contract and transform):\n            return GateOutput(",
+        """if not (
+            _is_nonempty_str(src)
+            and _is_nonempty_str(dst)
+            and _is_nonempty_str(contract)
+            and _is_nonempty_str(transform)
+        ):
+            return GateOutput(""",
         "if False:\n            return GateOutput(",
         expected_count=1,
     ),
@@ -314,7 +320,14 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p3b.py",
         "bypass_interface_signature_agreement",
         "Allow interface signature mismatch with domain contract in evaluate_pd_ch2_024_interface_signatures_typed_contracts",
-        "if not sig_type or sig_type != contract_type or sig_type != predicate_type:\n            return GateOutput(",
+        """if (
+            not _is_nonempty_str(sig_type)
+            or not _is_nonempty_str(contract_type)
+            or not _is_nonempty_str(predicate_type)
+            or sig_type != contract_type
+            or sig_type != predicate_type
+        ):
+            return GateOutput(""",
         "if False:\n            return GateOutput(",
         expected_count=1,
     ),
@@ -328,7 +341,15 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p3c_p8_p10.py",
         "bypass_adr_stale_or_unbound",
         "Allow stale or un-digest-bound ADR in evaluate_pd_ch2_026_adr_design_digest_binding",
-        "if not dig or not lint_passed or is_stale:\n            return GateOutput(",
+        """if (
+            type(dig) is not str
+            or not dig.strip()
+            or type(lint_passed) is not bool
+            or type(is_stale) is not bool
+            or not lint_passed
+            or is_stale
+        ):
+            return GateOutput(""",
         "if False:\n            return GateOutput(",
         expected_count=1,
     ),
@@ -422,7 +443,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p5.py",
         "bypass_test_input_set_binding",
         "Allow primary test digest unbound in TestInputSet in evaluate_pd_ch2_046_test_input_set_binding",
-        "if not primary_test_digest or primary_test_digest not in bound_test_input_set.values():\n        return GateOutput(",
+        "if primary_test_digest not in bound_test_input_set.values():\n        return GateOutput(",
         "if False:\n        return GateOutput(",
         expected_count=1,
     ),
@@ -520,7 +541,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p7.py",
         "bypass_freshness_check",
         "Allow stale evidence digest in evaluate_pd_ch2_044_freshness_predicate",
-        "if is_stale or evidence_digest != current_code_digest:\n        return GateOutput(",
+        "if evidence_digest != current_code_digest:\n        return GateOutput(",
         "if False:\n        return GateOutput(",
         expected_count=1,
     ),
@@ -530,7 +551,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p7.py",
         "bypass_deterministic_rerun_check",
         "Allow non-deterministic test rerun outcomes in evaluate_pd_ch2_050_deterministic_rerun",
-        "if len(distinct) > 1:\n        return GateOutput(",
+        "if len(set(normalized)) > 1:\n        return GateOutput(",
         "if False:\n        return GateOutput(",
         expected_count=1,
     ),
@@ -544,7 +565,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p11.py",
         "bypass_signal_source_event_ref",
         "Allow monitoring signal without source event ref in evaluate_pd_ch2_054_signal",
-        "if not source_event or source_event == \"absent\":\n        return GateOutput(",
+        "if not source_event or not source_event.strip() or source_event == \"absent\":\n        return GateOutput(",
         "if False:\n        return GateOutput(",
         expected_count=1,
     ),
@@ -554,7 +575,7 @@ MUTANTS: List[MutantDef] = [
         "tests/product/test_lifecycle_p11.py",
         "bypass_autonomous_mutation_rejection",
         "Allow signal to propose autonomous workspace mutation in evaluate_pd_ch2_054_signal",
-        "if action == \"mutate_workspace\" or \"mutate\" in str(action).lower():\n        return GateOutput(",
+        "if type(action) is not str or action not in ALLOWED_P11_PROPOSED_ACTIONS:\n        return GateOutput(",
         "if False:\n        return GateOutput(",
         expected_count=1,
     ),

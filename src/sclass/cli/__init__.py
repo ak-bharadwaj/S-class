@@ -126,6 +126,7 @@ def cmd_t0(args: argparse.Namespace) -> None:
             bundle_path=ws_root / ".sclass" / "t0_audit_bundle.json",
             workspace_id=args.workspace,
             authority=authority,
+            plan_path=getattr(args, "plan", None),
         )
     except T0AuthorityError as exc:
         print(str(exc), file=sys.stderr)
@@ -182,6 +183,7 @@ def main(argv: list[str] | None = None) -> None:
     t0_run.add_argument("--workspace", dest="t0_workspace", required=True, help="Target workspace directory")
     t0_run.add_argument("--authority", required=True, help="Path to owner authority bundle JSON")
     t0_run.add_argument("--rehearsal", action="store_true", help="Run in REHEARSAL mode")
+    t0_run.add_argument("--plan", default=None, help="Path to T0 PLAN_DECLARATION JSON (default product/t0_plan.json)")
     t0_run.set_defaults(func=cmd_t0)
 
 

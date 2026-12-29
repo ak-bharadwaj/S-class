@@ -214,7 +214,7 @@ def test_p3b_composite_gate_happy():
         "change_surface_boundaries": ["B1"],
         "dependency_edges": [("B1", "B2")],
         "data_flows": [{"id": "F1", "source": "S", "destination": "D", "contract": "K", "transformation": "T"}],
-        "interfaces": [{"name": "If1", "signature_type": "T1", "domain_contract_type": "T1"}],
+        "interfaces": [{"name": "If1", "signature_type": "T1", "domain_contract_type": "T1", "requirement_predicate_type": "T1"}],
         "has_unknown_contradiction": False,
     }
     res = evaluate_p3b_gate(manifest, authority=AUTH)

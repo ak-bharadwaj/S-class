@@ -35,22 +35,34 @@ import sclass_semantics_v6_0_1 as S  # noqa: E402
 from sclass.lifecycle.collectors.digests import digest_bytes
 from sclass.lifecycle.collectors.raw import RawArtifactStore
 from sclass.lifecycle.phases.base import PhaseResult, collect_python_symbols
+from sclass.lifecycle.import_graph import ImportGraph, build_import_graph
+from sclass.lifecycle.phases.p0 import run_p0
+from sclass.lifecycle.phases.p1 import run_p1
+from sclass.lifecycle.phases.p2 import run_p2
+from sclass.lifecycle.phases.p3 import run_p3
+from sclass.lifecycle.phases.p4 import run_p4
 from sclass.lifecycle.phases.p5 import run_p5
 from sclass.lifecycle.phases.p6 import run_p6
 from sclass.lifecycle.phases.p7 import run_p7
+from sclass.lifecycle.phases.p8 import run_p8
+from sclass.lifecycle.phases.p9 import run_p9
 from sclass.lifecycle.phases.p10 import run_p10
+from sclass.lifecycle.phases.p11 import run_p11
 from sclass.lifecycle.t0_inputs import (
     build_derived_gate_records,
-    build_t0_gate_meta,
+    build_t0_full_gate_meta,
+    build_t0_phase_summary,
+    derive_t0_full_lifecycle_inputs,
     derive_t0_gate_inputs,
 )
+from sclass.lifecycle.t0_plan import DEFAULT_T0_PLAN_PATH, load_t0_plan
 from sclass.lifecycle.t0_authority import (
     T0AuthorityError,
     ValidatedT0AuthorityBundle,
     validate_t0_authority_bundle,
 )
 from sclass.product.audit_export import _compute_bundle_sha256, export_audit_bundle, write_audit_bundle
-from sclass.qualification.adapters import pytest_adapter_v1
+from sclass.qualification.adapters import mypy_adapter_v1, pytest_adapter_v1, ruff_adapter_v1
 
 _T0_DEPTH = "D1"
 _T0_TASK_ID = "t0-task"
@@ -84,6 +96,32 @@ class T0RunResult:
     replays_equal: bool
 
 
+def _verify_egm_manifest(workspace_root: pathlib.Path) -> Tuple[str | None, bool]:
+    """Read packs/egm-review/MANIFEST.json and verify all listed per-file SHA-256 hashes."""
+    pack_dir = workspace_root / "packs" / "egm-review"
+    manifest = pack_dir / "MANIFEST.json"
+    try:
+        data = manifest.read_bytes()
+        parsed = json.loads(data.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None, False
+    dig = digest_bytes(data)
+    files = parsed.get("files") if isinstance(parsed, dict) else None
+    if not isinstance(files, dict) or not files:
+        return dig, False
+    for rel, expected in files.items():
+        if type(rel) is not str or type(expected) is not str:
+            return dig, False
+        fp = pack_dir / rel
+        try:
+            actual = digest_bytes(fp.read_bytes()).split(":", 1)[1]
+        except OSError:
+            return dig, False
+        if actual != expected:
+            return dig, False
+    return dig, True
+
+
 def _require_applied(result: R.CommandResult, operation: str) -> R.CommandResult:
     """Explicit fail-closed check for kernel CommandResult (replaces assert)."""
     if result.disposition is not R.RuntimeDisposition.APPLIED:
@@ -105,8 +143,24 @@ def evaluate_t0_gates_from_artifacts(
     state: Any,
     exec_outcome: Any,
     authority_mode: str,
-) -> Tuple[Tuple[PhaseResult, PhaseResult, PhaseResult, PhaseResult], list[dict[str, Any]]]:
-    """Read artifact bytes from disk, derive inputs via t0_inputs, run P5/P6/P7/P10, emit records."""
+    ruff_res: Mapping[str, Any] | None = None,
+    mypy_res: Mapping[str, Any] | None = None,
+    workspace_id: str = "",
+    target_snapshot_digest: str | None = None,
+    egm_manifest_digest: str | None = None,
+    import_graph: ImportGraph | None = None,
+    egm_manifest_valid: bool | None = None,
+    plan: Mapping[str, Any] | None = None,
+    pre_delta_symbols: set[str] | None = None,
+    test_input_paths: Sequence[str] | None = None,
+    post_impl_test_digest: str | None = None,
+    recorded_evaluation_instant: int | None = None,
+    question_log: Sequence[Mapping[str, Any]] | None = None,
+    invariants: Sequence[Mapping[str, Any]] | None = None,
+    contradictions: Sequence[Any] | None = None,
+    invalidation_phase: str | None = None,
+) -> Tuple[Tuple[PhaseResult, ...], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Read artifact bytes from disk, derive inputs via t0_inputs, run ALL P0..P11 packs, emit records."""
     test_source_now = test_file_path.read_text(encoding="utf-8")
     test_file_bytes = test_file_path.read_bytes()
     target_impl_bytes = target_impl_path.read_bytes()
@@ -139,6 +193,9 @@ def evaluate_t0_gates_from_artifacts(
         obligation_id=_T0_OBLIGATION_ID,
         release_id=_T0_RELEASE_ID,
         claimed_symbol=_T0_CLAIMED_SYMBOL,
+        test_input_paths=test_input_paths,
+        post_impl_test_digest=post_impl_test_digest,
+        recorded_evaluation_instant=recorded_evaluation_instant,
     )
     r5 = run_p5(
         test_delta_seq=derived["test_delta_seq"],
@@ -176,7 +233,11 @@ def evaluate_t0_gates_from_artifacts(
         execution_outcome=exec_outcome,
         state=state,
         delta_id=derived["impl_delta_id"],
-        p6_tests_frozen_invoked=derived["p6_tests_frozen_invoked"],
+        test_input_paths=derived["test_input_paths"],
+        frozen_test_input_set_digest=derived["red_test_digest"],
+        post_impl_test_input_set_digest=derived["post_impl_test_digest"],
+        environment_digest_match=derived["environment_digest_match"],
+        test_is_green=derived["all_green_pass"],
         p6_modifies_test_input_set=derived["p6_modifies_test_input_set"],
         authority=_T0_FAIL_CLOSED_AUTHORITY,
     )
@@ -191,7 +252,8 @@ def evaluate_t0_gates_from_artifacts(
         required_floor=derived["req_floor"],
         evidence_digest=derived["evidence_digest"],
         current_code_digest=derived["current_code_digest"],
-        is_stale=derived["is_stale"],
+        recorded_evaluation_instant=derived["recorded_evaluation_instant"],
+        evidence_recorded_at=derived["evidence_recorded_at"],
         rerun_results=derived["rerun_results"],
         has_execution_claim=derived["has_exec_claim"],
         has_structured_results=derived["has_struct_results"],
@@ -211,9 +273,115 @@ def evaluate_t0_gates_from_artifacts(
         provenance=(),
         authority=_T0_FAIL_CLOSED_AUTHORITY,
     )
-    meta_by_must = build_t0_gate_meta(derived, r6, r7, r10)
-    records = build_derived_gate_records((r5, r6, r7, r10), meta_by_must, authority_mode)
-    return (r5, r6, r7, r10), records
+    eff_graph = import_graph if import_graph is not None else build_import_graph(target_impl_path.parent)
+    full = derive_t0_full_lifecycle_inputs(
+        derived=derived,
+        state=state,
+        events=events,
+        workspace_id=workspace_id,
+        target_snapshot_digest=target_snapshot_digest,
+        import_graph=eff_graph,
+        ruff_res=ruff_res,
+        mypy_res=mypy_res,
+        egm_manifest_digest=egm_manifest_digest,
+        egm_manifest_valid=egm_manifest_valid,
+        plan=plan,
+        pre_delta_symbols=pre_delta_symbols,
+        target_impl_source=target_impl_path.read_text(encoding="utf-8"),
+        question_log=question_log,
+        invariants=invariants,
+        contradictions=contradictions,
+        invalidation_phase=invalidation_phase,
+        authority=_T0_FAIL_CLOSED_AUTHORITY,
+    )
+    r0 = run_p0(
+        workspace_id=full["workspace_id"],
+        work_type=full["work_type"],
+        lane=full["lane"],
+        risk_tier=full["risk_tier"],
+        target_snapshot_digest=full["target_snapshot_digest"],
+        human_gate_required=full["human_gate_required"],
+        human_approved=full["human_approved"],
+    )
+    r1 = run_p1(
+        discovery=full["discovery"],
+        target_snapshot_resolved=full["target_snapshot_resolved"],
+        skills_resolved=full["skills_resolved"],
+        pinned_skill_digests=full["pinned_skill_digests"],
+        target_snapshot_digest=full["target_snapshot_digest"],
+        policy_digest=full["policy_digest"],
+        evaluator_record_ref=full["evaluator_record_ref"],
+        profile_digest=full["profile_digest"],
+        policy_floor_digest=full["policy_floor_digest"],
+        f7_003_evidence=full["f7_003_evidence"],
+        f7_004_evidence=full["f7_004_evidence"],
+        f7_006_evidence=full["f7_006_evidence"],
+        authority=full["authority"],
+    )
+    r2 = run_p2(
+        requirements=full["p2_requirements"],
+        f1_004_evidence=full["f1_004_evidence"],
+        question_budget_remaining=full["question_budget_remaining"],
+        open_high_impact_questions=full["open_high_impact_questions"],
+        authority=full["authority"],
+    )
+    r3 = run_p3(
+        requirements=full["p3_requirements"],
+        domain_entities=full["p3_domain_entities"],
+        architecture_elements=full["p3_architecture_elements"],
+        material_dependencies=full["p3_material_dependencies"],
+        represented_edges=full["p3_represented_edges"],
+        domain_model=full["p3_domain_model"],
+        architecture_record=full["p3_architecture_record"],
+        invariants=full["p3_invariants"],
+        constraints=full["p3_constraints"],
+        change_surface_boundaries=full["p3_change_surface_boundaries"],
+        dependency_edges=full["p3_dependency_edges"],
+        data_flows=full["p3_data_flows"],
+        interfaces=full["p3_interfaces"],
+        has_unknown_contradiction=full["p3_has_unknown_contradiction"],
+        human_waiver_attempted=full["p3_human_waiver_attempted"],
+        adr_sources=full["p3_adr_sources"],
+        must_ids=full["p3_must_ids"],
+        authority=full["authority"],
+    )
+    r4 = run_p4(
+        lane_type=full["lane"],
+        task_units=full["p4_task_units"],
+        task_count=full["p4_task_count"],
+        total_units=full["p4_total_units"],
+        graph_edges=full["p4_graph_edges"],
+        tasks=full["p4_tasks"],
+        authority=full["authority"],
+    )
+    r8 = run_p8(
+        retry_budget_remaining=full["p8_retry_budget_remaining"],
+        earliest_affected_phase=full["p8_earliest_affected_phase"],
+        routed_phase=full["p8_routed_phase"],
+        authority=full["authority"],
+    )
+    r9 = run_p9(
+        required_p7_tasks=full["p9_required_p7_tasks"],
+        aggregated_p7_tasks=full["p9_aggregated_p7_tasks"],
+        open_mandatory_findings=full["p9_open_mandatory_findings"],
+        category7_adapter_available=full["p9_category7_adapter_available"],
+        advisory_notes=full["p9_advisory_notes"],
+        authority=full["authority"],
+    )
+    r11 = run_p11(
+        digest_binding=full["p11_digest_binding"],
+        source_event_ref=full["p11_source_event_ref"],
+        terminal_state=full["p11_terminal_state"],
+        proposed_action=full["p11_proposed_action"],
+        import_graph=eff_graph,
+        changed_modules=full["p11_changed_modules"],
+        authority=full["authority"],
+    )
+    all_phases: Tuple[PhaseResult, ...] = (r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11)
+    meta_by_must = build_t0_full_gate_meta(derived, full, r6, r7, r10)
+    records = build_derived_gate_records(all_phases, meta_by_must, authority_mode)
+    phases_summary = build_t0_phase_summary(all_phases, full=full)
+    return all_phases, records, phases_summary
 
 
 def _is_mcp_batch_ok(responses: Sequence[Any]) -> bool:
@@ -443,10 +611,13 @@ def _run_bwrap_red_green_t0_target(
         json.dumps(red_res, sort_keys=True, default=str).encode("utf-8")
     )
 
+    # Capture pre-delta symbols before applying t0_target.py (real F7-004/006 input)
+    pre_delta_syms = collect_python_symbols(target.parent, rel_paths=[target.name]) if target.is_file() else set()
     # Apply real src/sclass/lifecycle/t0_target.py -> GREEN rerun 1 & rerun 2
     real_target = pathlib.Path(__file__).resolve().parent / "t0_target.py"
     shutil.copyfile(real_target, target)
     target_snap_dig = digest_bytes(target.read_bytes())
+    post_impl_test_digest = digest_bytes(test_file.read_bytes())
 
     green_xml_1 = wt / "green_1.xml"
     green_res_1 = pytest_adapter_v1.execute_in_sandbox(
@@ -482,15 +653,51 @@ def _run_bwrap_red_green_t0_target(
         json.dumps(green_res_2, sort_keys=True, default=str).encode("utf-8")
     )
 
+    # SD-01: ruff L1 claim (never gate evidence) + mypy adapter (honestly MISSING when absent)
+    ruff_candidate = pathlib.Path(sys.executable).parent / "ruff"
+    ruff_bin = str(ruff_candidate) if ruff_candidate.is_file() else "ruff"
+    ruff_res = ruff_adapter_v1.execute_in_sandbox(
+        wt,
+        request_id="t0-ruff-l1",
+        input_digest=target_snap_dig,
+        target_snapshot_digest=target_snap_dig,
+        args=(str(target),),
+        binary=ruff_bin,
+        require_sandbox=require_sandbox,
+    )
+    digs["ruff_l1_claim_json"] = raw_store.store_bytes(
+        json.dumps(ruff_res, sort_keys=True, default=str).encode("utf-8")
+    )
+
+    mypy_candidate = pathlib.Path(sys.executable).parent / "mypy"
+    mypy_bin = str(mypy_candidate) if mypy_candidate.is_file() else "mypy"
+    mypy_res = mypy_adapter_v1.execute_in_sandbox(
+        wt,
+        request_id="t0-mypy",
+        input_digest=target_snap_dig,
+        target_snapshot_digest=target_snap_dig,
+        args=(str(target),),
+        binary=mypy_bin,
+        require_sandbox=require_sandbox,
+    )
+    digs["mypy_adapter_result"] = raw_store.store_bytes(
+        json.dumps(mypy_res, sort_keys=True, default=str).encode("utf-8")
+    )
+
     return {
         "raw_digests": digs,
         "red_res": red_res,
         "green_res_1": green_res_1,
         "green_res_2": green_res_2,
+        "ruff_res": ruff_res,
+        "mypy_res": mypy_res,
         "red_junit_bytes": red_junit_bytes,
         "red_test_digest": red_test_digest,
         "test_file_path": test_file,
         "target_impl_path": target,
+        "pre_delta_symbols": pre_delta_syms,
+        "post_impl_test_digest": post_impl_test_digest,
+        "test_input_paths": [str(test_file.name)],
     }
 
 
@@ -544,6 +751,7 @@ def run_t0_product_flow(
     bundle_path: pathlib.Path,
     workspace_id: str,
     authority: ValidatedT0AuthorityBundle,
+    plan_path: pathlib.Path | str | None = None,
     require_sandbox: bool | None = None,
 ) -> T0RunResult:
     """Execute the single real T0 lifecycle flow over the kernel public API."""
@@ -818,7 +1026,9 @@ def run_t0_product_flow(
 
             st_end = store._load_canonical_state(ws)
             committed_events = tuple(store._read_all_committed(ws))
-            _, gate_records = evaluate_t0_gates_from_artifacts(
+            plan = load_t0_plan(plan_path if plan_path is not None else DEFAULT_T0_PLAN_PATH)
+            egm_manifest_digest, egm_manifest_valid = _verify_egm_manifest(workspace_root)
+            _, gate_records, phases_summary = evaluate_t0_gates_from_artifacts(
                 raw_digests=raw_digests,
                 red_res=rg["red_res"],
                 green_res_1=rg["green_res_1"],
@@ -831,6 +1041,16 @@ def run_t0_product_flow(
                 state=st_end,
                 exec_outcome=exec_outcome,
                 authority_mode=authority.authority_mode,
+                ruff_res=rg.get("ruff_res"),
+                mypy_res=rg.get("mypy_res"),
+                workspace_id=ws,
+                target_snapshot_digest=digest_bytes(rg["target_impl_path"].read_bytes()),
+                egm_manifest_digest=egm_manifest_digest,
+                egm_manifest_valid=egm_manifest_valid,
+                plan=plan,
+                pre_delta_symbols=rg.get("pre_delta_symbols"),
+                test_input_paths=rg.get("test_input_paths"),
+                post_impl_test_digest=rg.get("post_impl_test_digest"),
             )
         finally:
             store.close()
@@ -850,8 +1070,25 @@ def run_t0_product_flow(
         workspace_id=ws,
         event_store_digest=live_digest,
     )
+    ruff_out = rg.get("ruff_res") if isinstance(rg.get("ruff_res"), Mapping) else {}
+    mypy_out = rg.get("mypy_res") if isinstance(rg.get("mypy_res"), Mapping) else {}
     enriched = dict(bundle)
     enriched["authority_mode"] = authority.authority_mode
+    enriched["phases"] = phases_summary
+    enriched["ruff_l1_claim"] = {
+        "verdict": ruff_out.get("verdict"),
+        "claim_class": ruff_out.get("claim_class"),
+        "gate_admissible": ruff_out.get("gate_admissible"),
+        "reason": ruff_out.get("reason"),
+        "raw_digest": raw_digests.get("ruff_l1_claim_json"),
+    }
+    enriched["mypy_adapter"] = {
+        "verdict": mypy_out.get("verdict"),
+        "claim_class": mypy_out.get("claim_class"),
+        "gate_admissible": mypy_out.get("gate_admissible"),
+        "reason": mypy_out.get("reason"),
+        "raw_digest": raw_digests.get("mypy_adapter_result"),
+    }
     enriched["raw_artifacts"] = raw_digests
     enriched["raw_artifacts_digest"] = digest_bytes(json.dumps(raw_digests, sort_keys=True).encode("utf-8"))
     enriched["event_count"] = len(events)

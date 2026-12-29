@@ -45,3 +45,8 @@ Before Block 6 PR 6a, a freshly opened workspace had no live canonical
    populated path (`test_cross_block_trace_e2e_populated_provenance`) while
    keeping the negative test asserting `BLOCKED`
    (`MISSING_CANONICAL_TARGET_SNAPSHOT`) when absent — **MET**.
+
+## Block 6 Closure Rulings (`SD-02`, `SD-03`, `SD-05`)
+- **`SD-02` (WI-210 engines, Option A)**: per the WI-014 memo, `networkx` and `pydeps` are non-evidence tools with the kernel-owned AST `ImportGraph` fallback. `deptry` and `SQLGlot` move to **PASS 2**.
+- **`SD-03` (WI-240 advisory pack, Option B)**: `Semgrep` and `pr-agent` remain deferred per the WI-014 memo. The vendored Google Elephant-Goldfish advisory pack lives at `packs/egm-review/` (Apache-2.0, `UNQUALIFIED`, L1 advisory only); see `docs/block6/EGM-REVIEW-PROVENANCE.md`.
+- **`SD-05` (qualification sandbox, Option B / `DEBT-21`)**: `src/sclass/qualification/adapters/b6_common.py::run_in_bwrap` serves as the adapter-level sandbox for qualification (verified `--unshare-net` and `--ro-bind / /` in `test_sd05_b6_common_bwrap_no_network_and_readonly_mounts`). Consolidation into a unified sandbox with Block 4 `ExecutionGate` is tracked as `DEBT-21` in Block 9 (Security).

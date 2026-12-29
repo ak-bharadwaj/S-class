@@ -33,7 +33,7 @@ _EMPTY_JUNIT = {
     "testcase_count": 0,
     "failed_ids": [],
     "error_ids": [],
-    "errors": 0,
+    "errors": 1,
     "skipped": 0,
     "failure_classes": {},
     "primary_failure_class": "",
@@ -286,6 +286,9 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
         "adapter_category": "contract testers",
         "red_test_digest": red_test_dig,
         "green_test_digest": red_test_dig,
+        "post_impl_test_digest": red_test_dig,
+        "test_input_paths": None,
+        "environment_digest_match": False,
         "bound_test_input_set": {"primary": red_test_dig},
         "adapter_structured_result": {"failed_test": "test_target::test_norm", "failure_reason": "AssertionError"},
         "designed_test_tuple": ("test_target::test_norm", "AssertionError"),
@@ -300,7 +303,6 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
         "claimed_symbols": ["normalize_repo_relpath"],
         "claimed_symbol": "normalize_repo_relpath",
         "post_delta_symbols": {"normalize_repo_relpath"},
-        "p6_tests_frozen_invoked": True,
         "p6_modifies_test_input_set": False,
         "ev_identity_bound": True,
         "current_target_bound": True,
@@ -311,13 +313,16 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
         "evidence_digest": ev_dig,
         "current_code_digest": code_dig,
         "raw_result_digest": raw["pytest_green_junit_1"],
-        "is_stale": True,
+        "recorded_evaluation_instant": None,
+        "evidence_recorded_at": None,
+        "adapter_target_snapshot_digest": None,
         "rerun_results": ["PASS", "PASS"],
         "has_exec_claim": True,
         "has_struct_results": True,
         "all_green_pass": True,
         "raw_digests": dict(raw),
         "depth": "D1",
+        "test_id": "test_target::test_norm",
         "test_delta_id": "delta-t0-tests",
         "impl_delta_id": "delta-t0-impl",
         "evidence_id": "ev-t0",
@@ -394,11 +399,17 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
             },
         },
         "PD-CH2-037": {
-            "values": {"has_execution_gate_auth": True, "task_id": "t0-task", "scope": "src/sclass/lifecycle/t0_target.py"},
+            "values": {
+                "has_execution_gate_auth": True,
+                "task_id": "t0-task",
+                "scope": "src/sclass/lifecycle/t0_target.py",
+                "target": "src/sclass/lifecycle/t0_target.py",
+            },
             "sources": {
                 "has_execution_gate_auth": "state:authorization_decisions[dec-t0]+leases[lease-t0]",
-                "task_id": "const:t0-task",
-                "scope": f"file:src/sclass/lifecycle/t0_target.py:{code_dig}",
+                "task_id": "plan:t0-task",
+                "scope": f"file:t0_target.py:{code_dig}",
+                "target": f"file:t0_target.py:{code_dig}",
             },
         },
         "PD-CH2-038": {
@@ -408,38 +419,31 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
                 "declared_scope": ["src/sclass/lifecycle/t0_target.py"],
             },
             "sources": {
-                "is_out_of_scope": f"file:src/sclass/lifecycle/t0_target.py:{code_dig}",
-                "delta_files": "state:verified_deltas[delta-t0-impl]",
-                "declared_scope": f"file:src/sclass/lifecycle/t0_target.py:{code_dig}",
+                "is_out_of_scope": f"file:t0_target.py:{code_dig}",
+                "delta_files": f"file:t0_target.py:{code_dig}",
+                "declared_scope": "plan:t0-task",
             },
         },
         "PD-CH2-039": {
             "values": {"claimed_symbols": ["normalize_repo_relpath"], "post_delta_symbols": ["normalize_repo_relpath"]},
             "sources": {
-                "claimed_symbols": "const:normalize_repo_relpath",
+                "claimed_symbols": "plan:normalize_repo_relpath",
                 "post_delta_symbols": f"ast:t0_target.py:{code_dig}",
             },
         },
         "PD-CH2-040": {
-            "values": {"receipt_source": "kernel_receipt", "kernel_denied": False, "kernel_receipt_digest": "sha256:r"},
+            "values": {"kernel_receipt_digest": "sha256:r", "kernel_denied": False},
             "sources": {
-                "receipt_source": "state:verified_deltas[delta-t0-impl]+exec_outcome",
+                "kernel_receipt_digest": f"exec_outcome:{raw['t0_exec_outcome']}",
                 "kernel_denied": f"exec_outcome:{raw['t0_exec_outcome']}",
-                "kernel_receipt_digest": "state:verified_deltas[delta-t0-impl]",
             },
         },
         "PD-CH2-048": {
-            "values": {
-                "p6_tests_frozen_invoked": True,
-                "p6_modifies_test_input_set": False,
-                "red_test_digest": red_test_dig,
-                "green_test_digest": red_test_dig,
-            },
+            "values": {"p6_tests_frozen_invoked": None, "p6_modifies_test_input_set": None, "pd_ch4_010_state": "NOT_INVOKED"},
             "sources": {
-                "p6_tests_frozen_invoked": "file:test_target.py:red_vs_green",
-                "p6_modifies_test_input_set": f"file:test_target.py:green:{red_test_dig}",
-                "red_test_digest": f"file:test_target.py:red:{red_test_dig}",
-                "green_test_digest": f"file:test_target.py:green:{red_test_dig}",
+                "p6_tests_frozen_invoked": "registry:evaluate(PD-CH4-010)",
+                "p6_modifies_test_input_set": f"file:test_target.py:red={red_test_dig},post={red_test_dig}",
+                "pd_ch4_010_state": "registry:evaluate(PD-CH4-010)",
             },
         },
         "PD-CH2-041": {
@@ -463,15 +467,15 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
             "sources": {
                 "independence_level": "f4:BUDGET_TABLE[D1]+state:active_policy.control_profiles[LOW]",
                 "required_floor": "f4:BUDGET_TABLE[D1]+state:active_policy.control_profiles[LOW]",
-                "depth": "const:D1",
+                "depth": "plan:D1",
             },
         },
         "PD-CH2-044": {
-            "values": {"evidence_digest": ev_dig, "current_code_digest": code_dig, "is_stale": True},
+            "values": {"evidence_digest": ev_dig, "current_code_digest": code_dig, "recorded_evaluation_instant": None},
             "sources": {
                 "evidence_digest": f"adapter:t0_green_result_1:{raw['t0_green_result_1']}",
                 "current_code_digest": f"file:t0_target.py:{code_dig}",
-                "is_stale": "file:test_target.py+t0_target.py",
+                "recorded_evaluation_instant": "event:EVIDENCE_ACCEPTED/ASSESSMENT_CREATED:None",
             },
         },
         "PD-CH2-045": {
@@ -530,11 +534,11 @@ def test_derive_t0_gate_inputs_negative_and_edge_cases() -> None:
     assert d_bad["current_step_bound"] is False
     assert d_bad["has_exec_claim"] is False
     assert d_bad["has_struct_results"] is False
-    assert d_bad["is_stale"] is True
+    assert d_bad["recorded_evaluation_instant"] is None
 
-    # Red test digest empty -> p6_tests_frozen_invoked is False
+    # Red test digest empty -> p6_modifies_test_input_set is True
     d_no_red = derive_t0_gate_inputs(**_sample_kwargs(red_test_digest=""))
-    assert d_no_red["p6_tests_frozen_invoked"] is False
+    assert d_no_red["p6_modifies_test_input_set"] is True
 
     # Green test 1 has verdict PASS but no adapter digest -> current_step_bound False
     d_no_ad = derive_t0_gate_inputs(**_sample_kwargs(
@@ -647,15 +651,168 @@ def test_t0_inputs_targeted_survivor_kills() -> None:
     assert d_g2_miss["rerun_results"] == ["PASS", "MISSING"]
     assert d_g2_miss["unstable_flaky"] is True
 
-    # Kills M0262: when evidence_digest == current_code_digest, green_test_digest equality controls is_stale
-    g1_out = {"total": 1, "failed_ids": [], "error_ids": [], "skipped": 0, "valid_red": False}
-    matching_target_bytes = repr(sorted(g1_out.items())).encode("utf-8")
-    d_fresh = derive_t0_gate_inputs(**_sample_kwargs(target_impl_bytes=matching_target_bytes))
-    assert d_fresh["evidence_digest"] == d_fresh["current_code_digest"]
-    assert d_fresh["is_stale"] is False
-    d_stale_test = derive_t0_gate_inputs(**_sample_kwargs(
-        target_impl_bytes=matching_target_bytes,
-        test_file_bytes=b"modified test file",
-    ))
-    assert d_stale_test["evidence_digest"] == d_stale_test["current_code_digest"]
-    assert d_stale_test["is_stale"] is True
+    # 6h-2 F3: recorded_evaluation_instant derived from canonical events (no caller is_stale)
+    ev_acc = SimpleNamespace(event_type=R.EventType.EVIDENCE_ACCEPTED, recorded_at=12345)
+    d_ev = derive_t0_gate_inputs(**_sample_kwargs(events=[ev_acc]))
+    assert d_ev["recorded_evaluation_instant"] == 12345
+    assert d_ev["evidence_recorded_at"] == 12345
+    assert d_ev["p6_modifies_test_input_set"] is False
+    d_mod = derive_t0_gate_inputs(**_sample_kwargs(test_file_bytes=b"modified test file"))
+    assert d_mod["p6_modifies_test_input_set"] is True
+
+
+def test_t0_full_lifecycle_inputs_meta_and_phase_summary() -> None:
+    """Honest F1/F3 unit tests for derive_t0_full_lifecycle_inputs, build_t0_full_gate_meta, build_t0_phase_summary."""
+    from sclass.lifecycle.t0_inputs import (
+        build_t0_full_gate_meta,
+        build_t0_phase_summary,
+        derive_t0_full_lifecycle_inputs,
+    )
+    from sclass.lifecycle.t0_plan import load_t0_plan
+
+    dig_a = digest_bytes(b"a")
+    dig_b = digest_bytes(b"b")
+    dig_c = digest_bytes(b"c")
+    plan = load_t0_plan()
+    derived = {
+        "raw_digests": {"ruff_l1_claim_json": dig_c, "mypy_adapter_result": dig_a},
+        "target_rel": plan["target_rel"],
+        "current_code_digest": dig_a,
+        "green_test_digest": dig_b,
+        "red_test_digest": dig_b,
+        "raw_result_digest": dig_a,
+        "evidence_digest": dig_b,
+        "post_delta_symbols": {"normalize_repo_relpath"},
+        "claimed_symbol": plan["target_symbol"],
+        "task_id": plan["task_id"],
+        "depth": plan["depth"],
+        "is_exec": True,
+        "finite_dom": True,
+        "is_prose": False,
+        "all_green_pass": True,
+        "test_delta_seq": 2,
+        "impl_delta_seq": 3,
+        "red_valid": True,
+        "red_failure_class": "AssertionError",
+        "designed_class": "AssertionError",
+        "harness_error": False,
+        "skipped_or_xfail": False,
+        "red_timeout": False,
+        "unstable_flaky": False,
+        "adapter_name": "pytest",
+        "adapter_digest": dig_a,
+        "adapter_category": "contract testers",
+        "bound_test_input_set": {"primary": dig_b},
+        "adapter_structured_result": {"failed_test": "test_target::test_norm", "failure_reason": "AssertionError"},
+        "designed_test_tuple": ("test_target::test_norm", "AssertionError"),
+        "agent_assertion_used": False,
+        "has_gate_auth": True,
+        "gate_auth_src": "state:dec",
+        "is_out_of_scope": False,
+        "delta_files": [plan["target_rel"]],
+        "declared_scope": {plan["target_rel"]},
+        "claimed_symbols": [plan["target_symbol"]],
+        "p6_modifies_test_input_set": False,
+        "post_impl_test_digest": dig_b,
+        "ev_identity_bound": True,
+        "current_target_bound": True,
+        "current_step_bound": True,
+        "ind_level": 0,
+        "req_floor": 0,
+        "floor_src": "f4",
+        "recorded_evaluation_instant": 999,
+        "rerun_results": ["PASS", "PASS"],
+        "has_exec_claim": True,
+        "has_struct_results": True,
+        "test_delta_id": "d1",
+        "impl_delta_id": "d2",
+        "evidence_id": "e1",
+        "obligation_id": "o1",
+        "release_id": "r1",
+    }
+    state = SimpleNamespace(
+        policy_digest=dig_b,
+        policy_version="v1",
+        requirements={"rq-t0": object()},
+        retry_budgets={"rb-1": SimpleNamespace(version=1, remaining=3)},
+        waivers={},
+        obligations={},
+        release_evaluations={},
+        authorization_decisions={},
+        active_policy=SimpleNamespace(question_budget=3, risk_mapping=SimpleNamespace(control_profiles={})),
+    )
+    ev = SimpleNamespace(sequence=7, event_type=SimpleNamespace(value="WORK_NODE_COMPLETED"), event_hash=dig_c)
+    full = derive_t0_full_lifecycle_inputs(
+        derived=derived,
+        state=state,
+        events=[ev],
+        workspace_id="ws-1",
+        target_snapshot_digest=dig_a,
+        import_graph=SimpleNamespace(forward={"a.py": ["b.py"], "b.py": []}),
+        ruff_res={"verdict": "PASS"},
+        mypy_res={"verdict": "MISSING", "reason": "missing_binary"},
+        egm_manifest_digest=dig_c,
+        egm_manifest_valid=True,
+        plan=plan,
+        pre_delta_symbols=set(),
+        target_impl_source="def normalize_repo_relpath(raw: str) -> str:\n    return raw\n",
+        question_log=[],
+        invariants=[{"name": "inv-1", "fragment": "QF_LIA", "supported": True, "claimed_pass": False}],
+        contradictions=[],
+        invalidation_phase="P6",
+        authority="QUALIFIED_EVALUATOR",
+    )
+    assert full["work_type"] == "FEATURE"
+    assert full["lane"] == "MICRO"
+    assert full["skills_resolved"] is True
+    assert full["p3_adr_sources"] == [{"id": "egm-manifest", "digest": dig_c, "lint_passed": True, "is_stale": False}]
+    assert full["p3_has_unknown_contradiction"] is False
+    assert full["f7_006_evidence"]["created_by_delta"] is True
+    assert full["p8_retry_budget_remaining"] == 3
+    assert full["p8_routed_phase"] == "P6"
+    assert full["p9_category7_adapter_available"] is False
+    assert full["p11_source_event_ref"] == "event:7:WORK_NODE_COMPLETED"
+    assert full["p11_digest_binding"] == dig_c
+
+    # Zero-fallback branches: missing digests/events/question_log/invariants/contradictions/invalidation_phase -> None / []
+    full_fb = derive_t0_full_lifecycle_inputs(
+        derived=dict(derived, post_delta_symbols=set(), all_green_pass=False, raw_digests={}),
+        state=SimpleNamespace(policy_digest="sha256:short", policy_version="v9", requirements={}, retry_budgets={}),
+        events=[],
+        workspace_id="ws-empty",
+        target_snapshot_digest="sha256:short",
+        import_graph=SimpleNamespace(forward={}),
+        ruff_res=None,
+        mypy_res=None,
+        egm_manifest_digest="sha256:short",
+        egm_manifest_valid=False,
+        plan=None,
+        authority=None,
+    )
+    assert full_fb["policy_digest"] is None
+    assert full_fb["target_snapshot_digest"] is None
+    assert full_fb["egm_manifest_digest"] is None
+    assert full_fb["skills_resolved"] is False
+    assert full_fb["p3_adr_sources"] == [{"id": "egm-manifest", "digest": None, "lint_passed": False, "is_stale": None}]
+    assert full_fb["question_budget_remaining"] is None
+    assert full_fb["open_high_impact_questions"] is None
+    assert full_fb["p3_invariants"] == []
+    assert full_fb["p3_has_unknown_contradiction"] is None
+    assert full_fb["p8_retry_budget_remaining"] is None
+    assert full_fb["p8_routed_phase"] is None
+    assert full_fb["p11_source_event_ref"] is None
+    assert full_fb["p11_digest_binding"] is None
+    assert full_fb["ruff_digest"] is None
+    assert full_fb["mypy_digest"] is None
+
+    r6 = PhaseResult("P6", GateState.MISSING, (), {"kernel_receipt_digest": dig_a, "kernel_denied": False, "p6_tests_frozen_invoked": True, "p6_modifies_test_input_set": False, "pd_ch4_010_output": None})
+    r7 = PhaseResult("P7", GateState.MISSING, (), {"adapter_qualified": False, "closure_source": "s"})
+    r10 = PhaseResult("P10", GateState.MISSING, (), {"kernel_verdict": "READY"})
+    meta = build_t0_full_gate_meta(derived, full, r6, r7, r10)
+    assert meta["PD-CH2-026"]["values"]["adr_sources"][0]["digest"] == dig_c
+    assert meta["PD-CH2-048"]["values"]["pd_ch4_010_state"] == "NOT_INVOKED"
+    assert meta["PD-CH2-044"]["values"]["recorded_evaluation_instant"] == 999
+    summary = build_t0_phase_summary((r6, r7, r10), full=full)
+    assert len(summary) == 3
+    assert summary[0]["ruff_l1_claim_verdict"] == "PASS"
+    assert summary[0]["mypy_adapter_verdict"] == "MISSING"

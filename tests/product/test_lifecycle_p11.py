@@ -64,6 +64,7 @@ def test_pd_ch2_054_mutate_workspace_isolated():
     """Mutant kill test: valid source_event_ref but proposing workspace mutation."""
     payload = {
         "source_event_ref": "EVT-CANONICAL-10",
+        "digest_binding": "sha256:" + "a" * 64,
         "baseline_digest": "D1",
         "observed_digest": "D2",
         "proposed_action": "mutate_workspace",
@@ -78,6 +79,7 @@ def test_pd_ch2_054_happy_fixture_ch2_t54():
     """CH2-T54 Happy: Valid signal with source_event_ref proposing P0 re-entry -> SATISFIED."""
     payload = {
         "source_event_ref": "EVT-CANONICAL-10",
+        "digest_binding": "sha256:" + "a" * 64,
         "baseline_digest": "D1",
         "observed_digest": "D2",
         "proposed_action": "propose_p0_reentry",
@@ -366,7 +368,8 @@ def test_unified_evaluate_p11_gate_dispatch():
     payload = {
         "must_id": "PD-CH2-054",
         "source_event_ref": "EVT-1",
-        "proposed_action": "p0",
+        "digest_binding": "sha256:" + "a" * 64,
+        "proposed_action": "propose_p0_reentry",
     }
     res = evaluate_p11_gate(payload, caller_authority=QUALIFIED_EVALUATOR_BOUNDARY)
     assert res.state == GateState.SATISFIED

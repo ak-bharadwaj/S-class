@@ -431,6 +431,7 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     "PD-F7-005": {**_F7_HAPPY, "claim_type_registry_checked": True},
     "PD-F7-006": {
         "claimed_symbols": ["sym_a", "sym_b"],
+        "created_by_delta": True,
         "post_delta_symbols": ["sym_a", "sym_b", "sym_c"],
         "post_delta_claim_checked": True,
     },
@@ -755,7 +756,6 @@ def test_all_195_musts_empty_and_engine_gating() -> None:
 
 def test_all_55_registry_adapters_and_former_survivors_happy_and_violating() -> None:
     """Every registry_adapters wrapper (+ PD-CH10-007, PD-CH6-003, PD-CH6-006) passes happy and fails violating."""
-    rows_by_id = {r["must_id"]: r for r in REGISTRY_TABLE_ROWS}
     adapter_ids = {
         r["must_id"]
         for r in REGISTRY_TABLE_ROWS

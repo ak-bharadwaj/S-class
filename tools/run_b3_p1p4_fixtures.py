@@ -69,6 +69,9 @@ def run_p1p4_fixtures(master_path: Path) -> List[P1P4FixtureExecution]:
                 target_snapshot_resolved=True,
                 index_coverage_ratio=1.0,
                 high_impact_unknowns_resolved=True,
+                target_snapshot_digest="sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                policy_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                evaluator_record_ref="rec-ch2-t58",
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),
             "Happy: fully resolved snapshot, 1.0 coverage, resolved unknowns -> SATISFIED",
@@ -88,8 +91,10 @@ def run_p1p4_fixtures(master_path: Path) -> List[P1P4FixtureExecution]:
             "CH2-T60", "PD-CH2-057",
             lambda: evaluate_pd_ch2_057_skill_depth_precedence(
                 skills_resolved=True,
-                pinned_skill_digests=["sha256:abc1234"],
+                pinned_skill_digests=["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
                 policy_floor_respected=True,
+                profile_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                policy_floor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),
             "Happy: skills resolved and digests pinned -> SATISFIED",
@@ -168,11 +173,8 @@ def print_summary_table(results: List[P1P4FixtureExecution]) -> None:
     header = f"{'Fixture ID':<10} | {'Owner MUST':<12} | {'Master Line':<11} | {'Expected Gate Output':<24} | {'Actual Gate Output':<24} | {'Status':<9}"
     print(header)
     print("-" * 89)
-    all_match = True
     for r in results:
         print(f"{r.fixture_id:<10} | {r.must_id:<12} | L{r.master_line:<10} | {r.expected:<24} | {r.actual:<24} | {r.status:<9}")
-        if r.status != "RAN-MATCH":
-            all_match = False
     print("=" * 89)
     match_count = sum(1 for r in results if r.status == "RAN-MATCH")
     print(f"Status: {match_count}/{len(results)} RAN-MATCH across Lane P1P4 fixtures.")

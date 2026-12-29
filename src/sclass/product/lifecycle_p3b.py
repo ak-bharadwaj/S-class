@@ -34,12 +34,16 @@ __all__ = [
 ]
 
 
+def _is_nonempty_str(val: Any) -> bool:
+    return type(val) is str and bool(val.strip())
+
+
 def evaluate_pd_ch2_020_decidable_invariants(
     invariants: Sequence[Mapping[str, Any]],
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-020: Invariants use F2's decidable fragment; unsupported/undecidable cases cannot PASS."""
+    """PD-CH2-020 (Master L1826, L9142, L9300): Invariants use F2's decidable fragment; undecidable routes J."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -51,10 +55,22 @@ def evaluate_pd_ch2_020_decidable_invariants(
         return err
 
     for inv in invariants:
+        if not isinstance(inv, Mapping):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-020",
+                detail="Each invariant entry must be a mapping",
+            )
         name = inv.get("name", "unknown")
-        frag = inv.get("fragment", "UNKNOWN")
+        frag = inv.get("fragment")
         is_supported = inv.get("supported", False)
         self_claimed_pass = inv.get("claimed_pass", False)
+        if not _is_nonempty_str(frag) or type(is_supported) is not bool or type(self_claimed_pass) is not bool:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-020",
+                detail=f"Invariant {name} must specify exact str fragment and exact bool supported/claimed_pass",
+            )
 
         if not is_supported or frag not in DECIDABLE_FRAGMENTS:
             if self_claimed_pass:
@@ -63,6 +79,11 @@ def evaluate_pd_ch2_020_decidable_invariants(
                     must_id="PD-CH2-020",
                     detail=f"Unsupported/undecidable invariant {name} attempted self-asserted PASS",
                 )
+            return GateOutput(
+                state=GateState.BLOCKED_ON_HUMAN,
+                must_id="PD-CH2-020",
+                detail=f"Unsupported/undecidable invariant {name} routes to human judgment (J) and cannot PASS",
+            )
 
     return GateOutput(
         state=GateState.SATISFIED,
@@ -75,7 +96,7 @@ def evaluate_pd_ch2_021_cross_entity_constraints(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-021: Cross-entity constraints include explicit relationships and cardinalities."""
+    """PD-CH2-021 (Master L1827): Cross-entity constraints include explicit relationships and cardinalities."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -87,14 +108,20 @@ def evaluate_pd_ch2_021_cross_entity_constraints(
         return err
 
     for c in constraints:
-        cid = c.get("id", "unknown")
-        rel = c.get("relationship")
-        card = c.get("cardinality")
-        if not rel or not card:
+        if not isinstance(c, Mapping):
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-021",
-                detail=f"Cross-entity constraint {cid} lacks explicit relationship or cardinality",
+                detail="Each cross-entity constraint must be a mapping",
+            )
+        cid = c.get("id", "unknown")
+        rel = c.get("relationship")
+        card = c.get("cardinality")
+        if not _is_nonempty_str(rel) or not _is_nonempty_str(card):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-021",
+                detail=f"Cross-entity constraint {cid} lacks explicit non-empty str relationship or cardinality",
             )
 
     return GateOutput(
@@ -109,7 +136,7 @@ def evaluate_pd_ch2_022_change_surface_boundary_closure(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-022: Architecture dependency edges cover ChangeSurfaceAnalysis boundary closure."""
+    """PD-CH2-022 (Master L1828): Architecture dependency edges cover ChangeSurfaceAnalysis boundary closure."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -124,11 +151,28 @@ def evaluate_pd_ch2_022_change_surface_boundary_closure(
         return err
 
     covered_nodes: Set[str] = set()
-    for src, dst in dependency_edges:
-        covered_nodes.add(src)
-        covered_nodes.add(dst)
+    for edge in dependency_edges:
+        if (
+            not isinstance(edge, (list, tuple))
+            or len(edge) != 2
+            or not _is_nonempty_str(edge[0])
+            or not _is_nonempty_str(edge[1])
+        ):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-022",
+                detail="Each dependency edge must be a 2-element (source, destination) pair of non-empty strings",
+            )
+        covered_nodes.add(edge[0])
+        covered_nodes.add(edge[1])
 
     for boundary in change_surface_boundaries:
+        if not _is_nonempty_str(boundary):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-022",
+                detail="Each change_surface_boundaries item must be a non-empty string",
+            )
         if boundary not in covered_nodes:
             return GateOutput(
                 state=GateState.MISSING,
@@ -147,7 +191,7 @@ def evaluate_pd_ch2_023_boundary_data_flow_contracts(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-023: Each boundary-crossing data flow binds source, destination, contract and transformation."""
+    """PD-CH2-023 (Master L1829): Each boundary-crossing data flow binds source, destination, contract and transformation."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -159,17 +203,28 @@ def evaluate_pd_ch2_023_boundary_data_flow_contracts(
         return err
 
     for flow in data_flows:
+        if not isinstance(flow, Mapping):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-023",
+                detail="Each data flow entry must be a mapping",
+            )
         fid = flow.get("id", "unknown")
         src = flow.get("source")
         dst = flow.get("destination")
         contract = flow.get("contract")
         transform = flow.get("transformation")
 
-        if not (src and dst and contract and transform):
+        if not (
+            _is_nonempty_str(src)
+            and _is_nonempty_str(dst)
+            and _is_nonempty_str(contract)
+            and _is_nonempty_str(transform)
+        ):
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-023",
-                detail=f"Data flow {fid} lacks complete binding of source, destination, contract, or transformation",
+                detail=f"Data flow {fid} lacks complete non-empty str binding of source, destination, contract, or transformation",
             )
 
     return GateOutput(
@@ -183,7 +238,7 @@ def evaluate_pd_ch2_024_interface_signatures_typed_contracts(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-024: Interface signatures agree with typed domain contracts and requirement predicates."""
+    """PD-CH2-024 (Master L1830): Interface signatures agree with typed domain contracts and requirement predicates."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -195,16 +250,31 @@ def evaluate_pd_ch2_024_interface_signatures_typed_contracts(
         return err
 
     for iface in interfaces:
-        name = iface.get("name", "unknown")
-        sig_type = iface.get("signature_type")
-        contract_type = iface.get("domain_contract_type")
-        predicate_type = iface.get("requirement_predicate_type", contract_type)
-
-        if not sig_type or sig_type != contract_type or sig_type != predicate_type:
+        if not isinstance(iface, Mapping):
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-024",
-                detail=f"Interface {name} signature type ({sig_type}) mismatches domain contract ({contract_type})",
+                detail="Each interface entry must be a mapping",
+            )
+        name = iface.get("name", "unknown")
+        sig_type = iface.get("signature_type")
+        contract_type = iface.get("domain_contract_type")
+        predicate_type = iface.get("requirement_predicate_type")
+
+        if (
+            not _is_nonempty_str(sig_type)
+            or not _is_nonempty_str(contract_type)
+            or not _is_nonempty_str(predicate_type)
+            or sig_type != contract_type
+            or sig_type != predicate_type
+        ):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-024",
+                detail=(
+                    f"Interface {name} signature_type ({sig_type!r}), domain_contract_type ({contract_type!r}), "
+                    f"and requirement_predicate_type ({predicate_type!r}) must be explicit matching non-empty strings"
+                ),
             )
 
     return GateOutput(

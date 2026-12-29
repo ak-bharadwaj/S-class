@@ -9,6 +9,7 @@ from __future__ import annotations
 import pathlib
 from typing import Any, Mapping, Optional, Sequence, Tuple
 
+from sclass.lifecycle.collectors.digests import is_canonical_digest
 from sclass.lifecycle.phases.base import PhaseResult, aggregate_phase_state, evaluate_must
 from sclass.product.gate import GateOutput, GateState
 from sclass.qualification.adapter_registry import is_adapter_qualified
@@ -63,8 +64,10 @@ def run_p7(
     required_floor: int,
     evidence_digest: str,
     current_code_digest: str,
-    is_stale: bool = False,
+    recorded_evaluation_instant: Optional[int] = None,
+    evidence_recorded_at: Optional[int] = None,
     rerun_results: Sequence[str],
+    rerun_cap: Optional[int] = None,
     has_execution_claim: bool,
     has_structured_results: bool,
     raw_result_digest: Optional[str],
@@ -111,15 +114,14 @@ def run_p7(
         ("PD-CH2-044", {
             "evidence_digest": evidence_digest,
             "current_code_digest": current_code_digest,
-            "is_stale": is_stale,
+            "recorded_evaluation_instant": recorded_evaluation_instant,
+            "evidence_recorded_at": evidence_recorded_at,
         }),
-        ("PD-CH2-045", {
-            "kernel_closure_result": derived_closure,
-            "agent_asserts_closure": derived_agent_asserts,
-        }),
-        ("PD-CH2-050", {
-            "rerun_results": rerun_results,
-        }),
+        ("PD-CH2-050", (
+            {"rerun_results": rerun_results, "rerun_cap": rerun_cap}
+            if rerun_cap is not None
+            else {"rerun_results": rerun_results}
+        )),
         ("PD-CH4-002", {
             "has_execution_claim": has_execution_claim,
             "has_structured_results": has_structured_results,
@@ -131,6 +133,55 @@ def run_p7(
         (mid, evaluate_must(mid, ({**ev, "adapter_ref": refs[mid]} if mid in refs else ev), authority=authority))
         for mid, ev in checks
     ]
+    # SD-17: enforce canonical non-zero raw_result_digest at P7 boundary when has_execution_claim is True
+    if has_execution_claim is True and not is_canonical_digest(raw_result_digest):
+        outputs = [
+            (
+                mid,
+                GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-CH4-002",
+                    detail="P7 boundary requires canonical non-zero sha256 raw_result_digest when has_execution_claim=True",
+                    failures=["MISSING[PD-CH4-002]"],
+                )
+                if mid == "PD-CH4-002"
+                else out,
+            )
+            for mid, out in outputs
+        ]
+    # SD-10: construct Master F5 GateOutput projection and P9/P10 aggregation feeds for PD-CH2-045
+    pre_state = aggregate_phase_state(outputs)
+    pre_failures = [
+        f"{out.state.value}[{mid}]" for mid, out in outputs if out.state is not GateState.SATISFIED
+    ]
+    f5_task_gate_output: Mapping[str, Any] = {
+        "state": pre_state.value,
+        "failures": pre_failures,
+        "explain": {
+            "blocked": [mid for mid, out in outputs if out.state is GateState.BLOCKED_ON_HUMAN],
+            "closure_source": closure_source,
+        },
+    }
+    ev_045: Mapping[str, Any] = {
+        "kernel_closure_result": derived_closure,
+        "agent_asserts_closure": derived_agent_asserts,
+        "task_gate_output": f5_task_gate_output,
+        "aggregation_destinations": ("P9", "P10"),
+    }
+    if "PD-CH2-045" in refs:
+        ev_045 = {**ev_045, "adapter_ref": refs["PD-CH2-045"]}
+    out_045 = evaluate_must("PD-CH2-045", ev_045, authority=authority)
+    # Insert in canonical order before PD-CH2-050
+    reordered: list[Tuple[str, GateOutput]] = []
+    inserted = False
+    for mid, out in outputs:
+        if not inserted and mid == "PD-CH2-050":
+            reordered.append(("PD-CH2-045", out_045))
+            inserted = True
+        reordered.append((mid, out))
+    if not inserted:
+        reordered.append(("PD-CH2-045", out_045))
+    outputs = reordered
     # P7-TEST-MATCH: green must bind the exact same TestInputSet digest as P5 red when provided
     test_match_ok = True
     if red_test_input_set_digest is not None or green_test_input_set_digest is not None:

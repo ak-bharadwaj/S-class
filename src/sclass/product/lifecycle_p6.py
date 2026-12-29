@@ -44,9 +44,9 @@ def evaluate_pd_ch2_037_execution_gate_authorization(
 
     if (
         type(has_execution_gate_auth) is not bool
-        or not isinstance(task_id, str) or not task_id
-        or not isinstance(scope, str) or not scope
-        or not isinstance(target, str) or not target
+        or type(task_id) is not str or not task_id.strip()
+        or type(scope) is not str or not scope.strip()
+        or type(target) is not str or not target.strip()
     ):
         return GateOutput(
             state=GateState.MISSING,
@@ -92,11 +92,16 @@ def evaluate_pd_ch2_038_scope_growth_stop(
     if err := require_sequence_field("PD-CH2-038", "delta_files", delta_files, allow_empty=False):
         return err
 
-    if not isinstance(declared_scope, (set, frozenset, list, tuple)) or not declared_scope:
+    if (
+        not isinstance(declared_scope, (set, frozenset, list, tuple))
+        or not declared_scope
+        or any(type(p) is not str or not p.strip() for p in declared_scope)
+        or any(type(p) is not str or not p.strip() for p in delta_files)
+    ):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-038",
-            detail="declared_scope must be a non-empty collection of path strings",
+            detail="declared_scope and delta_files must be non-empty collections of non-empty path strings",
         )
 
     if is_out_of_scope:
@@ -136,6 +141,17 @@ def evaluate_pd_ch2_039_implementation_claims(
 
     if err := require_sequence_field("PD-F7-006", "claimed_symbols", claimed_symbols, allow_empty=False):
         return err
+
+    if (
+        not isinstance(post_delta_symbols, (set, frozenset, list, tuple))
+        or any(type(s) is not str or not s.strip() for s in claimed_symbols)
+        or any(type(s) is not str or not s.strip() for s in post_delta_symbols)
+    ):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F7-006",
+            detail="claimed_symbols and post_delta_symbols must be collections of non-empty strings",
+        )
 
     for sym in claimed_symbols:
         if sym not in post_delta_symbols:

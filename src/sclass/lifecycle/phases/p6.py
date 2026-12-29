@@ -2,6 +2,7 @@
 
 Derives kernel receipt and denial strictly from a real ExecutionOutcome
 (cp.execute_authorized_work) or a canonical VerifiedWorkspaceDelta in state.verified_deltas.
+Invokes PD-CH4-010 through registry.evaluate for PD-CH2-048 when TestInputSet paths are supplied.
 """
 from __future__ import annotations
 
@@ -52,8 +53,13 @@ def run_p6(
     declared_scope: Set[str],
     claimed_symbols: Sequence[str],
     post_delta_symbols: Set[str],
-    p6_tests_frozen_invoked: bool,
-    p6_modifies_test_input_set: bool = False,
+    p6_tests_frozen_invoked: Optional[bool] = None,
+    p6_modifies_test_input_set: Optional[bool] = None,
+    test_input_paths: Optional[Sequence[str]] = None,
+    frozen_test_input_set_digest: Optional[str] = None,
+    post_impl_test_input_set_digest: Optional[str] = None,
+    environment_digest_match: Optional[bool] = None,
+    test_is_green: Optional[bool] = None,
     execution_outcome: Optional[Any] = None,
     state: Optional[Any] = None,
     delta_id: Optional[str] = None,
@@ -66,6 +72,27 @@ def run_p6(
         state=state,
         delta_id=delta_id,
     )
+    pd_ch4_010_out: Optional[GateOutput] = None
+    if test_input_paths is not None:
+        manifest_unchanged = (
+            type(frozen_test_input_set_digest) is str
+            and frozen_test_input_set_digest != ""
+            and frozen_test_input_set_digest == post_impl_test_input_set_digest
+        )
+        ev_010: Mapping[str, Any] = {
+            "implementation_write_paths": list(delta_files),
+            "test_input_paths": list(test_input_paths),
+            "manifest_unchanged": manifest_unchanged,
+            "environment_digest_match": environment_digest_match,
+            "test_is_green": test_is_green,
+        }
+        pd_ch4_010_out = evaluate_must("PD-CH4-010", ev_010, authority=authority)
+        eff_frozen_invoked = True
+        eff_modifies_tests = bool(set(delta_files) & set(test_input_paths)) or (not manifest_unchanged)
+    else:
+        eff_frozen_invoked = bool(p6_tests_frozen_invoked)
+        eff_modifies_tests = bool(p6_modifies_test_input_set)
+
     checks: list[Tuple[str, Mapping[str, Any]]] = [
         ("PD-CH2-037", {
             "has_execution_gate_auth": has_execution_gate_auth,
@@ -88,8 +115,8 @@ def run_p6(
             "kernel_denied": denied,
         }),
         ("PD-CH2-048", {
-            "p6_tests_frozen_invoked": p6_tests_frozen_invoked,
-            "p6_modifies_test_input_set": p6_modifies_test_input_set,
+            "p6_tests_frozen_invoked": eff_frozen_invoked,
+            "p6_modifies_test_input_set": eff_modifies_tests,
         }),
     ]
     refs = adapter_refs or {}
@@ -97,15 +124,20 @@ def run_p6(
         (mid, evaluate_must(mid, ({**ev, "adapter_ref": refs[mid]} if mid in refs else ev), authority=authority))
         for mid, ev in checks
     ]
+    artifacts: dict[str, Any] = {
+        "task_id": task_id,
+        "delta_files": tuple(delta_files),
+        "kernel_receipt_digest": receipt_digest,
+        "kernel_denied": denied,
+        "receipt_source": receipt_source,
+        "p6_tests_frozen_invoked": eff_frozen_invoked,
+        "p6_modifies_test_input_set": eff_modifies_tests,
+    }
+    if pd_ch4_010_out is not None:
+        artifacts["pd_ch4_010_output"] = pd_ch4_010_out
     return PhaseResult(
         phase="P6",
         state=aggregate_phase_state(outputs),
         gate_outputs=tuple(outputs),
-        artifacts={
-            "task_id": task_id,
-            "delta_files": tuple(delta_files),
-            "kernel_receipt_digest": receipt_digest,
-            "kernel_denied": denied,
-            "receipt_source": receipt_source,
-        },
+        artifacts=artifacts,
     )

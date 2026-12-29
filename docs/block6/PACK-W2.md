@@ -29,3 +29,7 @@
 ## Sub-check Summary (PK8)
 - §2.9 P3: 10 sub-checks (`P3-DOMAIN-COVERAGE` .. `P3-SUBSTANCE`).
 - §2.10 P4: 6 sub-checks (`P4-ENTRY-APPLICABILITY` .. `P4-VERIFIER-QUAL`).
+
+## Roadmap Notes (`SD-02` Ruling — Option A)
+- Per the WI-014 engine memo, `networkx` and `pydeps` are **non-evidence tools** in Block 6; the kernel-owned stdlib `ast` `ImportGraph` (`src/sclass/lifecycle/import_graph.py`) is the canonical fallback.
+- `deptry` and `SQLGlot` move to **PASS 2** (`src/sclass/integrations/sqlglot_analyzer.py` remains unused in PASS 1).

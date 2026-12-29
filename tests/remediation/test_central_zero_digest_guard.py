@@ -77,8 +77,6 @@ CL_ZERO_CASES: Tuple[Tuple[str, Tuple[Any, ...], str], ...] = (
 
 # Exact 6 "" / None cases from CL reference scan on b3becc64 (all inert)
 CL_EMPTY_NONE_INERT_CASES: Tuple[Tuple[str, Tuple[Any, ...], Any], ...] = (
-    ("PD-CH2-054", ("digest_binding",), ""),
-    ("PD-CH2-054", ("digest_binding",), None),
     ("PD-CH2-060", ("flow_definition_digest",), ""),
     ("PD-CH2-060", ("flow_definition_digest",), None),
     ("PD-CH2-063", ("open_blockers_digest",), ""),

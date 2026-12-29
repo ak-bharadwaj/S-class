@@ -91,7 +91,7 @@ def run_p7_fixtures(master_path: Path) -> List[P7FixtureExecution]:
             lambda: evaluate_pd_ch2_044_freshness_predicate(
                 evidence_digest="sha256:old_stale_evidence",
                 current_code_digest="sha256:current_code",
-                is_stale=True,
+                recorded_evaluation_instant=1_000,
                 authority=QUALIFIED_EVALUATOR_BOUNDARY,
             ),
             "Gaming: stale digest -> MISSING[PD-CH2-044]",
@@ -160,11 +160,8 @@ def print_summary_table(results: List[P7FixtureExecution]) -> None:
     header = f"{'Fixture ID':<10} | {'Owner MUST':<12} | {'Master Line':<11} | {'Expected Gate Output':<24} | {'Actual Gate Output':<24} | {'Status':<9}"
     print(header)
     print("-" * 89)
-    all_match = True
     for r in results:
         print(f"{r.fixture_id:<10} | {r.must_id:<12} | L{r.master_line:<10} | {r.expected:<24} | {r.actual:<24} | {r.status:<9}")
-        if r.status != "RAN-MATCH":
-            all_match = False
     print("=" * 89)
     match_count = sum(1 for r in results if r.status == "RAN-MATCH")
     print(f"Status: {match_count}/{len(results)} RAN-MATCH across Lane P7 fixtures.")

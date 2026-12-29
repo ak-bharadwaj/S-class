@@ -48,7 +48,7 @@ def evaluate_pd_ch2_026_adr_design_digest_binding(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-026: Existing ADR/design sources are digest-bound and pass structure/reference lint."""
+    """PD-CH2-026 (Master L1832): Existing ADR/design sources are digest-bound and pass structure/reference lint."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -60,16 +60,29 @@ def evaluate_pd_ch2_026_adr_design_digest_binding(
         return err
 
     for adr in adr_sources:
-        aid = adr.get("id", "unknown")
-        dig = adr.get("digest")
-        lint_passed = adr.get("lint_passed", False)
-        is_stale = adr.get("is_stale", False)
-
-        if not dig or not lint_passed or is_stale:
+        if not isinstance(adr, Mapping):
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-026",
-                detail=f"ADR source {aid} is stale, un-digest-bound, or failed structure lint",
+                detail="Each ADR source entry must be a mapping",
+            )
+        aid = adr.get("id", "unknown")
+        dig = adr.get("digest")
+        lint_passed = adr.get("lint_passed")
+        is_stale = adr.get("is_stale")
+
+        if (
+            type(dig) is not str
+            or not dig.strip()
+            or type(lint_passed) is not bool
+            or type(is_stale) is not bool
+            or not lint_passed
+            or is_stale
+        ):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-026",
+                detail=f"ADR source {aid} is stale, un-digest-bound, failed structure lint, or omitted required fields",
             )
 
     return GateOutput(
@@ -83,7 +96,7 @@ def evaluate_pd_ch2_028_unique_must_ids(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-028: MUST IDs are unique, reserved and never reassigned."""
+    """PD-CH2-028 (Master L1833): MUST IDs are unique, reserved and never reassigned."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -91,15 +104,21 @@ def evaluate_pd_ch2_028_unique_must_ids(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    if not isinstance(must_ids, (list, tuple, set)) or not must_ids:
+    if not isinstance(must_ids, (list, tuple)) or not must_ids:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-028",
-            detail="must_ids must be a non-empty sequence",
+            detail="must_ids must be a non-empty list or tuple",
         )
 
     seen: Set[str] = set()
     for mid in must_ids:
+        if type(mid) is not str or not mid.strip():
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-028",
+                detail=f"MUST ID must be a non-empty string, got {mid!r}",
+            )
         if mid in seen:
             return GateOutput(
                 state=GateState.MISSING,
@@ -172,10 +191,11 @@ def evaluate_pd_ch2_052_p9_task_aggregation_findings_closure(
     required_p7_tasks: Sequence[str],
     aggregated_p7_tasks: Sequence[str],
     open_mandatory_findings: Optional[Sequence[str]] = None,
+    unauthorized_waiver: Optional[bool] = None,
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-052: P9 MUST aggregate all required P7 task results and close each mandatory finding."""
+    """PD-CH2-052 (Master L2281): P9 aggregates required P7 task results and closes mandatory findings."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -196,6 +216,39 @@ def evaluate_pd_ch2_052_p9_task_aggregation_findings_closure(
         or require_sequence_field("PD-CH2-052", "open_mandatory_findings", open_mandatory_findings, allow_empty=True)
     ):
         return err
+
+    if unauthorized_waiver is not None:
+        if type(unauthorized_waiver) is not bool:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-052",
+                detail="unauthorized_waiver must be an exact bool when provided",
+            )
+        if unauthorized_waiver is True:
+            return GateOutput(
+                state=GateState.BLOCKED_ON_HUMAN,
+                must_id="PD-CH2-052",
+                detail="P9 mandatory finding cannot be closed by unauthorized waiver",
+            )
+
+    if any(type(t) is not str or not t.strip() for t in required_p7_tasks):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-052",
+            detail="required_p7_tasks items must be non-empty strings",
+        )
+    if any(type(t) is not str or not t.strip() for t in aggregated_p7_tasks):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-052",
+            detail="aggregated_p7_tasks items must be non-empty strings",
+        )
+    if any(type(f) is not str or not f.strip() for f in open_mandatory_findings):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-052",
+            detail="open_mandatory_findings items must be non-empty strings",
+        )
 
     agg_set = set(aggregated_p7_tasks)
     for t in required_p7_tasks:

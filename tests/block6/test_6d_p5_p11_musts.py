@@ -124,7 +124,7 @@ def _p7_kwargs(**overrides):
         required_floor=1,
         evidence_digest=DIG,
         current_code_digest=DIG,
-        is_stale=False,
+        recorded_evaluation_instant=1_000,
         state=_fake_p7_state("SATISFIED"),
         evidence_id="ev-1",
         obligation_id="obl-1",
@@ -362,6 +362,8 @@ def test_6d_survivor_kills(tmp_path: pathlib.Path) -> None:
             "kernel_receipt_digest": DIG,
             "kernel_denied": False,
             "receipt_source": "state.verified_deltas[delta-1]",
+            "p6_tests_frozen_invoked": True,
+            "p6_modifies_test_input_set": False,
         }
         r6_exec = run_p6(**_p6_kwargs(execution_outcome=SimpleNamespace(gate_result=SimpleNamespace(value="EXECUTED"), observation_id="obs-x", work_result=SimpleNamespace(output_digest=DIG_B))))
         assert r6_exec.all_satisfied()
@@ -444,7 +446,7 @@ def test_6d_survivor_kills(tmp_path: pathlib.Path) -> None:
         # P10 exact artifacts, explain, combined, DEBT-15 provenance
         r10_ok = run_p10(state=_fake_p10_state("READY"), release_id="rel-1", authority=auth)
         assert r10_ok.phase == "P10" and r10_ok.all_satisfied()
-        assert r10_ok.artifacts == {"release_id": "rel-1", "kernel_verdict": "READY", "explain": {}, "provenance_empty": True}
+        assert r10_ok.artifacts == {"release_id": "rel-1", "kernel_verdict": "READY", "bindings": {}, "explain": {}, "provenance_empty": True}
         r10_den = run_p10(state=_fake_p10_state("BLOCKED"), release_id="rel-1", product_checks_pass=True, detail="denied-reason", authority=auth)
         assert r10_den.state is GateState.MISSING
         assert r10_den.artifacts["explain"]["combined"] == "DENIED"
@@ -459,11 +461,11 @@ def test_6d_survivor_kills(tmp_path: pathlib.Path) -> None:
         # P11 exact artifacts + invalid digest_binding + empty changed_modules
         r11_ok = run_p11(digest_binding=DIG, source_event_ref="evt-1", terminal_state="PROPOSED_P0", authority=auth)
         assert r11_ok.phase == "P11"
-        assert r11_ok.artifacts == {"reentry_phase": "P0", "impacted_modules": (), "digest_binding_valid": True}
+        assert r11_ok.artifacts == {"reentry_phase": "P0", "impacted_modules": (), "digest_binding_valid": True, "proposed_action": "propose_p0_reentry"}
         r11_bad = run_p11(digest_binding="not-a-digest", source_event_ref="evt-1", terminal_state="PROPOSED_P0", authority=auth)
         assert r11_bad.state is GateState.MISSING
         assert r11_bad.by_must()["PD-CH2-054"].failures == ["MISSING[PD-CH2-054]"]
-        assert r11_bad.by_must()["PD-CH2-054"].detail == "P11 signal digest_binding must be canonical non-zero sha256"
+        assert r11_bad.by_must()["PD-CH2-054"].detail == "P11 signal digest_binding must be a canonical non-zero sha256 digest"
         assert r11_bad.artifacts["digest_binding_valid"] is False
 
     # is_valid_junit_red edge cases
@@ -603,10 +605,10 @@ def test_6d_final_mutant_kills(tmp_path: pathlib.Path) -> None:
 
     # P5 empty expected_test_id actually present in failed_test_ids
     assert is_valid_junit_red({"errors": 0, "timeout": False, "skipped": 0, "failed_test_ids": [""]}, expected_test_id="") is False
-    # P7 default is_stale=False
+    # P7 omitting recorded_evaluation_instant fails closed (MISSING[PD-CH2-044])
     with test_only_qualified_registry():
-        kw = {k: v for k, v in _p7_kwargs().items() if k != "is_stale"}
-        assert run_p7(**kw).all_satisfied()
+        kw = {k: v for k, v in _p7_kwargs().items() if k != "recorded_evaluation_instant"}
+        assert run_p7(**kw).by_must()["PD-CH2-044"].state is GateState.MISSING
         # P10 BLOCKED fills explain.combined=DENIED and action_result=BLOCKED
         r10_blk = run_p10(state=_fake_p10_state("BLOCKED"), release_id="rel-1", product_checks_pass=True, authority=auth)
         assert r10_blk.state is GateState.MISSING

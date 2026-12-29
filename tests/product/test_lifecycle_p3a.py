@@ -150,7 +150,7 @@ def test_pd_ch2_016_no_authority():
 # -------------------------------------------------------------------------
 
 def test_pd_ch2_017_happy():
-    model = {"entities": [{"name": "User", "fields": ["id: UUID", "email: str"], "constraints": ["email != empty"]}]}
+    model = {"entities": [{"name": "User", "attributes": ["id: UUID", "email: str"], "invariants": ["email != empty"], "contracts": ["c1"]}]}
     res = evaluate_pd_ch2_017_domain_model_substance(model, authority=AUTH)
     assert res.state == GateState.SATISFIED
     assert str(res) == "SATISFIED"
@@ -179,8 +179,10 @@ def test_pd_ch2_017_no_authority():
 def test_pd_ch2_018_happy():
     record = {
         "components": ["API", "Worker"],
-        "boundaries": ["TrustBoundary_VPC"],
-        "contracts": ["ProtobufV1"],
+        "interfaces": ["HTTP"],
+        "dependency_edges": [["API", "Worker"]],
+        "data_flows": [{"source": "API", "destination": "Worker"}],
+        "source_refs": ["REQ-1"],
     }
     res = evaluate_pd_ch2_018_architecture_record_substance(record, authority=AUTH)
     assert res.state == GateState.SATISFIED
@@ -219,8 +221,8 @@ def test_p3a_composite_gate_happy():
         "architecture_elements": [{"name": "Svc", "provenance": {"requirement_id": "R1"}}],
         "material_dependencies": [{"source": "A", "destination": "B"}],
         "represented_edges": [("A", "B")],
-        "domain_model": {"entities": [{"name": "E", "fields": ["f1: str"]}]},
-        "architecture_record": {"components": ["C1"], "contracts": ["K1"]},
+        "domain_model": {"entities": [{"name": "E", "attributes": ["f1: str"], "invariants": ["f1 != ''"], "contracts": ["c1"]}]},
+        "architecture_record": {"components": ["C1", "C2"], "interfaces": ["I1"], "dependency_edges": [["C1", "C2"]], "data_flows": [{"source": "C1", "destination": "C2"}], "source_refs": ["REQ-1"]},
     }
     res = evaluate_p3a_gate(manifest, authority=AUTH)
     assert res.state == GateState.SATISFIED

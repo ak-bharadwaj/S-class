@@ -225,7 +225,7 @@ def test_scenario_05_p7_independence_and_freshness_happy():
     r_fresh = evaluate_pd_ch2_044_freshness_predicate(
         evidence_digest="h1",
         current_code_digest="h1",
-        is_stale=False,
+        recorded_evaluation_instant=1_000,
         authority=BOUNDARY_P7,
     )
     assert r_fresh.state == GateState.SATISFIED
@@ -243,7 +243,7 @@ def test_scenario_05_p7_independence_and_freshness_no_authority():
     r_fresh = evaluate_pd_ch2_044_freshness_predicate(
         evidence_digest="h1",
         current_code_digest="h1",
-        is_stale=False,
+        recorded_evaluation_instant=1_000,
         authority="AGENT",
     )
     assert r_fresh.state != GateState.SATISFIED
@@ -257,6 +257,8 @@ def test_scenario_06_p7_closure_ownership_happy_and_negative():
     r_pass = evaluate_pd_ch2_045_closure_ownership(
         kernel_closure_result="CLOSED",
         agent_asserts_closure=False,
+        task_gate_output={"state": "SATISFIED", "failures": [], "explain": {"blocked": []}},
+        aggregation_destinations=["P9", "P10"],
         authority=BOUNDARY_P7,
     )
     assert r_pass.state == GateState.SATISFIED

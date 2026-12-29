@@ -100,7 +100,12 @@ NEW_12_MUTANTS: List[HandMutant] = [
         "src/sclass/product/lifecycle_p3b.py",
         ("tests/product/test_lifecycle_p3b.py", "tests/block2/test_hand_mutant_guards.py"),
         "Bypass data flow contract field check in evaluate_pd_ch2_023",
-        "if not (src and dst and contract and transform):",
+        """if not (
+            _is_nonempty_str(src)
+            and _is_nonempty_str(dst)
+            and _is_nonempty_str(contract)
+            and _is_nonempty_str(transform)
+        ):""",
         "if False:",
         is_block2_file=False,
     ),

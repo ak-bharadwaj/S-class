@@ -28,12 +28,31 @@ __all__ = [
 ]
 
 
+def _is_nonempty_str(val: Any) -> bool:
+    return type(val) is str and bool(val.strip())
+
+
+def _is_nonempty_seq(val: Any) -> bool:
+    return isinstance(val, Sequence) and not isinstance(val, (str, bytes)) and len(val) > 0
+
+
+def _is_valid_substance_seq(val: Any) -> bool:
+    if not _is_nonempty_seq(val):
+        return False
+    return all(
+        _is_nonempty_str(item)
+        or (isinstance(item, Mapping) and len(item) > 0)
+        or (isinstance(item, (list, tuple)) and len(item) == 2 and _is_nonempty_str(item[0]) and _is_nonempty_str(item[1]))
+        for item in val
+    )
+
+
 def evaluate_pd_ch2_013_requirement_coverage(
     requirements: Sequence[Mapping[str, Any]],
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-013: Every applicable requirement has semantic coverage or explicit applicability."""
+    """PD-CH2-013 (Master L1820): Every applicable requirement has semantic coverage or explicit applicability."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -45,9 +64,21 @@ def evaluate_pd_ch2_013_requirement_coverage(
         return err
 
     for req in requirements:
+        if not isinstance(req, Mapping):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-013",
+                detail="Each requirement entry must be a mapping",
+            )
         req_id = req.get("id", "unknown")
         has_cov = req.get("semantic_coverage", False)
         has_app = req.get("explicit_applicability", False)
+        if type(has_cov) is not bool or type(has_app) is not bool:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-013",
+                detail=f"Requirement {req_id} semantic_coverage and explicit_applicability must be exact bool",
+            )
         if not (has_cov or has_app):
             return GateOutput(
                 state=GateState.MISSING,
@@ -66,7 +97,7 @@ def evaluate_pd_ch2_014_domain_invariants(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-014: Required domain/data invariants are represented."""
+    """PD-CH2-014 (Master L1821): Required domain/data invariants are represented."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -78,13 +109,19 @@ def evaluate_pd_ch2_014_domain_invariants(
         return err
 
     for entity in domain_entities:
-        name = entity.get("name", "unknown")
-        invs = entity.get("invariants", [])
-        if not invs:
+        if not isinstance(entity, Mapping):
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-014",
-                detail=f"Domain entity {name} has no invariants represented",
+                detail="Each domain entity entry must be a mapping",
+            )
+        name = entity.get("name", "unknown")
+        invs = entity.get("invariants", [])
+        if not _is_valid_substance_seq(invs):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-014",
+                detail=f"Domain entity {name} has no valid invariants sequence represented",
             )
 
     return GateOutput(
@@ -98,7 +135,7 @@ def evaluate_pd_ch2_015_architecture_provenance(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-015: Every required architecture element has attributable provenance."""
+    """PD-CH2-015 (Master L1822): Every required architecture element has attributable provenance."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -110,18 +147,23 @@ def evaluate_pd_ch2_015_architecture_provenance(
         return err
 
     for elem in architecture_elements:
-        name = elem.get("name", "unknown")
-        prov = elem.get("provenance")
-        if not prov:
+        if not isinstance(elem, Mapping):
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-015",
-                detail=f"Architecture element {name} provenance absent",
+                detail="Each architecture element must be a mapping",
             )
-        # Provenance must reference a requirement, Decision, or source-digest
-        has_req = bool(prov.get("requirement_id"))
-        has_dec = bool(prov.get("decision_id"))
-        has_dig = bool(prov.get("source_digest"))
+        name = elem.get("name", "unknown")
+        prov = elem.get("provenance")
+        if not isinstance(prov, Mapping) or not prov:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-015",
+                detail=f"Architecture element {name} provenance absent or not a mapping",
+            )
+        has_req = _is_nonempty_str(prov.get("requirement_id"))
+        has_dec = _is_nonempty_str(prov.get("decision_id"))
+        has_dig = _is_nonempty_str(prov.get("source_digest"))
         if not (has_req or has_dec or has_dig):
             return GateOutput(
                 state=GateState.MISSING,
@@ -141,7 +183,7 @@ def evaluate_pd_ch2_016_dependency_relationships(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-016: Materially affected dependency relationships are represented."""
+    """PD-CH2-016 (Master L1823): Materially affected dependency relationships are represented."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -155,11 +197,31 @@ def evaluate_pd_ch2_016_dependency_relationships(
     ):
         return err
 
-    represented_set = {(src, dst) for src, dst in represented_edges}
+    represented_set: Set[Tuple[str, str]] = set()
+    for edge in represented_edges:
+        if (
+            not isinstance(edge, (list, tuple))
+            or len(edge) != 2
+            or not _is_nonempty_str(edge[0])
+            or not _is_nonempty_str(edge[1])
+        ):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-016",
+                detail="Each represented edge must be a 2-element (source, destination) pair of non-empty strings",
+            )
+        represented_set.add((edge[0], edge[1]))
+
     for dep in material_dependencies:
+        if not isinstance(dep, Mapping):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-016",
+                detail="Each material dependency entry must be a mapping",
+            )
         src = dep.get("source")
         dst = dep.get("destination")
-        if not src or not dst or (src, dst) not in represented_set:
+        if not _is_nonempty_str(src) or not _is_nonempty_str(dst) or (src, dst) not in represented_set:
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-016",
@@ -177,7 +239,7 @@ def evaluate_pd_ch2_017_domain_model_substance(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-017: DomainModel satisfies the measurable substance predicate."""
+    """PD-CH2-017 (Master L1795, L1824, L10080): DomainModel satisfies the measurable substance predicate."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -185,9 +247,15 @@ def evaluate_pd_ch2_017_domain_model_substance(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    # Substance requires structured fields, types, and constraints, not names only
-    entities = domain_model.get("entities", [])
-    if not entities:
+    if not isinstance(domain_model, Mapping):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-017",
+            detail="DomainModel must be a mapping",
+        )
+
+    entities = domain_model.get("entities")
+    if not _is_nonempty_seq(entities):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-017",
@@ -195,20 +263,36 @@ def evaluate_pd_ch2_017_domain_model_substance(
         )
 
     for ent in entities:
-        name = ent.get("name", "unknown")
-        fields_decl = ent.get("fields", [])
-        constraints_decl = ent.get("constraints", [])
-        # If names only (no fields or constraints), fails measurable substance
-        if not fields_decl and not constraints_decl:
+        if not isinstance(ent, Mapping):
             return GateOutput(
                 state=GateState.MISSING,
                 must_id="PD-CH2-017",
-                detail=f"Domain entity {name} contains names only without fields or constraints",
+                detail="Each DomainModel entity must be a mapping",
+            )
+        name = ent.get("name", "unknown")
+        # Master CH2-FT17 L10080: {name, attributes, invariants, contracts}
+        substance_fields = ("attributes", "invariants", "contracts")
+        has_bad_type = any(
+            k in ent and ent[k] is not None and (not isinstance(ent[k], Sequence) or isinstance(ent[k], (str, bytes)))
+            for k in substance_fields
+        )
+        if has_bad_type:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-017",
+                detail=f"Domain entity {name} substance fields (attributes/invariants/contracts) must be sequences",
+            )
+        has_substance = any(_is_valid_substance_seq(ent.get(k)) for k in substance_fields)
+        if not has_substance:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-017",
+                detail=f"Domain entity {name} contains names only without attributes, invariants, or contracts",
             )
 
     return GateOutput(
         state=GateState.SATISFIED,
-        detail="DomainModel satisfies measurable substance predicate with typed fields and constraints",
+        detail="DomainModel satisfies measurable substance predicate with attributes, invariants, or contracts",
     )
 
 
@@ -217,7 +301,7 @@ def evaluate_pd_ch2_018_architecture_record_substance(
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
-    """PD-CH2-018: ArchitectureRecord satisfies the measurable substance predicate."""
+    """PD-CH2-018 (Master L1795, L1825, AppA L4972-5054, AppF L10090): ArchitectureRecord substance."""
     if authority != QUALIFIED_EVALUATOR_BOUNDARY:
         return GateOutput(
             state=GateState.MISSING,
@@ -225,29 +309,44 @@ def evaluate_pd_ch2_018_architecture_record_substance(
             detail="Caller lacks qualified evaluator authority",
         )
 
-    # Substance requires interactions, boundaries, or contracts, not components only
-    components = architecture_record.get("components", [])
-    if not components:
+    if not isinstance(architecture_record, Mapping):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-018",
-            detail="ArchitectureRecord has no components declared",
+            detail="ArchitectureRecord must be a mapping",
         )
 
-    interactions = architecture_record.get("interactions", [])
-    boundaries = architecture_record.get("boundaries", [])
-    contracts = architecture_record.get("contracts", [])
+    components = architecture_record.get("components")
+    interfaces = architecture_record.get("interfaces")
+    dep_edges = architecture_record.get("dependency_edges")
+    if dep_edges is None:
+        dep_edges = architecture_record.get("dependencies")
+    data_flows = architecture_record.get("data_flows")
+    if data_flows is None:
+        data_flows = architecture_record.get("data_flow")
+    source_refs = architecture_record.get("source_refs")
 
-    if not interactions and not boundaries and not contracts:
+    missing_or_invalid = []
+    for label, val in (
+        ("components", components),
+        ("interfaces", interfaces),
+        ("dependency_edges", dep_edges),
+        ("data_flows", data_flows),
+        ("source_refs", source_refs),
+    ):
+        if not _is_valid_substance_seq(val):
+            missing_or_invalid.append(label)
+
+    if missing_or_invalid:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-018",
-            detail="ArchitectureRecord contains components only without interactions, boundaries, or contracts",
+            detail=f"ArchitectureRecord missing required Master fields: {', '.join(missing_or_invalid)}",
         )
 
     return GateOutput(
         state=GateState.SATISFIED,
-        detail="ArchitectureRecord satisfies measurable substance predicate",
+        detail="ArchitectureRecord satisfies Master measurable substance predicate",
     )
 
 

@@ -8,29 +8,32 @@ file,line,kind,symbol,disposition,reason
 20-RUNTIME/sclass_runtime_v6_0_1.py,3302,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in SubprocessWorker.heartbeat for non-leader PID (E-RUN-2)
 20-RUNTIME/sclass_runtime_v6_0_1.py,3303,except_terminal_or_ok,EXITED,FIXED-E-RUN-2,ProcessLookupError in SubprocessWorker.heartbeat gated by _is_pid_confirmed_absent before returning EXITED
 20-RUNTIME/sclass_runtime_v6_0_1.py,3307,except_terminal_or_ok,EXITED,FIXED-E-RUN-2,ESRCH in SubprocessWorker.heartbeat gated by _is_pid_confirmed_absent before returning EXITED
-src/sclass/cli/__init__.py,176,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
+src/sclass/cli/__init__.py,178,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
 src/sclass/cli/__init__.py,177,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
 src/sclass/client.py,481,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict enum return value variable (not a lease/resource release)
 src/sclass/guidance/developer_actions.py,183,except_terminal_or_ok,SATISFIED,SAFE-FAIL-CLOSED,Checks g.state != GateState.SATISFIED and returns authorized=False FROZEN_REDUCER_REJECTED
-src/sclass/lifecycle/phases/p10.py,16,release_or_kill,release_id,BENIGN-NAME,Input ID validation parameter for canonical state.release_evaluations lookup in _derive_release_verdict (not a lease/resource release)
-src/sclass/lifecycle/phases/p10.py,18,release_or_kill,release_evaluations,SAFE-READ-ONLY,Read-only lookup of canonical state.release_evaluations mapping in _derive_release_verdict (D-1)
-src/sclass/lifecycle/phases/p10.py,19,release_or_kill,release_id,BENIGN-NAME,Dictionary key for read-only lookup into canonical state.release_evaluations (not a lease/resource release)
-src/sclass/lifecycle/phases/p10.py,45,release_or_kill,release_id,BENIGN-NAME,Parameter passed to _derive_release_verdict for canonical state.release_evaluations lookup (not a lease/resource release)
-src/sclass/lifecycle/phases/p10.py,68,release_or_kill,release_id,BENIGN-NAME,Echoed identifier in PhaseResult.artifacts dict (not a lease/resource release)
-src/sclass/lifecycle/t0_inputs.py,336,release_or_kill,release_id,SAFE-READ-ONLY,Pure dict entry forwarding caller release_id string in derive_t0_gate_inputs (no state mutation or release)
+src/sclass/lifecycle/phases/p10.py,30,release_or_kill,release_id,BENIGN-NAME,Read-only release identifier parameter/key for canonical state.releases / state.release_evaluations lookup (SD-12)
+src/sclass/lifecycle/phases/p10.py,32,release_or_kill,release_evaluations,SAFE-READ-ONLY,Read-only lookup of canonical state.release_evaluations mapping in _derive_release_verdict (D-1)
+src/sclass/lifecycle/phases/p10.py,33,release_or_kill,release_id,BENIGN-NAME,Read-only release identifier parameter/key for canonical state.releases / state.release_evaluations lookup (SD-12)
+src/sclass/lifecycle/phases/p10.py,48,release_or_kill,release_id,BENIGN-NAME,Read-only release identifier parameter/key for canonical state.releases / state.release_evaluations lookup (SD-12)
+src/sclass/lifecycle/phases/p10.py,51,release_or_kill,release_id,BENIGN-NAME,Read-only release identifier parameter/key for canonical state.releases / state.release_evaluations lookup (SD-12)
+src/sclass/lifecycle/phases/p10.py,99,release_or_kill,release_id,BENIGN-NAME,Read-only release identifier parameter/key for canonical state.releases / state.release_evaluations lookup (SD-12)
+src/sclass/lifecycle/phases/p10.py,100,release_or_kill,release_id,BENIGN-NAME,Read-only release identifier parameter/key for canonical state.releases / state.release_evaluations lookup (SD-12)
+src/sclass/lifecycle/phases/p10.py,124,release_or_kill,release_id,BENIGN-NAME,Read-only release identifier value emitted in P10 artifacts dict (SD-12)
+src/sclass/lifecycle/t0_inputs.py,530,release_or_kill,release_id,SAFE-READ-ONLY,Pure dict entry forwarding caller release_id string in derive_t0_gate_inputs (no state mutation or release)
 src/sclass/product/workspace_producers.py,141,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict field name in producer dict (not a lease/resource release)
 src/sclass/reference_impl/gate.py,143,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe only; PermissionError returns False (not quiescent)
 src/sclass/reference_impl/gate.py,145,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe fallback only; PermissionError returns False (not quiescent)
 src/sclass/reference_impl/gate.py,148,except_terminal_or_ok,return True,SAFE-CONFIRMED,ProcessLookupError from signal 0 proves PID absence from OS process table
-src/sclass/reference_impl/worker.py,100,release_or_kill,kill,FIXED-PR-G,Targeted kill when os.killpg unavailable
-src/sclass/reference_impl/worker.py,124,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe in ReferenceWorker.heartbeat
-src/sclass/reference_impl/worker.py,126,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe fallback in ReferenceWorker.heartbeat
-src/sclass/reference_impl/worker.py,131,except_terminal_or_ok,EXITED,FIXED-PR-G,Checks _is_pid_terminated(pid) after killpg ESRCH before returning EXITED (never assumes exited)
 src/sclass/reference_impl/worker.py,51,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe in _is_pid_terminated; PermissionError returns False
 src/sclass/reference_impl/worker.py,52,except_terminal_or_ok,return True,SAFE-CONFIRMED,ProcessLookupError from signal 0 in _is_pid_terminated proves PID absence
 src/sclass/reference_impl/worker.py,93,release_or_kill,killpg,FIXED-PR-G,Checks os.getpgid(pid)==pid before killpg; verifies _is_pid_terminated before adding to _cancelled_requests
 src/sclass/reference_impl/worker.py,96,release_or_kill,kill,FIXED-PR-G,Targeted kill fallback if killpg raises ProcessLookupError while PID still alive
 src/sclass/reference_impl/worker.py,98,release_or_kill,kill,FIXED-PR-G,Targeted kill for non-leader PID (MF-03b fix)
+src/sclass/reference_impl/worker.py,100,release_or_kill,kill,FIXED-PR-G,Targeted kill when os.killpg unavailable
+src/sclass/reference_impl/worker.py,124,release_or_kill,killpg,SAFE-CONFIRMED,Signal 0 liveness probe in ReferenceWorker.heartbeat
+src/sclass/reference_impl/worker.py,126,release_or_kill,kill,SAFE-CONFIRMED,Signal 0 liveness probe fallback in ReferenceWorker.heartbeat
+src/sclass/reference_impl/worker.py,131,except_terminal_or_ok,EXITED,FIXED-PR-G,Checks _is_pid_terminated(pid) after killpg ESRCH before returning EXITED (never assumes exited)
 src/sclass/version.py,104,release_or_kill,release_file,BENIGN-NAME,Version metadata JSON file path variable (not a lease/resource release)
 src/sclass/version.py,105,release_or_kill,release_file,BENIGN-NAME,Version metadata JSON file path variable (not a lease/resource release)
 src/sclass/version.py,107,release_or_kill,release_file,BENIGN-NAME,Version metadata JSON file path variable (not a lease/resource release)
