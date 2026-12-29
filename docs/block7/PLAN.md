@@ -313,9 +313,9 @@ Classification: `K` = kernel fact (read via `lifecycle/kernel_view.py`), `C` = c
    - Verified `NO .gitattributes` in repo root.
    - **Resolution**: add `.gitattributes` with `packs/** -text` in PR 7b (per 7b-2) so Windows checkouts cannot alter raw pack bytes/digests.
 
-4. **Conflict 4 — `V13` in `tools/b7_verify.py:518-565` flags `None` literals on `V13_FACT_KEYS`**
-   - `_v13_scan` treats every `ast.Constant` (including `None`) and empty container assigned to/keyed by any name in `V13_FACT_KEYS` as a `V13_HIT`.
-   - **Resolution**: inside `src/sclass/knowledge/`, construct typed frozen dataclasses without literal `None`/bool/empty-container assignments to `V13_FACT_KEYS` (always populate from computed local variables or typed helper constructors/field defaults).
+4. **Conflict 4 — `V13` & `V9` in `tools/b7_verify.py` (FIXED in patched bundle)**
+   - Original `b7_verify.py` flagged `None` literals, boolean `or` conditions, and mutated accumulator initializers as false positives, omitted `src/sclass/lifecycle/knowledge_gates.py` from V13, and omitted `tests/block7/*real_path*.py` from V9.
+   - **Fixed** in `BLOCK7-BRIEF-BUNDLE.zip` (`b7_verify.py` SHA-256 `ae69266d34c8fc9ecea024e42e1110165326c6206c5ec1f10d380763e6e3f32f`) and synced to `tools/b7_verify.py`: `None` exempted, boolean-condition `or` exempted, mutated empty `[]`/`set()` accumulators exempted, V13 widened to `knowledge_gates.py` + any `src/sclass/**/*.py` calling `evaluate()` with a Block 7 MUST, V9 widened to `tests/block7/*real_path*.py`, stale `MUST45`/`_e_run_7_runtime_authorized()` cleaned.
 
 5. **Conflict 5 — Layering of Ed25519 primitive reuse (Part 6B)**
    - Part 6B says `knowledge/trust.py (+ lifecycle/authority.py primitive reuse)`, but `knowledge` (rank 7) cannot import `lifecycle` (rank 9).
@@ -344,3 +344,40 @@ Classification: `K` = kernel fact (read via `lifecycle/kernel_view.py`), `C` = c
 10. **Conflict 10 — `t0_plan.py:21` vs Appendix A `supported_work_types`**
     - `t0_plan.py:21` allows `{"BUGFIX", "FEATURE", "REFACTOR", "MAINTENANCE", "SECURITY"}`; Appendix A allows `["FEATURE", "BUG_FIX", "REFACTOR", "MIGRATION_UPGRADE", "SPIKE_RESEARCH", "INCIDENT_HOTFIX", "MAINTENANCE"]`.
     - **Resolution per B7-R2**: single mapping function in `src/sclass/knowledge/work_types.py` (maps `BUGFIX` <-> `BUG_FIX`; rejects `SECURITY` as unmapped or requires CL ruling if `SECURITY` should map to `INCIDENT_HOTFIX`/`FEATURE`).
+
+---
+
+## 10. Blocks 0–6 Coupling & Integration Verification Matrix (Verified Against Base `a5cee98f`)
+
+| Block | Subsystem / Seam | Exact Base File:Line | Block 7 Integration Contract & Verified Gap |
+|---|---|---|---|
+| **B0** | Master, Frozen Hashes, Allocation V4/V5 | `tools/b7_frozen_hashes.txt` (14 files); `product/MUST-ALLOCATION-V5.csv` (160 wired / 36 deferred) | `V1` enforces LF SHA-256 unchanged; `V14` keeps V4/V5 untouched; `tools/build_allocation_v6.py` generates V6 (`172`/`24`). |
+| **B0** | Debt Ledger | `product/DEBT-LEDGER.csv` (34 rows, ends at `DEBT-22`) | Patched `B7-DEBT-IN-SCOPE.csv` now mirrors all 34 rows (no silently dropped open/partial rows). `DEBT-23` and `DEBT-24` added in PR 7a. |
+| **B1** | Frozen Kernel Public API & No New EventTypes | `src/sclass/lifecycle/authority.py:68,99,135,190` (`validate_authority_bundle`, `make_policy_approval`, `activate_policy`, `record_approval`) | Activation/revocation MUST record via existing public kernel API (`accept_evidence` / `record_approval`), zero new `EventType`, zero `_submit_internal` calls (L3/PD-CH6-009). |
+| **B2** | Gate Registry Dispatch (12 Block 7 MUSTs) | `src/sclass/product/registry_table.py:92,124-133,140` | All 12/12 MUSTs verified present with `status_in_registry='IMPLEMENTED'` and `single_dict_param=False`. Exact `param_names` match Part 4.2 verbatim (all `evaluate_*(..., *, authority)`). |
+| **B2** | Downstream Invalidation (`PD-CH2-055`) | `src/sclass/product/producers/b2_ch2.py:352-363` (`produce_pd_ch2_055`) | Reuses existing `recomputation_key["dependency_digest"]` vs `authoritative_dependency_digest` + `active_stale_entries`; revoking a pack invalidates in-flight StepPacks via this exact path (7b-9). |
+| **B2** | Audit Export (`knowledge` section & tamper hash) | `src/sclass/product/audit_export.py:296-325` (`export_audit_bundle`, `verify_and_load_bundle_dict`) | Top-level `body` currently has keys `schema_version, truncated, total_count, exported_count, sources, gates, bundle_sha256`; **PR 7e-4 adds top-level `"knowledge"`** included in `_compute_bundle_sha256(body)`. Tamper check hashes all keys except `bundle_sha256`. |
+| **B2** | Replay & `rerun_bundle_gates` | `src/sclass/product/audit_export.py:355`, `src/sclass/product/replay.py:26,87,258` | `rerun_bundle_gates` must re-evaluate recorded pack gate inputs/outputs; `live == replay_1 == replay_2` verified on Linux/WSL. |
+| **B2** | Check Registry (72 unique `CheckRecord`s) | `src/sclass/product/check_registry.py` (`len(CHECK_REGISTRY)==144`, 72 unique) | `knowledge/lint.py` (rank 7) receives the 72 check IDs/names by **injection** from callers (`lifecycle`/`cli`) to preserve strict DAG rank (`product=7, knowledge=7`). All 4 Appendix C sample `check_refs` exist in `check_registry`. |
+| **B3** | Ed25519 Verification Primitive | `src/sclass/qualification/trust_keys.py:143` (`verify_ed25519_with_runtime`, rank 6) | Legal import from both `knowledge/trust.py` (rank 7) and `lifecycle/` (rank 9). Reuses frozen runtime `SQLiteKeyDirectory`. `governance/REGISTRY-TRUSTED-KEYS.json` stays empty (`[]`). |
+| **B3** | Qualification Adapters & Capability Families | `src/sclass/qualification/adapters/*_adapter_v1.py` (10 adapters) | Exact `ADAPTER_CATEGORY` values verified: `jsonschema`=`"schema validators"`, `mypy`=`"type checkers"`, `pytest`/`coverage`=`"contract testers"`, `ripgrep`=`"repository-intelligence"`, `ruff`=`"L1_CLAIM_ONLY"`, `bandit`/`cyclonedx`/`gitleaks`/`pip_audit`=`"security/supply-chain"` (`EXTENSION_CATEGORIES`). **Gap noted for 7c-2**: NO adapter exists for `property` or `mutation-calibration` — `checks.json` must list both explicitly in `blocked_checks` (`BLOCK_APPLICABLE_CHECKS`). `qualified_adapters.json` stays `{}` (V14). |
+| **B3** | 16-field OSS Qualification Record | `src/sclass/qualification/contract_constants.py:64-81` (`OSS_QUALIFICATION_FIELDS`) | Legal import from `knowledge/qualification.py` (rank 7 -> rank 6). Exactly 16 fields match Master §6.8 / `PD-CH6-014`. |
+| **B4** | Sandbox Execution (`bwrap`) | `src/sclass/qualification/adapters/b6_common.py` (DEBT-21) | T0 rehearsal runs real `/usr/bin/bwrap` on Linux CI (`require_sandbox=True`). Block 7 adds no second sandbox. |
+| **B5** | StepPack Compiler (`selected_skill_pack_digests` + `compiler_digest`) | `src/sclass/guidance/steppack.py:86-152` (`compile_canonical_step_pack`) | **Gap verified**: `steppack.py` records `compiler_version` (`L142`) and `selected_skill_pack_digests` (`L151`), **not** `compiler_digest`. PR 7b-10 / 7e-1 must add canonical `compiler_digest` derived from the compiler output/version config so `PD-CH6-012` (`compiler_digest_pinned`) and Exit Criterion E2 derive real pinned digests rather than asserting them. |
+| **B5** | MCP Wire Handlers (`session_open`, `next_step`) | `src/sclass/mcp/wire/handlers.py:518-565, 618-660` | `_handle_next_step` passes `pinned_skills=self._pinned_skill_digests` (`L644`) into `self._step_pack_compiler`. **Gap verified**: `_handle_session_open` does not yet report pack resolution status or pinned digests, and `_handle_next_step` reads static `self._pinned_skill_digests` — PR 7e-2 wires dynamic resolver lookup + revocation invalidation check. |
+| **B6** | T0 Product Flow, Plan Loader, `steppacks_b6.py`, `_verify_egm_manifest` | `src/sclass/lifecycle/run.py:99-124,746,1030`; `t0_plan.py:21`; `steppacks_b6.py:26-59` | Step 0 of `run_t0_product_flow` resolves packs before P0; `steppacks_b6.py` receives digests from resolver only; `_verify_egm_manifest` replaced by thin call into `sclass.knowledge` (no second implementation); `t0_plan.py:21` work types mapped via single `knowledge/work_types.py` helper. |
+| **B6** | Block 6 Phase Packs Hardening (PR 7a) | `src/sclass/lifecycle/phases/p0.py..p11.py`; `src/sclass/cli/__init__.py:53-69`; `src/sclass/lifecycle/t0_inputs.py:1079` | Closes DEBT-17/18/19/20/22/23/24 and bandit category mismatch before layering Block 7 producers on top. |
+
+### Patched Bundle SHA-256 Manifest (`BLOCK7-BRIEF-BUNDLE.zip`, 10/10 LF + trailing newline)
+```text
+e8235cb19ee53ec2b1c633a557be280581bb931a5e65fbe4bcfd83a3a13e30f2  B7-API-SURFACE-B0-6.txt
+c8bfbf83dfc941d48b525814bc389d904506baea3fcc4f8df5ed6e3267f0c8af  B7-BRIEF-STANDARD.md
+4264d41fe37eca664c1f4e66c0d846f392e91a10f9c9d523d0a7d12969e3b8c1  B7-DEBT-IN-SCOPE.csv
+1b10adf853eaeaedd5d5d584a2123c4efc80ed50d5857ada4b8317d0b84f2b88  B7-FROZEN-HASHES.txt
+687331c7bc3cc091b9255466f9acc905bf0a0e85a4cf8bb21a24e7cb6c8c44a6  B7-MASTER-CH6-PROSE.md
+a7ed9527be751e048f0e043834751cc6ddc9acd0eac3ab1a1f9a921bb8a09285  B7-MASTER-EXTRACTS.md
+a7e785468bc94326d1e3027e224cfdfeeaff5c2d79bfd0b1b76cf5bba511dea5  B7-MUSTS-GROUNDING.csv
+deb5fba8cdf2de2bab5715264d0fc5bb055bb635f2bd9b18252bf14d60d9419a  B7-WI-014-ENGINE-MEMO.md
+730ddd197c60d9812797fab768ce8c24a00daa958b5496699064a39842281632  S-CLASS-RULES-FOR-BUILDERS.md
+ae69266d34c8fc9ecea024e42e1110165326c6206c5ec1f10d380763e6e3f32f  b7_verify.py
+```

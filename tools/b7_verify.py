@@ -2,7 +2,7 @@
 """CL verification script for Block 7 (copy to tools/b7_verify.py; do not edit its checks).
 
 Usage: python tools/b7_verify.py --base <BASE_SHA> --mode base|final
-  --mode base : run at the pinned base before any work (expected: V1,V2,V3 PASS; V4 115/81; V5..V8 vacuous PASS)
+  --mode base : run at the pinned base before any work (expected: V1..V14 PASS; V4 wired=160 deferred=36; V8/V13 not yet present)
   --mode final: run on the Block 7 head (expected: all PASS, V4 wired=172 deferred=24)
 Every line printed is script output; paste it raw into the report.
 """
@@ -20,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FROZEN_LIST = ROOT / "tools" / "b7_frozen_hashes.txt"  # copy of B7-FROZEN-HASHES.txt
-MUST45 = ROOT / "tools" / "b7_musts_grounding.csv"      # copy of B7-MUSTS-GROUNDING.csv (12 Block 7 MUSTs)
+MUST12 = ROOT / "tools" / "b7_musts_grounding.csv"      # copy of B7-MUSTS-GROUNDING.csv (12 Block 7 MUSTs)
 PROTECTED_PREFIXES = (".github/", "governance/", "tools/gates/", "tests/guards/", "docs/KERNEL-CHANGES.md",
                       "tools/baseline_hashes.py", "tools/evaluate_branch_baselines.py", "requirements-audit.txt",
                       "00-SPEC/", "10-CONFORMANCE/", "20-RUNTIME/")
@@ -58,28 +58,6 @@ def changed(base: str) -> list[str]:
     return [x for x in sh("git", "diff", "--name-only", f"{base}...HEAD").splitlines() if x]
 
 
-def _e_run_7_runtime_authorized() -> tuple[bool, str]:
-    """Allow 20-RUNTIME/sclass_runtime_v6_0_1.py iff its LF sha256 matches tools/b6_frozen_hashes.txt
-    AND docs/KERNEL-CHANGES.md contains an E-RUN-7 entry."""
-    rt_rel = "20-RUNTIME/sclass_runtime_v6_0_1.py"
-    rt_path = ROOT / rt_rel
-    kc_path = ROOT / "docs/KERNEL-CHANGES.md"
-    if not rt_path.is_file():
-        return False, "runtime file missing"
-    expected_map = {}
-    for line in FROZEN_LIST.read_text(encoding="utf-8").splitlines():
-        h, f = line.split("  ", 1)
-        expected_map[f] = h
-    expected_sha = expected_map.get(rt_rel)
-    actual_sha = lf_sha(rt_path)
-    if not expected_sha or actual_sha != expected_sha:
-        return False, f"runtime LF sha256 mismatch: actual={actual_sha} expected={expected_sha}"
-    kc_text = kc_path.read_text(encoding="utf-8") if kc_path.is_file() else ""
-    if "E-RUN-7" not in kc_text:
-        return False, "docs/KERNEL-CHANGES.md missing E-RUN-7 entry"
-    return True, f"E-RUN-7 authorized ({actual_sha[:12]})"
-
-
 def v2_protected(base: str) -> None:
     ch = changed(base)
     prot = [c for c in ch if c.startswith(PROTECTED_PREFIXES)]
@@ -87,17 +65,8 @@ def v2_protected(base: str) -> None:
     for p in prot:
         print(f"V2_PROTECTED_TOUCHED {p}")
     frozen = [p for p in prot if p.startswith(("00-SPEC/", "10-CONFORMANCE/", "20-RUNTIME/"))]
-    unauthorized: list[str] = []
-    for p in frozen:
-        if p == "20-RUNTIME/sclass_runtime_v6_0_1.py":
-            ok, reason = _e_run_7_runtime_authorized()
-            print(f"V2_ERUN7_CHECK {p} ok={ok} reason={reason}")
-            if not ok:
-                unauthorized.append(f"{p} ({reason})")
-        else:
-            unauthorized.append(p)
-    if unauthorized:
-        fails.append(f"V2:unauthorized frozen files touched: {unauthorized}")
+    if frozen:
+        fails.append(f"V2:unauthorized frozen files touched: {frozen}")
 
 
 def v3_closure() -> None:
@@ -113,7 +82,7 @@ def v4_alloc(mode: str) -> None:
     rows = list(csv.DictReader(open(ROOT / name, encoding="utf-8")))
     wired = sum(1 for r in rows if r["wire_status"] == "PRODUCER_WIRED")
     dfr = sum(1 for r in rows if r["wire_status"].startswith("WIRE-DEFERRED"))
-    ids12 = [r["must_id"] for r in csv.DictReader(open(MUST45, encoding="utf-8"))]
+    ids12 = [r["must_id"] for r in csv.DictReader(open(MUST12, encoding="utf-8"))]
     byid = {r["must_id"]: r for r in rows}
     unwired = [i for i in ids12 if byid[i]["wire_status"] != "PRODUCER_WIRED"]
     print(f"V4_ALLOCATION file={name} rows={len(rows)} wired={wired} deferred={dfr} block7_12_unwired={len(unwired)}")
@@ -168,10 +137,9 @@ def v6_src_patterns(base: str) -> None:
 
 def v7_mutation_rows(base: str) -> None:
     new = [f for f in changed(base) if f.startswith("src/sclass/") and f.endswith(".py") and not f.endswith("__init__.py")
-           and sh("git", "cat-file", "-e", f"{base}:{f}") == "" and subprocess.run(["git", "cat-file", "-e", f"{base}:{f}"], cwd=ROOT,
-                                                                                   capture_output=True).returncode != 0]
+           and subprocess.run(["git", "cat-file", "-e", f"{base}:{f}"], cwd=ROOT, capture_output=True).returncode != 0]
     res = (ROOT / "product/MUTATION-SWEEP-RESULTS.csv").read_text(encoding="utf-8")
-    missing = [f for f in new if f.replace("/", "_").replace(".py", "").replace("src_", "src_") not in res.replace("/", "_")]
+    missing = [f for f in new if f.replace("/", "_").replace(".py", "") not in res.replace("/", "_")]
     print(f"V7_NEW_SRC_MODULES count={len(new)} without_mutation_rows={len(missing)}")
     for m in missing:
         print(f"V7_MISSING {m}")
@@ -180,7 +148,7 @@ def v7_mutation_rows(base: str) -> None:
 
 
 def v8_must_tests(mode: str) -> None:
-    ids12 = [r["must_id"] for r in csv.DictReader(open(MUST45, encoding="utf-8"))]
+    ids12 = [r["must_id"] for r in csv.DictReader(open(MUST12, encoding="utf-8"))]
     tdir = ROOT / "tests" / "block7"
     blob = "\n".join(p.read_text(encoding="utf-8") for p in tdir.rglob("*.py")) if tdir.is_dir() else ""
     miss = [i for i in ids12 if i not in blob]
@@ -229,9 +197,10 @@ def _v9_scan_source(source: str, filename: str) -> list[tuple[str, int, str]]:
 def v9_no_kernel_fact_literals() -> None:
     hits: list[tuple[str, int, str]] = []
     targets: list[pathlib.Path] = []
-    t_dir = ROOT / "tests" / "block6"
-    if t_dir.is_dir():
-        targets.extend(sorted(t_dir.glob("*real_path*.py")))
+    for t_sub in ("block6", "block7"):
+        t_dir = ROOT / "tests" / t_sub
+        if t_dir.is_dir():
+            targets.extend(sorted(t_dir.glob("*real_path*.py")))
     lc_dir = ROOT / "src" / "sclass" / "lifecycle"
     if lc_dir.is_dir():
         targets.extend(sorted(lc_dir.rglob("*.py")))
@@ -526,10 +495,14 @@ V13_FACT_KEYS = frozenset({
 V13_TRUST_FIELD_RE = re.compile(r"(trust|signature|license|provenance|digest|revoc|qualif|quarantin|pinned)", re.I)
 
 
+V13_B7_MUST_RE = re.compile(r"PD-CH(?:6-(?:003|006|007|008|009|010|011|012|013|014)|7-015|3-006)")
+_V13_MUTATING_METHODS = frozenset({"append", "extend", "add", "update"})
+
+
 def _v13_scan(source: str, filename: str) -> list[tuple[str, int, str]]:
     """Product code under src/sclass/knowledge (and any src call to the 12 Block 7 evaluators) must DERIVE trust facts.
-    Hits: literal Constant (bool/int/str/None/empty container) assigned to a trust-fact key in a dict/keyword/assign;
-    `x or <fallback>` on a digest/signature/license/provenance name; evaluator calls with literal bool kwargs."""
+    Hits: non-None literal Constant or unmutated empty container assigned to a trust-fact key in a dict/keyword/assign;
+    `x or <fallback>` on a digest/signature/license/provenance name outside boolean conditions."""
     out: list[tuple[str, int, str]] = []
     try:
         tree = ast.parse(source)
@@ -538,12 +511,64 @@ def _v13_scan(source: str, filename: str) -> list[tuple[str, int, str]]:
 
     def lit(n: ast.AST) -> bool:
         if isinstance(n, ast.Constant):
-            return True
+            return n.value is not None  # None is allowed per L11/L25 (MISSING/BLOCKED_ON_HUMAN)
         if isinstance(n, (ast.List, ast.Tuple, ast.Set)) and not n.elts:
             return True
         if isinstance(n, ast.Dict) and not n.keys:
             return True
         return False
+
+    def is_empty_mutable_container(n: ast.AST) -> bool:
+        if isinstance(n, ast.List) and not n.elts:
+            return True
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "set" and not n.args and not n.keywords:
+            return True
+        return False
+
+    # Collect parent pointers so boolean condition `or` expressions are excluded from OR_FALLBACK
+    parents: dict[ast.AST, ast.AST] = {}
+    for p in ast.walk(tree):
+        for ch in ast.iter_child_nodes(p):
+            parents[ch] = p
+
+    def in_bool_condition(node: ast.AST) -> bool:
+        cur: ast.AST = node
+        while cur in parents:
+            par = parents[cur]
+            if isinstance(par, (ast.If, ast.While, ast.IfExp, ast.Assert)) and par.test is cur:
+                return True
+            if isinstance(par, ast.UnaryOp) and isinstance(par.op, ast.Not) and par.operand is cur:
+                return True
+            if isinstance(par, ast.Call) and isinstance(par.func, ast.Name) and par.func.id in ("any", "all"):
+                return True
+            if isinstance(par, ast.BoolOp):
+                cur = par
+                continue
+            return False
+        return False
+
+    # Collect local variable names mutated via append/extend/add/update within each function
+    mutated_in_scope: dict[ast.AST, set[str]] = {}
+    for fn in ast.walk(tree):
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            muts: set[str] = set()
+            for sub in ast.walk(fn):
+                if (
+                    isinstance(sub, ast.Call)
+                    and isinstance(sub.func, ast.Attribute)
+                    and sub.func.attr in _V13_MUTATING_METHODS
+                    and isinstance(sub.func.value, ast.Name)
+                ):
+                    muts.add(sub.func.value.id)
+            mutated_in_scope[fn] = muts
+
+    def enclosing_fn(node: ast.AST) -> ast.AST | None:
+        cur: ast.AST = node
+        while cur in parents:
+            cur = parents[cur]
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                return cur
+        return None
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Dict):
@@ -554,11 +579,17 @@ def _v13_scan(source: str, filename: str) -> list[tuple[str, int, str]]:
             if node.arg in V13_FACT_KEYS and lit(node.value):
                 out.append((filename, node.value.lineno, f"LITERAL_FACT_KW:{node.arg}"))
         elif isinstance(node, ast.Assign):
+            fn = enclosing_fn(node)
+            muts = mutated_in_scope.get(fn, set()) if fn is not None else set()
             for t in node.targets:
                 nm = t.id if isinstance(t, ast.Name) else (t.attr if isinstance(t, ast.Attribute) else None)
                 if nm in V13_FACT_KEYS and lit(node.value) and not nm.isupper():
+                    if isinstance(t, ast.Name) and is_empty_mutable_container(node.value) and nm in muts:
+                        continue
                     out.append((filename, node.lineno, f"LITERAL_FACT_ASSIGN:{nm}"))
         elif isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
+            if in_bool_condition(node):
+                continue
             names = [ast.unparse(v) for v in node.values]
             if V13_TRUST_FIELD_RE.search(names[0]) and any(lit(v) or isinstance(v, ast.Name) for v in node.values[1:]):
                 out.append((filename, node.lineno, f"OR_FALLBACK:{ast.unparse(node)[:80]}"))
@@ -568,13 +599,27 @@ def _v13_scan(source: str, filename: str) -> list[tuple[str, int, str]]:
 def v13_pack_facts_derived() -> None:
     hits: list[tuple[str, int, str]] = []
     kdir = ROOT / "src" / "sclass" / "knowledge"
-    for p in sorted(kdir.rglob("*.py")) if kdir.is_dir() else []:
+    targets: set[pathlib.Path] = set()
+    if kdir.is_dir():
+        targets.update(kdir.rglob("*.py"))
+    kg = ROOT / "src" / "sclass" / "lifecycle" / "knowledge_gates.py"
+    if kg.is_file():
+        targets.add(kg)
+    src_dir = ROOT / "src" / "sclass"
+    if src_dir.is_dir():
+        for p in src_dir.rglob("*.py"):
+            if p in targets:
+                continue
+            txt = p.read_text(encoding="utf-8", errors="replace")
+            if "evaluate(" in txt and V13_B7_MUST_RE.search(txt):
+                targets.add(p)
+    for p in sorted(targets):
         hits.extend(_v13_scan(p.read_text(encoding="utf-8"), str(p.relative_to(ROOT))))
-    print(f"V13_PACK_FACTS_DERIVED knowledge_pkg_present={kdir.is_dir()} count={len(hits)}")
+    print(f"V13_PACK_FACTS_DERIVED knowledge_pkg_present={kdir.is_dir()} scanned={len(targets)} count={len(hits)}")
     for h in hits:
         print(f"V13_HIT {h}")
     if hits:
-        fails.append("V13:literal trust fact or fallback in src/sclass/knowledge")
+        fails.append("V13:literal trust fact or fallback in src/sclass/knowledge or Block 7 producer callers")
 
 
 V14_UNTOUCHED = ("product/MUST-ALLOCATION-V4.csv", "product/MUST-ALLOCATION-V5.csv", "product/qualification/qualified_adapters.json",
