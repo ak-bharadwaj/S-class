@@ -126,6 +126,8 @@ def test_pd_ch2_057_gaming_fixture_ch2_t59():
         skills_resolved=True,
         pinned_skill_digests=[],
         policy_floor_respected=True,
+        profile_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        policy_floor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         authority=AUTH,
     )
     assert res.state == GateState.MISSING
@@ -138,6 +140,8 @@ def test_pd_ch2_057_policy_floor_violated():
         skills_resolved=True,
         pinned_skill_digests=["sha256:abc1234"],
         policy_floor_respected=False,
+        profile_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        policy_floor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         authority=AUTH,
     )
     assert res.state == GateState.MISSING
@@ -149,6 +153,8 @@ def test_pd_ch2_057_no_authority():
         skills_resolved=True,
         pinned_skill_digests=["sha256:abc1234"],
         policy_floor_respected=True,
+        profile_digest="sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        policy_floor_digest="sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
         authority=None,
     )
     assert res.state == GateState.MISSING
