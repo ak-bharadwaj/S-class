@@ -149,3 +149,71 @@ Fail-before evidence captured verbatim on base `83fb47c3beb009e66af83ddc9084e669
 | `SD-19` | Fix now (A) | `PD-CH2-029` wrong caps, `EXPANDED` vs `CRITICAL`, `max_total_units` ignored | Aligned to Master `L1874-1875`/`L10165-10167`: `MICRO 4/4/8`, `STANDARD 16/12/64`, `CRITICAL 64/32/512`; enforces `max_total_units` (`lifecycle_p1_p4.py`, `phases/p4.py`) | `test_sd19_pd_ch2_029_master_lane_caps_and_total_units` | FAIL (caps dict mismatch) | **FIXED & PASS** |
 | `SD-20` | Fix now (A) | `PD-CH2-047` crashed with `AttributeError` on non-Mapping | Returns `MISSING[PD-CH2-047]` for non-Mapping or malformed tuple (`lifecycle_p5.py`) | `test_sd20_pd_ch2_047_non_mapping_and_tuple_guard` | PASS via registry wrapper (direct call raised `AttributeError`, now guarded) | **FIXED & PASS** |
 | `SD-21` | Ruling (B) | `PD-CH2-057` lacked `profile_digest` & `policy_floor_digest` | Added both inputs; reused `is_nonzero_canonical_digest` from `sclass.config.canonical` (zero duplicate regex); preserved TD-30 opaque tokens in evaluator & enforced canonical non-zero at `p1.py` boundary | `test_sd21_pd_ch2_057_new_digests_and_p1_boundary` | FAIL (`unexpected evidence key`) | **FIXED & PASS** |
+
+---
+
+## SD-01..SD-21 Options & Disposition Record
+
+- **`SD-01` (`Block 6 Exit` & `WI-290` T0 scope)**: `src/sclass/lifecycle/run.py::run_t0_product_flow` executes only `run_p5`/`run_p6`/`run_p7`/`run_p10` and only `pytest_adapter_v1`, omitting P0–P4, P8, P9, P11, `ruff_adapter_v1`, and `mypy_adapter_v1`.
+  - Options: (A) Wire P0–P4, P8, P9, P11 + `ruff` claim + `mypy` adapter into `run_t0_product_flow` in Block 7 (`7a`); (B) Formally narrow WI-290 T0 to P5–P7/P10 + pytest and point to `test_6c`/`test_6d` for P0–P4/P8–P9/P11; (C) Add a separate `run_full_p0_p11_demo()` orchestrator.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-02` (`WI-210` minimum engines)**: `deptry`, `pydeps`, and `NetworkX` have zero implementation/facts/locks; `src/sclass/integrations/sqlglot_analyzer.py` is unreferenced outside `__init__.py` and unqualified.
+  - Options: (A) Amend roadmap/WI-014 memo to formally accept `import_graph.py` fallback for PASS 1 and defer `deptry`/`pydeps`/`NetworkX`/`SQLGlot` to PASS 2; (B) Qualify and wire `sqlglot_analyzer.py` + `networkx` through the Block 3 factory in Block 7.
+  - 6h Disposition: **ACCEPTED AS DOCUMENTED (Option A — WI-014 memo fallback; deptry/SQLGlot PASS 2)**
+- **`SD-03` (`WI-240` P9 engines/advisory)**: No vendored Google `elephant`/`goldfish` advisory pack exists in repo (only an `advisory_notes` parameter); no `pr-agent` adapter exists in `src/sclass/qualification/adapters/` (only Block 3 record `records/pr-agent.json`); no `semgrep` files exist (deferred by WI-014 memo).
+  - Options: (A) Vendor the elephant/goldfish advisory pack and document `semgrep`/`pr-agent` deferral explicitly in the roadmap; (B) Defer advisory pack + `pr-agent` adapter to Block 7/10 by CL ruling.
+  - 6h Disposition: **ACCEPTED AS DOCUMENTED (Option B — Semgrep/pr-agent deferred; packs/egm-review/ provenance recorded)**
+- **`SD-04` (`B0` `product/MUST-ALLOCATION-V5.csv` `producer_ref` drift)**: 9 of 45 Block 6 MUSTs reference the wrong phase pack (`PD-CH2-013..018`→`p2:run_p2` vs `p3.py`; `PD-CH2-056..057`→`p0:run_p0` vs `p1.py`; `PD-F1-004`→`p1:run_p1` vs `p2.py`).
+  - Options: (A) Regenerate `MUST-ALLOCATION-V5.csv` from `src/sclass/lifecycle/phases/p*.py` via `tools/build_allocation_v5.py`; (B) Keep V5 frozen and fix in `V6` at Block 7 closure.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-05` (`B4` bypass in `b6_common.run_in_bwrap`)**: `src/sclass/qualification/adapters/b6_common.py:210-243` calls `/usr/bin/bwrap` directly via `subprocess.run`, bypassing Block 4 `sclass.workers`/`sclass.workspace`/`ExecutionGate`.
+  - Options: (A) Route `b6_common.execute_engine_in_bwrap` through Block 4 `ExecutionGate` in Block 7; (B) Document `b6_common.run_in_bwrap` as an adapter-level sandbox shim distinct from worker lease execution, with explicit security review.
+  - 6h Disposition: **ACCEPTED AS DOCUMENTED (Option B — DEBT-21 filed; b6_common no-network/ro test added)**
+- **`SD-06` (`PD-CH2-013` non-bool truthy fields)**: `lifecycle_p3a.py:49-51` accepts `"semantic_coverage": "yes"` as `SATISFIED`.
+  - Options: (A) Require exact `bool` (`type(v) is bool`) in `lifecycle_p3a.py`; (B) Track under `DEBT-17` exact-type cleanup in Block 7 `7a`.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-07` (`PD-CH2-020` missing J-routing)**: `lifecycle_p3b.py:59-69` returns `SATISFIED` instead of `BLOCKED_ON_HUMAN[PD-CH2-020]` when an invariant is unsupported/undecidable and `claimed_pass=False`.
+  - Options: (A) Return `GateState.BLOCKED_ON_HUMAN` with `must_id="PD-CH2-020"` when `not is_supported or frag not in DECIDABLE_FRAGMENTS` and `not self_claimed_pass`; (B) Add a new explicit `j_resolved=True` parameter from authoritative human decision.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-08` (`PD-CH2-024` silent default)**: `lifecycle_p3b.py:201` defaults omitted `requirement_predicate_type` to `contract_type` and returns `SATISFIED`.
+  - Options: (A) Fail closed (`MISSING[PD-CH2-024]`) when `requirement_predicate_type` is omitted or non-str; (B) Require explicit `None` opt-out only if Master permits.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-09` (`PD-CH2-033` missing exact `int` guard)**: `lifecycle_p5.py:45-64` accepts `(False, True)` and `("1", "2")` as `SATISFIED`.
+  - Options: (A) Enforce `type(x) is int and x >= 0` for both sequence args (reject bool/str/float); (B) Reject non-int via shared `require_int_field` helper.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-10` (`PD-CH2-045` missing F5 schema & P9/P10 feed checks)**: `lifecycle_p7.py:202-233` checks only `kernel_closure_result == "CLOSED"` and `agent_asserts_closure is False`; ignores F5 schema and P9/P10 feed.
+  - Options: (A) Add F5 schema validation + downstream binding fields to `evaluate_pd_ch2_045_closure_ownership` in Block 7; (B) Split F5-schema/P9-P10 feed checks into explicit sub-gates and amend Master text.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-11` (`PD-CH2-050` single-element rerun & non-str crash)**: `lifecycle_p7.py:236-270` accepts `["PASS"]` (length 1, not a rerun) as `SATISFIED` and throws `AttributeError` on `[123, 123]` (caught as `evaluator_exception:AttributeError` by `registry.evaluate`).
+  - Options: (A) Require `len(rerun_results) >= 2` and `all(type(r) is str for r in rerun_results)`; (B) Accept `len >= 1` only when policy `rerun_cap == 0` (document explicitly).
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-12` (`PD-CH2-053` missing target/policy binding check)**: `src/sclass/lifecycle/phases/p10.py:14-73` and `registry_adapters.py:1456-1509` do not verify that `state.release_evaluations[release_id]` matches current `state.target_snapshot` and `state.policy_version`.
+  - Options: (A) Verify `rel_eval.policy_version == state.policy_version` and target snapshot equality inside `phases/p10.py` (Block 7 `7a`); (B) Pass target/policy digests into `evaluate_pd_ch2_053` and enforce inside the evaluator.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-13` (`PD-CH2-054` inert `digest_binding` & unrouted `proposed_action`)**: `lifecycle_p11.py:40-80` ignores `digest_binding` (`None`/`""` → `SATISFIED`) and only rejects `"mutate"` substring; `registry_single_dict_keys.py:79-83` rejects `proposed_action` as unexpected; `phases/p11.py` never forwards `proposed_action`.
+  - Options: (A) Enforce non-zero canonical `digest_binding` and closed-set `proposed_action in {"PROPOSE_P0", ""}` inside `lifecycle_p11.py` and add `"proposed_action"` to `registry_single_dict_keys.py`; (B) Keep `PD-CH2-054` wrapper check in `p11.py` and update Master/erratum.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-14` (`PD-CH2-056` floor `0.8` vs `1.0` & missing digest bindings)**: `lifecycle_p1_p4.py:24` pins `PINNED_MIN_INDEX_COVERAGE = 0.8` while Master E2 `L8828` specifies `1.0`; evaluator lacks `target_snapshot_digest`, `policy_digest`, and `evaluator_record_ref`.
+  - Options: (A) Raise `PINNED_MIN_INDEX_COVERAGE` to `1.0` and add digest/record-ref inputs in Block 7 `7a`; (B) Make floor policy-driven with explicit erratum documenting `0.8`.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-15` (`PD-F7-003` silent skip in `p1.py` & test-only resolvers)**: `phases/p1.py:51-57` skips `PD-F7-003` when `f7_003_evidence is None` (`run_p1` returns `SATISFIED`), and zero live repo-intel/dependency resolvers exist in `src/sclass/lifecycle/`.
+  - Options: (A) Require explicit `f7_003_evidence` (or emit `MISSING[PD-F7-003]` when absent) and build live AST/lockfile resolvers in Block 7; (B) Document `f7_003_evidence=None` as `NOT_APPLICABLE` only when change surface has 0 external refs.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-16` (`PD-F7-006` ignores `created_by_delta` & silent skip in `p1.py`)**: `registry_adapters.py:1202-1222` checks synthetic `post_delta_claim_checked=True` and delegates to `evaluate_pd_ch2_039_implementation_claims` instead of `claim_ledger.py`'s `created_by_delta` / `post_delta=True` path; `phases/p1.py:54-57` skips it when `None`.
+  - Options: (A) Route `PD-F7-006` through `evaluate_f7_claim(..., post_delta=True)` checking `created_by_delta` explicitly and forbid silent skip in `p1.py`; (B) Keep delegation and add an explicit `created_by_delta` guard + erratum.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-17` (`PD-CH4-002` weak digest check)**: `isolation_claims.py:186-223` accepts non-hex `"not-a-sha256"` when `has_execution_claim=True` (direct evaluator) and returns `SATISFIED` when `has_execution_claim=False` with `raw_result_digest=None`.
+  - Options: (A) Enforce `is_canonical_digest(raw_result_digest)` (non-zero sha256) whenever `has_execution_claim=True`; (B) Keep opaque fixture tokens via erratum and enforce canonical sha256 only at the lifecycle collector boundary.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-18` (`PD-CH2-018` `ArchitectureRecord` schema mismatch)**: `lifecycle_p3a.py:215-251` accepts `components` + any 1 of `(interactions, boundaries, contracts)` and **rejects** Master L1795's exact 5 fields (`components, interfaces, dependencies, data_flow, source_refs`).
+  - Options: (A) Align evaluator to require all 5 Master fields (`components, interfaces, dependencies, data_flow, source_refs`) and update Appendix F fixtures/tests; (B) Support both schemas via explicit erratum mapping aliases.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-19` (`PD-CH2-029` lane caps & names mismatch)**: `lifecycle_p1_p4.py:18-22,147-213` doubles `MICRO` `max_task_count` (`8` vs Master `4`) & `max_total_units` (`16` vs `8`), raises `STANDARD` (`32,16,128` vs `16,12,64`), renames `CRITICAL` to `EXPANDED` (`CRITICAL` fails with `Unknown lane type`), and **never enforces** `max_total_units`.
+  - Options: (A) Update `DEFAULT_POLICY_CAPS` to match Master `L1874-1875`/`L10165-10167` (`MICRO: 4/4/8`, `STANDARD: 16/12/64`, `CRITICAL: 64/32/512`) and enforce `max_total_units`; (B) Issue a Master erratum if relaxed caps/names were intentional.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-20` (`PD-CH2-047` missing `Mapping` type check)**: `lifecycle_p5.py:273-308` raises `AttributeError` on non-Mapping `adapter_structured_result` instead of returning `MISSING[PD-CH2-047]`.
+  - Options: (A) Add `isinstance(adapter_structured_result, Mapping)` and `isinstance(designed_test_tuple, tuple) and len == 2` guards returning `MISSING[PD-CH2-047]`; (B) Bundle with `DEBT-17` Block 7 `7a` type-guard sweep.
+  - 6h Disposition: **FIXED & PASS (6h)**
+- **`SD-21` (`PD-CH2-057` missing policy/profile digest checks)**: `lifecycle_p1_p4.py:103-144` never accepts or validates `profile_digest` or `policy_floor_digest` and accepts arbitrary non-digest strings in `pinned_skill_digests` (`["not-a-digest"]` → `SATISFIED`).
+  - Options: (A) Require canonical `profile_digest`, `policy_floor_digest`, and canonical sha256 entries in `pinned_skill_digests` (Block 7 `7a`); (B) Enforce digest checks inside `phases/p1.py` only to preserve opaque Master fixture tokens in evaluators.
+  - 6h Disposition: **FIXED & PASS (6h)**
