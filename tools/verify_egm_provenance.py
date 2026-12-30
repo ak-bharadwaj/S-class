@@ -130,7 +130,9 @@ def verify_provenance(
         errors.append(f"Expected 10 packs/egm-review/ entries, got {len(pack_keys)}")
 
     # Verify live directory tree matches recorded pack keys (no extra/missing files)
-    actual_pack = _discover_pack_files(repo_root)
+    # Block 7 task 7d-3 adds the machine-readable sidecar packs/egm-review/PROVENANCE.json.
+    BLOCK7_SIDECAR_FILES = frozenset({"packs/egm-review/PROVENANCE.json"})
+    actual_pack = sorted(p for p in _discover_pack_files(repo_root) if p not in BLOCK7_SIDECAR_FILES)
     if actual_pack != pack_keys:
         errors.append(f"Pack tree mismatch: disk={actual_pack} != provenance={pack_keys}")
 
@@ -142,7 +144,7 @@ def verify_provenance(
             text=True,
         )
         if ls_proc.returncode == 0:
-            git_pack = sorted(ln.strip() for ln in ls_proc.stdout.splitlines() if ln.strip())
+            git_pack = sorted(ln.strip() for ln in ls_proc.stdout.splitlines() if ln.strip() and ln.strip() not in BLOCK7_SIDECAR_FILES)
             if git_pack != pack_keys:
                 errors.append(f"git ls-tree mismatch: git={git_pack} != provenance={pack_keys}")
 
