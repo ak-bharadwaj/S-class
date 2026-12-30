@@ -21,7 +21,7 @@ jobs:
   sweep:
     needs: plan
     if: needs.plan.outputs.has_modules == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -35,12 +35,28 @@ jobs:
       run: |
         pip install --require-hashes -r requirements-linux.txt
         pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+    - name: Install system dependencies (Bubblewrap) - verbatim from ci.yml
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+    - name: Setup delegated cgroup v2 subtree (M5) - verbatim from ci.yml
+      run: |
+        if [ -d /sys/fs/cgroup ]; then
+          sudo mkdir -p /sys/fs/cgroup/sclass
+          sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+          echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+          echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+          sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+        fi
+    - name: Apply narrow bwrap AppArmor profile (Ubuntu 24.04, M7) - verbatim from ci.yml
+      run: |
+        sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
     - name: Sweep shard ${{ matrix.shard }}
       run: |
         mods=$(grep -v '^\s*\(#\|$\)' tools/b7_sweep_modules.txt | sed 's/^/--module /' | tr '\n' ' ' || true)
         flags=$(grep -v '^\s*\(#\|$\)' tools/b7_sweep_flags.txt | tr '\n' ' ' || true)
         mkdir -p out
-        python tools/mutation_sweep.py $mods $flags --workers 4 \
+        python tools/mutation_sweep.py $mods $flags --workers 4 --timeout 180 \
           --mutant-shard-index ${{ matrix.shard }} --mutant-shard-count $SHARDS \
           --results-csv out/results_${{ matrix.shard }}.csv --survivors-csv out/surv_${{ matrix.shard }}.csv 2>&1 | tee out/log_${{ matrix.shard }}.txt
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -67,7 +83,7 @@ jobs:
         name: merged-sweep
         path: merged/
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     continue-on-error: true
     strategy:
       fail-fast: false
@@ -81,5 +97,21 @@ jobs:
     - run: |
         pip install --require-hashes -r requirements-linux.txt
         pip install --no-build-isolation --no-deps -e ".[dev,verifier]"
+    - name: Install system dependencies (Bubblewrap) - verbatim from ci.yml
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends bubblewrap procps iproute2
+    - name: Setup delegated cgroup v2 subtree (M5) - verbatim from ci.yml
+      run: |
+        if [ -d /sys/fs/cgroup ]; then
+          sudo mkdir -p /sys/fs/cgroup/sclass
+          sudo chown -R $USER:$USER /sys/fs/cgroup/sclass
+          echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
+          echo "+memory +pids +cpu" | sudo tee /sys/fs/cgroup/sclass/cgroup.subtree_control || true
+          sudo chmod 666 /sys/fs/cgroup/cgroup.procs || true
+        fi
+    - name: Apply narrow bwrap AppArmor profile (Ubuntu 24.04, M7) - verbatim from ci.yml
+      run: |
+        sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
     - name: verify-results on the committed ledger (seed ${{ matrix.seed }})
       run: python tools/mutation_sweep.py --verify-results product/MUTATION-SWEEP-RESULTS.csv --equivalents-csv product/MUTATION-EQUIVALENTS.csv --sample-size 100 --seed ${{ matrix.seed }} 2>&1 | tee verify.txt | tail -20
