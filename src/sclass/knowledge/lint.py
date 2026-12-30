@@ -22,7 +22,9 @@ def _read_kernel_baseline_version() -> str:
     raise RuntimeError("KERNEL_BASELINE_VERSION not found in src/sclass/version.py")
 
 
-KERNEL_BASELINE_VERSION: str = _read_kernel_baseline_version()
+def get_kernel_baseline_version() -> str:
+    """Return authoritative KERNEL_BASELINE_VERSION read from src/sclass/version.py."""
+    return _read_kernel_baseline_version()
 
 _VER_EXACT_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 _VER_PATCH_WILD_RE = re.compile(r"^(\d+)\.(\d+)\.x$")
@@ -59,10 +61,11 @@ def is_kernel_version_compatible(
     minimum_kernel_version: str,
     maximum_kernel_version: Optional[str] = None,
     *,
-    current_version: str = KERNEL_BASELINE_VERSION,
+    current_version: Optional[str] = None,
 ) -> bool:
     """Return True iff ``current_version`` satisfies ``[minimum, maximum]`` version grammar."""
-    cur = _parse_exact_version(current_version)
+    eff_cur = get_kernel_baseline_version() if current_version is None else current_version
+    cur = _parse_exact_version(eff_cur)
     if cur is None:
         return False
     min_spec = parse_kernel_version_range(minimum_kernel_version)
@@ -113,7 +116,7 @@ def lint_knowledge_pack(
     signature_outcome: SignatureVerificationOutcome,
     known_check_ids: AbstractSet[str],
     active_policy_floors: Optional[Mapping[str, int]] = None,
-    kernel_version: str = KERNEL_BASELINE_VERSION,
+    kernel_version: Optional[str] = None,
 ) -> LintOutcome:
     """Lint pack references, monotonic non-widening floors, signature, and kernel compatibility."""
     reasons: list[str] = []
@@ -146,14 +149,15 @@ def lint_knowledge_pack(
 
     min_kv = pack.manifest.get("minimum_kernel_version")
     max_kv = pack.manifest.get("maximum_kernel_version")
+    eff_kv = get_kernel_baseline_version() if kernel_version is None else kernel_version
     compat_ok = (
         type(min_kv) is str
         and (max_kv is None or type(max_kv) is str)
-        and is_kernel_version_compatible(min_kv, max_kv, current_version=kernel_version)
+        and is_kernel_version_compatible(min_kv, max_kv, current_version=eff_kv)
     )
     bad_compat = not compat_ok
     if bad_compat:
-        reasons.append(f"unsupported_compatibility:{min_kv}..{max_kv}@kernel={kernel_version}")
+        reasons.append(f"unsupported_compatibility:{min_kv}..{max_kv}@kernel={eff_kv}")
 
     is_quarantined = bool(unknown) or bool(weakened) or bad_sig or bad_compat
     return LintOutcome(
