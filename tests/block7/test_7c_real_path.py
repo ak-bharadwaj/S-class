@@ -312,3 +312,82 @@ def test_7c_mutation_kill_assertions() -> None:
         checks_doc={"stack_pack": {"adapter_capability_families": [123, "", "property"]}, "blocked_checks": [{"required_adapter_family": "property", "policy": "BLOCK_APPLICABLE_CHECKS"}]},
     )
     assert sp_mix.declared_families == ("property",) and sp_mix.valid is True
+
+
+def test_7c_sd3_and_sd4_verify_and_checks_robustness(tmp_path: pathlib.Path) -> None:
+    """SD-3 (B7-R17) & SD-4: shared verifier statuses + graceful missing/malformed/oversize/10k checks.json."""
+    import shutil
+    from sclass.knowledge.decisions import append_decision_record, default_decision_log_path
+    from sclass.knowledge.digest import MAX_ARTIFACT_BYTES, MAX_REFERENCE_COUNT, compute_manifest_signing_bytes, compute_pack_content_digest, compute_pack_evidence_digest
+    from sclass.knowledge.verify import verify_and_resolve_pack
+    from tests.helpers.block7_packs import generate_rehearsal_publisher
+
+    known = _known_check_ids()
+    # Unsigned tracked pack -> UNSIGNED_CANDIDATE (trusted=False)
+    v_uns = verify_and_resolve_pack(PACK_DIR, workspace_root=tmp_path / "w_uns", known_check_ids=known)
+    assert v_uns.resolution_status == "UNSIGNED_CANDIDATE"
+    assert v_uns.trusted is False
+    assert v_uns.projection_state == "QUARANTINED"
+
+    # Tampered content byte -> INVALID, no digests pinned
+    w_tamp = tmp_path / "w_tamp"
+    pd_tamp = w_tamp / "packs" / "python-backend"
+    shutil.copytree(PACK_DIR, pd_tamp)
+    (pd_tamp / "content" / "checks.json").write_bytes((pd_tamp / "content" / "checks.json").read_bytes() + b" ")
+    v_tamp = verify_and_resolve_pack(pd_tamp, workspace_root=w_tamp, known_check_ids=known)
+    assert v_tamp.resolution_status == "INVALID" and v_tamp.skill_digests == () and v_tamp.trusted is False
+
+    # Deleted LICENSE -> INVALID
+    w_lic = tmp_path / "w_lic"
+    pd_lic = w_lic / "packs" / "python-backend"
+    shutil.copytree(PACK_DIR, pd_lic)
+    (pd_lic / "LICENSE").unlink()
+    v_lic = verify_and_resolve_pack(pd_lic, workspace_root=w_lic, known_check_ids=known)
+    assert v_lic.resolution_status == "INVALID" and v_lic.skill_digests == () and v_lic.trusted is False
+
+    # Signed pack with valid publisher -> RESOLVED (trusted=True)
+    priv, tp_path = generate_rehearsal_publisher(tmp_path / "k_ok")
+    w_ok = tmp_path / "w_ok"
+    pd_ok = w_ok / "packs" / "python-backend"
+    shutil.copytree(PACK_DIR, pd_ok)
+    (pd_ok / "PACK-SIGNATURE-PENDING.md").unlink(missing_ok=True)
+    m = json.loads((pd_ok / "pack.json").read_text(encoding="utf-8"))
+    m.pop("signature", None)
+    m["publisher_key_ref"] = "rehearsal-pub-1"
+    m["content_digest"] = compute_pack_content_digest(pd_ok)
+    m["evidence_digest"] = compute_pack_evidence_digest(pd_ok)
+    m["signature"] = "ed25519:" + priv.sign(compute_manifest_signing_bytes(m)).hex()
+    (pd_ok / "pack.json").write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    v_ok = verify_and_resolve_pack(pd_ok, workspace_root=w_ok, trusted_publishers_path=tp_path, known_check_ids=known)
+    assert v_ok.resolution_status == "RESOLVED" and v_ok.trusted is True and len(v_ok.skill_digests) == 1
+
+    # Appended REVOKE record -> REVOKED, no digests pinned
+    append_decision_record(
+        default_decision_log_path(w_ok),
+        action="REVOKE", pack_id="python-backend", version="1.0.0",
+        manifest_bytes_digest=v_ok.pack.manifest_bytes_digest,
+        content_digest=m["content_digest"], evidence_digest=m["evidence_digest"],
+        kernel_version="6.0.1", stack_id="python-backend",
+        authority_bundle_digest="sha256:" + "9" * 64,
+    )
+    v_rev = verify_and_resolve_pack(pd_ok, workspace_root=w_ok, trusted_publishers_path=tp_path, known_check_ids=known)
+    assert v_rev.resolution_status == "REVOKED" and v_rev.revoked is True and v_rev.skill_digests == ()
+
+    # SD-4: missing, malformed JSON, wrong type, oversize (>2 MiB), >10,000 refs NEVER raise
+    cases = {
+        "missing": None,
+        "malformed": b"{bad",
+        "wrong_type": b"[]",
+        "oversize": b" " * (MAX_ARTIFACT_BYTES + 1),
+        "too_many_refs": json.dumps({"feature_checks": [{}] * (MAX_REFERENCE_COUNT + 1)}).encode("utf-8"),
+    }
+    for name, raw in cases.items():
+        d = tmp_path / f"sd4_{name}"
+        (d / "content").mkdir(parents=True)
+        if raw is not None:
+            (d / "content" / "checks.json").write_bytes(raw)
+        fake_lp = load_pack_manifest(d)
+        r_pb = verify_playbook_content(fake_lp, known_check_ids=known, qualified_adapter_ids=frozenset())
+        r_sp = verify_stack_pack_adapters(fake_lp, qualified_adapter_ids=frozenset())
+        assert r_pb.valid is False and r_pb.reasons
+        assert r_sp.valid is False and r_sp.reasons

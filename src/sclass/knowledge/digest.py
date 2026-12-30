@@ -1,4 +1,4 @@
-"""Single owner for canonical knowledge-pack content and signing digests (7b-2)."""
+"""Single owner for canonical knowledge-pack content, evidence, and signing digests (7b-2, SD-1/B7-R15)."""
 from __future__ import annotations
 
 import os
@@ -10,6 +10,7 @@ from sclass.config.canonical import canonical_json_bytes, sha256_prefixed
 
 MAX_ARTIFACT_BYTES = 2 * 1024 * 1024  # 2 MiB Master cost bound (6.1 / 7b-1)
 MAX_REFERENCE_COUNT = 10_000          # 10,000 references Master cost bound
+EVIDENCE_EXCLUDED_TOP_FILES = frozenset({"pack.json", "PACK-SIGNATURE-PENDING.md"})
 
 
 def _check_safe_regular_file(path: pathlib.Path, root: pathlib.Path) -> bytes:
@@ -63,8 +64,49 @@ def compute_pack_content_entries(pack_dir: pathlib.Path | str) -> list[list[str]
 
 
 def compute_pack_content_digest(pack_dir: pathlib.Path | str) -> str:
-    """Compute canonical ``sha256:`` digest over sorted ``(rel_path, raw_file_sha256)`` pairs."""
+    """Compute canonical ``sha256:`` digest over sorted ``(rel_path, raw_file_sha256)`` pairs in ``content/``."""
     entries = compute_pack_content_entries(pack_dir)
+    return sha256_prefixed(canonical_json_bytes({"files": entries}))
+
+
+def compute_pack_evidence_entries(pack_dir: pathlib.Path | str) -> list[list[str]]:
+    """Return sorted ``[[rel_posix_path, sha256_prefixed(raw_bytes)], ...]`` for all pack files
+    outside ``content/**``, ``pack.json``, and ``PACK-SIGNATURE-PENDING.md`` (SD-1 / B7-R15).
+    """
+    base = pathlib.Path(pack_dir)
+    if not base.is_dir():
+        raise ValueError(f"pack directory missing: {base}")
+    st_root = os.lstat(base)
+    if stat.S_ISLNK(st_root.st_mode):
+        raise ValueError("pack root directory must not be a symlink")
+    entries: list[list[str]] = []
+    for cur_root, dirnames, filenames in os.walk(base, followlinks=False):
+        cur_path = pathlib.Path(cur_root)
+        if cur_path == base:
+            dirnames[:] = sorted(d for d in dirnames if d != "content")
+        else:
+            dirnames.sort()
+        filenames.sort()
+        for dname in dirnames:
+            dpath = cur_path / dname
+            if stat.S_ISLNK(os.lstat(dpath).st_mode):
+                raise ValueError(f"symlink directory forbidden in pack: {dname}")
+        for fname in filenames:
+            if cur_path == base and fname in EVIDENCE_EXCLUDED_TOP_FILES:
+                continue
+            fpath = cur_path / fname
+            raw = _check_safe_regular_file(fpath, base)
+            rel = fpath.relative_to(base).as_posix()
+            entries.append([rel, sha256_prefixed(raw)])
+    entries.sort(key=lambda item: item[0])
+    if len(entries) > MAX_REFERENCE_COUNT:
+        raise ValueError(f"pack evidence file count exceeds {MAX_REFERENCE_COUNT}")
+    return entries
+
+
+def compute_pack_evidence_digest(pack_dir: pathlib.Path | str) -> str:
+    """Compute canonical ``sha256:`` digest over sorted non-content pack files (SD-1 / B7-R15)."""
+    entries = compute_pack_evidence_entries(pack_dir)
     return sha256_prefixed(canonical_json_bytes({"files": entries}))
 
 

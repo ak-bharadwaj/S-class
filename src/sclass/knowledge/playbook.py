@@ -9,7 +9,10 @@ from dataclasses import dataclass
 import pathlib
 from typing import AbstractSet, Mapping, Optional, Sequence
 
+import os
+import stat
 from sclass.config.canonical import strict_json_loads
+from sclass.knowledge.digest import MAX_ARTIFACT_BYTES, MAX_REFERENCE_COUNT
 from sclass.knowledge.manifest import LoadedPack
 
 ALL_LIFECYCLE_PHASES: tuple[str, ...] = tuple(f"P{i}" for i in range(12))
@@ -88,15 +91,44 @@ class StackPackCheckResult:
     reasons: tuple[str, ...]
 
 
+def _try_load_checks_document(pack_dir: pathlib.Path | str) -> tuple[Optional[dict[str, object]], tuple[str, ...]]:
+    """Safely load ``content/checks.json`` enforcing bounds; never raises on pack defects (SD-4)."""
+    base = pathlib.Path(pack_dir)
+    cpath = base / "content" / "checks.json"
+    try:
+        st = os.lstat(cpath)
+    except OSError:
+        return None, ("checks_json_missing",)
+    if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+        return None, ("checks_json_not_regular_file",)
+    try:
+        cpath.resolve(strict=True).relative_to(base.resolve(strict=True))
+    except (OSError, ValueError):
+        return None, ("checks_json_path_escape",)
+    if st.st_size > MAX_ARTIFACT_BYTES:
+        return None, (f"checks_json_size_bound_exceeded:{st.st_size}",)
+    try:
+        data = strict_json_loads(cpath.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, TypeError) as exc:
+        return None, (f"checks_json_invalid:{type(exc).__name__}",)
+    if not isinstance(data, dict):
+        return None, ("checks_json_not_object",)
+    total_refs = sum(
+        len(v) for k, v in data.items() if k in ("feature_checks", "bugfix_checks", "blocked_checks") and isinstance(v, list)
+    )
+    if total_refs > MAX_REFERENCE_COUNT:
+        return None, (f"checks_json_reference_bound_exceeded:{total_refs}",)
+    return data, ()
+
+
 def load_checks_document(pack_dir: pathlib.Path | str) -> dict[str, object]:
     """Load and strictly validate ``content/checks.json`` inside a pack directory."""
-    cpath = pathlib.Path(pack_dir) / "content" / "checks.json"
-    if not cpath.is_file():
-        raise ValueError(f"checks.json missing: {cpath}")
-    data = strict_json_loads(cpath.read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise ValueError("checks.json must be a JSON object")
-    return data
+    doc, errs = _try_load_checks_document(pack_dir)
+    if doc is None:
+        if errs == ("checks_json_not_object",):
+            raise ValueError("checks.json must be a JSON object")
+        raise ValueError(f"checks.json invalid: {','.join(errs)}")
+    return doc
 
 
 def verify_playbook_content(
@@ -107,8 +139,19 @@ def verify_playbook_content(
     checks_doc: Optional[Mapping[str, object]] = None,
 ) -> PlaybookCheckResult:
     """Derive PD-CH6-006 verification facts from ``content/checks.json``."""
-    doc = dict(checks_doc) if checks_doc is not None else load_checks_document(pack.pack_dir)
-    reasons: list[str] = []
+    if checks_doc is not None:
+        doc = dict(checks_doc)
+        load_errs: tuple[str, ...] = ()
+    else:
+        loaded_doc, load_errs = _try_load_checks_document(pack.pack_dir)
+        if loaded_doc is None:
+            return PlaybookCheckResult(
+                phases_covered=(), missing_phases=ALL_LIFECYCLE_PHASES,
+                brand_violations=(), unknown_check_refs=(), unqualified_claimed_usable=(),
+                playbook_content={}, valid=False, reasons=load_errs,
+            )
+        doc = loaded_doc
+    reasons: list[str] = list(load_errs)
     feature_items = doc.get("feature_checks")
     if not isinstance(feature_items, list):
         reasons.append("feature_checks_missing")
@@ -205,8 +248,19 @@ def verify_stack_pack_adapters(
     checks_doc: Optional[Mapping[str, object]] = None,
 ) -> StackPackCheckResult:
     """Derive PD-CH6-013 facts comparing declared families against qualified adapters and blocked_checks."""
-    doc = dict(checks_doc) if checks_doc is not None else load_checks_document(pack.pack_dir)
-    reasons: list[str] = []
+    if checks_doc is not None:
+        doc = dict(checks_doc)
+        sp_load_errs: tuple[str, ...] = ()
+    else:
+        loaded_doc, sp_load_errs = _try_load_checks_document(pack.pack_dir)
+        if loaded_doc is None:
+            return StackPackCheckResult(
+                declared_families=(), qualified_families=(), blocked_families=(),
+                unblocked_unqualified_families=(), explicitly_blocks_applicable_checks=False,
+                stack_pack={}, valid=False, reasons=sp_load_errs,
+            )
+        doc = loaded_doc
+    reasons: list[str] = list(sp_load_errs)
     stack_section = doc.get("stack_pack")
     if not isinstance(stack_section, Mapping):
         return StackPackCheckResult(

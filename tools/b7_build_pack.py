@@ -14,7 +14,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from sclass.knowledge.digest import compute_manifest_signing_bytes, compute_pack_content_digest
+from sclass.knowledge.digest import compute_manifest_signing_bytes, compute_pack_content_digest, compute_pack_evidence_digest
 
 
 def build_pack(pack_dir: pathlib.Path, *, key_pem_path: pathlib.Path | None = None, write: bool = False) -> dict[str, object]:
@@ -22,6 +22,8 @@ def build_pack(pack_dir: pathlib.Path, *, key_pem_path: pathlib.Path | None = No
     manifest = json.loads(mpath.read_text(encoding="utf-8"))
     computed = compute_pack_content_digest(pack_dir)
     manifest["content_digest"] = computed
+    computed_ev = compute_pack_evidence_digest(pack_dir)
+    manifest["evidence_digest"] = computed_ev
     if key_pem_path is not None:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import load_pem_private_key
@@ -43,7 +45,7 @@ def main() -> int:
     ap.add_argument("--write", action="store_true", help="Write updated pack.json")
     args = ap.parse_args()
     out = build_pack(args.pack_dir, key_pem_path=args.key_pem, write=args.write)
-    print(json.dumps({"pack_id": out["pack_id"], "content_digest": out["content_digest"], "signed": "signature" in out}, sort_keys=True))
+    print(json.dumps({"pack_id": out["pack_id"], "content_digest": out["content_digest"], "evidence_digest": out["evidence_digest"], "signed": "signature" in out}, sort_keys=True))
     return 0
 
 
