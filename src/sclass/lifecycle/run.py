@@ -32,6 +32,7 @@ for _p in (_REPO_ROOT / "10-CONFORMANCE", _REPO_ROOT / "20-RUNTIME"):
 import sclass_runtime_v6_0_1 as R  # noqa: E402
 import sclass_semantics_v6_0_1 as S  # noqa: E402
 
+from sclass.knowledge.normalize import verify_advisory_egm_manifest
 from sclass.lifecycle.collectors.digests import digest_bytes
 from sclass.lifecycle.collectors.raw import RawArtifactStore
 from sclass.lifecycle.phases.base import PhaseResult, collect_python_symbols
@@ -97,29 +98,8 @@ class T0RunResult:
 
 
 def _verify_egm_manifest(workspace_root: pathlib.Path) -> Tuple[str | None, bool]:
-    """Read packs/egm-review/MANIFEST.json and verify all listed per-file SHA-256 hashes."""
-    pack_dir = workspace_root / "packs" / "egm-review"
-    manifest = pack_dir / "MANIFEST.json"
-    try:
-        data = manifest.read_bytes()
-        parsed = json.loads(data.decode("utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return None, False
-    dig = digest_bytes(data)
-    files = parsed.get("files") if isinstance(parsed, dict) else None
-    if not isinstance(files, dict) or not files:
-        return dig, False
-    for rel, expected in files.items():
-        if type(rel) is not str or type(expected) is not str:
-            return dig, False
-        fp = pack_dir / rel
-        try:
-            actual = digest_bytes(fp.read_bytes()).split(":", 1)[1]
-        except OSError:
-            return dig, False
-        if actual != expected:
-            return dig, False
-    return dig, True
+    """Thin delegation to ``sclass.knowledge.normalize.verify_advisory_egm_manifest`` (7d-3)."""
+    return verify_advisory_egm_manifest(workspace_root)
 
 
 def _require_applied(result: R.CommandResult, operation: str) -> R.CommandResult:

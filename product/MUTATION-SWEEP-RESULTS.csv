@@ -26632,3 +26632,260 @@ src_sclass_knowledge_playbook-M0209,src/sclass/knowledge/playbook.py,253,str_emp
 src_sclass_knowledge_playbook-M0210,src/sclass/knowledge/playbook.py,254,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
 src_sclass_knowledge_playbook-M0211,src/sclass/knowledge/playbook.py,255,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
 src_sclass_knowledge_playbook-M0212,src/sclass/knowledge/playbook.py,256,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_normalize-M0001,src/sclass/knowledge/normalize.py,16,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0005,src/sclass/knowledge/normalize.py,20,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0009,src/sclass/knowledge/normalize.py,24,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0013,src/sclass/knowledge/normalize.py,31,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0017,src/sclass/knowledge/normalize.py,60,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,True -> False
+src_sclass_knowledge_normalize-M0021,src/sclass/knowledge/normalize.py,81,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0025,src/sclass/knowledge/normalize.py,83,in_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,in -> not in
+src_sclass_knowledge_normalize-M0029,src/sclass/knowledge/normalize.py,88,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0033,src/sclass/knowledge/normalize.py,100,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,drop not
+src_sclass_knowledge_normalize-M0037,src/sclass/knowledge/normalize.py,107,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0041,src/sclass/knowledge/normalize.py,113,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0045,src/sclass/knowledge/normalize.py,117,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,drop not
+src_sclass_knowledge_normalize-M0049,src/sclass/knowledge/normalize.py,131,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if False
+src_sclass_knowledge_normalize-M0053,src/sclass/knowledge/normalize.py,132,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0057,src/sclass/knowledge/normalize.py,135,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0061,src/sclass/knowledge/normalize.py,138,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0065,src/sclass/knowledge/normalize.py,139,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,is not -> is
+src_sclass_knowledge_normalize-M0069,src/sclass/knowledge/normalize.py,142,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0073,src/sclass/knowledge/normalize.py,142,in_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,not in -> in
+src_sclass_knowledge_normalize-M0077,src/sclass/knowledge/normalize.py,145,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0081,src/sclass/knowledge/normalize.py,145,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,drop not
+src_sclass_knowledge_normalize-M0085,src/sclass/knowledge/normalize.py,149,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0089,src/sclass/knowledge/normalize.py,153,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0093,src/sclass/knowledge/normalize.py,157,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if True
+src_sclass_knowledge_normalize-M0097,src/sclass/knowledge/normalize.py,158,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0101,src/sclass/knowledge/normalize.py,183,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0105,src/sclass/knowledge/normalize.py,189,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0109,src/sclass/knowledge/normalize.py,190,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0113,src/sclass/knowledge/normalize.py,193,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0117,src/sclass/knowledge/normalize.py,195,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0121,src/sclass/knowledge/normalize.py,196,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,drop not
+src_sclass_knowledge_normalize-M0125,src/sclass/knowledge/normalize.py,199,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is not -> is
+src_sclass_knowledge_normalize-M0129,src/sclass/knowledge/normalize.py,204,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,or -> and
+src_sclass_knowledge_normalize-M0133,src/sclass/knowledge/normalize.py,206,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,and -> or
+src_sclass_knowledge_normalize-M0137,src/sclass/knowledge/normalize.py,211,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0141,src/sclass/knowledge/normalize.py,211,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0145,src/sclass/knowledge/normalize.py,232,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if True
+src_sclass_knowledge_normalize-M0149,src/sclass/knowledge/normalize.py,234,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0153,src/sclass/knowledge/normalize.py,239,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0157,src/sclass/knowledge/normalize.py,244,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_normalize-M0161,src/sclass/knowledge/normalize.py,255,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0165,src/sclass/knowledge/normalize.py,260,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0169,src/sclass/knowledge/normalize.py,265,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if False
+src_sclass_knowledge_normalize-M0173,src/sclass/knowledge/normalize.py,269,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0177,src/sclass/knowledge/normalize.py,273,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0181,src/sclass/knowledge/normalize.py,280,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0185,src/sclass/knowledge/normalize.py,281,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,drop not
+src_sclass_knowledge_normalize-M0189,src/sclass/knowledge/normalize.py,285,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0193,src/sclass/knowledge/normalize.py,289,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0197,src/sclass/knowledge/normalize.py,291,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0201,src/sclass/knowledge/normalize.py,298,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,True -> False
+src_sclass_knowledge_normalize-M0205,src/sclass/knowledge/normalize.py,300,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,is not -> is
+src_sclass_knowledge_normalize-M0209,src/sclass/knowledge/normalize.py,308,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,False -> True
+src_sclass_knowledge_normalize-M0213,src/sclass/knowledge/normalize.py,311,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,drop not
+src_sclass_knowledge_normalize-M0217,src/sclass/knowledge/normalize.py,316,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0221,src/sclass/knowledge/normalize.py,318,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0225,src/sclass/knowledge/normalize.py,324,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,False -> True
+src_sclass_knowledge_normalize-M0229,src/sclass/knowledge/normalize.py,326,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0233,src/sclass/knowledge/normalize.py,332,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_normalize-M0237,src/sclass/knowledge/normalize.py,335,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0241,src/sclass/knowledge/normalize.py,339,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0245,src/sclass/knowledge/normalize.py,341,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0249,src/sclass/knowledge/normalize.py,344,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_normalize-M0253,src/sclass/knowledge/normalize.py,346,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0257,src/sclass/knowledge/normalize.py,360,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0002,src/sclass/knowledge/normalize.py,17,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0006,src/sclass/knowledge/normalize.py,21,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0010,src/sclass/knowledge/normalize.py,25,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0014,src/sclass/knowledge/normalize.py,32,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0018,src/sclass/knowledge/normalize.py,79,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0022,src/sclass/knowledge/normalize.py,81,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0026,src/sclass/knowledge/normalize.py,85,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0030,src/sclass/knowledge/normalize.py,88,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0034,src/sclass/knowledge/normalize.py,101,early_return_remove,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,remove early return
+src_sclass_knowledge_normalize-M0038,src/sclass/knowledge/normalize.py,112,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if True
+src_sclass_knowledge_normalize-M0042,src/sclass/knowledge/normalize.py,115,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0046,src/sclass/knowledge/normalize.py,118,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0050,src/sclass/knowledge/normalize.py,131,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,drop not
+src_sclass_knowledge_normalize-M0054,src/sclass/knowledge/normalize.py,132,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0058,src/sclass/knowledge/normalize.py,135,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0062,src/sclass/knowledge/normalize.py,138,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0066,src/sclass/knowledge/normalize.py,140,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0070,src/sclass/knowledge/normalize.py,142,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0074,src/sclass/knowledge/normalize.py,143,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0078,src/sclass/knowledge/normalize.py,145,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if False
+src_sclass_knowledge_normalize-M0082,src/sclass/knowledge/normalize.py,146,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0086,src/sclass/knowledge/normalize.py,150,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0090,src/sclass/knowledge/normalize.py,152,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0094,src/sclass/knowledge/normalize.py,157,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if False
+src_sclass_knowledge_normalize-M0098,src/sclass/knowledge/normalize.py,160,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,and -> or
+src_sclass_knowledge_normalize-M0102,src/sclass/knowledge/normalize.py,184,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0106,src/sclass/knowledge/normalize.py,190,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0110,src/sclass/knowledge/normalize.py,192,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0114,src/sclass/knowledge/normalize.py,195,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,and -> or
+src_sclass_knowledge_normalize-M0118,src/sclass/knowledge/normalize.py,195,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0122,src/sclass/knowledge/normalize.py,197,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0126,src/sclass/knowledge/normalize.py,200,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0130,src/sclass/knowledge/normalize.py,204,in_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,not in -> in
+src_sclass_knowledge_normalize-M0134,src/sclass/knowledge/normalize.py,206,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,drop not
+src_sclass_knowledge_normalize-M0138,src/sclass/knowledge/normalize.py,211,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0142,src/sclass/knowledge/normalize.py,229,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0146,src/sclass/knowledge/normalize.py,232,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,if cond -> if False
+src_sclass_knowledge_normalize-M0150,src/sclass/knowledge/normalize.py,236,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,False -> True
+src_sclass_knowledge_normalize-M0154,src/sclass/knowledge/normalize.py,240,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0158,src/sclass/knowledge/normalize.py,249,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0162,src/sclass/knowledge/normalize.py,256,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0166,src/sclass/knowledge/normalize.py,261,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0170,src/sclass/knowledge/normalize.py,265,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,drop not
+src_sclass_knowledge_normalize-M0174,src/sclass/knowledge/normalize.py,270,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0178,src/sclass/knowledge/normalize.py,275,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0182,src/sclass/knowledge/normalize.py,281,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if True
+src_sclass_knowledge_normalize-M0186,src/sclass/knowledge/normalize.py,281,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,drop not
+src_sclass_knowledge_normalize-M0190,src/sclass/knowledge/normalize.py,286,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0194,src/sclass/knowledge/normalize.py,290,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,is -> is not
+src_sclass_knowledge_normalize-M0198,src/sclass/knowledge/normalize.py,292,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0202,src/sclass/knowledge/normalize.py,300,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if True
+src_sclass_knowledge_normalize-M0206,src/sclass/knowledge/normalize.py,300,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,is not -> is
+src_sclass_knowledge_normalize-M0210,src/sclass/knowledge/normalize.py,309,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_normalize-M0214,src/sclass/knowledge/normalize.py,312,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0218,src/sclass/knowledge/normalize.py,317,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if True
+src_sclass_knowledge_normalize-M0222,src/sclass/knowledge/normalize.py,319,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0226,src/sclass/knowledge/normalize.py,325,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,False -> True
+src_sclass_knowledge_normalize-M0230,src/sclass/knowledge/normalize.py,327,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,if cond -> if True
+src_sclass_knowledge_normalize-M0234,src/sclass/knowledge/normalize.py,333,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,if cond -> if True
+src_sclass_knowledge_normalize-M0238,src/sclass/knowledge/normalize.py,337,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,and -> or
+src_sclass_knowledge_normalize-M0242,src/sclass/knowledge/normalize.py,340,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,is -> is not
+src_sclass_knowledge_normalize-M0246,src/sclass/knowledge/normalize.py,343,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if True
+src_sclass_knowledge_normalize-M0250,src/sclass/knowledge/normalize.py,345,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,if cond -> if True
+src_sclass_knowledge_normalize-M0254,src/sclass/knowledge/normalize.py,348,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_normalize-M0003,src/sclass/knowledge/normalize.py,18,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0007,src/sclass/knowledge/normalize.py,22,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0011,src/sclass/knowledge/normalize.py,26,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0015,src/sclass/knowledge/normalize.py,36,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,True -> False
+src_sclass_knowledge_normalize-M0019,src/sclass/knowledge/normalize.py,79,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0023,src/sclass/knowledge/normalize.py,83,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0027,src/sclass/knowledge/normalize.py,86,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0031,src/sclass/knowledge/normalize.py,100,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0035,src/sclass/knowledge/normalize.py,104,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0039,src/sclass/knowledge/normalize.py,112,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0043,src/sclass/knowledge/normalize.py,117,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0047,src/sclass/knowledge/normalize.py,119,early_return_remove,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,remove early return
+src_sclass_knowledge_normalize-M0051,src/sclass/knowledge/normalize.py,132,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0055,src/sclass/knowledge/normalize.py,134,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0059,src/sclass/knowledge/normalize.py,136,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0063,src/sclass/knowledge/normalize.py,139,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0067,src/sclass/knowledge/normalize.py,140,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0071,src/sclass/knowledge/normalize.py,142,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,or -> and
+src_sclass_knowledge_normalize-M0075,src/sclass/knowledge/normalize.py,143,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0079,src/sclass/knowledge/normalize.py,145,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,or -> and
+src_sclass_knowledge_normalize-M0083,src/sclass/knowledge/normalize.py,146,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0087,src/sclass/knowledge/normalize.py,151,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0091,src/sclass/knowledge/normalize.py,156,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,or -> and
+src_sclass_knowledge_normalize-M0095,src/sclass/knowledge/normalize.py,157,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,and -> or
+src_sclass_knowledge_normalize-M0099,src/sclass/knowledge/normalize.py,160,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,drop not
+src_sclass_knowledge_normalize-M0103,src/sclass/knowledge/normalize.py,185,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0107,src/sclass/knowledge/normalize.py,188,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0111,src/sclass/knowledge/normalize.py,192,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0115,src/sclass/knowledge/normalize.py,195,in_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,in -> not in
+src_sclass_knowledge_normalize-M0119,src/sclass/knowledge/normalize.py,196,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0123,src/sclass/knowledge/normalize.py,199,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0127,src/sclass/knowledge/normalize.py,201,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,True -> False
+src_sclass_knowledge_normalize-M0131,src/sclass/knowledge/normalize.py,206,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0135,src/sclass/knowledge/normalize.py,207,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0139,src/sclass/knowledge/normalize.py,211,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0143,src/sclass/knowledge/normalize.py,229,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0147,src/sclass/knowledge/normalize.py,232,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,drop not
+src_sclass_knowledge_normalize-M0151,src/sclass/knowledge/normalize.py,237,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0155,src/sclass/knowledge/normalize.py,242,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0159,src/sclass/knowledge/normalize.py,252,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0163,src/sclass/knowledge/normalize.py,257,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0167,src/sclass/knowledge/normalize.py,262,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0171,src/sclass/knowledge/normalize.py,266,early_return_remove,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,remove early return
+src_sclass_knowledge_normalize-M0175,src/sclass/knowledge/normalize.py,271,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0179,src/sclass/knowledge/normalize.py,276,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0183,src/sclass/knowledge/normalize.py,281,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if False
+src_sclass_knowledge_normalize-M0187,src/sclass/knowledge/normalize.py,282,early_return_remove,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,remove early return
+src_sclass_knowledge_normalize-M0191,src/sclass/knowledge/normalize.py,287,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0195,src/sclass/knowledge/normalize.py,290,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0199,src/sclass/knowledge/normalize.py,293,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0203,src/sclass/knowledge/normalize.py,300,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if False
+src_sclass_knowledge_normalize-M0207,src/sclass/knowledge/normalize.py,301,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0211,src/sclass/knowledge/normalize.py,311,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if True
+src_sclass_knowledge_normalize-M0215,src/sclass/knowledge/normalize.py,313,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0219,src/sclass/knowledge/normalize.py,317,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if False
+src_sclass_knowledge_normalize-M0223,src/sclass/knowledge/normalize.py,321,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,1 -> 2
+src_sclass_knowledge_normalize-M0227,src/sclass/knowledge/normalize.py,326,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,is -> is not
+src_sclass_knowledge_normalize-M0231,src/sclass/knowledge/normalize.py,327,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if False
+src_sclass_knowledge_normalize-M0235,src/sclass/knowledge/normalize.py,333,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if False
+src_sclass_knowledge_normalize-M0239,src/sclass/knowledge/normalize.py,338,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,is -> is not
+src_sclass_knowledge_normalize-M0243,src/sclass/knowledge/normalize.py,340,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0247,src/sclass/knowledge/normalize.py,343,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,if cond -> if False
+src_sclass_knowledge_normalize-M0251,src/sclass/knowledge/normalize.py,345,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if False
+src_sclass_knowledge_normalize-M0255,src/sclass/knowledge/normalize.py,351,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0004,src/sclass/knowledge/normalize.py,19,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0008,src/sclass/knowledge/normalize.py,23,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0012,src/sclass/knowledge/normalize.py,30,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0016,src/sclass/knowledge/normalize.py,48,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,True -> False
+src_sclass_knowledge_normalize-M0020,src/sclass/knowledge/normalize.py,81,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if True
+src_sclass_knowledge_normalize-M0024,src/sclass/knowledge/normalize.py,83,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0028,src/sclass/knowledge/normalize.py,86,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if False
+src_sclass_knowledge_normalize-M0032,src/sclass/knowledge/normalize.py,100,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if False
+src_sclass_knowledge_normalize-M0036,src/sclass/knowledge/normalize.py,106,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,drop not
+src_sclass_knowledge_normalize-M0040,src/sclass/knowledge/normalize.py,113,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0044,src/sclass/knowledge/normalize.py,117,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if False
+src_sclass_knowledge_normalize-M0048,src/sclass/knowledge/normalize.py,131,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,if cond -> if True
+src_sclass_knowledge_normalize-M0052,src/sclass/knowledge/normalize.py,132,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0056,src/sclass/knowledge/normalize.py,135,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,and -> or
+src_sclass_knowledge_normalize-M0060,src/sclass/knowledge/normalize.py,137,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0064,src/sclass/knowledge/normalize.py,139,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,if cond -> if False
+src_sclass_knowledge_normalize-M0068,src/sclass/knowledge/normalize.py,140,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0072,src/sclass/knowledge/normalize.py,142,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,is not -> is
+src_sclass_knowledge_normalize-M0076,src/sclass/knowledge/normalize.py,143,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0080,src/sclass/knowledge/normalize.py,145,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_ch7_t22_and_t23_real_registry,is not -> is
+src_sclass_knowledge_normalize-M0084,src/sclass/knowledge/normalize.py,146,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,non-empty str -> ''
+src_sclass_knowledge_normalize-M0088,src/sclass/knowledge/normalize.py,152,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0092,src/sclass/knowledge/normalize.py,156,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,drop not
+src_sclass_knowledge_normalize-M0096,src/sclass/knowledge/normalize.py,157,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_normalize_negative_and_boundary_cases,drop not
+src_sclass_knowledge_normalize-M0100,src/sclass/knowledge/normalize.py,183,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,and -> or
+src_sclass_knowledge_normalize-M0104,src/sclass/knowledge/normalize.py,188,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0108,src/sclass/knowledge/normalize.py,189,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0112,src/sclass/knowledge/normalize.py,192,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,drop not
+src_sclass_knowledge_normalize-M0116,src/sclass/knowledge/normalize.py,195,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,non-empty str -> ''
+src_sclass_knowledge_normalize-M0120,src/sclass/knowledge/normalize.py,196,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0124,src/sclass/knowledge/normalize.py,199,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0128,src/sclass/knowledge/normalize.py,203,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,is -> is not
+src_sclass_knowledge_normalize-M0132,src/sclass/knowledge/normalize.py,206,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,if cond -> if False
+src_sclass_knowledge_normalize-M0136,src/sclass/knowledge/normalize.py,209,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_external_tool_trust_ch3_t6_real_registry,and -> or
+src_sclass_knowledge_normalize-M0140,src/sclass/knowledge/normalize.py,211,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0144,src/sclass/knowledge/normalize.py,230,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0148,src/sclass/knowledge/normalize.py,233,early_return_remove,KILLED,tests/block7/test_7d_real_path.py::test_7d_inspect_advisory_egm_pack_negatives,remove early return
+src_sclass_knowledge_normalize-M0152,src/sclass/knowledge/normalize.py,238,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,0 -> 1
+src_sclass_knowledge_normalize-M0156,src/sclass/knowledge/normalize.py,243,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0160,src/sclass/knowledge/normalize.py,254,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0164,src/sclass/knowledge/normalize.py,258,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0168,src/sclass/knowledge/normalize.py,265,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,if cond -> if True
+src_sclass_knowledge_normalize-M0172,src/sclass/knowledge/normalize.py,267,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0176,src/sclass/knowledge/normalize.py,272,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0180,src/sclass/knowledge/normalize.py,277,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0184,src/sclass/knowledge/normalize.py,281,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,or -> and
+src_sclass_knowledge_normalize-M0188,src/sclass/knowledge/normalize.py,283,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0192,src/sclass/knowledge/normalize.py,288,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,False -> True
+src_sclass_knowledge_normalize-M0196,src/sclass/knowledge/normalize.py,290,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0200,src/sclass/knowledge/normalize.py,297,int_inc,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,0 -> 1
+src_sclass_knowledge_normalize-M0204,src/sclass/knowledge/normalize.py,300,bool_op_swap,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,or -> and
+src_sclass_knowledge_normalize-M0208,src/sclass/knowledge/normalize.py,302,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,non-empty str -> ''
+src_sclass_knowledge_normalize-M0212,src/sclass/knowledge/normalize.py,311,branch_true_false,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,if cond -> if False
+src_sclass_knowledge_normalize-M0216,src/sclass/knowledge/normalize.py,316,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0220,src/sclass/knowledge/normalize.py,317,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,!= -> ==
+src_sclass_knowledge_normalize-M0224,src/sclass/knowledge/normalize.py,323,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0228,src/sclass/knowledge/normalize.py,326,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_kill_final_11_survivors,non-empty str -> ''
+src_sclass_knowledge_normalize-M0232,src/sclass/knowledge/normalize.py,329,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0236,src/sclass/knowledge/normalize.py,334,bool_const_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,True -> False
+src_sclass_knowledge_normalize-M0240,src/sclass/knowledge/normalize.py,338,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
+src_sclass_knowledge_normalize-M0244,src/sclass/knowledge/normalize.py,341,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,is -> is not
+src_sclass_knowledge_normalize-M0248,src/sclass/knowledge/normalize.py,343,not_drop,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,drop not
+src_sclass_knowledge_normalize-M0252,src/sclass/knowledge/normalize.py,345,cmp_flip,KILLED,tests/block7/test_7d_real_path.py::test_7d_survivor_kills_exact_contracts,is -> is not
+src_sclass_knowledge_normalize-M0256,src/sclass/knowledge/normalize.py,359,str_empty,KILLED,tests/block7/test_7d_real_path.py::test_7d_egm_review_manifest_byte_identical_and_provenance_verified,non-empty str -> ''
