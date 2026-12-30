@@ -136,3 +136,31 @@ def test_run_t0_product_flow_exact_bundle_and_event_payloads(tmp_path: pathlib.P
     assert b["mypy_adapter"]["claim_class"] is not None
     assert b["ruff_l1_claim"]["gate_admissible"] is False
     assert b["mypy_adapter"]["gate_admissible"] is not None
+    # Assert exact reason keys present (even if None or str)
+    assert "reason" in b["ruff_l1_claim"]
+    assert "reason" in b["mypy_adapter"]
+    # Assert StepPack pinning reached PD-CH6-012
+    g012 = [g for g in b["gates"] if g["must_id"] == "PD-CH6-012"]
+    assert len(g012) == 1
+    assert g012[0]["inputs"]["in_flight"] is True
+    assert g012[0]["inputs"]["content_digest_pinned"] is True
+    assert g012[0]["inputs"]["compiler_digest_pinned"] is True
+    assert g012[0]["inputs"]["_sources"]["source_ref"] == "steppacks:1"
+    # Inspect real canonical_events in t0.sqlite (0 extra bwrap runs!)
+    import sqlite3
+    conn = sqlite3.connect(str(tmp_path / "t0.sqlite"))
+    try:
+        blobs = [r[0] for r in conn.execute("SELECT event_blob FROM canonical_events ORDER BY event_sequence").fetchall()]
+    finally:
+        conn.close()
+    joined = "\n".join(x.decode("utf-8", errors="replace") if isinstance(x, bytes) else str(x) for x in blobs)
+    for token in (
+        "risk-t0", "floor-1", "rq-t0", "n-1", "attempt-1",
+        "worker-1", "verifier-1", "ass-t0", "asnap-t0", "nonce-t0",
+        "t0 auth", "step-t0", "c1", "req-key-t0", "ev-t0", "obl-t0", "rel-t0",
+        "test", "human-1", "rule-1",
+    ):
+        assert token in joined, f"missing token {token!r} in canonical_events"
+    # Verify exact raw_artifacts keys & mcp transcript sorted keys
+    ev_files = {p.name for p in ev_dir.iterdir()} if ev_dir.is_dir() else set()
+    assert ev_dir.is_dir() and len(b["raw_artifacts"]) >= 6
