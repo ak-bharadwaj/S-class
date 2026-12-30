@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""CL verification script for Block 7 (copy to tools/b7_verify.py; do not edit its checks).
+"""CL verification script for Block 7 (copy to tools/b7_verify.py; the builder never edits this file: CL owns it).
 
 Usage: python tools/b7_verify.py --base <BASE_SHA> --mode base|final
-  --mode base : run at the pinned base before any work (expected: V1..V14 PASS; V4 wired=160 deferred=36; V8/V13 not yet present)
-  --mode final: run on the Block 7 head (expected: all PASS, V4 wired=172 deferred=24)
+  --mode base : run at the pinned base before any work (expected: PASS; V4 reads V5 160/36 with block7_12_unwired=12; V8 tests_block7_present=False; V13 knowledge_pkg_present=False)
+  --mode final: run on the Block 7 head (expected: V1..V14 PASS, V4 wired=172 deferred=24)
 Every line printed is script output; paste it raw into the report.
 """
 from __future__ import annotations
@@ -65,8 +65,11 @@ def v2_protected(base: str) -> None:
     for p in prot:
         print(f"V2_PROTECTED_TOUCHED {p}")
     frozen = [p for p in prot if p.startswith(("00-SPEC/", "10-CONFORMANCE/", "20-RUNTIME/"))]
-    if frozen:
-        fails.append(f"V2:unauthorized frozen files touched: {frozen}")
+    unauthorized: list[str] = []
+    for p in frozen:
+        unauthorized.append(p)  # Block 7: no erratum is pre-authorized; any frozen touch fails
+    if unauthorized:
+        fails.append(f"V2:unauthorized frozen files touched: {unauthorized}")
 
 
 def v3_closure() -> None:
@@ -135,9 +138,13 @@ def v6_src_patterns(base: str) -> None:
         fails.append("V6:forbidden src pattern")
 
 
+def _in_base(base: str, f: str) -> bool:
+    return subprocess.run(["git", "cat-file", "-e", f"{base}:{f}"], cwd=ROOT, capture_output=True).returncode == 0
+
+
 def v7_mutation_rows(base: str) -> None:
     new = [f for f in changed(base) if f.startswith("src/sclass/") and f.endswith(".py") and not f.endswith("__init__.py")
-           and subprocess.run(["git", "cat-file", "-e", f"{base}:{f}"], cwd=ROOT, capture_output=True).returncode != 0]
+           and not _in_base(base, f)]
     res = (ROOT / "product/MUTATION-SWEEP-RESULTS.csv").read_text(encoding="utf-8")
     missing = [f for f in new if f.replace("/", "_").replace(".py", "") not in res.replace("/", "_")]
     print(f"V7_NEW_SRC_MODULES count={len(new)} without_mutation_rows={len(missing)}")
@@ -197,8 +204,8 @@ def _v9_scan_source(source: str, filename: str) -> list[tuple[str, int, str]]:
 def v9_no_kernel_fact_literals() -> None:
     hits: list[tuple[str, int, str]] = []
     targets: list[pathlib.Path] = []
-    for t_sub in ("block6", "block7"):
-        t_dir = ROOT / "tests" / t_sub
+    for tb in ("block6", "block7"):
+        t_dir = ROOT / "tests" / tb
         if t_dir.is_dir():
             targets.extend(sorted(t_dir.glob("*real_path*.py")))
     lc_dir = ROOT / "src" / "sclass" / "lifecycle"
@@ -495,131 +502,140 @@ V13_FACT_KEYS = frozenset({
 V13_TRUST_FIELD_RE = re.compile(r"(trust|signature|license|provenance|digest|revoc|qualif|quarantin|pinned)", re.I)
 
 
-V13_B7_MUST_RE = re.compile(r"PD-CH(?:6-(?:003|006|007|008|009|010|011|012|013|014)|7-015|3-006)")
-_V13_MUTATING_METHODS = frozenset({"append", "extend", "add", "update"})
+def _v13_lit(n: ast.AST) -> bool:
+    """A literal claim. None is NOT a claim: it is the honest 'could not derive' value (brief L25)."""
+    if isinstance(n, ast.Constant):
+        return n.value is not None
+    if isinstance(n, (ast.List, ast.Tuple, ast.Set)) and not n.elts:
+        return True
+    if isinstance(n, ast.Dict) and not n.keys:
+        return True
+    return False
+
+
+V13_FALLBACK_NAME_RE = re.compile(r"(default|fallback|current_code|placeholder|dummy|sentinel)", re.I)
 
 
 def _v13_scan(source: str, filename: str) -> list[tuple[str, int, str]]:
-    """Product code under src/sclass/knowledge (and any src call to the 12 Block 7 evaluators) must DERIVE trust facts.
-    Hits: non-None literal Constant or unmutated empty container assigned to a trust-fact key in a dict/keyword/assign;
-    `x or <fallback>` on a digest/signature/license/provenance name outside boolean conditions."""
+    """Trust facts must be DERIVED. Hits: (1) literal (non-None) value for a trust-fact key in a dict/keyword/assign
+    (an empty [] / {} / set() accumulator is allowed only if the same function mutates it); (2) `x or <fallback>` used as a
+    VALUE (assignment, return, keyword, dict value, call argument) where x names a trust field and the fallback is a
+    non-None constant or a default/fallback-like name. `a or b` used as a CONDITION is not a fallback."""
     out: list[tuple[str, int, str]] = []
     try:
         tree = ast.parse(source)
     except SyntaxError as exc:
         return [(filename, exc.lineno or 1, "SYNTAX")]
+    parent: dict[int, ast.AST] = {}
+    for p in ast.walk(tree):
+        for c in ast.iter_child_nodes(p):
+            parent[id(c)] = p
 
-    def lit(n: ast.AST) -> bool:
-        if isinstance(n, ast.Constant):
-            return n.value is not None  # None is allowed per L11/L25 (MISSING/BLOCKED_ON_HUMAN)
+    def enclosing_func(n: ast.AST) -> ast.AST:
+        cur = n
+        while id(cur) in parent:
+            cur = parent[id(cur)]
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+                return cur
+        return tree
+
+    def mutated(fn: ast.AST, name: str) -> bool:
+        for sub in ast.walk(fn):
+            if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and isinstance(sub.func.value, ast.Name) \
+                    and sub.func.value.id == name and sub.func.attr in ("append", "extend", "add", "update", "insert", "setdefault"):
+                return True
+            if isinstance(sub, ast.AugAssign) and isinstance(sub.target, ast.Name) and sub.target.id == name:
+                return True
+            if isinstance(sub, ast.Assign):
+                for t in sub.targets:
+                    if isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and t.value.id == name:
+                        return True
+        return False
+
+    def empty_container(n: ast.AST) -> bool:
         if isinstance(n, (ast.List, ast.Tuple, ast.Set)) and not n.elts:
             return True
         if isinstance(n, ast.Dict) and not n.keys:
             return True
-        return False
+        return isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("set", "list", "dict") and not n.args and not n.keywords
 
-    def is_empty_mutable_container(n: ast.AST) -> bool:
-        if isinstance(n, ast.List) and not n.elts:
+    def is_value_position(b: ast.AST) -> bool:
+        par = parent.get(id(b))
+        if isinstance(par, (ast.Assign, ast.AnnAssign, ast.Return, ast.keyword)):
             return True
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "set" and not n.args and not n.keywords:
+        if isinstance(par, ast.Dict) and b in par.values:
+            return True
+        if isinstance(par, ast.Call) and b in par.args:
             return True
         return False
-
-    # Collect parent pointers so boolean condition `or` expressions are excluded from OR_FALLBACK
-    parents: dict[ast.AST, ast.AST] = {}
-    for p in ast.walk(tree):
-        for ch in ast.iter_child_nodes(p):
-            parents[ch] = p
-
-    def in_bool_condition(node: ast.AST) -> bool:
-        cur: ast.AST = node
-        while cur in parents:
-            par = parents[cur]
-            if isinstance(par, (ast.If, ast.While, ast.IfExp, ast.Assert)) and par.test is cur:
-                return True
-            if isinstance(par, ast.UnaryOp) and isinstance(par.op, ast.Not) and par.operand is cur:
-                return True
-            if isinstance(par, ast.Call) and isinstance(par.func, ast.Name) and par.func.id in ("any", "all"):
-                return True
-            if isinstance(par, ast.BoolOp):
-                cur = par
-                continue
-            return False
-        return False
-
-    # Collect local variable names mutated via append/extend/add/update within each function
-    mutated_in_scope: dict[ast.AST, set[str]] = {}
-    for fn in ast.walk(tree):
-        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            muts: set[str] = set()
-            for sub in ast.walk(fn):
-                if (
-                    isinstance(sub, ast.Call)
-                    and isinstance(sub.func, ast.Attribute)
-                    and sub.func.attr in _V13_MUTATING_METHODS
-                    and isinstance(sub.func.value, ast.Name)
-                ):
-                    muts.add(sub.func.value.id)
-            mutated_in_scope[fn] = muts
-
-    def enclosing_fn(node: ast.AST) -> ast.AST | None:
-        cur: ast.AST = node
-        while cur in parents:
-            cur = parents[cur]
-            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                return cur
-        return None
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Dict):
             for k, v in zip(node.keys, node.values):
-                if isinstance(k, ast.Constant) and isinstance(k.value, str) and k.value in V13_FACT_KEYS and lit(v):
+                if isinstance(k, ast.Constant) and isinstance(k.value, str) and k.value in V13_FACT_KEYS and _v13_lit(v):
                     out.append((filename, v.lineno, f"LITERAL_FACT_DICT:{k.value}"))
         elif isinstance(node, ast.keyword):
-            if node.arg in V13_FACT_KEYS and lit(node.value):
+            if node.arg in V13_FACT_KEYS and _v13_lit(node.value):
                 out.append((filename, node.value.lineno, f"LITERAL_FACT_KW:{node.arg}"))
         elif isinstance(node, ast.Assign):
-            fn = enclosing_fn(node)
-            muts = mutated_in_scope.get(fn, set()) if fn is not None else set()
             for t in node.targets:
                 nm = t.id if isinstance(t, ast.Name) else (t.attr if isinstance(t, ast.Attribute) else None)
-                if nm in V13_FACT_KEYS and lit(node.value) and not nm.isupper():
-                    if isinstance(t, ast.Name) and is_empty_mutable_container(node.value) and nm in muts:
-                        continue
-                    out.append((filename, node.lineno, f"LITERAL_FACT_ASSIGN:{nm}"))
-        elif isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
-            if in_bool_condition(node):
+                if nm in V13_FACT_KEYS and not nm.isupper():
+                    if _v13_lit(node.value) and not isinstance(node.value, (ast.List, ast.Tuple, ast.Set, ast.Dict)):
+                        out.append((filename, node.lineno, f"LITERAL_FACT_ASSIGN:{nm}"))
+                    elif empty_container(node.value) and not (isinstance(t, ast.Name) and mutated(enclosing_func(node), nm)):
+                        out.append((filename, node.lineno, f"LITERAL_FACT_ASSIGN:{nm}"))
+        elif isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or) and is_value_position(node):
+            ctx = ast.unparse(node.values[0])
+            par = parent.get(id(node))
+            if isinstance(par, ast.Assign):
+                ctx += " " + " ".join(ast.unparse(t) for t in par.targets)
+            elif isinstance(par, ast.AnnAssign):
+                ctx += " " + ast.unparse(par.target)
+            elif isinstance(par, ast.keyword) and par.arg:
+                ctx += " " + par.arg
+            elif isinstance(par, ast.Dict):
+                for k, v in zip(par.keys, par.values):
+                    if v is node and isinstance(k, ast.Constant):
+                        ctx += " " + str(k.value)
+            if not V13_TRUST_FIELD_RE.search(ctx):
                 continue
-            names = [ast.unparse(v) for v in node.values]
-            if V13_TRUST_FIELD_RE.search(names[0]) and any(lit(v) or isinstance(v, ast.Name) for v in node.values[1:]):
-                out.append((filename, node.lineno, f"OR_FALLBACK:{ast.unparse(node)[:80]}"))
+            for v in node.values[1:]:
+                bad = (isinstance(v, ast.Constant) and v.value is not None) or \
+                      (isinstance(v, ast.Name) and V13_FALLBACK_NAME_RE.search(v.id)) or \
+                      (isinstance(v, ast.Attribute) and V13_FALLBACK_NAME_RE.search(v.attr))
+                if bad:
+                    out.append((filename, node.lineno, f"OR_FALLBACK:{ast.unparse(node)[:80]}"))
+                    break
     return out
 
 
 def v13_pack_facts_derived() -> None:
     hits: list[tuple[str, int, str]] = []
+    files: set[pathlib.Path] = set()
     kdir = ROOT / "src" / "sclass" / "knowledge"
-    targets: set[pathlib.Path] = set()
     if kdir.is_dir():
-        targets.update(kdir.rglob("*.py"))
+        files.update(kdir.rglob("*.py"))
     kg = ROOT / "src" / "sclass" / "lifecycle" / "knowledge_gates.py"
     if kg.is_file():
-        targets.add(kg)
-    src_dir = ROOT / "src" / "sclass"
-    if src_dir.is_dir():
-        for p in src_dir.rglob("*.py"):
-            if p in targets:
-                continue
-            txt = p.read_text(encoding="utf-8", errors="replace")
-            if "evaluate(" in txt and V13_B7_MUST_RE.search(txt):
-                targets.add(p)
-    for p in sorted(targets):
-        hits.extend(_v13_scan(p.read_text(encoding="utf-8"), str(p.relative_to(ROOT))))
-    print(f"V13_PACK_FACTS_DERIVED knowledge_pkg_present={kdir.is_dir()} scanned={len(targets)} count={len(hits)}")
+        files.add(kg)
+    ids = [r["must_id"] for r in csv.DictReader(open(MUST12, encoding="utf-8"))] if MUST12.is_file() else []
+    if ids:
+        idre = re.compile("|".join(re.escape(i) for i in ids))
+        for p in (ROOT / "src" / "sclass").rglob("*.py"):
+            rel = p.relative_to(ROOT).as_posix()
+            if rel.startswith("src/sclass/product/"):
+                continue  # evaluators themselves take their documented inputs
+            txt = p.read_text(encoding="utf-8")
+            if "evaluate(" in txt and idre.search(txt):
+                files.add(p)
+    for p in sorted(files):
+        hits.extend(_v13_scan(p.read_text(encoding="utf-8"), p.relative_to(ROOT).as_posix()))
+    print(f"V13_PACK_FACTS_DERIVED knowledge_pkg_present={kdir.is_dir()} scanned={len(files)} count={len(hits)}")
     for h in hits:
         print(f"V13_HIT {h}")
     if hits:
-        fails.append("V13:literal trust fact or fallback in src/sclass/knowledge or Block 7 producer callers")
+        fails.append("V13:literal trust fact or fallback in knowledge plane / MUST producers")
 
 
 V14_UNTOUCHED = ("product/MUST-ALLOCATION-V4.csv", "product/MUST-ALLOCATION-V5.csv", "product/qualification/qualified_adapters.json",

@@ -368,16 +368,45 @@ Classification: `K` = kernel fact (read via `lifecycle/kernel_view.py`), `C` = c
 | **B6** | T0 Product Flow, Plan Loader, `steppacks_b6.py`, `_verify_egm_manifest` | `src/sclass/lifecycle/run.py:99-124,746,1030`; `t0_plan.py:21`; `steppacks_b6.py:26-59` | Step 0 of `run_t0_product_flow` resolves packs before P0; `steppacks_b6.py` receives digests from resolver only; `_verify_egm_manifest` replaced by thin call into `sclass.knowledge` (no second implementation); `t0_plan.py:21` work types mapped via single `knowledge/work_types.py` helper. |
 | **B6** | Block 6 Phase Packs Hardening (PR 7a) | `src/sclass/lifecycle/phases/p0.py..p11.py`; `src/sclass/cli/__init__.py:53-69`; `src/sclass/lifecycle/t0_inputs.py:1079` | Closes DEBT-17/18/19/20/22/23/24 and bandit category mismatch before layering Block 7 producers on top. |
 
-### Patched Bundle SHA-256 Manifest (`BLOCK7-BRIEF-BUNDLE.zip`, 10/10 LF + trailing newline)
+### CL Rulings Applied (v2 / v3, 2026-12-30)
+
+- **L33 (Verifier Ownership)**: The builder-edited `tools/b7_verify.py` copy from `4cbb6c07` is replaced byte-for-byte with CL's v2/v3 `b7_verify.py` (`c2e4285cea0c5631bcd0f636d7d5029339a75ae80b6b12e0909f0ac1f2a91f42`). Findings go here in §9; bundle and verifier are never edited by the builder.
+- **Conflict 1 (`trust_tier`, B7-R12)**: `packs/python-backend/pack.json` uses `trust_tier: "CANDIDATE"`; S-Class ownership is in `provenance_refs` / `publisher_key_ref`.
+- **Conflict 2 (`signature` absent, B7-R11)**: Absent `signature` yields `signature_missing` (never a pass); only `knowledge_pack_manifest_v1_ext.json` permits absence; Appendix A schema stays byte-identical.
+- **Conflict 5 (Ed25519 reuse)**: Reuse `src/sclass/qualification/trust_keys.py:143` (`verify_ed25519_with_runtime`, rank 6).
+- **Conflict 6 (bandit category, B7-R9)**: Pass `bandit_adapter_v1.ADAPTER_CATEGORY` (`"security/supply-chain"`); contract unchanged, stays honestly `False`.
+- **Conflict 7 (DEBT-19 PD-CH2-043 / PD-CH2-044, B7-R7 / B7-R8)**: `PD-CH2-043` floor comes from F4 `INDEPENDENCE_FLOOR_TABLE` via `required_independence_dimensions(depth)` (`D0=0, D1=0, D2=2, D3=3, D4=4, D5=5`; `DEBT-25`), NOT `BUDGET_TABLE.interruption_budget`; evaluator accepts `required_floor >= 0`. `PD-CH2-044` compares dependency/target binding digests (separate `target_binding_digest` on evidence record, never raw adapter result vs code digest).
+- **Conflict 9 (manifest schema, B7-R1)**: Keep `knowledge_pack_manifest.json` byte-identical; add `knowledge_pack_manifest_v1_ext.json` + `SCHEMA-LEDGER.csv` row + `docs/design/MASTER-ERRATUM-R35.md`.
+- **Conflict 10 (work types, B7-R2 / B7-R10)**: Single mapping in `knowledge/work_types.py`; `BUGFIX` -> `BUG_FIX`; `SECURITY` rejected with a precise reason; `product/t0_plan.json` unchanged (`FEATURE`).
+- **B7-R13 (PD-F5-004)**: `MASTER-ERRATUM-R34` `R34-01` is normative — missing/empty/zero/malformed `relevant_input_digests` returns `MISSING[PD-F5-004]` regardless of `pinned_evaluator_version`.
+- **B7-R14 (DEBT-26..30)**: `DEBT-26` (TD-7 frozen runtime outer except) is NOT fixed in Block 7 (needs E-RUN decision); `DEBT-27..30` scheduled per ledger rows.
+
+### v3 Bundle SHA-256 Manifest (`BLOCK7-BRIEF-BUNDLE.zip`, 11/11 verified)
 ```text
-e8235cb19ee53ec2b1c633a557be280581bb931a5e65fbe4bcfd83a3a13e30f2  B7-API-SURFACE-B0-6.txt
+405c55bd713d0188fffe1a8b8aa304503a56f809b63e9bd84a522c607b2e63bd  B7-API-SURFACE-B0-6.txt
 c8bfbf83dfc941d48b525814bc389d904506baea3fcc4f8df5ed6e3267f0c8af  B7-BRIEF-STANDARD.md
 4264d41fe37eca664c1f4e66c0d846f392e91a10f9c9d523d0a7d12969e3b8c1  B7-DEBT-IN-SCOPE.csv
+ed97671c341fc348427f5f1f9284364cfdb76c0bd5e9ddf4869cf60cca490581  B7-DEBT-ROWS-TO-ADD.csv
 1b10adf853eaeaedd5d5d584a2123c4efc80ed50d5857ada4b8317d0b84f2b88  B7-FROZEN-HASHES.txt
-687331c7bc3cc091b9255466f9acc905bf0a0e85a4cf8bb21a24e7cb6c8c44a6  B7-MASTER-CH6-PROSE.md
+46bae582b73427cb035d16a3ed94e8f8ba94a98a76942523e970a96f318056b3  B7-MASTER-CH6-PROSE.md
 a7ed9527be751e048f0e043834751cc6ddc9acd0eac3ab1a1f9a921bb8a09285  B7-MASTER-EXTRACTS.md
 a7e785468bc94326d1e3027e224cfdfeeaff5c2d79bfd0b1b76cf5bba511dea5  B7-MUSTS-GROUNDING.csv
 deb5fba8cdf2de2bab5715264d0fc5bb055bb635f2bd9b18252bf14d60d9419a  B7-WI-014-ENGINE-MEMO.md
 730ddd197c60d9812797fab768ce8c24a00daa958b5496699064a39842281632  S-CLASS-RULES-FOR-BUILDERS.md
-ae69266d34c8fc9ecea024e42e1110165326c6206c5ec1f10d380763e6e3f32f  b7_verify.py
+c2e4285cea0c5631bcd0f636d7d5029339a75ae80b6b12e0909f0ac1f2a91f42  b7_verify.py
 ```
+
+---
+
+## v3 Deltas (verified at base `a5cee98fb027456a4860805dbdb94cb8b88dec45`)
+
+- **L34 / L35 & `7a-9`**: New repo-wide literal-fact sweep `tools/b7_literal_sweep.py` scanning `src/sclass/**/*.py` for digest literals, hardcoded evidence verdicts/booleans/numerics, `a or constant` fallbacks, and reader/writer key mismatches; tests read real writer outputs (no override dicts).
+- **`7a-0`**: Append 8 debt rows `DEBT-23..DEBT-30` from `B7-DEBT-ROWS-TO-ADD.csv` to `product/DEBT-LEDGER.csv` (LF CSV) before code edits.
+- **`7a-10(A)` (PD-CH3-011)**: Verified `src/sclass/product/producers/b3_qualification.py:148` reads `rec.get("qualification_status")` while `src/sclass/qualification/adapter_registry.py:83,156` stores `"status"`.
+- **`7a-10(B)` (`b2_f4_f8.py`)**: Verified `src/sclass/product/producers/b2_f4_f8.py:123-144` (`_ceremony_evidence`) and `:206-226` (`_determinism_evidence`) hardcode decision-bearing values (`ddl_present=True`, `budget_exhausted=False`, `checks=[...]`, `timeout_ms=5000`, `elapsed_ms=100`, `relevant_input_digests=["sha256:"+"1"*64]`, `kernel_execution_gate="ALLOW"`).
+- **`7a-10(C)` (PD-F5-004, B7-R13)**: Verified `src/sclass/product/registry_adapters.py:940-943` accepts omitted `relevant_input_digests` when `pinned_evaluator_version` is present, and `src/sclass/product/gate_evaluator.py:300` coerces `None` to `()`. Enforce `MASTER-ERRATUM-R34` `R34-01`.
+- **`7a-10(D)` (`trust_keys.py`)**: Verified `src/sclass/qualification/trust_keys.py:94` calls `is_valid_sha256_hex(pub_hex, allow_zero=True)`. Reject all-zero public keys (`allow_zero=False`).
+- **`7b-3`**: Reject all-zero and unknown publisher keys before calling the Ed25519 primitive.
+- **`7e-2`**: Compute real `compiler_digest` from `src/sclass/guidance/steppack.py`; replace literal `config_digest` / fixed versions at `src/sclass/intelligence/compiler.py:424,433,445`; remove default pins `("sha256:"+"1"*64,)` / `("sha256:"+"2"*64,)` at `src/sclass/mcp/wire/handlers.py:130-131`.
+- **`7e-5`**: Verified real symbols in `src/sclass/product/workspace_producers.py`: `promote_with_rollback_evidence` (`:128`), `check_before_continue` (`:216`), `check_and_merge` (`:271`), `AstRepositoryIntelligenceIndex` (`:346`), `evaluate_budget_and_retry` (`:458`). Correct `PD-CH8-009..013` `producer_ref` in V6 only (V4/V5 untouched).
+- **`B7-R14`**: `DEBT-26` (TD-7 frozen runtime `20-RUNTIME/sclass_runtime_v6_0_1.py`) deferred to E-RUN decision; `DEBT-27..30` scheduled per ledger rows.
