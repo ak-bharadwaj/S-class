@@ -1,7 +1,7 @@
 """Tests for R30 Section F1 Artifact Content Model and Appendix A Schema Validation.
 
 Verifies:
-- All 48 JSON Schemas from Appendix A conform to JSON Schema 2020-12.
+- All 49 JSON Schemas (48 Appendix A + 1 B7-R1 product ext) conform to JSON Schema 2020-12.
 - CommonPhaseArtifact envelope schema enforcement and strict unknown-field rejection.
 - All 9 Appendix A payload schemas with positive and negative test cases.
 - Deterministic C1 canonical encoding and content digest verification.
@@ -37,10 +37,10 @@ from sclass.product.artifacts import (
 # =============================================================================
 
 def test_appendix_a_catalog_inventory():
-    """Verifies that all 48 schemas from Appendix A are loaded and accounted for."""
+    """Verifies that all 49 schemas (48 Appendix A + 1 B7-R1 product ext) are loaded and accounted for."""
     registry = get_registry()
-    assert len(registry.schemas_by_file) == 48, f"Expected 48 schemas, got {len(registry.schemas_by_file)}"
-    assert len(registry.schemas_by_id) == 48, f"Expected 48 $ids, got {len(registry.schemas_by_id)}"
+    assert len(registry.schemas_by_file) == 49, f"Expected 49 schemas, got {len(registry.schemas_by_file)}"
+    assert len(registry.schemas_by_id) == 49, f"Expected 49 $ids, got {len(registry.schemas_by_id)}"
 
     for schema_id, schema in registry.schemas_by_id.items():
         assert schema.get("$schema") == "https://json-schema.org/draft/2020-12/schema", f"{schema_id} invalid $schema"
@@ -65,10 +65,10 @@ def test_appendix_a_payload_refs_all_resolve():
 
 
 def test_schema_meta_schemas_valid_draft202012():
-    """Verifies that all 48 Appendix A schemas are strictly valid JSON Schema Draft 2020-12 meta-schemas."""
+    """Verifies that all 49 schemas (48 Appendix A + 1 B7-R1 product ext) are strictly valid JSON Schema Draft 2020-12 meta-schemas."""
     from jsonschema import Draft202012Validator
     registry = get_registry()
-    assert len(registry.schemas_by_file) == 48
+    assert len(registry.schemas_by_file) == 49
     for fname, schema in registry.schemas_by_file.items():
         Draft202012Validator.check_schema(schema)
 
