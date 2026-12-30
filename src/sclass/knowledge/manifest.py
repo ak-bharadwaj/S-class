@@ -21,6 +21,7 @@ from sclass.knowledge.digest import (
     MAX_ARTIFACT_BYTES,
     MAX_REFERENCE_COUNT,
     compute_pack_content_digest,
+    compute_pack_evidence_digest,
 )
 from sclass.knowledge.work_types import normalize_work_type
 
@@ -32,6 +33,7 @@ _REQUIRED_KEYS = frozenset({
     "pack_id",
     "version",
     "content_digest",
+    "evidence_digest",
     "publisher_key_ref",
     "supported_work_types",
     "minimum_kernel_version",
@@ -64,6 +66,8 @@ class LoadedPack:
     content_digest_matches: bool
     signature_present: bool
     errors: tuple[str, ...]
+    computed_evidence_digest: Optional[str] = None
+    evidence_digest_matches: bool = False
 
     @property
     def pack_id(self) -> Optional[str]:
@@ -183,6 +187,10 @@ def load_pack_manifest(
     if type(cd) is not str or not is_nonzero_sha256_digest_any(cd, lowercase_only=True) or not cd.startswith("sha256:"):
         errors.append("invalid_content_digest_format")
 
+    ed = parsed.get("evidence_digest")
+    if type(ed) is not str or not is_nonzero_sha256_digest_any(ed, lowercase_only=True) or not ed.startswith("sha256:"):
+        errors.append("invalid_evidence_digest_format")
+
     sig_present = "signature" in parsed
     if sig_present and not _is_nonempty_str(parsed["signature"]):
         errors.append("field_type_invalid:signature")
@@ -235,6 +243,16 @@ def load_pack_manifest(
     except ValueError as exc:
         errors.append(f"content_digest_error:{exc}")
 
+    computed_ed: Optional[str] = None
+    ev_digest_matches = False
+    try:
+        computed_ed = compute_pack_evidence_digest(base)
+        ev_digest_matches = (type(ed) is str and ed == computed_ed)
+        if not ev_digest_matches:
+            errors.append("evidence_digest_mismatch")
+    except ValueError as exc:
+        errors.append(f"evidence_digest_error:{exc}")
+
     return LoadedPack(
         pack_dir=base,
         manifest=parsed,
@@ -243,4 +261,6 @@ def load_pack_manifest(
         content_digest_matches=digest_matches,
         signature_present=sig_present,
         errors=tuple(errors),
+        computed_evidence_digest=computed_ed,
+        evidence_digest_matches=ev_digest_matches,
     )

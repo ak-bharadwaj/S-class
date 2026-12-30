@@ -1,10 +1,20 @@
 """S-Class Knowledge Plane (Block 7, WI-300..302, rank 7 — no sclass.product imports)."""
+from sclass.knowledge.decisions import (
+    DecisionLogState,
+    GENESIS_DECISION_DIGEST,
+    append_decision_record,
+    default_decision_log_path,
+    derive_pack_decision_state,
+    load_decision_log,
+)
 from sclass.knowledge.digest import (
     MAX_ARTIFACT_BYTES,
     MAX_REFERENCE_COUNT,
     compute_manifest_signing_bytes,
     compute_pack_content_digest,
     compute_pack_content_entries,
+    compute_pack_evidence_digest,
+    compute_pack_evidence_entries,
 )
 from sclass.knowledge.lint import (
     LintOutcome,
@@ -45,6 +55,8 @@ __all__ = [
     "compute_manifest_signing_bytes",
     "compute_pack_content_digest",
     "compute_pack_content_entries",
+    "compute_pack_evidence_digest",
+    "compute_pack_evidence_entries",
     "derive_activation_facts",
     "is_kernel_version_compatible",
     "is_valid_work_type",
@@ -57,5 +69,11 @@ __all__ = [
     "resolve_knowledge_packs",
     "verify_pack_provenance_and_license",
     "verify_pack_signature",
+    "DecisionLogState",
+    "GENESIS_DECISION_DIGEST",
+    "append_decision_record",
+    "default_decision_log_path",
+    "derive_pack_decision_state",
+    "load_decision_log",
     "verify_projection_purity",
 ]
