@@ -26420,3 +26420,215 @@ src_sclass_knowledge_work_types-M0020,src/sclass/knowledge/work_types.py,27,str_
 src_sclass_knowledge_work_types-M0021,src/sclass/knowledge/work_types.py,27,str_empty,SURVIVED,,non-empty str -> ''
 src_sclass_knowledge_work_types-M0022,src/sclass/knowledge/work_types.py,37,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,return False -> True
 src_sclass_knowledge_work_types-M0023,src/sclass/knowledge/work_types.py,38,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,return True -> False
+src_sclass_knowledge_playbook-M0001,src/sclass/knowledge/playbook.py,15,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0002,src/sclass/knowledge/playbook.py,15,int_inc,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,12 -> 13
+src_sclass_knowledge_playbook-M0003,src/sclass/knowledge/playbook.py,18,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0004,src/sclass/knowledge/playbook.py,19,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0005,src/sclass/knowledge/playbook.py,20,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0006,src/sclass/knowledge/playbook.py,21,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0007,src/sclass/knowledge/playbook.py,22,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0008,src/sclass/knowledge/playbook.py,23,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0009,src/sclass/knowledge/playbook.py,24,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0010,src/sclass/knowledge/playbook.py,25,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0011,src/sclass/knowledge/playbook.py,26,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0012,src/sclass/knowledge/playbook.py,27,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0013,src/sclass/knowledge/playbook.py,32,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0014,src/sclass/knowledge/playbook.py,33,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0015,src/sclass/knowledge/playbook.py,34,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0016,src/sclass/knowledge/playbook.py,35,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0017,src/sclass/knowledge/playbook.py,36,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0018,src/sclass/knowledge/playbook.py,37,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0019,src/sclass/knowledge/playbook.py,38,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0020,src/sclass/knowledge/playbook.py,39,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0021,src/sclass/knowledge/playbook.py,40,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0022,src/sclass/knowledge/playbook.py,41,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0023,src/sclass/knowledge/playbook.py,42,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0024,src/sclass/knowledge/playbook.py,43,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0025,src/sclass/knowledge/playbook.py,44,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0026,src/sclass/knowledge/playbook.py,45,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0027,src/sclass/knowledge/playbook.py,50,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0028,src/sclass/knowledge/playbook.py,51,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0029,src/sclass/knowledge/playbook.py,52,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0030,src/sclass/knowledge/playbook.py,53,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0031,src/sclass/knowledge/playbook.py,54,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0032,src/sclass/knowledge/playbook.py,55,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0033,src/sclass/knowledge/playbook.py,56,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0034,src/sclass/knowledge/playbook.py,57,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0035,src/sclass/knowledge/playbook.py,58,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0036,src/sclass/knowledge/playbook.py,59,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0037,src/sclass/knowledge/playbook.py,50,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0038,src/sclass/knowledge/playbook.py,51,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0039,src/sclass/knowledge/playbook.py,52,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0040,src/sclass/knowledge/playbook.py,52,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0041,src/sclass/knowledge/playbook.py,55,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0042,src/sclass/knowledge/playbook.py,56,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0043,src/sclass/knowledge/playbook.py,57,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0044,src/sclass/knowledge/playbook.py,58,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0045,src/sclass/knowledge/playbook.py,59,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0046,src/sclass/knowledge/playbook.py,59,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0047,src/sclass/knowledge/playbook.py,59,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0048,src/sclass/knowledge/playbook.py,59,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0049,src/sclass/knowledge/playbook.py,63,bool_const_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,True -> False
+src_sclass_knowledge_playbook-M0050,src/sclass/knowledge/playbook.py,77,bool_const_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,True -> False
+src_sclass_knowledge_playbook-M0051,src/sclass/knowledge/playbook.py,93,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0052,src/sclass/knowledge/playbook.py,93,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0053,src/sclass/knowledge/playbook.py,94,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0054,src/sclass/knowledge/playbook.py,94,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0055,src/sclass/knowledge/playbook.py,94,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0056,src/sclass/knowledge/playbook.py,95,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0057,src/sclass/knowledge/playbook.py,96,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0058,src/sclass/knowledge/playbook.py,97,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0059,src/sclass/knowledge/playbook.py,97,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0060,src/sclass/knowledge/playbook.py,97,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0061,src/sclass/knowledge/playbook.py,110,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,is not -> is
+src_sclass_knowledge_playbook-M0062,src/sclass/knowledge/playbook.py,112,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0063,src/sclass/knowledge/playbook.py,113,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0064,src/sclass/knowledge/playbook.py,113,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0065,src/sclass/knowledge/playbook.py,113,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0066,src/sclass/knowledge/playbook.py,114,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0067,src/sclass/knowledge/playbook.py,116,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0068,src/sclass/knowledge/playbook.py,117,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if True
+src_sclass_knowledge_playbook-M0069,src/sclass/knowledge/playbook.py,117,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_playbook-M0070,src/sclass/knowledge/playbook.py,117,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,drop not
+src_sclass_knowledge_playbook-M0071,src/sclass/knowledge/playbook.py,119,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0072,src/sclass/knowledge/playbook.py,120,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if True
+src_sclass_knowledge_playbook-M0073,src/sclass/knowledge/playbook.py,120,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_playbook-M0074,src/sclass/knowledge/playbook.py,120,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,drop not
+src_sclass_knowledge_playbook-M0075,src/sclass/knowledge/playbook.py,131,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0076,src/sclass/knowledge/playbook.py,131,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0077,src/sclass/knowledge/playbook.py,131,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0078,src/sclass/knowledge/playbook.py,132,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0079,src/sclass/knowledge/playbook.py,134,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0080,src/sclass/knowledge/playbook.py,135,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0081,src/sclass/knowledge/playbook.py,136,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0082,src/sclass/knowledge/playbook.py,137,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0083,src/sclass/knowledge/playbook.py,138,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0084,src/sclass/knowledge/playbook.py,138,bool_const_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,False -> True
+src_sclass_knowledge_playbook-M0085,src/sclass/knowledge/playbook.py,139,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_playbook-M0086,src/sclass/knowledge/playbook.py,139,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if False
+src_sclass_knowledge_playbook-M0087,src/sclass/knowledge/playbook.py,139,bool_op_swap,SURVIVED,,and -> or
+src_sclass_knowledge_playbook-M0088,src/sclass/knowledge/playbook.py,139,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,is -> is not
+src_sclass_knowledge_playbook-M0089,src/sclass/knowledge/playbook.py,139,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,in -> not in
+src_sclass_knowledge_playbook-M0090,src/sclass/knowledge/playbook.py,141,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0091,src/sclass/knowledge/playbook.py,141,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_playbook-M0092,src/sclass/knowledge/playbook.py,141,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,is -> is not
+src_sclass_knowledge_playbook-M0093,src/sclass/knowledge/playbook.py,143,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0094,src/sclass/knowledge/playbook.py,143,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0095,src/sclass/knowledge/playbook.py,143,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,and -> or
+src_sclass_knowledge_playbook-M0096,src/sclass/knowledge/playbook.py,143,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,is -> is not
+src_sclass_knowledge_playbook-M0097,src/sclass/knowledge/playbook.py,143,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,not in -> in
+src_sclass_knowledge_playbook-M0098,src/sclass/knowledge/playbook.py,145,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0099,src/sclass/knowledge/playbook.py,145,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0100,src/sclass/knowledge/playbook.py,145,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,and -> or
+src_sclass_knowledge_playbook-M0101,src/sclass/knowledge/playbook.py,145,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,is -> is not
+src_sclass_knowledge_playbook-M0102,src/sclass/knowledge/playbook.py,146,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0103,src/sclass/knowledge/playbook.py,146,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0104,src/sclass/knowledge/playbook.py,146,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,or -> and
+src_sclass_knowledge_playbook-M0105,src/sclass/knowledge/playbook.py,146,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,in -> not in
+src_sclass_knowledge_playbook-M0106,src/sclass/knowledge/playbook.py,146,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,not in -> in
+src_sclass_knowledge_playbook-M0107,src/sclass/knowledge/playbook.py,151,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,in -> not in
+src_sclass_knowledge_playbook-M0108,src/sclass/knowledge/playbook.py,152,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0109,src/sclass/knowledge/playbook.py,152,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0110,src/sclass/knowledge/playbook.py,152,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,and -> or
+src_sclass_knowledge_playbook-M0111,src/sclass/knowledge/playbook.py,152,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,is -> is not
+src_sclass_knowledge_playbook-M0112,src/sclass/knowledge/playbook.py,152,bool_const_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,True -> False
+src_sclass_knowledge_playbook-M0113,src/sclass/knowledge/playbook.py,152,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,drop not
+src_sclass_knowledge_playbook-M0114,src/sclass/knowledge/playbook.py,153,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0115,src/sclass/knowledge/playbook.py,156,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0116,src/sclass/knowledge/playbook.py,156,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0117,src/sclass/knowledge/playbook.py,157,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0118,src/sclass/knowledge/playbook.py,158,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0119,src/sclass/knowledge/playbook.py,158,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_playbook-M0120,src/sclass/knowledge/playbook.py,158,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,and -> or
+src_sclass_knowledge_playbook-M0121,src/sclass/knowledge/playbook.py,158,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,is -> is not
+src_sclass_knowledge_playbook-M0122,src/sclass/knowledge/playbook.py,158,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,in -> not in
+src_sclass_knowledge_playbook-M0123,src/sclass/knowledge/playbook.py,160,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_playbook-M0124,src/sclass/knowledge/playbook.py,160,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_playbook-M0125,src/sclass/knowledge/playbook.py,160,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,is -> is not
+src_sclass_knowledge_playbook-M0126,src/sclass/knowledge/playbook.py,160,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0127,src/sclass/knowledge/playbook.py,161,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0128,src/sclass/knowledge/playbook.py,162,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0129,src/sclass/knowledge/playbook.py,163,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_playbook-M0130,src/sclass/knowledge/playbook.py,163,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0131,src/sclass/knowledge/playbook.py,163,bool_op_swap,SURVIVED,,and -> or
+src_sclass_knowledge_playbook-M0132,src/sclass/knowledge/playbook.py,163,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,is -> is not
+src_sclass_knowledge_playbook-M0133,src/sclass/knowledge/playbook.py,164,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0134,src/sclass/knowledge/playbook.py,164,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0135,src/sclass/knowledge/playbook.py,164,bool_op_swap,SURVIVED,,or -> and
+src_sclass_knowledge_playbook-M0136,src/sclass/knowledge/playbook.py,164,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,in -> not in
+src_sclass_knowledge_playbook-M0137,src/sclass/knowledge/playbook.py,164,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,not in -> in
+src_sclass_knowledge_playbook-M0138,src/sclass/knowledge/playbook.py,169,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,not in -> in
+src_sclass_knowledge_playbook-M0139,src/sclass/knowledge/playbook.py,170,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0140,src/sclass/knowledge/playbook.py,170,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0141,src/sclass/knowledge/playbook.py,171,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0142,src/sclass/knowledge/playbook.py,171,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_playbook-M0143,src/sclass/knowledge/playbook.py,172,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0144,src/sclass/knowledge/playbook.py,172,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0145,src/sclass/knowledge/playbook.py,173,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0146,src/sclass/knowledge/playbook.py,173,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_playbook-M0147,src/sclass/knowledge/playbook.py,174,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0148,src/sclass/knowledge/playbook.py,174,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_playbook-M0149,src/sclass/knowledge/playbook.py,175,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0150,src/sclass/knowledge/playbook.py,175,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_playbook-M0151,src/sclass/knowledge/playbook.py,176,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0152,src/sclass/knowledge/playbook.py,176,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_playbook-M0153,src/sclass/knowledge/playbook.py,177,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0154,src/sclass/knowledge/playbook.py,177,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_playbook-M0155,src/sclass/knowledge/playbook.py,180,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,in -> not in
+src_sclass_knowledge_playbook-M0156,src/sclass/knowledge/playbook.py,183,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0157,src/sclass/knowledge/playbook.py,184,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0158,src/sclass/knowledge/playbook.py,185,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0159,src/sclass/knowledge/playbook.py,186,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0160,src/sclass/knowledge/playbook.py,183,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,in -> not in
+src_sclass_knowledge_playbook-M0161,src/sclass/knowledge/playbook.py,188,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,and -> or
+src_sclass_knowledge_playbook-M0162,src/sclass/knowledge/playbook.py,188,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0163,src/sclass/knowledge/playbook.py,188,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0164,src/sclass/knowledge/playbook.py,188,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0165,src/sclass/knowledge/playbook.py,188,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0166,src/sclass/knowledge/playbook.py,188,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,not in -> in
+src_sclass_knowledge_playbook-M0167,src/sclass/knowledge/playbook.py,188,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_playbook-M0168,src/sclass/knowledge/playbook.py,190,int_inc,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,1 -> 2
+src_sclass_knowledge_playbook-M0169,src/sclass/knowledge/playbook.py,208,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,is not -> is
+src_sclass_knowledge_playbook-M0170,src/sclass/knowledge/playbook.py,210,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0171,src/sclass/knowledge/playbook.py,211,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0172,src/sclass/knowledge/playbook.py,211,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0173,src/sclass/knowledge/playbook.py,211,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0174,src/sclass/knowledge/playbook.py,212,early_return_remove,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,remove early return
+src_sclass_knowledge_playbook-M0175,src/sclass/knowledge/playbook.py,217,bool_const_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,False -> True
+src_sclass_knowledge_playbook-M0176,src/sclass/knowledge/playbook.py,219,bool_const_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,False -> True
+src_sclass_knowledge_playbook-M0177,src/sclass/knowledge/playbook.py,220,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0178,src/sclass/knowledge/playbook.py,223,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0179,src/sclass/knowledge/playbook.py,224,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,and -> or
+src_sclass_knowledge_playbook-M0180,src/sclass/knowledge/playbook.py,224,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,is -> is not
+src_sclass_knowledge_playbook-M0181,src/sclass/knowledge/playbook.py,225,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0182,src/sclass/knowledge/playbook.py,227,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if True
+src_sclass_knowledge_playbook-M0183,src/sclass/knowledge/playbook.py,227,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if False
+src_sclass_knowledge_playbook-M0184,src/sclass/knowledge/playbook.py,229,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_playbook-M0185,src/sclass/knowledge/playbook.py,229,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if False
+src_sclass_knowledge_playbook-M0186,src/sclass/knowledge/playbook.py,230,bool_op_swap,SURVIVED,,and -> or
+src_sclass_knowledge_playbook-M0187,src/sclass/knowledge/playbook.py,231,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,== -> !=
+src_sclass_knowledge_playbook-M0188,src/sclass/knowledge/playbook.py,231,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0189,src/sclass/knowledge/playbook.py,231,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0190,src/sclass/knowledge/playbook.py,232,cmp_flip,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,is -> is not
+src_sclass_knowledge_playbook-M0191,src/sclass/knowledge/playbook.py,232,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0192,src/sclass/knowledge/playbook.py,234,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,non-empty str -> ''
+src_sclass_knowledge_playbook-M0193,src/sclass/knowledge/playbook.py,240,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,in -> not in
+src_sclass_knowledge_playbook-M0194,src/sclass/knowledge/playbook.py,241,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0195,src/sclass/knowledge/playbook.py,241,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0196,src/sclass/knowledge/playbook.py,243,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,if cond -> if True
+src_sclass_knowledge_playbook-M0197,src/sclass/knowledge/playbook.py,243,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0198,src/sclass/knowledge/playbook.py,243,in_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,not in -> in
+src_sclass_knowledge_playbook-M0199,src/sclass/knowledge/playbook.py,246,bool_op_swap,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,and -> or
+src_sclass_knowledge_playbook-M0200,src/sclass/knowledge/playbook.py,246,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_rehearsal_signed_copy_end_to_end_and_build_tool,drop not
+src_sclass_knowledge_playbook-M0201,src/sclass/knowledge/playbook.py,247,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0202,src/sclass/knowledge/playbook.py,247,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0203,src/sclass/knowledge/playbook.py,248,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0204,src/sclass/knowledge/playbook.py,248,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_playbook-M0205,src/sclass/knowledge/playbook.py,249,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_playbook-M0206,src/sclass/knowledge/playbook.py,249,branch_true_false,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,if cond -> if False
+src_sclass_knowledge_playbook-M0207,src/sclass/knowledge/playbook.py,249,not_drop,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,drop not
+src_sclass_knowledge_playbook-M0208,src/sclass/knowledge/playbook.py,250,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_fail_before_playbook_and_stack_pack_negatives,non-empty str -> ''
+src_sclass_knowledge_playbook-M0209,src/sclass/knowledge/playbook.py,253,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0210,src/sclass/knowledge/playbook.py,254,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0211,src/sclass/knowledge/playbook.py,255,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_playbook-M0212,src/sclass/knowledge/playbook.py,256,str_empty,KILLED,tests/block7/test_7c_real_path.py::test_7c_mutation_kill_assertions,non-empty str -> ''

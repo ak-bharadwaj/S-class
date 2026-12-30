@@ -1,0 +1,267 @@
+"""Playbook and stack-pack strict loaders/verifiers (Master 6.7, App B, PD-CH6-006/013).
+
+Zero imports from ``sclass.product``. Qualification status is injected by caller (derived
+from ``adapter_registry.is_adapter_qualified``), never asserted inside this module.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import pathlib
+from typing import AbstractSet, Mapping, Optional, Sequence
+
+from sclass.config.canonical import strict_json_loads
+from sclass.knowledge.manifest import LoadedPack
+
+ALL_LIFECYCLE_PHASES: tuple[str, ...] = tuple(f"P{i}" for i in range(12))
+
+KNOWN_CAPABILITY_FAMILIES: frozenset[str] = frozenset({
+    "schema",
+    "type",
+    "contract",
+    "property",
+    "mutation-calibration",
+    "repository-intelligence",
+    "test-runner",
+    "lint",
+    "coverage",
+    "security",
+})
+
+# Brand names forbidden where capability families are required (Master 6.7 / PD-CH6-006)
+FORBIDDEN_BRAND_NAMES: frozenset[str] = frozenset({
+    "pytest",
+    "mypy",
+    "ruff",
+    "bandit",
+    "jsonschema",
+    "ripgrep",
+    "gitleaks",
+    "pip-audit",
+    "pip_audit",
+    "cyclonedx",
+    "coverage.py",
+    "hypothesis",
+    "mutmut",
+    "semgrep",
+})
+
+# Authoritative mapping from capability family -> adapter IDs under src/sclass/qualification/adapters/
+FAMILY_TO_ADAPTER_IDS: Mapping[str, tuple[str, ...]] = {
+    "schema": ("jsonschema",),
+    "type": ("mypy",),
+    "contract": ("pytest", "coverage.py"),
+    "property": (),
+    "mutation-calibration": (),
+    "repository-intelligence": ("ripgrep",),
+    "test-runner": ("pytest",),
+    "lint": ("ruff",),
+    "coverage": ("coverage.py",),
+    "security": ("bandit", "gitleaks", "pip-audit", "cyclonedx-bom"),
+}
+
+
+@dataclass(frozen=True)
+class PlaybookCheckResult:
+    """Derived PD-CH6-006 facts for ``evaluate_pd_ch6_006_playbook_content``."""
+
+    phases_covered: tuple[str, ...]
+    missing_phases: tuple[str, ...]
+    brand_violations: tuple[str, ...]
+    unknown_check_refs: tuple[str, ...]
+    unqualified_claimed_usable: tuple[str, ...]
+    playbook_content: dict[str, object]
+    valid: bool
+    reasons: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class StackPackCheckResult:
+    """Derived PD-CH6-013 facts for ``evaluate_pd_ch6_013_stack_pack_adapters``."""
+
+    declared_families: tuple[str, ...]
+    qualified_families: tuple[str, ...]
+    blocked_families: tuple[str, ...]
+    unblocked_unqualified_families: tuple[str, ...]
+    explicitly_blocks_applicable_checks: bool
+    stack_pack: dict[str, object]
+    valid: bool
+    reasons: tuple[str, ...]
+
+
+def load_checks_document(pack_dir: pathlib.Path | str) -> dict[str, object]:
+    """Load and strictly validate ``content/checks.json`` inside a pack directory."""
+    cpath = pathlib.Path(pack_dir) / "content" / "checks.json"
+    if not cpath.is_file():
+        raise ValueError(f"checks.json missing: {cpath}")
+    data = strict_json_loads(cpath.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("checks.json must be a JSON object")
+    return data
+
+
+def verify_playbook_content(
+    pack: LoadedPack,
+    *,
+    known_check_ids: AbstractSet[str],
+    qualified_adapter_ids: AbstractSet[str],
+    checks_doc: Optional[Mapping[str, object]] = None,
+) -> PlaybookCheckResult:
+    """Derive PD-CH6-006 verification facts from ``content/checks.json``."""
+    doc = dict(checks_doc) if checks_doc is not None else load_checks_document(pack.pack_dir)
+    reasons: list[str] = []
+    feature_items = doc.get("feature_checks")
+    if not isinstance(feature_items, list):
+        reasons.append("feature_checks_missing")
+        feature_items = []
+    bugfix_items = doc.get("bugfix_checks")
+    if not isinstance(bugfix_items, list):
+        bugfix_items = []
+    blocked_items = doc.get("blocked_checks")
+    if not isinstance(blocked_items, list):
+        blocked_items = []
+
+    phases_seen: set[str] = set()
+    brands: list[str] = []
+    unknown_refs: list[str] = []
+    unqual_usable: list[str] = []
+    phase_checklists: dict[str, list[str]] = {}
+    referenced_families: set[str] = set()
+
+    for item in list(feature_items) + list(bugfix_items):
+        if not isinstance(item, Mapping):
+            reasons.append("check_item_not_object")
+            continue
+        item_id = item.get("id")
+        phase = item.get("phase")
+        check_ref = item.get("check_ref")
+        fam = item.get("required_adapter_family")
+        claimed_usable = item.get("claimed_usable", False)
+        if type(phase) is str and phase in ALL_LIFECYCLE_PHASES:
+            phases_seen.add(phase)
+            if type(item_id) is str:
+                phase_checklists.setdefault(phase, []).append(item_id)
+        if type(check_ref) is str and check_ref not in known_check_ids:
+            unknown_refs.append(check_ref)
+        if type(fam) is str and fam:
+            if fam.lower() in FORBIDDEN_BRAND_NAMES or fam not in KNOWN_CAPABILITY_FAMILIES:
+                brands.append(fam)
+            else:
+                referenced_families.add(fam)
+                mapped = FAMILY_TO_ADAPTER_IDS.get(fam, ())
+                fam_is_qual = any(aid in qualified_adapter_ids for aid in mapped)
+                if claimed_usable is True and not fam_is_qual:
+                    unqual_usable.append(f"{item_id}:{fam}")
+
+    for bitem in blocked_items:
+        if isinstance(bitem, Mapping):
+            bphase = bitem.get("phase")
+            if type(bphase) is str and bphase in ALL_LIFECYCLE_PHASES:
+                phases_seen.add(bphase)
+                if type(bitem.get("id")) is str:
+                    phase_checklists.setdefault(bphase, []).append(str(bitem["id"]))
+            bfam = bitem.get("required_adapter_family")
+            if type(bfam) is str and bfam:
+                if bfam.lower() in FORBIDDEN_BRAND_NAMES or bfam not in KNOWN_CAPABILITY_FAMILIES:
+                    brands.append(bfam)
+                else:
+                    referenced_families.add(bfam)
+
+    missing_phases = tuple(p for p in ALL_LIFECYCLE_PHASES if p not in phases_seen)
+    if missing_phases:
+        reasons.append(f"missing_phases:{','.join(missing_phases)}")
+    if brands:
+        reasons.append(f"brand_names_forbidden:{','.join(sorted(set(brands)))}")
+    if unknown_refs:
+        reasons.append(f"unknown_check_refs:{','.join(sorted(set(unknown_refs)))}")
+    if unqual_usable:
+        reasons.append(f"unqualified_claimed_usable:{','.join(sorted(unqual_usable))}")
+
+    qualified_fams = sorted(
+        f for f in referenced_families if any(aid in qualified_adapter_ids for aid in FAMILY_TO_ADAPTER_IDS.get(f, ()))
+    )
+    playbook_payload: dict[str, object] = {
+        "phase_checklists": {p: phase_checklists.get(p, []) for p in ALL_LIFECYCLE_PHASES if p in phase_checklists},
+        "adapter_families": sorted(referenced_families),
+        "qualified_adapter_families": qualified_fams,
+        "claims_unqualified_usable": bool(unqual_usable),
+    }
+    valid = not missing_phases and not brands and not unknown_refs and not unqual_usable and "feature_checks_missing" not in reasons
+    return PlaybookCheckResult(
+        phases_covered=tuple(sorted(phases_seen, key=lambda p: int(p[1:]))),
+        missing_phases=missing_phases,
+        brand_violations=tuple(sorted(set(brands))),
+        unknown_check_refs=tuple(sorted(set(unknown_refs))),
+        unqualified_claimed_usable=tuple(sorted(unqual_usable)),
+        playbook_content=playbook_payload,
+        valid=valid,
+        reasons=tuple(reasons),
+    )
+
+
+def verify_stack_pack_adapters(
+    pack: LoadedPack,
+    *,
+    qualified_adapter_ids: AbstractSet[str],
+    checks_doc: Optional[Mapping[str, object]] = None,
+) -> StackPackCheckResult:
+    """Derive PD-CH6-013 facts comparing declared families against qualified adapters and blocked_checks."""
+    doc = dict(checks_doc) if checks_doc is not None else load_checks_document(pack.pack_dir)
+    reasons: list[str] = []
+    stack_section = doc.get("stack_pack")
+    if not isinstance(stack_section, Mapping):
+        return StackPackCheckResult(
+            declared_families=(),
+            qualified_families=(),
+            blocked_families=(),
+            unblocked_unqualified_families=(),
+            explicitly_blocks_applicable_checks=False,
+            stack_pack={},
+            valid=False,
+            reasons=("stack_pack_section_missing",),
+        )
+
+    raw_fams = stack_section.get("adapter_capability_families")
+    declared = tuple(sorted(set(f for f in raw_fams if type(f) is str and f))) if isinstance(raw_fams, list) else ()
+    blocked_items = doc.get("blocked_checks")
+    blocked_fams: set[str] = set()
+    if isinstance(blocked_items, list):
+        for bitem in blocked_items:
+            if (
+                isinstance(bitem, Mapping)
+                and bitem.get("policy") == "BLOCK_APPLICABLE_CHECKS"
+                and type(bitem.get("required_adapter_family")) is str
+            ):
+                blocked_fams.add(bitem["required_adapter_family"])
+
+    qual_fams: list[str] = []
+    unblocked_unqual: list[str] = []
+    for fam in declared:
+        mapped = FAMILY_TO_ADAPTER_IDS.get(fam, ())
+        is_q = any(aid in qualified_adapter_ids for aid in mapped)
+        if is_q:
+            qual_fams.append(fam)
+        elif fam not in blocked_fams:
+            unblocked_unqual.append(fam)
+
+    explicitly_blocks = (not unblocked_unqual) and bool(declared)
+    if unblocked_unqual:
+        reasons.append(f"unblocked_unqualified_families:{','.join(sorted(unblocked_unqual))}")
+    if not declared:
+        reasons.append("declared_capability_families_empty")
+
+    stack_payload: dict[str, object] = {
+        "adapter_capability_families": list(declared),
+        "qualified_adapter_families": sorted(qual_fams),
+        "blocked_adapter_families": sorted(blocked_fams),
+        "explicitly_blocks_applicable_checks": explicitly_blocks,
+    }
+    return StackPackCheckResult(
+        declared_families=declared,
+        qualified_families=tuple(sorted(qual_fams)),
+        blocked_families=tuple(sorted(blocked_fams)),
+        unblocked_unqualified_families=tuple(sorted(unblocked_unqual)),
+        explicitly_blocks_applicable_checks=explicitly_blocks,
+        stack_pack=stack_payload,
+        valid=explicitly_blocks,
+        reasons=tuple(reasons),
+    )

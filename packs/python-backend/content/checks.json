@@ -1,0 +1,249 @@
+{
+  "blocked_checks": [
+    {
+      "id": "PY-BLK-SCHEMA",
+      "phase": "P7",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapter jsonschema is UNQUALIFIED in tracked qualified_adapters.json",
+      "required_adapter_family": "schema"
+    },
+    {
+      "id": "PY-BLK-TYPE",
+      "phase": "P7",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapter mypy is UNQUALIFIED in tracked qualified_adapters.json",
+      "required_adapter_family": "type"
+    },
+    {
+      "id": "PY-BLK-CONTRACT",
+      "phase": "P7",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapters pytest/coverage.py are UNQUALIFIED in tracked qualified_adapters.json",
+      "required_adapter_family": "contract"
+    },
+    {
+      "id": "PY-BLK-PROPERTY",
+      "phase": "P5",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "No property-testing adapter exists in src/sclass/qualification/adapters/",
+      "required_adapter_family": "property"
+    },
+    {
+      "id": "PY-BLK-MUTATION-CAL",
+      "phase": "P7",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "No mutation-calibration adapter exists in src/sclass/qualification/adapters/",
+      "required_adapter_family": "mutation-calibration"
+    },
+    {
+      "id": "PY-BLK-REPO-INTEL",
+      "phase": "P1",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapter ripgrep is UNQUALIFIED in tracked qualified_adapters.json",
+      "required_adapter_family": "repository-intelligence"
+    },
+    {
+      "id": "PY-BLK-TEST-RUNNER",
+      "phase": "P5",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapter pytest is UNQUALIFIED in tracked qualified_adapters.json",
+      "required_adapter_family": "test-runner"
+    },
+    {
+      "id": "PY-BLK-LINT",
+      "phase": "P6",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapter ruff is L1_CLAIM_ONLY and UNQUALIFIED",
+      "required_adapter_family": "lint"
+    },
+    {
+      "id": "PY-BLK-COVERAGE",
+      "phase": "P7",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapter coverage.py is UNQUALIFIED in tracked qualified_adapters.json",
+      "required_adapter_family": "coverage"
+    },
+    {
+      "id": "PY-BLK-SECURITY",
+      "phase": "P9",
+      "policy": "BLOCK_APPLICABLE_CHECKS",
+      "reason": "Adapters bandit/gitleaks/pip-audit/cyclonedx-bom are UNQUALIFIED",
+      "required_adapter_family": "security"
+    }
+  ],
+  "bugfix_checks": [
+    {
+      "blocking": true,
+      "check_ref": "Testability",
+      "id": "PY-B2-REPRO",
+      "phase": "P2",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "P5-FIRST",
+      "id": "PY-B2-RED",
+      "phase": "P5",
+      "required_adapter_family": "test-runner"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P4-SCOPE",
+      "id": "PY-B2-BOUNDARY",
+      "phase": "P4",
+      "required_adapter_family": "repository-intelligence"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P8-CAUSE",
+      "id": "PY-B2-CLASS",
+      "phase": "P8",
+      "required_adapter_family": "contract"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P6-SCOPE",
+      "id": "PY-B2-DELTA",
+      "phase": "P6",
+      "required_adapter_family": "lint"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P7-EVIDENCE-IDENTITY",
+      "id": "PY-B2-RERUN",
+      "phase": "P7",
+      "required_adapter_family": "test-runner"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P9-COMPLETENESS",
+      "id": "PY-B2-ROOTCAUSE",
+      "phase": "P9",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "P7-ADAPTER",
+      "id": "PY-B2-RECEIPT",
+      "phase": "P7",
+      "required_adapter_family": "test-runner"
+    }
+  ],
+  "feature_checks": [
+    {
+      "blocking": true,
+      "check_ref": "Work-type resolution",
+      "id": "PY-B1-P0",
+      "phase": "P0",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "Target identity",
+      "id": "PY-B1-P1",
+      "phase": "P1",
+      "required_adapter_family": "repository-intelligence"
+    },
+    {
+      "blocking": true,
+      "check_ref": "Requirement identity/uniqueness",
+      "id": "PY-B1-P2",
+      "phase": "P2",
+      "required_adapter_family": "schema"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P3-CONTRACT-CONSISTENCY",
+      "id": "PY-B1-P3",
+      "phase": "P3",
+      "required_adapter_family": "type"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P4-ENTRY-APPLICABILITY",
+      "id": "PY-B1-P4",
+      "phase": "P4",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "P5-INPUT-BINDING",
+      "id": "PY-B1-P5-BIND",
+      "phase": "P5",
+      "required_adapter_family": "test-runner"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P5-RED-VALID",
+      "id": "PY-B1-P5-RED",
+      "phase": "P5",
+      "required_adapter_family": "contract"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P6-TESTS-FROZEN",
+      "id": "PY-B1-P6",
+      "phase": "P6",
+      "required_adapter_family": "lint"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P7-TEST-MATCH",
+      "id": "PY-B1-P7-MATCH",
+      "phase": "P7",
+      "required_adapter_family": "coverage"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P7-INDEPENDENCE",
+      "id": "PY-B1-P7-INDEP",
+      "phase": "P7",
+      "required_adapter_family": "type"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P8-RETRY-BUDGET",
+      "id": "PY-B1-P8",
+      "phase": "P8",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "P9-FINDINGS",
+      "id": "PY-B1-P9",
+      "phase": "P9",
+      "required_adapter_family": "security"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P10-KERNEL-RELEASE",
+      "id": "PY-B1-P10",
+      "phase": "P10",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "P11-REENTRY",
+      "id": "PY-B1-P11",
+      "phase": "P11",
+      "required_adapter_family": null
+    }
+  ],
+  "pack_id": "python-backend",
+  "schema_version": "1.0",
+  "stack_pack": {
+    "adapter_capability_families": [
+      "schema",
+      "type",
+      "contract",
+      "property",
+      "mutation-calibration",
+      "repository-intelligence",
+      "test-runner",
+      "lint",
+      "coverage",
+      "security"
+    ],
+    "stack_id": "python-backend"
+  }
+}
