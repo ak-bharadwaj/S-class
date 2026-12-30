@@ -30,6 +30,8 @@ __all__ = [
     "EscalationRecord",
     "BUDGET_TABLE",
     "INDEPENDENCE_FLOOR_TABLE",
+    "INDEPENDENCE_FLOOR_DIMENSIONS",
+    "required_independence_dimensions",
     "compute_lane",
     "resolve_effective_depth",
     "get_depth_budget",
@@ -130,6 +132,23 @@ INDEPENDENCE_FLOOR_TABLE: Dict[str, str] = {
     "D4": "Require D3 plus common-test-generation separation and a qualified independent verifier where required by the obligation.",
     "D5": "Require all D4 dimensions plus human/policy control at the critical gate when applicable.",
 }
+
+# Ruling B7-R7 (DEBT-25): numeric count of independence dimensions required to be SEPARATED
+# per depth from INDEPENDENCE_FLOOR_TABLE (Master L588 / L2146 prose).
+INDEPENDENCE_FLOOR_DIMENSIONS: Dict[str, int] = {
+    "D0": 0,  # D0: record applicable common-cause dimensions; no separation floor unless policy requires.
+    "D1": 0,  # D1: tracking only (model/provider/version and context lineage).
+    "D2": 2,  # D2: separate model/provider/version and prompt/context/toolchain.
+    "D3": 3,  # D3: D2 + execution-environment separation.
+    "D4": 4,  # D4: D3 + common-test-generation / qualified independent verifier separation.
+    "D5": 5,  # D5: D4 + human/policy control at the critical gate.
+}
+
+
+def required_independence_dimensions(depth: Union[str, DepthLevel]) -> int:
+    """Return the B7-R7 numeric independence floor for depth D0..D5."""
+    n = _parse_depth_value(depth)
+    return INDEPENDENCE_FLOOR_DIMENSIONS[f"D{n}"]
 
 
 def _parse_depth_value(val: Any) -> int:

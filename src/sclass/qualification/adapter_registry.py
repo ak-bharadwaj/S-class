@@ -71,6 +71,9 @@ def _extract_f10_category_for_must(must_id: str) -> Optional[str]:
     return None
 
 
+REGISTRY_ENTRY_STATUS_KEY = "status"
+
+
 def _canonical_entry_tuple(entry: Mapping[str, Any]) -> Tuple[str, ...]:
     return (
         str(entry["adapter_id"]),
@@ -80,7 +83,7 @@ def _canonical_entry_tuple(entry: Mapping[str, Any]) -> Tuple[str, ...]:
         str(entry["qualification_record_ref"]),
         str(entry["record_digest"]),
         str(entry["approval_set_digest"]),
-        str(entry["status"]),
+        str(entry[REGISTRY_ENTRY_STATUS_KEY]),
     )
 
 
@@ -153,7 +156,7 @@ def load_qualified_adapters(
         cat = entry.get("category")
         if cat in EXTENSION_CATEGORIES or cat not in DECLARED_ADAPTER_CATEGORIES:
             continue
-        if entry.get("status") != "QUALIFIED":
+        if entry.get(REGISTRY_ENTRY_STATUS_KEY) != "QUALIFIED":
             continue
         if not _is_valid_digest(entry.get("adapter_digest")) or not _is_valid_digest(entry.get("record_digest")):
             continue

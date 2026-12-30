@@ -8,7 +8,7 @@ from typing import Any, Mapping, Optional, Tuple
 from sclass.config.canonical import canonical_json_bytes, sha256_prefixed
 from sclass.product.gate import GateOutput, GateState
 from sclass.product.registry import evaluate
-from sclass.qualification.adapter_registry import load_qualified_adapters
+from sclass.qualification.adapter_registry import REGISTRY_ENTRY_STATUS_KEY, load_qualified_adapters
 
 __all__ = [
     "AdapterContractInvocationInput",
@@ -46,6 +46,7 @@ class AdapterQualificationDisclosureInput:
     marked_supported: bool
     qualified_adapters_override: Optional[Mapping[str, Any]] = None
     qualified_store_dir: Optional[pathlib.Path] = None
+    trusted_keys_path: Optional[pathlib.Path | str] = None
 
 
 @dataclass(frozen=True)
@@ -141,11 +142,11 @@ def produce_pd_ch3_011(
     if disc_in.qualified_adapters_override is not None:
         adapters = dict(disc_in.qualified_adapters_override)
     elif disc_in.qualified_store_dir is not None:
-        adapters = load_qualified_adapters(disc_in.qualified_store_dir)
+        adapters = load_qualified_adapters(disc_in.qualified_store_dir, trusted_keys_path=disc_in.trusted_keys_path)
     else:
         adapters = load_qualified_adapters()
     rec = adapters.get(disc_in.adapter_identity)
-    is_qualified = isinstance(rec, Mapping) and rec.get("qualification_status") == "QUALIFIED"
+    is_qualified = isinstance(rec, Mapping) and rec.get(REGISTRY_ENTRY_STATUS_KEY) == "QUALIFIED"
     evidence = {
         "adapter_identity": disc_in.adapter_identity,
         "is_qualified": is_qualified,

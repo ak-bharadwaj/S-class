@@ -250,7 +250,7 @@ def evaluate_t0_gates_from_artifacts(
         category=derived["adapter_category"],
         independence_level=derived["ind_level"],
         required_floor=derived["req_floor"],
-        evidence_digest=derived["evidence_digest"],
+        evidence_digest=derived["target_binding_digest"] or "",
         current_code_digest=derived["current_code_digest"],
         recorded_evaluation_instant=derived["recorded_evaluation_instant"],
         evidence_recorded_at=derived["evidence_recorded_at"],
@@ -262,6 +262,7 @@ def evaluate_t0_gates_from_artifacts(
         green_test_input_set_digest=derived["green_test_digest"],
         depth=derived["depth"],
         state=state,
+        events=events,
         evidence_id=derived["evidence_id"],
         obligation_id=derived["obligation_id"],
         authority=_T0_FAIL_CLOSED_AUTHORITY,
@@ -493,6 +494,13 @@ def _replay_store_copy(
     finally:
         fresh_store.close()
         src_conn.close()
+
+
+def _are_replays_equal(
+    events: Sequence[Any], live_digest: str, rep1_digest: str, rep2_digest: str
+) -> bool:
+    """Return True iff non-empty event stream replays identically across live and two replays."""
+    return (len(events) > 0) and (live_digest == rep1_digest == rep2_digest)
 
 
 def replay_from_genesis_twice(
@@ -1063,7 +1071,7 @@ def run_t0_product_flow(
     mcp_ok = _is_mcp_batch_ok(responses)
 
     live_digest, rep1_digest, rep2_digest, events = replay_from_genesis_twice(db_path, ws)
-    replays_eq = (len(events) > 0) and (live_digest == rep1_digest == rep2_digest)
+    replays_eq = _are_replays_equal(events, live_digest, rep1_digest, rep2_digest)
 
     bundle = export_audit_bundle(
         gate_records,

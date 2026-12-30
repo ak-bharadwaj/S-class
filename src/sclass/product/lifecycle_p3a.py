@@ -94,6 +94,7 @@ def evaluate_pd_ch2_013_requirement_coverage(
 
 def evaluate_pd_ch2_014_domain_invariants(
     domain_entities: Sequence[Mapping[str, Any]],
+    required_invariants: Optional[Sequence[str]] = None,
     *,
     authority: Optional[str] = None,
 ) -> GateOutput:
@@ -108,6 +109,7 @@ def evaluate_pd_ch2_014_domain_invariants(
     if err := require_sequence_field("PD-CH2-014", "domain_entities", domain_entities, allow_empty=False):
         return err
 
+    represented: set[str] = set()
     for entity in domain_entities:
         if not isinstance(entity, Mapping):
             return GateOutput(
@@ -122,6 +124,30 @@ def evaluate_pd_ch2_014_domain_invariants(
                 state=GateState.MISSING,
                 must_id="PD-CH2-014",
                 detail=f"Domain entity {name} has no valid invariants sequence represented",
+            )
+        for item in invs:
+            if type(item) is str and item.strip():
+                represented.add(item.strip())
+
+    if required_invariants is not None:
+        if (
+            not isinstance(required_invariants, Sequence)
+            or isinstance(required_invariants, (str, bytes))
+            or len(required_invariants) == 0
+            or any(type(r) is not str or not r.strip() for r in required_invariants)
+        ):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-014",
+                detail="required_invariants must be a non-empty sequence of non-empty exact strings",
+            )
+        req_set = {r.strip() for r in required_invariants}
+        missing_invs = sorted(req_set - represented)
+        if missing_invs:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-014",
+                detail=f"Required invariants not represented on domain entities: {missing_invs}",
             )
 
     return GateOutput(

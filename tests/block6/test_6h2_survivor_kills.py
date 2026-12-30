@@ -223,7 +223,7 @@ def test_kill_t0_full_meta_exact_equality() -> None:
         "target_snapshot_digest": _DIG_A,
         "index_coverage_ratio": 1.0,
         "high_impact_unknowns_resolved": True,
-        "policy_floor_respected": True,
+        "policy_floor_respected": None,
         "change_surface_files": [plan["target_rel"]],
     }
     assert full["f7_003_evidence"] == {
@@ -256,6 +256,7 @@ def test_kill_t0_full_meta_exact_equality() -> None:
     r6 = PhaseResult("P6", GateState.MISSING, (), {"kernel_receipt_digest": _DIG_A, "kernel_denied": False, "p6_tests_frozen_invoked": True, "p6_modifies_test_input_set": False, "pd_ch4_010_output": SimpleNamespace(state=GateState.SATISFIED)})
     r7 = PhaseResult("P7", GateState.MISSING, (), {"adapter_qualified": False, "closure_source": "s"})
     r10 = PhaseResult("P10", GateState.MISSING, (), {"kernel_verdict": "READY"})
+    derived.setdefault("target_binding_digest", None)
     meta = build_t0_full_gate_meta(derived, full, r6, r7, r10)
     assert meta["PD-CH2-048"]["values"]["pd_ch4_010_state"] == "SATISFIED"
     assert meta["PD-CH2-056"]["sources"] == {
@@ -519,9 +520,9 @@ def test_kill_t0_inputs_remaining_branches() -> None:
         target_rel="a/mod.py", claimed_sym="fn", post_syms=set(), pre_syms=None,
         import_graph=None, open_hiq=None, spec_id="sp", derived=d_base,
     )
-    assert res_no_post["discovery"]["index_coverage_ratio"] == 0.0
+    assert res_no_post["discovery"]["index_coverage_ratio"] is None
     assert res_no_post["discovery"]["high_impact_unknowns_resolved"] is None
-    assert res_no_post["discovery"]["policy_floor_respected"] is False
+    assert res_no_post["discovery"]["policy_floor_respected"] is None
     assert res_no_post["f7_003_evidence"]["dependency_resolution_checked"] is False
     assert res_no_post["f7_003_evidence"]["claim"]["created_by_delta"] is None
     assert res_no_post["f7_004_evidence"]["pre_delta_symbol_checked"] is False
@@ -535,9 +536,9 @@ def test_kill_t0_inputs_remaining_branches() -> None:
         target_rel="a/mod.py", claimed_sym="fn", post_syms={"fn"}, pre_syms={"fn"},
         import_graph=SimpleNamespace(forward={"other": ["os"]}), open_hiq=1, spec_id="sp", derived=d_base,
     )
-    assert res_half["discovery"]["index_coverage_ratio"] == 0.5
+    assert res_half["discovery"]["index_coverage_ratio"] is None
     assert res_half["discovery"]["high_impact_unknowns_resolved"] is False
-    assert res_half["discovery"]["policy_floor_respected"] is True
+    assert res_half["discovery"]["policy_floor_respected"] is None
     assert res_half["f7_003_evidence"]["claim"]["created_by_delta"] is True
     assert res_half["f7_004_evidence"]["claim"]["created_by_delta"] is False
     assert res_half["f7_006_evidence"]["created_by_delta"] is False
@@ -609,12 +610,13 @@ def test_kill_t0_inputs_remaining_branches() -> None:
     r6_none = PhaseResult("P6", GateState.MISSING, (), {"kernel_receipt_digest": None, "kernel_denied": None, "p6_tests_frozen_invoked": False, "p6_modifies_test_input_set": None, "pd_ch4_010_output": None})
     r7_n = PhaseResult("P7", GateState.MISSING, (), {"adapter_qualified": False, "closure_source": "s"})
     r10_n = PhaseResult("P10", GateState.MISSING, (), {"kernel_verdict": "BLOCKED"})
+    derived_min.setdefault("target_binding_digest", None)
     meta_none = build_t0_full_gate_meta(derived_min, full_none, r6_none, r7_n, r10_n)
     assert meta_none["PD-CH2-048"]["values"]["pd_ch4_010_state"] == "NOT_INVOKED"
     assert meta_none["PD-CH2-056"]["values"] == {
         "target_snapshot_digest": None,
         "policy_digest": _DIG_B,
-        "index_coverage_ratio": 0.5,
+        "index_coverage_ratio": None,
     }
     assert meta_none["PD-CH2-057"]["values"] == {
         "profile_digest": full_none["profile_digest"],
@@ -756,7 +758,7 @@ def test_kill_wave4_lifecycle_p7_and_t0_inputs() -> None:
         derived={"is_exec": True, "finite_dom": True},
     )
     assert r_empty_g["f7_003_evidence"]["dependency_resolution_checked"] is False
-    assert r_empty_g["discovery"]["policy_floor_respected"] is False
+    assert r_empty_g["discovery"]["policy_floor_respected"] is None
     assert r_empty_g["f7_006_evidence"]["claimed_symbols"] == ["fn"]
     assert r_empty_g["f7_006_evidence"]["post_delta_symbols"] == {"fn"}
 
@@ -766,7 +768,7 @@ def test_kill_wave4_lifecycle_p7_and_t0_inputs() -> None:
         import_graph=SimpleNamespace(forward={"mod": ["os"]}), open_hiq=0, spec_id="sp",
         derived={"is_exec": True, "finite_dom": True},
     )
-    assert r_bad_egm["discovery"]["policy_floor_respected"] is False
+    assert r_bad_egm["discovery"]["policy_floor_respected"] is None
 
     # _derive_p3_from_sources exact keys (M0938/939/967/978/983-986)
     p3 = _derive_p3_from_sources(
@@ -864,13 +866,14 @@ def test_kill_wave4_lifecycle_p7_and_t0_inputs() -> None:
     r6 = PhaseResult("P6", GateState.MISSING, (), {"kernel_receipt_digest": _DIG_A, "kernel_denied": False, "p6_tests_frozen_invoked": True, "p6_modifies_test_input_set": False, "pd_ch4_010_output": SimpleNamespace(state=GateState.SATISFIED)})
     r7 = PhaseResult("P7", GateState.MISSING, (), {"adapter_qualified": False, "closure_source": "s"})
     r10 = PhaseResult("P10", GateState.MISSING, (), {"kernel_verdict": "READY"})
+    derived_min.setdefault("target_binding_digest", None)
     meta_e = build_t0_full_gate_meta(derived_min, fq, r6, r7, r10)
     assert meta_e["PD-CH2-048"]["values"]["p6_tests_frozen_invoked"] is True
     assert meta_e["PD-CH2-057"]["sources"]["profile_digest"] == "plan:ws-q:D1"
     assert meta_e["PD-CH2-057"]["sources"]["policy_floor_digest"] == f"state:policy_digest:{_DIG_B}"
     assert meta_e["PD-F1-004"]["sources"]["spec_id"] == f"ast:test_target.py:{_DIG_B}"
     assert meta_e["PD-CH2-013"]["sources"] == {"requirements": "state:requirements"}
-    assert meta_e["PD-CH2-020"]["sources"] == {"invariants": "param:invariants"}
+    assert meta_e["PD-CH2-020"]["sources"] == {"invariants": "MISSING:no_invariants_producer(DEBT-23)"}
     assert meta_e["PD-CH2-052"]["sources"] == {
         "open_mandatory_findings": f"adapter:mypy_adapter_result:{_DIG_A}",
         "category7_adapter_available": "registry:adapter_registry(bandit)",

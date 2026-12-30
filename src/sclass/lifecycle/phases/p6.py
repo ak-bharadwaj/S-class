@@ -12,34 +12,7 @@ from sclass.lifecycle.phases.base import PhaseResult, aggregate_phase_state, eva
 from sclass.product.gate import GateOutput
 
 
-_ALLOWED_GATE_RESULTS = frozenset({"EXECUTED", "ACCEPTED"})
-
-
-def _derive_kernel_receipt(
-    *,
-    execution_outcome: Optional[Any],
-    state: Optional[Any],
-    delta_id: Optional[str],
-) -> Tuple[bool, Optional[str], bool, str]:
-    """Return (has_receipt, receipt_digest, denied, source_label) from canonical kernel state."""
-    if execution_outcome is not None:
-        gate_res = getattr(execution_outcome, "gate_result", None)
-        gate_val = gate_res.value if hasattr(gate_res, "value") else str(gate_res)
-        denied = gate_val not in _ALLOWED_GATE_RESULTS
-        work_res = getattr(execution_outcome, "work_result", None)
-        out_dig = getattr(work_res, "output_digest", None) if work_res is not None else None
-        obs_id = getattr(execution_outcome, "observation_id", None)
-        receipt_dig = str(out_dig) if out_dig else (str(obs_id) if obs_id else None)
-        has_receipt = bool(receipt_dig)
-        return has_receipt, receipt_dig, denied, f"execution_outcome:{gate_val}"
-    if state is not None and type(delta_id) is str and delta_id:
-        deltas = getattr(state, "verified_deltas", {})
-        delta = deltas.get(delta_id) if hasattr(deltas, "get") else None
-        raw_dig = getattr(delta, "delta_digest", None) if delta is not None else None
-        if raw_dig:
-            return True, str(raw_dig), False, f"state.verified_deltas[{delta_id}]"
-        return False, None, True, f"state.verified_deltas[{delta_id}]:MISSING"
-    return False, None, True, "NONE"
+from sclass.lifecycle.kernel_view import derive_kernel_receipt as _derive_kernel_receipt
 
 
 def run_p6(

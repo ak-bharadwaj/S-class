@@ -64,6 +64,13 @@ class CeremonyComputationInputs:
     risk_tier: str
     requested_lane: str
     policy_floor: str
+    lane_selection_mode: Optional[str] = None
+    floor_enforcement_checked: Optional[bool] = None
+    f1_artifact_class: Optional[str] = None
+    f1_required_representation: Optional[str] = None
+    ddl_present: Optional[bool] = None
+    budget_exhausted: Optional[bool] = None
+    replayed_profile_revision: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -74,6 +81,12 @@ class DeterminismInputs:
     policy_version: str
     evaluator_version: str
     evaluation_instant: str
+    checks: Optional[Tuple[Mapping[str, Any], ...]] = None
+    timeout_ms: Optional[int] = None
+    elapsed_ms: Optional[int] = None
+    budget_exhausted: Optional[bool] = None
+    relevant_input_digests: Optional[Tuple[str, ...]] = None
+    kernel_execution_gate: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -128,18 +141,26 @@ def _ceremony_evidence(inp: CeremonyComputationInputs, must_id: Optional[str] = 
         "policy_floor": inp.policy_floor,
     }
     if must_id == "PD-F4-001":
-        ev["lane_selection_mode"] = "deterministic"
+        if inp.lane_selection_mode is not None:
+            ev["lane_selection_mode"] = inp.lane_selection_mode
     elif must_id == "PD-F4-002":
-        ev["floor_enforcement_checked"] = True
+        if inp.floor_enforcement_checked is not None:
+            ev["floor_enforcement_checked"] = inp.floor_enforcement_checked
     elif must_id == "PD-F4-003":
-        ev["f1_artifact_class"] = "data"
-        ev["f1_required_representation"] = "DDL"
-        ev["ddl_present"] = True
+        if inp.f1_artifact_class is not None:
+            ev["f1_artifact_class"] = inp.f1_artifact_class
+        if inp.f1_required_representation is not None:
+            ev["f1_required_representation"] = inp.f1_required_representation
+        if inp.ddl_present is not None:
+            ev["ddl_present"] = inp.ddl_present
     elif must_id == "PD-F4-004":
-        ev["depth"] = derived_depth or "D1"
-        ev["budget_exhausted"] = False
+        if derived_depth:
+            ev["depth"] = derived_depth
+        if inp.budget_exhausted is not None:
+            ev["budget_exhausted"] = inp.budget_exhausted
     elif must_id == "PD-F4-005":
-        ev["replayed_profile_revision"] = 1
+        if inp.replayed_profile_revision is not None:
+            ev["replayed_profile_revision"] = inp.replayed_profile_revision
         ev["recorded_lane"] = inp.requested_lane
     return ev
 
@@ -213,16 +234,22 @@ def _determinism_evidence(inp: DeterminismInputs, must_id: Optional[str] = None)
         "evaluation_instant": inp.evaluation_instant,
     }
     if must_id == "PD-F5-002":
-        ev["checks"] = [{"check_id": "C-01", "must_id": "PD-F5-002", "status": "SATISFIED"}]
+        if inp.checks is not None:
+            ev["checks"] = [dict(c) for c in inp.checks]
     elif must_id == "PD-F5-003":
         ev["pinned_evaluator_version"] = inp.evaluator_version
-        ev["timeout_ms"] = 5000
-        ev["elapsed_ms"] = 100
-        ev["budget_exhausted"] = False
+        if inp.timeout_ms is not None:
+            ev["timeout_ms"] = inp.timeout_ms
+        if inp.elapsed_ms is not None:
+            ev["elapsed_ms"] = inp.elapsed_ms
+        if inp.budget_exhausted is not None:
+            ev["budget_exhausted"] = inp.budget_exhausted
     elif must_id == "PD-F5-004":
-        ev["relevant_input_digests"] = ["sha256:" + "1" * 64]
+        if inp.relevant_input_digests is not None:
+            ev["relevant_input_digests"] = list(inp.relevant_input_digests)
     elif must_id == "PD-F5-005":
-        ev["kernel_execution_gate"] = "ALLOW"
+        if inp.kernel_execution_gate is not None:
+            ev["kernel_execution_gate"] = inp.kernel_execution_gate
     return ev
 
 

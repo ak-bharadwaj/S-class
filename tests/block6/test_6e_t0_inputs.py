@@ -183,20 +183,20 @@ def test_derive_delta_seqs_auth_and_floor() -> None:
         ip = S.IndependenceProfile(*vals)
         pol = SimpleNamespace(risk_mapping=SimpleNamespace(control_profiles={S.RiskTier.LOW: SimpleNamespace(required_independence=ip)}))
         lvl, flr, src = derive_independence_and_floor("D3", SimpleNamespace(active_policy=pol), S.RiskTier.LOW)
-        assert (lvl, flr, src) == (1, 2, "f4:BUDGET_TABLE[D3]+state:active_policy.control_profiles[LOW]")
+        assert (lvl, flr, src) == (1, 3, "f4:INDEPENDENCE_FLOOR_TABLE[D3]+state:active_policy.control_profiles[LOW]")
 
     # Zero-profile, missing tier, missing policy, unknown depth
     zero_ip = S.IndependenceProfile(*([S.IndependenceLevel.NONE] * 5))
     pol_zero = SimpleNamespace(risk_mapping=SimpleNamespace(control_profiles={S.RiskTier.LOW: SimpleNamespace(required_independence=zero_ip)}))
     assert derive_independence_and_floor("D1", SimpleNamespace(active_policy=pol_zero), S.RiskTier.LOW) == (
-        0, 0, "f4:BUDGET_TABLE[D1]+state:active_policy.control_profiles[LOW]",
+        0, 0, "f4:INDEPENDENCE_FLOOR_TABLE[D1]+state:active_policy.control_profiles[LOW]",
     )
     assert derive_independence_and_floor("D3", SimpleNamespace(active_policy=pol_zero), S.RiskTier.HIGH) == (
-        0, 2, "f4:BUDGET_TABLE[D3]+state:active_policy.control_profiles[HIGH]",
+        0, 3, "f4:INDEPENDENCE_FLOOR_TABLE[D3]+state:active_policy.control_profiles[HIGH]",
     )
-    assert derive_independence_and_floor("D99", SimpleNamespace(active_policy=None), S.RiskTier.LOW) == (
-        0, 0, "f4:BUDGET_TABLE[D99]+state:active_policy.control_profiles[LOW]",
-    )
+    import pytest as _pytest
+    with _pytest.raises(ValueError):
+        derive_independence_and_floor("D99", SimpleNamespace(active_policy=None), S.RiskTier.LOW)
 
 
 def _sample_kwargs(**overrides):
@@ -309,7 +309,8 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
         "current_step_bound": True,
         "ind_level": 0,
         "req_floor": 0,
-        "floor_src": "f4:BUDGET_TABLE[D1]+state:active_policy.control_profiles[LOW]",
+        "floor_src": "f4:INDEPENDENCE_FLOOR_TABLE[D1]+state:active_policy.control_profiles[LOW]",
+        "target_binding_digest": None,
         "evidence_digest": ev_dig,
         "current_code_digest": code_dig,
         "raw_result_digest": raw["pytest_green_junit_1"],
@@ -465,15 +466,15 @@ def test_derive_t0_gate_inputs_and_meta_exact_equality() -> None:
         "PD-CH2-043": {
             "values": {"independence_level": 0, "required_floor": 0, "depth": "D1"},
             "sources": {
-                "independence_level": "f4:BUDGET_TABLE[D1]+state:active_policy.control_profiles[LOW]",
-                "required_floor": "f4:BUDGET_TABLE[D1]+state:active_policy.control_profiles[LOW]",
+                "independence_level": "f4:INDEPENDENCE_FLOOR_TABLE[D1]+state:active_policy.control_profiles[LOW]",
+                "required_floor": "f4:INDEPENDENCE_FLOOR_TABLE[D1]+state:active_policy.control_profiles[LOW]",
                 "depth": "plan:D1",
             },
         },
         "PD-CH2-044": {
-            "values": {"evidence_digest": ev_dig, "current_code_digest": code_dig, "recorded_evaluation_instant": None},
+            "values": {"evidence_digest": None, "current_code_digest": code_dig, "recorded_evaluation_instant": None},
             "sources": {
-                "evidence_digest": f"adapter:t0_green_result_1:{raw['t0_green_result_1']}",
+                "evidence_digest": f"adapter:t0_green_result_1.target_binding_digest:{raw['t0_green_result_1']}",
                 "current_code_digest": f"file:t0_target.py:{code_dig}",
                 "recorded_evaluation_instant": "event:EVIDENCE_ACCEPTED/ASSESSMENT_CREATED:None",
             },
@@ -808,6 +809,7 @@ def test_t0_full_lifecycle_inputs_meta_and_phase_summary() -> None:
     r6 = PhaseResult("P6", GateState.MISSING, (), {"kernel_receipt_digest": dig_a, "kernel_denied": False, "p6_tests_frozen_invoked": True, "p6_modifies_test_input_set": False, "pd_ch4_010_output": None})
     r7 = PhaseResult("P7", GateState.MISSING, (), {"adapter_qualified": False, "closure_source": "s"})
     r10 = PhaseResult("P10", GateState.MISSING, (), {"kernel_verdict": "READY"})
+    derived.setdefault("target_binding_digest", None)
     meta = build_t0_full_gate_meta(derived, full, r6, r7, r10)
     assert meta["PD-CH2-026"]["values"]["adr_sources"][0]["digest"] == dig_c
     assert meta["PD-CH2-048"]["values"]["pd_ch4_010_state"] == "NOT_INVOKED"
