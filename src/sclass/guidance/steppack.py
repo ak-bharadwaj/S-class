@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import pathlib
 import json
 from dataclasses import dataclass
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
@@ -60,6 +61,13 @@ MAX_GUIDANCE_RESOURCE_BYTES = 2 * 1024 * 1024
 MAX_GUIDANCE_RESOURCE_REFS = 10_000
 
 
+def compute_compiler_digest(compiler_version: str = DEFAULT_COMPILER_VERSION) -> str:
+    """Compute canonical SHA-256 digest of StepPack compiler version and source bytes (7b-10, 7e-2)."""
+    src_sha = "sha256:" + hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
+    payload = _canonical_utf8({"compiler_version": compiler_version, "source_sha256": src_sha})
+    return "sha256:" + hashlib.sha256(payload).hexdigest()
+
+
 @dataclass(frozen=True)
 class CompiledStepPackResult:
     """Result of compiling a deterministic canonical StepPack (WI-122)."""
@@ -78,6 +86,7 @@ class CompiledStepPackResult:
     dropped_context_items: Tuple[str, ...] = ()
     truncation_marker: Optional[Dict[str, Any]] = None
     agent_lane_ignored: bool = False
+    compiler_digest: str = ""
 
 
 def compile_canonical_step_pack(
@@ -235,6 +244,7 @@ def compile_canonical_step_pack(
         reason_code="OK",
         detail="Canonical StepPack compiled deterministically within UTF-8 byte budget",
         step_pack_digest=pack_dig,
+        compiler_digest=compute_compiler_digest(compiler_version),
         canonical_bytes=raw_bytes,
         anchors=mandatory_items,
         mandatory_bytes=mandatory_exact_bytes,

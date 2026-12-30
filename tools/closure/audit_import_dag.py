@@ -24,6 +24,7 @@ PACKAGE_LAYER_RANK: Dict[str, int] = {
     "verification": 5,
     "qualification": 6,
     "product": 7,
+    "knowledge": 7,
     "guidance": 8,
     "intelligence": 9,
     "lifecycle": 9,

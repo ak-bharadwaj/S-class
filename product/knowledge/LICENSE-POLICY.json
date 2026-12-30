@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "allowed_spdx": [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "PSF-2.0"
+  ]
+}

@@ -1,0 +1,146 @@
+"""Deterministic knowledge precedence and conflict resolution (Master 6.2, PD-CH6-008).
+
+Precedence order: Policy -> selected qualified pack -> org overlay -> project overlay -> defaults.
+Lower tiers can NEVER remove a mandatory check or weaken a floor.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import pathlib
+from typing import Any, Mapping, Optional, Sequence
+
+from sclass.config.canonical import canonical_json_bytes, sha256_prefixed, strict_json_loads
+
+PRECEDENCE_ORDER: tuple[str, ...] = (
+    "policy",
+    "selected_pack",
+    "org_overlay",
+    "project_overlay",
+    "defaults",
+)
+
+
+@dataclass(frozen=True)
+class ResolutionOutcome:
+    """Resolved effective check set plus derived PD-CH6-008 determinism and floor facts."""
+
+    effective_checks: tuple[str, ...]
+    mandatory_checks: tuple[str, ...]
+    effective_floors: dict[str, int]
+    resolution_digest: str
+    precedence_deterministic: bool
+    lower_tier_removes_mandatory: bool
+    rejected_conflicts: tuple[str, ...]
+
+
+def _resolve_once(
+    *,
+    policy_checks: Sequence[str],
+    policy_floors: Mapping[str, int],
+    selected_pack_checks: Sequence[str],
+    selected_pack_floors: Mapping[str, int],
+    org_overlay: Optional[Mapping[str, Any]],
+    project_overlay: Optional[Mapping[str, Any]],
+    defaults_checks: Sequence[str],
+) -> tuple[tuple[str, ...], tuple[str, ...], dict[str, int], bool, tuple[str, ...], str]:
+    mandatory = set(policy_checks)
+    effective = set(policy_checks) | set(selected_pack_checks) | set(defaults_checks)
+    floors = dict(policy_floors)
+    for k, v in sorted(selected_pack_floors.items()):
+        if type(v) is int:
+            floors[k] = max(floors.get(k, v), v)
+
+    removed_mandatory = False
+    conflicts: list[str] = []
+    for tier_name, overlay in (("org_overlay", org_overlay), ("project_overlay", project_overlay)):
+        if overlay is None:
+            continue
+        rem = overlay.get("remove_checks")
+        if isinstance(rem, list):
+            for cid in sorted(str(x) for x in rem):
+                if cid in mandatory:
+                    removed_mandatory = True
+                    conflicts.append(f"{tier_name}:attempted_remove_mandatory:{cid}")
+                else:
+                    effective.discard(cid)
+        add = overlay.get("add_checks")
+        if isinstance(add, list):
+            for cid in add:
+                if type(cid) is str and cid.strip():
+                    effective.add(cid.strip())
+        ov_floors = overlay.get("floors")
+        if isinstance(ov_floors, Mapping):
+            for fk, fv in sorted(ov_floors.items()):
+                if fk in policy_floors and (type(fv) is not int or fv < policy_floors[fk]):
+                    removed_mandatory = True
+                    conflicts.append(f"{tier_name}:attempted_weaken_floor:{fk}:{fv}<{policy_floors[fk]}")
+                elif type(fv) is int:
+                    floors[fk] = max(floors.get(fk, fv), fv)
+
+    eff_sorted = tuple(sorted(effective))
+    mand_sorted = tuple(sorted(mandatory))
+    dig = sha256_prefixed(canonical_json_bytes({
+        "effective_checks": list(eff_sorted),
+        "mandatory_checks": list(mand_sorted),
+        "effective_floors": floors,
+        "rejected_conflicts": conflicts,
+    }))
+    return eff_sorted, mand_sorted, floors, removed_mandatory, tuple(conflicts), dig
+
+
+def load_overlay_file(path: pathlib.Path | str) -> Optional[dict[str, Any]]:
+    """Strictly load an overlay JSON file under ``.sclass/overlays/``."""
+    p = pathlib.Path(path)
+    if not p.is_file():
+        return None
+    data = strict_json_loads(p.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"overlay must be a JSON object: {p}")
+    allowed = {"add_checks", "remove_checks", "floors"}
+    extra = sorted(set(data.keys()) - allowed)
+    if extra:
+        raise ValueError(f"overlay has unexpected keys {extra}: {p}")
+    return data
+
+
+def resolve_knowledge_packs(
+    *,
+    policy_checks: Sequence[str],
+    policy_floors: Optional[Mapping[str, int]] = None,
+    selected_pack_checks: Sequence[str] = (),
+    selected_pack_floors: Optional[Mapping[str, int]] = None,
+    org_overlay: Optional[Mapping[str, Any]] = None,
+    project_overlay: Optional[Mapping[str, Any]] = None,
+    defaults_checks: Sequence[str] = (),
+) -> ResolutionOutcome:
+    """Resolve knowledge precedence twice (normal & reversed input order) to verify determinism."""
+    pf = dict(policy_floors) if policy_floors is not None else {}
+    sf = dict(selected_pack_floors) if selected_pack_floors is not None else {}
+    r1 = _resolve_once(
+        policy_checks=list(policy_checks),
+        policy_floors=pf,
+        selected_pack_checks=list(selected_pack_checks),
+        selected_pack_floors=sf,
+        org_overlay=org_overlay,
+        project_overlay=project_overlay,
+        defaults_checks=list(defaults_checks),
+    )
+    r2 = _resolve_once(
+        policy_checks=list(reversed(list(policy_checks))),
+        policy_floors=dict(reversed(list(pf.items()))),
+        selected_pack_checks=list(reversed(list(selected_pack_checks))),
+        selected_pack_floors=dict(reversed(list(sf.items()))),
+        org_overlay=org_overlay,
+        project_overlay=project_overlay,
+        defaults_checks=list(reversed(list(defaults_checks))),
+    )
+    eff, mand, floors, removed, conflicts, dig1 = r1
+    return ResolutionOutcome(
+        effective_checks=eff,
+        mandatory_checks=mand,
+        effective_floors=floors,
+        resolution_digest=dig1,
+        precedence_deterministic=(dig1 == r2[5]),
+        lower_tier_removes_mandatory=removed,
+        rejected_conflicts=conflicts,
+    )

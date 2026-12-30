@@ -558,7 +558,7 @@ def test_schema_ledger_inventory_and_callers() -> None:
             + list((REPO_ROOT / "src/sclass/qualification/schemas").glob("*.json"))
         )
     )
-    assert len(on_disk) == 49
+    assert len(on_disk) == 50
     assert sorted(r["schema_path"] for r in rows) == on_disk
 
     for r in rows:
