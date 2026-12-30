@@ -1,1 +1,2 @@
-# No extra flags (rows produced under default AST import selection matching committed ledger).
+--only-ids-file tools/b7_sweep_ids.txt
+--prior-results tools/b7_prior_results_clean.csv
