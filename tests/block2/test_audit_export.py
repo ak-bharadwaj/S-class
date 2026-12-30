@@ -148,8 +148,15 @@ def test_audit_bundle_readonly_viewer_and_one_byte_tamper_rejected(tmp_path: pat
 
 
 def test_sclass_cli_audit_export_and_view(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture) -> None:
+    from sclass.product.audit_export import export_audit_bundle, write_audit_bundle
+
+    # DEBT-18: audit export requires a recorded --source-bundle; never synthesizes {} inputs
+    source_bundle_file = tmp_path / "recorded_source_bundle.json"
+    src_bundle = export_audit_bundle(_build_66_pair_records()[:10])
+    write_audit_bundle(src_bundle, source_bundle_file)
+
     export_file = tmp_path / "cli_audit_bundle.json"
-    sclass.cli.main(["audit", "export", "--out", str(export_file), "--max-entries", "10"])
+    sclass.cli.main(["audit", "export", "--source-bundle", str(source_bundle_file), "--out", str(export_file), "--max-entries", "10"])
     captured = capsys.readouterr()
     assert "Audit bundle exported to" in captured.out
     assert export_file.exists()

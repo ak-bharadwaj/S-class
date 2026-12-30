@@ -936,7 +936,7 @@ def _eval_f5_must(
         ):
             return _missing_gate(
                 must_id,
-                "PD-F5-004 requires non-empty relevant_input_digests with valid non-zero digests (R34-01)",
+                "PD-F5-004 relevant_input_digests must contain valid non-zero digests",
             )
         _ = pver  # optional context only; never substitutes for relevant_input_digests (B7-R13)
     elif must_id == "PD-F5-005":
