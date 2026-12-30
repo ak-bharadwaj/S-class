@@ -116,6 +116,9 @@ def verify_and_resolve_pack(
         log_state,
         pack_id=pack_id,
         version=version if version else None,
+        manifest_bytes_digest=pack.manifest_bytes_digest,
+        content_digest=pack.computed_content_digest,
+        evidence_digest=pack.computed_evidence_digest,
     )
     stack_ids = pack.manifest.get("supported_stack_ids") if isinstance(pack.manifest, Mapping) else None
     stack_id = str(stack_ids[0]) if isinstance(stack_ids, list) and stack_ids else "python-backend"

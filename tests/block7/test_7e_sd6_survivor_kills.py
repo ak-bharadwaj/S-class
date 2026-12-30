@@ -156,14 +156,59 @@ def test_sd6_decisions_full_branch_kills(tmp_path: pathlib.Path) -> None:
     append_decision_record(log_ws, action="REVOKE", **base_kwargs)
     with log_ws.open("a", encoding="utf-8") as fh:
         fh.write("\n   \n")
+    # SD-9: later valid-chain ACTIVATE cannot undo a sticky REVOKE for same (pack_id, version)
     append_decision_record(log_ws, action="ACTIVATE", **base_kwargs)
     append_decision_record(log_ws, action="REVOKE", **{**base_kwargs, "pack_id": "other-pack"})
     append_decision_record(log_ws, action="REVOKE", **{**base_kwargs, "version": "2.0.0"})
     st_ws = load_decision_log(log_ws)
     assert st_ws.valid is True
     assert len(st_ws.records) == 4
-    act, rev, rrecs, reasons = derive_pack_decision_state(st_ws, pack_id="python-backend", version="1.0.0")
-    assert act is True and rev is False and rrecs == () and reasons == ()
+    act, rev, rrecs, reasons = derive_pack_decision_state(
+        st_ws,
+        pack_id="python-backend",
+        version="1.0.0",
+        manifest_bytes_digest=base_kwargs["manifest_bytes_digest"],
+        content_digest=base_kwargs["content_digest"],
+        evidence_digest=base_kwargs["evidence_digest"],
+    )
+    assert act is False and rev is True and len(rrecs) == 1 and reasons == ("pack_revoked_by_decision_log",)
+    # Separate ACTIVATE-only log: requires exact match on all 3 digests (same version, changed content -> not activated)
+    log_act = tmp_path / "ws_act_only.jsonl"
+    append_decision_record(log_act, action="ACTIVATE", **base_kwargs)
+    st_act = load_decision_log(log_act)
+    assert derive_pack_decision_state(st_act, pack_id="python-backend", version="1.0.0") == (False, False, (), ())
+    assert derive_pack_decision_state(
+        st_act,
+        pack_id="python-backend",
+        version="1.0.0",
+        manifest_bytes_digest=base_kwargs["manifest_bytes_digest"],
+        content_digest=base_kwargs["content_digest"],
+        evidence_digest=base_kwargs["evidence_digest"],
+    ) == (True, False, (), ())
+    assert derive_pack_decision_state(
+        st_act,
+        pack_id="python-backend",
+        version="1.0.0",
+        manifest_bytes_digest=base_kwargs["manifest_bytes_digest"],
+        content_digest="sha256:" + "9" * 64,
+        evidence_digest=base_kwargs["evidence_digest"],
+    ) == (False, False, (), ())
+    assert derive_pack_decision_state(
+        st_act,
+        pack_id="python-backend",
+        version="1.0.0",
+        manifest_bytes_digest="sha256:" + "9" * 64,
+        content_digest=base_kwargs["content_digest"],
+        evidence_digest=base_kwargs["evidence_digest"],
+    ) == (False, False, (), ())
+    assert derive_pack_decision_state(
+        st_act,
+        pack_id="python-backend",
+        version="1.0.0",
+        manifest_bytes_digest=base_kwargs["manifest_bytes_digest"],
+        content_digest=base_kwargs["content_digest"],
+        evidence_digest="sha256:" + "9" * 64,
+    ) == (False, False, (), ())
     # Different version sees its own REVOKE
     act2, rev2, rrecs2, reasons2 = derive_pack_decision_state(st_ws, pack_id="python-backend", version="2.0.0")
     assert act2 is False and rev2 is True

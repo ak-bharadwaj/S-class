@@ -22,7 +22,7 @@ from sclass.knowledge.normalize import inspect_advisory_egm_pack
 from sclass.knowledge.projection import project_pack_lifecycle
 from sclass.knowledge.provenance import verify_pack_provenance_and_license
 from sclass.knowledge.resolve import load_overlay_file, resolve_knowledge_packs
-from sclass.knowledge.decisions import append_decision_record, default_decision_log_path
+from sclass.knowledge.decisions import append_decision_record, default_decision_log_path, load_decision_log
 from sclass.knowledge.trust import verify_pack_signature
 from sclass.knowledge.verify import verify_and_resolve_pack
 from sclass.lifecycle.knowledge_gates import produce_pd_ch6_003_pack_activation
@@ -231,7 +231,14 @@ def cmd_pack(args: argparse.Namespace) -> None:
                         "trusted": False,
                         "content_digest": ev.manifest_digest,
                     })
-        print(json.dumps({"packs": out, "decision_log_path": str(eff_log_path)}, sort_keys=True, indent=2))
+        log_st = load_decision_log(eff_log_path)
+        print(json.dumps({
+            "packs": out,
+            "decision_log_path": str(eff_log_path),
+            "decision_log_valid": log_st.valid,
+            "decision_log_head_digest": log_st.head_digest,
+            "decision_log_record_count": len(log_st.records),
+        }, sort_keys=True, indent=2))
         return
 
     if sub == "verify":

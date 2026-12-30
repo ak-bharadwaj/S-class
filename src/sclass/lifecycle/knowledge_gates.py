@@ -443,6 +443,9 @@ def evaluate_all_knowledge_gates(
         log_state,
         pack_id=pack_id,
         version=version if version else None,
+        manifest_bytes_digest=pack.manifest_bytes_digest,
+        content_digest=pack.computed_content_digest,
+        evidence_digest=pack.computed_evidence_digest,
     )
     eff_rev_recs = tuple(revocation_records) + tuple(log_rev_recs)
     eff_activated = dec_activated if activated is None else (activated or dec_activated)

@@ -204,10 +204,15 @@ def derive_pack_decision_state(
     *,
     pack_id: str,
     version: Optional[str] = None,
+    manifest_bytes_digest: Optional[str] = None,
+    content_digest: Optional[str] = None,
+    evidence_digest: Optional[str] = None,
 ) -> tuple[bool, bool, tuple[dict[str, Any], ...], tuple[str, ...]]:
     """Derive ``(activated, revoked, revocation_records, reasons)`` from the decision log.
 
     Fail closed: a corrupt log treats every pack as NOT activated and REVOKED.
+    SD-9: REVOKE is sticky for ``(pack_id, version)`` — a later ACTIVATE cannot undo it.
+    ACTIVATE counts only when all three bound digests match the current pack identically.
     """
     if not log_state.valid:
         fail_rev = {
@@ -218,7 +223,12 @@ def derive_pack_decision_state(
         }
         return False, True, (fail_rev,), log_state.reasons
 
-    last_action: Optional[str] = None
+    digests_bound = (
+        type(manifest_bytes_digest) is str and bool(manifest_bytes_digest)
+        and type(content_digest) is str and bool(content_digest)
+        and type(evidence_digest) is str and bool(evidence_digest)
+    )
+    matched_activate = False
     rev_recs: list[dict[str, Any]] = []
     for rec in log_state.records:
         if rec["pack_id"] != pack_id:
@@ -226,8 +236,6 @@ def derive_pack_decision_state(
         if version is not None and rec["version"] != version:
             continue
         act = rec["action"]
-        if act in VALID_DECISION_ACTIONS:
-            last_action = act
         if act == "REVOKE":
             rev_recs.append({
                 "pack_id": rec["pack_id"],
@@ -236,6 +244,13 @@ def derive_pack_decision_state(
                 "record_digest": rec["record_digest"],
                 "authority_bundle_digest": rec["authority_bundle_digest"],
             })
-    if last_action == "REVOKE":
+        elif act == "ACTIVATE" and digests_bound:
+            if (
+                rec["manifest_bytes_digest"] == manifest_bytes_digest
+                and rec["content_digest"] == content_digest
+                and rec["evidence_digest"] == evidence_digest
+            ):
+                matched_activate = True
+    if rev_recs:
         return False, True, tuple(rev_recs), ("pack_revoked_by_decision_log",)
-    return (last_action == "ACTIVATE"), False, (), ()
+    return matched_activate, False, (), ()

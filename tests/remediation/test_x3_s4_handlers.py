@@ -407,6 +407,7 @@ def test_session_open_and_next_step_all_branches(tmp_path: pathlib.Path) -> None
         assert oc_ok.resource_data == {
             "canonical_revision": oc_ok.session_record.canonical_revision,
             "pack_resolution_status": "EXPLICIT_PIN",
+            "pack_trusted": False,
             "pinned_pack_digests": ["sha256:" + "2" * 64],
             "pinned_skill_digests": ["sha256:" + "1" * 64],
             "qualified_capability_timeouts_ms": {"guidance.read": 5_000},

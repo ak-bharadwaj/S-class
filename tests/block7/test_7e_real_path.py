@@ -336,3 +336,92 @@ def test_7e_mcp_blocks_invalid_pack_and_mid_session_log_revocation(tmp_path: pat
         assert oc_ns2.envelope["gate_output"]["failures"][0]["check_id"] == "PACK_REVOKED"
     finally:
         s_mid.wire_router.close()
+
+
+def test_7e_sd9_sticky_revoke_explicit_pin_untrusted_and_truncation_anchor(tmp_path: pathlib.Path) -> None:
+    """SD-9: sticky REVOKE (P11), EXPLICIT_PIN trusted=False (P12), and truncation anchor diff (DEBT-33)."""
+    from sclass.knowledge.decisions import append_decision_record, default_decision_log_path
+    from sclass.lifecycle.knowledge_gates import evaluate_all_knowledge_gates, KNOWN_CHECK_IDS
+    from sclass.mcp import SClassMCPServer
+    from tests.block6.test_6e_t0_vertical_slice import _write_rehearsal_bundle
+    from tests.helpers.qualification_helpers import test_only_registry_authority
+
+    ws = tmp_path / "ws_sd9"
+    shutil.copytree(_REPO_ROOT / "packs" / "python-backend", ws / "packs" / "python-backend")
+    bp = _write_rehearsal_bundle(ws / "auth", authority_mode="REHEARSAL")
+    env = {"PYTHONPATH": f"{_REPO_ROOT / 'src'}:{_REPO_ROOT}", "PATH": "/usr/bin:/bin"}
+
+    def cli(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-m", "sclass.cli", "--workspace", str(ws), *args],
+            cwd=ws, capture_output=True, text=True, env=env,
+        )
+
+    # P11: real CLI revoke + later valid-chain ACTIVATE stays revoked=True
+    r_rev = cli("pack", "revoke", "python-backend", "--authority", str(bp), "--rehearsal")
+    assert r_rev.returncode == 0
+    lg = default_decision_log_path(ws)
+    first = json.loads(lg.read_text(encoding="utf-8").splitlines()[0])
+    append_decision_record(
+        lg,
+        action="ACTIVATE",
+        pack_id=first["pack_id"],
+        version=first["version"],
+        manifest_bytes_digest=first["manifest_bytes_digest"],
+        content_digest=first["content_digest"],
+        evidence_digest=first["evidence_digest"],
+        kernel_version=first["kernel_version"],
+        stack_id=first["stack_id"],
+        authority_bundle_digest=first["authority_bundle_digest"],
+    )
+    srv = SClassMCPServer(workspace_root=ws, db_path=str(ws / "s.sqlite"))
+    try:
+        pins = srv.wire_router._resolve_current_pins()
+        assert pins is not None and pins["revoked"] is True
+        assert pins["resolution_status"] == "REVOKED"
+    finally:
+        srv.wire_router.close()
+
+    # DEBT-33 mitigation: pack list and audit export expose head_digest and record_count; tail truncation changes both
+    pl_before = json.loads(cli("pack", "list", "--packs-dir", str(ws / "packs")).stdout)
+    _, _, sec_before = evaluate_all_knowledge_gates(
+        workspace_root=ws,
+        pack_dir=ws / "packs" / "python-backend",
+        known_check_ids=KNOWN_CHECK_IDS,
+        authority=test_only_registry_authority(),
+    )
+    assert pl_before["decision_log_record_count"] == 2
+    assert sec_before["decision_log"]["record_count"] == 2
+    assert pl_before["decision_log_head_digest"] == sec_before["decision_log"]["head_digest"]
+
+    # Truncate tail record -> both head_digest and record_count differ
+    lines = lg.read_text(encoding="utf-8").splitlines()
+    lg.write_text(lines[0] + "\n", encoding="utf-8")
+    pl_after = json.loads(cli("pack", "list", "--packs-dir", str(ws / "packs")).stdout)
+    _, _, sec_after = evaluate_all_knowledge_gates(
+        workspace_root=ws,
+        pack_dir=ws / "packs" / "python-backend",
+        known_check_ids=KNOWN_CHECK_IDS,
+        authority=test_only_registry_authority(),
+    )
+    assert pl_after["decision_log_record_count"] == 1
+    assert sec_after["decision_log"]["record_count"] == 1
+    assert pl_after["decision_log_head_digest"] != pl_before["decision_log_head_digest"]
+    assert sec_after["decision_log"]["head_digest"] != sec_before["decision_log"]["head_digest"]
+
+    # P12: explicit caller pins stay EXPLICIT_PIN with trusted=False
+    ws_pin = tmp_path / "ws_pin"
+    ws_pin.mkdir()
+    srv_pin = SClassMCPServer(
+        workspace_root=ws_pin,
+        db_path=str(ws_pin / "p.sqlite"),
+        pinned_skill_digests=["sha256:" + "ab" * 32],
+        pinned_pack_digests=["sha256:" + "cd" * 32],
+    )
+    try:
+        ep = srv_pin.wire_router._resolve_current_pins()
+        assert ep is not None
+        assert ep["resolution_status"] == "EXPLICIT_PIN"
+        assert ep["trusted"] is False
+    finally:
+        srv_pin.wire_router.close()

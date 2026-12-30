@@ -182,7 +182,7 @@ class MCPWireRouter:
                 "pack_digests": self._pinned_pack_digests,
                 "resolution_status": "EXPLICIT_PIN",
                 "projection_state": "",
-                "trusted": True,
+                "trusted": False,
                 "revoked": False,
                 "reasons": (),
             }
