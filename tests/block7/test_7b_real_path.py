@@ -840,3 +840,355 @@ def test_7b_mutation_kill_assertions(tmp_path: pathlib.Path) -> None:
     qr_empty_ref = build_pack_qualification_record(pack_id="p", version="1.0.0", evidence_refs={REQUIRED_16_FIELDS[0]: "   "})
     assert qr_empty_ref["fields"][REQUIRED_16_FIELDS[0]]["evidence_ref"] is None
     assert qr_empty_ref["fields"][REQUIRED_16_FIELDS[0]]["status"] == "UNVERIFIED"
+
+
+def test_7b_final_survivor_kills(tmp_path: pathlib.Path) -> None:
+    """Kill remaining behavioural survivors across all 9 knowledge modules (L14)."""
+    import dataclasses
+    from sclass.config.canonical import canonical_json_bytes, sha256_prefixed
+    from sclass.knowledge.digest import MAX_ARTIFACT_BYTES, MAX_REFERENCE_COUNT, compute_pack_content_digest, compute_pack_content_entries
+    from sclass.knowledge.lint import LintOutcome, is_kernel_version_compatible, lint_knowledge_pack
+    from sclass.knowledge.manifest import LoadedPack, load_pack_manifest
+    from sclass.knowledge.projection import verify_projection_purity
+    from sclass.knowledge.provenance import ProvenanceLicenseOutcome, verify_pack_provenance_and_license
+    from sclass.knowledge.qualification import PACK_QUALIFICATION_STATUS_KEY, REQUIRED_16_FIELDS, build_pack_qualification_record, derive_activation_facts
+    from sclass.knowledge.resolve import load_overlay_file, resolve_knowledge_packs
+    from sclass.knowledge.trust import SignatureVerificationOutcome, verify_pack_signature
+    from sclass.knowledge.work_types import normalize_work_type
+
+    # work_types exact message substrings
+    with pytest.raises(ValueError) as ei:
+        normalize_work_type("SECURITY")
+    assert "SECURITY" in str(ei.value) and "allowed:" in str(ei.value) and "FEATURE" in str(ei.value)
+
+    # digest exact canonical hash formula + symlink dir + path escape message
+    dp = tmp_path / "dp_eq"
+    (dp / "content").mkdir(parents=True)
+    (dp / "content" / "f.txt").write_bytes(b"hello")
+    ents = compute_pack_content_entries(dp)
+    assert compute_pack_content_digest(dp) == sha256_prefixed(canonical_json_bytes({"files": ents}))
+
+    # Frozen dataclasses check
+    priv, tp = generate_rehearsal_publisher(tmp_path / "keys_f")
+    pdir = write_signed_rehearsal_pack(tmp_path / "pf", private_key=priv)
+    loaded = load_pack_manifest(pdir)
+    sig_ok = verify_pack_signature(loaded, trusted_publishers_path=tp)
+    prov_ok = verify_pack_provenance_and_license(loaded)
+    lint_ok = lint_knowledge_pack(loaded, signature_outcome=sig_ok, known_check_ids=_KNOWN_CHECKS)
+    res_ok = resolve_knowledge_packs(policy_checks=["A"])
+    for obj, field in (
+        (loaded, "signature_present"),
+        (sig_ok, "valid"),
+        (prov_ok, "license_verified"),
+        (lint_ok, "quarantined"),
+        (res_ok, "precedence_deterministic"),
+    ):
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            setattr(obj, field, False)
+
+    # manifest exact schema_invalid / missing / unexpected / revocation_ref / maximum_kernel_version
+    m_raw = json.loads((pdir / "pack.json").read_text(encoding="utf-8"))
+    bad_rev = dict(m_raw)
+    bad_rev["revocation_ref"] = ""
+    bad_rev["maximum_kernel_version"] = 42
+    br_dir = tmp_path / "br_dir"
+    (br_dir / "content").mkdir(parents=True)
+    (br_dir / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (br_dir / "pack.json").write_text(json.dumps(bad_rev), encoding="utf-8")
+    l_br = load_pack_manifest(br_dir)
+    assert any(e.startswith("schema_invalid:") and "type" in e for e in l_br.errors)
+    assert "field_type_invalid:revocation_ref" in l_br.errors
+    assert "field_type_invalid:maximum_kernel_version:expected_nonempty_str" in l_br.errors
+    l_br_fb = load_pack_manifest(br_dir, schema_path=tmp_path / "no_schema.json")
+    assert "field_type_invalid:revocation_ref" in l_br_fb.errors
+    assert "field_type_invalid:maximum_kernel_version:expected_nonempty_str" in l_br_fb.errors
+
+    # revocation_ref None & non-empty string both accepted
+    ok_rev = dict(m_raw)
+    ok_rev["revocation_ref"] = None
+    ok_rev["supported_stack_ids"] = ["python-backend"]
+    or_dir = tmp_path / "or_dir"
+    (or_dir / "content").mkdir(parents=True)
+    (or_dir / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (or_dir / "pack.json").write_text(json.dumps(ok_rev), encoding="utf-8")
+    l_or = load_pack_manifest(or_dir)
+    assert "field_type_invalid:revocation_ref" not in l_or.errors
+    assert l_or.content_digest_matches is True
+
+    # manifest exact reference_bound_exceeded on check_refs
+    over_c = dict(m_raw)
+    over_c["check_refs"] = ["C"] * (MAX_REFERENCE_COUNT + 1)
+    oc_dir = tmp_path / "oc_dir"
+    (oc_dir / "content").mkdir(parents=True)
+    (oc_dir / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (oc_dir / "pack.json").write_text(json.dumps(over_c), encoding="utf-8")
+    l_oc = load_pack_manifest(oc_dir, schema_path=tmp_path / "no_schema.json")
+    assert f"reference_bound_exceeded:check_refs:{MAX_REFERENCE_COUNT + 1}" in l_oc.errors
+
+    # projection AST checks individually
+    p_enum = tmp_path / "p_enum.py"
+    p_enum.write_text("class E(Enum):\n    A = 1\n", encoding="utf-8")
+    assert verify_projection_purity(p_enum) == (False, True)
+    p_evt = tmp_path / "p_evt.py"
+    p_evt.write_text("def f(x):\n    return x.EventType\n", encoding="utf-8")
+    assert verify_projection_purity(p_evt) == (False, True)
+
+    # qualification exact envelope fields & mismatched status
+    qrec = build_pack_qualification_record(
+        pack_id="pack-x", version="2.3.4",
+        evidence_refs={REQUIRED_16_FIELDS[0]: "ev-123"},
+        verified_fields={REQUIRED_16_FIELDS[0]: "VERIFIED"},
+    )
+    assert qrec["pack_id"] == "pack-x" and qrec["version"] == "2.3.4"
+    assert qrec["fields"][REQUIRED_16_FIELDS[0]] == {"status": "VERIFIED", "evidence_ref": "ev-123"}
+    assert derive_activation_facts(
+        pack_id="pack-x", version="2.3.4", kernel_version="6.0.1", stack_id="py", adapter_families=["a"],
+        qualification_records=[{"pack_id": "pack-x", "version": "2.3.4", "kernel_version": "6.0.1", "stack_id": "py", "adapter_families": ["a"], PACK_QUALIFICATION_STATUS_KEY: "UNVERIFIED"}],
+        revocation_records=[],
+    ) == (False, False)
+
+    # resolve exact resolution_digest + overlay error message + non-int/non-list overlay fields
+    r_ex = resolve_knowledge_packs(
+        policy_checks=["M1"], policy_floors={"fl": 2},
+        selected_pack_floors={"bad": "nope"},  # type: ignore[dict-item]
+        org_overlay={"remove_checks": "not-list", "floors": "not-map"},
+        project_overlay={"remove_checks": ["M1"], "floors": {"fl": 1}},
+    )
+    expected_dig = sha256_prefixed(canonical_json_bytes({
+        "effective_checks": list(r_ex.effective_checks),
+        "mandatory_checks": list(r_ex.mandatory_checks),
+        "effective_floors": r_ex.effective_floors,
+        "rejected_conflicts": list(r_ex.rejected_conflicts),
+    }))
+    assert r_ex.resolution_digest == expected_dig
+    assert "bad" not in r_ex.effective_floors
+    assert "project_overlay:attempted_remove_mandatory:M1" in r_ex.rejected_conflicts
+    assert "project_overlay:attempted_weaken_floor:fl:1<2" in r_ex.rejected_conflicts
+    ov_bad_k = tmp_path / "ov_bk.json"
+    ov_bad_k.write_text(json.dumps({"zeta": 1}), encoding="utf-8")
+    with pytest.raises(ValueError) as ei_ov:
+        load_overlay_file(ov_bad_k)
+    assert "unexpected keys" in str(ei_ov.value) and "zeta" in str(ei_ov.value)
+
+    # trust exact split & multiple colons
+    multi_c = LoadedPack(loaded.pack_dir, {**loaded.manifest, "signature": "ed25519:ab:cd"}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ())
+    assert verify_pack_signature(multi_c, trusted_publishers_path=tp).verdict == "invalid_signature_format"
+    # valid pubkey with trailing invalid hex inside trusted_publishers
+    bad_pk_tp = tmp_path / "bad_pk_tp.json"
+    bad_pk_tp.write_text(json.dumps({"schema_version": "1.0", "publishers": {"rehearsal-pub-1": {"key_id": "k", "trust_root": "r", "principal_id": "p", "public_key_hex": "z" * 64, "status": "ACTIVE"}}}), encoding="utf-8")
+    assert verify_pack_signature(loaded, trusted_publishers_path=bad_pk_tp) == SignatureVerificationOutcome(valid=False, verdict="invalid_publisher_key", publisher_key_ref="rehearsal-pub-1")
+
+    # provenance exact public_url_only reason & non-str file_sha256 key & blank allowed_spdx
+    p_url_r = write_signed_rehearsal_pack(tmp_path / "p_urlr", private_key=priv, provenance_override={"source_url": "https://example.invalid"})
+    r_urlr = verify_pack_provenance_and_license(load_pack_manifest(p_url_r))
+    assert r_urlr.reasons == ("provenance_public_url_only:provenance/source.json",)
+    pol_blank = tmp_path / "pol_blank.json"
+    pol_blank.write_text(json.dumps({"schema_version": "1.0", "allowed_spdx": ["   ", "Apache-2.0"]}), encoding="utf-8")
+    assert verify_pack_provenance_and_license(loaded, license_policy_path=pol_blank).license_verified is True
+
+    # lint exact check_refs_missing reason & patch_wild min check & max_kv=None
+    l_cr = lint_knowledge_pack(
+        LoadedPack(loaded.pack_dir, {**loaded.manifest, "check_refs": None}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ()),
+        signature_outcome=sig_ok, known_check_ids=_KNOWN_CHECKS,
+    )
+    assert l_cr.reasons == ("check_refs_missing",)
+    assert is_kernel_version_compatible("6.0.x", None, current_version="6.0.9") is True
+    assert is_kernel_version_compatible("6.0.x", None, current_version="6.1.0") is False
+
+
+def test_7b_round3_survivor_kills(tmp_path: pathlib.Path) -> None:
+    """Kill final killable behavioural survivors across manifest, resolve, lint, provenance, trust."""
+    from sclass.knowledge.digest import compute_pack_content_entries
+    from sclass.knowledge.lint import is_kernel_version_compatible, lint_knowledge_pack
+    from sclass.knowledge.manifest import LoadedPack, load_pack_manifest
+    from sclass.knowledge.provenance import verify_pack_provenance_and_license
+    from sclass.knowledge.resolve import resolve_knowledge_packs
+    from sclass.knowledge.trust import SignatureVerificationOutcome, verify_pack_signature
+
+    priv, tp = generate_rehearsal_publisher(tmp_path / "keys_r3")
+    pdir = write_signed_rehearsal_pack(tmp_path / "pr3", private_key=priv)
+    m_raw = json.loads((pdir / "pack.json").read_text(encoding="utf-8"))
+
+    # manifest: each required string key individually invalidated + supported_stack_ids=[] allowed
+    for sk in ("pack_id", "version", "publisher_key_ref", "minimum_kernel_version", "license_id"):
+        bm = dict(m_raw)
+        bm[sk] = 123
+        bd = tmp_path / f"sk_{sk}"
+        (bd / "content").mkdir(parents=True)
+        (bd / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+        (bd / "pack.json").write_text(json.dumps(bm), encoding="utf-8")
+        lb = load_pack_manifest(bd, schema_path=tmp_path / "no_schema.json")
+        assert f"field_type_invalid:{sk}:expected_nonempty_str" in lb.errors
+    ok_ss = dict(m_raw)
+    ok_ss["supported_stack_ids"] = []
+    ok_ss.pop("signature", None)
+    ssd = tmp_path / "ok_ss"
+    (ssd / "content").mkdir(parents=True)
+    (ssd / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (ssd / "pack.json").write_text(json.dumps(ok_ss), encoding="utf-8")
+    l_ss = load_pack_manifest(ssd)
+    assert l_ss.ok_schema is True, l_ss.errors
+
+    # manifest: schema_invalid root error for unexpected key with real schema
+    extra_k = dict(m_raw)
+    extra_k["rogue_key"] = "x"
+    ekd = tmp_path / "ekd"
+    (ekd / "content").mkdir(parents=True)
+    (ekd / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (ekd / "pack.json").write_text(json.dumps(extra_k), encoding="utf-8")
+    l_ek = load_pack_manifest(ekd)
+    assert "schema_invalid:<root>:additionalProperties" in l_ek.errors
+    assert "unexpected_keys:rogue_key" in l_ek.errors
+
+    # manifest: missing required key + declared_floors fv == 0 valid
+    miss_req = dict(m_raw)
+    miss_req.pop("license_id")
+    miss_req["declared_floors"] = {"f0": 0}
+    mrd = tmp_path / "mrd"
+    (mrd / "content").mkdir(parents=True)
+    (mrd / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (mrd / "pack.json").write_text(json.dumps(miss_req), encoding="utf-8")
+    l_mr = load_pack_manifest(mrd, schema_path=tmp_path / "no_schema.json")
+    assert "missing_required_keys:license_id" in l_mr.errors
+    assert "invalid_declared_floor:f0" not in l_mr.errors
+
+    # manifest: uppercase content_digest rejected
+    uc_cd = dict(m_raw)
+    uc_cd["content_digest"] = "sha256:" + "A" * 64
+    ucd = tmp_path / "ucd"
+    (ucd / "content").mkdir(parents=True)
+    (ucd / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (ucd / "pack.json").write_text(json.dumps(uc_cd), encoding="utf-8")
+    assert "invalid_content_digest_format" in load_pack_manifest(ucd, schema_path=tmp_path / "no_schema.json").errors
+
+    # manifest: symlink pack.json rejected with exact fields
+    sym_dir = tmp_path / "sym_m3"
+    sym_dir.mkdir()
+    target_f = tmp_path / "real_pack.json"
+    target_f.write_text("{}", encoding="utf-8")
+    (sym_dir / "pack.json").symlink_to(target_f)
+    lsym = load_pack_manifest(sym_dir)
+    assert lsym.errors == ("manifest_not_regular_file",)
+    assert lsym.computed_content_digest is None and lsym.content_digest_matches is False and lsym.signature_present is False
+
+    # manifest: non-regular pack.json (directory) rejected
+    dir_m = tmp_path / "dir_m"
+    (dir_m / "pack.json").mkdir(parents=True)
+    assert load_pack_manifest(dir_m).errors == ("manifest_not_regular_file",)
+
+    # manifest: total_reference_bound_exceeded across separate fields (each < MAX)
+    split_over = dict(m_raw)
+    split_over["adapter_refs"] = ["a"] * 4000
+    split_over["check_refs"] = ["c"] * 4000
+    split_over["capabilities"] = ["k"] * 2500
+    sod = tmp_path / "sod"
+    (sod / "content").mkdir(parents=True)
+    (sod / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    (sod / "pack.json").write_text(json.dumps(split_over), encoding="utf-8")
+    l_so = load_pack_manifest(sod, schema_path=tmp_path / "no_schema.json")
+    assert "total_reference_bound_exceeded:10502" in l_so.errors
+
+    # resolve: org_overlay non-policy floor with non-int ignored; remove_checks on optional only keeps lower_tier_removes_mandatory=False
+    r_ov = resolve_knowledge_packs(
+        policy_checks=["P1"],
+        policy_floors={"pf": 2},
+        selected_pack_checks=["OPT"],
+        selected_pack_floors={"sf": "bad"},  # type: ignore[dict-item]
+        org_overlay={"remove_checks": ["OPT"], "floors": {"new_bad": "x"}},
+    )
+    assert r_ov.lower_tier_removes_mandatory is False
+    assert "OPT" not in r_ov.effective_checks
+    assert "new_bad" not in r_ov.effective_floors
+    assert "sf" not in r_ov.effective_floors
+
+    # resolve: org_overlay attempting to remove mandatory sets lower_tier_removes_mandatory=True (without project_overlay)
+    r_org_bad = resolve_knowledge_packs(policy_checks=["P1"], org_overlay={"remove_checks": ["P1"]})
+    assert r_org_bad.lower_tier_removes_mandatory is True
+
+    # lint: min exact cur < min rejected; minor_wild exact; max minor_wild exact; invalid_signature=False when valid
+    assert is_kernel_version_compatible("6.0.2", None, current_version="6.0.1") is False
+    assert is_kernel_version_compatible("6.0.1", "6.x", current_version="6.9.9") is True
+    assert is_kernel_version_compatible("6.x", None, current_version="6.5.0") is True
+    assert is_kernel_version_compatible("6.x", None, current_version="5.5.0") is False
+    l_ok = lint_knowledge_pack(
+        load_pack_manifest(pdir),
+        signature_outcome=verify_pack_signature(load_pack_manifest(pdir), trusted_publishers_path=tp),
+        known_check_ids=_KNOWN_CHECKS,
+        active_policy_floors={"other_floor": 5},
+    )
+    assert l_ok.quarantined is False and l_ok.reasons == () and l_ok.invalid_signature is False
+
+    # provenance: non-str key in file_sha256, non-file policy, bad allowed_spdx items, relative escape
+    loaded = load_pack_manifest(pdir)
+    pol_dir = tmp_path / "pol_dir"
+    pol_dir.mkdir()
+    assert verify_pack_provenance_and_license(loaded, license_policy_path=pol_dir).license_verified is False
+    p_bad_k = write_signed_rehearsal_pack(
+        tmp_path / "pbk", private_key=priv,
+        provenance_override={"source_url": "https://x.invalid", "revision": "r", "author_review_ref": "rev", "file_sha256": {"a": "not-a-digest"}},
+    )
+    assert verify_pack_provenance_and_license(load_pack_manifest(p_bad_k)).provenance_verified is False
+    p_good_with_bad_ref = write_signed_rehearsal_pack(tmp_path / "pgb", private_key=priv)
+    bm_pgb = json.loads((p_good_with_bad_ref / "pack.json").read_text(encoding="utf-8"))
+    bm_pgb["provenance_refs"] = ["provenance/source.json", "provenance/missing.json"]
+    l_pgb = LoadedPack(p_good_with_bad_ref, bm_pgb, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ())
+    r_pgb = verify_pack_provenance_and_license(l_pgb)
+    assert r_pgb.provenance_verified is False and "provenance_file_missing:provenance/missing.json" in r_pgb.reasons
+
+    # digest: path with symlink inside nested dir is rejected
+    sub_sym = tmp_path / "sub_sym"
+    (sub_sym / "content" / "nested").mkdir(parents=True)
+    outside = tmp_path / "out3.txt"
+    outside.write_bytes(b"out")
+    (sub_sym / "content" / "nested" / "link.txt").symlink_to(outside)
+    with pytest.raises(ValueError, match="symlink"):
+        compute_pack_content_entries(sub_sym)
+
+
+def test_7b_round4_security_boolean_kills(tmp_path: pathlib.Path) -> None:
+    """Kill trust valid=False and provenance proven_verified=False mutations (zero fake equivalents)."""
+    from sclass.knowledge.manifest import LoadedPack, load_pack_manifest
+    from sclass.knowledge.provenance import verify_pack_provenance_and_license
+    from sclass.knowledge.trust import SignatureVerificationOutcome, verify_pack_signature
+
+    priv, tp = generate_rehearsal_publisher(tmp_path / "keys_r4")
+    pdir = write_signed_rehearsal_pack(tmp_path / "pr4", private_key=priv)
+    loaded = load_pack_manifest(pdir)
+
+    # trust valid=False on every bad signature format/algorithm branch (kills M0120, M0127, M0149)
+    for bad_sig, exp_v in (
+        (123, "invalid_signature_format"),
+        ("   ", "invalid_signature_format"),
+        ("deadbeef", "invalid_algorithm"),
+        ("ed25519:" + "zz" * 64, "invalid_signature_format"),
+    ):
+        lp = LoadedPack(loaded.pack_dir, {**loaded.manifest, "signature": bad_sig}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ())
+        out = verify_pack_signature(lp, trusted_publishers_path=tp)
+        assert out == SignatureVerificationOutcome(valid=False, verdict=exp_v, publisher_key_ref="rehearsal-pub-1")
+
+    # provenance: provenance_verified is False on missing refs, non-object, incomplete, uppercase hash (kills M0068, M0090, M0107, M0121)
+    no_pr = LoadedPack(loaded.pack_dir, {**loaded.manifest, "provenance_refs": []}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ())
+    assert verify_pack_provenance_and_license(no_pr).provenance_verified is False
+
+    p_arr = write_signed_rehearsal_pack(tmp_path / "p_arr4", private_key=priv)
+    (p_arr / "provenance" / "source.json").write_text("[]", encoding="utf-8")
+    assert verify_pack_provenance_and_license(load_pack_manifest(p_arr)).provenance_verified is False
+
+    p_inc = write_signed_rehearsal_pack(tmp_path / "p_inc4", private_key=priv, provenance_override={"revision": "abc"})
+    assert verify_pack_provenance_and_license(load_pack_manifest(p_inc)).provenance_verified is False
+
+    p_uc = write_signed_rehearsal_pack(
+        tmp_path / "p_uc4", private_key=priv,
+        provenance_override={"source_url": "https://x.invalid", "revision": "r", "author_review_ref": "rv", "file_sha256": {"a": "sha256:" + "A" * 64}},
+    )
+    assert verify_pack_provenance_and_license(load_pack_manifest(p_uc)).provenance_verified is False
+
+    # provenance: allowed_spdx containing non-str item does not raise AttributeError (kills M0024)
+    pol_mix = tmp_path / "pol_mix.json"
+    pol_mix.write_text(json.dumps({"schema_version": "1.0", "allowed_spdx": [123, "Apache-2.0"]}), encoding="utf-8")
+    assert verify_pack_provenance_and_license(loaded, license_policy_path=pol_mix).license_verified is True
+
+    # provenance: provenance_refs missing/policy-is-dir/non-list allowed_spdx
+    pol_nl = tmp_path / "pol_nl.json"
+    pol_nl.write_text(json.dumps({"schema_version": "1.0", "allowed_spdx": "Apache-2.0"}), encoding="utf-8")
+    assert verify_pack_provenance_and_license(loaded, license_policy_path=pol_nl).license_verified is False
