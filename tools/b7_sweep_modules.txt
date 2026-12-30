@@ -1,13 +1,11 @@
-src/sclass/guidance/steppack.py
+src/sclass/knowledge/decisions.py
 src/sclass/knowledge/digest.py
-src/sclass/knowledge/lint.py
 src/sclass/knowledge/manifest.py
 src/sclass/knowledge/playbook.py
 src/sclass/knowledge/provenance.py
 src/sclass/knowledge/verify.py
 src/sclass/lifecycle/knowledge_gates.py
 src/sclass/lifecycle/phases/p1.py
-src/sclass/lifecycle/phases/p11.py
 src/sclass/lifecycle/phases/p7.py
 src/sclass/lifecycle/run.py
 src/sclass/lifecycle/t0_inputs.py
@@ -24,5 +22,3 @@ src/sclass/product/lifecycle_p7.py
 src/sclass/product/producers/b2_f4_f8.py
 src/sclass/product/producers/b3_qualification.py
 src/sclass/product/registry_adapters.py
-src/sclass/product/registry_single_dict_keys.py
-src/sclass/qualification/adapter_registry.py

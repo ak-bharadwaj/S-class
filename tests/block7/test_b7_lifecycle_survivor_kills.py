@@ -192,3 +192,34 @@ def test_mcp_handlers_pin_resolver_and_blocked_envelopes(tmp_path: pathlib.Path)
         assert pins_exp["reasons"] == ()
     finally:
         router_exp.close()
+
+
+def test_t0_inputs_derive_p1_f7_policy_floor_and_graph_ratio() -> None:
+    class _G:
+        forward = {"target": ()}
+
+    out_ok = t0i._derive_p1_f7_evidence(
+        snap_dig_str=_DIG, policy_dig_str=_DIG2, egm_dig=None, egm_manifest_valid=None,
+        target_rel="src/target.py", claimed_sym="fn", post_syms=["fn"], pre_syms=set(),
+        import_graph=_G(), open_hiq=0, spec_id="s1",
+        derived={"pack_policy_floor": 2, "depth": "D2", "is_exec": True, "finite_dom": True},
+    )
+    assert out_ok["discovery"]["policy_floor_respected"] is True
+    assert out_ok["discovery"]["index_coverage_ratio"] == 1.0
+
+    out_low = t0i._derive_p1_f7_evidence(
+        snap_dig_str=_DIG, policy_dig_str=_DIG2, egm_dig=None, egm_manifest_valid=None,
+        target_rel="src/target.py", claimed_sym="fn", post_syms=["fn"], pre_syms=set(),
+        import_graph=_G(), open_hiq=0, spec_id="s1",
+        derived={"pack_policy_floor": 3, "depth": "D2", "is_exec": True, "finite_dom": True},
+    )
+    assert out_low["discovery"]["policy_floor_respected"] is False
+
+    out_none = t0i._derive_p1_f7_evidence(
+        snap_dig_str=_DIG, policy_dig_str=_DIG2, egm_dig=None, egm_manifest_valid=None,
+        target_rel="src/target.py", claimed_sym="fn", post_syms=["fn"], pre_syms=set(),
+        import_graph=None, open_hiq=None, spec_id="s1",
+        derived={"pack_policy_floor": 2, "depth": "X2", "is_exec": True, "finite_dom": True},
+    )
+    assert out_none["discovery"]["policy_floor_respected"] is None
+    assert out_none["discovery"]["index_coverage_ratio"] is None

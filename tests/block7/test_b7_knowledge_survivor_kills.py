@@ -362,3 +362,30 @@ def test_knowledge_gates_corrupt_log_and_missing_egm_provenance(tmp_path: pathli
         known_check_ids=KNOWN_CHECK_IDS, authority=test_only_registry_authority(),
     )
     assert outs_no_egm["PD-CH3-006"].state is GateState.MISSING
+
+
+def test_decisions_rejects_str_subclass_manifest_digest(tmp_path: pathlib.Path) -> None:
+    from sclass.knowledge.decisions import derive_pack_decision_state, load_decision_log
+
+    class _SpoofStr(str):
+        def __eq__(self, other: object) -> bool:
+            return True
+
+        def __ne__(self, other: object) -> bool:
+            return False
+
+    lg = tmp_path / "decisions.jsonl"
+    d = "sha256:" + "a" * 64
+    append_decision_record(
+        lg, action="ACTIVATE", pack_id="p1", version="1.0.0",
+        manifest_bytes_digest=d, content_digest=d, evidence_digest=d,
+        kernel_version="1.0.0", stack_id="python-backend",
+        authority_bundle_digest="sha256:" + "b" * 64,
+    )
+    st = load_decision_log(lg)
+    activated, revoked, _, _ = derive_pack_decision_state(
+        st, pack_id="p1", version="1.0.0",
+        manifest_bytes_digest=_SpoofStr(d), content_digest=d, evidence_digest=d,
+    )
+    assert activated is False
+    assert revoked is False
