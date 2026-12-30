@@ -498,4 +498,4 @@ def test_x1_ast_guard_no_unconfirmed_cancel_mutation_in_src() -> None:
     assert audit["ok"] is True, f"STATE-TRUTH-AUDIT failed: {audit}"
     assert audit["unreviewed"] == []
     assert audit["stale"] == []
-    assert audit["total"] == 49
+    assert audit["total"] == 55
