@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 from sclass_runtime_v6_0_1 import SQLiteEventStore
 from sclass_semantics_v6_0_1 import ChainStatus
@@ -25,7 +25,8 @@ from sclass.intelligence.world_model import (
     ContextCompiler,
     EngineeringWorldModelBuilder,
 )
-from sclass.knowledge.manifest import load_pack_manifest
+from sclass.knowledge.verify import verify_and_resolve_pack
+from sclass.product.check_registry import CHECK_REGISTRY
 from sclass.mcp.wire.handlers import MCPWireRouter
 from sclass.mcp.wire.schemas import WIRE_METHODS
 from sclass.product.registry import ProductReleaseVerdict
@@ -60,14 +61,14 @@ class SClassMCPServer:
         eff_resolver = pack_resolver
         _default_pack = self.workspace_root / "packs" / "python-backend"
         if eff_resolver is None and pinned_skill_digests is None and (_default_pack / "pack.json").is_file():
+            _known_checks = frozenset(CHECK_REGISTRY.keys())
             def _workspace_pack_resolver() -> dict[str, Any]:
-                _loaded = load_pack_manifest(_default_pack)
-                return {
-                    "skill_digests": (_loaded.computed_content_digest,) if _loaded.computed_content_digest else (),
-                    "pack_digests": (_loaded.manifest_bytes_digest,) if _loaded.manifest_bytes_digest else (),
-                    "resolution_status": "RESOLVED" if _loaded.ok_schema else "INVALID_MANIFEST",
-                    "revoked": False,
-                }
+                verdict = verify_and_resolve_pack(
+                    _default_pack,
+                    workspace_root=self.workspace_root,
+                    known_check_ids=_known_checks,
+                )
+                return verdict.to_pin_dict()
             eff_resolver = _workspace_pack_resolver
         self.wire_router = MCPWireRouter(
             db_path=self.db_path,

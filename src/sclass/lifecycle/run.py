@@ -748,6 +748,7 @@ def run_t0_product_flow(
     packs_root: pathlib.Path | None = None,
     trusted_publishers_path: pathlib.Path | None = None,
     license_policy_path: pathlib.Path | None = None,
+    decision_log_path: pathlib.Path | None = None,
     registry_authority: Any = None,
 ) -> T0RunResult:
     """Execute the single real T0 lifecycle flow over the kernel public API."""
@@ -1083,6 +1084,7 @@ def run_t0_product_flow(
         pack_dir=eff_pack_dir,
         trusted_publishers_path=trusted_publishers_path,
         license_policy_path=license_policy_path,
+        decision_log_path=decision_log_path,
         step_packs=_step_packs,
         authority=eff_reg_auth,
     )

@@ -127,10 +127,44 @@ def test_7e_cli_pack_subprocesses_distinct_exit_codes(tmp_path: pathlib.Path) ->
         assert p_blk.returncode == 6
         assert json.loads(p_blk.stdout)["status"] == "BLOCKED_ON_HUMAN"
 
-    # activate / revoke with valid rehearsal authority bundle -> exit 0
+    # activate without scope qualification -> exit 7 MISSING[PD-CH6-003], writes nothing
+    ws_cli = tmp_path / "cli_ws"
+    shutil.copytree(_REPO_ROOT / "packs" / "python-backend", ws_cli / "packs" / "python-backend")
     bp = write_rehearsal_authority_bundle(tmp_path / "auth", authority_mode="REHEARSAL")
-    p_act = _cli("pack", "activate", "python-backend", "--authority", str(bp), "--rehearsal")
-    assert p_act.returncode == 0 and json.loads(p_act.stdout)["status"] == "DECISION_RECORDED"
+    p_act_noq = _cli("--workspace", str(ws_cli), "pack", "activate", "python-backend", "--authority", str(bp), "--rehearsal", "--packs-dir", str(ws_cli / "packs"))
+    assert p_act_noq.returncode == 7 and json.loads(p_act_noq.stdout)["status"] == "MISSING[PD-CH6-003]"
+    assert not (ws_cli / ".sclass" / "knowledge" / "decisions.jsonl").exists()
+
+    # activate WITH rehearsal qualification record -> exit 0 ACTIVATED_RECORDED & persisted
+    from sclass.knowledge.manifest import load_pack_manifest
+    from sclass.knowledge.playbook import verify_stack_pack_adapters
+    from sclass.knowledge.lint import get_kernel_baseline_version
+    lp_cli = load_pack_manifest(ws_cli / "packs" / "python-backend")
+    fams_cli = list(verify_stack_pack_adapters(lp_cli, qualified_adapter_ids=frozenset()).declared_families)
+    qfile = tmp_path / "qual_rec.json"
+    qfile.write_text(json.dumps([{"pack_id": "python-backend", "version": "1.0.0", "kernel_version": get_kernel_baseline_version(), "stack_id": "python-backend", "adapter_families": fams_cli, "status": "QUALIFIED"}]), encoding="utf-8")
+    p_act_ok = _cli("--workspace", str(ws_cli), "pack", "activate", "python-backend", "--authority", str(bp), "--rehearsal", "--packs-dir", str(ws_cli / "packs"), "--qualification-record", str(qfile))
+    assert p_act_ok.returncode == 0 and json.loads(p_act_ok.stdout)["status"] == "ACTIVATED_RECORDED"
+    assert (ws_cli / ".sclass" / "knowledge" / "decisions.jsonl").is_file()
+
+    # revoke persists to log and flips subsequent pack list + MCP resolver to REVOKED
+    p_rev = _cli("--workspace", str(ws_cli), "pack", "revoke", "python-backend", "--authority", str(bp), "--rehearsal", "--packs-dir", str(ws_cli / "packs"))
+    assert p_rev.returncode == 0 and json.loads(p_rev.stdout)["status"] == "REVOKED_RECORDED"
+    p_list_rev = _cli("--workspace", str(ws_cli), "pack", "list", "--packs-dir", str(ws_cli / "packs"))
+    assert p_list_rev.returncode == 0 and "REVOKED" in p_list_rev.stdout
+
+    # In-flight MCP revocation via REAL SClassMCPServer reading REAL decision log (not holder dict!)
+    from sclass.mcp import SClassMCPServer
+    (ws_cli / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    st_cli, lin_cli = _make_canonical_state(ws_cli, ws_id="ws-cli-rev")
+    srv_rev = SClassMCPServer(workspace_root=ws_cli, db_path=str(ws_cli / "srv.sqlite"))
+    try:
+        so_pl = {"task_ref": "TASK-1", "principal_ref": "human:alice", "target_snapshot_ref": st_cli.workspace_snapshot_id, "requested_capabilities": ["guidance.read"]}
+        oc_rev = srv_rev.wire_router.handle_request(_env("session_open", so_pl, req_id="rr1", idem="ii1"), canonical_state=st_cli, governing_budget_lineage_id=lin_cli.lineage_id)
+        assert oc_rev.envelope["result"] == "BLOCKED"
+        assert oc_rev.envelope["gate_output"]["failures"][0]["check_id"] == "PACK_REVOKED"
+    finally:
+        srv_rev.wire_router.close()
 
 
 def test_7e_mcp_dynamic_resolver_and_revocation(tmp_path: pathlib.Path) -> None:
@@ -245,3 +279,60 @@ def test_7e_t0_rehearsal_and_production_mode_export_replay(tmp_path: pathlib.Pat
     pack_gates = {g["must_id"]: g for g in prod_bundle["gates"] if g["must_id"] in BLOCK7_MUST_IDS}
     assert len(pack_gates) == 12
     assert all(g["output"]["state"] == "MISSING" for g in pack_gates.values())
+
+
+def test_7e_mcp_blocks_invalid_pack_and_mid_session_log_revocation(tmp_path: pathlib.Path) -> None:
+    """SD-2(d) & SD-3(b/c): real SClassMCPServer blocks INVALID pack and mid-session log revocation."""
+    from sclass.knowledge.decisions import append_decision_record, default_decision_log_path
+    from sclass.knowledge.digest import compute_pack_content_digest, compute_pack_evidence_digest
+    from sclass.mcp import SClassMCPServer
+
+    # 1. Tampered content byte -> INVALID blocks session_open and next_step
+    w_bad = tmp_path / "w_bad"
+    pd_bad = w_bad / "packs" / "python-backend"
+    shutil.copytree(_REPO_ROOT / "packs" / "python-backend", pd_bad)
+    (pd_bad / "content" / "checks.json").write_bytes((pd_bad / "content" / "checks.json").read_bytes() + b" ")
+    (w_bad / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    st_b, lin_b = _make_canonical_state(w_bad, ws_id="ws-bad")
+    s_bad = SClassMCPServer(workspace_root=w_bad, db_path=str(w_bad / "b.sqlite"))
+    try:
+        so_b = {"task_ref": "TASK-1", "principal_ref": "human:alice", "target_snapshot_ref": st_b.workspace_snapshot_id, "requested_capabilities": ["guidance.read"]}
+        ns_b = {"phase": "P5", "task_ref": "TASK-1", "last_gate_digest": "sha256:" + "a" * 64}
+        assert s_bad.wire_router.handle_request(_env("session_open", so_b, req_id="b1", idem="bi1"), canonical_state=st_b, governing_budget_lineage_id=lin_b.lineage_id).envelope["gate_output"]["failures"][0]["check_id"] == "INVALID_KNOWLEDGE_PACK"
+        assert s_bad.wire_router.handle_request(_env("next_step", ns_b, req_id="b2", idem="bi2"), canonical_state=st_b, governing_budget_lineage_id=lin_b.lineage_id).envelope["gate_output"]["failures"][0]["check_id"] == "INVALID_KNOWLEDGE_PACK"
+    finally:
+        s_bad.wire_router.close()
+
+    # 2. Unsigned pack opens with pack_trusted=False, then mid-session REVOKE in real log blocks next_step
+    w_mid = tmp_path / "w_mid"
+    pd_mid = w_mid / "packs" / "python-backend"
+    shutil.copytree(_REPO_ROOT / "packs" / "python-backend", pd_mid)
+    (w_mid / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    st_m, lin_m = _make_canonical_state(w_mid, ws_id="ws-mid")
+    s_mid = SClassMCPServer(workspace_root=w_mid, db_path=str(w_mid / "m.sqlite"))
+    try:
+        so_m = {"task_ref": "TASK-1", "principal_ref": "human:alice", "target_snapshot_ref": st_m.workspace_snapshot_id, "requested_capabilities": ["guidance.read"]}
+        ns_m = {"phase": "P5", "task_ref": "TASK-1", "last_gate_digest": "sha256:" + "a" * 64}
+        oc_open = s_mid.wire_router.handle_request(_env("session_open", so_m, req_id="m1", idem="mi1"), canonical_state=st_m, governing_budget_lineage_id=lin_m.lineage_id)
+        assert oc_open.envelope["result"] == "OK"
+        assert oc_open.resource_data is not None
+        assert oc_open.resource_data["pack_resolution_status"] == "UNSIGNED_CANDIDATE"
+        assert oc_open.resource_data["pack_trusted"] is False
+        oc_ns1 = s_mid.wire_router.handle_request(_env("next_step", ns_m, req_id="m2", idem="mi2"), canonical_state=st_m, governing_budget_lineage_id=lin_m.lineage_id)
+        assert oc_ns1.envelope["result"] == "OK" and oc_ns1.resource_data["pack_trusted"] is False
+
+        # Append real REVOKE record mid-session -> next next_step BLOCKED(PACK_REVOKED)
+        append_decision_record(
+            default_decision_log_path(w_mid),
+            action="REVOKE", pack_id="python-backend", version="1.0.0",
+            manifest_bytes_digest="sha256:" + "1" * 64,
+            content_digest=compute_pack_content_digest(pd_mid),
+            evidence_digest=compute_pack_evidence_digest(pd_mid),
+            kernel_version="6.0.1", stack_id="python-backend",
+            authority_bundle_digest="sha256:" + "9" * 64,
+        )
+        oc_ns2 = s_mid.wire_router.handle_request(_env("next_step", ns_m, req_id="m3", idem="mi3"), canonical_state=st_m, governing_budget_lineage_id=lin_m.lineage_id)
+        assert oc_ns2.envelope["result"] == "BLOCKED"
+        assert oc_ns2.envelope["gate_output"]["failures"][0]["check_id"] == "PACK_REVOKED"
+    finally:
+        s_mid.wire_router.close()

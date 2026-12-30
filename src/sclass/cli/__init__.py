@@ -22,7 +22,10 @@ from sclass.knowledge.normalize import inspect_advisory_egm_pack
 from sclass.knowledge.projection import project_pack_lifecycle
 from sclass.knowledge.provenance import verify_pack_provenance_and_license
 from sclass.knowledge.resolve import load_overlay_file, resolve_knowledge_packs
+from sclass.knowledge.decisions import append_decision_record, default_decision_log_path
 from sclass.knowledge.trust import verify_pack_signature
+from sclass.knowledge.verify import verify_and_resolve_pack
+from sclass.lifecycle.knowledge_gates import produce_pd_ch6_003_pack_activation
 from sclass.product.check_registry import CHECK_REGISTRY
 
 
@@ -178,10 +181,12 @@ def cmd_t0(args: argparse.Namespace) -> None:
 
 
 def cmd_pack(args: argparse.Namespace) -> None:
-    """Knowledge plane CLI: list | verify | resolve | activate | revoke (7e-3)."""
-
+    """Knowledge plane CLI: list | verify | resolve | activate | revoke (7e-3, SD-2/B7-R16)."""
     sub = args.pack_subcommand
     known_checks = frozenset(CHECK_REGISTRY.keys())
+    ws_root = pathlib.Path(args.workspace).resolve()
+    eff_log_path = default_decision_log_path(ws_root)
+
     if sub == "list":
         packs_dir = pathlib.Path(args.packs_dir)
         tp = pathlib.Path(args.trusted_publishers) if args.trusted_publishers else None
@@ -191,77 +196,87 @@ def cmd_pack(args: argparse.Namespace) -> None:
                 if not child.is_dir():
                     continue
                 if (child / "pack.json").is_file():
-                    lp = load_pack_manifest(child)
-                    sig = verify_pack_signature(lp, trusted_publishers_path=tp)
-                    lint_out = lint_knowledge_pack(lp, signature_outcome=sig, known_check_ids=known_checks, kernel_version=get_kernel_baseline_version())
-                    proj = project_pack_lifecycle(quarantined=lint_out.quarantined, scope_qualified=False, revoked=False, activated=False, replaced=False)
+                    verdict = verify_and_resolve_pack(
+                        child,
+                        workspace_root=ws_root,
+                        trusted_publishers_path=tp,
+                        decision_log_path=eff_log_path,
+                        known_check_ids=known_checks,
+                    )
                     out.append({
-                        "pack_id": lp.pack_id or child.name,
-                        "version": lp.version,
+                        "pack_id": verdict.pack.pack_id or child.name,
+                        "version": verdict.pack.version,
                         "kind": "knowledge_pack",
-                        "trust_tier": lp.manifest.get("trust_tier") if isinstance(lp.manifest, dict) else None,
-                        "signature_verdict": sig.verdict,
-                        "projection_state": proj,
-                        "content_digest": lp.computed_content_digest,
+                        "trust_tier": verdict.pack.manifest.get("trust_tier") if isinstance(verdict.pack.manifest, dict) else None,
+                        "signature_verdict": verdict.signature.verdict,
+                        "projection_state": verdict.projection_state,
+                        "resolution_status": verdict.resolution_status,
+                        "trusted": verdict.trusted,
+                        "revoked": verdict.revoked,
+                        "decision_log_valid": verdict.decision_log.valid,
+                        "content_digest": verdict.pack.computed_content_digest,
+                        "evidence_digest": verdict.pack.computed_evidence_digest,
+                        "reasons": list(verdict.reasons),
                     })
                 elif (child / "MANIFEST.json").is_file() and child.name == "egm-review":
-                    verdict = inspect_advisory_egm_pack(packs_dir.parent)
+                    ev = inspect_advisory_egm_pack(packs_dir.parent)
                     out.append({
-                        "pack_id": verdict.pack_name,
+                        "pack_id": ev.pack_name,
                         "version": "0997679a1cc3cfe09206160a85f9379f47101053",
                         "kind": "advisory_pack",
-                        "trust_tier": verdict.trust_level,
+                        "trust_tier": ev.trust_level,
                         "signature_verdict": "UNQUALIFIED_ADVISORY",
                         "projection_state": "CANDIDATE",
-                        "content_digest": verdict.manifest_digest,
+                        "resolution_status": "ADVISORY_UNQUALIFIED",
+                        "trusted": False,
+                        "content_digest": ev.manifest_digest,
                     })
-        print(json.dumps({"packs": out}, sort_keys=True, indent=2))
+        print(json.dumps({"packs": out, "decision_log_path": str(eff_log_path)}, sort_keys=True, indent=2))
         return
 
     if sub == "verify":
         pdir = pathlib.Path(args.pack_dir)
         tp = pathlib.Path(args.trusted_publishers) if args.trusted_publishers else None
         lp_path = pathlib.Path(args.license_policy) if args.license_policy else None
-        loaded = load_pack_manifest(pdir)
-        sig = verify_pack_signature(loaded, trusted_publishers_path=tp)
-        prov = verify_pack_provenance_and_license(loaded, license_policy_path=lp_path)
-        lint_out = lint_knowledge_pack(
-            loaded,
-            signature_outcome=sig,
+        verdict = verify_and_resolve_pack(
+            pdir,
+            workspace_root=ws_root,
+            trusted_publishers_path=tp,
+            license_policy_path=lp_path,
+            decision_log_path=eff_log_path,
             known_check_ids=known_checks,
-            kernel_version=get_kernel_baseline_version(),
         )
-        proj = project_pack_lifecycle(
-            quarantined=lint_out.quarantined,
-            scope_qualified=False,
-            revoked=False,
-            activated=False,
-            replaced=False,
-        )
-        reasons = list(loaded.errors) + ([sig.verdict] if not sig.valid else []) + list(prov.reasons) + list(lint_out.reasons)
         payload = {
-            "pack_id": loaded.pack_id,
-            "version": loaded.version,
-            "schema_valid": loaded.ok_schema,
-            "content_digest": loaded.computed_content_digest,
-            "content_digest_matches": loaded.content_digest_matches,
-            "signature_valid": sig.valid,
-            "signature_verdict": sig.verdict,
-            "license_verified": prov.license_verified,
-            "provenance_verified": prov.provenance_verified,
-            "public_url_only": prov.public_url_only,
-            "quarantined": lint_out.quarantined,
-            "projection_state": proj,
-            "reasons": reasons,
+            "pack_id": verdict.pack.pack_id,
+            "version": verdict.pack.version,
+            "schema_valid": verdict.pack.ok_schema,
+            "content_digest": verdict.pack.computed_content_digest,
+            "content_digest_matches": verdict.pack.content_digest_matches,
+            "evidence_digest": verdict.pack.computed_evidence_digest,
+            "evidence_digest_matches": verdict.pack.evidence_digest_matches,
+            "signature_valid": verdict.signature.valid,
+            "signature_verdict": verdict.signature.verdict,
+            "license_verified": verdict.provenance.license_verified,
+            "provenance_verified": verdict.provenance.provenance_verified,
+            "public_url_only": verdict.provenance.public_url_only,
+            "quarantined": verdict.lint.quarantined,
+            "revoked": verdict.revoked,
+            "decision_log_valid": verdict.decision_log.valid,
+            "projection_state": verdict.projection_state,
+            "resolution_status": verdict.resolution_status,
+            "trusted": verdict.trusted,
+            "reasons": list(verdict.reasons),
         }
         print(json.dumps(payload, sort_keys=True, indent=2))
-        if not loaded.ok_schema or not loaded.content_digest_matches:
+        if verdict.revoked:
+            sys.exit(5)
+        if not verdict.pack.ok_schema or not verdict.pack.content_digest_matches or not verdict.pack.evidence_digest_matches:
             sys.exit(1)
-        if not sig.valid:
+        if not verdict.signature.valid:
             sys.exit(2)
-        if not prov.license_verified or not prov.provenance_verified or prov.public_url_only:
+        if not verdict.provenance.license_verified or not verdict.provenance.provenance_verified or verdict.provenance.public_url_only:
             sys.exit(3)
-        if lint_out.quarantined:
+        if verdict.lint.quarantined:
             sys.exit(4)
         return
 
@@ -301,9 +316,11 @@ def cmd_pack(args: argparse.Namespace) -> None:
                 "reason": "missing_human_authority_bundle",
             }, sort_keys=True, indent=2))
             sys.exit(6)
+        ap = pathlib.Path(auth_path)
         try:
             eff_mode = "REHEARSAL" if args.rehearsal else "AUTHORITATIVE"
-            validated = validate_t0_authority_bundle(pathlib.Path(auth_path), expected_mode=eff_mode)
+            validated = validate_t0_authority_bundle(ap, expected_mode=eff_mode)
+            auth_bytes = ap.read_bytes()
         except (OSError, ValueError, T0AuthorityError) as exc:
             print(json.dumps({
                 "action": sub,
@@ -312,14 +329,77 @@ def cmd_pack(args: argparse.Namespace) -> None:
                 "reason": f"invalid_authority_bundle:{exc}",
             }, sort_keys=True, indent=2))
             sys.exit(6)
+
+        import hashlib
+        auth_dig = "sha256:" + hashlib.sha256(auth_bytes).hexdigest()
+        packs_dir = pathlib.Path(args.packs_dir) if args.packs_dir else (ws_root / "packs")
+        pack_dir = packs_dir / args.pack_id
+        qual_recs: list[dict[str, object]] = []
+        if getattr(args, "qualification_record", None):
+            qraw = json.loads(pathlib.Path(args.qualification_record).read_text(encoding="utf-8"))
+            if isinstance(qraw, list):
+                qual_recs = [r for r in qraw if isinstance(r, dict)]
+            elif isinstance(qraw, dict):
+                qual_recs = [qraw]
+        verdict = verify_and_resolve_pack(
+            pack_dir,
+            workspace_root=ws_root,
+            decision_log_path=eff_log_path,
+            known_check_ids=known_checks,
+            qualification_records=qual_recs,
+        )
+        pack_ver = str(verdict.pack.version or "UNKNOWN")
+        stack_ids = verdict.pack.manifest.get("supported_stack_ids") if isinstance(verdict.pack.manifest, dict) else None
+        stack_id = str(stack_ids[0]) if isinstance(stack_ids, list) and stack_ids else "python-backend"
+        kver = get_kernel_baseline_version()
+
+        if sub == "activate":
+            gate_out, gate_rec = produce_pd_ch6_003_pack_activation(
+                pack_id=args.pack_id,
+                version=pack_ver,
+                kernel_version=kver,
+                stack_id=stack_id,
+                adapter_families=list(verdict.stack_pack.declared_families),
+                qualification_records=qual_recs,
+                revocation_records=verdict.revocation_records,
+                authority=None,  # production CLI has no injected evaluator authority; inspect derived inputs directly
+            )
+            derived_q = bool(gate_rec["inputs"].get("scope_specific_qualification"))
+            derived_r = bool(gate_rec["inputs"].get("effective_revocation_present"))
+            if not derived_q or derived_r:
+                print(json.dumps({
+                    "action": "activate",
+                    "pack_id": args.pack_id,
+                    "version": pack_ver,
+                    "status": "MISSING[PD-CH6-003]",
+                    "scope_specific_qualification": derived_q,
+                    "effective_revocation_present": derived_r,
+                    "reasons": gate_rec["reasons"],
+                }, sort_keys=True, indent=2))
+                sys.exit(7)
+
+        rec = append_decision_record(
+            eff_log_path,
+            action="ACTIVATE" if sub == "activate" else "REVOKE",
+            pack_id=args.pack_id,
+            version=pack_ver,
+            manifest_bytes_digest=verdict.pack.manifest_bytes_digest or "MISSING",
+            content_digest=verdict.pack.computed_content_digest or "MISSING",
+            evidence_digest=verdict.pack.computed_evidence_digest or "MISSING",
+            kernel_version=kver,
+            stack_id=stack_id,
+            authority_bundle_digest=auth_dig,
+        )
         print(json.dumps({
             "action": sub,
             "pack_id": args.pack_id,
-            "status": "DECISION_RECORDED",
+            "version": pack_ver,
+            "status": "REVOKED_RECORDED" if sub == "revoke" else "ACTIVATED_RECORDED",
             "authority_mode": validated.authority_mode,
+            "decision_log_path": str(eff_log_path),
+            "record_digest": rec["record_digest"],
         }, sort_keys=True, indent=2))
         return
-
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="S-Class Authority & Control Plane CLI")
@@ -390,6 +470,8 @@ def main(argv: list[str] | None = None) -> None:
         _pa.add_argument("pack_id", help="Pack identifier")
         _pa.add_argument("--authority", default=None, help="Path to signed HUMAN authority bundle JSON")
         _pa.add_argument("--rehearsal", action="store_true", help="Allow REHEARSAL authority bundle")
+        _pa.add_argument("--packs-dir", default=None, help="Packs directory (default <workspace>/packs)")
+        _pa.add_argument("--qualification-record", default=None, help="Optional qualification record JSON (rehearsal)")
         _pa.set_defaults(func=cmd_pack)
 
 

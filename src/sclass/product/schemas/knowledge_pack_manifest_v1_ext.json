@@ -16,7 +16,8 @@
     "provenance_refs",
     "license_id",
     "trust_tier",
-    "capabilities"
+    "capabilities",
+    "evidence_digest"
   ],
   "properties": {
     "pack_id": {
@@ -112,6 +113,9 @@
         "type": "integer",
         "minimum": 0
       }
+    },
+    "evidence_digest": {
+      "type": "string"
     }
   }
 }

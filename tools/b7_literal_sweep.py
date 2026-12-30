@@ -344,6 +344,36 @@ def scan_key_mismatches() -> List[Dict[str, Any]]:
     return results
 
 
+
+def scan_kw_hex_pins(repo_root: pathlib.Path = REPO_ROOT) -> List[Dict[str, Any]]:
+    """SD-5 class (e): scan call keyword args with >=32-char hex string literals across src/sclass."""
+    hex_re = re.compile(r"^(?:sha256:|ed25519:)?[0-9a-fA-F]{32,}$")
+    hits: List[Dict[str, Any]] = []
+    src_root = repo_root / "src/sclass"
+    if not src_root.is_dir():
+        return hits
+    for py in sorted(src_root.rglob("*.py")):
+        rel = py.relative_to(repo_root).as_posix()
+        try:
+            tree = ast.parse(py.read_text(encoding="utf-8"), filename=rel)
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                for kw in node.keywords:
+                    if kw.arg and isinstance(kw.value, ast.Constant) and type(kw.value.value) is str:
+                        val = kw.value.value
+                        if hex_re.match(val):
+                            hits.append({
+                                "kind": "KW_HEX_PIN",
+                                "file": rel,
+                                "line": kw.value.lineno,
+                                "symbol": kw.arg,
+                                "detail": val[:16] + "...",
+                            })
+    return hits
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -353,9 +383,11 @@ def main() -> int:
     for p in sorted(SRC_ROOT.rglob("*.py")):
         all_hits.extend(scan_file(p))
     key_pairs = scan_key_mismatches()
+    kw_hex_hits = scan_kw_hex_pins()
+    all_hits.extend(kw_hex_hits)
 
     if args.json:
-        print(json.dumps({"hits": all_hits, "key_pairs": key_pairs}, indent=2, sort_keys=True))
+        print(json.dumps({"hits": all_hits, "key_pairs": key_pairs, "kw_hex_pins": kw_hex_hits}, indent=2, sort_keys=True))
     else:
         by_kind: Dict[str, int] = {}
         for h in all_hits:
@@ -364,7 +396,7 @@ def main() -> int:
         print("--- KEY PAIRS ---")
         for kp in key_pairs:
             print(f"D_KEY_PAIR | {kp['record']} | {kp['status']} | only_in_reader={kp['only_in_reader']}")
-        print(f"SUMMARY total_hits={len(all_hits)} counts={json.dumps(by_kind, sort_keys=True)} key_mismatches={sum(1 for k in key_pairs if k['status']=='MISMATCH')}")
+        print(f"SUMMARY total_hits={len(all_hits)} counts={json.dumps(by_kind, sort_keys=True)} key_mismatches={sum(1 for k in key_pairs if k['status']=='MISMATCH')} kw_hex_pins={len(kw_hex_hits)}")
     return 0
 
 

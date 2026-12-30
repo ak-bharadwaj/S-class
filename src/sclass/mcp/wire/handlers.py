@@ -166,18 +166,25 @@ class MCPWireRouter:
             resolved = self._pack_resolver()
             if not isinstance(resolved, Mapping):
                 return None
+            status = str(resolved.get("resolution_status", "INVALID"))
             return {
                 "skill_digests": tuple(resolved.get("skill_digests", ())),
                 "pack_digests": tuple(resolved.get("pack_digests", ())),
-                "resolution_status": str(resolved.get("resolution_status", "RESOLVED")),
-                "revoked": bool(resolved.get("revoked", False)),
+                "resolution_status": status,
+                "projection_state": str(resolved.get("projection_state", "")),
+                "trusted": bool(resolved.get("trusted", False)),
+                "revoked": bool(resolved.get("revoked", False)) or status == "REVOKED",
+                "reasons": tuple(resolved.get("reasons", ())),
             }
         if self._pinned_skill_digests is not None and self._pinned_pack_digests is not None:
             return {
                 "skill_digests": self._pinned_skill_digests,
                 "pack_digests": self._pinned_pack_digests,
                 "resolution_status": "EXPLICIT_PIN",
+                "projection_state": "",
+                "trusted": True,
                 "revoked": False,
+                "reasons": (),
             }
         return None
 
@@ -609,9 +616,14 @@ class MCPWireRouter:
             transport_uuid = transport_metadata["transport_session_uuid"]
 
         pins = self._resolve_current_pins()
-        if pins is None or pins["revoked"]:
-            reason = "PACK_REVOKED" if (pins is not None and pins["revoked"]) else "PINNED_PACKS_UNAVAILABLE"
-            msg = f"Knowledge pack pins unavailable or revoked: {reason}"
+        if pins is None or pins["revoked"] or pins["resolution_status"] == "INVALID":
+            if pins is None:
+                reason = "PINNED_PACKS_UNAVAILABLE"
+            elif pins["revoked"]:
+                reason = "PACK_REVOKED"
+            else:
+                reason = "INVALID_KNOWLEDGE_PACK"
+            msg = f"Knowledge pack pins unavailable, invalid, or revoked: {reason}"
             return self._finalize(
                 _make_envelope(
                     protocol_version=protocol_version,
@@ -642,6 +654,7 @@ class MCPWireRouter:
         res_data = {
             "canonical_revision": sess.canonical_revision,
             "pack_resolution_status": pins["resolution_status"],
+            "pack_trusted": pins["trusted"],
             "pinned_pack_digests": list(pins["pack_digests"]),
             "pinned_skill_digests": list(pins["skill_digests"]),
             "qualified_capability_timeouts_ms": cap_timeouts,
@@ -683,9 +696,14 @@ class MCPWireRouter:
             )
 
         pins = self._resolve_current_pins()
-        if pins is None or pins["revoked"]:
-            reason = "PACK_REVOKED" if (pins is not None and pins["revoked"]) else "PINNED_PACKS_UNAVAILABLE"
-            msg = f"Knowledge pack pins unavailable or revoked: {reason}"
+        if pins is None or pins["revoked"] or pins["resolution_status"] == "INVALID":
+            if pins is None:
+                reason = "PINNED_PACKS_UNAVAILABLE"
+            elif pins["revoked"]:
+                reason = "PACK_REVOKED"
+            else:
+                reason = "INVALID_KNOWLEDGE_PACK"
+            msg = f"Knowledge pack pins unavailable, invalid, or revoked: {reason}"
             return self._finalize(
                 _make_envelope(
                     protocol_version=protocol_version,
@@ -732,7 +750,12 @@ class MCPWireRouter:
                 )
             dig = str(compiled["step_pack_digest"])
             res_ref = f"sclass://steppack/{dig}"
-            self._resources[res_ref] = compiled
+            res_data = {
+                **compiled,
+                "pack_resolution_status": pins["resolution_status"],
+                "pack_trusted": pins["trusted"],
+            }
+            self._resources[res_ref] = res_data
             return self._finalize(
                 _make_envelope(
                     protocol_version=protocol_version,
@@ -743,7 +766,7 @@ class MCPWireRouter:
                     gate_state="SATISFIED",
                     authority_class="GUIDANCE",
                 ),
-                resource_data=compiled,
+                resource_data=res_data,
             )
 
         # Canonical anchor projection prior to WI-122 compiler attachment
@@ -762,7 +785,12 @@ class MCPWireRouter:
         }
         pack_dig = f"sha256:{hashlib.sha256(canonical_json_bytes(pack_proj)).hexdigest()}"
         res_ref = f"sclass://steppack/{pack_dig}"
-        self._resources[res_ref] = pack_proj
+        res_data = {
+            **pack_proj,
+            "pack_resolution_status": pins["resolution_status"],
+            "pack_trusted": pins["trusted"],
+        }
+        self._resources[res_ref] = res_data
         return self._finalize(
             _make_envelope(
                 protocol_version=protocol_version,
@@ -773,7 +801,7 @@ class MCPWireRouter:
                 gate_state="SATISFIED",
                 authority_class="GUIDANCE",
             ),
-            resource_data=pack_proj,
+            resource_data=res_data,
         )
 
     def _handle_artifact_submit(

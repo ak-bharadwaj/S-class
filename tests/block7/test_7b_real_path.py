@@ -767,7 +767,7 @@ def test_7b_mutation_kill_assertions(tmp_path: pathlib.Path) -> None:
 
     # provenance exact reasons & leading slash & bad file_sha256
     abs_ref = LoadedPack(loaded.pack_dir, {**loaded.manifest, "provenance_refs": ["/etc/passwd"]}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ())
-    assert verify_pack_provenance_and_license(abs_ref).reasons == ("provenance_file_missing:/etc/passwd",)
+    assert verify_pack_provenance_and_license(abs_ref).reasons == ("provenance_file_missing:/etc/passwd", "provenance_incomplete:content/guide.md")
     p_zero_hash = write_signed_rehearsal_pack(tmp_path / "p_zh", private_key=priv, provenance_override={"source_url": "https://x.invalid", "revision": "abc", "author_review_ref": "r1", "file_sha256": {"a": "sha256:" + "0" * 64}})
     rzh = verify_pack_provenance_and_license(load_pack_manifest(p_zero_hash))
     assert rzh.provenance_verified is False and rzh.public_url_only is True
@@ -981,14 +981,14 @@ def test_7b_final_survivor_kills(tmp_path: pathlib.Path) -> None:
     # provenance exact public_url_only reason & non-str file_sha256 key & blank allowed_spdx
     p_url_r = write_signed_rehearsal_pack(tmp_path / "p_urlr", private_key=priv, provenance_override={"source_url": "https://example.invalid"})
     r_urlr = verify_pack_provenance_and_license(load_pack_manifest(p_url_r))
-    assert r_urlr.reasons == ("provenance_public_url_only:provenance/source.json",)
+    assert r_urlr.reasons == ("provenance_public_url_only:provenance/source.json", "provenance_incomplete:content/guide.md")
     pol_blank = tmp_path / "pol_blank.json"
     pol_blank.write_text(json.dumps({"schema_version": "1.0", "allowed_spdx": ["   ", "Apache-2.0"]}), encoding="utf-8")
     assert verify_pack_provenance_and_license(loaded, license_policy_path=pol_blank).license_verified is True
 
     # lint exact check_refs_missing reason & patch_wild min check & max_kv=None
     l_cr = lint_knowledge_pack(
-        LoadedPack(loaded.pack_dir, {**loaded.manifest, "check_refs": None}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ()),
+        LoadedPack(loaded.pack_dir, {**loaded.manifest, "check_refs": None}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, (), loaded.computed_evidence_digest, True),
         signature_outcome=sig_ok, known_check_ids=_KNOWN_CHECKS,
     )
     assert l_cr.reasons == ("check_refs_missing",)
@@ -1025,6 +1025,8 @@ def test_7b_round3_survivor_kills(tmp_path: pathlib.Path) -> None:
     ssd = tmp_path / "ok_ss"
     (ssd / "content").mkdir(parents=True)
     (ssd / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    from sclass.knowledge.digest import compute_pack_evidence_digest
+    ok_ss["evidence_digest"] = compute_pack_evidence_digest(ssd)
     (ssd / "pack.json").write_text(json.dumps(ok_ss), encoding="utf-8")
     l_ss = load_pack_manifest(ssd)
     assert l_ss.ok_schema is True, l_ss.errors
@@ -1192,3 +1194,141 @@ def test_7b_round4_security_boolean_kills(tmp_path: pathlib.Path) -> None:
     pol_nl = tmp_path / "pol_nl.json"
     pol_nl.write_text(json.dumps({"schema_version": "1.0", "allowed_spdx": "Apache-2.0"}), encoding="utf-8")
     assert verify_pack_provenance_and_license(loaded, license_policy_path=pol_nl).license_verified is False
+
+
+def test_7b_sd1_evidence_digest_and_provenance_byte_checks(tmp_path: pathlib.Path) -> None:
+    """SD-1 (B7-R15): evidence_digest binds all non-content pack files; provenance binds real bytes."""
+    from sclass.knowledge.digest import compute_pack_evidence_digest, compute_pack_evidence_entries
+    from sclass.knowledge.lint import lint_knowledge_pack
+    from sclass.knowledge.manifest import load_pack_manifest
+    from sclass.knowledge.provenance import verify_pack_provenance_and_license
+    from sclass.knowledge.trust import verify_pack_signature
+
+    priv, tp_path = generate_rehearsal_publisher(tmp_path / "keys_sd1")
+    pdir = write_signed_rehearsal_pack(tmp_path / "p_sd1", private_key=priv)
+    # PACK-SIGNATURE-PENDING.md is excluded from evidence_digest
+    base_ed = compute_pack_evidence_digest(pdir)
+    (pdir / "PACK-SIGNATURE-PENDING.md").write_text("pending note\n", encoding="utf-8")
+    assert compute_pack_evidence_digest(pdir) == base_ed
+    entries = compute_pack_evidence_entries(pdir)
+    assert all(e[0] not in ("pack.json", "PACK-SIGNATURE-PENDING.md") and not e[0].startswith("content/") for e in entries)
+
+    # Extra file under provenance/ flips evidence_digest_matches and quarantines
+    p_extra = write_signed_rehearsal_pack(tmp_path / "p_extra", private_key=priv)
+    (p_extra / "provenance" / "extra-claims.json").write_text('{"smuggled": true}\n', encoding="utf-8")
+    lp_e = load_pack_manifest(p_extra)
+    assert lp_e.evidence_digest_matches is False
+    assert "evidence_digest_mismatch" in lp_e.errors
+    li_e = lint_knowledge_pack(lp_e, signature_outcome=verify_pack_signature(lp_e, trusted_publishers_path=tp_path), known_check_ids=_KNOWN_CHECKS)
+    assert li_e.quarantined is True and "evidence_digest_mismatch" in li_e.reasons
+
+    # Extra file in pack root flips evidence_digest
+    p_root = write_signed_rehearsal_pack(tmp_path / "p_root", private_key=priv)
+    (p_root / "notes.txt").write_text("unlisted\n", encoding="utf-8")
+    assert load_pack_manifest(p_root).evidence_digest_matches is False
+
+    # Deleted LICENSE flips both evidence_digest and license_verified
+    p_del = write_signed_rehearsal_pack(tmp_path / "p_del", private_key=priv)
+    (p_del / "LICENSE").unlink()
+    lp_d = load_pack_manifest(p_del)
+    assert lp_d.evidence_digest_matches is False
+    assert verify_pack_provenance_and_license(lp_d).license_verified is False
+
+    # Renamed content file fails both content_digest and provenance coverage
+    p_ren = write_signed_rehearsal_pack(tmp_path / "p_ren", private_key=priv)
+    (p_ren / "content" / "guide.md").rename(p_ren / "content" / "renamed.md")
+    lp_r = load_pack_manifest(p_ren)
+    assert lp_r.content_digest_matches is False
+    pr_r = verify_pack_provenance_and_license(lp_r)
+    assert pr_r.provenance_verified is False
+    assert "provenance_incomplete:content/guide.md" in pr_r.reasons
+    assert "provenance_incomplete:content/renamed.md" in pr_r.reasons
+
+    # Wrong hash for real file in provenance/source.json fails provenance_hash_mismatch
+    p_hash = write_signed_rehearsal_pack(tmp_path / "p_hash", private_key=priv)
+    sdoc = json.loads((p_hash / "provenance" / "source.json").read_text(encoding="utf-8"))
+    sdoc["file_sha256"]["content/guide.md"] = "sha256:" + "cd" * 32
+    (p_hash / "provenance" / "source.json").write_text(json.dumps(sdoc, sort_keys=True) + "\n", encoding="utf-8")
+    pr_h = verify_pack_provenance_and_license(load_pack_manifest(p_hash))
+    assert pr_h.provenance_verified is False
+    assert "provenance_hash_mismatch:content/guide.md" in pr_h.reasons
+
+    # Symlink under provenance/ rejected by evidence_digest
+    p_sym = write_signed_rehearsal_pack(tmp_path / "p_sym", private_key=priv)
+    outside = tmp_path / "outside.txt"
+    outside.write_bytes(b"secret")
+    (p_sym / "provenance" / "link.json").symlink_to(outside)
+    lp_s = load_pack_manifest(p_sym)
+    assert lp_s.evidence_digest_matches is False
+    assert any("symlink" in e for e in lp_s.errors)
+
+
+def test_7b_sd2_decision_log_hash_chain_and_fail_closed(tmp_path: pathlib.Path) -> None:
+    """SD-2(a) (B7-R16): append-only hash-chained decision log fails closed on any tamper."""
+    from sclass.knowledge.decisions import (
+        GENESIS_DECISION_DIGEST,
+        append_decision_record,
+        default_decision_log_path,
+        derive_pack_decision_state,
+        load_decision_log,
+    )
+
+    log_path = default_decision_log_path(tmp_path)
+    st0 = load_decision_log(log_path)
+    assert st0.valid is True and st0.records == () and st0.head_digest == GENESIS_DECISION_DIGEST
+    assert derive_pack_decision_state(st0, pack_id="python-backend", version="1.0.0") == (False, False, (), ())
+
+    r1 = append_decision_record(
+        log_path,
+        action="ACTIVATE",
+        pack_id="python-backend",
+        version="1.0.0",
+        manifest_bytes_digest="sha256:" + "1" * 64,
+        content_digest="sha256:" + "2" * 64,
+        evidence_digest="sha256:" + "3" * 64,
+        kernel_version="6.0.1",
+        stack_id="python-backend",
+        authority_bundle_digest="sha256:" + "4" * 64,
+    )
+    assert r1["prev_record_digest"] == GENESIS_DECISION_DIGEST
+    r2 = append_decision_record(
+        log_path,
+        action="REVOKE",
+        pack_id="python-backend",
+        version="1.0.0",
+        manifest_bytes_digest="sha256:" + "1" * 64,
+        content_digest="sha256:" + "2" * 64,
+        evidence_digest="sha256:" + "3" * 64,
+        kernel_version="6.0.1",
+        stack_id="python-backend",
+        authority_bundle_digest="sha256:" + "5" * 64,
+    )
+    assert r2["prev_record_digest"] == r1["record_digest"]
+
+    st = load_decision_log(log_path)
+    assert st.valid is True and len(st.records) == 2 and st.head_digest == r2["record_digest"]
+    act, rev, rev_recs, reasons = derive_pack_decision_state(st, pack_id="python-backend", version="1.0.0")
+    assert act is False and rev is True and len(rev_recs) == 1
+    assert reasons == ("pack_revoked_by_decision_log",)
+
+    # Invalid action rejected
+    with pytest.raises(ValueError, match="invalid decision action"):
+        append_decision_record(
+            log_path, action="PROMOTE", pack_id="p", version="1",
+            manifest_bytes_digest="d", content_digest="d", evidence_digest="d",
+            kernel_version="6.0.1", stack_id="s", authority_bundle_digest="a",
+        )
+
+    # Corrupt line breaks chain -> fail closed (REVOKED, activated=False, cannot append)
+    log_path.write_text(log_path.read_text(encoding="utf-8").replace("ACTIVATE", "REVOKE", 1), encoding="utf-8")
+    st_bad = load_decision_log(log_path)
+    assert st_bad.valid is False and st_bad.records == ()
+    assert any(r.startswith("decision_log_invalid:") for r in st_bad.reasons)
+    act_b, rev_b, rev_recs_b, _ = derive_pack_decision_state(st_bad, pack_id="python-backend", version="1.0.0")
+    assert act_b is False and rev_b is True and rev_recs_b[0]["reason"] == "decision_log_invalid"
+    with pytest.raises(ValueError, match="decision_log_invalid"):
+        append_decision_record(
+            log_path, action="ACTIVATE", pack_id="p", version="1",
+            manifest_bytes_digest="d", content_digest="d", evidence_digest="d",
+            kernel_version="6.0.1", stack_id="s", authority_bundle_digest="a",
+        )

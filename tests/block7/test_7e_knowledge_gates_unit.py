@@ -15,7 +15,7 @@ if str(_REPO_ROOT / "src") not in sys.path:
 
 from sclass.guidance.provenance import resolve_state_binding_provenance
 from sclass.guidance.steppack import compute_compiler_digest
-from sclass.knowledge.digest import compute_manifest_signing_bytes, compute_pack_content_digest
+from sclass.knowledge.digest import compute_manifest_signing_bytes, compute_pack_content_digest, compute_pack_evidence_digest
 from sclass.knowledge.lint import get_kernel_baseline_version, lint_knowledge_pack
 from sclass.knowledge.manifest import load_pack_manifest
 from sclass.knowledge.normalize import derive_external_tool_trust, normalize_process_source
@@ -56,7 +56,9 @@ def _signed_python_pack(tmp_path: pathlib.Path) -> tuple[pathlib.Path, pathlib.P
     shutil.copytree(_REPO_ROOT / "packs" / "python-backend", dst)
     manifest = json.loads((dst / "pack.json").read_text(encoding="utf-8"))
     manifest["publisher_key_ref"] = "rehearsal-pub-1"
+    (dst / "PACK-SIGNATURE-PENDING.md").unlink(missing_ok=True)
     manifest["content_digest"] = compute_pack_content_digest(dst)
+    manifest["evidence_digest"] = compute_pack_evidence_digest(dst)
     manifest.pop("signature", None)
     sig_hex = priv.sign(compute_manifest_signing_bytes(manifest)).hex()
     manifest["signature"] = f"ed25519:{sig_hex}"
@@ -117,6 +119,8 @@ def test_7e_all_12_musts_producers_rehearsal_and_production_mode(tmp_path: pathl
         "version": "1.0.0",
         "content_digest": lp.computed_content_digest,
         "content_digest_matches": True,
+        "evidence_digest": lp.computed_evidence_digest,
+        "evidence_digest_matches": True,
         "manifest_bytes_digest": lp.manifest_bytes_digest,
         "signature_verdict": "valid",
         "signature_valid": True,

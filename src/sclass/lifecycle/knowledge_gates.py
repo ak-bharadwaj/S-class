@@ -9,6 +9,12 @@ import pathlib
 from typing import AbstractSet, Any, Dict, Mapping, Optional, Sequence, Tuple
 
 from sclass.guidance.steppack import CompiledStepPackResult
+from sclass.config.canonical import strict_json_loads
+from sclass.knowledge.decisions import (
+    default_decision_log_path,
+    derive_pack_decision_state,
+    load_decision_log,
+)
 from sclass.knowledge.lint import LintOutcome, get_kernel_baseline_version, lint_knowledge_pack
 from sclass.knowledge.manifest import LoadedPack, load_pack_manifest
 from sclass.knowledge.normalize import (
@@ -90,13 +96,14 @@ def produce_pd_ch6_007_package_metadata(
     has_prov = bool(prov_outcome.provenance_verified)
     has_lic = bool(prov_outcome.license_verified)
     has_sig = bool(sig_outcome.valid)
+    has_evidence = bool(pack.evidence_digest_matches)
     meta = {
-        "closed_schema": pack.ok_schema,
-        "content_digest": pack.computed_content_digest if has_digest else None,
-        "provenance": m.get("provenance_refs") if has_prov else None,
-        "license_reference": m.get("license_id") if has_lic else None,
+        "closed_schema": pack.ok_schema if pack.ok_schema else None,
+        "content_digest": pack.computed_content_digest if (has_digest and has_evidence) else None,
+        "provenance": m.get("provenance_refs") if (has_prov and has_evidence) else None,
+        "license_reference": m.get("license_id") if (has_lic and has_evidence) else None,
         "declared_capability_set": m.get("capabilities") if has_caps else None,
-        "signature_binding": sig_outcome.publisher_key_ref if has_sig else None,
+        "signature_binding": sig_outcome.publisher_key_ref if (has_sig and has_evidence) else None,
     }
     reasons = list(pack.errors) + list(prov_outcome.reasons)
     if not sig_outcome.valid:
@@ -384,8 +391,9 @@ def evaluate_all_knowledge_gates(
     qualified_adapter_ids: AbstractSet[str] = frozenset(),
     qualification_records: Sequence[Mapping[str, Any]] = (),
     revocation_records: Sequence[Mapping[str, Any]] = (),
-    activated: bool = False,
+    activated: Optional[bool] = None,
     replaced: bool = False,
+    decision_log_path: Optional[pathlib.Path | str] = None,
     policy_checks: Sequence[str] = (),
     policy_floors: Optional[Mapping[str, int]] = None,
     org_overlay: Optional[Mapping[str, Any]] = None,
@@ -429,25 +437,53 @@ def evaluate_all_knowledge_gates(
     adapter_families = list(stack_res.declared_families)
     stack_ids = pack.manifest.get("supported_stack_ids") if isinstance(pack.manifest, Mapping) else None
     stack_id = str(stack_ids[0]) if isinstance(stack_ids, list) and stack_ids else "python-backend"
+    eff_log_path = pathlib.Path(decision_log_path) if decision_log_path is not None else default_decision_log_path(workspace_root)
+    log_state = load_decision_log(eff_log_path)
+    dec_activated, dec_revoked, log_rev_recs, dec_reasons = derive_pack_decision_state(
+        log_state,
+        pack_id=pack_id,
+        version=version if version else None,
+    )
+    eff_rev_recs = tuple(revocation_records) + tuple(log_rev_recs)
+    eff_activated = dec_activated if activated is None else (activated or dec_activated)
+
     qual_rec = build_pack_qualification_record(pack_id=pack_id, version=version)
-    scope_q, rev_present = derive_activation_facts(
+    scope_q, qual_rev_present = derive_activation_facts(
         pack_id=pack_id,
         version=version,
         kernel_version=kver,
         stack_id=stack_id,
         adapter_families=adapter_families,
         qualification_records=qualification_records,
-        revocation_records=revocation_records,
+        revocation_records=eff_rev_recs,
     )
+    eff_rev_present = dec_revoked or qual_rev_present or (not log_state.valid)
     proj_state = project_pack_lifecycle(
-        quarantined=lint_out.quarantined,
+        quarantined=lint_out.quarantined or (not pack.ok_schema),
         scope_qualified=scope_q,
-        revoked=rev_present,
-        activated=activated,
+        revoked=eff_rev_present,
+        activated=eff_activated,
         replaced=replaced,
     )
 
     advisory_egm: AdvisoryPackVerdict = inspect_advisory_egm_pack(workspace_root)
+    # SD-5: derive tool name & commit version from packs/egm-review/PROVENANCE.json (no hand-typed pin)
+    egm_tool = ""
+    egm_version = ""
+    egm_prov_path = pathlib.Path(workspace_root) / "packs" / "egm-review" / "PROVENANCE.json"
+    if egm_prov_path.is_file():
+        try:
+            egm_prov_doc = strict_json_loads(egm_prov_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError, TypeError):
+            egm_prov_doc = None
+        if isinstance(egm_prov_doc, Mapping):
+            raw_name = egm_prov_doc.get("pack_name")
+            raw_commit = egm_prov_doc.get("commit_sha")
+            if type(raw_name) is str and raw_name.strip():
+                egm_tool = raw_name.strip()
+            if type(raw_commit) is str and raw_commit.strip():
+                egm_version = raw_commit.strip()
+
     ext_doc: Mapping[str, Any] = (
         external_source_doc
         if external_source_doc is not None
@@ -455,8 +491,8 @@ def evaluate_all_knowledge_gates(
     )
     norm_out = normalize_process_source(ext_doc, known_check_ids=known_check_ids)
     tool_trust = derive_external_tool_trust(
-        tool=advisory_egm.pack_name,
-        version="0997679a1cc3cfe09206160a85f9379f47101053",
+        tool=egm_tool,
+        version=egm_version,
         digest=advisory_egm.manifest_digest if type(advisory_egm.manifest_digest) is str else "",
         claim_class="L1_ADVISORY",
         gate_admissible=bool(advisory_egm.qualification_status == "QUALIFIED"),
@@ -481,7 +517,7 @@ def evaluate_all_knowledge_gates(
             stack_id=stack_id,
             adapter_families=adapter_families,
             qualification_records=qualification_records,
-            revocation_records=revocation_records,
+            revocation_records=eff_rev_recs,
             authority=authority,
         ),
         produce_pd_ch6_006_playbook_content(pb_res, authority=authority),
@@ -502,6 +538,8 @@ def evaluate_all_knowledge_gates(
                 "version": version,
                 "content_digest": pack.computed_content_digest,
                 "content_digest_matches": pack.content_digest_matches,
+                "evidence_digest": pack.computed_evidence_digest,
+                "evidence_digest_matches": pack.evidence_digest_matches,
                 "manifest_bytes_digest": pack.manifest_bytes_digest,
                 "signature_verdict": sig_out.verdict,
                 "signature_valid": sig_out.valid,
@@ -537,5 +575,12 @@ def evaluate_all_knowledge_gates(
                 "reasons": list(advisory_egm.reasons),
             }
         ],
+    }
+    knowledge_section["decision_log"] = {
+        "valid": log_state.valid,
+        "head_digest": log_state.head_digest,
+        "record_count": len(log_state.records),
+        "records": [dict(r) for r in log_state.records],
+        "reasons": list(log_state.reasons) + list(dec_reasons),
     }
     return outputs, records, knowledge_section

@@ -159,7 +159,12 @@ def lint_knowledge_pack(
     if bad_compat:
         reasons.append(f"unsupported_compatibility:{min_kv}..{max_kv}@kernel={eff_kv}")
 
-    is_quarantined = bool(unknown) or bool(weakened) or bad_sig or bad_compat
+    bad_integrity = (not pack.content_digest_matches) or (not pack.evidence_digest_matches)
+    if not pack.content_digest_matches:
+        reasons.append("content_digest_mismatch")
+    if not pack.evidence_digest_matches:
+        reasons.append("evidence_digest_mismatch")
+    is_quarantined = bool(unknown) or bool(weakened) or bad_sig or bad_compat or bad_integrity
     return LintOutcome(
         unknown_checks=tuple(unknown),
         weakened_floors=tuple(weakened),
