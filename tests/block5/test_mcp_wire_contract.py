@@ -264,9 +264,14 @@ def test_wire_conformance_transcript_byte_identical_replay(tmp_path: pathlib.Pat
         est = SQLiteEventStore(str(empty_db))
         est.close()
 
-        srv = SClassMCPServer(workspace_root=sub_dir, db_path=str(db_file))
+        srv = SClassMCPServer(
+            workspace_root=sub_dir,
+            db_path=str(db_file),
+            pinned_skill_digests=("sha256:" + "1" * 64,),
+            pinned_pack_digests=("sha256:" + "2" * 64,),
+        )
         srv.wire_router.workspace_id = "ws-c0"
-        empty_srv = SClassMCPServer(workspace_root=sub_dir, db_path=str(empty_db))
+        empty_srv = SClassMCPServer(workspace_root=sub_dir, db_path=str(empty_db), pinned_skill_digests=("sha256:" + "1" * 64,), pinned_pack_digests=("sha256:" + "2" * 64,))
         empty_srv.wire_router.workspace_id = "ws-c0"
         captured: list[bytes] = []
         try:
@@ -330,9 +335,9 @@ def test_wire_conformance_transcript_byte_identical_replay(tmp_path: pathlib.Pat
     tc_empty_db = tc_dir / "empty_tc.sqlite"
     est_tc = SQLiteEventStore(str(tc_empty_db))
     est_tc.close()
-    tc_srv = SClassMCPServer(workspace_root=tc_dir, db_path=str(tc_db))
+    tc_srv = SClassMCPServer(workspace_root=tc_dir, db_path=str(tc_db), pinned_skill_digests=("sha256:" + "1" * 64,), pinned_pack_digests=("sha256:" + "2" * 64,))
     tc_srv.wire_router.workspace_id = "ws-c0"
-    tc_empty_srv = SClassMCPServer(workspace_root=tc_dir, db_path=str(tc_empty_db))
+    tc_empty_srv = SClassMCPServer(workspace_root=tc_dir, db_path=str(tc_empty_db), pinned_skill_digests=("sha256:" + "1" * 64,), pinned_pack_digests=("sha256:" + "2" * 64,))
     tc_empty_srv.wire_router.workspace_id = "ws-c0"
     try:
         for raw_line in lines:
@@ -534,7 +539,12 @@ def test_wi121_three_musts_producers_positive_negative_and_twins(tmp_path: pathl
     (tmp_path / "mod.py").write_text("def x(): return 1\n", encoding="utf-8")
     state, lineage = _make_canonical_state(tmp_path, ws_id="ws-c0")
     reg_auth = test_only_registry_authority()
-    router = MCPWireRouter(db_path=tmp_path / "m.sqlite", workspace_id="ws-c0")
+    router = MCPWireRouter(
+        db_path=tmp_path / "m.sqlite",
+        workspace_id="ws-c0",
+        pinned_skill_digests=("sha256:" + "1" * 64,),
+        pinned_pack_digests=("sha256:" + "2" * 64,),
+    )
     try:
         # --- PD-CH7-016 ---
         req_ok = _make_envelope(

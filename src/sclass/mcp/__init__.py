@@ -25,6 +25,7 @@ from sclass.intelligence.world_model import (
     ContextCompiler,
     EngineeringWorldModelBuilder,
 )
+from sclass.knowledge.manifest import load_pack_manifest
 from sclass.mcp.wire.handlers import MCPWireRouter
 from sclass.mcp.wire.schemas import WIRE_METHODS
 from sclass.product.registry import ProductReleaseVerdict
@@ -46,6 +47,9 @@ class SClassMCPServer:
         verification_plane: MultiEngineVerificationPlane | None = None,
         expose_v1_tools: bool = False,
         workspace_id: str = "default",
+        pinned_skill_digests: Optional[Sequence[str]] = None,
+        pinned_pack_digests: Optional[Sequence[str]] = None,
+        pack_resolver: Optional[Callable[[], Mapping[str, Any]]] = None,
     ):
         self.workspace_root = Path(workspace_root).resolve()
         self.db_path = str(self.workspace_root / db_path) if not Path(db_path).is_absolute() else db_path
@@ -53,9 +57,24 @@ class SClassMCPServer:
         self._verification_plane = verification_plane
         self.boundary = boundary
         self.expose_v1_tools = expose_v1_tools
+        eff_resolver = pack_resolver
+        _default_pack = self.workspace_root / "packs" / "python-backend"
+        if eff_resolver is None and pinned_skill_digests is None and (_default_pack / "pack.json").is_file():
+            def _workspace_pack_resolver() -> dict[str, Any]:
+                _loaded = load_pack_manifest(_default_pack)
+                return {
+                    "skill_digests": (_loaded.computed_content_digest,) if _loaded.computed_content_digest else (),
+                    "pack_digests": (_loaded.manifest_bytes_digest,) if _loaded.manifest_bytes_digest else (),
+                    "resolution_status": "RESOLVED" if _loaded.ok_schema else "INVALID_MANIFEST",
+                    "revoked": False,
+                }
+            eff_resolver = _workspace_pack_resolver
         self.wire_router = MCPWireRouter(
             db_path=self.db_path,
             workspace_id=workspace_id,
+            pinned_skill_digests=pinned_skill_digests,
+            pinned_pack_digests=pinned_pack_digests,
+            pack_resolver=eff_resolver,
             step_pack_compiler=compile_step_pack_for_mcp,
         )
 

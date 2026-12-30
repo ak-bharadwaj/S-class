@@ -38,6 +38,37 @@ def _locate_artifact(evidence_dir: pathlib.Path, digest: str) -> pathlib.Path | 
     return None
 
 
+def _scan_knowledge_section(bundle: Mapping[str, Any]) -> list[str]:
+    errors: list[str] = []
+    know = bundle.get("knowledge")
+    if know is None:
+        return errors
+    if not isinstance(know, Mapping):
+        return ["knowledge section must be a mapping"]
+    for pack in know.get("packs", ()):
+        if not isinstance(pack, Mapping):
+            errors.append("knowledge.packs entry must be mapping")
+            continue
+        for dk in ("content_digest", "manifest_bytes_digest"):
+            dv = pack.get(dk)
+            if dv is not None:
+                if not isinstance(dv, str) or not dv.startswith("sha256:") or len(dv) != 71:
+                    errors.append(f"knowledge.packs.{dk} invalid digest: {dv!r}")
+                elif len(set(dv.split(":", 1)[1])) == 1:
+                    errors.append(f"knowledge.packs.{dk} repeated-hex placeholder: {dv!r}")
+    for adv in know.get("advisory_packs", ()):
+        if not isinstance(adv, Mapping):
+            errors.append("knowledge.advisory_packs entry must be mapping")
+            continue
+        dv = adv.get("manifest_digest")
+        if dv is not None:
+            if not isinstance(dv, str) or not dv.startswith("sha256:") or len(dv) != 71:
+                errors.append(f"knowledge.advisory_packs.manifest_digest invalid: {dv!r}")
+            elif len(set(dv.split(":", 1)[1])) == 1:
+                errors.append(f"knowledge.advisory_packs.manifest_digest repeated-hex placeholder: {dv!r}")
+    return errors
+
+
 def scan_bundle(bundle_path: pathlib.Path, evidence_dir: pathlib.Path) -> tuple[bool, list[str]]:
     errors: list[str] = []
     bundle: Mapping[str, Any] = json.loads(bundle_path.read_text(encoding="utf-8"))
@@ -71,6 +102,7 @@ def scan_bundle(bundle_path: pathlib.Path, evidence_dir: pathlib.Path) -> tuple[
             errors.append("replay_digest != event_store_digest")
     elif bundle.get("event_count", 0):
         errors.append("missing event_store_digest or replay_digest for non-empty event_count")
+    errors.extend(_scan_knowledge_section(bundle))
     return len(errors) == 0, errors
 
 

@@ -32,7 +32,11 @@ for _p in (_REPO_ROOT / "10-CONFORMANCE", _REPO_ROOT / "20-RUNTIME"):
 import sclass_runtime_v6_0_1 as R  # noqa: E402
 import sclass_semantics_v6_0_1 as S  # noqa: E402
 
+from sclass.guidance.provenance import resolve_state_binding_provenance
+from sclass.knowledge.manifest import load_pack_manifest
 from sclass.knowledge.normalize import verify_advisory_egm_manifest
+from sclass.lifecycle.knowledge_gates import evaluate_all_knowledge_gates
+from sclass.lifecycle.steppacks_b6 import build_phase_step_pack
 from sclass.lifecycle.collectors.digests import digest_bytes
 from sclass.lifecycle.collectors.raw import RawArtifactStore
 from sclass.lifecycle.phases.base import PhaseResult, collect_python_symbols
@@ -741,6 +745,10 @@ def run_t0_product_flow(
     authority: ValidatedT0AuthorityBundle,
     plan_path: pathlib.Path | str | None = None,
     require_sandbox: bool | None = None,
+    packs_root: pathlib.Path | None = None,
+    trusted_publishers_path: pathlib.Path | None = None,
+    license_policy_path: pathlib.Path | None = None,
+    registry_authority: Any = None,
 ) -> T0RunResult:
     """Execute the single real T0 lifecycle flow over the kernel public API."""
     if not isinstance(authority, ValidatedT0AuthorityBundle):
@@ -1053,10 +1061,38 @@ def run_t0_product_flow(
     live_digest, rep1_digest, rep2_digest, events = replay_from_genesis_twice(db_path, ws)
     replays_eq = _are_replays_equal(events, live_digest, rep1_digest, rep2_digest)
 
+    # Keep zero fabricated RegistryAuthority in src/ (L11): caller injects real authority or None -> MISSING
+    eff_packs_root = packs_root if packs_root is not None else (_REPO_ROOT / "packs")
+    eff_pack_dir = eff_packs_root / "python-backend"
+    _lp = load_pack_manifest(eff_pack_dir)
+    _pinned = [_lp.computed_content_digest] if _lp.computed_content_digest else []
+    _prov = resolve_state_binding_provenance(st_end)
+    _step_packs = []
+    if _pinned and _prov.status == "SOURCED" and _prov.binding is not None:
+        _step_packs.append(
+            build_phase_step_pack(
+                phase="P0",
+                task_ref=_T0_TASK_ID,
+                provenance=_prov,
+                pinned_skill_digests=_pinned,
+            )
+        )
+    eff_reg_auth = registry_authority if registry_authority is not None else _T0_FAIL_CLOSED_AUTHORITY
+    _k_outputs, _k_records, _knowledge_section = evaluate_all_knowledge_gates(
+        workspace_root=_REPO_ROOT,
+        pack_dir=eff_pack_dir,
+        trusted_publishers_path=trusted_publishers_path,
+        license_policy_path=license_policy_path,
+        step_packs=_step_packs,
+        authority=eff_reg_auth,
+    )
+    all_gate_records = list(gate_records) + list(_k_records)
+
     bundle = export_audit_bundle(
-        gate_records,
+        all_gate_records,
         workspace_id=ws,
         event_store_digest=live_digest,
+        knowledge=_knowledge_section,
     )
     ruff_out = rg.get("ruff_res") if isinstance(rg.get("ruff_res"), Mapping) else {}
     mypy_out = rg.get("mypy_res") if isinstance(rg.get("mypy_res"), Mapping) else {}

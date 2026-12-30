@@ -131,8 +131,8 @@ def test_router_defaults_and_finalize_fallback_paths(tmp_path: pathlib.Path) -> 
     router = MCPWireRouter(db_path=db_path, workspace_id="ws-s4")
     try:
         assert router.transport_db_path == f"{db_path}.mcp_transport.sqlite"
-        assert router._pinned_skill_digests == ("sha256:" + "1" * 64,)
-        assert router._pinned_pack_digests == ("sha256:" + "2" * 64,)
+        assert router._pinned_skill_digests is None  # fail-closed without resolver/pins (7e-2)
+        assert router._pinned_pack_digests is None  # fail-closed without resolver/pins (7e-2)
         assert router.get_resource("sclass://nonexistent") is None
         # _load_state_and_provenance with canonical_state=None loads from SQLite store (kills M0075)
         loaded_state, loaded_prov = router._load_state_and_provenance(canonical_state=None)
@@ -331,7 +331,12 @@ def test_handle_request_envelope_transport_idempotency_and_unknown_method(tmp_pa
 def test_session_open_and_next_step_all_branches(tmp_path: pathlib.Path) -> None:
     (tmp_path / "mod.py").write_text("x = 1\n", encoding="utf-8")
     state, lineage = _make_canonical_state(tmp_path, ws_id="ws-s4")
-    router = MCPWireRouter(db_path=tmp_path / "sn.sqlite", workspace_id="ws-s4")
+    router = MCPWireRouter(
+        db_path=tmp_path / "sn.sqlite",
+        workspace_id="ws-s4",
+        pinned_skill_digests=("sha256:" + "1" * 64,),
+        pinned_pack_digests=("sha256:" + "2" * 64,),
+    )
     try:
         so_pl = {
             "task_ref": "TASK-1",
@@ -401,6 +406,9 @@ def test_session_open_and_next_step_all_branches(tmp_path: pathlib.Path) -> None
         assert oc_ok.session_record.transport_session_uuid == "ext-uuid-7"
         assert oc_ok.resource_data == {
             "canonical_revision": oc_ok.session_record.canonical_revision,
+            "pack_resolution_status": "EXPLICIT_PIN",
+            "pinned_pack_digests": ["sha256:" + "2" * 64],
+            "pinned_skill_digests": ["sha256:" + "1" * 64],
             "qualified_capability_timeouts_ms": {"guidance.read": 5_000},
             "session_binding_ref": oc_ok.session_record.session_binding_ref,
             "state_binding_digest": oc_ok.session_record.state_binding_digest,

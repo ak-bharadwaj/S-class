@@ -37,5 +37,9 @@
     "PD-CH2-026",
     "PD-CH2-028"
   ],
-  "p11_proposed_action": "propose_p0_reentry"
+  "p11_proposed_action": "propose_p0_reentry",
+  "selected_packs": [
+    "python-backend"
+  ],
+  "overlay_refs": []
 }

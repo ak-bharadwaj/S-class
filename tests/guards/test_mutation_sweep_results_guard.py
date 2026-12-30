@@ -62,9 +62,9 @@ def _validate_mutation_sweep_results(
 ) -> None:
     """Strictly validate mutation sweep rows against equivalents, allowlists, and structural-guard bans."""
     if expect_full_repo:
-        assert len(results_rows) == 26890
+        assert len(results_rows) == 27085
         mods = {r["module"] for r in results_rows}
-        assert len(mods) == 119
+        assert len(mods) == 120
 
     assert all(r["status"] in VALID_STATUSES for r in results_rows) is True
     baseline_fails = [

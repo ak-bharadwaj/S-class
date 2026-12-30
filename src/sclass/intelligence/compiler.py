@@ -8,6 +8,7 @@ hybrid two-pass approach with a robust deterministic fallback.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -414,14 +415,37 @@ class IntentCompiler:
         )
         acceptance_contracts = (contract_impl, contract_ver)
 
-        # 7. VerificationPlan
+        # 7. VerificationPlan (digests derived from canonical step config, never literals; 7e-2)
+        def _derive_step_config_digest(verifier_id: str, verifier_version: str, evidence_kind: str, timeout_ms: int) -> Digest:
+            cfg = json.dumps(
+                {
+                    "evidence_kind": evidence_kind,
+                    "policy_version": self.policy_version,
+                    "timeout_ms": timeout_ms,
+                    "verifier_id": verifier_id,
+                    "verifier_version": verifier_version,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+            return Digest("sha256:" + hashlib.sha256(cfg).hexdigest())
+
+        def _installed_tool_version(pkg: str) -> str:
+            try:
+                from importlib.metadata import version as _pkg_ver
+                return _pkg_ver(pkg)
+            except Exception:
+                return "UNPINNED"
+
+        pytest_ver = _installed_tool_version("pytest")
+        ruff_ver = _installed_tool_version("ruff")
         steps: list[VerificationStep] = [
             VerificationStep(
                 step_id=f"step-{intent_prefix}-pytest",
                 evidence_kind=EvidenceKind.BEHAVIORAL,
                 verifier_id="pytest",
-                verifier_version="8.0.0",
-                config_digest=Digest("sha256:" + "1" * 64),
+                verifier_version=pytest_ver,
+                config_digest=_derive_step_config_digest("pytest", pytest_ver, EvidenceKind.BEHAVIORAL.value, 30000),
                 timeout_ms=30000,
                 budget=ResourceBudget(0, 0, 0, 30000, 0, 0, 0, 0, 0, 0, 0),
             ),
@@ -429,20 +453,21 @@ class IntentCompiler:
                 step_id=f"step-{intent_prefix}-ruff",
                 evidence_kind=EvidenceKind.STATIC,
                 verifier_id="ruff",
-                verifier_version="0.8.0",
-                config_digest=Digest("sha256:" + "2" * 64),
+                verifier_version=ruff_ver,
+                config_digest=_derive_step_config_digest("ruff", ruff_ver, EvidenceKind.STATIC.value, 10000),
                 timeout_ms=10000,
                 budget=ResourceBudget(0, 0, 0, 10000, 0, 0, 0, 0, 0, 0, 0),
             ),
         ]
         if analysis["requires_hypothesis"]:
+            hyp_ver = _installed_tool_version("hypothesis")
             steps.append(
                 VerificationStep(
                     step_id=f"step-{intent_prefix}-hypothesis",
                     evidence_kind=EvidenceKind.PROPERTY,
                     verifier_id="hypothesis",
-                    verifier_version="6.100.0",
-                    config_digest=Digest("sha256:" + "3" * 64),
+                    verifier_version=hyp_ver,
+                    config_digest=_derive_step_config_digest("hypothesis", hyp_ver, EvidenceKind.PROPERTY.value, 45000),
                     timeout_ms=45000,
                     budget=ResourceBudget(0, 0, 0, 45000, 0, 0, 0, 0, 0, 0, 0),
                 )

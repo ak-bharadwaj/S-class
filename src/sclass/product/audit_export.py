@@ -47,6 +47,7 @@ def collect_audit_sources(
     work_graph: Any = None,
     verification_plans: Sequence[Any] = (),
     receipts: Sequence[Any] = (),
+    knowledge: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Extract canonical IDs, digests, and counts from real S-Class producer objects."""
     ev_digest = ""
@@ -157,6 +158,7 @@ def export_audit_bundle(
     work_graph: Any = None,
     verification_plans: Sequence[Any] = (),
     receipts: Sequence[Any] = (),
+    knowledge: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build a deterministic, integrity-hashed audit export bundle.
 
@@ -306,6 +308,8 @@ def export_audit_bundle(
         "sources": sources_map,
         "gates": exported_gates,
     }
+    if knowledge is not None:
+        body["knowledge"] = dict(knowledge)
     body["bundle_sha256"] = _compute_bundle_sha256(body)
     return body
 
