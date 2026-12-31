@@ -12,10 +12,6 @@ src/sclass/cli/__init__.py,205,release_or_kill,release_parser,BENIGN-NAME,argpar
 src/sclass/cli/__init__.py,206,release_or_kill,release_parser,BENIGN-NAME,argparse subparser variable named release_parser (not a lease/resource release)
 src/sclass/client.py,481,release_or_kill,release_verdict,BENIGN-NAME,ReleaseVerdict enum return value variable (not a lease/resource release)
 src/sclass/guidance/developer_actions.py,183,except_terminal_or_ok,SATISFIED,SAFE-FAIL-CLOSED,Checks g.state != GateState.SATISFIED and returns authorized=False FROZEN_REDUCER_REJECTED
-src/sclass/knowledge/decisions.py,222,release_or_kill,revoked,BENIGN-NAME,local projection flag computing knowledge pack revocation from decisions.jsonl (not a runtime cancel/release)
-src/sclass/knowledge/decisions.py,231,release_or_kill,revoked,BENIGN-NAME,local projection flag cleared only on later ACTIVATE entry in verified decision log (not a runtime cancel/release)
-src/sclass/knowledge/decisions.py,234,release_or_kill,revoked,BENIGN-NAME,local projection flag set on REVOKE entry in verified decision log (not a runtime cancel/release)
-src/sclass/knowledge/decisions.py,242,release_or_kill,revoked,BENIGN-NAME,branch mapping pack revocation projection to REVOKED label (not a runtime cancel/release)
 src/sclass/knowledge/projection.py,23,release_or_kill,revoked,BENIGN-NAME,Pure lifecycle projection parameter revoked (not a lease/resource release)
 src/sclass/knowledge/verify.py,44,release_or_kill,revoked,BENIGN-NAME,dataclass field carrying knowledge pack revocation projection boolean (not a runtime cancel/release)
 src/sclass/knowledge/verify.py,62,release_or_kill,revoked,BENIGN-NAME,pin dict key exposing knowledge pack revocation projection boolean (not a runtime cancel/release)
