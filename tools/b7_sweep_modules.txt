@@ -1,1 +1,1 @@
-src/sclass/lifecycle/run.py
+# Empty for final 3-seed CI verify job
