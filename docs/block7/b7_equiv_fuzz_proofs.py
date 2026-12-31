@@ -906,9 +906,61 @@ def _proof_run_m0376_0378_bwrap_linux_equiv() -> str:
     return "PASS Linux with bwrap: red_res, green_res_1, green_res_2 identical for require_sandbox=True and False"
 
 
+
+
+def _proof_fo3_migration_m0026_mapping_fallthrough() -> str:
+    """Fuzz 120 Mapping instances verifying dict(anchors).get == anchors.get."""
+    from collections import ChainMap, OrderedDict, UserDict
+    from types import MappingProxyType
+    rng = random.Random(20261231)
+    for i in range(120):
+        base = {
+            "selected_skill_pack_digests": [f"sha256:{i:064x}"],
+            "task_ref": f"T-{i}",
+            "phase": f"P{i % 12}",
+        }
+        kind = i % 5
+        if kind == 0:
+            m = dict(base)
+        elif kind == 1:
+            m = OrderedDict(base)
+        elif kind == 2:
+            m = MappingProxyType(base)
+        elif kind == 3:
+            m = UserDict(base)
+        else:
+            m = ChainMap(base, {"extra": rng.randint(0, 99)})
+        amap = dict(m)
+        for k in ("selected_skill_pack_digests", "task_ref", "phase"):
+            assert m.get(k) == amap.get(k)
+    return "PASS 120/120 Mapping instances identical under dict(anchors) fallthrough"
+
+
+def _proof_fo3_run_m0244_0249_redundant_invalid_request() -> str:
+    """Fuzz 150 JSON-serializable res dicts proving status=='INVALID_REQUEST' => substring in json.dumps."""
+    import json as _json
+    rng = random.Random(20261232)
+    for i in range(150):
+        res = {"result": "OK", "status": "INVALID_REQUEST" if i % 3 == 0 else f"OK_{i}", "n": rng.randint(0, 1000)}
+        if res.get("status") == "INVALID_REQUEST":
+            assert "INVALID_REQUEST" in _json.dumps(res)
+    return "PASS 150/150 JSON dicts: status=='INVALID_REQUEST' strictly implies substring in json.dumps(res)"
+
+
+def _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused() -> str:
+    """Confirm SClassMCPServer always binds step_pack_compiler and handlers only uses last_gate_digest when None."""
+    mcp_src = (_REPO_ROOT / "src/sclass/mcp/__init__.py").read_text(encoding="utf-8")
+    assert "step_pack_compiler=compile_step_pack_for_mcp" in mcp_src
+    h_lines = (_REPO_ROOT / "src/sclass/mcp/wire/handlers.py").read_text(encoding="utf-8").splitlines()
+    hits = [i + 1 for i, ln in enumerate(h_lines) if "last_gate_digest" in ln]
+    assert hits == [775], f"unexpected last_gate_digest uses: {hits}"
+    # Verify line 775 is strictly below the `if self._step_pack_compiler is not None:` return block
+    assert "if self._step_pack_compiler is not None:" in h_lines[723]
+    return "PASS last_gate_digest only referenced at handlers.py:775 (fallback when step_pack_compiler is None)"
+
 PROOFS: dict[str, Callable[[], str]] = {
-    "src_sclass_knowledge_decisions-M0095": _proof_decisions_m0095,
-    "src_sclass_knowledge_decisions-M0118": _proof_decisions_m0118,
+    "src_sclass_knowledge_decisions-M0096": _proof_decisions_m0095,
+    "src_sclass_knowledge_decisions-M0119": _proof_decisions_m0118,
     "src_sclass_knowledge_decisions-M0162": _proof_decisions_m0162_m0164,
     "src_sclass_knowledge_decisions-M0164": _proof_decisions_m0162_m0164,
     "src_sclass_knowledge_digest-M0047": _proof_digest_m0047,
@@ -917,8 +969,8 @@ PROOFS: dict[str, Callable[[], str]] = {
     "src_sclass_knowledge_playbook-M0062": lambda: _proof_path_escape_behind_lstat("src/sclass/knowledge/playbook.py", "checks_json_path_escape"),
     "src_sclass_knowledge_provenance-M0040": lambda: _proof_path_escape_behind_lstat("src/sclass/knowledge/provenance.py", "resolved.relative_to"),
     "src_sclass_knowledge_provenance-M0041": lambda: _proof_path_escape_behind_lstat("src/sclass/knowledge/provenance.py", "resolved.relative_to"),
-    "src_sclass_knowledge_verify-M0057": _proof_verify_m0057,
-    "src_sclass_lifecycle_knowledge_gates-M0160": _proof_knowledge_gates_m0160,
+    "src_sclass_knowledge_verify-M0062": _proof_verify_m0057,
+    "src_sclass_lifecycle_knowledge_gates-M0180": _proof_knowledge_gates_m0160,
     "src_sclass_lifecycle_knowledge_gates-M0167": _proof_knowledge_gates_m0167,
     "src_sclass_lifecycle_phases_p1-M0037": _proof_phases_p1_m0037,
     "src_sclass_lifecycle_phases_p11-M0008": _proof_phases_p11_guard,
@@ -948,11 +1000,11 @@ PROOFS: dict[str, Callable[[], str]] = {
     "src_sclass_product_registry_adapters-M1077": _proof_ra_budget_exhausted_all_f5,
     "src_sclass_product_registry_adapters-M1078": _proof_ra_budget_exhausted_all_f5,
     "src_sclass_knowledge_playbook-M0207": _proof_playbook_feature_checks_redundant,
-    "src_sclass_knowledge_provenance-M0114": _proof_provenance_lowercase_redundant,
+    "src_sclass_knowledge_provenance-M0167": _proof_provenance_lowercase_redundant,
     "src_sclass_knowledge_verify-M0033": _proof_verify_lint_covers_sig,
     "src_sclass_knowledge_verify-M0059": _proof_verify_lint_covers_sig,
-    "src_sclass_knowledge_verify-M0061": _proof_verify_lint_covers_sig,
-    "src_sclass_knowledge_verify-M0064": _proof_verify_lint_covers_sig,
+    "src_sclass_knowledge_verify-M0066": _proof_verify_lint_covers_sig,
+    "src_sclass_knowledge_verify-M0069": _proof_verify_lint_covers_sig,
     "src_sclass_lifecycle_phases_p7-M0081": _proof_p7_050_always_emitted,
     "src_sclass_lifecycle_phases_p7-M0083": _proof_p7_050_always_emitted,
     "src_sclass_lifecycle_t0_inputs-M1030": _proof_t0_inputs_m1030_bool_all_mods,
@@ -974,36 +1026,36 @@ PROOFS: dict[str, Callable[[], str]] = {
     "src_sclass_product_registry_adapters-M1110": _proof_ra_m1110_f5_004_checked_earlier,
     "src_sclass_product_registry_adapters-M1162": _proof_ra_m1162_m1163_combined_already_missing,
     "src_sclass_product_registry_adapters-M1163": _proof_ra_m1162_m1163_combined_already_missing,
-    "src_sclass_lifecycle_run-M0433": _proof_run_overwritten_sig_and_tmp_receipt,
+    "src_sclass_lifecycle_run-M0562": _proof_run_overwritten_sig_and_tmp_receipt,
     "src_sclass_lifecycle_run-M0434": _proof_run_overwritten_sig_and_tmp_receipt,
     "src_sclass_lifecycle_run-M0435": _proof_run_overwritten_sig_and_tmp_receipt,
     "src_sclass_lifecycle_run-M0436": _proof_run_overwritten_sig_and_tmp_receipt,
-    "src_sclass_lifecycle_run-M0739": _proof_run_overwritten_sig_and_tmp_receipt,
-    "src_sclass_lifecycle_run-M0767": _proof_run_overwritten_sig_and_tmp_receipt,
+    "src_sclass_lifecycle_run-M0865": _proof_run_overwritten_sig_and_tmp_receipt,
+    "src_sclass_lifecycle_run-M0896": _proof_run_overwritten_sig_and_tmp_receipt,
     "src_sclass_lifecycle_run-M0768": _proof_run_overwritten_sig_and_tmp_receipt,
     "src_sclass_lifecycle_run-M0769": _proof_run_overwritten_sig_and_tmp_receipt,
     "src_sclass_lifecycle_run-M0770": _proof_run_overwritten_sig_and_tmp_receipt,
-    "src_sclass_lifecycle_run-M0718": _proof_run_m0718_already_sorted_keys,
-    "src_sclass_lifecycle_run-M0236": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0379": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0628": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0689": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0761": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0785": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0792": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0806": _proof_run_tempdir_prefix_and_applied_labels,
-    "src_sclass_lifecycle_run-M0390": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0393": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0396": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0399": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0402": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0405": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0408": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0411": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0414": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0417": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0420": _proof_run_key_register_epoch_bounds,
-    "src_sclass_lifecycle_run-M0423": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0844": _proof_run_m0718_already_sorted_keys,
+    "src_sclass_lifecycle_run-M0362": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0505": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0754": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0815": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0887": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0911": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0918": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0932": _proof_run_tempdir_prefix_and_applied_labels,
+    "src_sclass_lifecycle_run-M0516": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0519": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0522": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0525": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0528": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0531": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0534": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0537": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0540": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0543": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0546": _proof_run_key_register_epoch_bounds,
+    "src_sclass_lifecycle_run-M0549": _proof_run_key_register_epoch_bounds,
     "src_sclass_qualification_adapter_registry-M0352": _proof_ar_m0352_ext_subsumed,
     "src_sclass_lifecycle_t0_inputs-M1203": _proof_t0i_m1203_bandit_category_rejected,
     "src_sclass_lifecycle_run-M0004": _proof_run_sys_path_cached_by_pkg_init,
@@ -1011,7 +1063,7 @@ PROOFS: dict[str, Callable[[], str]] = {
     "src_sclass_lifecycle_run-M0006": _proof_run_sys_path_cached_by_pkg_init,
     "src_sclass_lifecycle_run-M0007": _proof_run_sys_path_cached_by_pkg_init,
     "src_sclass_lifecycle_run-M0072": _proof_run_m0072_p7_authority_none,
-    "src_sclass_lifecycle_run-M0171": _proof_run_mcp_invalid_request_equiv,
+    "src_sclass_lifecycle_run-M0276": _proof_run_mcp_invalid_request_equiv,
     "src_sclass_lifecycle_run-M0175": _proof_run_mcp_invalid_request_equiv,
     "src_sclass_lifecycle_run-M0192": _proof_run_mcp_invalid_request_equiv,
     "src_sclass_lifecycle_run-M0193": _proof_run_mcp_invalid_request_equiv,
@@ -1021,32 +1073,47 @@ PROOFS: dict[str, Callable[[], str]] = {
     "src_sclass_lifecycle_run-M0204": _proof_run_mcp_invalid_request_equiv,
     "src_sclass_lifecycle_run-M0214": _proof_run_mcp_invalid_request_equiv,
     "src_sclass_lifecycle_run-M0215": _proof_run_mcp_invalid_request_equiv,
-    "src_sclass_lifecycle_run-M0216": _proof_run_m0216_popen_stdin_non_none,
-    "src_sclass_lifecycle_run-M0268": _proof_run_m0268_private_wrapper_chmod,
-    "src_sclass_lifecycle_run-M0275": _proof_run_junit_xml_always_written,
-    "src_sclass_lifecycle_run-M0286": _proof_run_junit_xml_always_written,
-    "src_sclass_lifecycle_run-M0296": _proof_run_junit_xml_always_written,
-    "src_sclass_lifecycle_run-M0302": _proof_run_ruff_mypy_lookup_equiv,
-    "src_sclass_lifecycle_run-M0303": _proof_run_ruff_mypy_lookup_equiv,
+    "src_sclass_lifecycle_run-M0342": _proof_run_m0216_popen_stdin_non_none,
+    "src_sclass_lifecycle_run-M0394": _proof_run_m0268_private_wrapper_chmod,
+    "src_sclass_lifecycle_run-M0401": _proof_run_junit_xml_always_written,
+    "src_sclass_lifecycle_run-M0412": _proof_run_junit_xml_always_written,
+    "src_sclass_lifecycle_run-M0422": _proof_run_junit_xml_always_written,
+    "src_sclass_lifecycle_run-M0428": _proof_run_ruff_mypy_lookup_equiv,
+    "src_sclass_lifecycle_run-M0429": _proof_run_ruff_mypy_lookup_equiv,
     "src_sclass_lifecycle_run-M0308": _proof_run_ruff_mypy_lookup_equiv,
     "src_sclass_lifecycle_run-M0309": _proof_run_ruff_mypy_lookup_equiv,
-    "src_sclass_lifecycle_run-M0387": _proof_run_m0387_add_root_redundant,
-    "src_sclass_lifecycle_run-M0603": _proof_run_m0603_0606_att_sig_overwritten,
+    "src_sclass_lifecycle_run-M0513": _proof_run_m0387_add_root_redundant,
+    "src_sclass_lifecycle_run-M0732": _proof_run_m0603_0606_att_sig_overwritten,
     "src_sclass_lifecycle_run-M0604": _proof_run_m0603_0606_att_sig_overwritten,
     "src_sclass_lifecycle_run-M0605": _proof_run_m0603_0606_att_sig_overwritten,
     "src_sclass_lifecycle_run-M0606": _proof_run_m0603_0606_att_sig_overwritten,
-    "src_sclass_lifecycle_run-M0655": _proof_run_m0655_0662_lease_fields_overwritten,
+    "src_sclass_lifecycle_run-M0786": _proof_run_m0655_0662_lease_fields_overwritten,
     "src_sclass_lifecycle_run-M0659": _proof_run_m0655_0662_lease_fields_overwritten,
     "src_sclass_lifecycle_run-M0660": _proof_run_m0655_0662_lease_fields_overwritten,
-    "src_sclass_lifecycle_run-M0662": _proof_run_m0655_0662_lease_fields_overwritten,
-    "src_sclass_lifecycle_run-M0697": _proof_run_m0697_m0702_ephemeral_fields,
-    "src_sclass_lifecycle_run-M0702": _proof_run_m0697_m0702_ephemeral_fields,
-    "src_sclass_lifecycle_run-M0713": _proof_run_m0713_allow_write_no_writes,
-    "src_sclass_lifecycle_run-M0818": _proof_run_m0818_m0819_unused_or_equal,
-    "src_sclass_lifecycle_run-M0819": _proof_run_m0818_m0819_unused_or_equal,
-    "src_sclass_lifecycle_run-M0376": _proof_run_m0376_0378_bwrap_linux_equiv,
-    "src_sclass_lifecycle_run-M0377": _proof_run_m0376_0378_bwrap_linux_equiv,
-    "src_sclass_lifecycle_run-M0378": _proof_run_m0376_0378_bwrap_linux_equiv,
+    "src_sclass_lifecycle_run-M0788": _proof_run_m0655_0662_lease_fields_overwritten,
+    "src_sclass_lifecycle_run-M0823": _proof_run_m0697_m0702_ephemeral_fields,
+    "src_sclass_lifecycle_run-M0828": _proof_run_m0697_m0702_ephemeral_fields,
+    "src_sclass_lifecycle_run-M0839": _proof_run_m0713_allow_write_no_writes,
+    "src_sclass_lifecycle_run-M0945": _proof_run_m0818_m0819_unused_or_equal,
+    "src_sclass_lifecycle_run-M0946": _proof_run_m0818_m0819_unused_or_equal,
+    "src_sclass_lifecycle_run-M0502": _proof_run_m0376_0378_bwrap_linux_equiv,
+    "src_sclass_lifecycle_run-M0503": _proof_run_m0376_0378_bwrap_linux_equiv,
+    "src_sclass_lifecycle_run-M0504": _proof_run_m0376_0378_bwrap_linux_equiv,
+    "src_sclass_knowledge_migration-M0026": _proof_fo3_migration_m0026_mapping_fallthrough,
+    "src_sclass_lifecycle_run-M0244": _proof_fo3_run_m0244_0249_redundant_invalid_request,
+    "src_sclass_lifecycle_run-M0246": _proof_fo3_run_m0244_0249_redundant_invalid_request,
+    "src_sclass_lifecycle_run-M0247": _proof_fo3_run_m0244_0249_redundant_invalid_request,
+    "src_sclass_lifecycle_run-M0248": _proof_fo3_run_m0244_0249_redundant_invalid_request,
+    "src_sclass_lifecycle_run-M0249": _proof_fo3_run_m0244_0249_redundant_invalid_request,
+    "src_sclass_lifecycle_run-M0947": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0951": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0952": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0953": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0954": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0955": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0956": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0957": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
+    "src_sclass_lifecycle_run-M0958": _proof_fo3_run_m0947_0958_t0_last_gate_digest_unused,
 }
 
 

@@ -27,9 +27,9 @@ NONTERMINATING_ALLOWLIST = frozenset({
     ("src/sclass/product/predicate_evaluator.py", "src_sclass_product_predicate_evaluator-M0761"),
     ("src/sclass/lifecycle/import_graph.py", "src_sclass_lifecycle_import_graph-M0011"),
     ("src/sclass/lifecycle/t0_inputs.py", "src_sclass_lifecycle_t0_inputs-M0364"),
-    ("src/sclass/lifecycle/run.py", "src_sclass_lifecycle_run-M0176"),
-    ("src/sclass/lifecycle/run.py", "src_sclass_lifecycle_run-M0217"),
-    ("src/sclass/lifecycle/run.py", "src_sclass_lifecycle_run-M0218"),
+    ("src/sclass/lifecycle/run.py", "src_sclass_lifecycle_run-M0277"),
+    ("src/sclass/lifecycle/run.py", "src_sclass_lifecycle_run-M0343"),
+    ("src/sclass/lifecycle/run.py", "src_sclass_lifecycle_run-M0344"),
     ("src/sclass/knowledge/digest.py", "src_sclass_knowledge_digest-M0011"),
 })
 
@@ -64,9 +64,9 @@ def _validate_mutation_sweep_results(
 ) -> None:
     """Strictly validate mutation sweep rows against equivalents, allowlists, and structural-guard bans."""
     if expect_full_repo:
-        assert len(results_rows) == 29261
+        assert len(results_rows) == 29664
         mods = {r["module"] for r in results_rows}
-        assert len(mods) == 124
+        assert len(mods) == 126
 
     assert all(r["status"] in VALID_STATUSES for r in results_rows) is True
     baseline_fails = [
