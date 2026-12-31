@@ -109,10 +109,12 @@ def test_playbook_comma_joined_multi_reasons(tmp_path: pathlib.Path) -> None:
     cpath.write_text(json.dumps(doc), encoding="utf-8")
     loaded = load_pack_manifest(pdir)
     pb = verify_playbook_content(loaded, known_check_ids=KNOWN_CHECK_IDS, qualified_adapter_ids=frozenset())
-    assert any(r.startswith("unknown_check_refs:") and "," in r for r in pb.reasons)
-    assert any(r.startswith("unqualified_claimed_usable:") and "," in r for r in pb.reasons)
+    assert pb.reasons == (
+        "unknown_check_refs:UNKNOWN-A,UNKNOWN-B",
+        "unqualified_claimed_usable:PY-B1-P0:security,PY-B1-P1:coverage",
+    )
     sp = verify_stack_pack_adapters(loaded, qualified_adapter_ids=frozenset(), checks_doc=doc)
-    assert any(r.startswith("unblocked_unqualified_families:") and "," in r for r in sp.reasons)
+    assert sp.reasons == ("unblocked_unqualified_families:coverage,security",)
 
 
 def test_verify_separate_workspace_root_and_clean_signed_reasons(tmp_path: pathlib.Path) -> None:
