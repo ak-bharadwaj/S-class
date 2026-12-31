@@ -1,5 +1,2 @@
-src/sclass/knowledge/migration.py
-src/sclass/knowledge/pinning.py
 src/sclass/knowledge/provenance.py
-src/sclass/lifecycle/knowledge_gates.py
 src/sclass/lifecycle/run.py
