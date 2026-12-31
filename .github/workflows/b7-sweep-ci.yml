@@ -114,4 +114,4 @@ jobs:
       run: |
         sudo apparmor_parser -r docs/security/bwrap-apparmor-profile
     - name: verify-results on the committed ledger (seed ${{ matrix.seed }})
-      run: python tools/mutation_sweep.py --verify-results product/MUTATION-SWEEP-RESULTS.csv --equivalents-csv product/MUTATION-EQUIVALENTS.csv --sample-size 100 --seed ${{ matrix.seed }} 2>&1 | tee verify.txt | tail -20
+      run: python tools/mutation_sweep.py --verify-results product/MUTATION-SWEEP-RESULTS.csv --equivalents-csv product/MUTATION-EQUIVALENTS.csv --sample-size 100 --timeout 600 --seed ${{ matrix.seed }} 2>&1 | tee verify.txt | tail -20
