@@ -370,26 +370,26 @@ src/sclass/product/producers/b2_ch3_ch4.py,323,329,OPEN-FOLLOWUP,Uncovered branc
 src/sclass/product/producers/b2_ch3_ch4.py,364,365,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/producers/b2_ch3_ch4.py,369,370,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
 src/sclass/product/producers/b2_ch3_ch4.py,369,375,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,141,144,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,289,291,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,349,350,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,351,352,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,351,353,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,365,367,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,377,378,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,393,394,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,409,410,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,447,448,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b2_f4_f8.py,477,478,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,141,143,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,143,144,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,143,146,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,178,179,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,195,196,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,197,198,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,201,202,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,226,227,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
-src/sclass/product/producers/b3_qualification.py,241,242,OPEN-FOLLOWUP,Uncovered branch recorded honestly from C11 coverage.json; requires targeted test batch
+src/sclass/product/producers/b2_f4_f8.py,141,144,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,289,291,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,349,350,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,351,352,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,351,353,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,365,367,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,377,378,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,393,394,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,409,410,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,447,448,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b2_f4_f8.py,477,478,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,141,143,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,143,144,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,143,146,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,178,179,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,195,196,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,197,198,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,201,202,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,226,227,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
+src/sclass/product/producers/b3_qualification.py,241,242,FIXED-IN-B7-SWEEP,"Stale C11 row: module added to Block 7 mutation sweep (CI runs 52753804962, 52890027508, 52896456226, 52902612570) with INVALID=0 and unexplained=0; covered by tests/block7/."
 src/sclass/product/registry.py,82,83,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
 src/sclass/product/registry.py,84,85,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches
 src/sclass/product/registry.py,86,92,FIXED-IN-X3-BRANCH,Covered by tests/remediation/test_x3_branch_and_mutation_kills.py::test_registry_authority_and_release_verdict_negative_branches

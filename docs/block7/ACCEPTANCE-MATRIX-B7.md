@@ -35,6 +35,7 @@ Regenerated after Block 7 Fix Order 1 (2026-12-30). Every `PASS` cites the verif
 | **SD-3 Resolver verification (`verify_and_resolve_pack`)** | `tests/block7/test_7c_real_path.py::test_7c_sd3_and_sd4_verify_and_checks_robustness` | `cl_b7_probes.py` P5 (`UNSIGNED_CANDIDATE`), P6 (`INVALID`), P7 (`INVALID`) | `PASS` |
 | **SD-4 `checks.json` robustness (no crash aborting 12 gates)** | `tests/block7/test_7c_real_path.py::test_7c_sd3_and_sd4_verify_and_checks_robustness` | Missing/malformed/wrong-type/>2 MiB/>10k-ref `checks.json` returns `valid=False`, never raises | `PASS` |
 | **SD-5 In-flight revocation via real log** | `tests/block7/test_7e_real_path.py::test_7e_mcp_blocks_invalid_pack_and_mid_session_log_revocation` | Mid-session append to `decisions.jsonl` -> next `next_step` returns `BLOCKED`/`PACK_REVOKED` | `PASS` |
+| **SD-9 Decision log sticky `REVOKE`, 3-digest `ACTIVATE`, untrusted `EXPLICIT_PIN`, `DEBT-33` anchor** | `tests/block7/test_7e_real_path.py::test_7e_sd9_sticky_revoke_explicit_pin_untrusted_and_truncation_anchor` | `cl_b7_probes_v2.py` P11 (`revoked=True`), P12 (`trusted=False`), P13 (`INVALID`/`REVOKED`) | `PASS` |
 
 ## 3. Master Clauses (6.1..6.8, 7.8, App A/B/C) & Known Limits
 
@@ -48,7 +49,8 @@ Regenerated after Block 7 Fix Order 1 (2026-12-30). Every `PASS` cites the verif
 - 6.8 Qualification record: `knowledge/qualification.py` (16-field envelope; no owner `ApprovalRecord`s).
 - 7.8 Skill-source ownership: `knowledge/normalize.py`, `PD-CH7-015`.
 - App A/B/C: Appendix A schema file byte-identical; Appendix B mapped in `packs/python-backend/content/checks.json`; Appendix C manifest example conformed.
-- Open items: `DEBT-31` (`f10_validation.py` placeholder helper, Block 8/9), `DEBT-32` (`verify_projection_purity` self-scan limit, Block 8), `OWNER-DECISION I` (production signing key custody).
+- Open items: `DEBT-31` (`f10_validation.py` placeholder helper, Block 8/9), `DEBT-32` (`verify_projection_purity` self-scan limit, Block 8), `DEBT-33` (decision log is hash-chained, not signed; mitigated by printing `head_digest` and `record_count` in `audit export` and `pack list`, Block 8), `OWNER-DECISION I` (production signing key custody).
+- Mutation sweep scope limit (CL ruling): `src/sclass/cli/__init__.py`, `src/sclass/mcp/__init__.py`, `src/sclass/intelligence/compiler.py`, `src/sclass/product/audit_export.py`, `src/sclass/product/registry_table.py`, and `src/sclass/knowledge/__init__.py` are outside `mutation_sweep.py`'s C3 scope (`EXCLUDED_PRODUCT_FILES` / subpackage rules); their Block 7 behaviour is covered by subprocess/real-server probes and Block 7 real-path tests.
 
 ## 4. Coupling Map (One Owner Per Concept)
 
