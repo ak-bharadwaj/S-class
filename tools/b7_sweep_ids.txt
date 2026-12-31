@@ -1,15 +1,3 @@
-src_sclass_lifecycle_run-M0257
-src_sclass_lifecycle_run-M0369
-src_sclass_lifecycle_run-M0376
-src_sclass_lifecycle_run-M0377
-src_sclass_lifecycle_run-M0378
-src_sclass_lifecycle_run-M0442
-src_sclass_lifecycle_run-M0453
-src_sclass_lifecycle_run-M0579
-src_sclass_lifecycle_run-M0580
-src_sclass_lifecycle_run-M0807
-src_sclass_lifecycle_run-M0814
-src_sclass_lifecycle_run-M0815
-src_sclass_lifecycle_run-M0817
 src_sclass_lifecycle_run-M0828
 src_sclass_lifecycle_run-M0830
+src_sclass_lifecycle_run-M0835
