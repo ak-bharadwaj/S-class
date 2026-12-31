@@ -209,7 +209,8 @@ def test_fo3_kills_provenance_all_branches(tmp_path: pathlib.Path) -> None:
     # Missing content/ directory triggers ValueError in both transformation and coverage checks (M0135, M0227)
     o_nocontent = run_case("no_content", lambda pd, _d: shutil.rmtree(pd / "content"))
     assert o_nocontent.provenance_verified is False
-    assert any(r.startswith("provenance_incomplete:") for r in o_nocontent.reasons)
+    expected_missing_content = f"provenance_incomplete:pack content directory missing: {tmp_path / 'no_content' / 'content'}"
+    assert o_nocontent.reasons.count(expected_missing_content) == 2
 
 
 def test_fo3_kills_knowledge_gates_migration_revocation_edges() -> None:
@@ -254,6 +255,7 @@ def test_fo3_kills_run_mcp_helpers_and_echo_defaults(tmp_path: pathlib.Path) -> 
     assert _extract_session_ref_from_open({"result": "not-map"}) == ""
     assert _extract_session_ref_from_open({"result": {"resource_refs": "not-list"}}) == ""
     assert _extract_session_ref_from_open({"result": {"resource_refs": [123, "sclass://other/a", "sclass://session/"]}}) == ""
+    assert _extract_session_ref_from_open({"result": {"resource_refs": ["sclass://session/", "sclass://session/real"]}}) == "real"
     assert _extract_session_ref_from_open({"result": {"resource_refs": ["sclass://session/x"]}}) == "x"
 
     # _is_mcp_batch_ok strict rejections (M0186..M0240)
