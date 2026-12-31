@@ -17,6 +17,9 @@ from sclass.knowledge.decisions import (
 )
 from sclass.knowledge.lint import LintOutcome, get_kernel_baseline_version, lint_knowledge_pack
 from sclass.knowledge.manifest import LoadedPack, load_pack_manifest
+from sclass.knowledge.migration import project_pack_migration, project_revocation_invalidation
+from sclass.knowledge.pinning import pinnable_digests
+from sclass.knowledge.verify import VerifiedPackVerdict, verify_and_resolve_pack
 from sclass.knowledge.normalize import (
     AdvisoryPackVerdict,
     ExternalToolTrustOutcome,
@@ -196,11 +199,13 @@ def produce_pd_ch6_012_steppack_digest_pinning(
     step_packs: Sequence[CompiledStepPackResult],
     expected_content_digests: Sequence[str],
     *,
+    verdict: Optional[VerifiedPackVerdict] = None,
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
-    """PD-CH6-012: in-flight StepPacks pin resolved content digests and real compiler_digest."""
+    """PD-CH6-012: in-flight StepPacks pin resolved content digests (via pinnable_digests) and real compiler_digest."""
     in_flight = bool(step_packs)
-    expected_set = {d for d in expected_content_digests if type(d) is str and is_canonical_digest(d)}
+    raw_expected = pinnable_digests(verdict) if verdict is not None else expected_content_digests
+    expected_set = {d for d in raw_expected if type(d) is str and is_canonical_digest(d)}
     content_ok = in_flight and bool(expected_set) and all(
         expected_set.issubset(set(dict(sp.anchors).get("selected_skill_pack_digests", ())))
         for sp in step_packs
@@ -230,6 +235,8 @@ def produce_pd_ch6_012_steppack_digest_pinning(
 def produce_pd_ch6_013_stack_pack_adapters(
     stack_result: StackPackCheckResult,
     *,
+    revoked_digest: Optional[str] = None,
+    step_packs: Sequence[Any] = (),
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
     """PD-CH6-013: v1 stack pack references qualified adapter families or blocks applicable checks."""
@@ -245,18 +252,26 @@ def produce_pd_ch6_013_stack_pack_adapters(
         "explicitly_blocked_checks": list(stack_result.blocked_families),
         "explicitly_blocks_applicable_checks": stack_result.explicitly_blocks_applicable_checks,
     }
+    extra_reasons = list(stack_result.reasons)
+    if revoked_digest is not None and type(revoked_digest) is str and is_canonical_digest(revoked_digest):
+        inv = project_revocation_invalidation(revoked_digest=revoked_digest, step_packs=step_packs)
+        if inv["affected_tasks"]:
+            extra_reasons.append(f"revocation_invalidates_from:{inv['replay_point']}")
     return _eval_with_record(
         "PD-CH6-013",
         {"stack_pack": stack_payload},
         source_ref="sclass.knowledge.playbook:stack_pack",
         authority=authority,
-        reasons=stack_result.reasons,
+        reasons=extra_reasons,
     )
 
 
 def produce_pd_ch6_014_oss_qualification_record(
     record: Mapping[str, Any],
     *,
+    migration_old_digest: Optional[str] = None,
+    migration_new_digest: Optional[str] = None,
+    step_packs: Sequence[Any] = (),
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
     """PD-CH6-014: 16-field OSS qualification record envelope (honest UNVERIFIED per §4.3)."""
@@ -277,11 +292,20 @@ def produce_pd_ch6_014_oss_qualification_record(
         payload_rec: Dict[str, Any] = flat
     else:
         payload_rec = dict(record) if isinstance(record, Mapping) else {}
+    mig_reasons: list[str] = []
+    if migration_old_digest is not None and migration_new_digest is not None:
+        proj = project_pack_migration(
+            old_digest=migration_old_digest,
+            new_digest=migration_new_digest,
+            step_packs=step_packs,
+        )
+        mig_reasons.append(f"migration_requires_approval:{proj['replay_point'] or 'NONE'}")
     return _eval_with_record(
         "PD-CH6-014",
         {"record": payload_rec},
         source_ref="sclass.knowledge.qualification",
         authority=authority,
+        reasons=mig_reasons,
     )
 
 
@@ -502,7 +526,20 @@ def evaluate_all_knowledge_gates(
         qualified_identities=frozenset(),
     )
 
-    expected_digests = [pack.computed_content_digest] if pack.computed_content_digest else []
+    pack_verdict = verify_and_resolve_pack(
+        pack_dir,
+        workspace_root=workspace_root,
+        trusted_publishers_path=trusted_publishers_path,
+        license_policy_path=license_policy_path,
+        decision_log_path=eff_log_path,
+        known_check_ids=known_check_ids,
+        qualified_adapter_ids=qualified_adapter_ids,
+        qualification_records=qualification_records,
+        active_policy_floors=policy_floors,
+        kernel_version=kver,
+    )
+    expected_digests = list(pinnable_digests(pack_verdict))
+    revoked_dig = pack.computed_content_digest if eff_rev_present else None
 
     pairs = [
         produce_pd_ch6_007_package_metadata(pack, sig_out, prov_out, authority=authority),
@@ -510,9 +547,9 @@ def evaluate_all_knowledge_gates(
         produce_pd_ch6_009_lifecycle_projection(authority=authority),
         produce_pd_ch6_010_quarantine_conditions(lint_out, authority=authority),
         produce_pd_ch6_011_license_provenance_verification(prov_out, authority=authority),
-        produce_pd_ch6_012_steppack_digest_pinning(step_packs, expected_digests, authority=authority),
-        produce_pd_ch6_013_stack_pack_adapters(stack_res, authority=authority),
-        produce_pd_ch6_014_oss_qualification_record(qual_rec, authority=authority),
+        produce_pd_ch6_012_steppack_digest_pinning(step_packs, expected_digests, verdict=pack_verdict, authority=authority),
+        produce_pd_ch6_013_stack_pack_adapters(stack_res, revoked_digest=revoked_dig, step_packs=step_packs, authority=authority),
+        produce_pd_ch6_014_oss_qualification_record(qual_rec, step_packs=step_packs, authority=authority),
         produce_pd_ch6_003_pack_activation(
             pack_id=pack_id,
             version=version,

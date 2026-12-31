@@ -139,13 +139,13 @@ def test_run_t0_product_flow_exact_bundle_and_event_payloads(tmp_path: pathlib.P
     # Assert exact reason keys present (even if None or str)
     assert "reason" in b["ruff_l1_claim"]
     assert "reason" in b["mypy_adapter"]
-    # Assert StepPack pinning reached PD-CH6-012
+    # SD-11/B7-R17: unsigned python-backend pack must NOT be pinned into StepPacks in production mode
     g012 = [g for g in b["gates"] if g["must_id"] == "PD-CH6-012"]
     assert len(g012) == 1
-    assert g012[0]["inputs"]["in_flight"] is True
-    assert g012[0]["inputs"]["content_digest_pinned"] is True
-    assert g012[0]["inputs"]["compiler_digest_pinned"] is True
-    assert g012[0]["inputs"]["_sources"]["source_ref"] == "steppacks:1"
+    assert g012[0]["inputs"]["in_flight"] is False
+    assert g012[0]["inputs"]["content_digest_pinned"] is None
+    assert g012[0]["inputs"]["compiler_digest_pinned"] is None
+    assert g012[0]["inputs"]["_sources"]["source_ref"] == "steppacks:0"
     # Inspect real canonical_events in t0.sqlite (0 extra bwrap runs!)
     import sqlite3
     conn = sqlite3.connect(str(tmp_path / "t0.sqlite"))

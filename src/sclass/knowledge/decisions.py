@@ -12,7 +12,7 @@ from typing import Any, Mapping, Optional
 
 from sclass.config.canonical import canonical_json_bytes, sha256_prefixed, strict_json_loads
 
-VALID_DECISION_ACTIONS = frozenset({"ACTIVATE", "REVOKE"})
+VALID_DECISION_ACTIONS = frozenset({"ACTIVATE", "REVOKE", "MIGRATE"})
 REQUIRED_DECISION_KEYS = frozenset({
     "action",
     "pack_id",
