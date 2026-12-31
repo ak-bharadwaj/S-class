@@ -1,13 +1,15 @@
 {
-  "src_sclass_knowledge_decisions-M0095": {
-    "entry": "src_sclass_knowledge_decisions-M0095",
+  "src_sclass_knowledge_decisions-M0096": {
+    "entry": "src_sclass_knowledge_decisions-M0096",
     "proof": "Fuzzed 130 corrupt JSONL inputs: load_decision_log returns len(reasons)==1 on every error path, so ','.join(r)==''.join(r).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_knowledge_decisions-M0095"
   },
-  "src_sclass_knowledge_decisions-M0118": {
-    "entry": "src_sclass_knowledge_decisions-M0118",
+  "src_sclass_knowledge_decisions-M0119": {
+    "entry": "src_sclass_knowledge_decisions-M0119",
     "proof": "Fuzzed 130 POSIX appends containing embedded LF: explicit '\\n' yields byte-identical output with newline='\\n' and newline=''.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_knowledge_decisions-M0118"
   },
   "src_sclass_knowledge_decisions-M0162": {
     "entry": "src_sclass_knowledge_decisions-M0162",
@@ -22,6 +24,11 @@
   "src_sclass_knowledge_digest-M0047": {
     "entry": "src_sclass_knowledge_digest-M0047",
     "proof": "Fuzzed 120 packs with symlink dirs: line 92 S_ISLNK(os.lstat(dpath).st_mode) raises before os.walk descends regardless of followlinks.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_knowledge_migration-M0026": {
+    "entry": "src_sclass_knowledge_migration-M0026",
+    "proof": "Fuzzed 120 Mapping instances (dict, OrderedDict, MappingProxyType, UserDict, ChainMap): falling through from isinstance(anchors, Mapping) to elif hasattr(anchors, 'items'): amap = dict(anchors) yields identical selected_skill_pack_digests/task_ref/phase values.",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
   "src_sclass_knowledge_playbook-M0060": {
@@ -54,19 +61,15 @@
     "proof": "Unreachable defense-in-depth: line 55 rejects any symlink/non-regular file via os.lstat and line 47 rejects '..' and leading '/' before relative_to(pack_dir.resolve(strict=True)).",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_knowledge_provenance-M0114": {
-    "entry": "src_sclass_knowledge_provenance-M0114",
+  "src_sclass_knowledge_provenance-M0167": {
+    "entry": "src_sclass_knowledge_provenance-M0167",
     "proof": "Case-sensitive equality against lowercase sha256_prefixed() already rejects all uppercase hex.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_knowledge_provenance-M0114"
   },
   "src_sclass_knowledge_verify-M0033": {
     "entry": "src_sclass_knowledge_verify-M0033",
     "proof": "lint_knowledge_pack already records sig.verdict in reasons when sig.valid is False; verify.py deduplicates reasons.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_knowledge_verify-M0057": {
-    "entry": "src_sclass_knowledge_verify-M0057",
-    "proof": "Equivalent branch merge: when lint_out.quarantined is True, line 162 is False and the else branch at line 165 assigns the identical status='QUARANTINED'.",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
   "src_sclass_knowledge_verify-M0059": {
@@ -74,25 +77,34 @@
     "proof": "Preceding elif branches exhaust every false conjunct in line 162.",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_knowledge_verify-M0061": {
-    "entry": "src_sclass_knowledge_verify-M0061",
+  "src_sclass_knowledge_verify-M0062": {
+    "entry": "src_sclass_knowledge_verify-M0062",
+    "proof": "Equivalent branch merge: when lint_out.quarantined is True, line 162 is False and the else branch at line 165 assigns the identical status='QUARANTINED'.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_knowledge_verify-M0057"
+  },
+  "src_sclass_knowledge_verify-M0066": {
+    "entry": "src_sclass_knowledge_verify-M0066",
     "proof": "Preceding elif branches exhaust every false conjunct in line 162.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_knowledge_verify-M0061"
   },
-  "src_sclass_knowledge_verify-M0064": {
-    "entry": "src_sclass_knowledge_verify-M0064",
+  "src_sclass_knowledge_verify-M0069": {
+    "entry": "src_sclass_knowledge_verify-M0069",
     "proof": "else: status='QUARANTINED' at line 165 is unreachable dead code.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_knowledge_gates-M0160": {
-    "entry": "src_sclass_lifecycle_knowledge_gates-M0160",
-    "proof": "Fuzzed 125 invalid DecisionLogState inputs: derive_pack_decision_state unconditionally returns dec_revoked=True whenever log_state.valid is False.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_knowledge_verify-M0064"
   },
   "src_sclass_lifecycle_knowledge_gates-M0167": {
     "entry": "src_sclass_lifecycle_knowledge_gates-M0167",
     "proof": "When egm_prov_path is not a file, read_text() raises FileNotFoundError (subclass of OSError), caught on line 480 and sets egm_prov_doc=None identically.",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_knowledge_gates-M0180": {
+    "entry": "src_sclass_lifecycle_knowledge_gates-M0180",
+    "proof": "Fuzzed 125 invalid DecisionLogState inputs: derive_pack_decision_state unconditionally returns dec_revoked=True whenever log_state.valid is False.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_knowledge_gates-M0160"
   },
   "src_sclass_lifecycle_phases_p1-M0037": {
     "entry": "src_sclass_lifecycle_phases_p1-M0037",
@@ -155,247 +167,211 @@
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
   "src_sclass_lifecycle_run-M0004": {
+    "entry": "src_sclass_lifecycle_run-M0004",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0004",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0004",
     "reason": "src/sclass/__init__.py loads and caches kernel modules before run.py executes"
   },
   "src_sclass_lifecycle_run-M0005": {
+    "entry": "src_sclass_lifecycle_run-M0005",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0005",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0005",
     "reason": "src/sclass/__init__.py loads and caches kernel modules before run.py executes"
   },
   "src_sclass_lifecycle_run-M0006": {
+    "entry": "src_sclass_lifecycle_run-M0006",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0006",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0006",
     "reason": "src/sclass/__init__.py loads and caches kernel modules before run.py executes"
   },
   "src_sclass_lifecycle_run-M0007": {
+    "entry": "src_sclass_lifecycle_run-M0007",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0007",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0007",
     "reason": "src/sclass/__init__.py loads and caches kernel modules before run.py executes"
   },
   "src_sclass_lifecycle_run-M0072": {
+    "entry": "src_sclass_lifecycle_run-M0072",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0072",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0072",
     "reason": "run_p7 receives authority=None (_T0_FAIL_CLOSED_AUTHORITY), returning identical MISSING outputs for '' and None"
   },
-  "src_sclass_lifecycle_run-M0171": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0171",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0171",
-    "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
-  },
   "src_sclass_lifecycle_run-M0175": {
+    "entry": "src_sclass_lifecycle_run-M0175",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0175",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0175",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
   "src_sclass_lifecycle_run-M0192": {
+    "entry": "src_sclass_lifecycle_run-M0192",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0192",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0192",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
   "src_sclass_lifecycle_run-M0193": {
+    "entry": "src_sclass_lifecycle_run-M0193",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0193",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0193",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
   "src_sclass_lifecycle_run-M0194": {
+    "entry": "src_sclass_lifecycle_run-M0194",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0194",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0194",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
   "src_sclass_lifecycle_run-M0196": {
+    "entry": "src_sclass_lifecycle_run-M0196",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0196",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0196",
     "reason": "SClassMCPServer session_open response result is always a Mapping (dict)"
   },
   "src_sclass_lifecycle_run-M0203": {
+    "entry": "src_sclass_lifecycle_run-M0203",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0203",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0203",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
   "src_sclass_lifecycle_run-M0204": {
+    "entry": "src_sclass_lifecycle_run-M0204",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0204",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0204",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
   "src_sclass_lifecycle_run-M0214": {
+    "entry": "src_sclass_lifecycle_run-M0214",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0214",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0214",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
   "src_sclass_lifecycle_run-M0215": {
+    "entry": "src_sclass_lifecycle_run-M0215",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0215",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0215",
     "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict"
   },
-  "src_sclass_lifecycle_run-M0216": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0216",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0216",
-    "reason": "subprocess.Popen(..., stdin=PIPE) always sets proc.stdin to a non-None pipe"
-  },
-  "src_sclass_lifecycle_run-M0236": {
-    "entry": "src_sclass_lifecycle_run-M0236",
-    "proof": "Ephemeral TemporaryDirectory prefix removed on exit and never read.",
+  "src_sclass_lifecycle_run-M0244": {
+    "entry": "src_sclass_lifecycle_run-M0244",
+    "proof": "Fuzzed 150 JSON-serializable res dicts: res.get('status') == 'INVALID_REQUEST' strictly implies 'INVALID_REQUEST' in json.dumps(res) on line 409, so line 413-414 is unreachable dead code.",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_lifecycle_run-M0268": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0268",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0268",
-    "reason": "0o755 vs 0o756 preserves owner+group bits inside private 0700 TemporaryDirectory deleted on return"
+  "src_sclass_lifecycle_run-M0246": {
+    "entry": "src_sclass_lifecycle_run-M0246",
+    "proof": "Same mathematical implication as run-M0244: line 409 already returns False whenever 'INVALID_REQUEST' appears anywhere in json.dumps(res).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_lifecycle_run-M0275": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0275",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0275",
-    "reason": "pytest --junitxml always writes non-empty red.xml in bwrap red run"
+  "src_sclass_lifecycle_run-M0247": {
+    "entry": "src_sclass_lifecycle_run-M0247",
+    "proof": "Same mathematical implication as run-M0244: line 409 already returns False whenever 'INVALID_REQUEST' appears anywhere in json.dumps(res).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_lifecycle_run-M0286": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0286",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0286",
-    "reason": "pytest --junitxml always writes green_1.xml in bwrap green run 1"
+  "src_sclass_lifecycle_run-M0248": {
+    "entry": "src_sclass_lifecycle_run-M0248",
+    "proof": "Same mathematical implication as run-M0244: line 409 already returns False whenever 'INVALID_REQUEST' appears anywhere in json.dumps(res).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_lifecycle_run-M0296": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0296",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0296",
-    "reason": "pytest --junitxml always writes green_2.xml in bwrap green run 2"
+  "src_sclass_lifecycle_run-M0249": {
+    "entry": "src_sclass_lifecycle_run-M0249",
+    "proof": "Same mathematical implication as run-M0244: line 409 already returns False whenever 'INVALID_REQUEST' appears anywhere in json.dumps(res).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_lifecycle_run-M0302": {
+  "src_sclass_lifecycle_run-M0276": {
+    "entry": "src_sclass_lifecycle_run-M0276",
     "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0302",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0302",
-    "reason": "parent/'' is a directory (is_file()==False) so falls back to 'ruff'"
-  },
-  "src_sclass_lifecycle_run-M0303": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0303",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0303",
-    "reason": "ruff_candidate.is_file() is True in venv so else branch is dead"
+    "mutant_id": "src_sclass_lifecycle_run-M0171",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0171",
+    "reason": "drive_stdio_mcp_script omits protocol_version; MCP server returns identical INVALID_REQUEST dict",
+    "shifted_from": "src_sclass_lifecycle_run-M0171"
   },
   "src_sclass_lifecycle_run-M0308": {
+    "entry": "src_sclass_lifecycle_run-M0308",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0308",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0308",
     "reason": "parent/'' is a directory (is_file()==False) so falls back to 'mypy'"
   },
   "src_sclass_lifecycle_run-M0309": {
+    "entry": "src_sclass_lifecycle_run-M0309",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0309",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0309",
     "reason": "absent mypy yields missing_binary for both 'mypy' and ''"
   },
-  "src_sclass_lifecycle_run-M0376": {
+  "src_sclass_lifecycle_run-M0342": {
+    "entry": "src_sclass_lifecycle_run-M0342",
     "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0376",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0376",
-    "reason": "On Linux with bwrap installed, require_sandbox=True and False yield identical adapter outputs on the same workdir"
+    "mutant_id": "src_sclass_lifecycle_run-M0216",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0216",
+    "reason": "subprocess.Popen(..., stdin=PIPE) always sets proc.stdin to a non-None pipe",
+    "shifted_from": "src_sclass_lifecycle_run-M0216"
   },
-  "src_sclass_lifecycle_run-M0377": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0377",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0377",
-    "reason": "On Linux with bwrap installed, require_sandbox=True and False yield identical adapter outputs on the same workdir"
-  },
-  "src_sclass_lifecycle_run-M0378": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0378",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0378",
-    "reason": "On Linux with bwrap installed, require_sandbox=True and False yield identical adapter outputs on the same workdir"
-  },
-  "src_sclass_lifecycle_run-M0379": {
-    "entry": "src_sclass_lifecycle_run-M0379",
+  "src_sclass_lifecycle_run-M0362": {
+    "entry": "src_sclass_lifecycle_run-M0362",
     "proof": "Ephemeral TemporaryDirectory prefix removed on exit and never read.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0236"
   },
-  "src_sclass_lifecycle_run-M0387": {
+  "src_sclass_lifecycle_run-M0394": {
+    "entry": "src_sclass_lifecycle_run-M0394",
     "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0387",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0387",
-    "reason": "SClassControlPlane.__init__ already adds every root from pinned_keys"
+    "mutant_id": "src_sclass_lifecycle_run-M0268",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0268",
+    "reason": "0o755 vs 0o756 preserves owner+group bits inside private 0700 TemporaryDirectory deleted on return",
+    "shifted_from": "src_sclass_lifecycle_run-M0268"
   },
-  "src_sclass_lifecycle_run-M0390": {
-    "entry": "src_sclass_lifecycle_run-M0390",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  "src_sclass_lifecycle_run-M0401": {
+    "entry": "src_sclass_lifecycle_run-M0401",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0275",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0275",
+    "reason": "pytest --junitxml always writes non-empty red.xml in bwrap red run",
+    "shifted_from": "src_sclass_lifecycle_run-M0275"
   },
-  "src_sclass_lifecycle_run-M0393": {
-    "entry": "src_sclass_lifecycle_run-M0393",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  "src_sclass_lifecycle_run-M0412": {
+    "entry": "src_sclass_lifecycle_run-M0412",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0286",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0286",
+    "reason": "pytest --junitxml always writes green_1.xml in bwrap green run 1",
+    "shifted_from": "src_sclass_lifecycle_run-M0286"
   },
-  "src_sclass_lifecycle_run-M0396": {
-    "entry": "src_sclass_lifecycle_run-M0396",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  "src_sclass_lifecycle_run-M0422": {
+    "entry": "src_sclass_lifecycle_run-M0422",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0296",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0296",
+    "reason": "pytest --junitxml always writes green_2.xml in bwrap green run 2",
+    "shifted_from": "src_sclass_lifecycle_run-M0296"
   },
-  "src_sclass_lifecycle_run-M0399": {
-    "entry": "src_sclass_lifecycle_run-M0399",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  "src_sclass_lifecycle_run-M0428": {
+    "entry": "src_sclass_lifecycle_run-M0428",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0302",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0302",
+    "reason": "parent/'' is a directory (is_file()==False) so falls back to 'ruff'",
+    "shifted_from": "src_sclass_lifecycle_run-M0302"
   },
-  "src_sclass_lifecycle_run-M0402": {
-    "entry": "src_sclass_lifecycle_run-M0402",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0405": {
-    "entry": "src_sclass_lifecycle_run-M0405",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0408": {
-    "entry": "src_sclass_lifecycle_run-M0408",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0411": {
-    "entry": "src_sclass_lifecycle_run-M0411",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0414": {
-    "entry": "src_sclass_lifecycle_run-M0414",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0417": {
-    "entry": "src_sclass_lifecycle_run-M0417",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0420": {
-    "entry": "src_sclass_lifecycle_run-M0420",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0423": {
-    "entry": "src_sclass_lifecycle_run-M0423",
-    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0433": {
-    "entry": "src_sclass_lifecycle_run-M0433",
-    "proof": "Placeholder SignatureBlock stripped by _object_without_signature and overwritten by replace() at line 825.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  "src_sclass_lifecycle_run-M0429": {
+    "entry": "src_sclass_lifecycle_run-M0429",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0303",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0303",
+    "reason": "ruff_candidate.is_file() is True in venv so else branch is dead",
+    "shifted_from": "src_sclass_lifecycle_run-M0303"
   },
   "src_sclass_lifecycle_run-M0434": {
     "entry": "src_sclass_lifecycle_run-M0434",
@@ -412,101 +388,170 @@
     "proof": "Placeholder SignatureBlock stripped by _object_without_signature and overwritten by replace() at line 825.",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_lifecycle_run-M0603": {
+  "src_sclass_lifecycle_run-M0502": {
+    "entry": "src_sclass_lifecycle_run-M0502",
     "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0603",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0603",
-    "reason": "att_u.signature is stripped before signing and overwritten at run.py:907"
+    "mutant_id": "src_sclass_lifecycle_run-M0376",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0376",
+    "reason": "On Linux with bwrap installed, require_sandbox=True and False yield identical adapter outputs on the same workdir",
+    "shifted_from": "src_sclass_lifecycle_run-M0376"
+  },
+  "src_sclass_lifecycle_run-M0503": {
+    "entry": "src_sclass_lifecycle_run-M0503",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0377",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0377",
+    "reason": "On Linux with bwrap installed, require_sandbox=True and False yield identical adapter outputs on the same workdir",
+    "shifted_from": "src_sclass_lifecycle_run-M0377"
+  },
+  "src_sclass_lifecycle_run-M0504": {
+    "entry": "src_sclass_lifecycle_run-M0504",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0378",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0378",
+    "reason": "On Linux with bwrap installed, require_sandbox=True and False yield identical adapter outputs on the same workdir",
+    "shifted_from": "src_sclass_lifecycle_run-M0378"
+  },
+  "src_sclass_lifecycle_run-M0505": {
+    "entry": "src_sclass_lifecycle_run-M0505",
+    "proof": "Ephemeral TemporaryDirectory prefix removed on exit and never read.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0379"
+  },
+  "src_sclass_lifecycle_run-M0513": {
+    "entry": "src_sclass_lifecycle_run-M0513",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0387",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0387",
+    "reason": "SClassControlPlane.__init__ already adds every root from pinned_keys",
+    "shifted_from": "src_sclass_lifecycle_run-M0387"
+  },
+  "src_sclass_lifecycle_run-M0516": {
+    "entry": "src_sclass_lifecycle_run-M0516",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0390"
+  },
+  "src_sclass_lifecycle_run-M0519": {
+    "entry": "src_sclass_lifecycle_run-M0519",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0393"
+  },
+  "src_sclass_lifecycle_run-M0522": {
+    "entry": "src_sclass_lifecycle_run-M0522",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0396"
+  },
+  "src_sclass_lifecycle_run-M0525": {
+    "entry": "src_sclass_lifecycle_run-M0525",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0399"
+  },
+  "src_sclass_lifecycle_run-M0528": {
+    "entry": "src_sclass_lifecycle_run-M0528",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0402"
+  },
+  "src_sclass_lifecycle_run-M0531": {
+    "entry": "src_sclass_lifecycle_run-M0531",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0405"
+  },
+  "src_sclass_lifecycle_run-M0534": {
+    "entry": "src_sclass_lifecycle_run-M0534",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0408"
+  },
+  "src_sclass_lifecycle_run-M0537": {
+    "entry": "src_sclass_lifecycle_run-M0537",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0411"
+  },
+  "src_sclass_lifecycle_run-M0540": {
+    "entry": "src_sclass_lifecycle_run-M0540",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0414"
+  },
+  "src_sclass_lifecycle_run-M0543": {
+    "entry": "src_sclass_lifecycle_run-M0543",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0417"
+  },
+  "src_sclass_lifecycle_run-M0546": {
+    "entry": "src_sclass_lifecycle_run-M0546",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0420"
+  },
+  "src_sclass_lifecycle_run-M0549": {
+    "entry": "src_sclass_lifecycle_run-M0549",
+    "proof": "valid_from 0->1 and valid_until 2**63-1 -> 2**63-2 both enclose all epoch_ns around now_ns (~1.8e18).",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0423"
+  },
+  "src_sclass_lifecycle_run-M0562": {
+    "entry": "src_sclass_lifecycle_run-M0562",
+    "proof": "Placeholder SignatureBlock stripped by _object_without_signature and overwritten by replace() at line 825.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0433"
   },
   "src_sclass_lifecycle_run-M0604": {
+    "entry": "src_sclass_lifecycle_run-M0604",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0604",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0604",
     "reason": "att_u.signature is stripped before signing and overwritten at run.py:907"
   },
   "src_sclass_lifecycle_run-M0605": {
+    "entry": "src_sclass_lifecycle_run-M0605",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0605",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0605",
     "reason": "att_u.signature is stripped before signing and overwritten at run.py:907"
   },
   "src_sclass_lifecycle_run-M0606": {
+    "entry": "src_sclass_lifecycle_run-M0606",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0606",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0606",
     "reason": "att_u.signature is stripped before signing and overwritten at run.py:907"
   },
-  "src_sclass_lifecycle_run-M0628": {
-    "entry": "src_sclass_lifecycle_run-M0628",
-    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0655": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0655",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0655",
-    "reason": "20-RUNTIME unconditionally overwrites lease.node_id from request.node_id before LEASE_ISSUED"
-  },
   "src_sclass_lifecycle_run-M0659": {
+    "entry": "src_sclass_lifecycle_run-M0659",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0659",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0659",
     "reason": "20-RUNTIME unconditionally overwrites lease.authorization_lease_id from auth_lease before LEASE_ISSUED"
   },
   "src_sclass_lifecycle_run-M0660": {
+    "entry": "src_sclass_lifecycle_run-M0660",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0660",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0660",
     "reason": "20-RUNTIME unconditionally overwrites lease.objective_revision from state before LEASE_ISSUED"
   },
-  "src_sclass_lifecycle_run-M0662": {
+  "src_sclass_lifecycle_run-M0732": {
+    "entry": "src_sclass_lifecycle_run-M0732",
     "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0662",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0662",
-    "reason": "20-RUNTIME unconditionally overwrites lease.fencing_token from state before LEASE_ISSUED"
+    "mutant_id": "src_sclass_lifecycle_run-M0603",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0603",
+    "reason": "att_u.signature is stripped before signing and overwritten at run.py:907",
+    "shifted_from": "src_sclass_lifecycle_run-M0603"
   },
-  "src_sclass_lifecycle_run-M0689": {
-    "entry": "src_sclass_lifecycle_run-M0689",
+  "src_sclass_lifecycle_run-M0754": {
+    "entry": "src_sclass_lifecycle_run-M0754",
     "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0697": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0697",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0697",
-    "reason": "nonce TTL (+240s vs +360s) lives only in ephemeral nonces table, not in canonical_events"
-  },
-  "src_sclass_lifecycle_run-M0702": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0702",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0702",
-    "reason": "AuthorizationLeaseClaims.issued_at (-1ns) is excluded from canonical_events and replay digests"
-  },
-  "src_sclass_lifecycle_run-M0713": {
-    "module": "src/sclass/lifecycle/run.py",
-    "mutant_id": "src_sclass_lifecycle_run-M0713",
-    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0713",
-    "reason": "argv_ok is pure stdout print('t0-authorized') with zero filesystem writes"
-  },
-  "src_sclass_lifecycle_run-M0718": {
-    "entry": "src_sclass_lifecycle_run-M0718",
-    "proof": "Keys 'gate_result' and 'observation_id' are already lexicographically sorted.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0739": {
-    "entry": "src_sclass_lifecycle_run-M0739",
-    "proof": "Temporary receipt_id='tmp' immediately overwritten by replace(r_tmp, receipt_id=...) at line 984.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0761": {
-    "entry": "src_sclass_lifecycle_run-M0761",
-    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
-  },
-  "src_sclass_lifecycle_run-M0767": {
-    "entry": "src_sclass_lifecycle_run-M0767",
-    "proof": "Placeholder SignatureBlock stripped by _object_without_signature and overwritten at line 998.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0628"
   },
   "src_sclass_lifecycle_run-M0768": {
     "entry": "src_sclass_lifecycle_run-M0768",
@@ -523,32 +568,154 @@
     "proof": "Placeholder SignatureBlock stripped by _object_without_signature and overwritten at line 998.",
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
-  "src_sclass_lifecycle_run-M0785": {
-    "entry": "src_sclass_lifecycle_run-M0785",
-    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  "src_sclass_lifecycle_run-M0786": {
+    "entry": "src_sclass_lifecycle_run-M0786",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0655",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0655",
+    "reason": "20-RUNTIME unconditionally overwrites lease.node_id from request.node_id before LEASE_ISSUED",
+    "shifted_from": "src_sclass_lifecycle_run-M0655"
   },
-  "src_sclass_lifecycle_run-M0792": {
-    "entry": "src_sclass_lifecycle_run-M0792",
-    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  "src_sclass_lifecycle_run-M0788": {
+    "entry": "src_sclass_lifecycle_run-M0788",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0662",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0662",
+    "reason": "20-RUNTIME unconditionally overwrites lease.fencing_token from state before LEASE_ISSUED",
+    "shifted_from": "src_sclass_lifecycle_run-M0662"
   },
-  "src_sclass_lifecycle_run-M0806": {
-    "entry": "src_sclass_lifecycle_run-M0806",
+  "src_sclass_lifecycle_run-M0815": {
+    "entry": "src_sclass_lifecycle_run-M0815",
     "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
-    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0689"
   },
-  "src_sclass_lifecycle_run-M0818": {
+  "src_sclass_lifecycle_run-M0823": {
+    "entry": "src_sclass_lifecycle_run-M0823",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0697",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0697",
+    "reason": "nonce TTL (+240s vs +360s) lives only in ephemeral nonces table, not in canonical_events",
+    "shifted_from": "src_sclass_lifecycle_run-M0697"
+  },
+  "src_sclass_lifecycle_run-M0828": {
+    "entry": "src_sclass_lifecycle_run-M0828",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0702",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0702",
+    "reason": "AuthorizationLeaseClaims.issued_at (-1ns) is excluded from canonical_events and replay digests",
+    "shifted_from": "src_sclass_lifecycle_run-M0702"
+  },
+  "src_sclass_lifecycle_run-M0839": {
+    "entry": "src_sclass_lifecycle_run-M0839",
+    "module": "src/sclass/lifecycle/run.py",
+    "mutant_id": "src_sclass_lifecycle_run-M0713",
+    "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0713",
+    "reason": "argv_ok is pure stdout print('t0-authorized') with zero filesystem writes",
+    "shifted_from": "src_sclass_lifecycle_run-M0713"
+  },
+  "src_sclass_lifecycle_run-M0844": {
+    "entry": "src_sclass_lifecycle_run-M0844",
+    "proof": "Keys 'gate_result' and 'observation_id' are already lexicographically sorted.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0718"
+  },
+  "src_sclass_lifecycle_run-M0865": {
+    "entry": "src_sclass_lifecycle_run-M0865",
+    "proof": "Temporary receipt_id='tmp' immediately overwritten by replace(r_tmp, receipt_id=...) at line 984.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0739"
+  },
+  "src_sclass_lifecycle_run-M0887": {
+    "entry": "src_sclass_lifecycle_run-M0887",
+    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0761"
+  },
+  "src_sclass_lifecycle_run-M0896": {
+    "entry": "src_sclass_lifecycle_run-M0896",
+    "proof": "Placeholder SignatureBlock stripped by _object_without_signature and overwritten at line 998.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0767"
+  },
+  "src_sclass_lifecycle_run-M0911": {
+    "entry": "src_sclass_lifecycle_run-M0911",
+    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0785"
+  },
+  "src_sclass_lifecycle_run-M0918": {
+    "entry": "src_sclass_lifecycle_run-M0918",
+    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0792"
+  },
+  "src_sclass_lifecycle_run-M0932": {
+    "entry": "src_sclass_lifecycle_run-M0932",
+    "proof": "_require_applied label only formatted on kernel denial; T0 step always APPLIED.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py",
+    "shifted_from": "src_sclass_lifecycle_run-M0806"
+  },
+  "src_sclass_lifecycle_run-M0945": {
+    "entry": "src_sclass_lifecycle_run-M0945",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0818",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0818",
-    "reason": "test_input_paths is only passed to run_p6(authority=None) which always returns MISSING"
+    "reason": "test_input_paths is only passed to run_p6(authority=None) which always returns MISSING",
+    "shifted_from": "src_sclass_lifecycle_run-M0818"
   },
-  "src_sclass_lifecycle_run-M0819": {
+  "src_sclass_lifecycle_run-M0946": {
+    "entry": "src_sclass_lifecycle_run-M0946",
     "module": "src/sclass/lifecycle/run.py",
     "mutant_id": "src_sclass_lifecycle_run-M0819",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_run-M0819",
-    "reason": "t0_inputs.py falls back to equal green_test_digest when post_impl_test_digest is None"
+    "reason": "t0_inputs.py falls back to equal green_test_digest when post_impl_test_digest is None",
+    "shifted_from": "src_sclass_lifecycle_run-M0819"
+  },
+  "src_sclass_lifecycle_run-M0947": {
+    "entry": "src_sclass_lifecycle_run-M0947",
+    "proof": "Inside run_t0_product_flow after full T0 commits, resolve_state_binding_provenance(st_end) always returns status='SOURCED' and non-None binding; both 'and' and 'or' evaluate True.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0951": {
+    "entry": "src_sclass_lifecycle_run-M0951",
+    "proof": "Inside run_t0_product_flow, evaluate_t0_gates_from_artifacts always returns a non-empty list of dicts; both 'and' and 'or' evaluate True, and last_gate_digest is ignored by compile_step_pack_for_mcp.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0952": {
+    "entry": "src_sclass_lifecycle_run-M0952",
+    "proof": "SClassMCPServer always binds step_pack_compiler=compile_step_pack_for_mcp (src/sclass/mcp/__init__.py:79); handlers._handle_next_step only reads payload['last_gate_digest'] in the fallback branch when step_pack_compiler is None.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0953": {
+    "entry": "src_sclass_lifecycle_run-M0953",
+    "proof": "Same proof as run-M0952: fallback non-empty last_gate_digest passes schema minLength:1 and compile_step_pack_for_mcp ignores it.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0954": {
+    "entry": "src_sclass_lifecycle_run-M0954",
+    "proof": "Same proof as run-M0952: gate_records[-2] and gate_records[-1] both produce valid non-empty last_gate_digest strings and compile_step_pack_for_mcp ignores it.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0955": {
+    "entry": "src_sclass_lifecycle_run-M0955",
+    "proof": "Same proof as run-M0952: stringified non-empty fallback passes schema minLength:1 and compile_step_pack_for_mcp ignores it.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0956": {
+    "entry": "src_sclass_lifecycle_run-M0956",
+    "proof": "Same proof as run-M0952: digest_bytes(phases_summary) and inputs_digest are both valid non-empty strings and compile_step_pack_for_mcp ignores last_gate_digest.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0957": {
+    "entry": "src_sclass_lifecycle_run-M0957",
+    "proof": "Same proof as run-M0952: inputs_digest is non-empty so if False produces the same valid non-empty last_gate_digest behavior.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
+  },
+  "src_sclass_lifecycle_run-M0958": {
+    "entry": "src_sclass_lifecycle_run-M0958",
+    "proof": "Same proof as run-M0952: swapping the non-empty fallback digest leaves every output of run_t0_product_flow identical because compile_step_pack_for_mcp ignores last_gate_digest.",
+    "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
   "src_sclass_lifecycle_t0_inputs-M1030": {
     "entry": "src_sclass_lifecycle_t0_inputs-M1030",
@@ -561,6 +728,7 @@
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
   "src_sclass_lifecycle_t0_inputs-M1203": {
+    "entry": "src_sclass_lifecycle_t0_inputs-M1203",
     "module": "src/sclass/lifecycle/t0_inputs.py",
     "mutant_id": "src_sclass_lifecycle_t0_inputs-M1203",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_lifecycle_t0_inputs-M1203",
@@ -737,6 +905,7 @@
     "script": "docs/block7/b7_equiv_fuzz_proofs.py"
   },
   "src_sclass_qualification_adapter_registry-M0352": {
+    "entry": "src_sclass_qualification_adapter_registry-M0352",
     "module": "src/sclass/qualification/adapter_registry.py",
     "mutant_id": "src_sclass_qualification_adapter_registry-M0352",
     "proof_cmd": "PYTHONPATH=src:. python docs/block7/b7_equiv_fuzz_proofs.py --entry src_sclass_qualification_adapter_registry-M0352",
