@@ -1,1 +1,4 @@
+src/sclass/knowledge/digest.py
 src/sclass/lifecycle/run.py
+src/sclass/lifecycle/t0_inputs.py
+src/sclass/product/registry_adapters.py

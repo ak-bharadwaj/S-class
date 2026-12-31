@@ -56,7 +56,7 @@ jobs:
         mods=$(grep -v '^\s*\(#\|$\)' tools/b7_sweep_modules.txt | sed 's/^/--module /' | tr '\n' ' ' || true)
         flags=$(grep -v '^\s*\(#\|$\)' tools/b7_sweep_flags.txt | tr '\n' ' ' || true)
         mkdir -p out
-        python tools/mutation_sweep.py $mods $flags --workers 4 --timeout 180 \
+        python tools/mutation_sweep.py $mods $flags --workers 4 --timeout 600 \
           --mutant-shard-index ${{ matrix.shard }} --mutant-shard-count $SHARDS \
           --results-csv out/results_${{ matrix.shard }}.csv --survivors-csv out/surv_${{ matrix.shard }}.csv 2>&1 | tee out/log_${{ matrix.shard }}.txt
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
