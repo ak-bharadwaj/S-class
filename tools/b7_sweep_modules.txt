@@ -1,8 +1,5 @@
-src/sclass/knowledge/decisions.py
-src/sclass/knowledge/digest.py
 src/sclass/knowledge/migration.py
 src/sclass/knowledge/pinning.py
 src/sclass/knowledge/provenance.py
-src/sclass/knowledge/verify.py
 src/sclass/lifecycle/knowledge_gates.py
 src/sclass/lifecycle/run.py
