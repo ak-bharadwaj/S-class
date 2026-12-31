@@ -3,11 +3,5 @@ src/sclass/knowledge/verify.py
 src/sclass/lifecycle/phases/p7.py
 src/sclass/lifecycle/run.py
 src/sclass/lifecycle/t0_inputs.py
-src/sclass/mcp/wire/handlers.py
-src/sclass/product/gate_evaluator.py
-src/sclass/product/lifecycle_p3a.py
-src/sclass/product/lifecycle_p3c_p8_p10.py
-src/sclass/product/lifecycle_p5.py
-src/sclass/product/producers/b2_f4_f8.py
 src/sclass/product/registry_adapters.py
 src/sclass/qualification/adapter_registry.py
