@@ -1,2 +1,1 @@
-src/sclass/knowledge/provenance.py
-src/sclass/lifecycle/run.py
+# Empty for final FO3 3-seed CI verify job
