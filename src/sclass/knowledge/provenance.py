@@ -1,4 +1,4 @@
-"""Knowledge-pack provenance and licence verification (Master 6.5, PD-CH6-011, SD-1/B7-R15)."""
+"""Knowledge-pack provenance and licence verification (Master 6.5, PD-CH6-011, SD-1/B7-R15, SD-13)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,7 +12,7 @@ from sclass.config.canonical import (
     sha256_prefixed,
     strict_json_loads,
 )
-from sclass.knowledge.digest import compute_pack_content_entries
+from sclass.knowledge.digest import compute_pack_content_entries, compute_pack_transformation_digest
 from sclass.knowledge.manifest import LoadedPack
 
 _REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -62,6 +62,43 @@ def _safe_pack_file(pack_dir: pathlib.Path, rel: str) -> Optional[pathlib.Path]:
     return resolved
 
 
+def _verify_third_party_material(
+    raw_tp: object,
+    allowed_spdx: frozenset[str],
+    ref: str,
+    reasons: list[str],
+) -> tuple[bool, bool]:
+    """Validate ``third_party_material`` list; returns ``(prov_ok, license_ok)``."""
+    if not isinstance(raw_tp, list):
+        reasons.append(f"provenance_third_party_material_missing:{ref}")
+        return False, True
+    prov_ok = True
+    lic_ok = True
+    for idx, entry in enumerate(raw_tp):
+        if not isinstance(entry, Mapping):
+            reasons.append(f"third_party_material_invalid:{ref}[{idx}]")
+            prov_ok = False
+            continue
+        src_url = entry.get("source_url")
+        spdx = entry.get("spdx")
+        dig = entry.get("sha256")
+        if type(src_url) is not str or not src_url.strip():
+            reasons.append(f"third_party_material_invalid:{ref}[{idx}]:source_url")
+            prov_ok = False
+        if type(spdx) is not str or not spdx.strip():
+            reasons.append(f"third_party_license_not_allowed:{ref}[{idx}]:missing")
+            prov_ok = False
+            lic_ok = False
+        elif spdx not in allowed_spdx:
+            reasons.append(f"third_party_license_not_allowed:{spdx}")
+            prov_ok = False
+            lic_ok = False
+        if not is_nonzero_sha256_digest_any(dig, lowercase_only=True):
+            reasons.append(f"third_party_material_invalid:{ref}[{idx}]:sha256")
+            prov_ok = False
+    return prov_ok, lic_ok
+
+
 def verify_pack_provenance_and_license(
     pack: LoadedPack,
     *,
@@ -105,7 +142,13 @@ def verify_pack_provenance_and_license(
     if not isinstance(prov_refs, list) or not prov_refs:
         reasons.append("provenance_refs_missing")
     else:
-        all_ok = True
+        expected_transform: Optional[str] = None
+        try:
+            expected_transform = compute_pack_transformation_digest(pack.pack_dir)
+        except ValueError as exc:
+            reasons.append(f"provenance_incomplete:{exc}")
+
+        all_ok = expected_transform is not None
         for ref in prov_refs:
             pfile = _safe_pack_file(pack.pack_dir, ref) if type(ref) is str else None
             if pfile is None:
@@ -139,6 +182,31 @@ def verify_pack_provenance_and_license(
                 reasons.append(f"provenance_incomplete:{ref}")
                 all_ok = False
                 continue
+
+            # SD-13 (Master §6.5): transformation_digest must be valid non-zero lowercase sha256 AND match recomputation
+            if "transformation_digest" not in rec:
+                reasons.append(f"provenance_transformation_digest_missing:{ref}")
+                all_ok = False
+            else:
+                t_dig = rec.get("transformation_digest")
+                if not is_nonzero_sha256_digest_any(t_dig, lowercase_only=True):
+                    reasons.append(f"provenance_transformation_digest_invalid:{ref}")
+                    all_ok = False
+                elif expected_transform is not None and t_dig != expected_transform:
+                    reasons.append(f"provenance_transformation_digest_mismatch:{ref}")
+                    all_ok = False
+
+            # SD-13 (Master §6.5): third_party_material list required (explicit [] if none declared)
+            tp_ok, tp_lic_ok = _verify_third_party_material(
+                rec.get("third_party_material"),
+                allowed_spdx,
+                ref,
+                reasons,
+            )
+            if not tp_ok:
+                all_ok = False
+            if not tp_lic_ok:
+                lic_ok = False
 
             # SD-1(b): every named file must exist inside the pack and match its real raw SHA-256 bytes
             assert isinstance(file_hashes, Mapping)

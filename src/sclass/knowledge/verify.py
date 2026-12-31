@@ -153,6 +153,11 @@ def verify_and_resolve_pack(
         status = "REVOKED"
     elif (not pack.ok_schema) or (not pack.content_digest_matches) or (not pack.evidence_digest_matches):
         status = "INVALID"
+    elif any(
+        r.startswith(("third_party_license_not_allowed:", "third_party_material_invalid:"))
+        for r in prov.reasons
+    ):
+        status = "QUARANTINED"
     elif (not prov.license_verified) or (not prov.provenance_verified) or prov.public_url_only:
         status = "INVALID"
     elif sig.verdict == "signature_missing":

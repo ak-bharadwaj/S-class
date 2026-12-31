@@ -23,6 +23,7 @@ from sclass.knowledge.projection import project_pack_lifecycle
 from sclass.knowledge.provenance import verify_pack_provenance_and_license
 from sclass.knowledge.resolve import load_overlay_file, resolve_knowledge_packs
 from sclass.knowledge.decisions import append_decision_record, default_decision_log_path, load_decision_log
+from sclass.knowledge.migration import PackMigrationError, compute_migration_projection_digest, project_pack_migration
 from sclass.knowledge.trust import verify_pack_signature
 from sclass.knowledge.verify import verify_and_resolve_pack
 from sclass.lifecycle.knowledge_gates import produce_pd_ch6_003_pack_activation
@@ -232,8 +233,10 @@ def cmd_pack(args: argparse.Namespace) -> None:
                         "content_digest": ev.manifest_digest,
                     })
         log_st = load_decision_log(eff_log_path)
+        mig_decisions = [r for r in log_st.records if r.get("action") == "MIGRATE"]
         print(json.dumps({
             "packs": out,
+            "migration_decisions": mig_decisions,
             "decision_log_path": str(eff_log_path),
             "decision_log_valid": log_st.valid,
             "decision_log_head_digest": log_st.head_digest,
@@ -408,6 +411,82 @@ def cmd_pack(args: argparse.Namespace) -> None:
         }, sort_keys=True, indent=2))
         return
 
+    if sub == "migrate":
+        step_packs: list[object] = []
+        if getattr(args, "step_packs", None):
+            raw_sp = json.loads(pathlib.Path(args.step_packs).read_text(encoding="utf-8"))
+            if not isinstance(raw_sp, list):
+                print(json.dumps({"action": "migrate", "status": "INVALID", "reason": "step_packs_must_be_list"}, sort_keys=True, indent=2))
+                sys.exit(2)
+            step_packs = raw_sp
+        try:
+            proj = project_pack_migration(
+                old_digest=args.old,
+                new_digest=args.new,
+                step_packs=step_packs,
+            )
+        except PackMigrationError as exc:
+            print(json.dumps({"action": "migrate", "status": "INVALID", "reason": str(exc)}, sort_keys=True, indent=2))
+            sys.exit(2)
+
+        if not getattr(args, "confirm", False):
+            print(json.dumps({
+                "action": "migrate",
+                "status": "PROJECTION_ONLY",
+                "projection": proj,
+            }, sort_keys=True, indent=2))
+            return
+
+        auth_path = getattr(args, "authority", None)
+        if not auth_path:
+            print(json.dumps({
+                "action": "migrate",
+                "status": "BLOCKED_ON_HUMAN",
+                "reason": "missing_human_authority_bundle",
+                "projection": proj,
+            }, sort_keys=True, indent=2))
+            sys.exit(6)
+        ap = pathlib.Path(auth_path)
+        try:
+            eff_mode = "REHEARSAL" if args.rehearsal else "AUTHORITATIVE"
+            validated = validate_t0_authority_bundle(ap, expected_mode=eff_mode)
+            auth_bytes = ap.read_bytes()
+        except (OSError, ValueError, T0AuthorityError) as exc:
+            print(json.dumps({
+                "action": "migrate",
+                "status": "BLOCKED_ON_HUMAN",
+                "reason": f"invalid_authority_bundle:{exc}",
+                "projection": proj,
+            }, sort_keys=True, indent=2))
+            sys.exit(6)
+
+        import hashlib
+        auth_dig = "sha256:" + hashlib.sha256(auth_bytes).hexdigest()
+        proj_dig = compute_migration_projection_digest(proj)
+        kver = get_kernel_baseline_version()
+        rec = append_decision_record(
+            eff_log_path,
+            action="MIGRATE",
+            pack_id=args.pack_id,
+            version="migration",
+            manifest_bytes_digest=proj["old_digest"],
+            content_digest=proj["new_digest"],
+            evidence_digest=proj_dig,
+            kernel_version=kver,
+            stack_id=args.stack_id,
+            authority_bundle_digest=auth_dig,
+        )
+        print(json.dumps({
+            "action": "migrate",
+            "pack_id": args.pack_id,
+            "status": "DECISION_RECORDED",
+            "authority_mode": validated.authority_mode,
+            "decision_log_path": str(eff_log_path),
+            "record_digest": rec["record_digest"],
+            "projection": proj,
+        }, sort_keys=True, indent=2))
+        return
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="S-Class Authority & Control Plane CLI")
     parser.add_argument("--db", default="sclass.sqlite", help="Path to SQLite authority database")
@@ -480,6 +559,16 @@ def main(argv: list[str] | None = None) -> None:
         _pa.add_argument("--packs-dir", default=None, help="Packs directory (default <workspace>/packs)")
         _pa.add_argument("--qualification-record", default=None, help="Optional qualification record JSON (rehearsal)")
         _pa.set_defaults(func=cmd_pack)
+    p_mig = pack_sub.add_parser("migrate", help="Project explicit pack migration (Master 6.6)")
+    p_mig.add_argument("--old", required=True, help="Old pack content digest (sha256:...)")
+    p_mig.add_argument("--new", required=True, help="New pack content digest (sha256:...)")
+    p_mig.add_argument("--step-packs", default=None, help="Optional JSON file containing step_pack entries")
+    p_mig.add_argument("--pack-id", default="python-backend", help="Pack identifier for decision log entry")
+    p_mig.add_argument("--stack-id", default="python-backend", help="Stack identifier for decision log entry")
+    p_mig.add_argument("--confirm", action="store_true", help="Explicitly record MIGRATE decision in decisions.jsonl")
+    p_mig.add_argument("--authority", default=None, help="Path to signed HUMAN authority bundle JSON (required with --confirm)")
+    p_mig.add_argument("--rehearsal", action="store_true", help="Allow REHEARSAL authority bundle")
+    p_mig.set_defaults(func=cmd_pack)
 
 
     args = parser.parse_args(argv)

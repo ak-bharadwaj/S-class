@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from sclass.config.canonical import sha256_prefixed
-from sclass.knowledge.digest import compute_manifest_signing_bytes, compute_pack_content_digest, compute_pack_evidence_digest
+from sclass.knowledge.digest import compute_manifest_signing_bytes, compute_pack_content_digest, compute_pack_evidence_digest, compute_pack_transformation_digest
 
 
 def generate_rehearsal_publisher(
@@ -95,6 +95,9 @@ def write_signed_rehearsal_pack(
         "revision": "0" * 39 + "1",
         "author_review_ref": "review-rehearsal-1",
         "file_sha256": file_hashes,
+        "transformation_digest": compute_pack_transformation_digest(pack_dir),
+        "transformation_scope": "sorted per-file sha256 digests under content/",
+        "third_party_material": [],
     }
     (prov_dir / "source.json").write_text(json.dumps(prov_doc, sort_keys=True) + "\n", encoding="utf-8")
 

@@ -32,10 +32,12 @@ for _p in (_REPO_ROOT / "10-CONFORMANCE", _REPO_ROOT / "20-RUNTIME"):
 import sclass_runtime_v6_0_1 as R  # noqa: E402
 import sclass_semantics_v6_0_1 as S  # noqa: E402
 
+from sclass.config.canonical import DEFAULT_PROTOCOL_VERSION, canonical_json_bytes, sha256_hex_bytes
 from sclass.guidance.provenance import resolve_state_binding_provenance
-from sclass.knowledge.manifest import load_pack_manifest
+from sclass.knowledge.pinning import pinnable_digests
+from sclass.knowledge.verify import verify_and_resolve_pack
 from sclass.knowledge.normalize import verify_advisory_egm_manifest
-from sclass.lifecycle.knowledge_gates import evaluate_all_knowledge_gates
+from sclass.lifecycle.knowledge_gates import KNOWN_CHECK_IDS, evaluate_all_knowledge_gates
 from sclass.lifecycle.steppacks_b6 import build_phase_step_pack
 from sclass.lifecycle.collectors.digests import digest_bytes
 from sclass.lifecycle.collectors.raw import RawArtifactStore
@@ -369,8 +371,75 @@ def evaluate_t0_gates_from_artifacts(
     return all_phases, records, phases_summary
 
 
+def _extract_session_ref_from_open(response: Any) -> str:
+    """Extract session binding ref from session_open MCPResponseEnvelope (or echo session_id)."""
+    if not isinstance(response, Mapping):
+        return ""
+    res = response.get("result")
+    if not isinstance(res, Mapping):
+        return ""
+    sid = res.get("session_id")
+    if type(sid) is str and sid.strip():
+        return sid.strip()
+    refs = res.get("resource_refs")
+    if isinstance(refs, list):
+        prefix = "sclass://session/"
+        for item in refs:
+            if type(item) is str and item.startswith(prefix) and len(item) > len(prefix):
+                return item[len(prefix):]
+    return ""
+
+
 def _is_mcp_batch_ok(responses: Sequence[Any]) -> bool:
-    return len(responses) == 4 and all(isinstance(r, Mapping) and "id" in r for r in responses)
+    """Strict check of the 4 scripted MCP JSON-RPC responses (SD-10)."""
+    if not isinstance(responses, Sequence) or isinstance(responses, (str, bytes)) or len(responses) != 4:
+        return False
+    for expected_id, resp in enumerate(responses, start=1):
+        if not isinstance(resp, Mapping):
+            return False
+        if type(resp.get("id")) is not int or resp["id"] != expected_id:
+            return False
+        if "error" in resp:
+            return False
+        res = resp.get("result")
+        if not isinstance(res, Mapping):
+            return False
+        if res.get("error") is not None:
+            return False
+        if "INVALID_REQUEST" in json.dumps(res):
+            return False
+        if res.get("result") in ("REJECTED", "BLOCKED", "NOT_FOUND"):
+            return False
+        if res.get("status") == "INVALID_REQUEST":
+            return False
+    return bool(_extract_session_ref_from_open(responses[0]))
+
+
+def _build_wire_request_envelope(
+    *,
+    method: str,
+    request_id: str,
+    principal_ref: str,
+    task_ref: str,
+    session_binding_ref: str,
+    payload: Mapping[str, Any],
+    idempotency_key: str | None = None,
+    authority_class: str = "GUIDANCE",
+) -> dict[str, Any]:
+    """Build a schema-valid MCPRequestEnvelope using DEFAULT_PROTOCOL_VERSION (rank 9 -> rank 0)."""
+    req_digest = f"sha256:{sha256_hex_bytes(canonical_json_bytes({'method': method, 'payload': dict(payload)}))}"
+    return {
+        "protocol_version": DEFAULT_PROTOCOL_VERSION,
+        "method": method,
+        "request_id": request_id,
+        "principal_ref": principal_ref,
+        "task_ref": task_ref,
+        "session_binding_ref": session_binding_ref,
+        "idempotency_key": idempotency_key,
+        "request_digest": req_digest,
+        "payload": dict(payload),
+        "authority_class": authority_class,
+    }
 
 
 def _mcp_rpc(
@@ -396,8 +465,15 @@ def drive_stdio_mcp_script(
     db_path: pathlib.Path,
     workspace_id: str,
     python_exe: str | None = None,
+    target_snapshot_ref: str | None = None,
+    task_ref: str = _T0_TASK_ID,
+    principal_ref: str = "t0-scripted-client",
+    last_gate_digest: str | None = None,
+    delta_ref: str = _T0_TARGET_REL,
+    scope_digest: str | None = None,
+    test_input_set_digest: str | None = None,
 ) -> Tuple[Tuple[str, ...], Tuple[Mapping[str, Any], ...]]:
-    """Spawn the kernel stdio MCP server and run the deterministic 4-call script."""
+    """Spawn the kernel stdio MCP server and run the deterministic 4-call MCPRequestEnvelope script."""
     exe = python_exe or sys.executable
     cmd = [
         exe,
@@ -411,6 +487,11 @@ def drive_stdio_mcp_script(
         workspace_id,
         "--expose-v1-tools",
     ]
+    eff_snap = target_snapshot_ref if (type(target_snapshot_ref) is str and target_snapshot_ref.strip()) else "UNAVAILABLE"
+    eff_last_gate = last_gate_digest if (type(last_gate_digest) is str and last_gate_digest.strip()) else "UNAVAILABLE"
+    eff_scope = scope_digest if (type(scope_digest) is str and scope_digest.strip()) else "UNAVAILABLE"
+    eff_test_set = test_input_set_digest if (type(test_input_set_digest) is str and test_input_set_digest.strip()) else "UNAVAILABLE"
+
     proc = subprocess.Popen(
         cmd,
         stdin=subprocess.PIPE,
@@ -422,18 +503,68 @@ def drive_stdio_mcp_script(
     responses: list[Mapping[str, Any]] = []
     try:
         called.append("session_open")
-        r_open = _mcp_rpc(proc, 1, "session_open", {"workspace_id": workspace_id, "client_name": "t0-scripted-client"})
+        env_open = _build_wire_request_envelope(
+            method="session_open",
+            request_id=f"{workspace_id}-req-1",
+            principal_ref=principal_ref,
+            task_ref=task_ref,
+            session_binding_ref="pending-open",
+            payload={
+                "task_ref": task_ref,
+                "principal_ref": principal_ref,
+                "target_snapshot_ref": eff_snap,
+                "requested_capabilities": [],
+            },
+        )
+        r_open = _mcp_rpc(proc, 1, "session_open", env_open)
         responses.append(r_open)
-        session_id = ""
-        res_open = r_open.get("result")
-        if isinstance(res_open, Mapping):
-            session_id = str(res_open.get("session_id") or "")
+        session_ref = _extract_session_ref_from_open(r_open) or "pending-open"
+
         called.append("next_step")
-        responses.append(_mcp_rpc(proc, 2, "next_step", {"session_id": session_id, "workspace_id": workspace_id}))
+        env_next = _build_wire_request_envelope(
+            method="next_step",
+            request_id=f"{workspace_id}-req-2",
+            principal_ref=principal_ref,
+            task_ref=task_ref,
+            session_binding_ref=session_ref,
+            payload={
+                "task_ref": task_ref,
+                "phase": "P0",
+                "last_gate_digest": eff_last_gate,
+            },
+        )
+        responses.append(_mcp_rpc(proc, 2, "next_step", env_next))
+
         called.append("patch_validate")
-        responses.append(_mcp_rpc(proc, 3, "patch_validate", {"session_id": session_id, "workspace_id": workspace_id, "changed_files": [_T0_TARGET_REL]}))
+        env_patch = _build_wire_request_envelope(
+            method="patch_validate",
+            request_id=f"{workspace_id}-req-3",
+            principal_ref=principal_ref,
+            task_ref=task_ref,
+            session_binding_ref=session_ref,
+            payload={
+                "delta_ref": delta_ref,
+                "target_snapshot_ref": eff_snap,
+                "scope_digest": eff_scope,
+                "test_input_set_digest": eff_test_set,
+            },
+        )
+        responses.append(_mcp_rpc(proc, 3, "patch_validate", env_patch))
+
         called.append("status")
-        responses.append(_mcp_rpc(proc, 4, "status", {"session_id": session_id, "workspace_id": workspace_id}))
+        env_status = _build_wire_request_envelope(
+            method="status",
+            request_id=f"{workspace_id}-req-4",
+            principal_ref=principal_ref,
+            task_ref=task_ref,
+            session_binding_ref=session_ref,
+            payload={
+                "task_ref": task_ref,
+                "cursor": None,
+                "page_size": 50,
+            },
+        )
+        responses.append(_mcp_rpc(proc, 4, "status", env_status))
     finally:
         if proc.stdin is not None:
             proc.stdin.close()
@@ -1022,6 +1153,7 @@ def run_t0_product_flow(
             )
 
             st_end = store._load_canonical_state(ws)
+            _target_dig = digest_bytes(rg["target_impl_path"].read_bytes())
             committed_events = tuple(store._read_all_committed(ws))
             plan = load_t0_plan(plan_path if plan_path is not None else DEFAULT_T0_PLAN_PATH)
             egm_manifest_digest, egm_manifest_valid = _verify_egm_manifest(workspace_root)
@@ -1052,8 +1184,25 @@ def run_t0_product_flow(
         finally:
             store.close()
 
+    _prov = resolve_state_binding_provenance(st_end)
+    _snap_ref = _prov.binding.workspace_snapshot_id if (_prov.status == "SOURCED" and _prov.binding is not None) else None
+    _last_gate_dig = (
+        str(gate_records[-1].get("inputs_digest") or "")
+        if gate_records and isinstance(gate_records[-1], Mapping)
+        else None
+    )
+    if not _last_gate_dig:
+        _last_gate_dig = digest_bytes(canonical_json_bytes(phases_summary))
     called, responses = drive_stdio_mcp_script(
-        workspace_root=workspace_root, db_path=db_path, workspace_id=ws
+        workspace_root=workspace_root,
+        db_path=db_path,
+        workspace_id=ws,
+        target_snapshot_ref=_snap_ref,
+        task_ref=_T0_TASK_ID,
+        last_gate_digest=_last_gate_dig,
+        delta_ref=_T0_TARGET_REL,
+        scope_digest=_target_dig,
+        test_input_set_digest=test_digest,
     )
     mcp_transcript = json.dumps({"called": called, "responses": responses}, sort_keys=True).encode("utf-8")
     raw_digests["mcp_transcript"] = raw_store.store_bytes(mcp_transcript)
@@ -1063,11 +1212,18 @@ def run_t0_product_flow(
     replays_eq = _are_replays_equal(events, live_digest, rep1_digest, rep2_digest)
 
     # Keep zero fabricated RegistryAuthority in src/ (L11): caller injects real authority or None -> MISSING
+    # SD-11 (Master §6.3, B7-R17): only RESOLVED packs contribute pinnable digests in production mode
     eff_packs_root = packs_root if packs_root is not None else (_REPO_ROOT / "packs")
     eff_pack_dir = eff_packs_root / "python-backend"
-    _lp = load_pack_manifest(eff_pack_dir)
-    _pinned = [_lp.computed_content_digest] if _lp.computed_content_digest else []
-    _prov = resolve_state_binding_provenance(st_end)
+    _pack_verdict = verify_and_resolve_pack(
+        eff_pack_dir,
+        workspace_root=workspace_root,
+        trusted_publishers_path=trusted_publishers_path,
+        license_policy_path=license_policy_path,
+        decision_log_path=decision_log_path,
+        known_check_ids=KNOWN_CHECK_IDS,
+    )
+    _pinned = list(pinnable_digests(_pack_verdict))
     _step_packs = []
     if _pinned and _prov.status == "SOURCED" and _prov.binding is not None:
         _step_packs.append(

@@ -36,6 +36,10 @@ Regenerated after Block 7 Fix Order 1 (2026-12-30). Every `PASS` cites the verif
 | **SD-4 `checks.json` robustness (no crash aborting 12 gates)** | `tests/block7/test_7c_real_path.py::test_7c_sd3_and_sd4_verify_and_checks_robustness` | Missing/malformed/wrong-type/>2 MiB/>10k-ref `checks.json` returns `valid=False`, never raises | `PASS` |
 | **SD-5 In-flight revocation via real log** | `tests/block7/test_7e_real_path.py::test_7e_mcp_blocks_invalid_pack_and_mid_session_log_revocation` | Mid-session append to `decisions.jsonl` -> next `next_step` returns `BLOCKED`/`PACK_REVOKED` | `PASS` |
 | **SD-9 Decision log sticky `REVOKE`, 3-digest `ACTIVATE`, untrusted `EXPLICIT_PIN`, `DEBT-33` anchor** | `tests/block7/test_7e_real_path.py::test_7e_sd9_sticky_revoke_explicit_pin_untrusted_and_truncation_anchor` | `cl_b7_probes_v2.py` P11 (`revoked=True`), P12 (`trusted=False`), P13 (`INVALID`/`REVOKED`) | `PASS` |
+| **SD-10 Real T0 MCP envelopes & strict `_is_mcp_batch_ok` (CL Option A)** | `tests/block7/test_fo3_real_path.py::test_sd10_envelope_protocol_and_strict_batch_validation` + `test_sd10_populated_t0_mcp_all_ok_and_session_resource_pack_state` | `cl_b7_probes_v3.py` Q1a..Q1c (`PROBE_FAILS 0`); negative `INVALID_REQUEST`/error rejection | `PASS` |
+| **SD-11 `pinnable_digests` gating (Master 6.3, B7-R17)** | `tests/block7/test_fo3_real_path.py::test_sd11_pinnable_digests_all_statuses_and_type_guards` | `cl_b7_probes_v3.py` Q2a (`()`), Q2b (`run.py` consumer), Q5 (`knowledge_gates.py`) | `PASS` |
+| **SD-12 Migration projection & revocation invalidation (Master 6.6)** | `tests/block7/test_fo3_real_path.py::test_sd12_migration_projection_revocation_and_cli_readback` | `cl_b7_probes_v3.py` Q3a..Q3d + `sclass pack migrate` dry-run/`--confirm` read-back in `pack list` | `PASS` |
+| **SD-13 Provenance `transformation_digest` & `third_party_material` (Master 6.5)** | `tests/block7/test_fo3_real_path.py::test_sd13_transformation_digest_and_third_party_material_quarantine` | `cl_b7_probes_v3.py` Q4a..Q4d + tampered content mismatch + disallowed SPDX `QUARANTINED` | `PASS` |
 
 ## 3. Master Clauses (6.1..6.8, 7.8, App A/B/C) & Known Limits
 
@@ -49,7 +53,7 @@ Regenerated after Block 7 Fix Order 1 (2026-12-30). Every `PASS` cites the verif
 - 6.8 Qualification record: `knowledge/qualification.py` (16-field envelope; no owner `ApprovalRecord`s).
 - 7.8 Skill-source ownership: `knowledge/normalize.py`, `PD-CH7-015`.
 - App A/B/C: Appendix A schema file byte-identical; Appendix B mapped in `packs/python-backend/content/checks.json`; Appendix C manifest example conformed.
-- Open items: `DEBT-31` (`f10_validation.py` placeholder helper, Block 8/9), `DEBT-32` (`verify_projection_purity` self-scan limit, Block 8), `DEBT-33` (decision log is hash-chained, not signed; mitigated by printing `head_digest` and `record_count` in `audit export` and `pack list`, Block 8), `OWNER-DECISION I` (production signing key custody).
+- Closed in Fix Order 3: `DEBT-34` (T0-MCP envelope gap). Open items: `DEBT-31` (`f10_validation.py` placeholder helper, Block 8/9), `DEBT-32` (`verify_projection_purity` self-scan limit, Block 8), `DEBT-33` (decision log is hash-chained, not signed; mitigated by printing `head_digest` and `record_count` in `audit export` and `pack list`, Block 8), `OWNER-DECISION I` (production signing key custody).
 - Mutation sweep scope limit (CL ruling): `src/sclass/cli/__init__.py`, `src/sclass/mcp/__init__.py`, `src/sclass/intelligence/compiler.py`, `src/sclass/product/audit_export.py`, `src/sclass/product/registry_table.py`, and `src/sclass/knowledge/__init__.py` are outside `mutation_sweep.py`'s C3 scope (`EXCLUDED_PRODUCT_FILES` / subpackage rules); their Block 7 behaviour is covered by subprocess/real-server probes and Block 7 real-path tests.
 
 ## 4. Coupling Map (One Owner Per Concept)
@@ -65,6 +69,8 @@ Regenerated after Block 7 Fix Order 1 (2026-12-30). Every `PASS` cites the verif
 | decision log (ACTIVATE/REVOKE) | `src/sclass/knowledge/decisions.py` | cli pack activate/revoke, verify, knowledge_gates, T0 flow, audit export |
 | precedence/resolution | `src/sclass/knowledge/resolve.py` | cli pack resolve, PD-CH6-008 |
 | lifecycle label | `src/sclass/knowledge/projection.py` | verify, cli pack list/verify, PD-CH6-009 |
+| pinnable digests | `src/sclass/knowledge/pinning.py` | `run.py`, `knowledge_gates.py` (`PD-CH6-012`) |
+| pack migration & revocation invalidation | `src/sclass/knowledge/migration.py` | `cli pack migrate`, `knowledge_gates.py` (`PD-CH6-013`, `PD-CH6-014`) |
 | qualification record | `src/sclass/knowledge/qualification.py` | cli pack activate, PD-CH6-003, PD-CH6-014 |
 | pinned digests in StepPack | `src/sclass/guidance/steppack.py` | PD-CH6-012, `steppacks_b6.py`, MCP handlers |
 | work-type mapping | `src/sclass/knowledge/work_types.py` | `manifest.py`, `t0_plan.py` |
