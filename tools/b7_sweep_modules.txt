@@ -1,7 +1,3 @@
-src/sclass/knowledge/provenance.py
 src/sclass/knowledge/verify.py
 src/sclass/lifecycle/phases/p7.py
 src/sclass/lifecycle/run.py
-src/sclass/lifecycle/t0_inputs.py
-src/sclass/product/registry_adapters.py
-src/sclass/qualification/adapter_registry.py

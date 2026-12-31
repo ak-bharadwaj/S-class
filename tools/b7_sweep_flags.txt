@@ -1,3 +1,1 @@
 --only-ids-file tools/b7_sweep_ids.txt
---prior-results tools/b7_prior_results_clean.csv
---stage-a-top-k 25
