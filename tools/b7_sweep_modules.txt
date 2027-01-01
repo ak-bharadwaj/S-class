@@ -1,12 +1,7 @@
-# FO4 recheck1 (test-only commit, src_tree unchanged)
-src/sclass/knowledge/decisions.py
+# FO4 recheck2 (47 killable ids, test-only commit)
 src/sclass/knowledge/normalize.py
 src/sclass/knowledge/playbook.py
-src/sclass/knowledge/qualification.py
-src/sclass/knowledge/resolve.py
 src/sclass/knowledge/verify.py
 src/sclass/lifecycle/knowledge_gates.py
 src/sclass/lifecycle/run.py
-src/sclass/lifecycle/t0_plan.py
 src/sclass/mcp/wire/handlers.py
-src/sclass/product/oss_qualification_playbook.py
