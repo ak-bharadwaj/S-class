@@ -540,7 +540,7 @@ def test_fo4_kill_run_repo_root_and_t0_plan_wiring(tmp_path: pathlib.Path) -> No
     (ws3 / "org.json").write_text(json.dumps({"add_checks": [], "remove_checks": [], "floors": {"min_ind": 11}}), encoding="utf-8")
     pf3 = ws3 / ".sclass" / "knowledge"
     pf3.mkdir(parents=True)
-    (pf3 / "policy_floors.json").write_text("[]", encoding="utf-8")
+    (pf3 / "policy_floors.json").write_text(json.dumps({"min_ind": 33}), encoding="utf-8")
     plan3 = ws3 / "t0_plan.json"
     p3_doc = json.loads((_REPO_ROOT / "product" / "t0_plan.json").read_text(encoding="utf-8"))
     p3_doc.pop("selected_packs", None)
@@ -558,6 +558,8 @@ def test_fo4_kill_run_repo_root_and_t0_plan_wiring(tmp_path: pathlib.Path) -> No
     )
     b3_doc = json.loads(b3.read_text(encoding="utf-8"))
     assert b3_doc["knowledge"]["packs"][0]["pack_id"] == "python-backend"
+    assert any("org_overlay" in c and "min_ind" in c for c in b3_doc["knowledge"]["resolution"]["rejected_conflicts"])
+    assert not any("project_overlay" in c for c in b3_doc["knowledge"]["resolution"]["rejected_conflicts"])
     g13_3 = next(g for g in b3_doc["gates"] if g["must_id"] == "PD-CH6-013")
     assert g13_3["inputs"]["stack_pack"]["adapter_capability_families"]["test-runner"]["qualified"] is False
     # Also malformed qualified_adapters.json (list, not mapping; and {"adapters": "bad"})
@@ -591,5 +593,5 @@ def test_fo4_kill_run_repo_root_and_t0_plan_wiring(tmp_path: pathlib.Path) -> No
         conn.commit()
     finally:
         conn.close()
-    with pytest.raises(RuntimeError, match=r"replay_from_genesis_failed: .+: .+"):
+    with pytest.raises(RuntimeError, match=r"replay_from_genesis_failed: [A-Za-z_][A-Za-z0-9_]*: .+"):
         lifecycle_run.replay_from_genesis_twice(db_file, "ws-fo4-kill")
