@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, REQUIRED_PLAYBOOK_PHASES
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, REQUIRED_PLAYBOOK_PHASES, is_nonzero_canonical_digest
 from sclass.product.gate import GateOutput, GateState
 from sclass.qualification.contract_constants import OSS_QUALIFICATION_FIELDS
 
@@ -115,24 +115,11 @@ def evaluate_pd_ch6_014_oss_qualification_record(
                 must_id="PD-CH6-014",
                 detail=f"OSS qualification record field {req_field} is empty or null",
             )
-        if req_field in ("install_digest", "record_digest"):
-            if (
-                type(val) is not str
-                or len(val) != 71
-                or not val.startswith("sha256:")
-                or not all(c in "0123456789abcdef" for c in val[7:])
-                or val == "sha256:" + "0" * 64
-            ):
-                return GateOutput(
-                    state=GateState.MISSING,
-                    must_id="PD-CH6-014",
-                    detail=f"OSS qualification record field {req_field} must be a non-zero lowercase sha256 digest",
-                )
 
-    # Incomplete records cannot promote dependency; must remain UNVERIFIED until independently supported
-    # If fields claim verified without evidence support, fails
-    unsupported_claims = record.get("unsupported_verified_claims", False)
-    if unsupported_claims:
+    bad_dig = _check_qualified_oss_digests(record)
+    if bad_dig is not None:
+        return bad_dig
+    if record.get("unsupported_verified_claims", False):
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH6-014",
@@ -250,3 +237,17 @@ def evaluate_b6_b_gate(
             authority=authority,
         ),
     }
+
+
+def _check_qualified_oss_digests(record: Mapping[str, Any]) -> Optional[GateOutput]:
+    """CL FO4 L8 #1 Option A: QUALIFIED records require non-zero canonical sha256 digests."""
+    if record.get("qualification_status") != "QUALIFIED" and record.get("status") != "QUALIFIED":
+        return None
+    for req_field in ("install_digest", "record_digest"):
+        if not is_nonzero_canonical_digest(record.get(req_field)):
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH6-014",
+                detail=f"OSS qualification record field {req_field} must be a non-zero lowercase sha256 digest",
+            )
+    return None

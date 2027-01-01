@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Optional, Sequence
 
+from sclass.config.canonical import is_nonzero_canonical_digest
 from sclass.qualification.contract_constants import OSS_QUALIFICATION_FIELDS
 
 REQUIRED_16_FIELDS: tuple[str, ...] = tuple(OSS_QUALIFICATION_FIELDS)
@@ -59,12 +60,7 @@ def derive_activation_facts(
         # B5: bare self-asserted QUALIFIED dict cannot qualify activation; require all 16 §6.8 fields
         if not all(type(rec.get(f)) is str and bool(rec[f].strip()) for f in REQUIRED_16_FIELDS):
             continue
-        if not all(
-            len(rec[df]) == 71 and rec[df].startswith("sha256:")
-            and all(c in "0123456789abcdef" for c in rec[df][7:])
-            and rec[df] != "sha256:" + "0" * 64
-            for df in ("install_digest", "record_digest")
-        ):
+        if not all(is_nonzero_canonical_digest(rec[df]) for df in ("install_digest", "record_digest")):
             continue
         rec_fams = rec.get("adapter_families")
         rec_scope = (

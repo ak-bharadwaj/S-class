@@ -10,7 +10,12 @@ import json
 import pathlib
 from typing import Any, Mapping, Optional
 
-from sclass.config.canonical import canonical_json_bytes, sha256_prefixed, strict_json_loads
+from sclass.config.canonical import (
+    canonical_json_bytes,
+    is_nonzero_canonical_digest,
+    sha256_prefixed,
+    strict_json_loads,
+)
 
 VALID_DECISION_ACTIONS = frozenset({"ACTIVATE", "REVOKE", "MIGRATE"})
 REQUIRED_DECISION_KEYS = frozenset({
@@ -191,7 +196,7 @@ def append_decision_record(
         raise ValueError("all decision record fields must be non-empty strings")
     if action == "MIGRATE":
         ev_d = body["evidence_digest"]
-        if not (len(ev_d) == 71 and ev_d.startswith("sha256:") and all(c in "0123456789abcdef" for c in ev_d[7:]) and ev_d != "sha256:" + "0" * 64):
+        if not is_nonzero_canonical_digest(ev_d):
             raise ValueError("MIGRATE requires a non-zero lowercase sha256 projection digest in evidence_digest")
     body["record_digest"] = _compute_record_digest(body)
 
