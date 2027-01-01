@@ -6,6 +6,7 @@ without monkeypatching or mocking kernel/runtime/registry internals (L1).
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import pathlib
 import shutil
@@ -522,9 +523,15 @@ def test_run_policy_json_and_policy_floors_variants(tmp_path: pathlib.Path) -> N
     assert "POL-X" in k_mix["resolution"]["effective_checks"]
     assert "" not in k_mix["resolution"]["effective_checks"]
     assert k_mix["resolution"]["precedence_deterministic"] is True
+    # M1006, M1008, M1009: policy.json floors propagate into pack lint (absent declared floor -> weakened_floors)
+    assert "weakened_floors:min_ind:absent<2" in k_mix["packs"][0]["lint_reasons"]
+    assert k_mix["packs"][0]["quarantined"] is True
 
     k_nl = _run_case("pol_nl", pol_text=json.dumps({"mandatory_checks": "bad", "floors": "bad"}))
     assert "policy_file_missing" not in k_nl["resolution"]["rejected_conflicts"]
+    # M1002: non-list mandatory_checks must not be iterated as characters
+    assert "b" not in k_nl["resolution"]["effective_checks"]
+    assert "a" not in k_nl["resolution"]["effective_checks"]
 
     # policy_floors.json fallback valid / non-mapping / corrupt (M1012, M1015, M1019)
     k_pf_ok = _run_case("pf_ok", pf_text=json.dumps({"min_ind": 2}))
@@ -535,4 +542,196 @@ def test_run_policy_json_and_policy_floors_variants(tmp_path: pathlib.Path) -> N
 
     k_pf_bad = _run_case("pf_bad", pf_text="{bad")
     assert "policy_file_missing" in k_pf_bad["resolution"]["rejected_conflicts"]
+
+
+# --- Round 2 surgical survivor kills (zero mocks, pure public API / dataclass values) ---
+
+
+def test_fo5_round2_lint_normalize_resolve_kills(tmp_path: pathlib.Path) -> None:
+    # lint M0200: two unknown capabilities preserve comma separator
+    pd_2c, tp_2c, _ = _copy_signed_pack(tmp_path, "two_caps", {"capabilities": ["cap-a", "cap-b"]})
+    pack_2c = load_pack_manifest(pd_2c)
+    sig_2c = verify_pack_signature(pack_2c, trusted_publishers_path=tp_2c)
+    lint_2c = lint_knowledge_pack(pack_2c, signature_outcome=sig_2c, known_check_ids=KNOWN_CHECK_IDS)
+    assert "unknown_capabilities:cap-a,cap-b" in lint_2c.reasons
+
+    # normalize M0086: two unknown item keys preserve comma separator
+    known_id = sorted(KNOWN_CHECK_IDS)[0]
+    out_2k = normalize_process_source(
+        {"items": [{"id": "i1", "phase": "P1", "sclass_check_ref": known_id, "blocking": False, "bogus1": 1, "bogus2": 2}]},
+        known_check_ids=KNOWN_CHECK_IDS,
+    )
+    assert out_2k.dropped_items == ({"item_id": "i1", "reason": "unknown_item_keys:bogus1,bogus2"},)
+
+    # resolve M0076, M0077, M0081: project_overlay (rank 1) removes defaults_check (rank 0) & non-int selected_pack_floor ignored
+    c_def, c_sel, c_pol = sorted(KNOWN_CHECK_IDS)[:3]
+    res = resolve_knowledge_packs(
+        policy_checks=[c_pol],
+        policy_floors={},
+        selected_pack_checks=[c_sel],
+        selected_pack_floors={"g_bad": "not-int"},  # type: ignore[dict-item]
+        defaults_checks=[c_def],
+        org_overlay=None,
+        project_overlay={"remove_checks": [c_def]},
+        known_check_ids=KNOWN_CHECK_IDS,
+    )
+    assert res.precedence_deterministic is True
+    assert c_def not in res.effective_checks
+    assert "g_bad" not in res.effective_floors
+
+
+def test_fo5_round2_pinning_direct_defense_in_depth_kills(tmp_path: pathlib.Path) -> None:
+    # pinning M0022, M0023, M0025-M0027, M0029, M0030:
+    # Test pinnable_digests directly against a RESOLVED/trusted verdict wrapping a revoked/quarantined manifest
+    pd_ok, tp_ok, ws_ok = _copy_signed_pack(tmp_path, "pin_ok")
+    v_ok = verify_and_resolve_pack(
+        pd_ok, workspace_root=ws_ok, trusted_publishers_path=tp_ok, known_check_ids=KNOWN_CHECK_IDS
+    )
+    dig = v_ok.pack.computed_content_digest
+    assert pinnable_digests(v_ok) == (dig,)
+
+    for label, mut in (
+        ("p_rev", {"trust_tier": "REVOKED"}),
+        ("p_q", {"trust_tier": "QUARANTINED"}),
+        ("p_rr", {"revocation_ref": "rev-99"}),
+    ):
+        pd_m, _, _ = _copy_signed_pack(tmp_path, label, mut)
+        pack_m = load_pack_manifest(pd_m)
+        v_forged = dataclasses.replace(
+            v_ok,
+            pack=pack_m,
+            resolution_status="RESOLVED",
+            trusted=True,
+            lint=dataclasses.replace(v_ok.lint, quarantined=False),
+        )
+        assert pinnable_digests(v_forged) == ()
+        assert pinnable_digests(v_forged, allow_unsigned_candidate=True) == ()
+
+
+def test_fo5_round2_knowledge_gates_kills(tmp_path: pathlib.Path) -> None:
+    auth = test_only_registry_authority()
+    pd_ok, tp_ok, ws_ok = _copy_signed_pack(tmp_path, "kg_r2")
+    pack_ok = load_pack_manifest(pd_ok)
+    sig_ok = verify_pack_signature(pack_ok, trusted_publishers_path=tp_ok)
+    lint_ok = lint_knowledge_pack(pack_ok, signature_outcome=sig_ok, known_check_ids=KNOWN_CHECK_IDS)
+    v_ok = verify_and_resolve_pack(
+        pd_ok, workspace_root=ws_ok, trusted_publishers_path=tp_ok, known_check_ids=KNOWN_CHECK_IDS
+    )
+    dig = v_ok.pack.computed_content_digest
+
+    # M0078: playbook_result=None must not crash PD-CH6-010
+    out10_none, rec10_none = produce_pd_ch6_010_quarantine_conditions(lint_ok, playbook_result=None, authority=auth)
+    assert out10_none.state.value == "SATISFIED"
+    assert rec10_none["inputs"]["unknown_checks"] is False
+
+    # M0217: PD-CH6-006 record carries exact boolean valid key
+    pb_ok = verify_playbook_content(pack_ok, known_check_ids=KNOWN_CHECK_IDS, qualified_adapter_ids=frozenset())
+    _, rec6_ok = produce_pd_ch6_006_playbook_content(pb_ok, authority=auth)
+    assert rec6_ok["inputs"]["playbook_content"]["valid"] is True
+
+    # M0099: StepPack without state_binding_digest -> not in_flight
+    sp_no_sb = CompiledStepPackResult(
+        gate_output="SATISFIED",
+        reason_code="OK",
+        detail="ok",
+        step_pack_digest=sha256_prefixed(b"sp_no_sb"),
+        anchors=(("selected_skill_pack_digests", (dig,)),),
+        compiler_digest=compute_compiler_digest(DEFAULT_COMPILER_VERSION),
+    )
+    out12_no_sb, rec12_no_sb = produce_pd_ch6_012_steppack_digest_pinning([sp_no_sb], verdict=v_ok, authority=auth)
+    assert out12_no_sb.state.value == "SATISFIED" or rec12_no_sb["inputs"]["in_flight"] is False
+    assert rec12_no_sb["inputs"]["in_flight"] is False
+
+    # M0114: non-default compiler_version anchor must be read by exact key "compiler_version"
+    sp_v2 = CompiledStepPackResult(
+        gate_output="SATISFIED",
+        reason_code="OK",
+        detail="ok",
+        step_pack_digest=sha256_prefixed(b"sp_v2"),
+        anchors=(
+            ("state_binding_digest", sha256_prefixed(b"sb_v2")),
+            ("selected_skill_pack_digests", (dig,)),
+            ("compiler_version", "2.0.0"),
+        ),
+        compiler_digest=compute_compiler_digest("2.0.0"),
+    )
+    out12_v2, _ = produce_pd_ch6_012_steppack_digest_pinning([sp_v2], verdict=v_ok, authority=auth)
+    assert out12_v2.state.value == "SATISFIED"
+
+    # M0268, M0270, M0273, M0275: corrupt pack.json yields None digests (never crashes, UNVERIFIED in PD-CH6-014)
+    pd_bad = tmp_path / "bad_manifest_pack"
+    shutil.copytree(_PY_PACK, pd_bad)
+    (pd_bad / "pack.json").write_text("{corrupt", encoding="utf-8")
+    _, recs_bm, _ = evaluate_all_knowledge_gates(
+        workspace_root=ws_ok, pack_dir=pd_bad, trusted_publishers_path=tp_ok,
+        known_check_ids=KNOWN_CHECK_IDS, authority=auth,
+    )
+    r14_bm = _record_for(recs_bm, "PD-CH6-014")["inputs"]["record"]
+    assert r14_bm["install_digest"] == "UNVERIFIED" or r14_bm["record_digest"] == "UNVERIFIED"
+
+    # M0305, M0319, M0321, M0323, M0327, M0329, M0331, M0333, M0343, M0345-M0348: egm claim isolation
+    egm_man = ws_ok / "packs" / "egm-review" / "MANIFEST.json"
+    orig_man = json.loads(egm_man.read_text(encoding="utf-8"))
+    orig_prov = json.loads((ws_ok / "packs" / "egm-review" / "PROVENANCE.json").read_text(encoding="utf-8"))
+
+    # (a) M0305: MANIFEST pack_name/commit_sha must NEVER overwrite PROVENANCE identity
+    m_a = dict(orig_man, pack_name="WRONG-TOOL", commit_sha="deadbeef")
+    egm_man.write_text(json.dumps(m_a), encoding="utf-8")
+    _, recs_a, _ = evaluate_all_knowledge_gates(
+        workspace_root=ws_ok, pack_dir=pd_ok, trusted_publishers_path=tp_ok,
+        known_check_ids=KNOWN_CHECK_IDS, authority=auth,
+    )
+    tid_a = _record_for(recs_a, "PD-CH3-006")["inputs"]["tool_identity"]
+    assert orig_prov["pack_name"] in tid_a
+    assert orig_prov["commit_sha"] in tid_a
+    assert "WRONG-TOOL" not in tid_a
+    assert "deadbeef" not in tid_a
+
+    # (b) M0319, M0323, M0327, M0329: qualification_status=QUALIFIED with NO trust_level / gate_admissible
+    m_b = {"pack_name": "egm-review", "qualification_status": "QUALIFIED"}
+    egm_man.write_text(json.dumps(m_b), encoding="utf-8")
+    outs_b, recs_b, _ = evaluate_all_knowledge_gates(
+        workspace_root=ws_ok, pack_dir=pd_ok, trusted_publishers_path=tp_ok,
+        known_check_ids=KNOWN_CHECK_IDS, authority=auth,
+    )
+    assert outs_b["PD-CH3-006"].state.value == "MISSING"
+    assert _record_for(recs_b, "PD-CH3-006")["inputs"]["claimed_authoritative"] is True
+
+    # (c) M0331, M0333: qualification_status=UNVERIFIED with NO trust_level / gate_admissible
+    m_c = {"pack_name": "egm-review", "qualification_status": "UNVERIFIED"}
+    egm_man.write_text(json.dumps(m_c), encoding="utf-8")
+    _, recs_c, _ = evaluate_all_knowledge_gates(
+        workspace_root=ws_ok, pack_dir=pd_ok, trusted_publishers_path=tp_ok,
+        known_check_ids=KNOWN_CHECK_IDS, authority=auth,
+    )
+    assert _record_for(recs_c, "PD-CH3-006")["inputs"]["claimed_authoritative"] is False
+
+    # (d) M0343, M0345: trust_level=L1_ADVISORY with NO qualification_status / gate_admissible
+    m_d = {"pack_name": "egm-review", "trust_level": "L1_ADVISORY"}
+    egm_man.write_text(json.dumps(m_d), encoding="utf-8")
+    _, recs_d, _ = evaluate_all_knowledge_gates(
+        workspace_root=ws_ok, pack_dir=pd_ok, trusted_publishers_path=tp_ok,
+        known_check_ids=KNOWN_CHECK_IDS, authority=auth,
+    )
+    assert _record_for(recs_d, "PD-CH3-006")["inputs"]["claimed_authoritative"] is False
+
+    # (e) M0321, M0346-M0348: gate_admissible=True alone -> claimed_authoritative True -> MISSING
+    m_e = {"pack_name": "egm-review", "qualification_status": "UNVERIFIED", "gate_admissible": True}
+    egm_man.write_text(json.dumps(m_e), encoding="utf-8")
+    outs_e, recs_e, _ = evaluate_all_knowledge_gates(
+        workspace_root=ws_ok, pack_dir=pd_ok, trusted_publishers_path=tp_ok,
+        known_check_ids=KNOWN_CHECK_IDS, authority=auth,
+    )
+    assert outs_e["PD-CH3-006"].state.value == "MISSING"
+    assert _record_for(recs_e, "PD-CH3-006")["inputs"]["claimed_authoritative"] is True
+
+    # (f) M0346/M0348: non-bool gate_admissible with UNVERIFIED must NOT trigger claimed_authoritative via bool branch
+    m_f = {"pack_name": "egm-review", "qualification_status": "UNVERIFIED", "gate_admissible": "yes"}
+    egm_man.write_text(json.dumps(m_f), encoding="utf-8")
+    _, recs_f, _ = evaluate_all_knowledge_gates(
+        workspace_root=ws_ok, pack_dir=pd_ok, trusted_publishers_path=tp_ok,
+        known_check_ids=KNOWN_CHECK_IDS, authority=auth,
+    )
+    assert _record_for(recs_f, "PD-CH3-006")["inputs"]["claimed_authoritative"] is False
+
 
