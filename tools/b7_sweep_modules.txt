@@ -1,4 +1,4 @@
-# FO4 full re-sweep of every C3-scope/ledgered src module touched since bb5d4f06
+# FO4 full re-sweep of every ledgered src module touched since bb5d4f06 (1a189138)
 src/sclass/knowledge/decisions.py
 src/sclass/knowledge/digest.py
 src/sclass/knowledge/normalize.py
