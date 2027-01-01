@@ -1,2 +1,1 @@
-# Test ordering only (same flags as FO3 CI sweep)
---prior-results product/MUTATION-SWEEP-RESULTS.csv
+--only-ids-file tools/b7_sweep_ids.txt
