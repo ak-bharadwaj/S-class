@@ -161,7 +161,7 @@ def test_7d_normalize_negative_and_boundary_cases() -> None:
         assert res.creates_alternate_lifecycle_or_loop is True
 
     # Ensure vocab constants are non-empty and closed
-    assert "alternate_lifecycle" in FORBIDDEN_LIFECYCLE_CONSTRUCTS
+    assert "alternatelifecycle" in FORBIDDEN_LIFECYCLE_CONSTRUCTS
     assert "L1_ADVISORY" in ALLOWED_NON_AUTHORITATIVE_CLAIM_CLASSES
 
 
@@ -326,9 +326,12 @@ def test_7d_survivor_kills_exact_contracts(tmp_path: pathlib.Path) -> None:
 
     # Exact closed vocab sets
     assert FORBIDDEN_LIFECYCLE_CONSTRUCTS == frozenset({
-        "phases", "phase_order", "phase_transitions", "state_machine",
-        "agent_loop", "loop", "retry_rules", "stop_rules",
-        "agent_roles", "alternate_lifecycle", "workflow_state",
+        "phases", "phaseorder", "phasetransitions", "statemachine",
+        "agentloop", "loop", "retryrules", "retrypolicy", "stoprules",
+        "agentroles", "alternatelifecycle", "workflowstate",
+        "transitions", "stages", "workflow", "lifecycle",
+        "next", "onfail", "maxiterations", "retries",
+        "orchestration", "pipeline",
     })
     assert ALLOWED_NON_AUTHORITATIVE_CLAIM_CLASSES == frozenset({
         "L1", "L1_ADVISORY", "EVIDENCE_CANDIDATE",

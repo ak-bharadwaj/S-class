@@ -8,7 +8,11 @@ from __future__ import annotations
 import pathlib
 from typing import AbstractSet, Any, Dict, Mapping, Optional, Sequence, Tuple
 
-from sclass.guidance.steppack import CompiledStepPackResult
+from sclass.guidance.steppack import (
+    DEFAULT_COMPILER_VERSION,
+    CompiledStepPackResult,
+    compute_compiler_digest,
+)
 from sclass.config.canonical import strict_json_loads
 from sclass.knowledge.decisions import (
     default_decision_log_path,
@@ -36,7 +40,11 @@ from sclass.knowledge.playbook import (
 )
 from sclass.knowledge.projection import project_pack_lifecycle, verify_projection_purity
 from sclass.knowledge.provenance import ProvenanceLicenseOutcome, verify_pack_provenance_and_license
-from sclass.knowledge.qualification import build_pack_qualification_record, derive_activation_facts
+from sclass.knowledge.qualification import (
+    build_pack_qualification_record,
+    derive_activation_facts,
+    resolve_qualification_evidence_ref,
+)
 from sclass.knowledge.resolve import ResolutionOutcome, resolve_knowledge_packs
 from sclass.knowledge.trust import SignatureVerificationOutcome, verify_pack_signature
 from sclass.lifecycle.collectors.digests import is_canonical_digest
@@ -100,15 +108,22 @@ def produce_pd_ch6_007_package_metadata(
     has_lic = bool(prov_outcome.license_verified)
     has_sig = bool(sig_outcome.valid)
     has_evidence = bool(pack.evidence_digest_matches)
+    tt = m.get("trust_tier") if isinstance(m, Mapping) else None
+    rev_ref = m.get("revocation_ref") if isinstance(m, Mapping) else None
+    manifest_blocked = (tt in ("REVOKED", "QUARANTINED")) or (rev_ref is not None)
     meta = {
         "closed_schema": pack.ok_schema if pack.ok_schema else None,
         "content_digest": pack.computed_content_digest if (has_digest and has_evidence) else None,
         "provenance": m.get("provenance_refs") if (has_prov and has_evidence) else None,
         "license_reference": m.get("license_id") if (has_lic and has_evidence) else None,
         "declared_capability_set": m.get("capabilities") if has_caps else None,
-        "signature_binding": sig_outcome.publisher_key_ref if (has_sig and has_evidence) else None,
+        "signature_binding": sig_outcome.publisher_key_ref if (has_sig and has_evidence and not manifest_blocked) else None,
     }
     reasons = list(pack.errors) + list(prov_outcome.reasons)
+    if tt in ("REVOKED", "QUARANTINED"):
+        reasons.append(f"manifest_trust_tier:{tt}")
+    if rev_ref is not None:
+        reasons.append("manifest_revocation_ref_present")
     if not sig_outcome.valid:
         reasons.append(sig_outcome.verdict)
     return _eval_with_record(
@@ -158,21 +173,34 @@ def produce_pd_ch6_009_lifecycle_projection(
 def produce_pd_ch6_010_quarantine_conditions(
     lint_outcome: LintOutcome,
     *,
+    playbook_result: Optional[PlaybookCheckResult] = None,
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
-    """PD-CH6-010: unknown checks, weakened floors, invalid signature, or unsupported compat."""
+    """PD-CH6-010: unknown checks, weakened floors, invalid signature, compat, capabilities, or playbook defects."""
+    pb_bad = (
+        playbook_result is not None
+        and (
+            (not playbook_result.valid)
+            or bool(playbook_result.brand_violations)
+            or bool(playbook_result.unknown_check_refs)
+            or bool(playbook_result.invalid_items)
+        )
+    )
+    reasons = list(lint_outcome.reasons)
+    if pb_bad and playbook_result is not None:
+        reasons.extend(playbook_result.reasons)
     return _eval_with_record(
         "PD-CH6-010",
         {
-            "unknown_checks": bool(lint_outcome.unknown_checks),
+            "unknown_checks": bool(lint_outcome.unknown_checks) or (playbook_result is not None and bool(playbook_result.unknown_check_refs)),
             "weakened_floors": bool(lint_outcome.weakened_floors),
             "invalid_signature": lint_outcome.invalid_signature,
             "unsupported_compatibility": lint_outcome.unsupported_compatibility,
-            "quarantined": lint_outcome.quarantined,
+            "quarantined": lint_outcome.quarantined or pb_bad,
         },
         source_ref="sclass.knowledge.lint",
         authority=authority,
-        reasons=lint_outcome.reasons,
+        reasons=reasons,
     )
 
 
@@ -197,24 +225,39 @@ def produce_pd_ch6_011_license_provenance_verification(
 
 def produce_pd_ch6_012_steppack_digest_pinning(
     step_packs: Sequence[CompiledStepPackResult],
-    expected_content_digests: Sequence[str],
     *,
-    verdict: Optional[VerifiedPackVerdict] = None,
+    verdict: VerifiedPackVerdict,
+    active_sessions: Optional[Sequence[Any]] = None,
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
-    """PD-CH6-012: in-flight StepPacks pin resolved content digests (via pinnable_digests) and real compiler_digest."""
-    in_flight = bool(step_packs)
-    raw_expected = pinnable_digests(verdict) if verdict is not None else expected_content_digests
+    """PD-CH6-012: in-flight StepPacks pin resolved content digests (via verdict) and recomputed compiler_digest (FO5 G6)."""
+    if active_sessions is not None:
+        in_flight = bool(active_sessions)
+    else:
+        in_flight = any(
+            isinstance(sp, CompiledStepPackResult) and bool(dict(sp.anchors).get("state_binding_digest"))
+            for sp in step_packs
+        )
+    raw_expected = pinnable_digests(verdict)
     expected_set = {d for d in raw_expected if type(d) is str and is_canonical_digest(d)}
-    content_ok = in_flight and bool(expected_set) and all(
+    all_satisfied = in_flight and bool(step_packs) and all(
+        getattr(sp, "gate_output", None) == "SATISFIED" for sp in step_packs
+    )
+    content_ok = all_satisfied and bool(expected_set) and all(
         expected_set.issubset(set(dict(sp.anchors).get("selected_skill_pack_digests", ())))
         for sp in step_packs
     )
-    compiler_ok = in_flight and all(
-        type(sp.compiler_digest) is str and is_canonical_digest(sp.compiler_digest)
+    compiler_ok = all_satisfied and all(
+        type(sp.compiler_digest) is str
+        and is_canonical_digest(sp.compiler_digest)
+        and sp.compiler_digest == compute_compiler_digest(
+            str(dict(sp.anchors).get("compiler_version") or DEFAULT_COMPILER_VERSION)
+        )
         for sp in step_packs
     )
     reasons: list[str] = []
+    if in_flight and not all_satisfied:
+        reasons.append("steppack_not_satisfied")
     if in_flight and not content_ok:
         reasons.append("steppack_missing_expected_content_digest_pin")
     if in_flight and not compiler_ok:
@@ -241,18 +284,25 @@ def produce_pd_ch6_013_stack_pack_adapters(
 ) -> Tuple[GateOutput, Dict[str, Any]]:
     """PD-CH6-013: v1 stack pack references qualified adapter families or blocks applicable checks."""
     qual_set = set(stack_result.qualified_families)
-    stack_payload = {
-        "adapter_capability_families": {
-            fam: {
-                "qualified": fam in qual_set,
-                "applicable_checks": [fam],
-            }
-            for fam in stack_result.declared_families
-        },
-        "explicitly_blocked_checks": list(stack_result.blocked_families),
-        "explicitly_blocks_applicable_checks": stack_result.explicitly_blocks_applicable_checks,
-    }
+    stack_valid = bool(stack_result.valid) and bool(stack_result.declared_families)
+    stack_payload: Dict[str, Any] = (
+        {
+            "adapter_capability_families": {
+                fam: {
+                    "qualified": fam in qual_set,
+                    "applicable_checks": [fam],
+                }
+                for fam in stack_result.declared_families
+            },
+            "explicitly_blocked_checks": list(stack_result.blocked_families),
+            "explicitly_blocks_applicable_checks": stack_result.explicitly_blocks_applicable_checks,
+        }
+        if stack_valid
+        else {}
+    )
     extra_reasons = list(stack_result.reasons)
+    if not stack_result.valid:
+        extra_reasons.append("stack_pack_invalid")
     if revoked_digest is not None and type(revoked_digest) is str and is_canonical_digest(revoked_digest):
         inv = project_revocation_invalidation(revoked_digest=revoked_digest, step_packs=step_packs)
         if inv["affected_tasks"]:
@@ -272,9 +322,13 @@ def produce_pd_ch6_014_oss_qualification_record(
     migration_old_digest: Optional[str] = None,
     migration_new_digest: Optional[str] = None,
     step_packs: Sequence[Any] = (),
+    pack_dir: Optional[pathlib.Path | str] = None,
+    workspace_root: Optional[pathlib.Path | str] = None,
+    known_digests: AbstractSet[str] = frozenset(),
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
-    """PD-CH6-014: 16-field OSS qualification record envelope (honest UNVERIFIED per §4.3)."""
+    """PD-CH6-014: 16-field OSS qualification record envelope (honest UNVERIFIED; VERIFIED refs must resolve, FO5 G10)."""
+    check_refs = (pack_dir is not None) or (workspace_root is not None) or bool(known_digests)
     nested = record.get("fields") if isinstance(record, Mapping) else None
     if isinstance(nested, Mapping):
         flat: Dict[str, Any] = {}
@@ -283,8 +337,16 @@ def produce_pd_ch6_014_oss_qualification_record(
             if isinstance(entry, Mapping):
                 st = entry.get("status")
                 eref = entry.get("evidence_ref")
-                if st == "VERIFIED" and not eref:
-                    unsupported = True
+                if st == "VERIFIED":
+                    if not (type(eref) is str and eref.strip()):
+                        unsupported = True
+                    elif check_refs and not resolve_qualification_evidence_ref(
+                        eref,
+                        pack_dir=pack_dir,
+                        workspace_root=workspace_root,
+                        known_digests=known_digests,
+                    ):
+                        unsupported = True
                 flat[str(fname)] = eref if (type(eref) is str and eref.strip()) else st
             else:
                 flat[str(fname)] = entry
@@ -353,10 +415,21 @@ def produce_pd_ch6_006_playbook_content(
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
     """PD-CH6-006: v1 Python playbook content covers P0..P11 and adapter families."""
+    pb_defective = (
+        bool(playbook_result.unqualified_claimed_usable)
+        or (not playbook_result.valid)
+        or bool(playbook_result.brand_violations)
+        or bool(playbook_result.unknown_check_refs)
+        or bool(playbook_result.invalid_items)
+    )
     pb_payload = {
         "phases": list(playbook_result.phases_covered),
         "adapter_families": list(playbook_result.playbook_content.get("adapter_families", ())),
-        "unqualified_adapter_claimed_usable": bool(playbook_result.unqualified_claimed_usable),
+        "unqualified_adapter_claimed_usable": pb_defective,
+        "valid": playbook_result.valid,
+        "brand_violations": list(playbook_result.brand_violations),
+        "unknown_check_refs": list(playbook_result.unknown_check_refs),
+        "invalid_items": list(playbook_result.invalid_items),
     }
     return _eval_with_record(
         "PD-CH6-006",
@@ -414,15 +487,17 @@ def evaluate_all_knowledge_gates(
     known_check_ids: AbstractSet[str] = KNOWN_CHECK_IDS,
     qualified_adapter_ids: AbstractSet[str] = frozenset(),
     qualification_records: Sequence[Mapping[str, Any]] = (),
+    qualified_tool_identities: AbstractSet[tuple[str, str, str]] = frozenset(),
     revocation_records: Sequence[Mapping[str, Any]] = (),
-    activated: Optional[bool] = None,
     replaced: bool = False,
     decision_log_path: Optional[pathlib.Path | str] = None,
     policy_checks: Sequence[str] = (),
     policy_floors: Optional[Mapping[str, int]] = None,
+    policy_source_missing: bool = False,
     org_overlay: Optional[Mapping[str, Any]] = None,
     project_overlay: Optional[Mapping[str, Any]] = None,
     external_source_doc: Optional[Mapping[str, Any]] = None,
+    active_sessions: Optional[Sequence[Any]] = None,
     authority: Optional[RegistryAuthority] = None,
 ) -> Tuple[Dict[str, GateOutput], list[Dict[str, Any]], Dict[str, Any]]:
     """Resolve, verify, project, and evaluate all 12 Block 7 MUSTs for a pack + advisory egm-review."""
@@ -447,6 +522,7 @@ def evaluate_all_knowledge_gates(
         org_overlay=org_overlay,
         project_overlay=project_overlay,
         known_check_ids=known_check_ids,
+        policy_source_missing=policy_source_missing,
     )
     pb_res = verify_playbook_content(
         pack,
@@ -461,7 +537,12 @@ def evaluate_all_knowledge_gates(
     version = str(pack.version or "")
     adapter_families = list(stack_res.declared_families)
     stack_ids = pack.manifest.get("supported_stack_ids") if isinstance(pack.manifest, Mapping) else None
-    stack_id = str(stack_ids[0]) if isinstance(stack_ids, list) and stack_ids else "python-backend"
+    # FO5 G9: no "python-backend" fallback; unknown/missing stack_id => "" => MISSING
+    stack_id = (
+        stack_ids[0].strip()
+        if isinstance(stack_ids, list) and stack_ids and type(stack_ids[0]) is str and stack_ids[0].strip()
+        else ""
+    )
     eff_log_path = pathlib.Path(decision_log_path) if decision_log_path is not None else default_decision_log_path(workspace_root)
     log_state = load_decision_log(eff_log_path)
     dec_activated, dec_revoked, log_rev_recs, dec_reasons = derive_pack_decision_state(
@@ -474,10 +555,37 @@ def evaluate_all_knowledge_gates(
         kernel_version=kver,
         stack_id=stack_id,
     )
-    eff_rev_recs = tuple(revocation_records) + tuple(log_rev_recs)
-    eff_activated = dec_activated if activated is None else (activated or dec_activated)
+    # FO5 G4: manifest trust_tier REVOKED or non-null revocation_ref feeds revocation records
+    tt_raw = pack.manifest.get("trust_tier") if isinstance(pack.manifest, Mapping) else None
+    rev_ref_raw = pack.manifest.get("revocation_ref") if isinstance(pack.manifest, Mapping) else None
+    manifest_revoked = (tt_raw == "REVOKED") or (rev_ref_raw is not None)
+    extra_rev = list(revocation_records) + list(log_rev_recs)
+    if manifest_revoked:
+        extra_rev.append({
+            "pack_id": pack_id,
+            "version": version,
+            "effective": True,
+            "source": "manifest",
+            "revocation_ref": str(rev_ref_raw) if rev_ref_raw is not None else "trust_tier:REVOKED",
+        })
+    eff_rev_recs = tuple(extra_rev)
+    eff_activated = dec_activated
 
-    qual_rec = build_pack_qualification_record(pack_id=pack_id, version=version)
+    # FO5 G10: derive real evidence refs from pack files/digests; unevidenced fields stay UNVERIFIED
+    real_known_digests: set[str] = {
+        str(d) for d in (pack.computed_content_digest, pack.computed_evidence_digest, pack.manifest_bytes_digest)
+        if type(d) is str and is_canonical_digest(d)
+    }
+    derived_ev_refs: Dict[str, str] = {}
+    if type(pack.computed_content_digest) is str and is_canonical_digest(pack.computed_content_digest):
+        derived_ev_refs["install_digest"] = pack.computed_content_digest
+    if type(pack.manifest_bytes_digest) is str and is_canonical_digest(pack.manifest_bytes_digest):
+        derived_ev_refs["record_digest"] = pack.manifest_bytes_digest
+    if (pathlib.Path(pack_dir) / "provenance" / "license.json").is_file():
+        derived_ev_refs["license_obligations"] = "provenance/license.json"
+    if (pathlib.Path(pack_dir) / "provenance" / "source.json").is_file():
+        derived_ev_refs["upstream_repository"] = "provenance/source.json"
+    qual_rec = build_pack_qualification_record(pack_id=pack_id, version=version, evidence_refs=derived_ev_refs)
     scope_q, qual_rev_present = derive_activation_facts(
         pack_id=pack_id,
         version=version,
@@ -487,7 +595,7 @@ def evaluate_all_knowledge_gates(
         qualification_records=qualification_records,
         revocation_records=eff_rev_recs,
     )
-    eff_rev_present = dec_revoked or qual_rev_present or (not log_state.valid)
+    eff_rev_present = dec_revoked or qual_rev_present or manifest_revoked or (not log_state.valid)
     proj_state = project_pack_lifecycle(
         quarantined=lint_out.quarantined or (not pack.ok_schema),
         scope_qualified=scope_q,
@@ -497,22 +605,45 @@ def evaluate_all_knowledge_gates(
     )
 
     advisory_egm: AdvisoryPackVerdict = inspect_advisory_egm_pack(workspace_root)
-    # SD-5: derive tool name & commit version from packs/egm-review/PROVENANCE.json (no hand-typed pin)
+    # SD-5 / FO5 G3: derive tool identity AND trust/qualification claims from PROVENANCE.json + MANIFEST.json
     egm_tool = ""
     egm_version = ""
-    egm_prov_path = pathlib.Path(workspace_root) / "packs" / "egm-review" / "PROVENANCE.json"
-    if egm_prov_path.is_file():
+    egm_claim_class = ""
+    egm_ga_claims: list[bool] = []
+    egm_base = pathlib.Path(workspace_root) / "packs" / "egm-review"
+    for doc_name in ("MANIFEST.json", "PROVENANCE.json"):
+        doc_path = egm_base / doc_name
+        if not doc_path.is_file():
+            continue
         try:
-            egm_prov_doc = strict_json_loads(egm_prov_path.read_text(encoding="utf-8"))
+            egm_doc = strict_json_loads(doc_path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, ValueError, TypeError):
-            egm_prov_doc = None
-        if isinstance(egm_prov_doc, Mapping):
-            raw_name = egm_prov_doc.get("pack_name")
-            raw_commit = egm_prov_doc.get("commit_sha")
+            egm_doc = None
+        if not isinstance(egm_doc, Mapping):
+            continue
+        if doc_name == "PROVENANCE.json":
+            raw_name = egm_doc.get("pack_name")
+            raw_commit = egm_doc.get("commit_sha")
             if type(raw_name) is str and raw_name.strip():
                 egm_tool = raw_name.strip()
             if type(raw_commit) is str and raw_commit.strip():
                 egm_version = raw_commit.strip()
+        raw_qstat = egm_doc.get("qualification_status")
+        raw_tlev = egm_doc.get("trust_level")
+        raw_ga = egm_doc.get("gate_admissible")
+        if type(raw_qstat) is str and raw_qstat.strip():
+            if raw_qstat.strip().upper().startswith("QUALIFIED"):
+                egm_claim_class = "QUALIFIED"
+            elif not egm_claim_class:
+                egm_claim_class = "L1_ADVISORY"
+        if type(raw_tlev) is str and raw_tlev.strip():
+            tl_up = raw_tlev.strip().upper()
+            if not tl_up.startswith("L1"):
+                egm_claim_class = tl_up
+            elif not egm_claim_class:
+                egm_claim_class = "L1_ADVISORY"
+        if type(raw_ga) is bool:
+            egm_ga_claims.append(raw_ga)
 
     ext_doc: Mapping[str, Any] = external_source_doc if external_source_doc is not None else {}
     norm_out = normalize_process_source(ext_doc, known_check_ids=known_check_ids)
@@ -520,9 +651,10 @@ def evaluate_all_knowledge_gates(
         tool=egm_tool,
         version=egm_version,
         digest=advisory_egm.manifest_digest if type(advisory_egm.manifest_digest) is str else "",
-        claim_class="L1_ADVISORY",
-        gate_admissible=bool(advisory_egm.qualification_status == "QUALIFIED"),
-        qualified_identities=frozenset(),
+        claim_class=egm_claim_class,
+        gate_admissible=any(egm_ga_claims),
+        qualified_identities=qualified_tool_identities,
+        manifest_valid=advisory_egm.manifest_valid,
     )
 
     pack_verdict = verify_and_resolve_pack(
@@ -537,18 +669,24 @@ def evaluate_all_knowledge_gates(
         active_policy_floors=policy_floors,
         kernel_version=kver,
     )
-    expected_digests = list(pinnable_digests(pack_verdict))
     revoked_dig = pack.computed_content_digest if eff_rev_present else None
 
     pairs = [
         produce_pd_ch6_007_package_metadata(pack, sig_out, prov_out, authority=authority),
         produce_pd_ch6_008_precedence_and_conflicts(resolution, authority=authority),
         produce_pd_ch6_009_lifecycle_projection(authority=authority),
-        produce_pd_ch6_010_quarantine_conditions(lint_out, authority=authority),
+        produce_pd_ch6_010_quarantine_conditions(lint_out, playbook_result=pb_res, authority=authority),
         produce_pd_ch6_011_license_provenance_verification(prov_out, authority=authority),
-        produce_pd_ch6_012_steppack_digest_pinning(step_packs, expected_digests, verdict=pack_verdict, authority=authority),
+        produce_pd_ch6_012_steppack_digest_pinning(step_packs, verdict=pack_verdict, active_sessions=active_sessions, authority=authority),
         produce_pd_ch6_013_stack_pack_adapters(stack_res, revoked_digest=revoked_dig, step_packs=step_packs, authority=authority),
-        produce_pd_ch6_014_oss_qualification_record(qual_rec, step_packs=step_packs, authority=authority),
+        produce_pd_ch6_014_oss_qualification_record(
+            qual_rec,
+            step_packs=step_packs,
+            pack_dir=pack_dir,
+            workspace_root=workspace_root,
+            known_digests=real_known_digests,
+            authority=authority,
+        ),
         produce_pd_ch6_003_pack_activation(
             pack_id=pack_id,
             version=version,

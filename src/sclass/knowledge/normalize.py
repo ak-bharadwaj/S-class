@@ -7,24 +7,55 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import pathlib
+import re
 from typing import AbstractSet, Mapping, Optional
 
-from sclass.config.canonical import sha256_prefixed, strict_json_loads
+from sclass.config.canonical import STANDARD_LIFECYCLE_PHASES, sha256_prefixed, strict_json_loads
 
-# Closed forbidden-construct vocabulary derived from Master 2.x lifecycle (PD-CH7-015)
+_CAMEL_BOUNDARY_RE = re.compile(r"([a-z0-9])([A-Z])")
+_SEP_RE = re.compile(r"[-_\s]+")
+
+
+def _normalize_key(raw: str) -> str:
+    """Split camelCase, strip separators (-, _, whitespace), and lowercase."""
+    split = _CAMEL_BOUNDARY_RE.sub(r"\1_\2", raw)
+    return _SEP_RE.sub("", split).lower()
+
+
+# Closed forbidden-construct vocabulary derived from Master 2.x lifecycle (PD-CH7-015, FO5 G1)
 FORBIDDEN_LIFECYCLE_CONSTRUCTS: frozenset[str] = frozenset({
     "phases",
-    "phase_order",
-    "phase_transitions",
-    "state_machine",
-    "agent_loop",
+    "phaseorder",
+    "phasetransitions",
+    "statemachine",
+    "agentloop",
     "loop",
-    "retry_rules",
-    "stop_rules",
-    "agent_roles",
-    "alternate_lifecycle",
-    "workflow_state",
+    "retryrules",
+    "retrypolicy",
+    "stoprules",
+    "agentroles",
+    "alternatelifecycle",
+    "workflowstate",
+    "transitions",
+    "stages",
+    "workflow",
+    "lifecycle",
+    "next",
+    "onfail",
+    "maxiterations",
+    "retries",
+    "orchestration",
+    "pipeline",
 })
+
+ALLOWED_ITEM_KEYS: frozenset[str] = frozenset({
+    "id",
+    "phase",
+    "sclass_check_ref",
+    "blocking",
+    "required_adapter_family",
+})
+ALLOWED_LIFECYCLE_PHASES: frozenset[str] = frozenset(STANDARD_LIFECYCLE_PHASES)
 
 ALLOWED_NON_AUTHORITATIVE_CLAIM_CLASSES: frozenset[str] = frozenset({
     "L1",
@@ -79,8 +110,8 @@ def _scan_forbidden_keys(obj: object, prefix: str = "") -> list[str]:
     if isinstance(obj, Mapping):
         for k, v in obj.items():
             if type(k) is str:
-                low = k.strip().lower()
-                if low in FORBIDDEN_LIFECYCLE_CONSTRUCTS:
+                norm = _normalize_key(k)
+                if norm in FORBIDDEN_LIFECYCLE_CONSTRUCTS:
                     hits.append(f"{prefix}{k}")
             hits.extend(_scan_forbidden_keys(v, f"{prefix}{k}."))
     elif isinstance(obj, list):
@@ -133,6 +164,10 @@ def normalize_process_source(
             continue
         raw_id = item.get("id")
         item_id = raw_id if type(raw_id) is str and raw_id.strip() else f"idx:{idx}"
+        unknown_keys = sorted(str(k) for k in item.keys() if type(k) is not str or k not in ALLOWED_ITEM_KEYS)
+        if unknown_keys:
+            dropped.append({"item_id": item_id, "reason": f"unknown_item_keys:{','.join(unknown_keys)}"})
+            continue
         check_ref = item.get("sclass_check_ref")
         phase = item.get("phase")
         blocking_raw = item.get("blocking", False)
@@ -145,9 +180,13 @@ def normalize_process_source(
         if type(phase) is not str or not phase.strip():
             dropped.append({"item_id": item_id, "reason": "missing_phase"})
             continue
+        phase_clean = phase.strip()
+        if phase_clean not in ALLOWED_LIFECYCLE_PHASES:
+            dropped.append({"item_id": item_id, "reason": f"invalid_phase:{phase_clean}"})
+            continue
         emitted.append({
             "id": item_id,
-            "phase": phase.strip(),
+            "phase": phase_clean,
             "check_ref": check_ref,
             "required_adapter_family": item.get("required_adapter_family"),
             "blocking": blocking_raw,
@@ -179,6 +218,7 @@ def derive_external_tool_trust(
     claim_class: str,
     gate_admissible: bool,
     qualified_identities: AbstractSet[tuple[str, str, str]],
+    manifest_valid: bool = True,
 ) -> ExternalToolTrustOutcome:
     """Derive PD-CH3-006 external tool candidate trust facts from identity & qualification set."""
     reasons: list[str] = []
@@ -209,10 +249,13 @@ def derive_external_tool_trust(
     if claimed_auth and not qual_recorded:
         reasons.append("unqualified_source_claimed_authoritative")
 
-    trusted = valid_id and qual_recorded
+    if manifest_valid is not True:
+        reasons.append("advisory_manifest_invalid")
+
+    trusted = valid_id and qual_recorded and (manifest_valid is True)
     identity_ref = (
         f"{identity['tool']}@{identity['version']}#{identity['digest']}"
-        if valid_id else ""
+        if (valid_id and manifest_valid is True) else ""
     )
     return ExternalToolTrustOutcome(
         tool_identity=identity,

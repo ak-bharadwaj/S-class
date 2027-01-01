@@ -218,7 +218,8 @@ def test_fo4_kill_playbook_resolve_verify_and_kg(tmp_path: pathlib.Path) -> None
     d_bn = json.loads(json.dumps(doc))
     d_bn["blocked_checks"] = None
     r_bn = verify_playbook_content(pk, known_check_ids=KNOWN_CHECK_IDS, qualified_adapter_ids=frozenset(), checks_doc=d_bn)
-    assert r_bn.valid is True and "blocked_checks_invalid_type" not in r_bn.reasons
+    # FO5 G2: blocked_checks=None does not raise blocked_checks_invalid_type, and unqualified non-blocked families fail closed
+    assert r_bn.valid is False and "blocked_checks_invalid_type" not in r_bn.reasons
 
     # M0120/M0121/M0138/M0139/M0141: non-bool claimed_usable on an item WITH an unqualified adapter family
     d_cu = json.loads(json.dumps(doc))
@@ -528,9 +529,10 @@ def test_fo4_kill_run_repo_root_and_t0_plan_wiring(tmp_path: pathlib.Path) -> No
     )
     ksec2 = json.loads(b2.read_text(encoding="utf-8"))["knowledge"]
     assert ksec2["packs"][0]["pack_id"] == "custom-pack"
+    # FO5 G5: unsigned/unverified qualified_adapters.json is ignored by load_qualified_adapters
     g13 = next(g for g in json.loads(b2.read_text(encoding="utf-8"))["gates"] if g["must_id"] == "PD-CH6-013")
     acf = g13["inputs"]["stack_pack"]["adapter_capability_families"]
-    assert acf["test-runner"]["qualified"] is True and acf["lint"]["qualified"] is False
+    assert acf["test-runner"]["qualified"] is False and acf["lint"]["qualified"] is False
 
     # M0966/M0972-M0976/M0984/M0986-M0994/M1007/M1013:
     # (a) 1 overlay only (kills >=1/-1/0->1 and len()+1>=2), no selected_packs (fallback python-backend),

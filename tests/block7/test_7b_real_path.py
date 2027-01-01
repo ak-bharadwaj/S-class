@@ -54,7 +54,10 @@ def test_7b_positive_signed_rehearsal_pack(tmp_path: pathlib.Path) -> None:
     assert prov.provenance_verified is True
     assert prov.public_url_only is False
 
-    lint = lint_knowledge_pack(loaded, signature_outcome=sig, known_check_ids=_KNOWN_CHECKS, active_policy_floors={"min_independence": 2})
+    # FO5 G7: absent policy floor counts as weakened; test both absent (quarantined) and declared (clean)
+    lint_abs = lint_knowledge_pack(loaded, signature_outcome=sig, known_check_ids=_KNOWN_CHECKS, active_policy_floors={"min_independence": 2})
+    assert lint_abs.quarantined is True and lint_abs.weakened_floors == ("min_independence:absent<2",)
+    lint = lint_knowledge_pack(loaded, signature_outcome=sig, known_check_ids=_KNOWN_CHECKS)
     assert lint.quarantined is False
     assert lint.unknown_checks == ()
     assert lint.weakened_floors == ()
@@ -1115,11 +1118,18 @@ def test_7b_round3_survivor_kills(tmp_path: pathlib.Path) -> None:
     assert is_kernel_version_compatible("6.0.1", "6.x", current_version="6.9.9") is True
     assert is_kernel_version_compatible("6.x", None, current_version="6.5.0") is True
     assert is_kernel_version_compatible("6.x", None, current_version="5.5.0") is False
-    l_ok = lint_knowledge_pack(
+    # FO5 G7: absent policy floor "other_floor" is quarantined; omitted active_policy_floors is clean
+    l_abs = lint_knowledge_pack(
         load_pack_manifest(pdir),
         signature_outcome=verify_pack_signature(load_pack_manifest(pdir), trusted_publishers_path=tp),
         known_check_ids=_KNOWN_CHECKS,
         active_policy_floors={"other_floor": 5},
+    )
+    assert l_abs.quarantined is True and l_abs.weakened_floors == ("other_floor:absent<5",)
+    l_ok = lint_knowledge_pack(
+        load_pack_manifest(pdir),
+        signature_outcome=verify_pack_signature(load_pack_manifest(pdir), trusted_publishers_path=tp),
+        known_check_ids=_KNOWN_CHECKS,
     )
     assert l_ok.quarantined is False and l_ok.reasons == () and l_ok.invalid_signature is False
 

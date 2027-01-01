@@ -190,8 +190,8 @@ def test_sd11_pinnable_digests_all_statuses_and_type_guards(tmp_path: pathlib.Pa
     )
     out_012, _rec_012 = produce_pd_ch6_012_steppack_digest_pinning(
         [fake_sp],  # type: ignore[list-item]
-        [str(v_ok.pack.computed_content_digest)],
         verdict=v_rev,
+        active_sessions=[{"id": "s1"}],
         authority=auth,
     )
     assert out_012.state.value == "MISSING"

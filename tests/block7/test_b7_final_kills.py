@@ -111,7 +111,7 @@ def test_playbook_comma_joined_multi_reasons(tmp_path: pathlib.Path) -> None:
     pb = verify_playbook_content(loaded, known_check_ids=KNOWN_CHECK_IDS, qualified_adapter_ids=frozenset())
     assert pb.reasons == (
         "unknown_check_refs:UNKNOWN-A,UNKNOWN-B",
-        "unqualified_claimed_usable:PY-B1-P0:security,PY-B1-P1:coverage",
+        "unqualified_claimed_usable:PY-B1-P0:security,PY-B1-P1:coverage,PY-B1-P7-MATCH:coverage,PY-B1-P9:security",
     )
     sp = verify_stack_pack_adapters(loaded, qualified_adapter_ids=frozenset(), checks_doc=doc)
     assert sp.reasons == ("unblocked_unqualified_families:coverage,security",)

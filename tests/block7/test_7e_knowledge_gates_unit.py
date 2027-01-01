@@ -92,13 +92,28 @@ def test_7e_all_12_musts_producers_rehearsal_and_production_mode(tmp_path: pathl
         "adapter_families": list(verify_stack_pack_adapters(lp, qualified_adapter_ids=frozenset()).declared_families),
         "status": "QUALIFIED",
     }
+    from sclass.knowledge.decisions import append_decision_record, default_decision_log_path
+    from sclass.knowledge.lint import get_kernel_baseline_version as _gkbv
+    _dlog = tmp_path / "decisions.jsonl"
+    append_decision_record(
+        _dlog,
+        action="ACTIVATE",
+        pack_id=str(lp.pack_id),
+        version=str(lp.version),
+        manifest_bytes_digest=str(lp.manifest_bytes_digest),
+        content_digest=str(lp.computed_content_digest),
+        evidence_digest=str(lp.computed_evidence_digest),
+        kernel_version=_gkbv(),
+        stack_id="python-backend",
+        authority_bundle_digest="sha256:" + "5" * 64,
+    )
     outputs, records, ksec = evaluate_all_knowledge_gates(
         workspace_root=_REPO_ROOT,
         pack_dir=signed_dir,
         trusted_publishers_path=tp,
         step_packs=[sp],
         qualification_records=[qual_rec],
-        activated=True,
+        decision_log_path=_dlog,
         authority=auth,
     )
     assert BLOCK7_MUST_IDS == (
@@ -204,8 +219,10 @@ def test_7e_producers_negatives_omission_type_enum_and_exact_reasons(tmp_path: p
     o11, r11 = produce_pd_ch6_011_license_provenance_verification(prov, authority=auth)
     assert o11.state.value == "SATISFIED" and r11["source_ref"] == "sclass.knowledge.provenance"
 
-    # PD-CH6-012
-    o12_empty, r12_empty = produce_pd_ch6_012_steppack_digest_pinning((), [str(lp.computed_content_digest)], authority=auth)
+    # PD-CH6-012 (FO5 G6: verdict required, expected_content_digests removed)
+    from sclass.knowledge.verify import verify_and_resolve_pack
+    v_ok_12 = verify_and_resolve_pack(signed_dir, workspace_root=_REPO_ROOT, trusted_publishers_path=tp, known_check_ids=KNOWN_CHECK_IDS)
+    o12_empty, r12_empty = produce_pd_ch6_012_steppack_digest_pinning((), verdict=v_ok_12, authority=auth)
     assert o12_empty.state.value == "SATISFIED"
     assert r12_empty["source_ref"] == "steppacks:0"
     assert {k: v for k, v in r12_empty["inputs"].items() if k != "_sources"} == {
@@ -216,15 +233,15 @@ def test_7e_producers_negatives_omission_type_enum_and_exact_reasons(tmp_path: p
     state, lineage = _make_canonical_state(tmp_path, ws_id="ws-neg")
     sprov = resolve_state_binding_provenance(state, governing_budget_lineage_id=lineage.lineage_id)
     sp = build_phase_step_pack(phase="P0", task_ref="T1", provenance=sprov, pinned_skill_digests=["sha256:" + "a" * 64])
-    o12_bad, r12_bad = produce_pd_ch6_012_steppack_digest_pinning([sp], [str(lp.computed_content_digest)], authority=auth)
+    o12_bad, r12_bad = produce_pd_ch6_012_steppack_digest_pinning([sp], verdict=v_ok_12, authority=auth)
     assert o12_bad.state.value == "MISSING"
     assert r12_bad["source_ref"] == "steppacks:1"
     assert r12_bad["reasons"] == ["steppack_missing_expected_content_digest_pin"]
 
     sp_bad_comp = replace(sp, compiler_digest="not-a-digest")
-    o12_bc, r12_bc = produce_pd_ch6_012_steppack_digest_pinning([sp_bad_comp], ["sha256:" + "a" * 64], authority=auth)
+    o12_bc, r12_bc = produce_pd_ch6_012_steppack_digest_pinning([sp_bad_comp], verdict=v_ok_12, authority=auth)
     assert o12_bc.state.value == "MISSING"
-    assert r12_bc["reasons"] == ["steppack_missing_canonical_compiler_digest"]
+    assert "steppack_missing_canonical_compiler_digest" in r12_bc["reasons"]
 
     # PD-CH6-013
     o13, r13 = produce_pd_ch6_013_stack_pack_adapters(stack, authority=auth)
@@ -324,7 +341,9 @@ def test_7e_knowledge_gates_kill_remaining_survivors(tmp_path: pathlib.Path) -> 
     sp = build_phase_step_pack(phase="P0", task_ref="T1", provenance=sprov, pinned_skill_digests=["sha256:" + "a" * 64])
     # M0062 L196: non-canonical plain str digest MUST be rejected even if present in StepPack anchors
     sp_noncanon = replace(sp, anchors=(("selected_skill_pack_digests", ("not-a-digest",)),))
-    o12_ns, r12_ns = produce_pd_ch6_012_steppack_digest_pinning([sp_noncanon], ["not-a-digest"], authority=auth)
+    from sclass.knowledge.verify import verify_and_resolve_pack
+    v_ns = verify_and_resolve_pack(signed_dir, workspace_root=_REPO_ROOT, trusted_publishers_path=tp_path, known_check_ids=KNOWN_CHECK_IDS)
+    o12_ns, r12_ns = produce_pd_ch6_012_steppack_digest_pinning([sp_noncanon], verdict=v_ns, active_sessions=[{"id": "s1"}], authority=auth)
     assert o12_ns.state.value == "MISSING"
     assert r12_ns["reasons"] == ["steppack_missing_expected_content_digest_pin"]
 
@@ -442,7 +461,7 @@ def test_7e_knowledge_gates_kill_remaining_survivors(tmp_path: pathlib.Path) -> 
     )
     assert o_c["PD-CH6-003"].state.value == "MISSING"
 
-    # Empty supported_stack_ids falls back to "python-backend" and matches qual_rec_py
+    # FO5 G9: empty supported_stack_ids has no stack_id fallback and returns MISSING
     empty_dir = tmp_path / "empty_stack_pack"
     shutil.copytree(signed_dir, empty_dir)
     em = json.loads((empty_dir / "pack.json").read_text(encoding="utf-8"))
@@ -456,7 +475,7 @@ def test_7e_knowledge_gates_kill_remaining_survivors(tmp_path: pathlib.Path) -> 
         qualification_records=[qual_rec_py],
         authority=auth,
     )[:2]
-    assert o_e["PD-CH6-003"].state.value == "SATISFIED"
+    assert o_e["PD-CH6-003"].state.value == "MISSING"
 
     # M0145 L409: non-mapping declared_floors must be ignored cleanly (no AttributeError)
     bad_fl_dir = tmp_path / "bad_fl_pack"

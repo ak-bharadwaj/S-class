@@ -39,6 +39,7 @@ from sclass.knowledge.resolve import load_overlay_file
 from sclass.knowledge.verify import verify_and_resolve_pack
 from sclass.knowledge.normalize import verify_advisory_egm_manifest
 from sclass.lifecycle.knowledge_gates import KNOWN_CHECK_IDS, evaluate_all_knowledge_gates
+from sclass.qualification.adapter_registry import load_qualified_adapters
 from sclass.lifecycle.steppacks_b6 import build_phase_step_pack
 from sclass.lifecycle.collectors.digests import digest_bytes
 from sclass.lifecycle.collectors.raw import RawArtifactStore
@@ -1220,32 +1221,44 @@ def run_t0_product_flow(
     _org_overlay = load_overlay_file(workspace_root / _overlay_refs[0]) if len(_overlay_refs) >= 1 else None
     _proj_overlay = load_overlay_file(workspace_root / _overlay_refs[1]) if len(_overlay_refs) >= 2 else None
 
-    # A5: load real qualified_adapters.json from workspace_root (fallback to repo tracked empty file)
-    _qual_ids: set[str] = set()
+    # FO5 G5: load qualified adapters via verified digest/Ed25519 loader (no raw json read)
     _qa_path = workspace_root / "product" / "qualification" / "qualified_adapters.json"
     if not _qa_path.is_file():
         _qa_path = _REPO_ROOT / "product" / "qualification" / "qualified_adapters.json"
-    if _qa_path.is_file():
-        try:
-            _qa_doc = json.loads(_qa_path.read_text(encoding="utf-8"))
-            if isinstance(_qa_doc, Mapping) and isinstance(_qa_doc.get("adapters"), Mapping):
-                _qual_ids = {
-                    str(k) for k, v in _qa_doc["adapters"].items()
-                    if isinstance(v, Mapping) and v.get("status") == "QUALIFIED"
-                }
-        except (OSError, json.JSONDecodeError, ValueError):
-            _qual_ids = set()
+    _qa_verified = load_qualified_adapters(_qa_path) if _qa_path.is_file() else {}
+    _qual_ids: set[str] = {str(k) for k in _qa_verified.keys()}
 
-    # A5: load optional active policy floors file from workspace_root
+    # FO5 G8: load real policy mandatory checks/floors from workspace policy.json (fallback policy_floors.json)
+    _policy_checks: list[str] = []
     _active_floors: dict[str, int] | None = None
+    _policy_missing = False
+    _pol_path = workspace_root / ".sclass" / "knowledge" / "policy.json"
     _pf_path = workspace_root / ".sclass" / "knowledge" / "policy_floors.json"
-    if _pf_path.is_file():
+    if _pol_path.is_file():
+        try:
+            _pol_doc = json.loads(_pol_path.read_text(encoding="utf-8"))
+            if isinstance(_pol_doc, Mapping):
+                _mc = _pol_doc.get("mandatory_checks")
+                if isinstance(_mc, list):
+                    _policy_checks = [x.strip() for x in _mc if type(x) is str and x.strip()]
+                _fl = _pol_doc.get("floors")
+                if isinstance(_fl, Mapping):
+                    _active_floors = {str(k): v for k, v in _fl.items() if type(v) is int}
+            else:
+                _policy_missing = True
+        except (OSError, json.JSONDecodeError, ValueError):
+            _policy_missing = True
+    elif _pf_path.is_file():
         try:
             _pf_doc = json.loads(_pf_path.read_text(encoding="utf-8"))
             if isinstance(_pf_doc, Mapping):
                 _active_floors = {str(k): v for k, v in _pf_doc.items() if type(v) is int}
+            else:
+                _policy_missing = True
         except (OSError, json.JSONDecodeError, ValueError):
-            _active_floors = None
+            _policy_missing = True
+    else:
+        _policy_missing = True
 
     # A8: single workspace_root for the whole T0 flow (packs_root overrides only packs location)
     eff_packs_root = packs_root if packs_root is not None else (
@@ -1281,7 +1294,9 @@ def run_t0_product_flow(
         license_policy_path=license_policy_path,
         decision_log_path=decision_log_path,
         qualified_adapter_ids=frozenset(_qual_ids),
+        policy_checks=_policy_checks,
         policy_floors=_active_floors,
+        policy_source_missing=_policy_missing,
         org_overlay=_org_overlay,
         project_overlay=_proj_overlay,
         step_packs=_step_packs,
