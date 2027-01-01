@@ -76,6 +76,7 @@ def verify_and_resolve_pack(
     known_check_ids: AbstractSet[str] = frozenset(),
     qualified_adapter_ids: AbstractSet[str] = frozenset(),
     qualification_records: Sequence[Mapping[str, Any]] = (),
+    revocation_records: Sequence[Mapping[str, Any]] = (),
     active_policy_floors: Optional[Mapping[str, int]] = None,
     kernel_version: Optional[str] = None,
 ) -> VerifiedPackVerdict:
@@ -133,7 +134,7 @@ def verify_and_resolve_pack(
     tt_raw = pack.manifest.get("trust_tier") if isinstance(pack.manifest, Mapping) else None
     rev_ref_raw = pack.manifest.get("revocation_ref") if isinstance(pack.manifest, Mapping) else None
     manifest_revoked = (tt_raw == "REVOKED") or (rev_ref_raw is not None)
-    eff_rev_recs = list(log_rev_recs)
+    eff_rev_recs = list(revocation_records) + list(log_rev_recs)
     if manifest_revoked:
         eff_rev_recs.append({
             "pack_id": pack_id,

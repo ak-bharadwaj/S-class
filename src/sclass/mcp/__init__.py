@@ -27,6 +27,7 @@ from sclass.intelligence.world_model import (
 )
 from sclass.knowledge.verify import verify_and_resolve_pack
 from sclass.product.check_registry import CHECK_REGISTRY
+from sclass.qualification.adapter_registry import load_qualified_adapters
 from sclass.mcp.wire.handlers import MCPWireRouter
 from sclass.mcp.wire.schemas import WIRE_METHODS
 from sclass.product.registry import ProductReleaseVerdict
@@ -63,21 +64,22 @@ class SClassMCPServer:
         if eff_resolver is None and pinned_skill_digests is None and (_default_pack / "pack.json").is_file():
             _known_checks = frozenset(CHECK_REGISTRY.keys())
             def _workspace_pack_resolver() -> dict[str, Any]:
-                _qual_ids: set[str] = set()
+                # FO5 G5 parity with run.py: load qualified adapters via verified digest/Ed25519 loader
                 _qa_p = self.workspace_root / "product" / "qualification" / "qualified_adapters.json"
-                if _qa_p.is_file():
-                    try:
-                        _qa = json.loads(_qa_p.read_text(encoding="utf-8"))
-                        if isinstance(_qa, dict) and isinstance(_qa.get("adapters"), dict):
-                            _qual_ids = {
-                                str(k) for k, v in _qa["adapters"].items()
-                                if isinstance(v, dict) and v.get("status") == "QUALIFIED"
-                            }
-                    except (OSError, json.JSONDecodeError, ValueError):
-                        _qual_ids = set()
+                _qa_verified = load_qualified_adapters(_qa_p) if _qa_p.is_file() else {}
+                _qual_ids: set[str] = {str(k) for k in _qa_verified.keys()}
+                # FO5 G8 parity with run.py: prefer .sclass/knowledge/policy.json ("floors"), fallback policy_floors.json
                 _active_floors: dict[str, int] | None = None
+                _pol_p = self.workspace_root / ".sclass" / "knowledge" / "policy.json"
                 _pf_p = self.workspace_root / ".sclass" / "knowledge" / "policy_floors.json"
-                if _pf_p.is_file():
+                if _pol_p.is_file():
+                    try:
+                        _pol_doc = json.loads(_pol_p.read_text(encoding="utf-8"))
+                        if isinstance(_pol_doc, dict) and isinstance(_pol_doc.get("floors"), dict):
+                            _active_floors = {str(k): v for k, v in _pol_doc["floors"].items() if type(v) is int}
+                    except (OSError, json.JSONDecodeError, ValueError):
+                        _active_floors = None
+                elif _pf_p.is_file():
                     try:
                         _pf = json.loads(_pf_p.read_text(encoding="utf-8"))
                         if isinstance(_pf, dict):
