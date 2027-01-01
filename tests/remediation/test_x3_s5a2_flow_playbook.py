@@ -210,6 +210,8 @@ def test_oss_qualification_playbook_all_functions_and_aggregate() -> None:
 
     # PD-CH6-014
     rec = {f: "verified" for f in OSS_QUALIFICATION_FIELDS}
+    rec["install_digest"] = "sha256:111111111111111111111111111111111111111111111111111111111111111a"
+    rec["record_digest"] = "sha256:222222222222222222222222222222222222222222222222222222222222222b"
     _assert_fail(evaluate_pd_ch6_014_oss_qualification_record(rec, authority=None), "PD-CH6-014", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch6_014_oss_qualification_record(None, authority=AUTH), "PD-CH6-014", "OSS qualification record missing")
     missing_f = sorted(OSS_QUALIFICATION_FIELDS)[0]

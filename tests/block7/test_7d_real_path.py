@@ -54,7 +54,8 @@ def test_7d_normalize_ch7_t22_and_t23_real_registry() -> None:
     }
     good = normalize_process_source(good_doc, known_check_ids=_KNOWN_CHECKS)
     assert good.creates_alternate_lifecycle_or_loop is False
-    assert good.normalized_into_sclass_owned_checks is True
+    assert good.normalized_into_sclass_owned_checks is False
+    assert "dropped_items:1" in good.reasons
     assert good.forbidden_constructs_found == ()
     assert len(good.emitted_checks) == 1
     assert good.emitted_checks[0]["id"] == "ext-1"
@@ -72,7 +73,8 @@ def test_7d_normalize_ch7_t22_and_t23_real_registry() -> None:
         },
         authority=auth,
     )
-    assert ev_good.state.value == "SATISFIED"
+    # FO4 A2: dropped_items=1 => normalized_into_sclass_owned_checks is False => MISSING (not vacuous SATISFIED)
+    assert ev_good.state.value == "MISSING"
 
     # CH7-T22 style: source defines its own phase loop -> forbidden construct detected
     bad_doc = {
@@ -149,7 +151,8 @@ def test_7d_normalize_negative_and_boundary_cases() -> None:
 
     # Empty items list with no forbidden constructs is valid empty normalization
     r_empty = normalize_process_source({"items": []}, known_check_ids=_KNOWN_CHECKS)
-    assert r_empty.normalized_into_sclass_owned_checks is True
+    assert r_empty.normalized_into_sclass_owned_checks is False
+    assert "no_items_supplied" in r_empty.reasons
     assert r_empty.creates_alternate_lifecycle_or_loop is False
 
     # Case-insensitive forbidden construct matching
@@ -432,13 +435,15 @@ def test_7d_survivor_kills_exact_contracts(tmp_path: pathlib.Path) -> None:
 
     # Prefixed sha256: digest works AND uppercase hex works; license filled from PROVENANCE.json when absent in MANIFEST
     good_hex = hashlib.sha256(b"real").hexdigest().upper()
+    (pack / "LICENSE").write_bytes(b"Apache-2.0 test license")
+    (pack / "NOTICE").write_bytes(b"test notice")
     mf.write_text(json.dumps({"files": {"a.md": f"sha256:{good_hex}"}}), encoding="utf-8")
     (pack / "PROVENANCE.json").write_text(
         json.dumps({
             "license": {
                 "spdx_id": "Apache-2.0",
-                "license_sha256": "sha256:" + "1" * 64,
-                "notice_sha256": "sha256:" + "2" * 64,
+                "license_sha256": "sha256:" + hashlib.sha256(b"Apache-2.0 test license").hexdigest(),
+                "notice_sha256": "sha256:" + hashlib.sha256(b"test notice").hexdigest(),
             }
         }),
         encoding="utf-8",
@@ -474,12 +479,13 @@ def test_7d_survivor_kills_exact_contracts(tmp_path: pathlib.Path) -> None:
     assert r_sp.creates_alternate_lifecycle_or_loop is True
     assert r_sp.normalized_into_sclass_owned_checks is False
     assert r_sp.forbidden_constructs_found == ("  loop ",)
-    assert r_sp.reasons == ("forbidden_lifecycle_constructs:  loop ",)
+    assert r_sp.reasons == ("forbidden_lifecycle_constructs:  loop ", "no_items_supplied")
 
     # Non-string key inside mapping doesn't crash
     r_intk = normalize_process_source({1: "v", "items": []}, known_check_ids=_KNOWN_CHECKS)  # type: ignore[dict-item]
     assert r_intk.creates_alternate_lifecycle_or_loop is False
-    assert r_intk.normalized_into_sclass_owned_checks is True
+    assert r_intk.normalized_into_sclass_owned_checks is False
+    assert r_intk.reasons == ("no_items_supplied",)
 
     # Non-list items drops cleanly with exact reason
     r_nl = normalize_process_source({"items": "nope"}, known_check_ids=_KNOWN_CHECKS)
@@ -496,7 +502,7 @@ def test_7d_survivor_kills_exact_contracts(tmp_path: pathlib.Path) -> None:
     r_drop_only = normalize_process_source({"items": [{"id": "x"}]}, known_check_ids=_KNOWN_CHECKS)
     assert r_drop_only.dropped_items == ({"item_id": "x", "reason": "unknown_or_missing_sclass_check_ref"},)
     assert r_drop_only.normalized_into_sclass_owned_checks is False
-    assert r_drop_only.reasons == ("no_items_normalized_to_sclass_checks",)
+    assert r_drop_only.reasons == ("no_items_normalized_to_sclass_checks", "dropped_items:1")
 
 
 def test_7d_kill_final_11_survivors(tmp_path: pathlib.Path) -> None:
@@ -565,12 +571,14 @@ def test_7d_kill_final_11_survivors(tmp_path: pathlib.Path) -> None:
 
     # M0250 L345: MANIFEST license MUST NOT be overwritten by PROVENANCE.json spdx_id
     mf.write_text(json.dumps({"files": {"a.md": good_sha}, "license": "MIT"}), encoding="utf-8")
+    (pack / "LICENSE").write_bytes(b"MIT test license")
+    (pack / "NOTICE").write_bytes(b"MIT test notice")
     (pack / "PROVENANCE.json").write_text(
         json.dumps({
             "license": {
                 "spdx_id": "Apache-2.0",
-                "license_sha256": "sha256:" + "1" * 64,
-                "notice_sha256": "sha256:" + "2" * 64,
+                "license_sha256": "sha256:" + hashlib.sha256(b"MIT test license").hexdigest(),
+                "notice_sha256": "sha256:" + hashlib.sha256(b"MIT test notice").hexdigest(),
             }
         }),
         encoding="utf-8",

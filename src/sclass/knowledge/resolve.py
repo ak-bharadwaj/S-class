@@ -1,13 +1,15 @@
-"""Deterministic knowledge precedence and conflict resolution (Master 6.2, PD-CH6-008).
+"""Deterministic knowledge precedence and conflict resolution (Master 6.2, PD-CH6-008, A3).
 
 Precedence order: Policy -> selected qualified pack -> org overlay -> project overlay -> defaults.
-Lower tiers can NEVER remove a mandatory check or weaken a floor.
+Lower tiers can NEVER remove a mandatory check (from Policy OR selected pack) or weaken a floor.
+When ``known_check_ids`` is supplied, overlay ``add_checks`` entries not in that set are rejected
+as conflicts and excluded from ``effective_checks``.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 import pathlib
-from typing import Any, Mapping, Optional, Sequence
+from typing import AbstractSet, Any, Mapping, Optional, Sequence
 
 from sclass.config.canonical import canonical_json_bytes, sha256_prefixed, strict_json_loads
 
@@ -42,13 +44,17 @@ def _resolve_once(
     org_overlay: Optional[Mapping[str, Any]],
     project_overlay: Optional[Mapping[str, Any]],
     defaults_checks: Sequence[str],
+    known_check_ids: Optional[AbstractSet[str]] = None,
 ) -> tuple[tuple[str, ...], tuple[str, ...], dict[str, int], bool, tuple[str, ...], str]:
-    mandatory = set(policy_checks)
+    # Master §6.2: both policy and explicitly selected qualified pack sit above overlays.
+    mandatory = set(policy_checks) | set(selected_pack_checks)
     effective = set(policy_checks) | set(selected_pack_checks) | set(defaults_checks)
     floors = dict(policy_floors)
+    mandatory_floors = dict(policy_floors)
     for k, v in sorted(selected_pack_floors.items()):
         if type(v) is int:
             floors[k] = max(floors.get(k, v), v)
+            mandatory_floors[k] = max(mandatory_floors.get(k, v), v)
 
     removed_mandatory = False
     conflicts: list[str] = []
@@ -66,14 +72,20 @@ def _resolve_once(
         add = overlay.get("add_checks")
         if isinstance(add, list):
             for cid in add:
-                if type(cid) is str and cid.strip():
-                    effective.add(cid.strip())
+                if type(cid) is not str or not cid.strip():
+                    conflicts.append(f"{tier_name}:invalid_check_id:{cid!r}")
+                    continue
+                c_clean = cid.strip()
+                if known_check_ids is not None and c_clean not in known_check_ids:
+                    conflicts.append(f"{tier_name}:unknown_check:{c_clean}")
+                    continue
+                effective.add(c_clean)
         ov_floors = overlay.get("floors")
         if isinstance(ov_floors, Mapping):
             for fk, fv in sorted(ov_floors.items()):
-                if fk in policy_floors and (type(fv) is not int or fv < policy_floors[fk]):
+                if fk in mandatory_floors and (type(fv) is not int or fv < mandatory_floors[fk]):
                     removed_mandatory = True
-                    conflicts.append(f"{tier_name}:attempted_weaken_floor:{fk}:{fv}<{policy_floors[fk]}")
+                    conflicts.append(f"{tier_name}:attempted_weaken_floor:{fk}:{fv}<{mandatory_floors[fk]}")
                 elif type(fv) is int:
                     floors[fk] = max(floors.get(fk, fv), fv)
 
@@ -112,6 +124,7 @@ def resolve_knowledge_packs(
     org_overlay: Optional[Mapping[str, Any]] = None,
     project_overlay: Optional[Mapping[str, Any]] = None,
     defaults_checks: Sequence[str] = (),
+    known_check_ids: Optional[AbstractSet[str]] = None,
 ) -> ResolutionOutcome:
     """Resolve knowledge precedence twice (normal & reversed input order) to verify determinism."""
     pf = dict(policy_floors) if policy_floors is not None else {}
@@ -124,6 +137,7 @@ def resolve_knowledge_packs(
         org_overlay=org_overlay,
         project_overlay=project_overlay,
         defaults_checks=list(defaults_checks),
+        known_check_ids=known_check_ids,
     )
     r2 = _resolve_once(
         policy_checks=list(reversed(list(policy_checks))),
@@ -133,6 +147,7 @@ def resolve_knowledge_packs(
         org_overlay=org_overlay,
         project_overlay=project_overlay,
         defaults_checks=list(reversed(list(defaults_checks))),
+        known_check_ids=known_check_ids,
     )
     eff, mand, floors, removed, conflicts, dig1 = r1
     return ResolutionOutcome(

@@ -95,9 +95,8 @@ def test_run_budget_and_minimal_policy_exact_fields() -> None:
 def test_run_replay_store_copy_error_prefix(tmp_path: pathlib.Path) -> None:
     bad_src = tmp_path / "bad.sqlite"
     bad_src.write_text("not sqlite", encoding="utf-8")
-    out = lrun._replay_store_copy(bad_src, tmp_path / "fresh.sqlite", "ws-1")
-    assert out.startswith("REPLAY_ERROR:")
-    assert len(out) > len("REPLAY_ERROR:")
+    with pytest.raises(RuntimeError, match="replay_from_genesis_failed:"):
+        lrun._replay_store_copy(bad_src, tmp_path / "fresh.sqlite", "ws-1")
 
 
 def test_run_t0_product_flow_exact_bundle_and_event_payloads(tmp_path: pathlib.Path) -> None:

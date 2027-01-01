@@ -56,6 +56,16 @@ def derive_activation_facts(
             continue
         if rec.get(PACK_QUALIFICATION_STATUS_KEY) != "QUALIFIED":
             continue
+        # B5: bare self-asserted QUALIFIED dict cannot qualify activation; require all 16 §6.8 fields
+        if not all(type(rec.get(f)) is str and bool(rec[f].strip()) for f in REQUIRED_16_FIELDS):
+            continue
+        if not all(
+            len(rec[df]) == 71 and rec[df].startswith("sha256:")
+            and all(c in "0123456789abcdef" for c in rec[df][7:])
+            and rec[df] != "sha256:" + "0" * 64
+            for df in ("install_digest", "record_digest")
+        ):
+            continue
         rec_fams = rec.get("adapter_families")
         rec_scope = (
             rec.get("pack_id"),

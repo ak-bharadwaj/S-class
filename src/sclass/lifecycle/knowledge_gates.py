@@ -446,6 +446,7 @@ def evaluate_all_knowledge_gates(
         selected_pack_floors=pack_floors,
         org_overlay=org_overlay,
         project_overlay=project_overlay,
+        known_check_ids=known_check_ids,
     )
     pb_res = verify_playbook_content(
         pack,
@@ -470,6 +471,8 @@ def evaluate_all_knowledge_gates(
         manifest_bytes_digest=pack.manifest_bytes_digest,
         content_digest=pack.computed_content_digest,
         evidence_digest=pack.computed_evidence_digest,
+        kernel_version=kver,
+        stack_id=stack_id,
     )
     eff_rev_recs = tuple(revocation_records) + tuple(log_rev_recs)
     eff_activated = dec_activated if activated is None else (activated or dec_activated)
@@ -511,11 +514,7 @@ def evaluate_all_knowledge_gates(
             if type(raw_commit) is str and raw_commit.strip():
                 egm_version = raw_commit.strip()
 
-    ext_doc: Mapping[str, Any] = (
-        external_source_doc
-        if external_source_doc is not None
-        else {"items": []}
-    )
+    ext_doc: Mapping[str, Any] = external_source_doc if external_source_doc is not None else {}
     norm_out = normalize_process_source(ext_doc, known_check_ids=known_check_ids)
     tool_trust = derive_external_tool_trust(
         tool=egm_tool,

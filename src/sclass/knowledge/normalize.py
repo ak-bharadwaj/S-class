@@ -153,11 +153,14 @@ def normalize_process_source(
             "blocking": blocking_raw,
         })
 
-    all_mapped_valid = bool(emitted) or not raw_items
-    if raw_items and not emitted:
+    if not raw_items:
+        reasons.append("no_items_supplied")
+    elif not emitted:
         reasons.append("no_items_normalized_to_sclass_checks")
+    if dropped:
+        reasons.append(f"dropped_items:{len(dropped)}")
 
-    normalized_ok = all_mapped_valid and (not creates_alt)
+    normalized_ok = bool(emitted) and (not dropped) and (not creates_alt)
     return NormalizationOutcome(
         emitted_checks=tuple(emitted),
         dropped_items=tuple(dropped),
@@ -342,8 +345,48 @@ def inspect_advisory_egm_pack(workspace_root: pathlib.Path | str) -> AdvisoryPac
             )
             if not lic_present:
                 reasons.append("licence_record_incomplete")
-            elif license_id is None:
-                license_id = str(lic_obj["spdx_id"])
+            else:
+                if license_id is None:
+                    license_id = str(lic_obj["spdx_id"])
+                lic_rel = lic_obj.get("license_file") if type(lic_obj.get("license_file")) is str else "LICENSE"
+                lic_fp = pack_dir / lic_rel
+                exp_lic_sha = str(lic_obj["license_sha256"]).lower()
+                exp_lic_norm = exp_lic_sha if exp_lic_sha.startswith("sha256:") else f"sha256:{exp_lic_sha}"
+                if not lic_fp.is_file() or sha256_prefixed(lic_fp.read_bytes()) != exp_lic_norm:
+                    manifest_valid = False
+                    lic_present = False
+                    reasons.append("provenance_license_sha256_mismatch")
+                not_rel = lic_obj.get("notice_file") if type(lic_obj.get("notice_file")) is str else "NOTICE"
+                notice_fp = pack_dir / not_rel
+                if notice_fp.is_file():
+                    exp_not_sha = str(lic_obj["notice_sha256"]).lower()
+                    exp_not_norm = exp_not_sha if exp_not_sha.startswith("sha256:") else f"sha256:{exp_not_sha}"
+                    if sha256_prefixed(notice_fp.read_bytes()) != exp_not_norm:
+                        manifest_valid = False
+                        lic_present = False
+                        reasons.append("provenance_notice_sha256_mismatch")
+            pf_map = prov_data.get("per_file_sha256")
+            if isinstance(pf_map, Mapping):
+                for pf_rel, pf_exp in pf_map.items():
+                    if type(pf_rel) is not str or type(pf_exp) is not str:
+                        manifest_valid = False
+                        reasons.append("provenance_per_file_invalid_type")
+                        continue
+                    pf_target = (pack_dir / pf_rel).resolve()
+                    try:
+                        pf_target.relative_to(base_resolved)
+                    except ValueError:
+                        manifest_valid = False
+                        reasons.append(f"provenance_per_file_escape:{pf_rel}")
+                        continue
+                    if not pf_target.is_file():
+                        manifest_valid = False
+                        reasons.append(f"provenance_per_file_missing:{pf_rel}")
+                        continue
+                    exp_pf_norm = pf_exp.lower() if pf_exp.lower().startswith("sha256:") else f"sha256:{pf_exp.lower()}"
+                    if sha256_prefixed(pf_target.read_bytes()) != exp_pf_norm:
+                        manifest_valid = False
+                        reasons.append(f"provenance_per_file_mismatch:{pf_rel}")
     else:
         reasons.append("provenance_json_missing")
 

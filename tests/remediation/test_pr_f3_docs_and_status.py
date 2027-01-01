@@ -36,11 +36,11 @@ def test_g4_must_status_csv_matches_v4_no_drift() -> None:
     rows = gen_must_status.build_must_status_rows()
     assert len(rows) == 196
     wired = sum(1 for r in rows if r["wire_status"] == "PRODUCER_WIRED")
-    assert wired == 115
+    assert wired == 172
     rendered = gen_must_status.render_csv(rows)
     committed = (REPO_ROOT / "product" / "MUST-STATUS.csv").read_text(encoding="utf-8")
     assert committed == rendered
-    v4_ids = [r["must_id"] for r in csv.DictReader((REPO_ROOT / "product" / "MUST-ALLOCATION-V4.csv").open(encoding="utf-8"))]
+    v4_ids = [r["must_id"] for r in csv.DictReader((REPO_ROOT / "product" / "MUST-ALLOCATION-V6.csv").open(encoding="utf-8"))]
     assert [r["must_id"] for r in rows] == v4_ids
 
 

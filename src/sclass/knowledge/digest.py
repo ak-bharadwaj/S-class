@@ -117,7 +117,7 @@ def compute_manifest_signing_bytes(manifest: Mapping[str, Any]) -> bytes:
 
 
 def compute_pack_transformation_digest(pack_dir: pathlib.Path | str) -> str:
-    """Compute canonical ``sha256:`` digest over sorted per-file digests of ``content/`` (SD-13, Master §6.5)."""
+    """Compute canonical ``sha256:`` digest over sorted ``name\0digest`` lines of ``content/`` (SD-13, B6)."""
     entries = compute_pack_content_entries(pack_dir)
-    per_file_digests = [dig for _, dig in sorted(entries, key=lambda item: item[0])]
-    return sha256_prefixed(canonical_json_bytes({"content_per_file_digests": per_file_digests}))
+    name_digest_lines = [f"{rel}\0{dig}" for rel, dig in sorted(entries, key=lambda item: item[0])]
+    return sha256_prefixed(canonical_json_bytes({"content_name_digest_lines": name_digest_lines}))

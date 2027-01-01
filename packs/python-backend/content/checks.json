@@ -74,6 +74,20 @@
   "bugfix_checks": [
     {
       "blocking": true,
+      "check_ref": "Work-type resolution",
+      "id": "PY-B2-P0",
+      "phase": "P0",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "Target identity",
+      "id": "PY-B2-P1",
+      "phase": "P1",
+      "required_adapter_family": "repository-intelligence"
+    },
+    {
+      "blocking": true,
       "check_ref": "Testability",
       "id": "PY-B2-REPRO",
       "phase": "P2",
@@ -81,10 +95,10 @@
     },
     {
       "blocking": true,
-      "check_ref": "P5-FIRST",
-      "id": "PY-B2-RED",
-      "phase": "P5",
-      "required_adapter_family": "test-runner"
+      "check_ref": "P3-DESIGN-CONTRADICTION",
+      "id": "PY-B2-P3",
+      "phase": "P3",
+      "required_adapter_family": "type"
     },
     {
       "blocking": true,
@@ -95,10 +109,10 @@
     },
     {
       "blocking": true,
-      "check_ref": "P8-CAUSE",
-      "id": "PY-B2-CLASS",
-      "phase": "P8",
-      "required_adapter_family": "contract"
+      "check_ref": "P5-FIRST",
+      "id": "PY-B2-RED",
+      "phase": "P5",
+      "required_adapter_family": "test-runner"
     },
     {
       "blocking": true,
@@ -109,10 +123,24 @@
     },
     {
       "blocking": true,
+      "check_ref": "P7-ADAPTER",
+      "id": "PY-B2-RECEIPT",
+      "phase": "P7",
+      "required_adapter_family": "test-runner"
+    },
+    {
+      "blocking": true,
       "check_ref": "P7-EVIDENCE-IDENTITY",
       "id": "PY-B2-RERUN",
       "phase": "P7",
       "required_adapter_family": "test-runner"
+    },
+    {
+      "blocking": true,
+      "check_ref": "P8-CAUSE",
+      "id": "PY-B2-CLASS",
+      "phase": "P8",
+      "required_adapter_family": "contract"
     },
     {
       "blocking": true,
@@ -123,10 +151,17 @@
     },
     {
       "blocking": true,
-      "check_ref": "P7-ADAPTER",
-      "id": "PY-B2-RECEIPT",
-      "phase": "P7",
-      "required_adapter_family": "test-runner"
+      "check_ref": "P10-ROLLBACK",
+      "id": "PY-B2-P10",
+      "phase": "P10",
+      "required_adapter_family": null
+    },
+    {
+      "blocking": true,
+      "check_ref": "P11-CHANGE-IMPACT",
+      "id": "PY-B2-P11",
+      "phase": "P11",
+      "required_adapter_family": null
     }
   ],
   "feature_checks": [

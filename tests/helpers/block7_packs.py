@@ -75,7 +75,14 @@ def write_signed_rehearsal_pack(
     pack_dir.mkdir(parents=True, exist_ok=True)
     content_dir = pack_dir / "content"
     content_dir.mkdir(exist_ok=True)
-    files = content_files if content_files is not None else {"guide.md": b"# Rehearsal Guide\n"}
+    if content_files is not None:
+        files = content_files
+    else:
+        _src_checks = pathlib.Path(__file__).resolve().parents[2] / "packs" / "python-backend" / "content" / "checks.json"
+        files = {
+            "guide.md": b"# Rehearsal Guide\n",
+            "checks.json": _src_checks.read_bytes(),
+        }
     file_hashes: dict[str, str] = {}
     for rel, data in sorted(files.items()):
         fpath = content_dir / rel

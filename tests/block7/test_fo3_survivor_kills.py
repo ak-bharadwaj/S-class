@@ -325,7 +325,7 @@ def test_fo3_kills_run_signed_rehearsal_pack_pins_steppack(tmp_path: pathlib.Pat
     m["publisher_key_ref"] = "rehearsal-pub-1"
     m["signature"] = "ed25519:" + priv.sign(compute_manifest_signing_bytes(m)).hex()
     (pd / "pack.json").write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    shutil.copytree(pd, ws / "packs" / "python-backend")
+    shutil.copytree(_REPO_ROOT / "packs" / "python-backend", ws / "packs" / "python-backend")
 
     bp = _write_rehearsal_bundle(tmp_path / "auth", authority_mode="REHEARSAL")
     auth = validate_t0_authority_bundle(bp, expected_mode="REHEARSAL")

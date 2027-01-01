@@ -3,7 +3,7 @@
 - **Status**: `ACCEPTED-BY-REFERENCE` (normative for the listed fixtures/IDs; no edits applied to frozen Master or frozen kernel/spec files)
 - **Pinned Master**: `docs/design/S-CLASS-v6.0.2-MASTER-PRODUCT-DESIGN.md` (LF SHA-256 unchanged: `30bc85d087d0b374319bfa5e38ac4b69306158b2c2de7d4d1b69059f44ca4c60`)
 - **Pinned State Machines**: `10-CONFORMANCE/state-machines.v6.0.1.json` (E-SM-1 LF SHA-256 at R34 issuance: `0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176`; updated for `R34-11` by E-SM-2 to `4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e`)
-- **Pinned Runtime**: `20-RUNTIME/sclass_runtime_v6_0_1.py` (LF SHA-256 unchanged: `43c96b6e05f9054fed131e7e4da380375598b8028b8b708c54f02544395702cc`)
+- **Pinned Runtime**: `20-RUNTIME/sclass_runtime_v6_0_1.py` (LF SHA-256 unchanged: `7e224c4145f405231b27b2535f17337d2d9c98dff20c1b5109028c9dd5c1c33c`)
 - **Supersedes**: `docs/design/MASTER-ERRATUM-R34-PENDING.md` (renamed via `git mv`)
 - **Normative Effect**: This document is normative for all listed fixtures and IDs (`SPEC-DEFECT-R34-01` through `SPEC-DEFECT-R34-11`). Master prose is intentionally NOT edited in place because many detectors pin Master line numbers and SHA-256. The Master prose will be amended at the next Master re-issue (tracked as `DEBT-08` in `product/DEBT-LEDGER.csv`). The `BudgetReservationLifecycle.REJECTED` omission (`R34-11`) is **RESOLVED by E-SM-2** (`docs/KERNEL-CHANGES.md` Section 17 / Hunk 32; `DEBT-09` `CLOSED`).
 

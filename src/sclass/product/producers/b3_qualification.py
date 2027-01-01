@@ -119,8 +119,9 @@ def produce_pd_ch2_062(
     if not fit_in.fit_evidence or not fit_in.qualification_record:
         return GateOutput(
             state=GateState.MISSING,
+            must_id=fit_in.must_id,
             failures=("MISSING_FIT_OR_QUALIFICATION_RECORD",),
-            explain="PD-CH2-062: fit_evidence and qualification_record required",
+            explain={"reason": "PD-CH2-062: fit_evidence and qualification_record required"},
         )
     fit_digest = sha256_prefixed(canonical_json_bytes(dict(fit_in.fit_evidence)))
     qual_digest = sha256_prefixed(canonical_json_bytes(dict(fit_in.qualification_record)))

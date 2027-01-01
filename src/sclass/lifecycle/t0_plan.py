@@ -90,4 +90,18 @@ def load_t0_plan(plan_path: pathlib.Path | str | None = None) -> dict[str, Any]:
             raise ValueError(f"T0 plan task {tid!r} declared_write_set must be list[str] or null")
         tasks.append({"task_id": tid, "units": units, "declared_write_set": ws_norm})
     out["tasks"] = tasks
+    raw_packs = raw.get("selected_packs")
+    if raw_packs is None:
+        out["selected_packs"] = []
+    elif isinstance(raw_packs, list) and all(type(x) is str and x.strip() for x in raw_packs):
+        out["selected_packs"] = list(raw_packs)
+    else:
+        raise ValueError("T0 plan field 'selected_packs' must be list[str]")
+    raw_ovs = raw.get("overlay_refs")
+    if raw_ovs is None:
+        out["overlay_refs"] = []
+    elif isinstance(raw_ovs, list) and all(type(x) is str and x.strip() for x in raw_ovs):
+        out["overlay_refs"] = list(raw_ovs)
+    else:
+        raise ValueError("T0 plan field 'overlay_refs' must be list[str]")
     return out
