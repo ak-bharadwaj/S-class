@@ -1,3 +1,1 @@
-src_sclass_lifecycle_run-M0350
-src_sclass_lifecycle_run-M0972
-src_sclass_lifecycle_run-M0973
+# Empty for final FO4 3-seed CI verify job

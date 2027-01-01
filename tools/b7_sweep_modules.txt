@@ -1,2 +1,1 @@
-# FO4 recheck3 (3 ids, test-only commit)
-src/sclass/lifecycle/run.py
+# Empty for final FO4 3-seed CI verify job
