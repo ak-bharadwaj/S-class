@@ -1,1 +1,17 @@
-# Empty for final FO3 3-seed CI verify job
+# FO4 full re-sweep of every C3-scope/ledgered src module touched since bb5d4f06
+src/sclass/knowledge/decisions.py
+src/sclass/knowledge/digest.py
+src/sclass/knowledge/normalize.py
+src/sclass/knowledge/pinning.py
+src/sclass/knowledge/playbook.py
+src/sclass/knowledge/qualification.py
+src/sclass/knowledge/resolve.py
+src/sclass/knowledge/trust.py
+src/sclass/knowledge/verify.py
+src/sclass/lifecycle/knowledge_gates.py
+src/sclass/lifecycle/run.py
+src/sclass/lifecycle/t0_plan.py
+src/sclass/mcp/wire/handlers.py
+src/sclass/product/oss_qualification_playbook.py
+src/sclass/product/producers/b3_qualification.py
+src/sclass/qualification/trust_keys.py

@@ -1,1 +1,2 @@
-# Empty for final FO3 3-seed CI verify job
+# Test ordering only (same flags as FO3 CI sweep)
+--prior-results product/MUTATION-SWEEP-RESULTS.csv
