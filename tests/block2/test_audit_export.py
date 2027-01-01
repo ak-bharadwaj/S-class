@@ -71,9 +71,20 @@ def test_audit_export_reconstructs_all_66_pairs_100_percent(tmp_path: pathlib.Pa
     assert bundle["total_count"] == 132
     assert bundle["exported_count"] == 132
 
-    # Sources declared without fabrication:
+    # Sources declared without fabrication (FO4 A7 / CL L8 #2 Option A):
     sources = bundle["sources"]
-    assert sources["EventStore"]["record_count"] == 132
+    assert sources["EventStore"]["record_count"] == 0
+    bundle_with_count = export_audit_bundle(
+        recs,
+        event_store_digest="sha256:41441988483b72e847838d077c635482396b0db35184ebb2cdf655a2759da674",
+        event_store_count=132,
+        decision_ids=(),
+        approval_ids=(),
+        work_graph_digest="",
+        verification_plan_digest="",
+        receipt_digests=(),
+    )
+    assert bundle_with_count["sources"]["EventStore"]["record_count"] == 132
     assert sources["Decision"]["record_count"] == 0
     assert sources["Approval"]["record_count"] == 0
     assert sources["WorkGraph"]["record_count"] == 0

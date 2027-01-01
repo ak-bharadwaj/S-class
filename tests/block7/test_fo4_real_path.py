@@ -361,7 +361,31 @@ def test_fo4_b_group_regressions(tmp_path: pathlib.Path) -> None:
         revocation_records=[],
     )
     assert sq is False
-    assert evaluate_pd_ch6_014_oss_qualification_record({f: "x" for f in REQUIRED_16_FIELDS}, authority=QUALIFIED_EVALUATOR_BOUNDARY).state.value == "MISSING"
+    for bad_dig in ("x", "sha256:" + "0" * 64, "not-a-sha256"):
+        bad_q = {
+            **{f: "ev-" + f for f in REQUIRED_16_FIELDS},
+            "qualification_status": "QUALIFIED",
+            "install_digest": bad_dig,
+            "record_digest": "sha256:" + "2" * 64,
+        }
+        assert evaluate_pd_ch6_014_oss_qualification_record(bad_q, authority=QUALIFIED_EVALUATOR_BOUNDARY).state.value == "MISSING"
+        sq_bad, _ = derive_activation_facts(
+            pack_id="p", version="1.0.0", kernel_version="6.0.1", stack_id="python-backend", adapter_families=["unit"],
+            qualification_records=[{**bad_q, "pack_id": "p", "version": "1.0.0", "kernel_version": "6.0.1", "stack_id": "python-backend", "adapter_families": ["unit"], "status": "QUALIFIED"}],
+            revocation_records=(),
+        )
+        assert sq_bad is False
+    unv_q = {
+        **{f: "UNVERIFIED" for f in REQUIRED_16_FIELDS},
+        "qualification_status": "UNVERIFIED",
+    }
+    assert evaluate_pd_ch6_014_oss_qualification_record(unv_q, authority=QUALIFIED_EVALUATOR_BOUNDARY).state.value == "SATISFIED"
+    sq_unv, _ = derive_activation_facts(
+        pack_id="p", version="1.0.0", kernel_version="6.0.1", stack_id="python-backend", adapter_families=["unit"],
+        qualification_records=[{**unv_q, "pack_id": "p", "version": "1.0.0", "kernel_version": "6.0.1", "stack_id": "python-backend", "adapter_families": ["unit"], "status": "UNVERIFIED"}],
+        revocation_records=(),
+    )
+    assert sq_unv is False
 
     # B6: transformation_digest distinguishes identical bytes under different filenames
     da = tmp_path / "da"

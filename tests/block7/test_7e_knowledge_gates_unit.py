@@ -116,8 +116,8 @@ def test_7e_all_12_musts_producers_rehearsal_and_production_mode(tmp_path: pathl
         assert r["detail"] == outputs[r["must_id"]].detail
         assert r["inputs"]["_sources"] == {"source_ref": r["source_ref"]}
     for mid in BLOCK7_MUST_IDS:
-        if mid in ("PD-CH6-014", "PD-CH7-015"):
-            # FO4 B5/A2: bare UNVERIFIED/self-asserted qualification records and absent external_source_doc stay MISSING
+        if mid == "PD-CH7-015":
+            # FO4 A2: absent external_source_doc stays MISSING
             assert outputs[mid].state.value == "MISSING", f"{mid} expected MISSING: {outputs[mid].detail}"
         else:
             assert outputs[mid].state.value == "SATISFIED", f"{mid} failed: {outputs[mid].detail}"
@@ -235,10 +235,10 @@ def test_7e_producers_negatives_omission_type_enum_and_exact_reasons(tmp_path: p
         "qualified": False, "applicable_checks": ["property"],
     }
 
-    # PD-CH6-014: honest UNVERIFIED envelope (no digests) stays MISSING per FO4 B5
+    # PD-CH6-014: honest UNVERIFIED envelope stays SATISFIED per CL FO4 L8 #1 Option A
     qrec = build_pack_qualification_record(pack_id=str(lp.pack_id), version=str(lp.version))
     o14, r14 = produce_pd_ch6_014_oss_qualification_record(qrec, authority=auth)
-    assert o14.state.value == "MISSING" and r14["source_ref"] == "sclass.knowledge.qualification"
+    assert o14.state.value == "SATISFIED" and r14["source_ref"] == "sclass.knowledge.qualification"
     assert r14["inputs"]["record"]["unsupported_verified_claims"] is False
 
     bad_q = json.loads(json.dumps(qrec))
@@ -333,7 +333,7 @@ def test_7e_knowledge_gates_kill_remaining_survivors(tmp_path: pathlib.Path) -> 
     qrec_mixed = json.loads(json.dumps(qrec))
     qrec_mixed["fields"]["security_review"] = "UNVERIFIED"
     o14_m, r14_m = produce_pd_ch6_014_oss_qualification_record(qrec_mixed, authority=auth)
-    assert o14_m.state.value == "MISSING"
+    assert o14_m.state.value == "SATISFIED"
     assert r14_m["inputs"]["record"]["security_review"] == "UNVERIFIED"
 
     # M0127/M0129 L327: exact adapter_families list forwarded into playbook_content
