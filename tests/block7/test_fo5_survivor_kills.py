@@ -735,3 +735,35 @@ def test_fo5_round2_knowledge_gates_kills(tmp_path: pathlib.Path) -> None:
     assert _record_for(recs_f, "PD-CH3-006")["inputs"]["claimed_authoritative"] is False
 
 
+def test_fo5_pytest_adapter_binary_override(tmp_path: pathlib.Path) -> None:
+    # Deterministically kills src_sclass_qualification_adapters_pytest_adapter_v1-M0067 (line 78: `if binary is not None:`)
+    # even when bare `pytest` is installed on PATH.
+    from sclass.qualification.adapters import pytest_adapter_v1
+
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "test_pass.py").write_text("def test_ok():\n    assert 2 + 2 == 4\n", encoding="utf-8")
+    out_xml = ws / "out.xml"
+    custom_bin = ws / "custom_pytest.sh"
+    custom_bin.write_text(
+        f"#!/bin/sh\ncat <<'EOF' > {out_xml}\n"
+        "<testsuite><testcase classname=\"m\" name=\"f\"><failure>boom</failure></testcase></testsuite>\n"
+        "EOF\nexit 0\n",
+        encoding="utf-8",
+    )
+    custom_bin.chmod(0o755)
+    r = pytest_adapter_v1.execute_in_sandbox(
+        ws,
+        request_id="r-bin-override",
+        input_digest=sha256_prefixed(b"in"),
+        target_snapshot_digest=sha256_prefixed(b"snap"),
+        args=(str(ws / "test_pass.py"),),
+        binary=str(custom_bin),
+        output_file=out_xml,
+        require_sandbox=True,
+    )
+    assert r["verdict"] == "FAIL"
+    assert r["canonical_output"]["failed_ids"] == ["m::f"]
+
+
+
