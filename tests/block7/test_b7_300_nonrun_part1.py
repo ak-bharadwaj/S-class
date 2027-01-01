@@ -289,9 +289,9 @@ def test_mcp_handlers_retry_budgets_and_pin_keys(tmp_path: pathlib.Path) -> None
         # Blocked session_open message contains exact reason
         r.set_pack_resolver(lambda: {"skill_digests": (), "pack_digests": (), "resolution_status": "INVALID"})
         oc_b = r.handle_request(_env("session_open", so_pl, req_id="k2", idem="ik2"), canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
-        assert "Knowledge pack pins unavailable, invalid, or revoked: INVALID_KNOWLEDGE_PACK" in oc_b.envelope["error"]["message"]
+        assert "Knowledge pack pins unavailable, invalid, quarantined, or revoked: INVALID_KNOWLEDGE_PACK" in oc_b.envelope["error"]["message"]
         oc_n = r.handle_request(_env("next_step", {"phase": "P5", "task_ref": "TASK-1", "last_gate_digest": _DIG}, req_id="k3", idem="ik3"), canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)
-        assert "Knowledge pack pins unavailable, invalid, or revoked: INVALID_KNOWLEDGE_PACK" in oc_n.envelope["error"]["message"]
+        assert "Knowledge pack pins unavailable, invalid, quarantined, or revoked: INVALID_KNOWLEDGE_PACK" in oc_n.envelope["error"]["message"]
 
         # failure_report with empty retry_budgets
         oc_fr = r.handle_request(_env("failure_report", {"task_ref": "TASK-1"}, req_id="k4", idem="ik4"), canonical_state=state, governing_budget_lineage_id=lineage.lineage_id)

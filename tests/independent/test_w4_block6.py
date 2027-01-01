@@ -268,6 +268,8 @@ def test_w4_scenario_pd_ch6_013():
 def test_w4_scenario_pd_ch6_014():
     """W4 Scenario for PD-CH6-014: OSS qualification record envelope."""
     rec = {f: f"evidence_ref_{f}" for f in OSS_QUALIFICATION_FIELDS}
+    rec["install_digest"] = "sha256:111111111111111111111111111111111111111111111111111111111111111a"
+    rec["record_digest"] = "sha256:222222222222222222222222222222222222222222222222222222222222222b"
 
     # 1. Unauthenticated caller fails closed
     unauth = evaluate_pd_ch6_014_oss_qualification_record(rec, authority=None)

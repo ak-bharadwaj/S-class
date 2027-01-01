@@ -51,8 +51,9 @@ def test_r8_provenance_and_verify_exact_kills(tmp_path: pathlib.Path) -> None:
     (p_custom / "pack.json").write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     from sclass.knowledge.playbook import verify_stack_pack_adapters
     fams = list(verify_stack_pack_adapters(load_pack_manifest(p_custom), qualified_adapter_ids=frozenset()).declared_families)
-    q_custom = ({"pack_id": m["pack_id"], "version": m["version"], "kernel_version": "6.0.1", "stack_id": "custom-stack", "adapter_families": fams, "status": "QUALIFIED"},)
-    q_py = ({"pack_id": m["pack_id"], "version": m["version"], "kernel_version": "6.0.1", "stack_id": "python-backend", "adapter_families": fams, "status": "QUALIFIED"},)
+    _q16 = {**{f: f"ev_{f}" for f in __import__("sclass.knowledge.qualification", fromlist=["REQUIRED_16_FIELDS"]).REQUIRED_16_FIELDS}, "install_digest": "sha256:" + "1" * 63 + "a", "record_digest": "sha256:" + "2" * 63 + "b"}
+    q_custom = ({**_q16, "pack_id": m["pack_id"], "version": m["version"], "kernel_version": "6.0.1", "stack_id": "custom-stack", "adapter_families": fams, "status": "QUALIFIED"},)
+    q_py = ({**_q16, "pack_id": m["pack_id"], "version": m["version"], "kernel_version": "6.0.1", "stack_id": "python-backend", "adapter_families": fams, "status": "QUALIFIED"},)
     v_c = verify_and_resolve_pack(p_custom, trusted_publishers_path=tp, known_check_ids=KNOWN_CHECK_IDS, qualification_records=q_custom, kernel_version="6.0.1")
     v_p = verify_and_resolve_pack(p_custom, trusted_publishers_path=tp, known_check_ids=KNOWN_CHECK_IDS, qualification_records=q_py, kernel_version="6.0.1")
     assert v_c.projection_state == "QUALIFIED" and v_p.projection_state == "CANDIDATE"

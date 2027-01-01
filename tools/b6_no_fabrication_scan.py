@@ -49,13 +49,28 @@ def _scan_knowledge_section(bundle: Mapping[str, Any]) -> list[str]:
         if not isinstance(pack, Mapping):
             errors.append("knowledge.packs entry must be mapping")
             continue
-        for dk in ("content_digest", "manifest_bytes_digest"):
+        for dk in ("content_digest", "manifest_bytes_digest", "evidence_digest"):
+            if dk == "evidence_digest" and dk not in pack:
+                continue
             dv = pack.get(dk)
-            if dv is not None:
-                if not isinstance(dv, str) or not dv.startswith("sha256:") or len(dv) != 71:
-                    errors.append(f"knowledge.packs.{dk} invalid digest: {dv!r}")
-                elif len(set(dv.split(":", 1)[1])) == 1:
-                    errors.append(f"knowledge.packs.{dk} repeated-hex placeholder: {dv!r}")
+            if dv is None:
+                errors.append(f"knowledge.packs.{dk} missing or None")
+            elif not isinstance(dv, str) or not dv.startswith("sha256:") or len(dv) != 71:
+                errors.append(f"knowledge.packs.{dk} invalid digest: {dv!r}")
+            elif len(set(dv.split(":", 1)[1])) == 1:
+                errors.append(f"knowledge.packs.{dk} repeated-hex placeholder: {dv!r}")
+    dec_log = know.get("decision_log")
+    if dec_log is not None:
+        if not isinstance(dec_log, Mapping):
+            errors.append("knowledge.decision_log must be a mapping")
+        else:
+            hd = dec_log.get("head_digest")
+            if hd != "GENESIS" and (
+                not isinstance(hd, str) or not hd.startswith("sha256:") or len(hd) != 71 or len(set(hd.split(":", 1)[1])) == 1
+            ):
+                errors.append(f"knowledge.decision_log.head_digest invalid: {hd!r}")
+            if "records" in dec_log and not isinstance(dec_log.get("records"), list):
+                errors.append("knowledge.decision_log.records must be a list")
     for adv in know.get("advisory_packs", ()):
         if not isinstance(adv, Mapping):
             errors.append("knowledge.advisory_packs entry must be mapping")
@@ -97,11 +112,21 @@ def scan_bundle(bundle_path: pathlib.Path, evidence_dir: pathlib.Path) -> tuple[
         else None
     )
     rep_dig = bundle.get("replay_digest")
+    rep2_dig = bundle.get("replay_2_digest")
     if rep_dig and ev_dig and ev_dig != "GENESIS":
         if rep_dig != ev_dig:
             errors.append("replay_digest != event_store_digest")
     elif bundle.get("event_count", 0):
         errors.append("missing event_store_digest or replay_digest for non-empty event_count")
+    if rep2_dig is not None and ev_dig and ev_dig != "GENESIS":
+        if rep2_dig != ev_dig:
+            errors.append("replay_2_digest != event_store_digest")
+    if "bundle_sha256" in bundle:
+        from sclass.product.audit_export import _compute_bundle_sha256
+        expected_bsha = bundle.get("bundle_sha256")
+        actual_bsha = _compute_bundle_sha256({k: v for k, v in bundle.items() if k != "bundle_sha256"})
+        if expected_bsha != actual_bsha:
+            errors.append(f"bundle_sha256 mismatch: expected={expected_bsha} actual={actual_bsha}")
     errors.extend(_scan_knowledge_section(bundle))
     return len(errors) == 0, errors
 

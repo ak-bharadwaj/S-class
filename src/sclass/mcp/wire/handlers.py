@@ -466,6 +466,7 @@ class MCPWireRouter:
             return self._handle_next_step(
                 protocol_version=protocol_version,
                 request_id=request_id,
+                session_ref=session_ref,
                 payload=payload,
                 state=state,
                 prov=prov,
@@ -616,14 +617,16 @@ class MCPWireRouter:
             transport_uuid = transport_metadata["transport_session_uuid"]
 
         pins = self._resolve_current_pins()
-        if pins is None or pins["revoked"] or pins["resolution_status"] == "INVALID":
+        if pins is None or pins["revoked"] or pins["resolution_status"] in ("INVALID", "QUARANTINED", "REVOKED"):
             if pins is None:
                 reason = "PINNED_PACKS_UNAVAILABLE"
             elif pins["revoked"]:
                 reason = "PACK_REVOKED"
+            elif pins["resolution_status"] == "QUARANTINED":
+                reason = "QUARANTINED_KNOWLEDGE_PACK"
             else:
                 reason = "INVALID_KNOWLEDGE_PACK"
-            msg = f"Knowledge pack pins unavailable, invalid, or revoked: {reason}"
+            msg = f"Knowledge pack pins unavailable, invalid, quarantined, or revoked: {reason}"
             return self._finalize(
                 _make_envelope(
                     protocol_version=protocol_version,
@@ -682,6 +685,7 @@ class MCPWireRouter:
         *,
         protocol_version: str,
         request_id: str,
+        session_ref: str = "",
         payload: Mapping[str, Any],
         state: Optional[S.EngineeringState],
         prov: StateBindingProvenance,
@@ -696,14 +700,16 @@ class MCPWireRouter:
             )
 
         pins = self._resolve_current_pins()
-        if pins is None or pins["revoked"] or pins["resolution_status"] == "INVALID":
+        if pins is None or pins["revoked"] or pins["resolution_status"] in ("INVALID", "QUARANTINED", "REVOKED"):
             if pins is None:
                 reason = "PINNED_PACKS_UNAVAILABLE"
             elif pins["revoked"]:
                 reason = "PACK_REVOKED"
+            elif pins["resolution_status"] == "QUARANTINED":
+                reason = "QUARANTINED_KNOWLEDGE_PACK"
             else:
                 reason = "INVALID_KNOWLEDGE_PACK"
-            msg = f"Knowledge pack pins unavailable, invalid, or revoked: {reason}"
+            msg = f"Knowledge pack pins unavailable, invalid, quarantined, or revoked: {reason}"
             return self._finalize(
                 _make_envelope(
                     protocol_version=protocol_version,
@@ -719,6 +725,29 @@ class MCPWireRouter:
                     retryable=False,
                 )
             )
+        # A4: refuse to compile a StepPack if the session's pinned digest is stale vs current resolution
+        if session_ref and session_ref in self.sessions._sessions:
+            live_sess = self.sessions._sessions[session_ref]
+            if (
+                tuple(live_sess.pinned_skill_digests) != tuple(pins["skill_digests"])
+                or tuple(live_sess.pinned_pack_digests) != tuple(pins["pack_digests"])
+            ):
+                msg = "Session pinned knowledge pack digests differ from currently resolved digests (STALE_PACK_PIN)"
+                return self._finalize(
+                    _make_envelope(
+                        protocol_version=protocol_version,
+                        request_id=request_id,
+                        result="BLOCKED",
+                        next_action="REFRESH_KNOWLEDGE_PACK_PINS",
+                        resource_refs=[],
+                        gate_state="MISSING",
+                        failures=[_failure_entry("PD-CH6-012", "STALE_PACK_PIN", payload)],
+                        blocked_reasons=[msg],
+                        error_code=WireErrorCode.STALE_BINDING,
+                        error_message=msg,
+                        retryable=False,
+                    )
+                )
         phase = str(payload["phase"])
         task_ref = str(payload["task_ref"])
         if self._step_pack_compiler is not None:

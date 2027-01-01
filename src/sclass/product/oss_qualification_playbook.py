@@ -115,6 +115,19 @@ def evaluate_pd_ch6_014_oss_qualification_record(
                 must_id="PD-CH6-014",
                 detail=f"OSS qualification record field {req_field} is empty or null",
             )
+        if req_field in ("install_digest", "record_digest"):
+            if (
+                type(val) is not str
+                or len(val) != 71
+                or not val.startswith("sha256:")
+                or not all(c in "0123456789abcdef" for c in val[7:])
+                or val == "sha256:" + "0" * 64
+            ):
+                return GateOutput(
+                    state=GateState.MISSING,
+                    must_id="PD-CH6-014",
+                    detail=f"OSS qualification record field {req_field} must be a non-zero lowercase sha256 digest",
+                )
 
     # Incomplete records cannot promote dependency; must remain UNVERIFIED until independently supported
     # If fields claim verified without evidence support, fails

@@ -51,7 +51,7 @@ def test_r9_verify_empty_supported_stack_ids_fallback(tmp_path: pathlib.Path) ->
         pd,
         trusted_publishers_path=tp,
         known_check_ids=KNOWN_CHECK_IDS,
-        qualification_records=q_fb,
+        qualification_records=tuple({**r, **{f: f"ev_{f}" for f in __import__("sclass.knowledge.qualification", fromlist=["REQUIRED_16_FIELDS"]).REQUIRED_16_FIELDS}, "install_digest": "sha256:" + "1" * 63 + "a", "record_digest": "sha256:" + "2" * 63 + "b"} for r in q_fb),
         kernel_version="6.0.1",
     )
     v_empty = verify_and_resolve_pack(

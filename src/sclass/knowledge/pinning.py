@@ -45,6 +45,7 @@ def pinnable_digests(
     if (
         status == "UNSIGNED_CANDIDATE"
         and allow_unsigned_candidate
+        and bool(verdict.lint.reasons)
         and all(r == "signature_missing" for r in verdict.lint.reasons)
     ):
         return (dig,)

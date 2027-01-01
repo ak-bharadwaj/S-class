@@ -40,6 +40,7 @@ def _write_rehearsal_bundle(
     signer_actor_kind: str = "HUMAN",
     bad_sig: bool = False,
     omit_signing_keys: bool = False,
+    scope: str = "t0-run",
 ) -> pathlib.Path:
     target_dir.mkdir(parents=True, exist_ok=True)
     kr = make_ephemeral_keyring()
@@ -47,7 +48,7 @@ def _write_rehearsal_bundle(
     pre = approval_signing_preimage(
         approval_id="apr-t0-1",
         digest=dig,
-        scope="t0-run",
+        scope=scope,
         signer_actor_kind=signer_actor_kind,
         signer_key_id=kr.human_id,
         signer_principal_id="human-1",
@@ -82,7 +83,7 @@ def _write_rehearsal_bundle(
                 "signer_principal_id": "human-1",
                 "signer_key_id": kr.human_id,
                 "signer_actor_kind": signer_actor_kind,
-                "scope": "t0-run",
+                "scope": scope,
                 "digest": dig,
                 "signature_hex": bytes(sig).hex(),
             }
@@ -279,8 +280,9 @@ def test_6e_t0_product_flow_real_path_double_replay_and_tamper(tmp_path: pathlib
         conn.commit()
     finally:
         conn.close()
-    live_t, rep1_t, rep2_t, _ = replay_from_genesis_twice(db1, "ws-t0-1")
-    assert not (live_t == rep1_t == rep2_t), f"tampered event went undetected: {live_t} == {rep1_t}"
+    # FO4 A8: tampered SQLite event fails loudly instead of returning a "REPLAY_ERROR:<hash>" sentinel.
+    with pytest.raises(RuntimeError, match="replay_from_genesis_failed"):
+        replay_from_genesis_twice(db1, "ws-t0-1")
 
 
 def test_6e_cli_t0_run_rehearsal_reports_real_events_and_digests(tmp_path: pathlib.Path) -> None:

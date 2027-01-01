@@ -160,7 +160,9 @@ def verify_and_resolve_pack(
         status = "QUARANTINED"
     elif (not prov.license_verified) or (not prov.provenance_verified) or prov.public_url_only:
         status = "INVALID"
-    elif sig.verdict == "signature_missing":
+    elif any(r != "signature_missing" for r in lint_out.reasons) or (not pb_res.valid):
+        status = "QUARANTINED"
+    elif sig.verdict == "signature_missing" and bool(lint_out.reasons) and all(r == "signature_missing" for r in lint_out.reasons):
         status = "UNSIGNED_CANDIDATE"
     elif lint_out.quarantined:
         status = "QUARANTINED"

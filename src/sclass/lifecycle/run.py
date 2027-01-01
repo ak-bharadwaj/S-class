@@ -35,6 +35,7 @@ import sclass_semantics_v6_0_1 as S  # noqa: E402
 from sclass.config.canonical import DEFAULT_PROTOCOL_VERSION, canonical_json_bytes, sha256_hex_bytes
 from sclass.guidance.provenance import resolve_state_binding_provenance
 from sclass.knowledge.pinning import pinnable_digests
+from sclass.knowledge.resolve import load_overlay_file
 from sclass.knowledge.verify import verify_and_resolve_pack
 from sclass.knowledge.normalize import verify_advisory_egm_manifest
 from sclass.lifecycle.knowledge_gates import KNOWN_CHECK_IDS, evaluate_all_knowledge_gates
@@ -605,7 +606,7 @@ def _replay_store_copy(
         )
         return str(S.engineering_state_digest(replayed_state))
     except (ValueError, RuntimeError, sqlite3.DatabaseError, KeyError, TypeError) as exc:
-        return f"REPLAY_ERROR:{digest_bytes(str(exc).encode('utf-8'))}"
+        raise RuntimeError(f"replay_from_genesis_failed: {type(exc).__name__}: {exc}") from exc
     finally:
         fresh_store.close()
         src_conn.close()
@@ -1212,9 +1213,45 @@ def run_t0_product_flow(
     replays_eq = _are_replays_equal(events, live_digest, rep1_digest, rep2_digest)
 
     # Keep zero fabricated RegistryAuthority in src/ (L11): caller injects real authority or None -> MISSING
-    # SD-11 (Master §6.3, B7-R17): only RESOLVED packs contribute pinnable digests in production mode
-    eff_packs_root = packs_root if packs_root is not None else (_REPO_ROOT / "packs")
-    eff_pack_dir = eff_packs_root / "python-backend"
+    # A3: read selected_packs & overlay_refs from the T0 plan instead of hardcoding python-backend
+    _selected_packs = plan.get("selected_packs") or ["python-backend"]
+    _sel_pack_name = _selected_packs[0]
+    _overlay_refs = plan.get("overlay_refs") or []
+    _org_overlay = load_overlay_file(workspace_root / _overlay_refs[0]) if len(_overlay_refs) >= 1 else None
+    _proj_overlay = load_overlay_file(workspace_root / _overlay_refs[1]) if len(_overlay_refs) >= 2 else None
+
+    # A5: load real qualified_adapters.json from workspace_root (fallback to repo tracked empty file)
+    _qual_ids: set[str] = set()
+    _qa_path = workspace_root / "product" / "qualification" / "qualified_adapters.json"
+    if not _qa_path.is_file():
+        _qa_path = _REPO_ROOT / "product" / "qualification" / "qualified_adapters.json"
+    if _qa_path.is_file():
+        try:
+            _qa_doc = json.loads(_qa_path.read_text(encoding="utf-8"))
+            if isinstance(_qa_doc, Mapping) and isinstance(_qa_doc.get("adapters"), Mapping):
+                _qual_ids = {
+                    str(k) for k, v in _qa_doc["adapters"].items()
+                    if isinstance(v, Mapping) and v.get("status") == "QUALIFIED"
+                }
+        except (OSError, json.JSONDecodeError, ValueError):
+            _qual_ids = set()
+
+    # A5: load optional active policy floors file from workspace_root
+    _active_floors: dict[str, int] | None = None
+    _pf_path = workspace_root / ".sclass" / "knowledge" / "policy_floors.json"
+    if _pf_path.is_file():
+        try:
+            _pf_doc = json.loads(_pf_path.read_text(encoding="utf-8"))
+            if isinstance(_pf_doc, Mapping):
+                _active_floors = {str(k): v for k, v in _pf_doc.items() if type(v) is int}
+        except (OSError, json.JSONDecodeError, ValueError):
+            _active_floors = None
+
+    # A8: single workspace_root for the whole T0 flow (packs_root overrides only packs location)
+    eff_packs_root = packs_root if packs_root is not None else (
+        workspace_root / "packs" if (workspace_root / "packs" / _sel_pack_name).is_dir() else (_REPO_ROOT / "packs")
+    )
+    eff_pack_dir = eff_packs_root / _sel_pack_name
     _pack_verdict = verify_and_resolve_pack(
         eff_pack_dir,
         workspace_root=workspace_root,
@@ -1222,6 +1259,8 @@ def run_t0_product_flow(
         license_policy_path=license_policy_path,
         decision_log_path=decision_log_path,
         known_check_ids=KNOWN_CHECK_IDS,
+        qualified_adapter_ids=frozenset(_qual_ids),
+        active_policy_floors=_active_floors,
     )
     _pinned = list(pinnable_digests(_pack_verdict))
     _step_packs = []
@@ -1236,49 +1275,55 @@ def run_t0_product_flow(
         )
     eff_reg_auth = registry_authority if registry_authority is not None else _T0_FAIL_CLOSED_AUTHORITY
     _k_outputs, _k_records, _knowledge_section = evaluate_all_knowledge_gates(
-        workspace_root=_REPO_ROOT,
+        workspace_root=workspace_root,
         pack_dir=eff_pack_dir,
         trusted_publishers_path=trusted_publishers_path,
         license_policy_path=license_policy_path,
         decision_log_path=decision_log_path,
+        qualified_adapter_ids=frozenset(_qual_ids),
+        policy_floors=_active_floors,
+        org_overlay=_org_overlay,
+        project_overlay=_proj_overlay,
         step_packs=_step_packs,
         authority=eff_reg_auth,
     )
     all_gate_records = list(gate_records) + list(_k_records)
 
+    ruff_out = rg.get("ruff_res") if isinstance(rg.get("ruff_res"), Mapping) else {}
+    mypy_out = rg.get("mypy_res") if isinstance(rg.get("mypy_res"), Mapping) else {}
+    # A8: pass all metadata directly to export_audit_bundle (no post-export mutation / re-hash)
     bundle = export_audit_bundle(
         all_gate_records,
         workspace_id=ws,
         event_store_digest=live_digest,
+        event_store_count=len(events),
         knowledge=_knowledge_section,
+        extra_metadata={
+            "authority_mode": authority.authority_mode,
+            "phases": phases_summary,
+            "ruff_l1_claim": {
+                "verdict": ruff_out.get("verdict"),
+                "claim_class": ruff_out.get("claim_class"),
+                "gate_admissible": ruff_out.get("gate_admissible"),
+                "reason": ruff_out.get("reason"),
+                "raw_digest": raw_digests.get("ruff_l1_claim_json"),
+            },
+            "mypy_adapter": {
+                "verdict": mypy_out.get("verdict"),
+                "claim_class": mypy_out.get("claim_class"),
+                "gate_admissible": mypy_out.get("gate_admissible"),
+                "reason": mypy_out.get("reason"),
+                "raw_digest": raw_digests.get("mypy_adapter_result"),
+            },
+            "raw_artifacts": raw_digests,
+            "raw_artifacts_digest": digest_bytes(json.dumps(raw_digests, sort_keys=True).encode("utf-8")),
+            "event_count": len(events),
+            "event_store_digest": live_digest,
+            "replay_digest": rep1_digest,
+            "replay_2_digest": rep2_digest,
+        },
     )
-    ruff_out = rg.get("ruff_res") if isinstance(rg.get("ruff_res"), Mapping) else {}
-    mypy_out = rg.get("mypy_res") if isinstance(rg.get("mypy_res"), Mapping) else {}
-    enriched = dict(bundle)
-    enriched["authority_mode"] = authority.authority_mode
-    enriched["phases"] = phases_summary
-    enriched["ruff_l1_claim"] = {
-        "verdict": ruff_out.get("verdict"),
-        "claim_class": ruff_out.get("claim_class"),
-        "gate_admissible": ruff_out.get("gate_admissible"),
-        "reason": ruff_out.get("reason"),
-        "raw_digest": raw_digests.get("ruff_l1_claim_json"),
-    }
-    enriched["mypy_adapter"] = {
-        "verdict": mypy_out.get("verdict"),
-        "claim_class": mypy_out.get("claim_class"),
-        "gate_admissible": mypy_out.get("gate_admissible"),
-        "reason": mypy_out.get("reason"),
-        "raw_digest": raw_digests.get("mypy_adapter_result"),
-    }
-    enriched["raw_artifacts"] = raw_digests
-    enriched["raw_artifacts_digest"] = digest_bytes(json.dumps(raw_digests, sort_keys=True).encode("utf-8"))
-    enriched["event_count"] = len(events)
-    enriched["event_store_digest"] = live_digest
-    enriched["replay_digest"] = rep1_digest
-    enriched["replay_2_digest"] = rep2_digest
-    enriched["bundle_sha256"] = _compute_bundle_sha256({k: v for k, v in enriched.items() if k != "bundle_sha256"})
-    write_audit_bundle(enriched, bundle_path)
+    write_audit_bundle(bundle, bundle_path)
     bundle_sha = digest_bytes(pathlib.Path(bundle_path).read_bytes())
 
     return T0RunResult(

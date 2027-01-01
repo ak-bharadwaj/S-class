@@ -130,25 +130,32 @@ def test_7e_cli_pack_subprocesses_distinct_exit_codes(tmp_path: pathlib.Path) ->
     # activate without scope qualification -> exit 7 MISSING[PD-CH6-003], writes nothing
     ws_cli = tmp_path / "cli_ws"
     shutil.copytree(_REPO_ROOT / "packs" / "python-backend", ws_cli / "packs" / "python-backend")
-    bp = write_rehearsal_authority_bundle(tmp_path / "auth", authority_mode="REHEARSAL")
-    p_act_noq = _cli("--workspace", str(ws_cli), "pack", "activate", "python-backend", "--authority", str(bp), "--rehearsal", "--packs-dir", str(ws_cli / "packs"))
-    assert p_act_noq.returncode == 7 and json.loads(p_act_noq.stdout)["status"] == "MISSING[PD-CH6-003]"
-    assert not (ws_cli / ".sclass" / "knowledge" / "decisions.jsonl").exists()
-
-    # activate WITH rehearsal qualification record -> exit 0 ACTIVATED_RECORDED & persisted
     from sclass.knowledge.manifest import load_pack_manifest
     from sclass.knowledge.playbook import verify_stack_pack_adapters
     from sclass.knowledge.lint import get_kernel_baseline_version
+    from sclass.knowledge.qualification import REQUIRED_16_FIELDS
+    from tests.block6.test_6e_t0_vertical_slice import _write_rehearsal_bundle as _wrb_scope
     lp_cli = load_pack_manifest(ws_cli / "packs" / "python-backend")
+    _cd_cli = str(lp_cli.computed_content_digest)
+    bp_act = _wrb_scope(tmp_path / "auth_act", authority_mode="REHEARSAL", scope=f"pack:activate:python-backend:{_cd_cli}")
+    bp_rev = _wrb_scope(tmp_path / "auth_rev", authority_mode="REHEARSAL", scope=f"pack:revoke:python-backend:{_cd_cli}")
+    p_act_noq = _cli("--workspace", str(ws_cli), "pack", "activate", "python-backend", "--authority", str(bp_act), "--rehearsal", "--packs-dir", str(ws_cli / "packs"))
+    assert p_act_noq.returncode == 7 and json.loads(p_act_noq.stdout)["status"] == "MISSING[PD-CH6-003]"
+    assert not (ws_cli / ".sclass" / "knowledge" / "decisions.jsonl").exists()
+
+    # activate WITH full 16-field rehearsal qualification record -> exit 0 ACTIVATED_RECORDED & persisted
     fams_cli = list(verify_stack_pack_adapters(lp_cli, qualified_adapter_ids=frozenset()).declared_families)
     qfile = tmp_path / "qual_rec.json"
-    qfile.write_text(json.dumps([{"pack_id": "python-backend", "version": "1.0.0", "kernel_version": get_kernel_baseline_version(), "stack_id": "python-backend", "adapter_families": fams_cli, "status": "QUALIFIED"}]), encoding="utf-8")
-    p_act_ok = _cli("--workspace", str(ws_cli), "pack", "activate", "python-backend", "--authority", str(bp), "--rehearsal", "--packs-dir", str(ws_cli / "packs"), "--qualification-record", str(qfile))
+    _q16 = {f: f"ev_{f}" for f in REQUIRED_16_FIELDS}
+    _q16["install_digest"] = "sha256:" + "1" * 63 + "a"
+    _q16["record_digest"] = "sha256:" + "2" * 63 + "b"
+    qfile.write_text(json.dumps([{**_q16, "pack_id": "python-backend", "version": "1.0.0", "kernel_version": get_kernel_baseline_version(), "stack_id": "python-backend", "adapter_families": fams_cli, "status": "QUALIFIED"}]), encoding="utf-8")
+    p_act_ok = _cli("--workspace", str(ws_cli), "pack", "activate", "python-backend", "--authority", str(bp_act), "--rehearsal", "--packs-dir", str(ws_cli / "packs"), "--qualification-record", str(qfile))
     assert p_act_ok.returncode == 0 and json.loads(p_act_ok.stdout)["status"] == "ACTIVATED_RECORDED"
     assert (ws_cli / ".sclass" / "knowledge" / "decisions.jsonl").is_file()
 
     # revoke persists to log and flips subsequent pack list + MCP resolver to REVOKED
-    p_rev = _cli("--workspace", str(ws_cli), "pack", "revoke", "python-backend", "--authority", str(bp), "--rehearsal", "--packs-dir", str(ws_cli / "packs"))
+    p_rev = _cli("--workspace", str(ws_cli), "pack", "revoke", "python-backend", "--authority", str(bp_rev), "--rehearsal", "--packs-dir", str(ws_cli / "packs"))
     assert p_rev.returncode == 0 and json.loads(p_rev.stdout)["status"] == "REVOKED_RECORDED"
     p_list_rev = _cli("--workspace", str(ws_cli), "pack", "list", "--packs-dir", str(ws_cli / "packs"))
     assert p_list_rev.returncode == 0 and "REVOKED" in p_list_rev.stdout
@@ -348,7 +355,9 @@ def test_7e_sd9_sticky_revoke_explicit_pin_untrusted_and_truncation_anchor(tmp_p
 
     ws = tmp_path / "ws_sd9"
     shutil.copytree(_REPO_ROOT / "packs" / "python-backend", ws / "packs" / "python-backend")
-    bp = _write_rehearsal_bundle(ws / "auth", authority_mode="REHEARSAL")
+    from sclass.knowledge.manifest import load_pack_manifest as _lpm
+    _cd_sd9 = str(_lpm(ws / "packs" / "python-backend").computed_content_digest)
+    bp = _write_rehearsal_bundle(ws / "auth", authority_mode="REHEARSAL", scope=f"pack:revoke:python-backend:{_cd_sd9}")
     env = {"PYTHONPATH": f"{_REPO_ROOT / 'src'}:{_REPO_ROOT}", "PATH": "/usr/bin:/bin"}
 
     def cli(*args: str) -> subprocess.CompletedProcess[str]:

@@ -104,6 +104,8 @@ def cmd_audit_export(args: argparse.Namespace) -> None:
         workspace_id=loaded.get("workspace_id", getattr(args, "workspace", "default")),
         event_store_digest=loaded.get("event_store_digest"),
         max_entries=getattr(args, "max_entries", None),
+        knowledge=loaded.get("knowledge"),
+        source_sources=loaded.get("sources"),
     )
     write_audit_bundle(bundle, out_path)
     print(f"Audit bundle exported to {out_path} ({bundle['exported_count']} gates, sha256={bundle['bundle_sha256']})")
@@ -317,6 +319,21 @@ def cmd_pack(args: argparse.Namespace) -> None:
         return
 
     if sub in ("activate", "revoke"):
+        if (
+            type(args.pack_id) is not str
+            or not args.pack_id.strip()
+            or "/" in args.pack_id
+            or "\\" in args.pack_id
+            or ".." in pathlib.PurePosixPath(args.pack_id).parts
+            or args.pack_id != args.pack_id.strip()
+        ):
+            print(json.dumps({
+                "action": sub,
+                "pack_id": args.pack_id,
+                "status": "INVALID_PACK_ID",
+                "reason": "pack_id_must_not_contain_path_separators_or_parent_refs",
+            }, sort_keys=True, indent=2))
+            sys.exit(2)
         auth_path = args.authority
         if not auth_path:
             print(json.dumps({
@@ -344,6 +361,21 @@ def cmd_pack(args: argparse.Namespace) -> None:
         auth_dig = "sha256:" + hashlib.sha256(auth_bytes).hexdigest()
         packs_dir = pathlib.Path(args.packs_dir) if args.packs_dir else (ws_root / "packs")
         pack_dir = packs_dir / args.pack_id
+        if not pack_dir.is_dir() or not (pack_dir / "pack.json").is_file():
+            print(json.dumps({
+                "action": sub,
+                "pack_id": args.pack_id,
+                "status": "PACK_NOT_FOUND",
+                "reason": f"pack_dir_missing:{pack_dir}",
+            }, sort_keys=True, indent=2))
+            sys.exit(3)
+        tp_opt = pathlib.Path(args.trusted_publishers) if getattr(args, "trusted_publishers", None) else None
+        lp_opt = pathlib.Path(args.license_policy) if getattr(args, "license_policy", None) else None
+        pf_opt = None
+        if getattr(args, "policy_floors", None):
+            raw_pf = json.loads(pathlib.Path(args.policy_floors).read_text(encoding="utf-8"))
+            if isinstance(raw_pf, dict):
+                pf_opt = {str(k): v for k, v in raw_pf.items() if type(v) is int}
         qual_recs: list[dict[str, object]] = []
         if getattr(args, "qualification_record", None):
             qraw = json.loads(pathlib.Path(args.qualification_record).read_text(encoding="utf-8"))
@@ -354,10 +386,32 @@ def cmd_pack(args: argparse.Namespace) -> None:
         verdict = verify_and_resolve_pack(
             pack_dir,
             workspace_root=ws_root,
+            trusted_publishers_path=tp_opt,
+            license_policy_path=lp_opt,
+            active_policy_floors=pf_opt,
             decision_log_path=eff_log_path,
             known_check_ids=known_checks,
             qualification_records=qual_recs,
         )
+        if not verdict.pack.ok_schema or not verdict.pack.computed_content_digest:
+            print(json.dumps({
+                "action": sub,
+                "pack_id": args.pack_id,
+                "status": "PACK_INVALID",
+                "reason": list(verdict.pack.errors) or ["content_digest_missing"],
+            }, sort_keys=True, indent=2))
+            sys.exit(4)
+        # A6: bind approval bundle scope strictly to pack:<action>:<pack_id>:<content_digest>
+        expected_scope = f"pack:{sub}:{args.pack_id}:{verdict.pack.computed_content_digest}"
+        matching_approvals = [a for a in validated.approvals if a.scope == expected_scope]
+        if not matching_approvals:
+            print(json.dumps({
+                "action": sub,
+                "pack_id": args.pack_id,
+                "status": "BLOCKED_ON_HUMAN",
+                "reason": f"approval_scope_mismatch:expected={expected_scope}",
+            }, sort_keys=True, indent=2))
+            sys.exit(6)
         pack_ver = str(verdict.pack.version or "UNKNOWN")
         stack_ids = verdict.pack.manifest.get("supported_stack_ids") if isinstance(verdict.pack.manifest, dict) else None
         stack_id = str(stack_ids[0]) if isinstance(stack_ids, list) and stack_ids else "python-backend"
@@ -558,6 +612,9 @@ def main(argv: list[str] | None = None) -> None:
         _pa.add_argument("--rehearsal", action="store_true", help="Allow REHEARSAL authority bundle")
         _pa.add_argument("--packs-dir", default=None, help="Packs directory (default <workspace>/packs)")
         _pa.add_argument("--qualification-record", default=None, help="Optional qualification record JSON (rehearsal)")
+        _pa.add_argument("--trusted-publishers", default=None, help="Trusted publishers JSON path")
+        _pa.add_argument("--license-policy", default=None, help="License policy JSON path")
+        _pa.add_argument("--policy-floors", default=None, help="Active policy floors JSON path")
         _pa.set_defaults(func=cmd_pack)
     p_mig = pack_sub.add_parser("migrate", help="Project explicit pack migration (Master 6.6)")
     p_mig.add_argument("--old", required=True, help="Old pack content digest (sha256:...)")

@@ -63,10 +63,33 @@ class SClassMCPServer:
         if eff_resolver is None and pinned_skill_digests is None and (_default_pack / "pack.json").is_file():
             _known_checks = frozenset(CHECK_REGISTRY.keys())
             def _workspace_pack_resolver() -> dict[str, Any]:
+                _qual_ids: set[str] = set()
+                _qa_p = self.workspace_root / "product" / "qualification" / "qualified_adapters.json"
+                if _qa_p.is_file():
+                    try:
+                        _qa = json.loads(_qa_p.read_text(encoding="utf-8"))
+                        if isinstance(_qa, dict) and isinstance(_qa.get("adapters"), dict):
+                            _qual_ids = {
+                                str(k) for k, v in _qa["adapters"].items()
+                                if isinstance(v, dict) and v.get("status") == "QUALIFIED"
+                            }
+                    except (OSError, json.JSONDecodeError, ValueError):
+                        _qual_ids = set()
+                _active_floors: dict[str, int] | None = None
+                _pf_p = self.workspace_root / ".sclass" / "knowledge" / "policy_floors.json"
+                if _pf_p.is_file():
+                    try:
+                        _pf = json.loads(_pf_p.read_text(encoding="utf-8"))
+                        if isinstance(_pf, dict):
+                            _active_floors = {str(k): v for k, v in _pf.items() if type(v) is int}
+                    except (OSError, json.JSONDecodeError, ValueError):
+                        _active_floors = None
                 verdict = verify_and_resolve_pack(
                     _default_pack,
                     workspace_root=self.workspace_root,
                     known_check_ids=_known_checks,
+                    qualified_adapter_ids=frozenset(_qual_ids),
+                    active_policy_floors=_active_floors,
                 )
                 return verdict.to_pin_dict()
             eff_resolver = _workspace_pack_resolver
