@@ -5116,7 +5116,7 @@ src_sclass_lifecycle_run-M0068,src/sclass/lifecycle/run.py,236,str_empty,KILLED,
 src_sclass_lifecycle_run-M0069,src/sclass/lifecycle/run.py,237,str_empty,KILLED,tests/block6/test_6e_t0_helpers_unit.py::test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change,non-empty str -> ''
 src_sclass_lifecycle_run-M0070,src/sclass/lifecycle/run.py,238,str_empty,KILLED,tests/block6/test_6e_t0_helpers_unit.py::test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change,non-empty str -> ''
 src_sclass_lifecycle_run-M0071,src/sclass/lifecycle/run.py,239,str_empty,KILLED,tests/block6/test_6e_t0_helpers_unit.py::test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change,non-empty str -> ''
-src_sclass_lifecycle_run-M0072,src/sclass/lifecycle/run.py,240,bool_op_swap,KILLED,tests/block7/test_b7_run_survivor_kills.py::test_run_t0_product_flow_exact_bundle_and_event_payloads,or -> and
+src_sclass_lifecycle_run-M0072,src/sclass/lifecycle/run.py,240,bool_op_swap,SURVIVED,,or -> and
 src_sclass_lifecycle_run-M0073,src/sclass/lifecycle/run.py,240,str_empty,KILLED,tests/block6/test_6e_t0_helpers_unit.py::test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change,non-empty str -> ''
 src_sclass_lifecycle_run-M0074,src/sclass/lifecycle/run.py,241,str_empty,KILLED,tests/block6/test_6e_t0_helpers_unit.py::test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change,non-empty str -> ''
 src_sclass_lifecycle_run-M0075,src/sclass/lifecycle/run.py,242,str_empty,KILLED,tests/block6/test_6e_t0_helpers_unit.py::test_evaluate_t0_gates_distinguishes_digests_and_detects_green_test_change,non-empty str -> ''
