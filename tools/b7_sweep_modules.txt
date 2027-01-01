@@ -1,6 +1,1 @@
-src/sclass/knowledge/lint.py
-src/sclass/knowledge/normalize.py
-src/sclass/knowledge/pinning.py
-src/sclass/knowledge/resolve.py
-src/sclass/lifecycle/knowledge_gates.py
-src/sclass/lifecycle/run.py
+# Empty for final FO5 3-seed CI verify job
