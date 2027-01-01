@@ -1,9 +1,6 @@
 src/sclass/knowledge/lint.py
 src/sclass/knowledge/normalize.py
 src/sclass/knowledge/pinning.py
-src/sclass/knowledge/playbook.py
-src/sclass/knowledge/qualification.py
 src/sclass/knowledge/resolve.py
-src/sclass/knowledge/verify.py
 src/sclass/lifecycle/knowledge_gates.py
 src/sclass/lifecycle/run.py
