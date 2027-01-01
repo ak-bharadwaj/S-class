@@ -27,6 +27,7 @@ from sclass.lifecycle.knowledge_gates import KNOWN_CHECK_IDS, produce_pd_ch7_015
 from sclass.lifecycle.t0_plan import load_t0_plan
 from sclass.mcp import SClassMCPServer
 from sclass.mcp.wire import WireErrorCode
+from sclass.mcp.wire.handlers import MCPWireRouter
 from sclass.product.oss_qualification_playbook import evaluate_pd_ch6_014_oss_qualification_record
 from tests.block6.test_6e_t0_vertical_slice import _write_rehearsal_bundle
 from tests.block7.test_fo4_real_path import _build_wire_request_envelope
@@ -175,23 +176,21 @@ def test_fo4_kill_normalize_inspect_egm(tmp_path: pathlib.Path) -> None:
     v_nn = inspect_advisory_egm_pack(ws_nn)
     assert "provenance_notice_sha256_mismatch" not in v_nn.reasons
 
-    # per_file_sha256: non-str value, path escape, missing file, mismatch (M0289-M0312)
-    ws_pf, d_pf = _mk("bad_pf")
-    p_pf = json.loads((d_pf / "PROVENANCE.json").read_text(encoding="utf-8"))
-    p_pf["per_file_sha256"] = {
-        "bad_type.txt": 123,
-        "../escape.txt": _d("1"),
-        "missing_file.txt": _d("2"),
-    }
+    # per_file_sha256: split into 4 separate calls so each manifest_valid=False mutation is killed individually (M0289-M0312)
     first_rel = next(iter(json.loads((d_ok / "PROVENANCE.json").read_text(encoding="utf-8"))["per_file_sha256"]))
-    p_pf["per_file_sha256"][first_rel] = _d("9")
-    (d_pf / "PROVENANCE.json").write_text(json.dumps(p_pf), encoding="utf-8")
-    v_pf = inspect_advisory_egm_pack(ws_pf)
-    assert v_pf.manifest_valid is False
-    assert "provenance_per_file_invalid_type" in v_pf.reasons
-    assert "provenance_per_file_escape:../escape.txt" in v_pf.reasons
-    assert "provenance_per_file_missing:missing_file.txt" in v_pf.reasons
-    assert f"provenance_per_file_mismatch:{first_rel}" in v_pf.reasons
+    for label, pf_override, exp_reason in (
+        ("pf_type", {"bad_type.txt": 123}, "provenance_per_file_invalid_type"),
+        ("pf_esc", {"../escape.txt": _d("1")}, "provenance_per_file_escape:../escape.txt"),
+        ("pf_miss", {"missing_file.txt": _d("2")}, "provenance_per_file_missing:missing_file.txt"),
+        ("pf_mis", {first_rel: _d("9")}, f"provenance_per_file_mismatch:{first_rel}"),
+    ):
+        ws_pf, d_pf = _mk(label)
+        p_pf = json.loads((d_pf / "PROVENANCE.json").read_text(encoding="utf-8"))
+        p_pf["per_file_sha256"] = pf_override
+        (d_pf / "PROVENANCE.json").write_text(json.dumps(p_pf), encoding="utf-8")
+        v_pf = inspect_advisory_egm_pack(ws_pf)
+        assert v_pf.manifest_valid is False, label
+        assert exp_reason in v_pf.reasons, (label, v_pf.reasons)
 
 
 def test_fo4_kill_playbook_resolve_verify_and_kg(tmp_path: pathlib.Path) -> None:
@@ -221,13 +220,15 @@ def test_fo4_kill_playbook_resolve_verify_and_kg(tmp_path: pathlib.Path) -> None
     r_bn = verify_playbook_content(pk, known_check_ids=KNOWN_CHECK_IDS, qualified_adapter_ids=frozenset(), checks_doc=d_bn)
     assert r_bn.valid is True and "blocked_checks_invalid_type" not in r_bn.reasons
 
-    # M0120/M0121/M0138/M0139/M0141: non-bool claimed_usable in feature_checks and bugfix_checks
+    # M0120/M0121/M0138/M0139/M0141: non-bool claimed_usable on an item WITH an unqualified adapter family
     d_cu = json.loads(json.dumps(doc))
-    d_cu["feature_checks"][0]["claimed_usable"] = "yes"
+    f_idx = next(i for i, x in enumerate(d_cu["feature_checks"]) if x.get("required_adapter_family"))
+    d_cu["feature_checks"][f_idx]["claimed_usable"] = "yes"
     d_cu["bugfix_checks"][0]["claimed_usable"] = 1
     r_cu = verify_playbook_content(pk, known_check_ids=KNOWN_CHECK_IDS, qualified_adapter_ids=frozenset(), checks_doc=d_cu)
     assert r_cu.valid is False
     assert "invalid_claimed_usable_type" in r_cu.reasons
+    assert r_cu.unqualified_claimed_usable == ()
     assert r_cu.playbook_content["claims_unqualified_usable"] is False
 
     # M0183/M0184/M0192-M0194/M0201-M0203/M0206/M0210/M0211/M0214: blocked_checks exact validations
@@ -243,15 +244,17 @@ def test_fo4_kill_playbook_resolve_verify_and_kg(tmp_path: pathlib.Path) -> None
     assert r_bobj.valid is False
     assert "blocked_item_not_object" in r_bobj.reasons
     assert "blocked_item_invalid_family" in r_bobj.reasons
+    assert "" in r_bobj.brand_violations
+    assert "unknown_fam" in r_bobj.brand_violations
 
-    # M0221-M0223/M0227: missing feature & bugfix phases exact reasons
+    # M0221-M0223/M0227: 2 missing feature & bugfix phases so comma separator is verified
     d_mp = json.loads(json.dumps(doc))
-    d_mp["feature_checks"] = [x for x in d_mp["feature_checks"] if x["phase"] != "P11"]
-    d_mp["bugfix_checks"] = [x for x in d_mp["bugfix_checks"] if x["phase"] != "P10"]
+    d_mp["feature_checks"] = [x for x in d_mp["feature_checks"] if x["phase"] not in ("P10", "P11")]
+    d_mp["bugfix_checks"] = [x for x in d_mp["bugfix_checks"] if x["phase"] not in ("P9", "P10")]
     r_mp = verify_playbook_content(pk, known_check_ids=KNOWN_CHECK_IDS, qualified_adapter_ids=frozenset(), checks_doc=d_mp)
     assert r_mp.valid is False
-    assert "missing_feature_phases:P11" in r_mp.reasons
-    assert "missing_bugfix_phases:P10" in r_mp.reasons
+    assert "missing_feature_phases:P10,P11" in r_mp.reasons
+    assert "missing_bugfix_phases:P9,P10" in r_mp.reasons
 
     # resolve.py M0032: invalid check_id in overlay exact conflict string
     res = resolve_knowledge_packs(
@@ -278,10 +281,12 @@ def test_fo4_kill_playbook_resolve_verify_and_kg(tmp_path: pathlib.Path) -> None
     m["content_digest"] = compute_pack_content_digest(bad_pb_dir)
     m["evidence_digest"] = compute_pack_evidence_digest(bad_pb_dir)
     (bad_pb_dir / "pack.json").write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    v_bp = verify_and_resolve_pack(bad_pb_dir, workspace_root=tmp_path)
+    v_bp = verify_and_resolve_pack(bad_pb_dir, workspace_root=tmp_path, known_check_ids=KNOWN_CHECK_IDS)
     assert v_bp.resolution_status == "QUARANTINED", v_bp.reasons
+    assert v_bp.reasons == ("signature_missing",)
 
     # knowledge_gates.py M0158/M0159/M0202
+    from sclass.lifecycle.knowledge_gates import evaluate_all_knowledge_gates
     auth = test_only_registry_authority()
     norm = normalize_process_source(
         {"items": [{"id": "i1", "phase": "P0", "sclass_check_ref": next(iter(KNOWN_CHECK_IDS))}]},
@@ -290,6 +295,14 @@ def test_fo4_kill_playbook_resolve_verify_and_kg(tmp_path: pathlib.Path) -> None
     _, r15 = produce_pd_ch7_015_external_skill_normalization(norm, authority=auth)
     assert r15["inputs"]["normalized_into_sclass_owned_checks"] is True
     assert r15["inputs"]["creates_alternate_lifecycle_or_loop"] is False
+    outs_ext, _, _ = evaluate_all_knowledge_gates(
+        workspace_root=_REPO_ROOT,
+        pack_dir=pk_dir,
+        known_check_ids=KNOWN_CHECK_IDS,
+        external_source_doc={"items": [{"id": "i1", "phase": "P0", "sclass_check_ref": next(iter(KNOWN_CHECK_IDS))}]},
+        authority=auth,
+    )
+    assert outs_ext["PD-CH7-015"].state.value == "SATISFIED"
 
 
 def test_fo4_kill_oss_qualification_playbook_exact_detail() -> None:
@@ -373,6 +386,7 @@ def test_fo4_kill_handlers_quarantined_and_stale_pin(tmp_path: pathlib.Path) -> 
     dig_a, dig_b, dig_c = _d("1"), _d("2"), _d("3")
     holder = {"skill_digests": (dig_a,), "pack_digests": (dig_b,), "resolution_status": "QUARANTINED", "trusted": False, "revoked": False}
     srv = SClassMCPServer(workspace_root=ws, db_path=str(db), workspace_id="ws-fo4-hk")
+    assert isinstance(srv.wire_router, MCPWireRouter)
     srv.wire_router.set_pack_resolver(lambda: dict(holder))
 
     def _call(mid: int, method: str, rid: str, sref: str, payload: dict) -> dict:
@@ -518,7 +532,53 @@ def test_fo4_kill_run_repo_root_and_t0_plan_wiring(tmp_path: pathlib.Path) -> No
     acf = g13["inputs"]["stack_pack"]["adapter_capability_families"]
     assert acf["test-runner"]["qualified"] is True and acf["lint"]["qualified"] is False
 
-    # M0350: replay_from_genesis_failed exact exception message on tampered SQLite blob
+    # M0966/M0972-M0976/M0984/M0986-M0994/M1007/M1013:
+    # (a) 1 overlay only (kills >=1/-1/0->1 and len()+1>=2), no selected_packs (fallback python-backend),
+    #     no workspace qualified_adapters.json (fallback _REPO_ROOT), list policy_floors.json
+    ws3 = tmp_path / "ws3"
+    ws3.mkdir()
+    (ws3 / "org.json").write_text(json.dumps({"add_checks": [], "remove_checks": [], "floors": {"min_ind": 11}}), encoding="utf-8")
+    pf3 = ws3 / ".sclass" / "knowledge"
+    pf3.mkdir(parents=True)
+    (pf3 / "policy_floors.json").write_text("[]", encoding="utf-8")
+    plan3 = ws3 / "t0_plan.json"
+    p3_doc = json.loads((_REPO_ROOT / "product" / "t0_plan.json").read_text(encoding="utf-8"))
+    p3_doc.pop("selected_packs", None)
+    p3_doc["overlay_refs"] = ["org.json"]
+    plan3.write_text(json.dumps(p3_doc), encoding="utf-8")
+    b3 = ws3 / ".sclass" / "t0_audit_bundle.json"
+    lifecycle_run.run_t0_product_flow(
+        workspace_root=ws3,
+        db_path=tmp_path / "t0_3.sqlite",
+        evidence_dir=ws3 / ".sclass" / "evidence",
+        bundle_path=b3,
+        workspace_id="ws-fo4-kill3",
+        plan_path=plan3,
+        authority=auth,
+    )
+    b3_doc = json.loads(b3.read_text(encoding="utf-8"))
+    assert b3_doc["knowledge"]["packs"][0]["pack_id"] == "python-backend"
+    g13_3 = next(g for g in b3_doc["gates"] if g["must_id"] == "PD-CH6-013")
+    assert g13_3["inputs"]["stack_pack"]["adapter_capability_families"]["test-runner"]["qualified"] is False
+    # Also malformed qualified_adapters.json (list, not mapping; and {"adapters": "bad"})
+    qa4 = ws3 / "product" / "qualification"
+    qa4.mkdir(parents=True)
+    (qa4 / "qualified_adapters.json").write_text('{"adapters": "bad"}', encoding="utf-8")
+    b4 = ws3 / ".sclass" / "t0_audit_bundle4.json"
+    lifecycle_run.run_t0_product_flow(
+        workspace_root=ws3,
+        db_path=tmp_path / "t0_4.sqlite",
+        evidence_dir=ws3 / ".sclass" / "evidence4",
+        bundle_path=b4,
+        workspace_id="ws-fo4-kill4",
+        plan_path=plan3,
+        authority=auth,
+    )
+    b4_doc = json.loads(b4.read_text(encoding="utf-8"))
+    g13_4 = next(g for g in b4_doc["gates"] if g["must_id"] == "PD-CH6-013")
+    assert g13_4["inputs"]["stack_pack"]["adapter_capability_families"]["test-runner"]["qualified"] is False
+
+    # M0350: replay_from_genesis_failed exact exception message format on tampered SQLite blob
     conn = sqlite3.connect(str(db_file))
     try:
         eid, blob = conn.execute(
@@ -531,5 +591,5 @@ def test_fo4_kill_run_repo_root_and_t0_plan_wiring(tmp_path: pathlib.Path) -> No
         conn.commit()
     finally:
         conn.close()
-    with pytest.raises(RuntimeError, match="replay_from_genesis_failed"):
+    with pytest.raises(RuntimeError, match=r"replay_from_genesis_failed: .+: .+"):
         lifecycle_run.replay_from_genesis_twice(db_file, "ws-fo4-kill")
