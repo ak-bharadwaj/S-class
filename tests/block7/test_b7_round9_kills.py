@@ -61,7 +61,8 @@ def test_r9_verify_empty_supported_stack_ids_fallback(tmp_path: pathlib.Path) ->
         qualification_records=q_empty,
         kernel_version="6.0.1",
     )
-    assert v_fb.projection_state == "QUALIFIED"
+    # FO5 G9: no "python-backend" fallback when supported_stack_ids is empty
+    assert v_fb.projection_state == "CANDIDATE"
     assert v_empty.projection_state == "CANDIDATE"
 
 

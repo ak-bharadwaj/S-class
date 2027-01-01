@@ -5,10 +5,31 @@ from dataclasses import dataclass
 import re
 from typing import AbstractSet, Mapping, Optional
 
+from sclass.config.canonical import strict_json_loads
 from sclass.knowledge.manifest import LoadedPack
 from sclass.knowledge.trust import SignatureVerificationOutcome
 import ast as _ast
 import pathlib as _pathlib
+
+_REPO_ROOT = _pathlib.Path(__file__).resolve().parents[3]
+DEFAULT_ALLOWED_CAPABILITIES_PATH = _REPO_ROOT / "product" / "knowledge" / "ALLOWED-CAPABILITIES.json"
+
+
+def load_allowed_capabilities(path: Optional[_pathlib.Path | str] = None) -> frozenset[str]:
+    """Load the closed allowed capability vocabulary (FO5 G7)."""
+    p = _pathlib.Path(path) if path is not None else DEFAULT_ALLOWED_CAPABILITIES_PATH
+    if not p.is_file():
+        return frozenset()
+    try:
+        doc = strict_json_loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, TypeError):
+        return frozenset()
+    if not isinstance(doc, Mapping):
+        return frozenset()
+    raw = doc.get("allowed_capabilities")
+    if not isinstance(raw, list):
+        return frozenset()
+    return frozenset(x.strip() for x in raw if type(x) is str and x.strip())
 
 
 def _read_kernel_baseline_version() -> str:
@@ -117,6 +138,7 @@ def lint_knowledge_pack(
     known_check_ids: AbstractSet[str],
     active_policy_floors: Optional[Mapping[str, int]] = None,
     kernel_version: Optional[str] = None,
+    allowed_capabilities_path: Optional[_pathlib.Path | str] = None,
 ) -> LintOutcome:
     """Lint pack references, monotonic non-widening floors, signature, and kernel compatibility."""
     reasons: list[str] = []
@@ -134,14 +156,41 @@ def lint_knowledge_pack(
 
     weakened: list[str] = []
     declared_floors = pack.manifest.get("declared_floors")
-    if active_policy_floors is not None and isinstance(declared_floors, Mapping):
+    if active_policy_floors:
+        df_map = declared_floors if isinstance(declared_floors, Mapping) else {}
         for floor_key, policy_min in sorted(active_policy_floors.items()):
-            if floor_key in declared_floors:
-                val = declared_floors[floor_key]
+            if floor_key not in df_map:
+                # FO5 G7: policy floor absent from pack's declared_floors counts as weakened
+                weakened.append(f"{floor_key}:absent<{policy_min}")
+            else:
+                val = df_map[floor_key]
                 if type(val) is not int or val < policy_min:
                     weakened.append(f"{floor_key}:{val}<{policy_min}")
         if weakened:
             reasons.append(f"weakened_floors:{','.join(weakened)}")
+
+    # FO5 G7: declared capabilities must sit inside the closed allowed vocabulary file
+    bad_caps: list[str] = []
+    raw_caps = pack.manifest.get("capabilities")
+    allowed_caps = load_allowed_capabilities(allowed_capabilities_path)
+    if isinstance(raw_caps, list):
+        for cap in sorted(set(str(c) for c in raw_caps)):
+            if not allowed_caps or cap not in allowed_caps:
+                bad_caps.append(cap)
+    elif raw_caps is not None:
+        bad_caps.append("<invalid_capabilities_type>")
+    if bad_caps:
+        reasons.append(f"unknown_capabilities:{','.join(bad_caps)}")
+
+    # FO5 G4: manifest trust_tier in {REVOKED, QUARANTINED} or non-null revocation_ref
+    tt_raw = pack.manifest.get("trust_tier")
+    manifest_quarantined_or_revoked = False
+    if tt_raw in ("REVOKED", "QUARANTINED"):
+        reasons.append(f"manifest_trust_tier:{tt_raw}")
+        manifest_quarantined_or_revoked = True
+    if pack.manifest.get("revocation_ref") is not None:
+        reasons.append("manifest_revocation_ref_present")
+        manifest_quarantined_or_revoked = True
 
     bad_sig = not signature_outcome.valid
     if bad_sig:
@@ -164,7 +213,15 @@ def lint_knowledge_pack(
         reasons.append("content_digest_mismatch")
     if not pack.evidence_digest_matches:
         reasons.append("evidence_digest_mismatch")
-    is_quarantined = bool(unknown) or bool(weakened) or bad_sig or bad_compat or bad_integrity
+    is_quarantined = (
+        bool(unknown)
+        or bool(weakened)
+        or bool(bad_caps)
+        or manifest_quarantined_or_revoked
+        or bad_sig
+        or bad_compat
+        or bad_integrity
+    )
     return LintOutcome(
         unknown_checks=tuple(unknown),
         weakened_floors=tuple(weakened),

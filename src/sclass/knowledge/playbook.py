@@ -75,6 +75,7 @@ class PlaybookCheckResult:
     playbook_content: dict[str, object]
     valid: bool
     reasons: tuple[str, ...]
+    invalid_items: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -180,6 +181,35 @@ def verify_playbook_content(
     phase_checklists: dict[str, list[str]] = {}
     referenced_families: set[str] = set()
 
+    blocked_fams: set[str] = set()
+    for bitem in blocked_items:
+        if not isinstance(bitem, Mapping):
+            invalid_items.append("blocked_checks:not_object")
+            reasons.append("blocked_item_not_object")
+            continue
+        bpolicy = bitem.get("policy")
+        breason = bitem.get("reason")
+        bfam = bitem.get("required_adapter_family")
+        b_ok = True
+        if bpolicy != "BLOCK_APPLICABLE_CHECKS":
+            invalid_items.append(f"blocked_checks:{bitem.get('id')}:missing_policy")
+            reasons.append("blocked_item_missing_policy")
+            b_ok = False
+        if type(breason) is not str or not breason.strip():
+            invalid_items.append(f"blocked_checks:{bitem.get('id')}:missing_reason")
+            reasons.append("blocked_item_missing_reason")
+            b_ok = False
+        if type(bfam) is not str or not bfam.strip():
+            brands.append(str(bfam) if bfam is not None else "")
+            reasons.append("blocked_item_invalid_family")
+        elif bfam.lower() in FORBIDDEN_BRAND_NAMES or bfam not in KNOWN_CAPABILITY_FAMILIES:
+            brands.append(bfam)
+        else:
+            referenced_families.add(bfam)
+            if b_ok:
+                blocked_fams.add(bfam)
+        # Note (A1): blocked_checks NEVER add to feature_phases or bugfix_phases.
+
     for list_name, items, phase_set in (
         ("feature_checks", feature_items, feature_phases),
         ("bugfix_checks", bugfix_items, bugfix_phases),
@@ -214,31 +244,9 @@ def verify_playbook_content(
                     referenced_families.add(fam)
                     mapped = FAMILY_TO_ADAPTER_IDS.get(fam, ())
                     fam_is_qual = any(aid in qualified_adapter_ids for aid in mapped)
-                    if claimed_usable is True and not fam_is_qual:
+                    # FO5 G2: derive usable from non-blocked checks referencing an unqualified family
+                    if not fam_is_qual and (claimed_usable is True or fam not in blocked_fams):
                         unqual_usable.append(f"{item_id}:{fam}")
-
-    for bitem in blocked_items:
-        if not isinstance(bitem, Mapping):
-            invalid_items.append("blocked_checks:not_object")
-            reasons.append("blocked_item_not_object")
-            continue
-        bpolicy = bitem.get("policy")
-        breason = bitem.get("reason")
-        bfam = bitem.get("required_adapter_family")
-        if bpolicy != "BLOCK_APPLICABLE_CHECKS":
-            invalid_items.append(f"blocked_checks:{bitem.get('id')}:missing_policy")
-            reasons.append("blocked_item_missing_policy")
-        if type(breason) is not str or not breason.strip():
-            invalid_items.append(f"blocked_checks:{bitem.get('id')}:missing_reason")
-            reasons.append("blocked_item_missing_reason")
-        if type(bfam) is not str or not bfam.strip():
-            brands.append(str(bfam) if bfam is not None else "")
-            reasons.append("blocked_item_invalid_family")
-        elif bfam.lower() in FORBIDDEN_BRAND_NAMES or bfam not in KNOWN_CAPABILITY_FAMILIES:
-            brands.append(bfam)
-        else:
-            referenced_families.add(bfam)
-        # Note (A1): blocked_checks NEVER add to feature_phases or bugfix_phases.
 
     missing_feature = tuple(p for p in ALL_LIFECYCLE_PHASES if p not in feature_phases)
     missing_bugfix = tuple(p for p in ALL_LIFECYCLE_PHASES if p not in bugfix_phases)
@@ -287,6 +295,7 @@ def verify_playbook_content(
         playbook_content=playbook_payload,
         valid=valid,
         reasons=tuple(dict.fromkeys(reasons)),
+        invalid_items=tuple(invalid_items),
     )
 
 

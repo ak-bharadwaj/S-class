@@ -36,6 +36,8 @@ def pinnable_digests(
     pack = verdict.pack
     if not pack.ok_schema or not pack.content_digest_matches or not pack.evidence_digest_matches:
         return ()
+    if pack.manifest.get("trust_tier") in ("REVOKED", "QUARANTINED") or pack.manifest.get("revocation_ref") is not None:
+        return ()
     dig = pack.computed_content_digest
     if type(dig) is not str or not is_nonzero_sha256_digest_any(dig, lowercase_only=True):
         return ()
