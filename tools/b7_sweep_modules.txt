@@ -1,1 +1,1 @@
-src/sclass/lifecycle/knowledge_gates.py
+# Final FO6 3-seed verify only (no sweep shards)
