@@ -328,19 +328,23 @@ def produce_pd_ch6_014_oss_qualification_record(
     authority: Optional[RegistryAuthority],
 ) -> Tuple[GateOutput, Dict[str, Any]]:
     """PD-CH6-014: 16-field OSS qualification record envelope (honest UNVERIFIED; VERIFIED refs must resolve, FO5 G10)."""
-    check_refs = (pack_dir is not None) or (workspace_root is not None) or bool(known_digests)
     nested = record.get("fields") if isinstance(record, Mapping) else None
     if isinstance(nested, Mapping):
         flat: Dict[str, Any] = {}
+        for top_key in ("status", "qualification_status"):
+            if top_key in record:
+                flat[top_key] = record[top_key]
         unsupported = False
         for fname, entry in nested.items():
             if isinstance(entry, Mapping):
                 st = entry.get("status")
                 eref = entry.get("evidence_ref")
-                if st == "VERIFIED":
+                if st not in ("VERIFIED", "UNVERIFIED"):
+                    unsupported = True
+                elif st == "VERIFIED":
                     if not (type(eref) is str and eref.strip()):
                         unsupported = True
-                    elif check_refs and not resolve_qualification_evidence_ref(
+                    elif not resolve_qualification_evidence_ref(
                         eref,
                         pack_dir=pack_dir,
                         workspace_root=workspace_root,
@@ -666,6 +670,7 @@ def evaluate_all_knowledge_gates(
         known_check_ids=known_check_ids,
         qualified_adapter_ids=qualified_adapter_ids,
         qualification_records=qualification_records,
+        revocation_records=revocation_records,
         active_policy_floors=policy_floors,
         kernel_version=kver,
     )

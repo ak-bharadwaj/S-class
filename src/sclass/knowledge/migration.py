@@ -43,8 +43,11 @@ def _extract_step_pack_fields(entry: Any) -> tuple[str, str, tuple[str, ...]]:
                 task_ref = anchors.get("task_ref")
             if phase is None:
                 phase = anchors.get("phase")
-        elif hasattr(anchors, "items"):
-            amap = dict(anchors)
+        elif isinstance(anchors, (list, tuple)) or hasattr(anchors, "items"):
+            try:
+                amap = dict(anchors)
+            except (TypeError, ValueError):
+                amap = {}
             pinned = amap.get("selected_skill_pack_digests")
             if task_ref is None:
                 task_ref = amap.get("task_ref")

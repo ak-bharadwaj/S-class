@@ -65,6 +65,7 @@ def cmd_audit(args: argparse.Namespace) -> None:
 
 def cmd_audit_export(args: argparse.Namespace) -> None:
     from sclass.product.audit_export import (
+        AuditBundleReconstructionError,
         AuditBundleTamperError,
         export_audit_bundle,
         open_bundle_readonly,
@@ -89,7 +90,7 @@ def cmd_audit_export(args: argparse.Namespace) -> None:
         fd, loaded = open_bundle_readonly(source_path)
         os.close(fd)
         replayed = rerun_bundle_gates(loaded, authority=None)
-    except AuditBundleTamperError as exc:
+    except (AuditBundleTamperError, AuditBundleReconstructionError, ValueError) as exc:
         print(f"ERROR: recorded bundle integrity check failed: {exc}", file=sys.stderr)
         sys.exit(1)
     records = []
@@ -99,10 +100,15 @@ def cmd_audit_export(args: argparse.Namespace) -> None:
             "inputs": dict(gate_entry["inputs"]),
             "output": replay_out,
         })
+    _es_dig = loaded.get("event_store_digest")
+    if not _es_dig and isinstance(loaded.get("sources"), dict):
+        _es_src = loaded["sources"].get("EventStore")
+        if isinstance(_es_src, dict):
+            _es_dig = _es_src.get("digest")
     bundle = export_audit_bundle(
         records,
         workspace_id=loaded.get("workspace_id", getattr(args, "workspace", "default")),
-        event_store_digest=loaded.get("event_store_digest"),
+        event_store_digest=_es_dig,
         max_entries=getattr(args, "max_entries", None),
         knowledge=loaded.get("knowledge"),
         source_sources=loaded.get("sources"),
@@ -306,6 +312,7 @@ def cmd_pack(args: argparse.Namespace) -> None:
             selected_pack_checks=pack_checks,
             org_overlay=org_ov,
             project_overlay=proj_ov,
+            known_check_ids=known_checks,
         )
         print(json.dumps({
             "resolution_digest": res.resolution_digest,
@@ -414,7 +421,11 @@ def cmd_pack(args: argparse.Namespace) -> None:
             sys.exit(6)
         pack_ver = str(verdict.pack.version or "UNKNOWN")
         stack_ids = verdict.pack.manifest.get("supported_stack_ids") if isinstance(verdict.pack.manifest, dict) else None
-        stack_id = str(stack_ids[0]) if isinstance(stack_ids, list) and stack_ids else "python-backend"
+        stack_id = (
+            stack_ids[0].strip()
+            if isinstance(stack_ids, list) and stack_ids and type(stack_ids[0]) is str and stack_ids[0].strip()
+            else ""
+        )
         kver = get_kernel_baseline_version()
 
         if sub == "activate":

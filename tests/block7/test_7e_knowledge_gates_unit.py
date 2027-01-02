@@ -264,11 +264,17 @@ def test_7e_producers_negatives_omission_type_enum_and_exact_reasons(tmp_path: p
     assert o14_bad.state.value == "MISSING"
     assert r14_bad["inputs"]["record"]["unsupported_verified_claims"] is True
 
+    (tmp_path / "ev-ref-1").write_text("review evidence", encoding="utf-8")
     ev_q = json.loads(json.dumps(qrec))
     ev_q["fields"]["security_review"] = {"status": "VERIFIED", "evidence_ref": "  ev-ref-1  "}
     ev_q["fields"]["install_digest"] = {"status": "VERIFIED", "evidence_ref": "sha256:" + "1" * 64}
     ev_q["fields"]["record_digest"] = {"status": "VERIFIED", "evidence_ref": "sha256:" + "2" * 64}
-    o14_ev, r14_ev = produce_pd_ch6_014_oss_qualification_record(ev_q, authority=auth)
+    o14_ev, r14_ev = produce_pd_ch6_014_oss_qualification_record(
+        ev_q,
+        pack_dir=tmp_path,
+        known_digests={"sha256:" + "1" * 64, "sha256:" + "2" * 64},
+        authority=auth,
+    )
     assert o14_ev.state.value == "SATISFIED"
     assert r14_ev["inputs"]["record"]["unsupported_verified_claims"] is False
     assert r14_ev["inputs"]["record"]["security_review"] == "  ev-ref-1  "
