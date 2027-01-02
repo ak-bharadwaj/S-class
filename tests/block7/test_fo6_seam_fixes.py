@@ -34,6 +34,7 @@ from sclass.lifecycle.knowledge_gates import (
 from sclass.mcp import SClassMCPServer
 from sclass.product.audit_export import export_audit_bundle, write_audit_bundle
 from sclass.product.gate_evaluator import evaluate_f5_gate
+from sclass.product.registry_adapters import evaluate_pd_f5_004
 from tests.block6.test_6e_t0_vertical_slice import _write_rehearsal_bundle
 from tests.helpers.block7_packs import generate_rehearsal_publisher
 from tests.helpers.qualification_helpers import test_only_registry_authority
@@ -362,3 +363,19 @@ def test_r34_01_evaluate_f5_gate_accepts_opaque_and_canonical_digests(good_val) 
         require_relevant_input_digests=True,
     )
     assert res.product_gate.state.value == "SATISFIED"
+    # Cross-MUST unexpected key rejection on PD-F5-004 adapter (kills registry_adapters-M0960)
+    bad_ev = {
+        "phase": "P5",
+        "canonical_state_binding": {"state_binding_digest": sha256_prefixed(b"sb")},
+        "pinned_guidance": {"guidance_digest": sha256_prefixed(b"gd")},
+        "policy_version": "1",
+        "evaluator_version": "1",
+        "evaluation_instant": "2027-01-01T00:00:00Z",
+        "relevant_input_digests": good_val,
+        "caller_authority": QUALIFIED_EVALUATOR_BOUNDARY,
+        "timeout_ms": 100,
+    }
+    bad_ev.pop("caller_authority", None)
+    bad_out = evaluate_pd_f5_004(bad_ev, authority=QUALIFIED_EVALUATOR_BOUNDARY)
+    assert bad_out.state.value == "MISSING"
+    assert "unexpected key 'timeout_ms'" in bad_out.detail

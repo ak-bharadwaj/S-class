@@ -1,1 +1,1 @@
-# Final FO6 3-seed verify only (no extra flags)
+--only-ids-file tools/b7_sweep_ids.txt

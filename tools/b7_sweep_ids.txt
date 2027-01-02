@@ -1,1 +1,1 @@
-# Final FO6 3-seed verify only (no id filter)
+src_sclass_product_registry_adapters-M0960
