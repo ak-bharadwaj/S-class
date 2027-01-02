@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G4 Generator & Verifier: product/MUST-STATUS.csv cross-checked against MUST-ALLOCATION-V4.csv."""
+"""G4 Generator & Verifier: product/MUST-STATUS.csv cross-checked against MUST-ALLOCATION-V6.csv."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ import pathlib
 from typing import Dict, List
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
-V4_CSV = REPO_ROOT / "product" / "MUST-ALLOCATION-V4.csv"
+V4_CSV = REPO_ROOT / "product" / "MUST-ALLOCATION-V6.csv"
 RESULT_CSV = REPO_ROOT / "product" / "MUST-RESULT-TABLE.csv"
 GAMING_CSV = REPO_ROOT / "product" / "PUBLIC-GAMING-AUDIT.csv"
 OUT_CSV = REPO_ROOT / "product" / "MUST-STATUS.csv"

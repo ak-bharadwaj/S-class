@@ -293,7 +293,7 @@ def test_7c_mutation_kill_assertions() -> None:
     assert "P99" not in r_edge.phases_covered
     assert 456 not in r_edge.playbook_content["phase_checklists"]["P0"]  # type: ignore[index]
     assert 123 not in r_edge.playbook_content["phase_checklists"]["P1"]  # type: ignore[index]
-    assert "B-GOOD" in r_edge.playbook_content["phase_checklists"]["P1"]  # type: ignore[index]
+    assert "B-GOOD" not in r_edge.playbook_content["phase_checklists"]["P1"]  # type: ignore[index]
 
     # Exact reason formatting on unknown_check_refs, unqualified_claimed_usable, brand_names_forbidden, unblocked_unqualified_families
     d_u = copy.deepcopy(doc)

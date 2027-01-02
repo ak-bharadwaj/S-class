@@ -127,8 +127,9 @@ class MCPWireRouter:
         workspace_id: str = "default",
         transport_db_path: Optional[str | pathlib.Path] = None,
         qualified_capability_timeouts_ms: Optional[Mapping[str, int]] = None,
-        pinned_skill_digests: Sequence[str] = ("sha256:" + "1" * 64,),
-        pinned_pack_digests: Sequence[str] = ("sha256:" + "2" * 64,),
+        pinned_skill_digests: Optional[Sequence[str]] = None,
+        pinned_pack_digests: Optional[Sequence[str]] = None,
+        pack_resolver: Optional[Callable[[], Mapping[str, Any]]] = None,
         step_pack_compiler: Optional[Callable[..., Dict[str, Any]]] = None,
     ) -> None:
         self.db_path = str(db_path)
@@ -141,8 +142,9 @@ class MCPWireRouter:
             if qualified_capability_timeouts_ms is not None
             else DEFAULT_QUALIFIED_CAPABILITY_TIMEOUTS_MS
         )
-        self._pinned_skill_digests = tuple(pinned_skill_digests)
-        self._pinned_pack_digests = tuple(pinned_pack_digests)
+        self._pinned_skill_digests = tuple(pinned_skill_digests) if pinned_skill_digests is not None else None
+        self._pinned_pack_digests = tuple(pinned_pack_digests) if pinned_pack_digests is not None else None
+        self._pack_resolver = pack_resolver
         self._resources: Dict[str, Dict[str, Any]] = {}
         self._step_pack_compiler = step_pack_compiler
         self._lock = threading.RLock()
@@ -153,6 +155,38 @@ class MCPWireRouter:
     def set_step_pack_compiler(self, compiler: Callable[..., Dict[str, Any]]) -> None:
         """Attach canonical StepPack compiler (WI-122) to next_step projection."""
         self._step_pack_compiler = compiler
+
+    def set_pack_resolver(self, resolver: Optional[Callable[[], Mapping[str, Any]]]) -> None:
+        """Attach per-request knowledge pack resolver (7e-2)."""
+        self._pack_resolver = resolver
+
+    def _resolve_current_pins(self) -> Optional[Dict[str, Any]]:
+        """Resolve pinned digests per request; returns None when absent (fail-closed)."""
+        if self._pack_resolver is not None:
+            resolved = self._pack_resolver()
+            if not isinstance(resolved, Mapping):
+                return None
+            status = str(resolved.get("resolution_status", "INVALID"))
+            return {
+                "skill_digests": tuple(resolved.get("skill_digests", ())),
+                "pack_digests": tuple(resolved.get("pack_digests", ())),
+                "resolution_status": status,
+                "projection_state": str(resolved.get("projection_state", "")),
+                "trusted": bool(resolved.get("trusted", False)),
+                "revoked": bool(resolved.get("revoked", False)) or status == "REVOKED",
+                "reasons": tuple(resolved.get("reasons", ())),
+            }
+        if self._pinned_skill_digests is not None and self._pinned_pack_digests is not None:
+            return {
+                "skill_digests": self._pinned_skill_digests,
+                "pack_digests": self._pinned_pack_digests,
+                "resolution_status": "EXPLICIT_PIN",
+                "projection_state": "",
+                "trusted": False,
+                "revoked": False,
+                "reasons": (),
+            }
+        return None
 
     def get_resource(self, ref: str) -> Optional[Dict[str, Any]]:
         """Read non-authoritative projected resource data emitted in resource_refs."""
@@ -432,6 +466,7 @@ class MCPWireRouter:
             return self._handle_next_step(
                 protocol_version=protocol_version,
                 request_id=request_id,
+                session_ref=session_ref,
                 payload=payload,
                 state=state,
                 prov=prov,
@@ -581,20 +616,50 @@ class MCPWireRouter:
         if isinstance(transport_metadata, Mapping) and isinstance(transport_metadata.get("transport_session_uuid"), str):
             transport_uuid = transport_metadata["transport_session_uuid"]
 
+        pins = self._resolve_current_pins()
+        if pins is None or pins["revoked"] or pins["resolution_status"] in ("INVALID", "QUARANTINED", "REVOKED"):
+            if pins is None:
+                reason = "PINNED_PACKS_UNAVAILABLE"
+            elif pins["revoked"]:
+                reason = "PACK_REVOKED"
+            elif pins["resolution_status"] == "QUARANTINED":
+                reason = "QUARANTINED_KNOWLEDGE_PACK"
+            else:
+                reason = "INVALID_KNOWLEDGE_PACK"
+            msg = f"Knowledge pack pins unavailable, invalid, quarantined, or revoked: {reason}"
+            return self._finalize(
+                _make_envelope(
+                    protocol_version=protocol_version,
+                    request_id=request_id,
+                    result="BLOCKED",
+                    next_action="RESOLVE_KNOWLEDGE_PACKS",
+                    resource_refs=[],
+                    gate_state="MISSING",
+                    failures=[_failure_entry("PD-CH6-012", reason, payload)],
+                    blocked_reasons=[msg],
+                    error_code=WireErrorCode.STALE_BINDING if reason == "PACK_REVOKED" else WireErrorCode.ADAPTER_UNAVAILABLE,
+                    error_message=msg,
+                    retryable=False,
+                )
+            )
         sess = self.sessions.open_session(
             principal_ref=principal_ref,
             task_ref=str(payload["task_ref"]),
             target_snapshot_ref=snap_ref,
             requested_capabilities=requested_caps,
             provenance=prov,
-            pinned_skill_digests=self._pinned_skill_digests,
-            pinned_pack_digests=self._pinned_pack_digests,
+            pinned_skill_digests=pins["skill_digests"],
+            pinned_pack_digests=pins["pack_digests"],
             transport_session_uuid=transport_uuid,
         )
         res_ref = f"sclass://session/{sess.session_binding_ref}"
         cap_timeouts = {c: self._qualified_timeouts[c] for c in requested_caps}
         res_data = {
             "canonical_revision": sess.canonical_revision,
+            "pack_resolution_status": pins["resolution_status"],
+            "pack_trusted": pins["trusted"],
+            "pinned_pack_digests": list(pins["pack_digests"]),
+            "pinned_skill_digests": list(pins["skill_digests"]),
             "qualified_capability_timeouts_ms": cap_timeouts,
             "session_binding_ref": sess.session_binding_ref,
             "state_binding_digest": sess.state_binding_digest,
@@ -620,6 +685,7 @@ class MCPWireRouter:
         *,
         protocol_version: str,
         request_id: str,
+        session_ref: str = "",
         payload: Mapping[str, Any],
         state: Optional[S.EngineeringState],
         prov: StateBindingProvenance,
@@ -633,6 +699,55 @@ class MCPWireRouter:
                 payload=payload,
             )
 
+        pins = self._resolve_current_pins()
+        if pins is None or pins["revoked"] or pins["resolution_status"] in ("INVALID", "QUARANTINED", "REVOKED"):
+            if pins is None:
+                reason = "PINNED_PACKS_UNAVAILABLE"
+            elif pins["revoked"]:
+                reason = "PACK_REVOKED"
+            elif pins["resolution_status"] == "QUARANTINED":
+                reason = "QUARANTINED_KNOWLEDGE_PACK"
+            else:
+                reason = "INVALID_KNOWLEDGE_PACK"
+            msg = f"Knowledge pack pins unavailable, invalid, quarantined, or revoked: {reason}"
+            return self._finalize(
+                _make_envelope(
+                    protocol_version=protocol_version,
+                    request_id=request_id,
+                    result="BLOCKED",
+                    next_action="REFRESH_KNOWLEDGE_PACK_PINS",
+                    resource_refs=[],
+                    gate_state="MISSING",
+                    failures=[_failure_entry("PD-CH6-012", reason, payload)],
+                    blocked_reasons=[msg],
+                    error_code=WireErrorCode.STALE_BINDING if reason == "PACK_REVOKED" else WireErrorCode.ADAPTER_UNAVAILABLE,
+                    error_message=msg,
+                    retryable=False,
+                )
+            )
+        # A4: refuse to compile a StepPack if the session's pinned digest is stale vs current resolution
+        if session_ref and session_ref in self.sessions._sessions:
+            live_sess = self.sessions._sessions[session_ref]
+            if (
+                tuple(live_sess.pinned_skill_digests) != tuple(pins["skill_digests"])
+                or tuple(live_sess.pinned_pack_digests) != tuple(pins["pack_digests"])
+            ):
+                msg = "Session pinned knowledge pack digests differ from currently resolved digests (STALE_PACK_PIN)"
+                return self._finalize(
+                    _make_envelope(
+                        protocol_version=protocol_version,
+                        request_id=request_id,
+                        result="BLOCKED",
+                        next_action="REFRESH_KNOWLEDGE_PACK_PINS",
+                        resource_refs=[],
+                        gate_state="MISSING",
+                        failures=[_failure_entry("PD-CH6-012", "STALE_PACK_PIN", payload)],
+                        blocked_reasons=[msg],
+                        error_code=WireErrorCode.STALE_BINDING,
+                        error_message=msg,
+                        retryable=False,
+                    )
+                )
         phase = str(payload["phase"])
         task_ref = str(payload["task_ref"])
         if self._step_pack_compiler is not None:
@@ -641,7 +756,7 @@ class MCPWireRouter:
                 task_ref=task_ref,
                 provenance=prov,
                 state=state,
-                pinned_skills=self._pinned_skill_digests,
+                pinned_skills=pins["skill_digests"],
             )
             if compiled.get("gate_output") != "SATISFIED":
                 reason_code = str(compiled.get("reason_code") or "STEPPACK_BUDGET_OR_ANCHOR_MISSING")
@@ -664,7 +779,12 @@ class MCPWireRouter:
                 )
             dig = str(compiled["step_pack_digest"])
             res_ref = f"sclass://steppack/{dig}"
-            self._resources[res_ref] = compiled
+            res_data = {
+                **compiled,
+                "pack_resolution_status": pins["resolution_status"],
+                "pack_trusted": pins["trusted"],
+            }
+            self._resources[res_ref] = res_data
             return self._finalize(
                 _make_envelope(
                     protocol_version=protocol_version,
@@ -675,7 +795,7 @@ class MCPWireRouter:
                     gate_state="SATISFIED",
                     authority_class="GUIDANCE",
                 ),
-                resource_data=compiled,
+                resource_data=res_data,
             )
 
         # Canonical anchor projection prior to WI-122 compiler attachment
@@ -689,12 +809,17 @@ class MCPWireRouter:
                 "workgraph_revision": prov.binding.workgraph_revision,
             },
             "phase": phase,
-            "pinned_skills": list(self._pinned_skill_digests),
+            "pinned_skills": list(pins["skill_digests"]),
             "task_ref": task_ref,
         }
         pack_dig = f"sha256:{hashlib.sha256(canonical_json_bytes(pack_proj)).hexdigest()}"
         res_ref = f"sclass://steppack/{pack_dig}"
-        self._resources[res_ref] = pack_proj
+        res_data = {
+            **pack_proj,
+            "pack_resolution_status": pins["resolution_status"],
+            "pack_trusted": pins["trusted"],
+        }
+        self._resources[res_ref] = res_data
         return self._finalize(
             _make_envelope(
                 protocol_version=protocol_version,
@@ -705,7 +830,7 @@ class MCPWireRouter:
                 gate_state="SATISFIED",
                 authority_class="GUIDANCE",
             ),
-            resource_data=pack_proj,
+            resource_data=res_data,
         )
 
     def _handle_artifact_submit(

@@ -61,11 +61,13 @@ def _load_trusted_publishers(path: pathlib.Path) -> tuple[dict[str, dict[str, st
             or type(trust_root) is not str or not trust_root.strip()
             or type(principal_id) is not str or not principal_id.strip()
             or type(pub_hex) is not str
-            or status != "ACTIVE"
+            or type(status) is not str or not status.strip()
         ):
             return {}, "trusted_publishers_invalid_entry"
         if not is_valid_sha256_hex(pub_hex, allow_zero=False):
             return {}, "invalid_publisher_key"
+        if status != "ACTIVE":
+            continue
         out[ref] = {
             "key_id": key_id,
             "trust_root": trust_root,

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import shutil
 
 import pytest
 
@@ -53,7 +54,10 @@ def test_7b_positive_signed_rehearsal_pack(tmp_path: pathlib.Path) -> None:
     assert prov.provenance_verified is True
     assert prov.public_url_only is False
 
-    lint = lint_knowledge_pack(loaded, signature_outcome=sig, known_check_ids=_KNOWN_CHECKS, active_policy_floors={"min_independence": 2})
+    # FO5 G7: absent policy floor counts as weakened; test both absent (quarantined) and declared (clean)
+    lint_abs = lint_knowledge_pack(loaded, signature_outcome=sig, known_check_ids=_KNOWN_CHECKS, active_policy_floors={"min_independence": 2})
+    assert lint_abs.quarantined is True and lint_abs.weakened_floors == ("min_independence:absent<2",)
+    lint = lint_knowledge_pack(loaded, signature_outcome=sig, known_check_ids=_KNOWN_CHECKS)
     assert lint.quarantined is False
     assert lint.unknown_checks == ()
     assert lint.weakened_floors == ()
@@ -241,6 +245,9 @@ def test_7b_qualification_16_fields_and_activation_scope() -> None:
         "stack_id": "python-backend",
         "adapter_families": ["schema", "type"],
         PACK_QUALIFICATION_STATUS_KEY: "QUALIFIED",
+        **{f: f"ev_{f}" for f in __import__("sclass.knowledge.qualification", fromlist=["REQUIRED_16_FIELDS"]).REQUIRED_16_FIELDS},
+        "install_digest": "sha256:" + "1" * 63 + "a",
+        "record_digest": "sha256:" + "2" * 63 + "b",
     }
     sq, rev = derive_activation_facts(
         pack_id="python-backend", version="1.0.0", kernel_version="6.0.1",
@@ -507,7 +514,7 @@ def test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases(tmp_path: p
 
     bad_tp_rev = tmp_path / "bad_tp_rev.json"
     bad_tp_rev.write_text(json.dumps({"schema_version": "1.0", "publishers": {"rehearsal-pub-1": {"key_id": "k", "trust_root": "r", "principal_id": "p", "public_key_hex": "ab" * 32, "status": "REVOKED"}}}), encoding="utf-8")
-    assert verify_pack_signature(loaded, trusted_publishers_path=bad_tp_rev).verdict == "trusted_publishers_invalid_entry"
+    assert verify_pack_signature(loaded, trusted_publishers_path=bad_tp_rev).verdict == "untrusted_publisher"
 
     no_colon = LoadedPack(loaded.pack_dir, {**loaded.manifest, "signature": "deadbeef"}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ())
     assert verify_pack_signature(no_colon, trusted_publishers_path=tp).verdict == "invalid_algorithm"
@@ -592,7 +599,7 @@ def test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases(tmp_path: p
     with pytest.raises(ValueError, match="unexpected keys"):
         load_overlay_file(bad_ov_key)
     ok_ov = tmp_path / "ok_ov.json"
-    ok_ov.write_text(json.dumps({"add_checks": ["C-NEW"], "remove_checks": ["C-OPT"], "floors": {"min_ind": 3}}), encoding="utf-8")
+    ok_ov.write_text(json.dumps({"add_checks": ["C-NEW"], "remove_checks": ["C-DEF"], "floors": {"min_ind": 3}}), encoding="utf-8")
     res_ov = resolve_knowledge_packs(
         policy_checks=["C-MAND"],
         policy_floors={"min_ind": 2},
@@ -601,7 +608,8 @@ def test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases(tmp_path: p
         org_overlay=load_overlay_file(ok_ov),
         defaults_checks=["C-DEF"],
     )
-    assert "C-NEW" in res_ov.effective_checks and "C-OPT" not in res_ov.effective_checks
+    # FO4 A3 (Master §6.2): selected_pack_checks are mandatory; org overlay removes defaults only.
+    assert "C-NEW" in res_ov.effective_checks and "C-OPT" in res_ov.effective_checks and "C-DEF" not in res_ov.effective_checks
     assert res_ov.effective_floors["min_ind"] == 3 and res_ov.lower_tier_removes_mandatory is False
 
     # Projection purity detector catches forbidden state-machine constructs
@@ -767,7 +775,7 @@ def test_7b_mutation_kill_assertions(tmp_path: pathlib.Path) -> None:
 
     # provenance exact reasons & leading slash & bad file_sha256
     abs_ref = LoadedPack(loaded.pack_dir, {**loaded.manifest, "provenance_refs": ["/etc/passwd"]}, loaded.manifest_bytes_digest, loaded.computed_content_digest, True, True, ())
-    assert verify_pack_provenance_and_license(abs_ref).reasons == ("provenance_file_missing:/etc/passwd", "provenance_incomplete:content/guide.md")
+    assert verify_pack_provenance_and_license(abs_ref).reasons == ("provenance_file_missing:/etc/passwd", "provenance_incomplete:content/checks.json", "provenance_incomplete:content/guide.md")
     p_zero_hash = write_signed_rehearsal_pack(tmp_path / "p_zh", private_key=priv, provenance_override={"source_url": "https://x.invalid", "revision": "abc", "author_review_ref": "r1", "file_sha256": {"a": "sha256:" + "0" * 64}})
     rzh = verify_pack_provenance_and_license(load_pack_manifest(p_zero_hash))
     assert rzh.provenance_verified is False and rzh.public_url_only is True
@@ -908,8 +916,7 @@ def test_7b_final_survivor_kills(tmp_path: pathlib.Path) -> None:
     ok_rev["revocation_ref"] = None
     ok_rev["supported_stack_ids"] = ["python-backend"]
     or_dir = tmp_path / "or_dir"
-    (or_dir / "content").mkdir(parents=True)
-    (or_dir / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    shutil.copytree(pdir / "content", or_dir / "content")
     (or_dir / "pack.json").write_text(json.dumps(ok_rev), encoding="utf-8")
     l_or = load_pack_manifest(or_dir)
     assert "field_type_invalid:revocation_ref" not in l_or.errors
@@ -981,7 +988,7 @@ def test_7b_final_survivor_kills(tmp_path: pathlib.Path) -> None:
     # provenance exact public_url_only reason & non-str file_sha256 key & blank allowed_spdx
     p_url_r = write_signed_rehearsal_pack(tmp_path / "p_urlr", private_key=priv, provenance_override={"source_url": "https://example.invalid"})
     r_urlr = verify_pack_provenance_and_license(load_pack_manifest(p_url_r))
-    assert r_urlr.reasons == ("provenance_public_url_only:provenance/source.json", "provenance_incomplete:content/guide.md")
+    assert r_urlr.reasons == ("provenance_public_url_only:provenance/source.json", "provenance_incomplete:content/checks.json", "provenance_incomplete:content/guide.md")
     pol_blank = tmp_path / "pol_blank.json"
     pol_blank.write_text(json.dumps({"schema_version": "1.0", "allowed_spdx": ["   ", "Apache-2.0"]}), encoding="utf-8")
     assert verify_pack_provenance_and_license(loaded, license_policy_path=pol_blank).license_verified is True
@@ -1023,8 +1030,7 @@ def test_7b_round3_survivor_kills(tmp_path: pathlib.Path) -> None:
     ok_ss["supported_stack_ids"] = []
     ok_ss.pop("signature", None)
     ssd = tmp_path / "ok_ss"
-    (ssd / "content").mkdir(parents=True)
-    (ssd / "content" / "guide.md").write_bytes(b"# Rehearsal Guide\n")
+    shutil.copytree(pdir / "content", ssd / "content")
     from sclass.knowledge.digest import compute_pack_evidence_digest
     ok_ss["evidence_digest"] = compute_pack_evidence_digest(ssd)
     (ssd / "pack.json").write_text(json.dumps(ok_ss), encoding="utf-8")
@@ -1098,8 +1104,8 @@ def test_7b_round3_survivor_kills(tmp_path: pathlib.Path) -> None:
         selected_pack_floors={"sf": "bad"},  # type: ignore[dict-item]
         org_overlay={"remove_checks": ["OPT"], "floors": {"new_bad": "x"}},
     )
-    assert r_ov.lower_tier_removes_mandatory is False
-    assert "OPT" not in r_ov.effective_checks
+    assert r_ov.lower_tier_removes_mandatory is True
+    assert "OPT" in r_ov.effective_checks
     assert "new_bad" not in r_ov.effective_floors
     assert "sf" not in r_ov.effective_floors
 
@@ -1112,11 +1118,18 @@ def test_7b_round3_survivor_kills(tmp_path: pathlib.Path) -> None:
     assert is_kernel_version_compatible("6.0.1", "6.x", current_version="6.9.9") is True
     assert is_kernel_version_compatible("6.x", None, current_version="6.5.0") is True
     assert is_kernel_version_compatible("6.x", None, current_version="5.5.0") is False
-    l_ok = lint_knowledge_pack(
+    # FO5 G7: absent policy floor "other_floor" is quarantined; omitted active_policy_floors is clean
+    l_abs = lint_knowledge_pack(
         load_pack_manifest(pdir),
         signature_outcome=verify_pack_signature(load_pack_manifest(pdir), trusted_publishers_path=tp),
         known_check_ids=_KNOWN_CHECKS,
         active_policy_floors={"other_floor": 5},
+    )
+    assert l_abs.quarantined is True and l_abs.weakened_floors == ("other_floor:absent<5",)
+    l_ok = lint_knowledge_pack(
+        load_pack_manifest(pdir),
+        signature_outcome=verify_pack_signature(load_pack_manifest(pdir), trusted_publishers_path=tp),
+        known_check_ids=_KNOWN_CHECKS,
     )
     assert l_ok.quarantined is False and l_ok.reasons == () and l_ok.invalid_signature is False
 

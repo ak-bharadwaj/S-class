@@ -76,6 +76,7 @@ def verify_and_resolve_pack(
     known_check_ids: AbstractSet[str] = frozenset(),
     qualified_adapter_ids: AbstractSet[str] = frozenset(),
     qualification_records: Sequence[Mapping[str, Any]] = (),
+    revocation_records: Sequence[Mapping[str, Any]] = (),
     active_policy_floors: Optional[Mapping[str, int]] = None,
     kernel_version: Optional[str] = None,
 ) -> VerifiedPackVerdict:
@@ -112,13 +113,37 @@ def verify_and_resolve_pack(
     log_state = load_decision_log(eff_log_path)
     pack_id = str(pack.pack_id or pdir.name)
     version = str(pack.version or "")
+    stack_ids = pack.manifest.get("supported_stack_ids") if isinstance(pack.manifest, Mapping) else None
+    # FO5 G9: no "python-backend" fallback; unknown/missing stack_id => "" => MISSING
+    stack_id = (
+        stack_ids[0].strip()
+        if isinstance(stack_ids, list) and stack_ids and type(stack_ids[0]) is str and stack_ids[0].strip()
+        else ""
+    )
     dec_activated, dec_revoked, log_rev_recs, dec_reasons = derive_pack_decision_state(
         log_state,
         pack_id=pack_id,
         version=version if version else None,
+        manifest_bytes_digest=pack.manifest_bytes_digest,
+        content_digest=pack.computed_content_digest,
+        evidence_digest=pack.computed_evidence_digest,
+        kernel_version=kver,
+        stack_id=stack_id,
     )
-    stack_ids = pack.manifest.get("supported_stack_ids") if isinstance(pack.manifest, Mapping) else None
-    stack_id = str(stack_ids[0]) if isinstance(stack_ids, list) and stack_ids else "python-backend"
+    # FO5 G4: manifest trust_tier in {REVOKED, QUARANTINED} or non-null revocation_ref
+    tt_raw = pack.manifest.get("trust_tier") if isinstance(pack.manifest, Mapping) else None
+    rev_ref_raw = pack.manifest.get("revocation_ref") if isinstance(pack.manifest, Mapping) else None
+    manifest_revoked = (tt_raw == "REVOKED") or (rev_ref_raw is not None)
+    eff_rev_recs = list(revocation_records) + list(log_rev_recs)
+    if manifest_revoked:
+        eff_rev_recs.append({
+            "pack_id": pack_id,
+            "version": version,
+            "effective": True,
+            "source": "manifest",
+            "revocation_ref": str(rev_ref_raw) if rev_ref_raw is not None else "trust_tier:REVOKED",
+        })
+    log_rev_recs = tuple(eff_rev_recs)
     qual_scope, qual_rev = derive_activation_facts(
         pack_id=pack_id,
         version=version,
@@ -128,7 +153,7 @@ def verify_and_resolve_pack(
         qualification_records=qualification_records,
         revocation_records=log_rev_recs,
     )
-    eff_revoked = dec_revoked or qual_rev or (not log_state.valid)
+    eff_revoked = dec_revoked or qual_rev or manifest_revoked or (not log_state.valid)
     proj_state = project_pack_lifecycle(
         quarantined=lint_out.quarantined or (not pack.ok_schema),
         scope_qualified=qual_scope,
@@ -150,9 +175,16 @@ def verify_and_resolve_pack(
         status = "REVOKED"
     elif (not pack.ok_schema) or (not pack.content_digest_matches) or (not pack.evidence_digest_matches):
         status = "INVALID"
+    elif any(
+        r.startswith(("third_party_license_not_allowed:", "third_party_material_invalid:"))
+        for r in prov.reasons
+    ):
+        status = "QUARANTINED"
     elif (not prov.license_verified) or (not prov.provenance_verified) or prov.public_url_only:
         status = "INVALID"
-    elif sig.verdict == "signature_missing":
+    elif any(r != "signature_missing" for r in lint_out.reasons) or (not pb_res.valid):
+        status = "QUARANTINED"
+    elif sig.verdict == "signature_missing" and bool(lint_out.reasons) and all(r == "signature_missing" for r in lint_out.reasons):
         status = "UNSIGNED_CANDIDATE"
     elif lint_out.quarantined:
         status = "QUARANTINED"

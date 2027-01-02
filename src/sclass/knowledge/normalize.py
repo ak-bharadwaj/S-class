@@ -7,24 +7,55 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import pathlib
+import re
 from typing import AbstractSet, Mapping, Optional
 
-from sclass.config.canonical import sha256_prefixed, strict_json_loads
+from sclass.config.canonical import STANDARD_LIFECYCLE_PHASES, sha256_prefixed, strict_json_loads
 
-# Closed forbidden-construct vocabulary derived from Master 2.x lifecycle (PD-CH7-015)
+_CAMEL_BOUNDARY_RE = re.compile(r"([a-z0-9])([A-Z])")
+_SEP_RE = re.compile(r"[-_\s]+")
+
+
+def _normalize_key(raw: str) -> str:
+    """Split camelCase, strip separators (-, _, whitespace), and lowercase."""
+    split = _CAMEL_BOUNDARY_RE.sub(r"\1_\2", raw)
+    return _SEP_RE.sub("", split).lower()
+
+
+# Closed forbidden-construct vocabulary derived from Master 2.x lifecycle (PD-CH7-015, FO5 G1)
 FORBIDDEN_LIFECYCLE_CONSTRUCTS: frozenset[str] = frozenset({
     "phases",
-    "phase_order",
-    "phase_transitions",
-    "state_machine",
-    "agent_loop",
+    "phaseorder",
+    "phasetransitions",
+    "statemachine",
+    "agentloop",
     "loop",
-    "retry_rules",
-    "stop_rules",
-    "agent_roles",
-    "alternate_lifecycle",
-    "workflow_state",
+    "retryrules",
+    "retrypolicy",
+    "stoprules",
+    "agentroles",
+    "alternatelifecycle",
+    "workflowstate",
+    "transitions",
+    "stages",
+    "workflow",
+    "lifecycle",
+    "next",
+    "onfail",
+    "maxiterations",
+    "retries",
+    "orchestration",
+    "pipeline",
 })
+
+ALLOWED_ITEM_KEYS: frozenset[str] = frozenset({
+    "id",
+    "phase",
+    "sclass_check_ref",
+    "blocking",
+    "required_adapter_family",
+})
+ALLOWED_LIFECYCLE_PHASES: frozenset[str] = frozenset(STANDARD_LIFECYCLE_PHASES)
 
 ALLOWED_NON_AUTHORITATIVE_CLAIM_CLASSES: frozenset[str] = frozenset({
     "L1",
@@ -79,8 +110,8 @@ def _scan_forbidden_keys(obj: object, prefix: str = "") -> list[str]:
     if isinstance(obj, Mapping):
         for k, v in obj.items():
             if type(k) is str:
-                low = k.strip().lower()
-                if low in FORBIDDEN_LIFECYCLE_CONSTRUCTS:
+                norm = _normalize_key(k)
+                if norm in FORBIDDEN_LIFECYCLE_CONSTRUCTS:
                     hits.append(f"{prefix}{k}")
             hits.extend(_scan_forbidden_keys(v, f"{prefix}{k}."))
     elif isinstance(obj, list):
@@ -133,6 +164,10 @@ def normalize_process_source(
             continue
         raw_id = item.get("id")
         item_id = raw_id if type(raw_id) is str and raw_id.strip() else f"idx:{idx}"
+        unknown_keys = sorted(str(k) for k in item.keys() if type(k) is not str or k not in ALLOWED_ITEM_KEYS)
+        if unknown_keys:
+            dropped.append({"item_id": item_id, "reason": f"unknown_item_keys:{','.join(unknown_keys)}"})
+            continue
         check_ref = item.get("sclass_check_ref")
         phase = item.get("phase")
         blocking_raw = item.get("blocking", False)
@@ -145,19 +180,26 @@ def normalize_process_source(
         if type(phase) is not str or not phase.strip():
             dropped.append({"item_id": item_id, "reason": "missing_phase"})
             continue
+        phase_clean = phase.strip()
+        if phase_clean not in ALLOWED_LIFECYCLE_PHASES:
+            dropped.append({"item_id": item_id, "reason": f"invalid_phase:{phase_clean}"})
+            continue
         emitted.append({
             "id": item_id,
-            "phase": phase.strip(),
+            "phase": phase_clean,
             "check_ref": check_ref,
             "required_adapter_family": item.get("required_adapter_family"),
             "blocking": blocking_raw,
         })
 
-    all_mapped_valid = bool(emitted) or not raw_items
-    if raw_items and not emitted:
+    if not raw_items:
+        reasons.append("no_items_supplied")
+    elif not emitted:
         reasons.append("no_items_normalized_to_sclass_checks")
+    if dropped:
+        reasons.append(f"dropped_items:{len(dropped)}")
 
-    normalized_ok = all_mapped_valid and (not creates_alt)
+    normalized_ok = bool(emitted) and (not dropped) and (not creates_alt)
     return NormalizationOutcome(
         emitted_checks=tuple(emitted),
         dropped_items=tuple(dropped),
@@ -176,6 +218,7 @@ def derive_external_tool_trust(
     claim_class: str,
     gate_admissible: bool,
     qualified_identities: AbstractSet[tuple[str, str, str]],
+    manifest_valid: bool = True,
 ) -> ExternalToolTrustOutcome:
     """Derive PD-CH3-006 external tool candidate trust facts from identity & qualification set."""
     reasons: list[str] = []
@@ -206,10 +249,13 @@ def derive_external_tool_trust(
     if claimed_auth and not qual_recorded:
         reasons.append("unqualified_source_claimed_authoritative")
 
-    trusted = valid_id and qual_recorded
+    if manifest_valid is not True:
+        reasons.append("advisory_manifest_invalid")
+
+    trusted = valid_id and qual_recorded and (manifest_valid is True)
     identity_ref = (
         f"{identity['tool']}@{identity['version']}#{identity['digest']}"
-        if valid_id else ""
+        if (valid_id and manifest_valid is True) else ""
     )
     return ExternalToolTrustOutcome(
         tool_identity=identity,
@@ -342,8 +388,48 @@ def inspect_advisory_egm_pack(workspace_root: pathlib.Path | str) -> AdvisoryPac
             )
             if not lic_present:
                 reasons.append("licence_record_incomplete")
-            elif license_id is None:
-                license_id = str(lic_obj["spdx_id"])
+            else:
+                if license_id is None:
+                    license_id = str(lic_obj["spdx_id"])
+                lic_rel = lic_obj.get("license_file") if type(lic_obj.get("license_file")) is str else "LICENSE"
+                lic_fp = pack_dir / lic_rel
+                exp_lic_sha = str(lic_obj["license_sha256"]).lower()
+                exp_lic_norm = exp_lic_sha if exp_lic_sha.startswith("sha256:") else f"sha256:{exp_lic_sha}"
+                if not lic_fp.is_file() or sha256_prefixed(lic_fp.read_bytes()) != exp_lic_norm:
+                    manifest_valid = False
+                    lic_present = False
+                    reasons.append("provenance_license_sha256_mismatch")
+                not_rel = lic_obj.get("notice_file") if type(lic_obj.get("notice_file")) is str else "NOTICE"
+                notice_fp = pack_dir / not_rel
+                if notice_fp.is_file():
+                    exp_not_sha = str(lic_obj["notice_sha256"]).lower()
+                    exp_not_norm = exp_not_sha if exp_not_sha.startswith("sha256:") else f"sha256:{exp_not_sha}"
+                    if sha256_prefixed(notice_fp.read_bytes()) != exp_not_norm:
+                        manifest_valid = False
+                        lic_present = False
+                        reasons.append("provenance_notice_sha256_mismatch")
+            pf_map = prov_data.get("per_file_sha256")
+            if isinstance(pf_map, Mapping):
+                for pf_rel, pf_exp in pf_map.items():
+                    if type(pf_rel) is not str or type(pf_exp) is not str:
+                        manifest_valid = False
+                        reasons.append("provenance_per_file_invalid_type")
+                        continue
+                    pf_target = (pack_dir / pf_rel).resolve()
+                    try:
+                        pf_target.relative_to(base_resolved)
+                    except ValueError:
+                        manifest_valid = False
+                        reasons.append(f"provenance_per_file_escape:{pf_rel}")
+                        continue
+                    if not pf_target.is_file():
+                        manifest_valid = False
+                        reasons.append(f"provenance_per_file_missing:{pf_rel}")
+                        continue
+                    exp_pf_norm = pf_exp.lower() if pf_exp.lower().startswith("sha256:") else f"sha256:{pf_exp.lower()}"
+                    if sha256_prefixed(pf_target.read_bytes()) != exp_pf_norm:
+                        manifest_valid = False
+                        reasons.append(f"provenance_per_file_mismatch:{pf_rel}")
     else:
         reasons.append("provenance_json_missing")
 

@@ -1,9 +1,42 @@
 """16-field OSS qualification envelope and scope-specific activation facts (6.8, PD-CH6-014/003)."""
 from __future__ import annotations
 
-from typing import Any, Mapping, Optional, Sequence
+import pathlib
+from typing import AbstractSet, Any, Mapping, Optional, Sequence
 
+from sclass.config.canonical import is_nonzero_canonical_digest
 from sclass.qualification.contract_constants import OSS_QUALIFICATION_FIELDS
+
+
+def resolve_qualification_evidence_ref(
+    ref: Any,
+    *,
+    pack_dir: Optional[pathlib.Path | str] = None,
+    workspace_root: Optional[pathlib.Path | str] = None,
+    known_digests: AbstractSet[str] = frozenset(),
+) -> bool:
+    """Return True iff ``ref`` resolves to a real pack/workspace file or verified digest (FO5 G10)."""
+    if type(ref) is not str or not ref.strip():
+        return False
+    clean = ref.strip()
+    if is_nonzero_canonical_digest(clean):
+        return clean in known_digests
+    # Reject absolute paths or traversal
+    rel = pathlib.PurePosixPath(clean)
+    if rel.is_absolute() or ".." in rel.parts:
+        return False
+    for base in (pack_dir, workspace_root):
+        if base is None:
+            continue
+        base_res = pathlib.Path(base).resolve()
+        try:
+            target = (base_res / clean).resolve()
+            target.relative_to(base_res)
+        except (OSError, ValueError):
+            continue
+        if target.is_file():
+            return True
+    return False
 
 REQUIRED_16_FIELDS: tuple[str, ...] = tuple(OSS_QUALIFICATION_FIELDS)
 PACK_QUALIFICATION_STATUS_KEY = "status"
@@ -55,6 +88,11 @@ def derive_activation_facts(
         if not isinstance(rec, Mapping):
             continue
         if rec.get(PACK_QUALIFICATION_STATUS_KEY) != "QUALIFIED":
+            continue
+        # B5: bare self-asserted QUALIFIED dict cannot qualify activation; require all 16 §6.8 fields
+        if not all(type(rec.get(f)) is str and bool(rec[f].strip()) for f in REQUIRED_16_FIELDS):
+            continue
+        if not all(is_nonzero_canonical_digest(rec[df]) for df in ("install_digest", "record_digest")):
             continue
         rec_fams = rec.get("adapter_families")
         rec_scope = (

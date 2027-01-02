@@ -94,6 +94,8 @@ class TestPDCH6014OSSQualificationRecord:
 
     def test_complete_envelope_satisfied(self):
         rec = {f: f"evidence_ref_{f}" for f in OSS_QUALIFICATION_FIELDS}
+        rec["install_digest"] = "sha256:111111111111111111111111111111111111111111111111111111111111111a"
+        rec["record_digest"] = "sha256:222222222222222222222222222222222222222222222222222222222222222b"
         res = evaluate_pd_ch6_014_oss_qualification_record(rec, authority=AUTH)
         assert res.state == GateState.SATISFIED
 
@@ -161,7 +163,7 @@ class TestAggregateB6BGate:
                 "adapter_capability_families": {"schema": {"qualified": True}},
                 "explicitly_blocked_checks": [],
             },
-            "oss_qualification_record": {f: f"ref_{f}" for f in OSS_QUALIFICATION_FIELDS},
+            "oss_qualification_record": {**{f: f"ref_{f}" for f in OSS_QUALIFICATION_FIELDS}, "install_digest": "sha256:111111111111111111111111111111111111111111111111111111111111111a", "record_digest": "sha256:222222222222222222222222222222222222222222222222222222222222222b"},
             "scope_specific_qualification": True,
             "effective_revocation_present": False,
             "playbook_content": {

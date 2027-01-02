@@ -113,10 +113,10 @@ def verify_provenance(
     check_git_tree: bool = True,
 ) -> Tuple[bool, Dict[str, Any]]:
     if not provenance_path.is_file():
-        return False, {"error": f"Missing provenance record: {provenance_path}"}
+        return False, {"status": "FAIL", "error": f"Missing provenance record: {provenance_path}"}
     raw_prov = provenance_path.read_bytes()
     if b"\r\n" in raw_prov:
-        return False, {"error": "CRLF line endings in provenance record"}
+        return False, {"status": "FAIL", "error": "CRLF line endings in provenance record"}
 
     data = json.loads(raw_prov.decode("utf-8"))
     files_map: Mapping[str, Any] = data.get("files") or {}

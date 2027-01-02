@@ -7,6 +7,14 @@ from sclass.knowledge.decisions import (
     derive_pack_decision_state,
     load_decision_log,
 )
+from sclass.knowledge.migration import (
+    PHASE_ORDER,
+    PackMigrationError,
+    compute_migration_projection_digest,
+    project_pack_migration,
+    project_revocation_invalidation,
+)
+from sclass.knowledge.pinning import pinnable_digests, pinning_descriptor
 from sclass.knowledge.verify import VerifiedPackVerdict, verify_and_resolve_pack
 from sclass.knowledge.digest import (
     MAX_ARTIFACT_BYTES,
@@ -16,6 +24,7 @@ from sclass.knowledge.digest import (
     compute_pack_content_entries,
     compute_pack_evidence_digest,
     compute_pack_evidence_entries,
+    compute_pack_transformation_digest,
 )
 from sclass.knowledge.lint import (
     LintOutcome,
@@ -58,6 +67,14 @@ __all__ = [
     "compute_pack_content_entries",
     "compute_pack_evidence_digest",
     "compute_pack_evidence_entries",
+    "compute_pack_transformation_digest",
+    "PHASE_ORDER",
+    "PackMigrationError",
+    "compute_migration_projection_digest",
+    "pinnable_digests",
+    "pinning_descriptor",
+    "project_pack_migration",
+    "project_revocation_invalidation",
     "derive_activation_facts",
     "is_kernel_version_compatible",
     "is_valid_work_type",

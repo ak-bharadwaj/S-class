@@ -1219,7 +1219,13 @@ def test_probe_s5_3_zero_digest_session_open_blocked(
     prov = resolve_state_binding_provenance(
         state, execution_generation=1, governing_budget_lineage_id=lineage.lineage_id
     )
-    srv = SClassMCPServer(workspace_root=tmp_path, db_path=str(db_path), expose_v1_tools=True)
+    srv = SClassMCPServer(
+        workspace_root=tmp_path,
+        db_path=str(db_path),
+        expose_v1_tools=True,
+        pinned_skill_digests=("sha256:" + "1" * 64,),
+        pinned_pack_digests=("sha256:" + "2" * 64,),
+    )
     srv.wire_router.workspace_id = "ws-probe-53"
     monkeypatch.setattr(srv.wire_router, "_load_state_and_provenance", lambda **_kw: (state, prov))
     try:

@@ -92,9 +92,12 @@ def load_trusted_registry_keys(
             or not principal.strip()
             or type(pub_hex) is not str
             or not is_valid_sha256_hex(pub_hex, allow_zero=False)
-            or status != "ACTIVE"
+            or type(status) is not str
+            or not status.strip()
         ):
             return ()
+        if status != "ACTIVE":
+            continue
         parsed.append(
             TrustedRegistryKey(
                 key_id=kid,

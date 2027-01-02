@@ -16,7 +16,7 @@ import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from sclass_semantics_v6_0_1 import AuthorizationState, canonical_c1
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, is_zero_digest
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, is_nonzero_sha256_digest_any, is_zero_digest
 from sclass.product.artifacts import ValidationResult, freeze_to_c1_compatible, get_registry
 from sclass.product.gate import GateOutput, GateState
 
@@ -300,7 +300,10 @@ def _evaluate_f5_gate_impl(
     # 2. Extract digests for canonical tuple and cache key construction
     state_binding_digest = _extract_state_binding_digest(canonical_state_binding)
     pinned_guidance_digest = _extract_guidance_digest(pinned_guidance)
-    rel_digests = tuple(relevant_input_digests) if relevant_input_digests is not None else ()
+    if require_relevant_input_digests and isinstance(relevant_input_digests, (str, bytes)):
+        rel_digests: Tuple[Any, ...] = ()
+    else:
+        rel_digests = tuple(relevant_input_digests) if relevant_input_digests is not None else ()
     if require_relevant_input_digests and (
         not rel_digests
         or any(
@@ -308,6 +311,10 @@ def _evaluate_f5_gate_impl(
             or not d.strip()
             or d.strip().lower().removeprefix("sha256:") in ("", "0")
             or is_zero_digest(d)
+            or (
+                (d.strip().lower().startswith("sha256:") or len(d.strip()) == 64)
+                and not is_nonzero_sha256_digest_any(d.strip(), lowercase_only=True)
+            )
             for d in rel_digests
         )
     ):

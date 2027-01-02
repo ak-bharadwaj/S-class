@@ -22,8 +22,8 @@
     "P6-TESTS-FROZEN",
     "P7-TEST-MATCH"
   ],
-  "content_digest": "sha256:37211d1739423c8eb7279d5708e2ce6e821ecd364a85ecc4b7b7a0aedc8de431",
-  "evidence_digest": "sha256:a6166e6c50ee36fdc5e59092954c6b7ef9579a3e8fdebbd78f5436b562b235ba",
+  "content_digest": "sha256:df9edc3f81c5917a65cd3f34be0a8319073f325a3dea27d242b91602cd8208d3",
+  "evidence_digest": "sha256:796365d3ca115a1fa8cd77036310a61a334f0bf678bea8e852f040a9a5e58bcf",
   "license_id": "Apache-2.0",
   "maximum_kernel_version": "6.0.x",
   "minimum_kernel_version": "6.0.1",

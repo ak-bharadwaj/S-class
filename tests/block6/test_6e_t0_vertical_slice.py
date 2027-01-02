@@ -40,6 +40,7 @@ def _write_rehearsal_bundle(
     signer_actor_kind: str = "HUMAN",
     bad_sig: bool = False,
     omit_signing_keys: bool = False,
+    scope: str = "t0-run",
 ) -> pathlib.Path:
     target_dir.mkdir(parents=True, exist_ok=True)
     kr = make_ephemeral_keyring()
@@ -47,7 +48,7 @@ def _write_rehearsal_bundle(
     pre = approval_signing_preimage(
         approval_id="apr-t0-1",
         digest=dig,
-        scope="t0-run",
+        scope=scope,
         signer_actor_kind=signer_actor_kind,
         signer_key_id=kr.human_id,
         signer_principal_id="human-1",
@@ -82,7 +83,7 @@ def _write_rehearsal_bundle(
                 "signer_principal_id": "human-1",
                 "signer_key_id": kr.human_id,
                 "signer_actor_kind": signer_actor_kind,
-                "scope": "t0-run",
+                "scope": scope,
                 "digest": dig,
                 "signature_hex": bytes(sig).hex(),
             }
@@ -279,15 +280,18 @@ def test_6e_t0_product_flow_real_path_double_replay_and_tamper(tmp_path: pathlib
         conn.commit()
     finally:
         conn.close()
-    live_t, rep1_t, rep2_t, _ = replay_from_genesis_twice(db1, "ws-t0-1")
-    assert not (live_t == rep1_t == rep2_t), f"tampered event went undetected: {live_t} == {rep1_t}"
+    # FO4 A8: tampered SQLite event fails loudly instead of returning a "REPLAY_ERROR:<hash>" sentinel.
+    with pytest.raises(RuntimeError, match="replay_from_genesis_failed"):
+        replay_from_genesis_twice(db1, "ws-t0-1")
 
 
 def test_6e_cli_t0_run_rehearsal_reports_real_events_and_digests(tmp_path: pathlib.Path) -> None:
     """CLI t0 run --rehearsal drives run_t0_product_flow and reports non-zero events + real digests."""
     bp = _write_rehearsal_bundle(tmp_path / "cli_auth", authority_mode="REHEARSAL")
+    import shutil
     ws = tmp_path / "cli_ws"
     ws.mkdir()
+    shutil.copytree(_ROOT / "packs" / "python-backend", ws / "packs" / "python-backend")
     db = tmp_path / "cli_t0.sqlite"
     proc = subprocess.run(
         [
@@ -311,7 +315,16 @@ def test_6e_cli_t0_run_rehearsal_reports_real_events_and_digests(tmp_path: pathl
 def test_6e_run_helpers_and_low_level_validation(tmp_path: pathlib.Path) -> None:
     from sclass.lifecycle.run import _is_mcp_batch_ok, drive_stdio_mcp_script
 
-    assert _is_mcp_batch_ok([{"id": 1}, {"id": 2}, {"id": 3}, {"id": 4}]) is True
+    ok_batch = [
+        {"id": 1, "result": {"result": "OK", "error": None, "resource_refs": ["sclass://session/sess-42"]}},
+        {"id": 2, "result": {"result": "OK", "error": None, "resource_refs": []}},
+        {"id": 3, "result": {"result": "OK", "error": None, "resource_refs": []}},
+        {"id": 4, "result": {"result": "OK", "error": None, "resource_refs": []}},
+    ]
+    assert _is_mcp_batch_ok(ok_batch) is True
+    assert _is_mcp_batch_ok([{"id": 1}, {"id": 2}, {"id": 3}, {"id": 4}]) is False
+    assert _is_mcp_batch_ok([{"id": i, "error": {"code": -1}} for i in range(1, 5)]) is False
+    assert _is_mcp_batch_ok([{"id": i, "result": {"status": "INVALID_REQUEST"}} for i in range(1, 5)]) is False
     assert _is_mcp_batch_ok([{"id": 1}, {"id": 2}, {"id": 3}]) is False
     assert _is_mcp_batch_ok([{"id": 1}, {"id": 2}, {"id": 3}, {}]) is False
     assert _is_mcp_batch_ok([{"id": 1}, {"id": 2}, {"id": 3}, "bad"]) is False
@@ -350,11 +363,10 @@ def test_6e_run_helpers_and_low_level_validation(tmp_path: pathlib.Path) -> None
     assert len(resps) == 4
     reqs = [json.loads(ln) for ln in log_path.read_text(encoding="utf-8").splitlines()]
     assert reqs[2]["method"] == "patch_validate"
-    assert reqs[2]["params"] == {
-        "session_id": "sess-42",
-        "workspace_id": "ws-echo",
-        "changed_files": ["src/sclass/lifecycle/t0_target.py"],
-    }
+    assert reqs[2]["params"]["protocol_version"] == "1.0"
+    assert reqs[2]["params"]["method"] == "patch_validate"
+    assert reqs[2]["params"]["session_binding_ref"] == "sess-42"
+    assert reqs[2]["params"]["payload"]["delta_ref"] == "src/sclass/lifecycle/t0_target.py"
     # Invalid authority type / invalid authority_mode rejected before running flow
     with pytest.raises(T0AuthorityError, match="ValidatedT0AuthorityBundle|authority"):
         run_t0_product_flow(

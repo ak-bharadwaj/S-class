@@ -10,3 +10,4 @@
      - `created_at` (optional, string, informational).
      - `declared_floors` (optional, object mapping floor name -> non-negative integer) for monotonic non-widening lint (`PD-CH6-010`).
      - `signature` optional at parse time ONLY in this extended schema so unsigned packs load and receive verdict `signature_missing` (never `valid`).
+     - `evidence_digest` (optional at base parse time, required on built packs via `tools/b7_build_pack.py`): canonical SHA-256 over sorted `(relpath, sha256(raw_bytes))` of every file in the pack directory except `pack.json`, `content/**`, and `PACK-SIGNATURE-PENDING.md` (B7-R15).

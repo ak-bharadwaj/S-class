@@ -1,0 +1,49 @@
+{
+  "ci_sweep_run": "53232762032",
+  "count": 6,
+  "proofs": {
+    "src_sclass_knowledge_migration-M0036": {
+      "line": 46,
+      "module": "src/sclass/knowledge/migration.py",
+      "operator": "branch_true_false",
+      "proof": "FO6 migration.py:46 `elif isinstance(anchors, (list, tuple)) or hasattr(anchors, \"items\"):` -> `if True`. When anchors is neither a list/tuple nor Mapping nor has `.items`, line 48 `dict(anchors)` raises TypeError/ValueError, caught on line 49 setting `amap = {}`, identical to skipping the elif branch.",
+      "source": "FO6"
+    },
+    "src_sclass_lifecycle_knowledge_gates-M0078": {
+      "line": 190,
+      "module": "src/sclass/lifecycle/knowledge_gates.py",
+      "operator": "bool_op_swap",
+      "proof": "FO6 knowledge_gates.py:190 `if pb_bad and playbook_result is not None:` -> `or`. Line 181 defines `pb_bad = (playbook_result is not None and ...)`, so `playbook_result is None => pb_bad is False`; `False or False == False`.",
+      "source": "FO6"
+    },
+    "src_sclass_lifecycle_knowledge_gates-M0183": {
+      "line": 345,
+      "module": "src/sclass/lifecycle/knowledge_gates.py",
+      "operator": "branch_true_false",
+      "proof": "FO6 knowledge_gates.py:345 `if not (type(eref) is str and eref.strip()):` -> `if False`. Falls straight through to line 347 `resolve_qualification_evidence_ref(eref, ...)`, whose first check (qualification.py:19-20) returns `False` for every non-str or blank `eref`, setting `unsupported = True` identically.",
+      "source": "FO6"
+    },
+    "src_sclass_lifecycle_knowledge_gates-M0274": {
+      "line": 581,
+      "module": "src/sclass/lifecycle/knowledge_gates.py",
+      "operator": "cmp_flip",
+      "proof": "FO6 knowledge_gates.py:581 `if type(d) is str and is_canonical_digest(d)` -> `is not` inside unused local `real_known_digests` (lines 579-582). Variable is never read after assignment.",
+      "source": "FO6"
+    },
+    "src_sclass_lifecycle_knowledge_gates-M0275": {
+      "line": 584,
+      "module": "src/sclass/lifecycle/knowledge_gates.py",
+      "operator": "branch_true_false",
+      "proof": "FO6 knowledge_gates.py:584 `if type(pack.computed_content_digest) is str and is_canonical_digest(pack.computed_content_digest):` -> `if True`. Line 592 calls `build_pack_qualification_record(pack_id=..., version=..., evidence_refs=derived_ev_refs)` with no `verified_fields`, so `fields['install_digest']['status']` is always `'UNVERIFIED'`, and `computed_content_digest` is either a canonical digest or `None` (which `produce_pd_ch6_014` flattens to `'UNVERIFIED'` identically to omitting the key).",
+      "source": "FO6"
+    },
+    "src_sclass_product_gate_evaluator-M0120": {
+      "line": 312,
+      "module": "src/sclass/product/gate_evaluator.py",
+      "operator": "str_empty",
+      "proof": "FO6 gate_evaluator.py:312 `d.strip().lower().removeprefix(\"sha256:\") in (\"\", \"0\")` -> `removeprefix(\"\")`. Lines 315-317 immediately reject any string starting with `\"sha256:\"` unless `is_nonzero_sha256_digest_any(..., lowercase_only=True)`, which rejects `\"sha256:\"`, `\"sha256:0\"`, and every non-64-hex `sha256:` value identically.",
+      "source": "FO6"
+    }
+  },
+  "src_tree": "1fa854a2c11cb011af6ab331d0b8b1a3f6ccea1f"
+}

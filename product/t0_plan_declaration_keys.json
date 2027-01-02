@@ -14,6 +14,8 @@
     "p4_tasks",
     "p9_required_p7_tasks",
     "p11_proposed_action",
-    "authority"
+    "authority",
+    "selected_packs",
+    "overlay_refs"
   ]
 }

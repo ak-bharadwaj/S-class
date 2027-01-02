@@ -114,3 +114,10 @@ def compute_manifest_signing_bytes(manifest: Mapping[str, Any]) -> bytes:
     """Canonical JSON bytes of manifest excluding the ``signature`` field (7b-3)."""
     unsigned = {k: v for k, v in manifest.items() if k != "signature"}
     return canonical_json_bytes(unsigned)
+
+
+def compute_pack_transformation_digest(pack_dir: pathlib.Path | str) -> str:
+    """Compute canonical ``sha256:`` digest over sorted ``name\0digest`` lines of ``content/`` (SD-13, B6)."""
+    entries = compute_pack_content_entries(pack_dir)
+    name_digest_lines = [f"{rel}\0{dig}" for rel, dig in sorted(entries, key=lambda item: item[0])]
+    return sha256_prefixed(canonical_json_bytes({"content_name_digest_lines": name_digest_lines}))

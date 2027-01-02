@@ -47,6 +47,7 @@ def collect_audit_sources(
     work_graph: Any = None,
     verification_plans: Sequence[Any] = (),
     receipts: Sequence[Any] = (),
+    knowledge: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Extract canonical IDs, digests, and counts from real S-Class producer objects."""
     ev_digest = ""
@@ -157,6 +158,10 @@ def export_audit_bundle(
     work_graph: Any = None,
     verification_plans: Sequence[Any] = (),
     receipts: Sequence[Any] = (),
+    knowledge: Optional[Mapping[str, Any]] = None,
+    event_store_count: Optional[int] = None,
+    source_sources: Optional[Mapping[str, Any]] = None,
+    extra_metadata: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Build a deterministic, integrity-hashed audit export bundle.
 
@@ -220,19 +225,15 @@ def export_audit_bundle(
     )
     eff_event_digest = event_store_digest or collected["event_store_digest"]
     eff_event_count = (
-        collected["event_store_count"]
-        if collected["event_store_count"] is not None
-        else (total_count if eff_event_digest else 0)
+        event_store_count
+        if event_store_count is not None
+        else (collected["event_store_count"] if collected["event_store_count"] is not None else 0)
     )
     eff_decision_ids = list(decision_ids) if decision_ids else list(collected["decision_ids"])
     eff_approval_ids = list(approval_ids) if approval_ids else list(collected["approval_ids"])
     eff_wg_digest = work_graph_digest or collected["work_graph_digest"]
     eff_vp_digest = verification_plan_digest or collected["verification_plan_digest"]
-    eff_vp_count = (
-        1
-        if verification_plan_digest
-        else (collected["verification_plan_count"] if eff_vp_digest else 0)
-    )
+    eff_vp_count = collected["verification_plan_count"] if verification_plans else 0
     eff_receipt_digests = list(receipt_digests) if receipt_digests else list(collected["receipt_digests"])
 
     sources_map: Dict[str, Any] = {
@@ -298,6 +299,10 @@ def export_audit_bundle(
         },
     }
 
+    if isinstance(source_sources, Mapping):
+        for s_name, s_val in source_sources.items():
+            if s_name in sources_map and isinstance(s_val, Mapping):
+                sources_map[s_name] = dict(s_val)
     body: Dict[str, Any] = {
         "schema_version": "1.0",
         "truncated": truncated,
@@ -306,6 +311,12 @@ def export_audit_bundle(
         "sources": sources_map,
         "gates": exported_gates,
     }
+    if extra_metadata is not None:
+        for mk, mv in extra_metadata.items():
+            if mk not in body and mk != "bundle_sha256":
+                body[mk] = mv
+    if knowledge is not None:
+        body["knowledge"] = dict(knowledge)
     body["bundle_sha256"] = _compute_bundle_sha256(body)
     return body
 

@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 from sclass_runtime_v6_0_1 import SQLiteEventStore
 from sclass_semantics_v6_0_1 import ChainStatus
@@ -25,6 +25,9 @@ from sclass.intelligence.world_model import (
     ContextCompiler,
     EngineeringWorldModelBuilder,
 )
+from sclass.knowledge.verify import verify_and_resolve_pack
+from sclass.product.check_registry import CHECK_REGISTRY
+from sclass.qualification.adapter_registry import load_qualified_adapters
 from sclass.mcp.wire.handlers import MCPWireRouter
 from sclass.mcp.wire.schemas import WIRE_METHODS
 from sclass.product.registry import ProductReleaseVerdict
@@ -46,6 +49,9 @@ class SClassMCPServer:
         verification_plane: MultiEngineVerificationPlane | None = None,
         expose_v1_tools: bool = False,
         workspace_id: str = "default",
+        pinned_skill_digests: Optional[Sequence[str]] = None,
+        pinned_pack_digests: Optional[Sequence[str]] = None,
+        pack_resolver: Optional[Callable[[], Mapping[str, Any]]] = None,
     ):
         self.workspace_root = Path(workspace_root).resolve()
         self.db_path = str(self.workspace_root / db_path) if not Path(db_path).is_absolute() else db_path
@@ -53,9 +59,48 @@ class SClassMCPServer:
         self._verification_plane = verification_plane
         self.boundary = boundary
         self.expose_v1_tools = expose_v1_tools
+        eff_resolver = pack_resolver
+        _default_pack = self.workspace_root / "packs" / "python-backend"
+        if eff_resolver is None and pinned_skill_digests is None and (_default_pack / "pack.json").is_file():
+            _known_checks = frozenset(CHECK_REGISTRY.keys())
+            def _workspace_pack_resolver() -> dict[str, Any]:
+                # FO5 G5 parity with run.py: load qualified adapters via verified digest/Ed25519 loader
+                _qa_p = self.workspace_root / "product" / "qualification" / "qualified_adapters.json"
+                _qa_verified = load_qualified_adapters(_qa_p) if _qa_p.is_file() else {}
+                _qual_ids: set[str] = {str(k) for k in _qa_verified.keys()}
+                # FO5 G8 parity with run.py: prefer .sclass/knowledge/policy.json ("floors"), fallback policy_floors.json
+                _active_floors: dict[str, int] | None = None
+                _pol_p = self.workspace_root / ".sclass" / "knowledge" / "policy.json"
+                _pf_p = self.workspace_root / ".sclass" / "knowledge" / "policy_floors.json"
+                if _pol_p.is_file():
+                    try:
+                        _pol_doc = json.loads(_pol_p.read_text(encoding="utf-8"))
+                        if isinstance(_pol_doc, dict) and isinstance(_pol_doc.get("floors"), dict):
+                            _active_floors = {str(k): v for k, v in _pol_doc["floors"].items() if type(v) is int}
+                    except (OSError, json.JSONDecodeError, ValueError):
+                        _active_floors = None
+                elif _pf_p.is_file():
+                    try:
+                        _pf = json.loads(_pf_p.read_text(encoding="utf-8"))
+                        if isinstance(_pf, dict):
+                            _active_floors = {str(k): v for k, v in _pf.items() if type(v) is int}
+                    except (OSError, json.JSONDecodeError, ValueError):
+                        _active_floors = None
+                verdict = verify_and_resolve_pack(
+                    _default_pack,
+                    workspace_root=self.workspace_root,
+                    known_check_ids=_known_checks,
+                    qualified_adapter_ids=frozenset(_qual_ids),
+                    active_policy_floors=_active_floors,
+                )
+                return verdict.to_pin_dict()
+            eff_resolver = _workspace_pack_resolver
         self.wire_router = MCPWireRouter(
             db_path=self.db_path,
             workspace_id=workspace_id,
+            pinned_skill_digests=pinned_skill_digests,
+            pinned_pack_digests=pinned_pack_digests,
+            pack_resolver=eff_resolver,
             step_pack_compiler=compile_step_pack_for_mcp,
         )
 

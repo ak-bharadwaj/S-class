@@ -10,9 +10,14 @@ import json
 import pathlib
 from typing import Any, Mapping, Optional
 
-from sclass.config.canonical import canonical_json_bytes, sha256_prefixed, strict_json_loads
+from sclass.config.canonical import (
+    canonical_json_bytes,
+    is_nonzero_canonical_digest,
+    sha256_prefixed,
+    strict_json_loads,
+)
 
-VALID_DECISION_ACTIONS = frozenset({"ACTIVATE", "REVOKE"})
+VALID_DECISION_ACTIONS = frozenset({"ACTIVATE", "REVOKE", "MIGRATE"})
 REQUIRED_DECISION_KEYS = frozenset({
     "action",
     "pack_id",
@@ -189,6 +194,10 @@ def append_decision_record(
     }
     if any(not v for v in body.values()):
         raise ValueError("all decision record fields must be non-empty strings")
+    if action == "MIGRATE":
+        ev_d = body["evidence_digest"]
+        if not is_nonzero_canonical_digest(ev_d):
+            raise ValueError("MIGRATE requires a non-zero lowercase sha256 projection digest in evidence_digest")
     body["record_digest"] = _compute_record_digest(body)
 
     path = pathlib.Path(log_path)
@@ -207,6 +216,8 @@ def derive_pack_decision_state(
     manifest_bytes_digest: Optional[str] = None,
     content_digest: Optional[str] = None,
     evidence_digest: Optional[str] = None,
+    kernel_version: Optional[str] = None,
+    stack_id: Optional[str] = None,
 ) -> tuple[bool, bool, tuple[dict[str, Any], ...], tuple[str, ...]]:
     """Derive ``(activated, revoked, revocation_records, reasons)`` from the decision log.
 
@@ -245,10 +256,14 @@ def derive_pack_decision_state(
                 "authority_bundle_digest": rec["authority_bundle_digest"],
             })
         elif act == "ACTIVATE" and digests_bound:
+            k_ok = (kernel_version is None) or (rec["kernel_version"] == kernel_version)
+            s_ok = (stack_id is None) or (rec["stack_id"] == stack_id)
             if (
                 rec["manifest_bytes_digest"] == manifest_bytes_digest
                 and rec["content_digest"] == content_digest
                 and rec["evidence_digest"] == evidence_digest
+                and k_ok
+                and s_ok
             ):
                 matched_activate = True
     if rev_recs:
