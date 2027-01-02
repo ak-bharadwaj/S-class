@@ -29,8 +29,8 @@ def test_closure_completeness_v4() -> None:
 def test_closure_schema_map() -> None:
     res = audit_schema_map()
     assert res["ok"], res
-    assert res["total"] == 49
-    assert res["active"] == 22
+    assert res["total"] == 50
+    assert res["active"] == 23
     assert res["deferred"] == 27
 
 

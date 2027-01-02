@@ -25439,3 +25439,984 @@ src_sclass_lifecycle_kernel_view-M0210,src/sclass/lifecycle/kernel_view.py,178,c
 src_sclass_lifecycle_kernel_view-M0211,src/sclass/lifecycle/kernel_view.py,178,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
 src_sclass_lifecycle_kernel_view-M0212,src/sclass/lifecycle/kernel_view.py,179,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
 src_sclass_lifecycle_kernel_view-M0213,src/sclass/lifecycle/kernel_view.py,180,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_knowledge_digest-M0001,src/sclass/knowledge/digest.py,11,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,2 -> 3
+src_sclass_knowledge_digest-M0002,src/sclass/knowledge/digest.py,11,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,1024 -> 1025
+src_sclass_knowledge_digest-M0003,src/sclass/knowledge/digest.py,11,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,1024 -> 1025
+src_sclass_knowledge_digest-M0004,src/sclass/knowledge/digest.py,12,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,10000 -> 10001
+src_sclass_knowledge_digest-M0005,src/sclass/knowledge/digest.py,18,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_digest-M0006,src/sclass/knowledge/digest.py,18,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_digest-M0007,src/sclass/knowledge/digest.py,19,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_digest-M0008,src/sclass/knowledge/digest.py,20,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_digest-M0009,src/sclass/knowledge/digest.py,20,branch_true_false,TIMEOUT,,TIMEOUT-NONTERMINATING: flipping stat.S_ISREG guard to False makes read_bytes() block indefinitely on FIFO test | if cond -> if False
+src_sclass_knowledge_digest-M0010,src/sclass/knowledge/digest.py,20,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_digest-M0011,src/sclass/knowledge/digest.py,21,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_digest-M0012,src/sclass/knowledge/digest.py,22,bool_const_flip,SURVIVED,,True -> False
+src_sclass_knowledge_digest-M0013,src/sclass/knowledge/digest.py,23,bool_const_flip,SURVIVED,,True -> False
+src_sclass_knowledge_digest-M0014,src/sclass/knowledge/digest.py,27,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_digest-M0015,src/sclass/knowledge/digest.py,28,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_digest-M0016,src/sclass/knowledge/digest.py,28,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_digest-M0017,src/sclass/knowledge/digest.py,28,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,> -> <=
+src_sclass_knowledge_digest-M0018,src/sclass/knowledge/digest.py,29,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_digest-M0019,src/sclass/knowledge/digest.py,29,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_digest-M0020,src/sclass/knowledge/digest.py,39,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_digest-M0021,src/sclass/knowledge/digest.py,40,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_digest-M0022,src/sclass/knowledge/digest.py,40,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_digest-M0023,src/sclass/knowledge/digest.py,40,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_digest-M0024,src/sclass/knowledge/digest.py,41,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_digest-M0025,src/sclass/knowledge/digest.py,43,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_digest-M0026,src/sclass/knowledge/digest.py,43,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_digest-M0027,src/sclass/knowledge/digest.py,46,bool_const_flip,SURVIVED,,False -> True
+src_sclass_knowledge_digest-M0028,src/sclass/knowledge/digest.py,52,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_digest-M0029,src/sclass/knowledge/digest.py,52,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_digest-M0030,src/sclass/knowledge/digest.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_digest-M0031,src/sclass/knowledge/digest.py,59,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,0 -> 1
+src_sclass_knowledge_digest-M0032,src/sclass/knowledge/digest.py,60,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_digest-M0033,src/sclass/knowledge/digest.py,60,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_digest-M0034,src/sclass/knowledge/digest.py,60,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,> -> <=
+src_sclass_knowledge_digest-M0035,src/sclass/knowledge/digest.py,60,len_off_by_one,SURVIVED,,len() +1
+src_sclass_knowledge_digest-M0036,src/sclass/knowledge/digest.py,60,len_off_by_one,SURVIVED,,len() -1
+src_sclass_knowledge_digest-M0037,src/sclass/knowledge/digest.py,61,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_digest-M0038,src/sclass/knowledge/digest.py,68,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_digest-M0039,src/sclass/knowledge/digest.py,73,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,!= -> ==
+src_sclass_knowledge_digest-M0040,src/sclass/knowledge/digest.py,73,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0001,src/sclass/knowledge/lint.py,16,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,1 -> 2
+src_sclass_knowledge_lint-M0002,src/sclass/knowledge/lint.py,16,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0003,src/sclass/knowledge/lint.py,17,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0004,src/sclass/knowledge/lint.py,19,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0005,src/sclass/knowledge/lint.py,19,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if False
+src_sclass_knowledge_lint-M0006,src/sclass/knowledge/lint.py,19,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_lint-M0007,src/sclass/knowledge/lint.py,19,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,== -> !=
+src_sclass_knowledge_lint-M0008,src/sclass/knowledge/lint.py,19,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0009,src/sclass/knowledge/lint.py,20,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_lint-M0010,src/sclass/knowledge/lint.py,20,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if False
+src_sclass_knowledge_lint-M0011,src/sclass/knowledge/lint.py,20,bool_op_swap,SURVIVED,,and -> or
+src_sclass_knowledge_lint-M0012,src/sclass/knowledge/lint.py,20,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_lint-M0013,src/sclass/knowledge/lint.py,21,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,remove early return
+src_sclass_knowledge_lint-M0014,src/sclass/knowledge/lint.py,29,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0015,src/sclass/knowledge/lint.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0016,src/sclass/knowledge/lint.py,31,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_lint-M0017,src/sclass/knowledge/lint.py,35,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0018,src/sclass/knowledge/lint.py,35,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0019,src/sclass/knowledge/lint.py,35,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_lint-M0020,src/sclass/knowledge/lint.py,36,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0021,src/sclass/knowledge/lint.py,38,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0022,src/sclass/knowledge/lint.py,38,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0023,src/sclass/knowledge/lint.py,38,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_lint-M0024,src/sclass/knowledge/lint.py,39,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0025,src/sclass/knowledge/lint.py,40,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,1 -> 2
+src_sclass_knowledge_lint-M0026,src/sclass/knowledge/lint.py,40,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,2 -> 3
+src_sclass_knowledge_lint-M0027,src/sclass/knowledge/lint.py,40,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,3 -> 4
+src_sclass_knowledge_lint-M0028,src/sclass/knowledge/lint.py,45,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0029,src/sclass/knowledge/lint.py,45,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0030,src/sclass/knowledge/lint.py,45,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_lint-M0031,src/sclass/knowledge/lint.py,45,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_lint-M0032,src/sclass/knowledge/lint.py,45,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_lint-M0033,src/sclass/knowledge/lint.py,46,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0034,src/sclass/knowledge/lint.py,49,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0035,src/sclass/knowledge/lint.py,49,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if False
+src_sclass_knowledge_lint-M0036,src/sclass/knowledge/lint.py,50,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,remove early return
+src_sclass_knowledge_lint-M0037,src/sclass/knowledge/lint.py,50,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_lint-M0038,src/sclass/knowledge/lint.py,50,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,1 -> 2
+src_sclass_knowledge_lint-M0039,src/sclass/knowledge/lint.py,50,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,2 -> 3
+src_sclass_knowledge_lint-M0040,src/sclass/knowledge/lint.py,50,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,3 -> 4
+src_sclass_knowledge_lint-M0041,src/sclass/knowledge/lint.py,52,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_lint-M0042,src/sclass/knowledge/lint.py,52,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if False
+src_sclass_knowledge_lint-M0043,src/sclass/knowledge/lint.py,53,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,remove early return
+src_sclass_knowledge_lint-M0044,src/sclass/knowledge/lint.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_lint-M0045,src/sclass/knowledge/lint.py,53,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,1 -> 2
+src_sclass_knowledge_lint-M0046,src/sclass/knowledge/lint.py,53,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,2 -> 3
+src_sclass_knowledge_lint-M0047,src/sclass/knowledge/lint.py,55,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_lint-M0048,src/sclass/knowledge/lint.py,55,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0049,src/sclass/knowledge/lint.py,56,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0050,src/sclass/knowledge/lint.py,56,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_lint-M0051,src/sclass/knowledge/lint.py,56,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,1 -> 2
+src_sclass_knowledge_lint-M0052,src/sclass/knowledge/lint.py,67,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is -> is not
+src_sclass_knowledge_lint-M0053,src/sclass/knowledge/lint.py,69,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0054,src/sclass/knowledge/lint.py,69,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0055,src/sclass/knowledge/lint.py,69,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_lint-M0056,src/sclass/knowledge/lint.py,70,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,return False -> True
+src_sclass_knowledge_lint-M0057,src/sclass/knowledge/lint.py,70,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0058,src/sclass/knowledge/lint.py,72,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0059,src/sclass/knowledge/lint.py,72,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_lint-M0060,src/sclass/knowledge/lint.py,72,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_lint-M0061,src/sclass/knowledge/lint.py,73,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,return False -> True
+src_sclass_knowledge_lint-M0062,src/sclass/knowledge/lint.py,73,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_lint-M0063,src/sclass/knowledge/lint.py,75,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if True
+src_sclass_knowledge_lint-M0064,src/sclass/knowledge/lint.py,75,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_lint-M0065,src/sclass/knowledge/lint.py,75,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,== -> !=
+src_sclass_knowledge_lint-M0066,src/sclass/knowledge/lint.py,75,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_lint-M0067,src/sclass/knowledge/lint.py,76,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0068,src/sclass/knowledge/lint.py,76,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_lint-M0069,src/sclass/knowledge/lint.py,76,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,< -> >=
+src_sclass_knowledge_lint-M0070,src/sclass/knowledge/lint.py,77,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,return False -> True
+src_sclass_knowledge_lint-M0071,src/sclass/knowledge/lint.py,77,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_lint-M0072,src/sclass/knowledge/lint.py,78,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if True
+src_sclass_knowledge_lint-M0073,src/sclass/knowledge/lint.py,78,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0074,src/sclass/knowledge/lint.py,78,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,== -> !=
+src_sclass_knowledge_lint-M0075,src/sclass/knowledge/lint.py,78,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_lint-M0076,src/sclass/knowledge/lint.py,79,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if True
+src_sclass_knowledge_lint-M0077,src/sclass/knowledge/lint.py,79,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0078,src/sclass/knowledge/lint.py,79,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,!= -> ==
+src_sclass_knowledge_lint-M0079,src/sclass/knowledge/lint.py,79,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,2 -> 3
+src_sclass_knowledge_lint-M0080,src/sclass/knowledge/lint.py,80,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,return False -> True
+src_sclass_knowledge_lint-M0081,src/sclass/knowledge/lint.py,80,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0082,src/sclass/knowledge/lint.py,81,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_lint-M0083,src/sclass/knowledge/lint.py,81,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0084,src/sclass/knowledge/lint.py,81,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,== -> !=
+src_sclass_knowledge_lint-M0085,src/sclass/knowledge/lint.py,81,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_lint-M0086,src/sclass/knowledge/lint.py,82,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if True
+src_sclass_knowledge_lint-M0087,src/sclass/knowledge/lint.py,82,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0088,src/sclass/knowledge/lint.py,82,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,!= -> ==
+src_sclass_knowledge_lint-M0089,src/sclass/knowledge/lint.py,82,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,0 -> 1
+src_sclass_knowledge_lint-M0090,src/sclass/knowledge/lint.py,82,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,0 -> 1
+src_sclass_knowledge_lint-M0091,src/sclass/knowledge/lint.py,83,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,return False -> True
+src_sclass_knowledge_lint-M0092,src/sclass/knowledge/lint.py,83,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0093,src/sclass/knowledge/lint.py,84,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if True
+src_sclass_knowledge_lint-M0094,src/sclass/knowledge/lint.py,84,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0095,src/sclass/knowledge/lint.py,84,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is not -> is
+src_sclass_knowledge_lint-M0096,src/sclass/knowledge/lint.py,86,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0097,src/sclass/knowledge/lint.py,86,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0098,src/sclass/knowledge/lint.py,86,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_lint-M0099,src/sclass/knowledge/lint.py,87,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,return False -> True
+src_sclass_knowledge_lint-M0100,src/sclass/knowledge/lint.py,87,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0101,src/sclass/knowledge/lint.py,89,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0102,src/sclass/knowledge/lint.py,89,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0103,src/sclass/knowledge/lint.py,89,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,== -> !=
+src_sclass_knowledge_lint-M0104,src/sclass/knowledge/lint.py,89,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_lint-M0105,src/sclass/knowledge/lint.py,90,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_lint-M0106,src/sclass/knowledge/lint.py,90,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0107,src/sclass/knowledge/lint.py,90,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,> -> <=
+src_sclass_knowledge_lint-M0108,src/sclass/knowledge/lint.py,91,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,return False -> True
+src_sclass_knowledge_lint-M0109,src/sclass/knowledge/lint.py,91,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0110,src/sclass/knowledge/lint.py,92,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if True
+src_sclass_knowledge_lint-M0111,src/sclass/knowledge/lint.py,92,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0112,src/sclass/knowledge/lint.py,92,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,== -> !=
+src_sclass_knowledge_lint-M0113,src/sclass/knowledge/lint.py,92,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_lint-M0114,src/sclass/knowledge/lint.py,93,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0115,src/sclass/knowledge/lint.py,93,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0116,src/sclass/knowledge/lint.py,93,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,> -> <=
+src_sclass_knowledge_lint-M0117,src/sclass/knowledge/lint.py,93,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,2 -> 3
+src_sclass_knowledge_lint-M0118,src/sclass/knowledge/lint.py,94,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,return False -> True
+src_sclass_knowledge_lint-M0119,src/sclass/knowledge/lint.py,94,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0120,src/sclass/knowledge/lint.py,95,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_lint-M0121,src/sclass/knowledge/lint.py,95,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0122,src/sclass/knowledge/lint.py,95,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,== -> !=
+src_sclass_knowledge_lint-M0123,src/sclass/knowledge/lint.py,95,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_lint-M0124,src/sclass/knowledge/lint.py,96,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if True
+src_sclass_knowledge_lint-M0125,src/sclass/knowledge/lint.py,96,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0126,src/sclass/knowledge/lint.py,96,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,> -> <=
+src_sclass_knowledge_lint-M0127,src/sclass/knowledge/lint.py,96,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,0 -> 1
+src_sclass_knowledge_lint-M0128,src/sclass/knowledge/lint.py,96,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,0 -> 1
+src_sclass_knowledge_lint-M0129,src/sclass/knowledge/lint.py,97,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,return False -> True
+src_sclass_knowledge_lint-M0130,src/sclass/knowledge/lint.py,97,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_lint-M0131,src/sclass/knowledge/lint.py,98,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,return True -> False
+src_sclass_knowledge_lint-M0132,src/sclass/knowledge/lint.py,101,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,True -> False
+src_sclass_knowledge_lint-M0133,src/sclass/knowledge/lint.py,123,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0134,src/sclass/knowledge/lint.py,125,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0135,src/sclass/knowledge/lint.py,125,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_lint-M0136,src/sclass/knowledge/lint.py,125,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_lint-M0137,src/sclass/knowledge/lint.py,126,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_lint-M0138,src/sclass/knowledge/lint.py,127,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_lint-M0139,src/sclass/knowledge/lint.py,130,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0140,src/sclass/knowledge/lint.py,130,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_lint-M0141,src/sclass/knowledge/lint.py,130,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,not in -> in
+src_sclass_knowledge_lint-M0142,src/sclass/knowledge/lint.py,132,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,if cond -> if True
+src_sclass_knowledge_lint-M0143,src/sclass/knowledge/lint.py,132,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_lint-M0144,src/sclass/knowledge/lint.py,133,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_lint-M0145,src/sclass/knowledge/lint.py,133,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_lint-M0146,src/sclass/knowledge/lint.py,136,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_lint-M0147,src/sclass/knowledge/lint.py,137,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_lint-M0148,src/sclass/knowledge/lint.py,137,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_lint-M0149,src/sclass/knowledge/lint.py,137,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_lint-M0150,src/sclass/knowledge/lint.py,137,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,is not -> is
+src_sclass_knowledge_lint-M0151,src/sclass/knowledge/lint.py,139,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_lint-M0152,src/sclass/knowledge/lint.py,139,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_lint-M0153,src/sclass/knowledge/lint.py,139,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,in -> not in
+src_sclass_knowledge_lint-M0154,src/sclass/knowledge/lint.py,141,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_lint-M0155,src/sclass/knowledge/lint.py,141,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_lint-M0156,src/sclass/knowledge/lint.py,141,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,or -> and
+src_sclass_knowledge_lint-M0157,src/sclass/knowledge/lint.py,141,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,is not -> is
+src_sclass_knowledge_lint-M0158,src/sclass/knowledge/lint.py,141,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,< -> >=
+src_sclass_knowledge_lint-M0159,src/sclass/knowledge/lint.py,142,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_lint-M0160,src/sclass/knowledge/lint.py,142,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_lint-M0161,src/sclass/knowledge/lint.py,143,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_lint-M0162,src/sclass/knowledge/lint.py,143,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_lint-M0163,src/sclass/knowledge/lint.py,144,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_lint-M0164,src/sclass/knowledge/lint.py,144,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_lint-M0165,src/sclass/knowledge/lint.py,146,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_lint-M0166,src/sclass/knowledge/lint.py,147,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if True
+src_sclass_knowledge_lint-M0167,src/sclass/knowledge/lint.py,147,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_lint-M0168,src/sclass/knowledge/lint.py,150,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_lint-M0169,src/sclass/knowledge/lint.py,151,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_lint-M0170,src/sclass/knowledge/lint.py,152,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,is -> is not
+src_sclass_knowledge_lint-M0171,src/sclass/knowledge/lint.py,154,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_lint-M0172,src/sclass/knowledge/lint.py,154,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_lint-M0173,src/sclass/knowledge/lint.py,155,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,or -> and
+src_sclass_knowledge_lint-M0174,src/sclass/knowledge/lint.py,155,cmp_flip,SURVIVED,,is -> is not
+src_sclass_knowledge_lint-M0175,src/sclass/knowledge/lint.py,155,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_lint-M0176,src/sclass/knowledge/lint.py,158,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_lint-M0177,src/sclass/knowledge/lint.py,159,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if True
+src_sclass_knowledge_lint-M0178,src/sclass/knowledge/lint.py,159,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_lint-M0179,src/sclass/knowledge/lint.py,160,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_lint-M0180,src/sclass/knowledge/lint.py,160,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_lint-M0181,src/sclass/knowledge/lint.py,160,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_lint-M0182,src/sclass/knowledge/lint.py,162,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,or -> and
+src_sclass_knowledge_manifest-M0001,src/sclass/knowledge/manifest.py,27,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,3 -> 4
+src_sclass_knowledge_manifest-M0002,src/sclass/knowledge/manifest.py,28,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0003,src/sclass/knowledge/manifest.py,28,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0004,src/sclass/knowledge/manifest.py,28,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0005,src/sclass/knowledge/manifest.py,28,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0006,src/sclass/knowledge/manifest.py,28,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0007,src/sclass/knowledge/manifest.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0008,src/sclass/knowledge/manifest.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0009,src/sclass/knowledge/manifest.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0010,src/sclass/knowledge/manifest.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0011,src/sclass/knowledge/manifest.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0012,src/sclass/knowledge/manifest.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0013,src/sclass/knowledge/manifest.py,32,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0014,src/sclass/knowledge/manifest.py,33,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0015,src/sclass/knowledge/manifest.py,34,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0016,src/sclass/knowledge/manifest.py,35,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0017,src/sclass/knowledge/manifest.py,36,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0018,src/sclass/knowledge/manifest.py,37,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0019,src/sclass/knowledge/manifest.py,38,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0020,src/sclass/knowledge/manifest.py,39,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0021,src/sclass/knowledge/manifest.py,40,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0022,src/sclass/knowledge/manifest.py,41,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0023,src/sclass/knowledge/manifest.py,42,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0024,src/sclass/knowledge/manifest.py,43,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0025,src/sclass/knowledge/manifest.py,46,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0026,src/sclass/knowledge/manifest.py,47,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0027,src/sclass/knowledge/manifest.py,48,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_manifest-M0028,src/sclass/knowledge/manifest.py,49,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0029,src/sclass/knowledge/manifest.py,50,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0030,src/sclass/knowledge/manifest.py,51,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0031,src/sclass/knowledge/manifest.py,70,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_manifest-M0032,src/sclass/knowledge/manifest.py,71,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is -> is not
+src_sclass_knowledge_manifest-M0033,src/sclass/knowledge/manifest.py,75,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_manifest-M0034,src/sclass/knowledge/manifest.py,76,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is -> is not
+src_sclass_knowledge_manifest-M0035,src/sclass/knowledge/manifest.py,80,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,return expr -> return not expr
+src_sclass_knowledge_manifest-M0036,src/sclass/knowledge/manifest.py,80,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,== -> !=
+src_sclass_knowledge_manifest-M0037,src/sclass/knowledge/manifest.py,80,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,len() +1
+src_sclass_knowledge_manifest-M0038,src/sclass/knowledge/manifest.py,80,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,len() -1
+src_sclass_knowledge_manifest-M0039,src/sclass/knowledge/manifest.py,80,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,0 -> 1
+src_sclass_knowledge_manifest-M0040,src/sclass/knowledge/manifest.py,56,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,True -> False
+src_sclass_knowledge_manifest-M0041,src/sclass/knowledge/manifest.py,84,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,return expr -> return not expr
+src_sclass_knowledge_manifest-M0042,src/sclass/knowledge/manifest.py,84,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,and -> or
+src_sclass_knowledge_manifest-M0043,src/sclass/knowledge/manifest.py,84,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_manifest-M0044,src/sclass/knowledge/manifest.py,89,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0045,src/sclass/knowledge/manifest.py,89,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0046,src/sclass/knowledge/manifest.py,89,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0047,src/sclass/knowledge/manifest.py,90,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,remove early return
+src_sclass_knowledge_manifest-M0048,src/sclass/knowledge/manifest.py,90,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0049,src/sclass/knowledge/manifest.py,90,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0050,src/sclass/knowledge/manifest.py,91,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0051,src/sclass/knowledge/manifest.py,91,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if False
+src_sclass_knowledge_manifest-M0052,src/sclass/knowledge/manifest.py,91,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,> -> <=
+src_sclass_knowledge_manifest-M0053,src/sclass/knowledge/manifest.py,91,len_off_by_one,SURVIVED,,len() +1
+src_sclass_knowledge_manifest-M0054,src/sclass/knowledge/manifest.py,91,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,len() -1
+src_sclass_knowledge_manifest-M0055,src/sclass/knowledge/manifest.py,92,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,remove early return
+src_sclass_knowledge_manifest-M0056,src/sclass/knowledge/manifest.py,92,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0057,src/sclass/knowledge/manifest.py,92,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0058,src/sclass/knowledge/manifest.py,93,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0059,src/sclass/knowledge/manifest.py,93,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_manifest-M0060,src/sclass/knowledge/manifest.py,93,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_manifest-M0061,src/sclass/knowledge/manifest.py,93,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0062,src/sclass/knowledge/manifest.py,93,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,== -> !=
+src_sclass_knowledge_manifest-M0063,src/sclass/knowledge/manifest.py,93,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,len() +1
+src_sclass_knowledge_manifest-M0064,src/sclass/knowledge/manifest.py,93,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,len() -1
+src_sclass_knowledge_manifest-M0065,src/sclass/knowledge/manifest.py,93,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,0 -> 1
+src_sclass_knowledge_manifest-M0066,src/sclass/knowledge/manifest.py,94,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,remove early return
+src_sclass_knowledge_manifest-M0067,src/sclass/knowledge/manifest.py,94,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0068,src/sclass/knowledge/manifest.py,96,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0069,src/sclass/knowledge/manifest.py,96,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0070,src/sclass/knowledge/manifest.py,96,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0071,src/sclass/knowledge/manifest.py,97,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,remove early return
+src_sclass_knowledge_manifest-M0072,src/sclass/knowledge/manifest.py,97,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0073,src/sclass/knowledge/manifest.py,102,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0074,src/sclass/knowledge/manifest.py,103,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0075,src/sclass/knowledge/manifest.py,104,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0076,src/sclass/knowledge/manifest.py,104,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0077,src/sclass/knowledge/manifest.py,104,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0078,src/sclass/knowledge/manifest.py,105,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0079,src/sclass/knowledge/manifest.py,112,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0080,src/sclass/knowledge/manifest.py,120,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0081,src/sclass/knowledge/manifest.py,120,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0082,src/sclass/knowledge/manifest.py,120,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0083,src/sclass/knowledge/manifest.py,121,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,remove early return
+src_sclass_knowledge_manifest-M0084,src/sclass/knowledge/manifest.py,123,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0085,src/sclass/knowledge/manifest.py,124,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0086,src/sclass/knowledge/manifest.py,124,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0087,src/sclass/knowledge/manifest.py,127,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0088,src/sclass/knowledge/manifest.py,127,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0089,src/sclass/knowledge/manifest.py,127,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,or -> and
+src_sclass_knowledge_manifest-M0090,src/sclass/knowledge/manifest.py,127,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0091,src/sclass/knowledge/manifest.py,128,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,remove early return
+src_sclass_knowledge_manifest-M0092,src/sclass/knowledge/manifest.py,130,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,False -> True
+src_sclass_knowledge_manifest-M0093,src/sclass/knowledge/manifest.py,131,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,False -> True
+src_sclass_knowledge_manifest-M0094,src/sclass/knowledge/manifest.py,131,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0095,src/sclass/knowledge/manifest.py,133,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0096,src/sclass/knowledge/manifest.py,133,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0097,src/sclass/knowledge/manifest.py,133,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,> -> <=
+src_sclass_knowledge_manifest-M0098,src/sclass/knowledge/manifest.py,134,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,remove early return
+src_sclass_knowledge_manifest-M0099,src/sclass/knowledge/manifest.py,136,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0100,src/sclass/knowledge/manifest.py,137,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0101,src/sclass/knowledge/manifest.py,137,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0102,src/sclass/knowledge/manifest.py,147,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0103,src/sclass/knowledge/manifest.py,148,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0104,src/sclass/knowledge/manifest.py,148,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0105,src/sclass/knowledge/manifest.py,150,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0106,src/sclass/knowledge/manifest.py,150,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0107,src/sclass/knowledge/manifest.py,150,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0108,src/sclass/knowledge/manifest.py,151,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,remove early return
+src_sclass_knowledge_manifest-M0109,src/sclass/knowledge/manifest.py,153,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0110,src/sclass/knowledge/manifest.py,154,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_manifest-M0111,src/sclass/knowledge/manifest.py,154,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0112,src/sclass/knowledge/manifest.py,157,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_manifest-M0113,src/sclass/knowledge/manifest.py,158,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if True
+src_sclass_knowledge_manifest-M0114,src/sclass/knowledge/manifest.py,158,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if False
+src_sclass_knowledge_manifest-M0115,src/sclass/knowledge/manifest.py,159,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0116,src/sclass/knowledge/manifest.py,161,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0117,src/sclass/knowledge/manifest.py,161,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,or -> and
+src_sclass_knowledge_manifest-M0118,src/sclass/knowledge/manifest.py,161,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_manifest-M0119,src/sclass/knowledge/manifest.py,161,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0120,src/sclass/knowledge/manifest.py,161,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0121,src/sclass/knowledge/manifest.py,166,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0122,src/sclass/knowledge/manifest.py,166,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0123,src/sclass/knowledge/manifest.py,167,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0124,src/sclass/knowledge/manifest.py,167,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_manifest-M0125,src/sclass/knowledge/manifest.py,169,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0126,src/sclass/knowledge/manifest.py,169,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0127,src/sclass/knowledge/manifest.py,170,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0128,src/sclass/knowledge/manifest.py,170,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_manifest-M0129,src/sclass/knowledge/manifest.py,172,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0130,src/sclass/knowledge/manifest.py,172,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0131,src/sclass/knowledge/manifest.py,172,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0132,src/sclass/knowledge/manifest.py,172,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0133,src/sclass/knowledge/manifest.py,172,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0134,src/sclass/knowledge/manifest.py,173,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0135,src/sclass/knowledge/manifest.py,173,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0136,src/sclass/knowledge/manifest.py,173,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_manifest-M0137,src/sclass/knowledge/manifest.py,173,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,in -> not in
+src_sclass_knowledge_manifest-M0138,src/sclass/knowledge/manifest.py,173,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0139,src/sclass/knowledge/manifest.py,174,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0140,src/sclass/knowledge/manifest.py,174,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0141,src/sclass/knowledge/manifest.py,175,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0142,src/sclass/knowledge/manifest.py,175,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if False
+src_sclass_knowledge_manifest-M0143,src/sclass/knowledge/manifest.py,175,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_manifest-M0144,src/sclass/knowledge/manifest.py,175,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,in -> not in
+src_sclass_knowledge_manifest-M0145,src/sclass/knowledge/manifest.py,175,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0146,src/sclass/knowledge/manifest.py,175,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0147,src/sclass/knowledge/manifest.py,175,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0148,src/sclass/knowledge/manifest.py,176,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0149,src/sclass/knowledge/manifest.py,177,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0150,src/sclass/knowledge/manifest.py,177,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if False
+src_sclass_knowledge_manifest-M0151,src/sclass/knowledge/manifest.py,177,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_manifest-M0152,src/sclass/knowledge/manifest.py,177,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,in -> not in
+src_sclass_knowledge_manifest-M0153,src/sclass/knowledge/manifest.py,177,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0154,src/sclass/knowledge/manifest.py,177,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,is not -> is
+src_sclass_knowledge_manifest-M0155,src/sclass/knowledge/manifest.py,177,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0156,src/sclass/knowledge/manifest.py,177,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,drop not
+src_sclass_knowledge_manifest-M0157,src/sclass/knowledge/manifest.py,177,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0158,src/sclass/knowledge/manifest.py,178,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0159,src/sclass/knowledge/manifest.py,179,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0160,src/sclass/knowledge/manifest.py,179,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0161,src/sclass/knowledge/manifest.py,179,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_manifest-M0162,src/sclass/knowledge/manifest.py,179,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,in -> not in
+src_sclass_knowledge_manifest-M0163,src/sclass/knowledge/manifest.py,179,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0164,src/sclass/knowledge/manifest.py,179,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,drop not
+src_sclass_knowledge_manifest-M0165,src/sclass/knowledge/manifest.py,179,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0166,src/sclass/knowledge/manifest.py,180,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0167,src/sclass/knowledge/manifest.py,182,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0168,src/sclass/knowledge/manifest.py,183,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0169,src/sclass/knowledge/manifest.py,183,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0170,src/sclass/knowledge/manifest.py,183,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,or -> and
+src_sclass_knowledge_manifest-M0171,src/sclass/knowledge/manifest.py,183,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_manifest-M0172,src/sclass/knowledge/manifest.py,183,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0173,src/sclass/knowledge/manifest.py,183,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,True -> False
+src_sclass_knowledge_manifest-M0174,src/sclass/knowledge/manifest.py,183,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0175,src/sclass/knowledge/manifest.py,183,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0176,src/sclass/knowledge/manifest.py,184,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0177,src/sclass/knowledge/manifest.py,186,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,in -> not in
+src_sclass_knowledge_manifest-M0178,src/sclass/knowledge/manifest.py,186,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0179,src/sclass/knowledge/manifest.py,187,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0180,src/sclass/knowledge/manifest.py,187,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0181,src/sclass/knowledge/manifest.py,187,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_manifest-M0182,src/sclass/knowledge/manifest.py,187,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0183,src/sclass/knowledge/manifest.py,187,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0184,src/sclass/knowledge/manifest.py,188,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0185,src/sclass/knowledge/manifest.py,190,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0186,src/sclass/knowledge/manifest.py,191,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0187,src/sclass/knowledge/manifest.py,191,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0188,src/sclass/knowledge/manifest.py,191,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,or -> and
+src_sclass_knowledge_manifest-M0189,src/sclass/knowledge/manifest.py,191,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_manifest-M0190,src/sclass/knowledge/manifest.py,191,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,not in -> in
+src_sclass_knowledge_manifest-M0191,src/sclass/knowledge/manifest.py,192,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0192,src/sclass/knowledge/manifest.py,194,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0193,src/sclass/knowledge/manifest.py,195,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0194,src/sclass/knowledge/manifest.py,195,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0195,src/sclass/knowledge/manifest.py,195,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,or -> and
+src_sclass_knowledge_manifest-M0196,src/sclass/knowledge/manifest.py,195,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0197,src/sclass/knowledge/manifest.py,195,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0198,src/sclass/knowledge/manifest.py,196,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0199,src/sclass/knowledge/manifest.py,198,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0200,src/sclass/knowledge/manifest.py,198,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_manifest-M0201,src/sclass/knowledge/manifest.py,198,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,> -> <=
+src_sclass_knowledge_manifest-M0202,src/sclass/knowledge/manifest.py,198,len_off_by_one,SURVIVED,,len() +1
+src_sclass_knowledge_manifest-M0203,src/sclass/knowledge/manifest.py,198,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,len() -1
+src_sclass_knowledge_manifest-M0204,src/sclass/knowledge/manifest.py,199,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0205,src/sclass/knowledge/manifest.py,204,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0206,src/sclass/knowledge/manifest.py,206,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0207,src/sclass/knowledge/manifest.py,206,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0208,src/sclass/knowledge/manifest.py,206,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0209,src/sclass/knowledge/manifest.py,206,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0210,src/sclass/knowledge/manifest.py,207,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_manifest-M0211,src/sclass/knowledge/manifest.py,207,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0212,src/sclass/knowledge/manifest.py,207,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,in -> not in
+src_sclass_knowledge_manifest-M0213,src/sclass/knowledge/manifest.py,208,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,== -> !=
+src_sclass_knowledge_manifest-M0214,src/sclass/knowledge/manifest.py,208,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_manifest-M0215,src/sclass/knowledge/manifest.py,209,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0216,src/sclass/knowledge/manifest.py,209,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_manifest-M0217,src/sclass/knowledge/manifest.py,209,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,in -> not in
+src_sclass_knowledge_manifest-M0218,src/sclass/knowledge/manifest.py,209,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_manifest-M0219,src/sclass/knowledge/manifest.py,210,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0220,src/sclass/knowledge/manifest.py,210,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,True -> False
+src_sclass_knowledge_manifest-M0221,src/sclass/knowledge/manifest.py,213,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0222,src/sclass/knowledge/manifest.py,213,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0223,src/sclass/knowledge/manifest.py,213,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0224,src/sclass/knowledge/manifest.py,213,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_manifest-M0225,src/sclass/knowledge/manifest.py,213,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0226,src/sclass/knowledge/manifest.py,216,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0227,src/sclass/knowledge/manifest.py,216,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_manifest-M0228,src/sclass/knowledge/manifest.py,216,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,> -> <=
+src_sclass_knowledge_manifest-M0229,src/sclass/knowledge/manifest.py,217,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_manifest-M0230,src/sclass/knowledge/manifest.py,219,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0231,src/sclass/knowledge/manifest.py,219,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0232,src/sclass/knowledge/manifest.py,219,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,in -> not in
+src_sclass_knowledge_manifest-M0233,src/sclass/knowledge/manifest.py,219,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0234,src/sclass/knowledge/manifest.py,220,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_manifest-M0235,src/sclass/knowledge/manifest.py,221,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if True
+src_sclass_knowledge_manifest-M0236,src/sclass/knowledge/manifest.py,221,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0237,src/sclass/knowledge/manifest.py,221,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,drop not
+src_sclass_knowledge_manifest-M0238,src/sclass/knowledge/manifest.py,222,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0239,src/sclass/knowledge/manifest.py,225,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,if cond -> if True
+src_sclass_knowledge_manifest-M0240,src/sclass/knowledge/manifest.py,225,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,if cond -> if False
+src_sclass_knowledge_manifest-M0241,src/sclass/knowledge/manifest.py,225,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,or -> and
+src_sclass_knowledge_manifest-M0242,src/sclass/knowledge/manifest.py,225,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,is not -> is
+src_sclass_knowledge_manifest-M0243,src/sclass/knowledge/manifest.py,225,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,is not -> is
+src_sclass_knowledge_manifest-M0244,src/sclass/knowledge/manifest.py,225,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,< -> >=
+src_sclass_knowledge_manifest-M0245,src/sclass/knowledge/manifest.py,225,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,0 -> 1
+src_sclass_knowledge_manifest-M0246,src/sclass/knowledge/manifest.py,226,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_manifest-M0247,src/sclass/knowledge/manifest.py,229,bool_const_flip,SURVIVED,,False -> True
+src_sclass_knowledge_manifest-M0248,src/sclass/knowledge/manifest.py,232,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_manifest-M0249,src/sclass/knowledge/manifest.py,232,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_manifest-M0250,src/sclass/knowledge/manifest.py,232,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,== -> !=
+src_sclass_knowledge_manifest-M0251,src/sclass/knowledge/manifest.py,233,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_manifest-M0252,src/sclass/knowledge/manifest.py,233,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_manifest-M0253,src/sclass/knowledge/manifest.py,233,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_manifest-M0254,src/sclass/knowledge/manifest.py,234,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_manifest-M0255,src/sclass/knowledge/manifest.py,236,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_digest_and_manifest_strict_validation_matrix,non-empty str -> ''
+src_sclass_knowledge_projection-M0001,src/sclass/knowledge/projection.py,11,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_projection-M0002,src/sclass/knowledge/projection.py,11,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_projection-M0003,src/sclass/knowledge/projection.py,11,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_projection-M0004,src/sclass/knowledge/projection.py,23,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0005,src/sclass/knowledge/projection.py,23,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_projection-M0006,src/sclass/knowledge/projection.py,24,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_projection-M0007,src/sclass/knowledge/projection.py,24,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0008,src/sclass/knowledge/projection.py,25,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0009,src/sclass/knowledge/projection.py,25,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_projection-M0010,src/sclass/knowledge/projection.py,26,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_projection-M0011,src/sclass/knowledge/projection.py,26,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0012,src/sclass/knowledge/projection.py,27,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0013,src/sclass/knowledge/projection.py,27,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_projection-M0014,src/sclass/knowledge/projection.py,28,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_projection-M0015,src/sclass/knowledge/projection.py,28,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0016,src/sclass/knowledge/projection.py,29,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0017,src/sclass/knowledge/projection.py,29,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_projection-M0018,src/sclass/knowledge/projection.py,29,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_projection-M0019,src/sclass/knowledge/projection.py,30,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_projection-M0020,src/sclass/knowledge/projection.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0021,src/sclass/knowledge/projection.py,31,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0022,src/sclass/knowledge/projection.py,31,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_projection-M0023,src/sclass/knowledge/projection.py,32,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_projection-M0024,src/sclass/knowledge/projection.py,32,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_projection-M0025,src/sclass/knowledge/projection.py,33,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0026,src/sclass/knowledge/projection.py,38,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,is not -> is
+src_sclass_knowledge_projection-M0027,src/sclass/knowledge/projection.py,39,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0028,src/sclass/knowledge/projection.py,40,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_projection-M0029,src/sclass/knowledge/projection.py,42,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0030,src/sclass/knowledge/projection.py,42,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_projection-M0031,src/sclass/knowledge/projection.py,42,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_projection-M0032,src/sclass/knowledge/projection.py,42,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,in -> not in
+src_sclass_knowledge_projection-M0033,src/sclass/knowledge/projection.py,43,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,True -> False
+src_sclass_knowledge_projection-M0034,src/sclass/knowledge/projection.py,44,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0035,src/sclass/knowledge/projection.py,44,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_projection-M0036,src/sclass/knowledge/projection.py,46,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_projection-M0037,src/sclass/knowledge/projection.py,46,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_projection-M0038,src/sclass/knowledge/projection.py,46,bool_op_swap,SURVIVED,,and -> or
+src_sclass_knowledge_projection-M0039,src/sclass/knowledge/projection.py,46,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,in -> not in
+src_sclass_knowledge_projection-M0040,src/sclass/knowledge/projection.py,46,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_projection-M0041,src/sclass/knowledge/projection.py,46,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_projection-M0042,src/sclass/knowledge/projection.py,47,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,True -> False
+src_sclass_knowledge_projection-M0043,src/sclass/knowledge/projection.py,48,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_projection-M0044,src/sclass/knowledge/projection.py,48,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if False
+src_sclass_knowledge_projection-M0045,src/sclass/knowledge/projection.py,48,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_projection-M0046,src/sclass/knowledge/projection.py,48,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,== -> !=
+src_sclass_knowledge_projection-M0047,src/sclass/knowledge/projection.py,48,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_projection-M0048,src/sclass/knowledge/projection.py,49,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,True -> False
+src_sclass_knowledge_projection-M0049,src/sclass/knowledge/projection.py,52,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,in -> not in
+src_sclass_knowledge_projection-M0050,src/sclass/knowledge/projection.py,52,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0051,src/sclass/knowledge/projection.py,52,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0052,src/sclass/knowledge/projection.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0053,src/sclass/knowledge/projection.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0054,src/sclass/knowledge/projection.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0055,src/sclass/knowledge/projection.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0056,src/sclass/knowledge/projection.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0057,src/sclass/knowledge/projection.py,57,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,and -> or
+src_sclass_knowledge_projection-M0058,src/sclass/knowledge/projection.py,57,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,== -> !=
+src_sclass_knowledge_projection-M0059,src/sclass/knowledge/projection.py,57,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,== -> !=
+src_sclass_knowledge_projection-M0060,src/sclass/knowledge/projection.py,57,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_projection-M0061,src/sclass/knowledge/projection.py,57,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,drop not
+src_sclass_knowledge_provenance-M0001,src/sclass/knowledge/provenance.py,15,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,3 -> 4
+src_sclass_knowledge_provenance-M0002,src/sclass/knowledge/provenance.py,16,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0003,src/sclass/knowledge/provenance.py,16,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0004,src/sclass/knowledge/provenance.py,16,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0005,src/sclass/knowledge/provenance.py,19,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,True -> False
+src_sclass_knowledge_provenance-M0006,src/sclass/knowledge/provenance.py,30,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0007,src/sclass/knowledge/provenance.py,30,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_provenance-M0008,src/sclass/knowledge/provenance.py,30,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0009,src/sclass/knowledge/provenance.py,31,early_return_remove,SURVIVED,,remove early return
+src_sclass_knowledge_provenance-M0010,src/sclass/knowledge/provenance.py,33,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0011,src/sclass/knowledge/provenance.py,36,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0012,src/sclass/knowledge/provenance.py,36,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_provenance-M0013,src/sclass/knowledge/provenance.py,36,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_provenance-M0014,src/sclass/knowledge/provenance.py,36,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0015,src/sclass/knowledge/provenance.py,36,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,!= -> ==
+src_sclass_knowledge_provenance-M0016,src/sclass/knowledge/provenance.py,36,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0017,src/sclass/knowledge/provenance.py,36,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0018,src/sclass/knowledge/provenance.py,37,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_provenance-M0019,src/sclass/knowledge/provenance.py,38,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0020,src/sclass/knowledge/provenance.py,39,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0021,src/sclass/knowledge/provenance.py,39,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_provenance-M0022,src/sclass/knowledge/provenance.py,39,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0023,src/sclass/knowledge/provenance.py,40,early_return_remove,SURVIVED,,remove early return
+src_sclass_knowledge_provenance-M0024,src/sclass/knowledge/provenance.py,41,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,and -> or
+src_sclass_knowledge_provenance-M0025,src/sclass/knowledge/provenance.py,41,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0026,src/sclass/knowledge/provenance.py,45,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0027,src/sclass/knowledge/provenance.py,45,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_provenance-M0028,src/sclass/knowledge/provenance.py,45,bool_op_swap,SURVIVED,,or -> and
+src_sclass_knowledge_provenance-M0029,src/sclass/knowledge/provenance.py,45,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_provenance-M0030,src/sclass/knowledge/provenance.py,45,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0031,src/sclass/knowledge/provenance.py,45,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0032,src/sclass/knowledge/provenance.py,45,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,in -> not in
+src_sclass_knowledge_provenance-M0033,src/sclass/knowledge/provenance.py,45,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_provenance-M0034,src/sclass/knowledge/provenance.py,46,early_return_remove,SURVIVED,,remove early return
+src_sclass_knowledge_provenance-M0035,src/sclass/knowledge/provenance.py,62,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_provenance-M0036,src/sclass/knowledge/provenance.py,65,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0037,src/sclass/knowledge/provenance.py,66,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_provenance-M0038,src/sclass/knowledge/provenance.py,67,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0039,src/sclass/knowledge/provenance.py,67,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_provenance-M0040,src/sclass/knowledge/provenance.py,67,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_provenance-M0041,src/sclass/knowledge/provenance.py,67,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_provenance-M0042,src/sclass/knowledge/provenance.py,67,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0043,src/sclass/knowledge/provenance.py,68,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0044,src/sclass/knowledge/provenance.py,69,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0045,src/sclass/knowledge/provenance.py,69,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_provenance-M0046,src/sclass/knowledge/provenance.py,69,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,not in -> in
+src_sclass_knowledge_provenance-M0047,src/sclass/knowledge/provenance.py,70,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_provenance-M0048,src/sclass/knowledge/provenance.py,72,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0049,src/sclass/knowledge/provenance.py,73,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0050,src/sclass/knowledge/provenance.py,74,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0051,src/sclass/knowledge/provenance.py,74,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_provenance-M0052,src/sclass/knowledge/provenance.py,74,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,or -> and
+src_sclass_knowledge_provenance-M0053,src/sclass/knowledge/provenance.py,74,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0054,src/sclass/knowledge/provenance.py,74,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0055,src/sclass/knowledge/provenance.py,75,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_provenance-M0056,src/sclass/knowledge/provenance.py,78,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0057,src/sclass/knowledge/provenance.py,80,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if True
+src_sclass_knowledge_provenance-M0058,src/sclass/knowledge/provenance.py,80,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if False
+src_sclass_knowledge_provenance-M0059,src/sclass/knowledge/provenance.py,81,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,and -> or
+src_sclass_knowledge_provenance-M0060,src/sclass/knowledge/provenance.py,82,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,== -> !=
+src_sclass_knowledge_provenance-M0061,src/sclass/knowledge/provenance.py,82,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0062,src/sclass/knowledge/provenance.py,83,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,== -> !=
+src_sclass_knowledge_provenance-M0063,src/sclass/knowledge/provenance.py,83,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0064,src/sclass/knowledge/provenance.py,85,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,True -> False
+src_sclass_knowledge_provenance-M0065,src/sclass/knowledge/provenance.py,87,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0066,src/sclass/knowledge/provenance.py,89,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0067,src/sclass/knowledge/provenance.py,91,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0068,src/sclass/knowledge/provenance.py,92,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,False -> True
+src_sclass_knowledge_provenance-M0069,src/sclass/knowledge/provenance.py,93,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,False -> True
+src_sclass_knowledge_provenance-M0070,src/sclass/knowledge/provenance.py,94,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0071,src/sclass/knowledge/provenance.py,94,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_provenance-M0072,src/sclass/knowledge/provenance.py,94,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_provenance-M0073,src/sclass/knowledge/provenance.py,94,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0074,src/sclass/knowledge/provenance.py,94,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0075,src/sclass/knowledge/provenance.py,95,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0076,src/sclass/knowledge/provenance.py,97,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,True -> False
+src_sclass_knowledge_provenance-M0077,src/sclass/knowledge/provenance.py,99,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0078,src/sclass/knowledge/provenance.py,100,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0079,src/sclass/knowledge/provenance.py,100,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_provenance-M0080,src/sclass/knowledge/provenance.py,100,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0081,src/sclass/knowledge/provenance.py,101,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0082,src/sclass/knowledge/provenance.py,102,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,False -> True
+src_sclass_knowledge_provenance-M0083,src/sclass/knowledge/provenance.py,105,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0084,src/sclass/knowledge/provenance.py,107,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0085,src/sclass/knowledge/provenance.py,108,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,False -> True
+src_sclass_knowledge_provenance-M0086,src/sclass/knowledge/provenance.py,110,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0087,src/sclass/knowledge/provenance.py,110,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_provenance-M0088,src/sclass/knowledge/provenance.py,110,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0089,src/sclass/knowledge/provenance.py,111,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0090,src/sclass/knowledge/provenance.py,112,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,False -> True
+src_sclass_knowledge_provenance-M0091,src/sclass/knowledge/provenance.py,114,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,and -> or
+src_sclass_knowledge_provenance-M0092,src/sclass/knowledge/provenance.py,114,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0093,src/sclass/knowledge/provenance.py,114,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0094,src/sclass/knowledge/provenance.py,114,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0095,src/sclass/knowledge/provenance.py,115,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_provenance-M0096,src/sclass/knowledge/provenance.py,115,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0097,src/sclass/knowledge/provenance.py,115,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0098,src/sclass/knowledge/provenance.py,115,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0099,src/sclass/knowledge/provenance.py,116,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_provenance-M0100,src/sclass/knowledge/provenance.py,116,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0101,src/sclass/knowledge/provenance.py,116,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0102,src/sclass/knowledge/provenance.py,116,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0103,src/sclass/knowledge/provenance.py,117,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_provenance-M0104,src/sclass/knowledge/provenance.py,118,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,and -> or
+src_sclass_knowledge_provenance-M0105,src/sclass/knowledge/provenance.py,119,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,and -> or
+src_sclass_knowledge_provenance-M0106,src/sclass/knowledge/provenance.py,119,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_provenance-M0107,src/sclass/knowledge/provenance.py,119,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,True -> False
+src_sclass_knowledge_provenance-M0108,src/sclass/knowledge/provenance.py,122,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0109,src/sclass/knowledge/provenance.py,122,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_provenance-M0110,src/sclass/knowledge/provenance.py,122,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,and -> or
+src_sclass_knowledge_provenance-M0111,src/sclass/knowledge/provenance.py,122,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0112,src/sclass/knowledge/provenance.py,122,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,and -> or
+src_sclass_knowledge_provenance-M0113,src/sclass/knowledge/provenance.py,123,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,True -> False
+src_sclass_knowledge_provenance-M0114,src/sclass/knowledge/provenance.py,124,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_provenance-M0115,src/sclass/knowledge/provenance.py,125,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_provenance-M0116,src/sclass/knowledge/provenance.py,126,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_provenance-M0117,src/sclass/knowledge/provenance.py,126,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_provenance-M0118,src/sclass/knowledge/provenance.py,126,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_provenance-M0119,src/sclass/knowledge/provenance.py,126,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,and -> or
+src_sclass_knowledge_provenance-M0120,src/sclass/knowledge/provenance.py,127,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_provenance-M0121,src/sclass/knowledge/provenance.py,128,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,False -> True
+src_sclass_knowledge_qualification-M0001,src/sclass/knowledge/qualification.py,9,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_qualification-M0002,src/sclass/knowledge/qualification.py,26,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,if cond -> if True
+src_sclass_knowledge_qualification-M0003,src/sclass/knowledge/qualification.py,26,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_qualification-M0004,src/sclass/knowledge/qualification.py,26,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,and -> or
+src_sclass_knowledge_qualification-M0005,src/sclass/knowledge/qualification.py,26,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,== -> !=
+src_sclass_knowledge_qualification-M0006,src/sclass/knowledge/qualification.py,26,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_qualification-M0007,src/sclass/knowledge/qualification.py,26,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is -> is not
+src_sclass_knowledge_qualification-M0008,src/sclass/knowledge/qualification.py,27,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_qualification-M0009,src/sclass/knowledge/qualification.py,27,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_qualification-M0010,src/sclass/knowledge/qualification.py,27,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_qualification-M0011,src/sclass/knowledge/qualification.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0012,src/sclass/knowledge/qualification.py,31,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_qualification-M0013,src/sclass/knowledge/qualification.py,30,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0014,src/sclass/knowledge/qualification.py,31,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,and -> or
+src_sclass_knowledge_qualification-M0015,src/sclass/knowledge/qualification.py,31,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,is -> is not
+src_sclass_knowledge_qualification-M0016,src/sclass/knowledge/qualification.py,34,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_qualification-M0017,src/sclass/knowledge/qualification.py,35,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_qualification-M0018,src/sclass/knowledge/qualification.py,37,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0019,src/sclass/knowledge/qualification.py,36,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0020,src/sclass/knowledge/qualification.py,53,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,False -> True
+src_sclass_knowledge_qualification-M0021,src/sclass/knowledge/qualification.py,55,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,if cond -> if True
+src_sclass_knowledge_qualification-M0022,src/sclass/knowledge/qualification.py,55,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_qualification-M0023,src/sclass/knowledge/qualification.py,55,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,drop not
+src_sclass_knowledge_qualification-M0024,src/sclass/knowledge/qualification.py,57,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,if cond -> if True
+src_sclass_knowledge_qualification-M0025,src/sclass/knowledge/qualification.py,57,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if False
+src_sclass_knowledge_qualification-M0026,src/sclass/knowledge/qualification.py,57,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,!= -> ==
+src_sclass_knowledge_qualification-M0027,src/sclass/knowledge/qualification.py,57,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0028,src/sclass/knowledge/qualification.py,59,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0029,src/sclass/knowledge/qualification.py,61,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0030,src/sclass/knowledge/qualification.py,62,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0031,src/sclass/knowledge/qualification.py,63,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0032,src/sclass/knowledge/qualification.py,64,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0033,src/sclass/knowledge/qualification.py,67,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,if cond -> if True
+src_sclass_knowledge_qualification-M0034,src/sclass/knowledge/qualification.py,67,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,if cond -> if False
+src_sclass_knowledge_qualification-M0035,src/sclass/knowledge/qualification.py,67,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,== -> !=
+src_sclass_knowledge_qualification-M0036,src/sclass/knowledge/qualification.py,68,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,True -> False
+src_sclass_knowledge_qualification-M0037,src/sclass/knowledge/qualification.py,72,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,and -> or
+src_sclass_knowledge_qualification-M0038,src/sclass/knowledge/qualification.py,73,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,== -> !=
+src_sclass_knowledge_qualification-M0039,src/sclass/knowledge/qualification.py,73,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0040,src/sclass/knowledge/qualification.py,74,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,== -> !=
+src_sclass_knowledge_qualification-M0041,src/sclass/knowledge/qualification.py,74,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0042,src/sclass/knowledge/qualification.py,75,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,is -> is not
+src_sclass_knowledge_qualification-M0043,src/sclass/knowledge/qualification.py,75,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,non-empty str -> ''
+src_sclass_knowledge_qualification-M0044,src/sclass/knowledge/qualification.py,75,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_qualification_16_fields_and_activation_scope,True -> False
+src_sclass_knowledge_resolve-M0001,src/sclass/knowledge/resolve.py,15,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0002,src/sclass/knowledge/resolve.py,16,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0003,src/sclass/knowledge/resolve.py,17,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0004,src/sclass/knowledge/resolve.py,18,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0005,src/sclass/knowledge/resolve.py,19,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0006,src/sclass/knowledge/resolve.py,23,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,True -> False
+src_sclass_knowledge_resolve-M0007,src/sclass/knowledge/resolve.py,50,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if True
+src_sclass_knowledge_resolve-M0008,src/sclass/knowledge/resolve.py,50,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_resolve-M0009,src/sclass/knowledge/resolve.py,50,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,is -> is not
+src_sclass_knowledge_resolve-M0010,src/sclass/knowledge/resolve.py,53,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_resolve-M0011,src/sclass/knowledge/resolve.py,55,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_resolve-M0012,src/sclass/knowledge/resolve.py,55,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_resolve-M0013,src/sclass/knowledge/resolve.py,56,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_resolve-M0014,src/sclass/knowledge/resolve.py,56,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_resolve-M0015,src/sclass/knowledge/resolve.py,56,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,is -> is not
+src_sclass_knowledge_resolve-M0016,src/sclass/knowledge/resolve.py,58,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_resolve-M0017,src/sclass/knowledge/resolve.py,59,branch_true_false,SURVIVED,,if cond -> if True
+src_sclass_knowledge_resolve-M0018,src/sclass/knowledge/resolve.py,59,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_resolve-M0019,src/sclass/knowledge/resolve.py,61,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if True
+src_sclass_knowledge_resolve-M0020,src/sclass/knowledge/resolve.py,61,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_resolve-M0021,src/sclass/knowledge/resolve.py,61,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,in -> not in
+src_sclass_knowledge_resolve-M0022,src/sclass/knowledge/resolve.py,62,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,True -> False
+src_sclass_knowledge_resolve-M0023,src/sclass/knowledge/resolve.py,63,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_resolve-M0024,src/sclass/knowledge/resolve.py,66,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0025,src/sclass/knowledge/resolve.py,67,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_resolve-M0026,src/sclass/knowledge/resolve.py,67,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_resolve-M0027,src/sclass/knowledge/resolve.py,69,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if True
+src_sclass_knowledge_resolve-M0028,src/sclass/knowledge/resolve.py,69,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_resolve-M0029,src/sclass/knowledge/resolve.py,69,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,and -> or
+src_sclass_knowledge_resolve-M0030,src/sclass/knowledge/resolve.py,69,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is -> is not
+src_sclass_knowledge_resolve-M0031,src/sclass/knowledge/resolve.py,71,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_resolve-M0032,src/sclass/knowledge/resolve.py,72,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,if cond -> if True
+src_sclass_knowledge_resolve-M0033,src/sclass/knowledge/resolve.py,72,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_resolve-M0034,src/sclass/knowledge/resolve.py,74,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if True
+src_sclass_knowledge_resolve-M0035,src/sclass/knowledge/resolve.py,74,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_resolve-M0036,src/sclass/knowledge/resolve.py,74,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,and -> or
+src_sclass_knowledge_resolve-M0037,src/sclass/knowledge/resolve.py,74,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,in -> not in
+src_sclass_knowledge_resolve-M0038,src/sclass/knowledge/resolve.py,74,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,or -> and
+src_sclass_knowledge_resolve-M0039,src/sclass/knowledge/resolve.py,74,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is not -> is
+src_sclass_knowledge_resolve-M0040,src/sclass/knowledge/resolve.py,74,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,< -> >=
+src_sclass_knowledge_resolve-M0041,src/sclass/knowledge/resolve.py,75,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,True -> False
+src_sclass_knowledge_resolve-M0042,src/sclass/knowledge/resolve.py,76,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_resolve-M0043,src/sclass/knowledge/resolve.py,76,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_resolve-M0044,src/sclass/knowledge/resolve.py,76,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_resolve-M0045,src/sclass/knowledge/resolve.py,77,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_round3_survivor_kills,if cond -> if True
+src_sclass_knowledge_resolve-M0046,src/sclass/knowledge/resolve.py,77,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_resolve-M0047,src/sclass/knowledge/resolve.py,77,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,is -> is not
+src_sclass_knowledge_resolve-M0048,src/sclass/knowledge/resolve.py,83,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_resolve-M0049,src/sclass/knowledge/resolve.py,84,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_resolve-M0050,src/sclass/knowledge/resolve.py,85,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_resolve-M0051,src/sclass/knowledge/resolve.py,86,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,non-empty str -> ''
+src_sclass_knowledge_resolve-M0052,src/sclass/knowledge/resolve.py,94,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_resolve-M0053,src/sclass/knowledge/resolve.py,94,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_resolve-M0054,src/sclass/knowledge/resolve.py,94,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,drop not
+src_sclass_knowledge_resolve-M0055,src/sclass/knowledge/resolve.py,95,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_resolve-M0056,src/sclass/knowledge/resolve.py,96,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_resolve-M0057,src/sclass/knowledge/resolve.py,97,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_resolve-M0058,src/sclass/knowledge/resolve.py,97,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_resolve-M0059,src/sclass/knowledge/resolve.py,97,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,drop not
+src_sclass_knowledge_resolve-M0060,src/sclass/knowledge/resolve.py,98,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0061,src/sclass/knowledge/resolve.py,99,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0062,src/sclass/knowledge/resolve.py,99,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_resolve-M0063,src/sclass/knowledge/resolve.py,99,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_resolve-M0064,src/sclass/knowledge/resolve.py,101,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if True
+src_sclass_knowledge_resolve-M0065,src/sclass/knowledge/resolve.py,101,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_resolve-M0066,src/sclass/knowledge/resolve.py,102,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_resolve-M0067,src/sclass/knowledge/resolve.py,102,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_resolve-M0068,src/sclass/knowledge/resolve.py,117,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,is not -> is
+src_sclass_knowledge_resolve-M0069,src/sclass/knowledge/resolve.py,118,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,is not -> is
+src_sclass_knowledge_resolve-M0070,src/sclass/knowledge/resolve.py,143,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,== -> !=
+src_sclass_knowledge_resolve-M0071,src/sclass/knowledge/resolve.py,143,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,5 -> 6
+src_sclass_knowledge_trust-M0001,src/sclass/knowledge/trust.py,21,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,3 -> 4
+src_sclass_knowledge_trust-M0002,src/sclass/knowledge/trust.py,22,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0003,src/sclass/knowledge/trust.py,22,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0004,src/sclass/knowledge/trust.py,22,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0005,src/sclass/knowledge/trust.py,25,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,True -> False
+src_sclass_knowledge_trust-M0006,src/sclass/knowledge/trust.py,35,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0007,src/sclass/knowledge/trust.py,35,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0008,src/sclass/knowledge/trust.py,35,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0009,src/sclass/knowledge/trust.py,36,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0010,src/sclass/knowledge/trust.py,36,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0011,src/sclass/knowledge/trust.py,38,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0012,src/sclass/knowledge/trust.py,38,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0013,src/sclass/knowledge/trust.py,38,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_trust-M0014,src/sclass/knowledge/trust.py,38,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0015,src/sclass/knowledge/trust.py,39,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0016,src/sclass/knowledge/trust.py,39,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0017,src/sclass/knowledge/trust.py,41,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0018,src/sclass/knowledge/trust.py,43,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0019,src/sclass/knowledge/trust.py,44,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0020,src/sclass/knowledge/trust.py,44,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0021,src/sclass/knowledge/trust.py,44,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_trust-M0022,src/sclass/knowledge/trust.py,44,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0023,src/sclass/knowledge/trust.py,44,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,!= -> ==
+src_sclass_knowledge_trust-M0024,src/sclass/knowledge/trust.py,44,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0025,src/sclass/knowledge/trust.py,44,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0026,src/sclass/knowledge/trust.py,45,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0027,src/sclass/knowledge/trust.py,45,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0028,src/sclass/knowledge/trust.py,46,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0029,src/sclass/knowledge/trust.py,47,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0030,src/sclass/knowledge/trust.py,47,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0031,src/sclass/knowledge/trust.py,47,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0032,src/sclass/knowledge/trust.py,48,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0033,src/sclass/knowledge/trust.py,48,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0034,src/sclass/knowledge/trust.py,51,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0035,src/sclass/knowledge/trust.py,51,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0036,src/sclass/knowledge/trust.py,51,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0037,src/sclass/knowledge/trust.py,52,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0038,src/sclass/knowledge/trust.py,52,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0039,src/sclass/knowledge/trust.py,53,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0040,src/sclass/knowledge/trust.py,54,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0041,src/sclass/knowledge/trust.py,55,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0042,src/sclass/knowledge/trust.py,56,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0043,src/sclass/knowledge/trust.py,57,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0044,src/sclass/knowledge/trust.py,58,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0045,src/sclass/knowledge/trust.py,58,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0046,src/sclass/knowledge/trust.py,59,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_trust-M0047,src/sclass/knowledge/trust.py,59,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0048,src/sclass/knowledge/trust.py,59,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0049,src/sclass/knowledge/trust.py,60,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0050,src/sclass/knowledge/trust.py,60,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0051,src/sclass/knowledge/trust.py,61,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0052,src/sclass/knowledge/trust.py,61,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0053,src/sclass/knowledge/trust.py,62,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0054,src/sclass/knowledge/trust.py,62,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0055,src/sclass/knowledge/trust.py,63,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0056,src/sclass/knowledge/trust.py,64,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,!= -> ==
+src_sclass_knowledge_trust-M0057,src/sclass/knowledge/trust.py,64,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0058,src/sclass/knowledge/trust.py,66,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0059,src/sclass/knowledge/trust.py,66,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0060,src/sclass/knowledge/trust.py,67,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0061,src/sclass/knowledge/trust.py,67,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_trust-M0062,src/sclass/knowledge/trust.py,67,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0063,src/sclass/knowledge/trust.py,67,bool_const_flip,SURVIVED,,False -> True
+src_sclass_knowledge_trust-M0064,src/sclass/knowledge/trust.py,68,early_return_remove,SURVIVED,,remove early return
+src_sclass_knowledge_trust-M0065,src/sclass/knowledge/trust.py,68,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_trust-M0066,src/sclass/knowledge/trust.py,70,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0067,src/sclass/knowledge/trust.py,71,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0068,src/sclass/knowledge/trust.py,72,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0069,src/sclass/knowledge/trust.py,73,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0070,src/sclass/knowledge/trust.py,74,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_trust-M0071,src/sclass/knowledge/trust.py,74,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0072,src/sclass/knowledge/trust.py,85,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0073,src/sclass/knowledge/trust.py,86,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,and -> or
+src_sclass_knowledge_trust-M0074,src/sclass/knowledge/trust.py,86,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_trust-M0075,src/sclass/knowledge/trust.py,88,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0076,src/sclass/knowledge/trust.py,88,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_trust-M0077,src/sclass/knowledge/trust.py,88,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0078,src/sclass/knowledge/trust.py,89,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_trust-M0079,src/sclass/knowledge/trust.py,89,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_trust-M0080,src/sclass/knowledge/trust.py,89,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_trust-M0081,src/sclass/knowledge/trust.py,90,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0082,src/sclass/knowledge/trust.py,90,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0083,src/sclass/knowledge/trust.py,90,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_trust-M0084,src/sclass/knowledge/trust.py,91,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0085,src/sclass/knowledge/trust.py,91,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_trust-M0086,src/sclass/knowledge/trust.py,91,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0087,src/sclass/knowledge/trust.py,93,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0088,src/sclass/knowledge/trust.py,95,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0089,src/sclass/knowledge/trust.py,95,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_trust-M0090,src/sclass/knowledge/trust.py,95,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0091,src/sclass/knowledge/trust.py,96,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_trust-M0092,src/sclass/knowledge/trust.py,96,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_trust-M0093,src/sclass/knowledge/trust.py,97,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0094,src/sclass/knowledge/trust.py,97,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if False
+src_sclass_knowledge_trust-M0095,src/sclass/knowledge/trust.py,97,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0096,src/sclass/knowledge/trust.py,98,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,remove early return
+src_sclass_knowledge_trust-M0097,src/sclass/knowledge/trust.py,98,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,False -> True
+src_sclass_knowledge_trust-M0098,src/sclass/knowledge/trust.py,98,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0099,src/sclass/knowledge/trust.py,101,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0100,src/sclass/knowledge/trust.py,101,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_trust-M0101,src/sclass/knowledge/trust.py,101,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_trust-M0102,src/sclass/knowledge/trust.py,102,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_trust-M0103,src/sclass/knowledge/trust.py,102,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_trust-M0104,src/sclass/knowledge/trust.py,102,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_trust-M0105,src/sclass/knowledge/trust.py,103,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0106,src/sclass/knowledge/trust.py,103,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_trust-M0107,src/sclass/knowledge/trust.py,103,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0108,src/sclass/knowledge/trust.py,103,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0109,src/sclass/knowledge/trust.py,103,bool_const_flip,SURVIVED,,False -> True
+src_sclass_knowledge_trust-M0110,src/sclass/knowledge/trust.py,104,early_return_remove,SURVIVED,,remove early return
+src_sclass_knowledge_trust-M0111,src/sclass/knowledge/trust.py,104,bool_const_flip,SURVIVED,,False -> True
+src_sclass_knowledge_trust-M0112,src/sclass/knowledge/trust.py,104,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_trust-M0113,src/sclass/knowledge/trust.py,106,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0114,src/sclass/knowledge/trust.py,107,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0115,src/sclass/knowledge/trust.py,107,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0116,src/sclass/knowledge/trust.py,107,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,or -> and
+src_sclass_knowledge_trust-M0117,src/sclass/knowledge/trust.py,107,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_trust-M0118,src/sclass/knowledge/trust.py,107,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0119,src/sclass/knowledge/trust.py,108,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0120,src/sclass/knowledge/trust.py,108,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,False -> True
+src_sclass_knowledge_trust-M0121,src/sclass/knowledge/trust.py,108,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0122,src/sclass/knowledge/trust.py,109,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0123,src/sclass/knowledge/trust.py,109,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,if cond -> if False
+src_sclass_knowledge_trust-M0124,src/sclass/knowledge/trust.py,109,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,not in -> in
+src_sclass_knowledge_trust-M0125,src/sclass/knowledge/trust.py,109,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0126,src/sclass/knowledge/trust.py,110,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,remove early return
+src_sclass_knowledge_trust-M0127,src/sclass/knowledge/trust.py,110,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,False -> True
+src_sclass_knowledge_trust-M0128,src/sclass/knowledge/trust.py,110,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0129,src/sclass/knowledge/trust.py,111,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0130,src/sclass/knowledge/trust.py,111,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_final_survivor_kills,1 -> 2
+src_sclass_knowledge_trust-M0131,src/sclass/knowledge/trust.py,112,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0132,src/sclass/knowledge/trust.py,112,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_trust-M0133,src/sclass/knowledge/trust.py,112,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,!= -> ==
+src_sclass_knowledge_trust-M0134,src/sclass/knowledge/trust.py,112,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0135,src/sclass/knowledge/trust.py,113,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_trust-M0136,src/sclass/knowledge/trust.py,113,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_trust-M0137,src/sclass/knowledge/trust.py,113,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_trust-M0138,src/sclass/knowledge/trust.py,114,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0139,src/sclass/knowledge/trust.py,114,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,if cond -> if False
+src_sclass_knowledge_trust-M0140,src/sclass/knowledge/trust.py,114,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,or -> and
+src_sclass_knowledge_trust-M0141,src/sclass/knowledge/trust.py,114,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,!= -> ==
+src_sclass_knowledge_trust-M0142,src/sclass/knowledge/trust.py,114,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,len() +1
+src_sclass_knowledge_trust-M0143,src/sclass/knowledge/trust.py,114,len_off_by_one,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,len() -1
+src_sclass_knowledge_trust-M0144,src/sclass/knowledge/trust.py,114,int_inc,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,128 -> 129
+src_sclass_knowledge_trust-M0145,src/sclass/knowledge/trust.py,114,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,!= -> ==
+src_sclass_knowledge_trust-M0146,src/sclass/knowledge/trust.py,115,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,remove early return
+src_sclass_knowledge_trust-M0147,src/sclass/knowledge/trust.py,115,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,False -> True
+src_sclass_knowledge_trust-M0148,src/sclass/knowledge/trust.py,115,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0149,src/sclass/knowledge/trust.py,119,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_round4_security_boolean_kills,False -> True
+src_sclass_knowledge_trust-M0150,src/sclass/knowledge/trust.py,119,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_trust_provenance_lint_resolve_projection_qual_edge_cases,non-empty str -> ''
+src_sclass_knowledge_trust-M0151,src/sclass/knowledge/trust.py,122,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0152,src/sclass/knowledge/trust.py,123,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0153,src/sclass/knowledge/trust.py,124,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0154,src/sclass/knowledge/trust.py,125,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0155,src/sclass/knowledge/trust.py,126,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0156,src/sclass/knowledge/trust.py,127,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0157,src/sclass/knowledge/trust.py,122,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0158,src/sclass/knowledge/trust.py,123,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0159,src/sclass/knowledge/trust.py,124,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0160,src/sclass/knowledge/trust.py,125,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0161,src/sclass/knowledge/trust.py,127,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0162,src/sclass/knowledge/trust.py,129,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0163,src/sclass/knowledge/trust.py,129,branch_true_false,SURVIVED,,if cond -> if False
+src_sclass_knowledge_trust-M0164,src/sclass/knowledge/trust.py,129,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is -> is not
+src_sclass_knowledge_trust-M0165,src/sclass/knowledge/trust.py,130,early_return_remove,SURVIVED,,remove early return
+src_sclass_knowledge_trust-M0166,src/sclass/knowledge/trust.py,130,bool_const_flip,SURVIVED,,False -> True
+src_sclass_knowledge_trust-M0167,src/sclass/knowledge/trust.py,130,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_trust-M0168,src/sclass/knowledge/trust.py,135,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0169,src/sclass/knowledge/trust.py,135,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_trust-M0170,src/sclass/knowledge/trust.py,135,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0171,src/sclass/knowledge/trust.py,135,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,False -> True
+src_sclass_knowledge_trust-M0172,src/sclass/knowledge/trust.py,138,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0173,src/sclass/knowledge/trust.py,138,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0174,src/sclass/knowledge/trust.py,138,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_trust-M0175,src/sclass/knowledge/trust.py,140,bool_const_flip,SURVIVED,,True -> False
+src_sclass_knowledge_trust-M0176,src/sclass/knowledge/trust.py,150,bool_const_flip,SURVIVED,,True -> False
+src_sclass_knowledge_trust-M0177,src/sclass/knowledge/trust.py,151,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_trust-M0178,src/sclass/knowledge/trust.py,151,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,if cond -> if False
+src_sclass_knowledge_trust-M0179,src/sclass/knowledge/trust.py,151,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_trust-M0180,src/sclass/knowledge/trust.py,152,early_return_remove,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,remove early return
+src_sclass_knowledge_trust-M0181,src/sclass/knowledge/trust.py,152,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,False -> True
+src_sclass_knowledge_trust-M0182,src/sclass/knowledge/trust.py,152,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_all_19_negatives,non-empty str -> ''
+src_sclass_knowledge_trust-M0183,src/sclass/knowledge/trust.py,153,bool_const_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,True -> False
+src_sclass_knowledge_trust-M0184,src/sclass/knowledge/trust.py,153,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_work_types-M0001,src/sclass/knowledge/work_types.py,5,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,non-empty str -> ''
+src_sclass_knowledge_work_types-M0002,src/sclass/knowledge/work_types.py,6,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,non-empty str -> ''
+src_sclass_knowledge_work_types-M0003,src/sclass/knowledge/work_types.py,7,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,non-empty str -> ''
+src_sclass_knowledge_work_types-M0004,src/sclass/knowledge/work_types.py,8,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_work_types-M0005,src/sclass/knowledge/work_types.py,9,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_work_types-M0006,src/sclass/knowledge/work_types.py,10,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_work_types-M0007,src/sclass/knowledge/work_types.py,11,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_work_types-M0008,src/sclass/knowledge/work_types.py,15,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,non-empty str -> ''
+src_sclass_knowledge_work_types-M0009,src/sclass/knowledge/work_types.py,15,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,non-empty str -> ''
+src_sclass_knowledge_work_types-M0010,src/sclass/knowledge/work_types.py,21,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_work_types-M0011,src/sclass/knowledge/work_types.py,21,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,if cond -> if False
+src_sclass_knowledge_work_types-M0012,src/sclass/knowledge/work_types.py,21,bool_op_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,or -> and
+src_sclass_knowledge_work_types-M0013,src/sclass/knowledge/work_types.py,21,cmp_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,is not -> is
+src_sclass_knowledge_work_types-M0014,src/sclass/knowledge/work_types.py,21,not_drop,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,drop not
+src_sclass_knowledge_work_types-M0015,src/sclass/knowledge/work_types.py,22,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_work_types-M0016,src/sclass/knowledge/work_types.py,25,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,if cond -> if True
+src_sclass_knowledge_work_types-M0017,src/sclass/knowledge/work_types.py,25,branch_true_false,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,if cond -> if False
+src_sclass_knowledge_work_types-M0018,src/sclass/knowledge/work_types.py,25,in_swap,KILLED,tests/block7/test_7b_real_path.py::test_7b_positive_signed_rehearsal_pack,not in -> in
+src_sclass_knowledge_work_types-M0019,src/sclass/knowledge/work_types.py,27,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_work_types-M0020,src/sclass/knowledge/work_types.py,27,str_empty,KILLED,tests/block7/test_7b_real_path.py::test_7b_mutation_kill_assertions,non-empty str -> ''
+src_sclass_knowledge_work_types-M0021,src/sclass/knowledge/work_types.py,27,str_empty,SURVIVED,,non-empty str -> ''
+src_sclass_knowledge_work_types-M0022,src/sclass/knowledge/work_types.py,37,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,return False -> True
+src_sclass_knowledge_work_types-M0023,src/sclass/knowledge/work_types.py,38,bool_return_flip,KILLED,tests/block7/test_7b_real_path.py::test_7b_work_type_mapping_b7_r2_r10,return True -> False

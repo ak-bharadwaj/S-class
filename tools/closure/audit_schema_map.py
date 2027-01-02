@@ -143,7 +143,7 @@ def audit_schema_map(
             errors.append(f"{sp}: invalid status {st}")
 
     return {
-        "ok": len(on_disk) == 49 and not errors,
+        "ok": len(on_disk) == 50 and not errors,
         "total": len(on_disk),
         "active": counts["ACTIVE"],
         "deferred": counts["DEFERRED"],
