@@ -1,1 +1,4 @@
-# Empty for final FO5 3-seed CI verify job
+src/sclass/knowledge/migration.py
+src/sclass/knowledge/verify.py
+src/sclass/lifecycle/knowledge_gates.py
+src/sclass/product/gate_evaluator.py
