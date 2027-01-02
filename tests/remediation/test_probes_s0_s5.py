@@ -64,7 +64,6 @@ from sclass.qualification.adapter_registry import (  # noqa: E402
     write_empty_registry,
 )
 from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict  # noqa: E402
-from sclass.qualification.f10_validation import build_approval_context_payload  # noqa: E402
 from sclass.qualification.facts import verify_facts_row  # noqa: E402
 from sclass.qualification.record_generator import (  # noqa: E402
     generate_qualification_record,
