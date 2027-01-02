@@ -245,13 +245,18 @@ def test_pd_ch6_014_hardens_nested_status_qualified_and_uncontextualized_verifie
     assert out_real.state.value == "SATISFIED"
 
     # Nested top-level status="QUALIFIED" without digests MUST NOT bypass _check_qualified_oss_digests
-    nested_qual = json.loads(json.dumps(honest))
-    nested_qual["status"] = "QUALIFIED"
-    nested_qual["qualification_status"] = "QUALIFIED"
-    nested_qual["fields"]["install_digest"] = {"status": "UNVERIFIED", "evidence_ref": None}
-    nested_qual["fields"]["record_digest"] = {"status": "UNVERIFIED", "evidence_ref": None}
-    out_nq, _ = produce_pd_ch6_014_oss_qualification_record(nested_qual, authority=auth)
-    assert out_nq.state.value == "MISSING"
+    # (also covers when only "status" is present without "qualification_status", M0163)
+    for include_qstat in (True, False):
+        nested_qual = json.loads(json.dumps(honest))
+        nested_qual["status"] = "QUALIFIED"
+        if include_qstat:
+            nested_qual["qualification_status"] = "QUALIFIED"
+        else:
+            nested_qual.pop("qualification_status", None)
+        nested_qual["fields"]["install_digest"] = {"status": "UNVERIFIED", "evidence_ref": None}
+        nested_qual["fields"]["record_digest"] = {"status": "UNVERIFIED", "evidence_ref": None}
+        out_nq, _ = produce_pd_ch6_014_oss_qualification_record(nested_qual, authority=auth)
+        assert out_nq.state.value == "MISSING"
 
 
 # --- 5. revocation_records parity into verify_and_resolve_pack / PD-CH6-012 ---
