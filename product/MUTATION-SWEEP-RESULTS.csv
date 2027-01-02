@@ -25226,3 +25226,216 @@ src_sclass_product_lifecycle_p7-M0262,src/sclass/product/lifecycle_p7.py,373,str
 src_sclass_product_lifecycle_p7-M0263,src/sclass/product/lifecycle_p7.py,373,str_empty,KILLED,tests/product/test_lifecycle_p7.py::test_p7_composite_gate_happy,non-empty str -> ''
 src_sclass_product_lifecycle_p7-M0295,src/sclass/product/lifecycle_p7.py,417,str_empty,KILLED,tests/product/test_lifecycle_p7.py::test_p7_composite_gate_happy,non-empty str -> ''
 src_sclass_product_lifecycle_p7-M0296,src/sclass/product/lifecycle_p7.py,418,str_empty,KILLED,tests/block6/test_6h2_survivor_kills.py::test_kill_wave4_lifecycle_p7_and_t0_inputs,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0001,src/sclass/lifecycle/kernel_view.py,18,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0002,src/sclass/lifecycle/kernel_view.py,18,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0003,src/sclass/lifecycle/kernel_view.py,22,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0004,src/sclass/lifecycle/kernel_view.py,22,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0005,src/sclass/lifecycle/kernel_view.py,23,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0006,src/sclass/lifecycle/kernel_view.py,28,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0007,src/sclass/lifecycle/kernel_view.py,28,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0008,src/sclass/lifecycle/kernel_view.py,28,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0009,src/sclass/lifecycle/kernel_view.py,28,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0010,src/sclass/lifecycle/kernel_view.py,29,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0011,src/sclass/lifecycle/kernel_view.py,40,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0012,src/sclass/lifecycle/kernel_view.py,40,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0013,src/sclass/lifecycle/kernel_view.py,42,in_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,not in -> in
+src_sclass_lifecycle_kernel_view-M0014,src/sclass/lifecycle/kernel_view.py,44,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0015,src/sclass/lifecycle/kernel_view.py,44,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0016,src/sclass/lifecycle/kernel_view.py,44,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0017,src/sclass/lifecycle/kernel_view.py,46,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0018,src/sclass/lifecycle/kernel_view.py,48,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0019,src/sclass/lifecycle/kernel_view.py,48,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0020,src/sclass/lifecycle/kernel_view.py,49,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0021,src/sclass/lifecycle/kernel_view.py,49,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0022,src/sclass/lifecycle/kernel_view.py,49,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0023,src/sclass/lifecycle/kernel_view.py,49,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0024,src/sclass/lifecycle/kernel_view.py,51,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0025,src/sclass/lifecycle/kernel_view.py,51,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0026,src/sclass/lifecycle/kernel_view.py,53,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0027,src/sclass/lifecycle/kernel_view.py,53,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0028,src/sclass/lifecycle/kernel_view.py,53,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,is not -> is
+src_sclass_lifecycle_kernel_view-M0029,src/sclass/lifecycle/kernel_view.py,54,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,remove early return
+src_sclass_lifecycle_kernel_view-M0030,src/sclass/lifecycle/kernel_view.py,54,bool_const_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,True -> False
+src_sclass_lifecycle_kernel_view-M0031,src/sclass/lifecycle/kernel_view.py,54,bool_const_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,False -> True
+src_sclass_lifecycle_kernel_view-M0032,src/sclass/lifecycle/kernel_view.py,54,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0033,src/sclass/lifecycle/kernel_view.py,54,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0034,src/sclass/lifecycle/kernel_view.py,55,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0035,src/sclass/lifecycle/kernel_view.py,55,bool_const_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,False -> True
+src_sclass_lifecycle_kernel_view-M0036,src/sclass/lifecycle/kernel_view.py,55,bool_const_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,True -> False
+src_sclass_lifecycle_kernel_view-M0037,src/sclass/lifecycle/kernel_view.py,55,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0038,src/sclass/lifecycle/kernel_view.py,55,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0039,src/sclass/lifecycle/kernel_view.py,56,bool_const_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,False -> True
+src_sclass_lifecycle_kernel_view-M0040,src/sclass/lifecycle/kernel_view.py,56,bool_const_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,True -> False
+src_sclass_lifecycle_kernel_view-M0041,src/sclass/lifecycle/kernel_view.py,56,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0042,src/sclass/lifecycle/kernel_view.py,64,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0043,src/sclass/lifecycle/kernel_view.py,64,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0044,src/sclass/lifecycle/kernel_view.py,64,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0045,src/sclass/lifecycle/kernel_view.py,65,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0046,src/sclass/lifecycle/kernel_view.py,65,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0047,src/sclass/lifecycle/kernel_view.py,70,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0048,src/sclass/lifecycle/kernel_view.py,70,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0049,src/sclass/lifecycle/kernel_view.py,70,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0050,src/sclass/lifecycle/kernel_view.py,74,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0051,src/sclass/lifecycle/kernel_view.py,74,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0052,src/sclass/lifecycle/kernel_view.py,74,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0053,src/sclass/lifecycle/kernel_view.py,75,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0054,src/sclass/lifecycle/kernel_view.py,76,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0055,src/sclass/lifecycle/kernel_view.py,76,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0056,src/sclass/lifecycle/kernel_view.py,76,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0057,src/sclass/lifecycle/kernel_view.py,76,in_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,in -> not in
+src_sclass_lifecycle_kernel_view-M0058,src/sclass/lifecycle/kernel_view.py,77,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0059,src/sclass/lifecycle/kernel_view.py,81,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0060,src/sclass/lifecycle/kernel_view.py,81,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0061,src/sclass/lifecycle/kernel_view.py,81,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0062,src/sclass/lifecycle/kernel_view.py,82,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0063,src/sclass/lifecycle/kernel_view.py,83,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0064,src/sclass/lifecycle/kernel_view.py,83,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0065,src/sclass/lifecycle/kernel_view.py,83,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0066,src/sclass/lifecycle/kernel_view.py,83,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,== -> !=
+src_sclass_lifecycle_kernel_view-M0067,src/sclass/lifecycle/kernel_view.py,84,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0068,src/sclass/lifecycle/kernel_view.py,88,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0069,src/sclass/lifecycle/kernel_view.py,89,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0070,src/sclass/lifecycle/kernel_view.py,89,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0071,src/sclass/lifecycle/kernel_view.py,89,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0072,src/sclass/lifecycle/kernel_view.py,89,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,!= -> ==
+src_sclass_lifecycle_kernel_view-M0073,src/sclass/lifecycle/kernel_view.py,89,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,!= -> ==
+src_sclass_lifecycle_kernel_view-M0074,src/sclass/lifecycle/kernel_view.py,91,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0075,src/sclass/lifecycle/kernel_view.py,91,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0076,src/sclass/lifecycle/kernel_view.py,91,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0077,src/sclass/lifecycle/kernel_view.py,92,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0078,src/sclass/lifecycle/kernel_view.py,95,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0079,src/sclass/lifecycle/kernel_view.py,95,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0080,src/sclass/lifecycle/kernel_view.py,95,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0081,src/sclass/lifecycle/kernel_view.py,96,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0082,src/sclass/lifecycle/kernel_view.py,97,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0083,src/sclass/lifecycle/kernel_view.py,98,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0084,src/sclass/lifecycle/kernel_view.py,100,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0085,src/sclass/lifecycle/kernel_view.py,100,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0086,src/sclass/lifecycle/kernel_view.py,100,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0087,src/sclass/lifecycle/kernel_view.py,101,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0088,src/sclass/lifecycle/kernel_view.py,101,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0089,src/sclass/lifecycle/kernel_view.py,101,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0090,src/sclass/lifecycle/kernel_view.py,102,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0091,src/sclass/lifecycle/kernel_view.py,102,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0092,src/sclass/lifecycle/kernel_view.py,102,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0093,src/sclass/lifecycle/kernel_view.py,113,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0094,src/sclass/lifecycle/kernel_view.py,113,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0095,src/sclass/lifecycle/kernel_view.py,113,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,or -> and
+src_sclass_lifecycle_kernel_view-M0096,src/sclass/lifecycle/kernel_view.py,113,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0097,src/sclass/lifecycle/kernel_view.py,113,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0098,src/sclass/lifecycle/kernel_view.py,113,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0099,src/sclass/lifecycle/kernel_view.py,114,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0100,src/sclass/lifecycle/kernel_view.py,114,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0101,src/sclass/lifecycle/kernel_view.py,116,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0102,src/sclass/lifecycle/kernel_view.py,116,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0103,src/sclass/lifecycle/kernel_view.py,116,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0104,src/sclass/lifecycle/kernel_view.py,117,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0105,src/sclass/lifecycle/kernel_view.py,117,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0106,src/sclass/lifecycle/kernel_view.py,117,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0107,src/sclass/lifecycle/kernel_view.py,119,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0108,src/sclass/lifecycle/kernel_view.py,119,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0109,src/sclass/lifecycle/kernel_view.py,119,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,!= -> ==
+src_sclass_lifecycle_kernel_view-M0110,src/sclass/lifecycle/kernel_view.py,119,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0111,src/sclass/lifecycle/kernel_view.py,120,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0112,src/sclass/lifecycle/kernel_view.py,120,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0113,src/sclass/lifecycle/kernel_view.py,120,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0114,src/sclass/lifecycle/kernel_view.py,121,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0115,src/sclass/lifecycle/kernel_view.py,121,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0116,src/sclass/lifecycle/kernel_view.py,121,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0117,src/sclass/lifecycle/kernel_view.py,122,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0118,src/sclass/lifecycle/kernel_view.py,122,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0119,src/sclass/lifecycle/kernel_view.py,122,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,or -> and
+src_sclass_lifecycle_kernel_view-M0120,src/sclass/lifecycle/kernel_view.py,122,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0121,src/sclass/lifecycle/kernel_view.py,122,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0122,src/sclass/lifecycle/kernel_view.py,123,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0123,src/sclass/lifecycle/kernel_view.py,123,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0124,src/sclass/lifecycle/kernel_view.py,125,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0125,src/sclass/lifecycle/kernel_view.py,125,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0126,src/sclass/lifecycle/kernel_view.py,125,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0127,src/sclass/lifecycle/kernel_view.py,126,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0128,src/sclass/lifecycle/kernel_view.py,127,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0129,src/sclass/lifecycle/kernel_view.py,127,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0130,src/sclass/lifecycle/kernel_view.py,127,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,or -> and
+src_sclass_lifecycle_kernel_view-M0131,src/sclass/lifecycle/kernel_view.py,127,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,!= -> ==
+src_sclass_lifecycle_kernel_view-M0132,src/sclass/lifecycle/kernel_view.py,127,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0133,src/sclass/lifecycle/kernel_view.py,127,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,!= -> ==
+src_sclass_lifecycle_kernel_view-M0134,src/sclass/lifecycle/kernel_view.py,128,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0135,src/sclass/lifecycle/kernel_view.py,128,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0136,src/sclass/lifecycle/kernel_view.py,128,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0137,src/sclass/lifecycle/kernel_view.py,129,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0138,src/sclass/lifecycle/kernel_view.py,129,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0139,src/sclass/lifecycle/kernel_view.py,129,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0140,src/sclass/lifecycle/kernel_view.py,129,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0141,src/sclass/lifecycle/kernel_view.py,130,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0142,src/sclass/lifecycle/kernel_view.py,130,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0143,src/sclass/lifecycle/kernel_view.py,130,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0144,src/sclass/lifecycle/kernel_view.py,138,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0145,src/sclass/lifecycle/kernel_view.py,138,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0146,src/sclass/lifecycle/kernel_view.py,138,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,or -> and
+src_sclass_lifecycle_kernel_view-M0147,src/sclass/lifecycle/kernel_view.py,138,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0148,src/sclass/lifecycle/kernel_view.py,138,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0149,src/sclass/lifecycle/kernel_view.py,138,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0150,src/sclass/lifecycle/kernel_view.py,139,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,remove early return
+src_sclass_lifecycle_kernel_view-M0151,src/sclass/lifecycle/kernel_view.py,139,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0152,src/sclass/lifecycle/kernel_view.py,139,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0153,src/sclass/lifecycle/kernel_view.py,141,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0154,src/sclass/lifecycle/kernel_view.py,141,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0155,src/sclass/lifecycle/kernel_view.py,141,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0156,src/sclass/lifecycle/kernel_view.py,142,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0157,src/sclass/lifecycle/kernel_view.py,142,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0158,src/sclass/lifecycle/kernel_view.py,142,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0159,src/sclass/lifecycle/kernel_view.py,144,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0160,src/sclass/lifecycle/kernel_view.py,144,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0161,src/sclass/lifecycle/kernel_view.py,144,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,== -> !=
+src_sclass_lifecycle_kernel_view-M0162,src/sclass/lifecycle/kernel_view.py,144,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0163,src/sclass/lifecycle/kernel_view.py,145,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0164,src/sclass/lifecycle/kernel_view.py,145,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0165,src/sclass/lifecycle/kernel_view.py,145,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0166,src/sclass/lifecycle/kernel_view.py,146,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0167,src/sclass/lifecycle/kernel_view.py,146,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0168,src/sclass/lifecycle/kernel_view.py,146,in_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,in -> not in
+src_sclass_lifecycle_kernel_view-M0169,src/sclass/lifecycle/kernel_view.py,146,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0170,src/sclass/lifecycle/kernel_view.py,146,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0171,src/sclass/lifecycle/kernel_view.py,147,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0172,src/sclass/lifecycle/kernel_view.py,147,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0173,src/sclass/lifecycle/kernel_view.py,148,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0174,src/sclass/lifecycle/kernel_view.py,148,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0175,src/sclass/lifecycle/kernel_view.py,157,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0176,src/sclass/lifecycle/kernel_view.py,157,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0177,src/sclass/lifecycle/kernel_view.py,157,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,or -> and
+src_sclass_lifecycle_kernel_view-M0178,src/sclass/lifecycle/kernel_view.py,157,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0179,src/sclass/lifecycle/kernel_view.py,157,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0180,src/sclass/lifecycle/kernel_view.py,157,not_drop,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,drop not
+src_sclass_lifecycle_kernel_view-M0181,src/sclass/lifecycle/kernel_view.py,158,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_typed_and_rejects_fakes,remove early return
+src_sclass_lifecycle_kernel_view-M0182,src/sclass/lifecycle/kernel_view.py,160,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0183,src/sclass/lifecycle/kernel_view.py,160,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0184,src/sclass/lifecycle/kernel_view.py,160,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0185,src/sclass/lifecycle/kernel_view.py,161,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0186,src/sclass/lifecycle/kernel_view.py,162,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0187,src/sclass/lifecycle/kernel_view.py,162,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0188,src/sclass/lifecycle/kernel_view.py,162,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0189,src/sclass/lifecycle/kernel_view.py,162,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0190,src/sclass/lifecycle/kernel_view.py,162,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0191,src/sclass/lifecycle/kernel_view.py,163,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0192,src/sclass/lifecycle/kernel_view.py,164,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0193,src/sclass/lifecycle/kernel_view.py,167,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0194,src/sclass/lifecycle/kernel_view.py,167,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0195,src/sclass/lifecycle/kernel_view.py,167,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0196,src/sclass/lifecycle/kernel_view.py,169,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0197,src/sclass/lifecycle/kernel_view.py,169,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0198,src/sclass/lifecycle/kernel_view.py,169,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0199,src/sclass/lifecycle/kernel_view.py,172,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0200,src/sclass/lifecycle/kernel_view.py,172,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0201,src/sclass/lifecycle/kernel_view.py,172,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0202,src/sclass/lifecycle/kernel_view.py,172,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0203,src/sclass/lifecycle/kernel_view.py,172,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is not -> is
+src_sclass_lifecycle_kernel_view-M0204,src/sclass/lifecycle/kernel_view.py,173,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0205,src/sclass/lifecycle/kernel_view.py,174,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0206,src/sclass/lifecycle/kernel_view.py,175,early_return_remove,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,remove early return
+src_sclass_lifecycle_kernel_view-M0207,src/sclass/lifecycle/kernel_view.py,178,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if True
+src_sclass_lifecycle_kernel_view-M0208,src/sclass/lifecycle/kernel_view.py,178,branch_true_false,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,if cond -> if False
+src_sclass_lifecycle_kernel_view-M0209,src/sclass/lifecycle/kernel_view.py,178,bool_op_swap,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,and -> or
+src_sclass_lifecycle_kernel_view-M0210,src/sclass/lifecycle/kernel_view.py,178,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0211,src/sclass/lifecycle/kernel_view.py,178,cmp_flip,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,is -> is not
+src_sclass_lifecycle_kernel_view-M0212,src/sclass/lifecycle/kernel_view.py,179,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''
+src_sclass_lifecycle_kernel_view-M0213,src/sclass/lifecycle/kernel_view.py,180,str_empty,KILLED,tests/block7/test_7a_real_path.py::test_7a1_kernel_view_all_branches,non-empty str -> ''

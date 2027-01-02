@@ -16,4 +16,4 @@ Add to the `NEON-AUDIT` second-audit checklist:
 4. **`DENIED` representation gap (`GateState` vs Master `L672`/`L684`/`L2347`)**:
    - `sclass.product.gate.GateState` defines only `{SATISFIED, MISSING, BLOCKED_ON_HUMAN}` (no `DENIED` member).
    - Both `PD-F5-005` (`F5-T5a`, Master `L672`/`L684`) and `PD-CH2-053` (`CH2-T53`, Master `L2347`) mandate combined `DENIED` when the kernel denies.
-   - Until a Master erratum resolves this (`SPEC-DEFECT-R34-05` / `SPEC-DEFECT-R34-06` in `docs/design/MASTER-ERRATUM-R34-PENDING.md`), both adapters fail closed with `GateState.MISSING`, owning `must_id`, `failures=["MISSING[<must_id>]"]`, and exact `explain={"combined": "DENIED", "action_result": "BLOCKED"}`.
+   - Until a Master erratum resolves this (`SPEC-DEFECT-R34-05` / `SPEC-DEFECT-R34-06` in `docs/design/MASTER-ERRATUM-R34.md`), both adapters fail closed with `GateState.MISSING`, owning `must_id`, `failures=["MISSING[<must_id>]"]`, and exact `explain={"combined": "DENIED", "action_result": "BLOCKED"}`.

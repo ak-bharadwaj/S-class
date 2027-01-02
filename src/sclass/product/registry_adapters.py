@@ -927,8 +927,9 @@ def _eval_f5_must(
                 return is_nonzero_sha256_digest_any(s, lowercase_only=True)
             return True
 
-        if "relevant_input_digests" in evidence and (
-            not isinstance(rel, Sequence)
+        if (
+            "relevant_input_digests" not in evidence
+            or not isinstance(rel, Sequence)
             or isinstance(rel, (str, bytes))
             or not rel
             or any(not _valid_td30_digest(d) for d in rel)
@@ -937,10 +938,7 @@ def _eval_f5_must(
                 must_id,
                 "PD-F5-004 relevant_input_digests must contain valid non-zero digests",
             )
-        has_rel = isinstance(rel, Sequence) and not isinstance(rel, (str, bytes)) and len(rel) > 0
-        has_pver = type(pver) is str and bool(pver.strip())
-        if not (has_rel or has_pver):
-            return _missing_gate(must_id, "PD-F5-004 requires non-empty relevant_input_digests or pinned_evaluator_version")
+        _ = pver  # optional context only; never substitutes for relevant_input_digests (B7-R13)
     elif must_id == "PD-F5-005":
         for bad in ("timeout_ms", "elapsed_ms", "budget_exhausted", "relevant_input_digests", "pinned_evaluator_version"):
             if bad in evidence:
@@ -990,6 +988,7 @@ def _eval_f5_must(
         kernel_execution_gate=evidence.get("kernel_execution_gate"),
         skill_added_checks=evidence.get("skill_added_checks"),
         caller_authority=F5_AUTH,
+        require_relevant_input_digests=(must_id == "PD-F5-004"),
     )
     if must_id == "PD-F5-005":
         # Enforce PD-F5-005 (Master L672, L684, F5-T5a/T5b/T5c): kernel decision must be an

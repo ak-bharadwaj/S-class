@@ -91,7 +91,7 @@ def load_trusted_registry_keys(
             or type(principal) is not str
             or not principal.strip()
             or type(pub_hex) is not str
-            or not is_valid_sha256_hex(pub_hex, allow_zero=True)
+            or not is_valid_sha256_hex(pub_hex, allow_zero=False)
             or status != "ACTIVE"
         ):
             return ()

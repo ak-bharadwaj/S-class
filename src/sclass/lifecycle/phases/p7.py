@@ -1,8 +1,8 @@
 """P7 Verification Evidence Set phase pack (WI-220: PD-CH2-041..045, 050, PD-CH4-002).
 
-Derives closure status strictly from canonical state (state.evidence[evidence_id]
-cross-checked with state.obligations._obligations[obligation_id]) and adapter
-qualification strictly from sclass.qualification.adapter_registry.
+Derives closure status strictly from typed state.evidence[evidence_id]
+cross-checked with public committed events via sclass.lifecycle.kernel_view
+and adapter qualification strictly from sclass.qualification.adapter_registry.
 """
 from __future__ import annotations
 
@@ -19,37 +19,7 @@ MUTATION_ADAPTER_AVAILABLE_PASS1 = False
 DEPTHS_REQUIRING_MUTATION = frozenset({"D3", "D4", "D5"})
 
 
-def _derive_canonical_closure(
-    *,
-    state: Optional[Any],
-    evidence_id: Optional[str],
-    obligation_id: Optional[str],
-) -> Tuple[Optional[str], str]:
-    """Derive closure status from state.evidence[evidence_id] (+ state.obligations when given)."""
-    if state is None or type(evidence_id) is not str or not evidence_id:
-        return None, "NONE"
-    ev_map = getattr(state, "evidence", {})
-    closure = ev_map.get(evidence_id) if hasattr(ev_map, "get") else None
-    if closure is None:
-        return None, f"state.evidence[{evidence_id}]:MISSING"
-    verdict = getattr(closure, "verdict", None)
-    verdict_val = verdict.value if hasattr(verdict, "value") else str(verdict)
-    if verdict_val != "SATISFIED":
-        return None, f"state.evidence[{evidence_id}]:{verdict_val}"
-    if obligation_id is not None:
-        if type(obligation_id) is not str or not obligation_id:
-            return None, "state.obligations:INVALID_ID"
-        obls_obj = getattr(state, "obligations", None)
-        obls_map = getattr(obls_obj, "_obligations", {}) if obls_obj is not None else {}
-        obl = obls_map.get(obligation_id) if hasattr(obls_map, "get") else None
-        if obl is None:
-            return None, f"state.obligations[{obligation_id}]:MISSING"
-        st_obj = getattr(obl, "status", None)
-        st_val = st_obj.value if hasattr(st_obj, "value") else str(st_obj)
-        if st_val != "SATISFIED" or getattr(obl, "satisfied_by", None) != evidence_id:
-            return None, f"state.obligations[{obligation_id}]:{st_val}"
-        return "CLOSED", f"state.evidence[{evidence_id}]+state.obligations[{obligation_id}]"
-    return "CLOSED", f"state.evidence[{evidence_id}]"
+from sclass.lifecycle.kernel_view import derive_canonical_closure as _derive_canonical_closure
 
 
 def run_p7(
@@ -75,6 +45,7 @@ def run_p7(
     green_test_input_set_digest: Optional[str] = None,
     depth: str = "D1",
     state: Optional[Any] = None,
+    events: Optional[Sequence[Any]] = None,
     evidence_id: Optional[str] = None,
     obligation_id: Optional[str] = None,
     adapter_refs: Mapping[str, Any] | None = None,
@@ -90,6 +61,7 @@ def run_p7(
     )
     derived_closure, closure_source = _derive_canonical_closure(
         state=state,
+        events=events,
         evidence_id=evidence_id,
         obligation_id=obligation_id,
     )
@@ -110,6 +82,7 @@ def run_p7(
         ("PD-CH2-043", {
             "independence_level": independence_level,
             "required_floor": required_floor,
+            "depth": depth,
         }),
         ("PD-CH2-044", {
             "evidence_digest": evidence_digest,

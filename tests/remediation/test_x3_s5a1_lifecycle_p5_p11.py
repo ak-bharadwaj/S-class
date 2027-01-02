@@ -333,8 +333,9 @@ def test_p7_all_functions_and_composite_short_circuits() -> None:
 
     _assert_fail(evaluate_pd_ch2_043_independence_floor(2, 2, authority=None), "PD-CH2-043", "Caller lacks qualified evaluator authority")
     _assert_fail(evaluate_pd_ch2_043_independence_floor(True, 2, authority=AUTH), "PD-CH2-043", "Arguments must be exact ints")  # type: ignore[arg-type]
-    _assert_fail(evaluate_pd_ch2_043_independence_floor(0, 1, authority=AUTH), "PD-CH2-043", "independence_level and required_floor must be positive integers (>= 1)")
-    _assert_fail(evaluate_pd_ch2_043_independence_floor(1, 0, authority=AUTH), "PD-CH2-043", "independence_level and required_floor must be positive integers (>= 1)")
+    # B7-R7: required_floor >= 0 is valid for D0/D1; (0, 1) fails floor comparison; (1, 0) without depth rejects
+    _assert_fail(evaluate_pd_ch2_043_independence_floor(0, 1, authority=AUTH), "PD-CH2-043", "Independence floor not met: level 0 < required floor 1")
+    _assert_fail(evaluate_pd_ch2_043_independence_floor(1, 0, authority=AUTH), "PD-CH2-043", "required_floor=0 is only valid for depth D0/D1 (B7-R7)")
     _assert_fail(evaluate_pd_ch2_043_independence_floor(1, 2, authority=AUTH), "PD-CH2-043", "Independence floor not met: level 1 < required floor 2")
     assert evaluate_pd_ch2_043_independence_floor(1, 1, authority=AUTH).state == GateState.SATISFIED
     ok43 = evaluate_pd_ch2_043_independence_floor(2, 2, authority=AUTH)

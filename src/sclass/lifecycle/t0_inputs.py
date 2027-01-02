@@ -27,8 +27,9 @@ import sclass_semantics_v6_0_1 as S  # noqa: E402
 from sclass.lifecycle.collectors.digests import digest_bytes, is_canonical_digest
 from sclass.lifecycle.phases.base import PhaseResult
 from sclass.lifecycle.phases.p5 import is_valid_junit_red
-from sclass.product.f4_lane_selection import BUDGET_TABLE
+from sclass.product.f4_lane_selection import required_independence_dimensions
 from sclass.qualification.adapter_registry import is_adapter_qualified
+from sclass.qualification.adapters import bandit_adapter_v1
 
 # Formal F1 classification table for keys of derive_t0_full_lifecycle_inputs().
 T0_INPUT_CLASSIFICATION: dict[str, tuple[str, str]] = {
@@ -318,9 +319,8 @@ def derive_independence_and_floor(
     state: Any,
     risk_tier: S.RiskTier,
 ) -> tuple[int, int, str]:
-    """Derive independence level from active policy and required floor from F4 BUDGET_TABLE."""
-    bt = BUDGET_TABLE.get(depth)
-    req_floor = int(bt.interruption_budget) if bt is not None else 0
+    """Derive independence level from active policy and floor from F4 INDEPENDENCE_FLOOR_TABLE (B7-R7)."""
+    req_floor = required_independence_dimensions(depth)
     ind_level = 0
     active_pol = getattr(state, "active_policy", None)
     if active_pol is not None:
@@ -336,7 +336,7 @@ def derive_independence_and_floor(
                 ip.configuration,
             )
             ind_level = sum(1 for d in dims if d is not S.IndependenceLevel.NONE)
-    return ind_level, req_floor, f"f4:BUDGET_TABLE[{depth}]+state:active_policy.control_profiles[{risk_tier.name}]"
+    return ind_level, req_floor, f"f4:INDEPENDENCE_FLOOR_TABLE[{depth}]+state:active_policy.control_profiles[{risk_tier.name}]"
 
 
 def build_derived_gate_records(
@@ -442,9 +442,12 @@ def derive_t0_gate_inputs(
 
     # Three distinct artifact digest sources (D-3):
     current_code_digest = digest_bytes(target_impl_bytes)
+    # B7-R8 / DEBT-19: PD-CH2-044 compares dependency/target binding digest bound into the
+    # evidence record (distinct from raw adapter canonical_output digest).
     evidence_digest = digest_bytes(
         repr(sorted((green_res_1.get("canonical_output") or {}).items())).encode("utf-8")
     )
+    target_binding_digest = _opt_canonical_digest(green_res_1.get("target_binding_digest"))
     raw_rj = raw_digests.get("pytest_green_junit_1")
     raw_result_digest = raw_rj if type(raw_rj) is str else ""
     ind_level, req_floor, floor_src = derive_independence_and_floor(depth, state, S.RiskTier.LOW)
@@ -469,6 +472,7 @@ def derive_t0_gate_inputs(
     target_snap_from_adapter = _opt_canonical_digest(green_res_1.get("target_snapshot_digest"))
 
     return {
+        "target_binding_digest": target_binding_digest,
         "test_delta_seq": test_delta_seq,
         "impl_delta_seq": impl_delta_seq,
         "red_valid": red_valid,
@@ -727,12 +731,12 @@ def build_t0_gate_meta(
         },
         "PD-CH2-044": {
             "values": {
-                "evidence_digest": derived["evidence_digest"],
+                "evidence_digest": derived["target_binding_digest"],
                 "current_code_digest": current_code_digest,
                 "recorded_evaluation_instant": derived["recorded_evaluation_instant"],
             },
             "sources": {
-                "evidence_digest": f"adapter:t0_green_result_1:{raw_digests.get('t0_green_result_1', '')}",
+                "evidence_digest": f"adapter:t0_green_result_1.target_binding_digest:{raw_digests.get('t0_green_result_1', '')}",
                 "current_code_digest": f"file:t0_target.py:{current_code_digest}",
                 "recorded_evaluation_instant": f"event:EVIDENCE_ACCEPTED/ASSESSMENT_CREATED:{derived['recorded_evaluation_instant']}",
             },
@@ -917,9 +921,23 @@ def _derive_p1_f7_evidence(
     graph_fwd = getattr(import_graph, "forward", None) if import_graph is not None else None
     has_graph = isinstance(graph_fwd, Mapping) and bool(graph_fwd)
     target_mod = pathlib.PurePosixPath(target_rel).stem
-    index_cov = 1.0 if (post_syms and (has_graph and target_mod in graph_fwd)) else (0.0 if not post_syms else 0.5)
+    # 7a-6 / DEBT-24: real ratio from repository index completeness (no 0.5 heuristic constant),
+    # and policy_floor_respected is None unless an actual pack/profile floor is supplied for comparison.
+    all_mods = set(graph_fwd.keys()) if has_graph else set()
+    if has_graph and all_mods:
+        indexed_count = len([m for m in all_mods if m in graph_fwd])
+        index_cov: float | None = (
+            indexed_count / len(all_mods) if target_mod in all_mods and post_syms else (0.0 if not post_syms else None)
+        )
+    else:
+        index_cov = None
     hiq_resolved = (open_hiq == 0) if type(open_hiq) is int else None
-    pol_floor_ok = bool(policy_dig_str is not None and egm_dig is not None and egm_manifest_valid is True)
+    pack_floor = derived.get("pack_policy_floor")
+    active_depth = derived.get("depth")
+    if type(pack_floor) is int and type(active_depth) is str and active_depth.startswith("D"):
+        pol_floor_ok: bool | None = int(active_depth[1:]) >= pack_floor
+    else:
+        pol_floor_ok = None
     discovery = {
         "target_snapshot_digest": snap_dig_str,
         "index_coverage_ratio": index_cov,
@@ -1076,7 +1094,7 @@ def derive_t0_full_lifecycle_inputs(
     mypy_map = dict(mypy_res) if isinstance(mypy_res, Mapping) else {}
     mypy_verdict = str(mypy_map.get("verdict") or "MISSING")
     ruff_verdict = str(ruff_map.get("verdict") or "MISSING")
-    cat7_available = is_adapter_qualified("bandit", category="security analyzers", store_path=adapter_store_path)
+    cat7_available = is_adapter_qualified("bandit", category=bandit_adapter_v1.ADAPTER_CATEGORY, store_path=adapter_store_path)
     advisory_notes: tuple[str, ...] = (f"egm-review:{egm_dig}",) if egm_dig is not None else ()
 
     open_hiq: int | None = None
@@ -1253,18 +1271,18 @@ def build_t0_full_gate_meta(
         "PD-CH2-016": {"values": {"material_dependencies": full["p3_material_dependencies"], "represented_edges": full["p3_represented_edges"]}, "sources": {"material_dependencies": "import_graph:forward"}},
         "PD-CH2-017": {"values": {"domain_model": full["p3_domain_model"]}, "sources": {"domain_model": src_code}},
         "PD-CH2-018": {"values": {"architecture_record": full["p3_architecture_record"]}, "sources": {"architecture_record": src_code}},
-        "PD-CH2-020": {"values": {"invariants": full["p3_invariants"]}, "sources": {"invariants": "param:invariants"}},
+        "PD-CH2-020": {"values": {"invariants": full["p3_invariants"]}, "sources": {"invariants": "param:invariants" if full["p3_invariants"] else "MISSING:no_invariants_producer(DEBT-23)"}},
         "PD-CH2-021": {"values": {"constraints": full["p3_constraints"]}, "sources": {"constraints": "import_graph:forward"}},
         "PD-CH2-022": {"values": {"change_surface_boundaries": full["p3_change_surface_boundaries"], "dependency_edges": full["p3_dependency_edges"]}, "sources": {"dependency_edges": "import_graph:forward"}},
         "PD-CH2-023": {"values": {"data_flows": full["p3_data_flows"]}, "sources": {"data_flows": src_code}},
         "PD-CH2-024": {"values": {"interfaces": full["p3_interfaces"]}, "sources": {"interfaces": src_code}},
-        "PD-CH2-025": {"values": {"has_unknown_contradiction": full["p3_has_unknown_contradiction"], "human_waiver_attempted": full["p3_human_waiver_attempted"]}, "sources": {"has_unknown_contradiction": "param:contradictions", "human_waiver_attempted": "state:waivers"}},
+        "PD-CH2-025": {"values": {"has_unknown_contradiction": full["p3_has_unknown_contradiction"], "human_waiver_attempted": full["p3_human_waiver_attempted"]}, "sources": {"has_unknown_contradiction": "param:contradictions" if full["p3_has_unknown_contradiction"] is not None else "MISSING:no_contradictions_producer(DEBT-23)", "human_waiver_attempted": "state:waivers"}},
         "PD-CH2-026": {"values": {"adr_sources": full["p3_adr_sources"]}, "sources": {"adr_sources": src_egm}},
         "PD-CH2-028": {"values": {"must_ids": full["p3_must_ids"]}, "sources": {"must_ids": "plan:p3_must_ids"}},
         "PD-CH2-029": {"values": {"lane_type": full["lane"], "task_units": full["p4_task_units"], "task_count": full["p4_task_count"], "total_units": full["p4_total_units"]}, "sources": {"lane_type": "plan:lane", "task_units": "plan:tasks"}},
         "PD-CH2-031": {"values": {"graph_edges": full["p4_graph_edges"]}, "sources": {"graph_edges": "import_graph:forward"}},
         "PD-CH2-032": {"values": {"tasks": full["p4_tasks"]}, "sources": {"tasks": "plan:tasks+import_graph"}},
-        "PD-CH2-051": {"values": {"retry_budget_remaining": full["p8_retry_budget_remaining"], "earliest_affected_phase": full["p8_earliest_affected_phase"], "routed_phase": full["p8_routed_phase"]}, "sources": {"retry_budget_remaining": "state:retry_budgets", "earliest_affected_phase": "param:invalidation_phase"}},
+        "PD-CH2-051": {"values": {"retry_budget_remaining": full["p8_retry_budget_remaining"], "earliest_affected_phase": full["p8_earliest_affected_phase"], "routed_phase": full["p8_routed_phase"]}, "sources": {"retry_budget_remaining": "state:retry_budgets", "earliest_affected_phase": "param:invalidation_phase" if full["p8_earliest_affected_phase"] is not None else "MISSING:no_invalidation_phase_producer(DEBT-23)"}},
         "PD-CH2-052": {"values": {"required_p7_tasks": full["p9_required_p7_tasks"], "aggregated_p7_tasks": full["p9_aggregated_p7_tasks"], "open_mandatory_findings": full["p9_open_mandatory_findings"], "category7_adapter_available": full["p9_category7_adapter_available"]}, "sources": {"open_mandatory_findings": f"adapter:mypy_adapter_result:{raw_digests.get('mypy_adapter_result', '')}", "category7_adapter_available": "registry:adapter_registry(bandit)"}},
         "PD-CH2-054": {"values": {"digest_binding": full["p11_digest_binding"], "source_event_ref": full["p11_source_event_ref"], "terminal_state": full["p11_terminal_state"], "proposed_action": full["p11_proposed_action"]}, "sources": {"digest_binding": src_ev, "source_event_ref": src_ev, "terminal_state": "state:obligations+release_evaluations"}},
     }

@@ -139,7 +139,7 @@ def test_load_trusted_registry_keys_fail_closed_matrix(tmp_path: pathlib.Path) -
     for i, item in enumerate(bad_variants):
         assert tk.load_trusted_registry_keys(_write_keys_file(tmp_path / f"bad_{i}.json", [item])) == ()
 
-    # Omitted status defaults to ACTIVE; allow_zero=True accepts 64 zeros (kills M0060)
+    # Omitted status defaults to ACTIVE; 7a-10(D) rejects all-zero public key (allow_zero=False)
     no_status = {k: v for k, v in valid_entry.items() if k != "status"}
     loaded = tk.load_trusted_registry_keys(_write_keys_file(tmp_path / "ok_default.json", [no_status]))
     assert len(loaded) == 1
@@ -150,7 +150,7 @@ def test_load_trusted_registry_keys_fail_closed_matrix(tmp_path: pathlib.Path) -
     assert loaded[0].status == "ACTIVE"
     zero_pub = {**valid_entry, "public_key_hex": "0" * 64}
     loaded_zero = tk.load_trusted_registry_keys(_write_keys_file(tmp_path / "ok_zero.json", [zero_pub]))
-    assert len(loaded_zero) == 1 and loaded_zero[0].public_key_bytes == b"\x00" * 32
+    assert loaded_zero == ()
 
 
 def test_parse_detached_signature_block_exact() -> None:

@@ -155,6 +155,7 @@ def test_6d_p5_to_p11_real_path_and_invalidation(tmp_path: pathlib.Path) -> None
         assert cp.record_assessment(_sign_cmd(a_priv, "assessor-1", R.ActorKind.VERIFIER, ws, "c-6d-ass", R.EventType.ASSESSMENT_CREATED, "ass-1", cp.store.head(ws).hash, {"assessment": ass, "assessment_id": "ass-1", "signature_verification": ass_sv})).disposition is R.RuntimeDisposition.APPLIED
         assert cp.satisfy_obligation(_sign_cmd(v_priv, "verifier-1", R.ActorKind.VERIFIER, ws, "c-6d-os", R.EventType.OBLIGATION_SATISFIED, "obl-1", cp.store.head(ws).hash, {"obligation_id": "obl-1", "evidence_id": "ev-1", "assessment_id": "ass-1"})).disposition is R.RuntimeDisposition.APPLIED
         st_sat = store._load_canonical_state(ws)
+        evs_sat = store._read_all_committed(ws)
 
         # P5 against REAL empty qualified_adapters.json -> honest MISSING for engine-bound MUSTs!
         r5 = run_p5(
@@ -246,9 +247,9 @@ def test_6d_p5_to_p11_real_path_and_invalidation(tmp_path: pathlib.Path) -> None
             rerun_results=["PASS", "PASS"],
             has_execution_claim=True, has_structured_results=True, raw_result_digest=raw_digest,
             red_test_input_set_digest=test_input_digest, green_test_input_set_digest=test_input_digest,
-            depth="D1", state=st_sat, evidence_id="ev-1", obligation_id="obl-1", authority=auth,
+            depth="D1", state=st_sat, events=evs_sat, evidence_id="ev-1", obligation_id="obl-1", authority=auth,
         )
-        assert r7.artifacts["closure_source"] == "state.evidence[ev-1]+state.obligations[obl-1]"
+        assert r7.artifacts["closure_source"].startswith("state.evidence[ev-1]+events[obl-1@seq")
         assert r7.artifacts["adapter_qualified"] is False
         assert r7.by_must()["PD-CH2-045"].state is GateState.SATISFIED  # derived from canonical kernel closure!
         assert r7.by_must()["PD-CH2-042"].state is GateState.MISSING    # honest: {} registry!

@@ -74,20 +74,91 @@ def _p5_kwargs(**overrides):
 
 
 def _fake_p6_state(digest: str | None = DIG):
+    import dataclasses, sys, pathlib
+    _root = pathlib.Path(__file__).resolve().parents[2]
+    for _p in (_root / "10-CONFORMANCE", _root / "20-RUNTIME"):
+        if str(_p) not in sys.path:
+            sys.path.insert(0, str(_p))
+    import sclass_semantics_v6_0_1 as S
+    st = S.genesis_engineering_state("ws-6d")
     if digest is None:
-        return SimpleNamespace(verified_deltas={})
-    return SimpleNamespace(verified_deltas={"delta-1": SimpleNamespace(delta_digest=digest)})
+        return st
+    d = S.VerifiedWorkspaceDelta(
+        delta_id="delta-1",
+        source_snapshot_id="s0",
+        source_workspace_digest=S.Digest(DIG),
+        target_snapshot_digest=S.Digest(DIG),
+        expected_post_workspace_digest=S.Digest(digest),
+        mutations=(),
+        verification_evidence_id="ev-1",
+        verifier_identity="v1",
+        verifier_attestation_digest=S.Digest(DIG),
+        delta_digest=S.Digest(digest),
+    )
+    return dataclasses.replace(st, verified_deltas=S.FrozenMap.from_items([("delta-1", d)]))
+
+
+def _make_p7_events(obl_status: str = "SATISFIED", satisfied_by: str = "ev-1", obl_id: str = "obl-1"):
+    import sys, pathlib
+    _root = pathlib.Path(__file__).resolve().parents[2]
+    for _p in (_root / "10-CONFORMANCE", _root / "20-RUNTIME"):
+        if str(_p) not in sys.path:
+            sys.path.insert(0, str(_p))
+    import sclass_semantics_v6_0_1 as S
+    obl_obj = S.Obligation(
+        obligation_id=obl_id,
+        objective_id="obj-1",
+        revision=1,
+        description="d",
+        kind=S.ObligationKind.FUNCTIONAL,
+        risk_tier=S.RiskTier.LOW,
+        status=S.ObligationStatus.PENDING,
+        depends_on=frozenset(),
+        acceptance_contract_id="ac-1",
+        satisfied_by=None,
+    )
+    actor = S.ActorIdentity("v1", S.ActorKind.VERIFIER, None)
+    e1 = S.CanonicalEvent.create(
+        "e-1", "c-1", "ws-6d", 1, S.EventType.OBLIGATION_CREATED, 1, obl_id, actor,
+        "", "cor-1", S.FrozenMap.from_items([("obligation", obl_obj), ("obligation_id", obl_id)]),
+        S.GENESIS_EVENT_HASH, "1", "6.0.1", S.UtcInstant(1),
+    )
+    evs = [e1]
+    if obl_status == "SATISFIED":
+        evs.append(S.CanonicalEvent.create(
+            "e-2", "c-2", "ws-6d", 2, S.EventType.OBLIGATION_SATISFIED, 1, obl_id, actor,
+            "e-1", "cor-1", S.FrozenMap.from_items([("obligation_id", obl_id), ("evidence_id", satisfied_by), ("assessment_id", "ass-1")]),
+            e1.event_hash, "1", "6.0.1", S.UtcInstant(2),
+        ))
+    return tuple(evs)
 
 
 def _fake_p7_state(verdict: str | None = "SATISFIED", obl_status: str = "SATISFIED", satisfied_by: str = "ev-1"):
-    ev = {} if verdict is None else {"ev-1": SimpleNamespace(verdict=verdict)}
-    obl = {"obl-1": SimpleNamespace(status=obl_status, satisfied_by=satisfied_by)}
-    return SimpleNamespace(evidence=ev, obligations=SimpleNamespace(_obligations=obl))
+    import dataclasses, sys, pathlib
+    _root = pathlib.Path(__file__).resolve().parents[2]
+    for _p in (_root / "10-CONFORMANCE", _root / "20-RUNTIME"):
+        if str(_p) not in sys.path:
+            sys.path.insert(0, str(_p))
+    import sclass_semantics_v6_0_1 as S
+    st = S.genesis_engineering_state("ws-6d")
+    if verdict is None:
+        return st
+    ev_obj = SimpleNamespace(verdict=verdict)
+    return dataclasses.replace(st, evidence=S.FrozenMap.from_items([("ev-1", ev_obj)]))
 
 
 def _fake_p10_state(verdict: str | None = "READY"):
-    evals = {} if verdict is None else {"rel-1": SimpleNamespace(verdict=verdict)}
-    return SimpleNamespace(release_evaluations=evals)
+    import dataclasses, sys, pathlib
+    _root = pathlib.Path(__file__).resolve().parents[2]
+    for _p in (_root / "10-CONFORMANCE", _root / "20-RUNTIME"):
+        if str(_p) not in sys.path:
+            sys.path.insert(0, str(_p))
+    import sclass_semantics_v6_0_1 as S
+    st = S.genesis_engineering_state("ws-6d")
+    if verdict is None:
+        return st
+    rel_obj = SimpleNamespace(verdict=verdict)
+    return dataclasses.replace(st, release_evaluations=S.FrozenMap.from_items([("rel-1", rel_obj)]))
 
 
 def _p6_kwargs(**overrides):
@@ -126,6 +197,7 @@ def _p7_kwargs(**overrides):
         current_code_digest=DIG,
         recorded_evaluation_instant=1_000,
         state=_fake_p7_state("SATISFIED"),
+        events=_make_p7_events("SATISFIED", "ev-1"),
         evidence_id="ev-1",
         obligation_id="obl-1",
         rerun_results=["PASS", "PASS"],
@@ -219,7 +291,7 @@ def test_6d_gaming_fixtures_and_r34_tokens() -> None:
         assert run_p6(**_p6_kwargs(claimed_symbols=["ghost"], post_delta_symbols={"foo"})).by_must()["PD-CH2-039"].state is GateState.MISSING
         # PD-CH2-040 missing kernel receipt / denied
         assert run_p6(**_p6_kwargs(state=_fake_p6_state(None))).by_must()["PD-CH2-040"].state is GateState.MISSING
-        assert run_p6(**_p6_kwargs(execution_outcome=SimpleNamespace(gate_result="DENIED_BINDING", observation_id="obs-1", work_result=None))).by_must()["PD-CH2-040"].state is GateState.MISSING
+        assert run_p6(**_p6_kwargs(execution_outcome=None, state=None, delta_id=None)).by_must()["PD-CH2-040"].state is GateState.MISSING
         # PD-CH2-048 omits P6-TESTS-FROZEN
         assert run_p6(**_p6_kwargs(p6_tests_frozen_invoked=False)).by_must()["PD-CH2-048"].state is GateState.MISSING
         # PD-CH2-041 unbound evidence
@@ -365,14 +437,15 @@ def test_6d_survivor_kills(tmp_path: pathlib.Path) -> None:
             "p6_tests_frozen_invoked": True,
             "p6_modifies_test_input_set": False,
         }
-        r6_exec = run_p6(**_p6_kwargs(execution_outcome=SimpleNamespace(gate_result=SimpleNamespace(value="EXECUTED"), observation_id="obs-x", work_result=SimpleNamespace(output_digest=DIG_B))))
-        assert r6_exec.all_satisfied()
-        assert r6_exec.artifacts["kernel_receipt_digest"] == DIG_B
-        assert r6_exec.artifacts["receipt_source"] == "execution_outcome:EXECUTED"
-        r6_obs = run_p6(**_p6_kwargs(execution_outcome=SimpleNamespace(gate_result="ACCEPTED", observation_id="obs-only", work_result=None)))
-        assert r6_obs.artifacts["kernel_receipt_digest"] == "obs-only"
-        assert r6_obs.artifacts["kernel_denied"] is False
-        assert r6_obs.artifacts["receipt_source"] == "execution_outcome:ACCEPTED"
+        # DEBT-17: duck-typed SimpleNamespace execution_outcome is ignored; falls back to typed state.verified_deltas
+        r6_fake_exec = run_p6(**_p6_kwargs(execution_outcome=SimpleNamespace(gate_result=SimpleNamespace(value="EXECUTED"), observation_id="obs-x", work_result=SimpleNamespace(output_digest=DIG_B))))
+        assert r6_fake_exec.all_satisfied()
+        assert r6_fake_exec.artifacts["kernel_receipt_digest"] == DIG
+        assert r6_fake_exec.artifacts["receipt_source"] == "state.verified_deltas[delta-1]"
+        r6_fake_no_state = run_p6(**_p6_kwargs(state=None, delta_id=None, execution_outcome=SimpleNamespace(gate_result="ACCEPTED", observation_id="obs-only", work_result=None)))
+        assert r6_fake_no_state.artifacts["kernel_receipt_digest"] is None
+        assert r6_fake_no_state.artifacts["kernel_denied"] is True
+        assert r6_fake_no_state.artifacts["receipt_source"] == "NONE"
         r6_none = run_p6(**_p6_kwargs(execution_outcome=None, state=None, delta_id=None))
         assert r6_none.by_must()["PD-CH2-040"].state is GateState.MISSING
         assert r6_none.artifacts["receipt_source"] == "NONE"
@@ -385,7 +458,7 @@ def test_6d_survivor_kills(tmp_path: pathlib.Path) -> None:
             "nonvacuity_ok": True,
             "raw_result_digest": DIG,
             "adapter_qualified": True,
-            "closure_source": "state.evidence[ev-1]+state.obligations[obl-1]",
+            "closure_source": "state.evidence[ev-1]+events[obl-1@seq2]:SATISFIED",
         }
         # Extra canonical closure branch kills
         r7_ev_only = run_p7(**_p7_kwargs(obligation_id=None))
@@ -394,18 +467,18 @@ def test_6d_survivor_kills(tmp_path: pathlib.Path) -> None:
         r7_bad_ev = run_p7(**_p7_kwargs(state=_fake_p7_state("MISSING")))
         assert r7_bad_ev.by_must()["PD-CH2-045"].state is GateState.MISSING
         assert r7_bad_ev.artifacts["closure_source"] == "state.evidence[ev-1]:MISSING"
-        r7_bad_obl = run_p7(**_p7_kwargs(state=_fake_p7_state("SATISFIED", obl_status="PENDING")))
+        r7_bad_obl = run_p7(**_p7_kwargs(state=_fake_p7_state("SATISFIED"), events=_make_p7_events("PENDING")))
         assert r7_bad_obl.by_must()["PD-CH2-045"].state is GateState.MISSING
-        assert r7_bad_obl.artifacts["closure_source"] == "state.obligations[obl-1]:PENDING"
-        r7_mismatch_obl = run_p7(**_p7_kwargs(state=_fake_p7_state("SATISFIED", obl_status="SATISFIED", satisfied_by="ev-other")))
+        assert r7_bad_obl.artifacts["closure_source"] == "events[obl-1]:PENDING"
+        r7_mismatch_obl = run_p7(**_p7_kwargs(state=_fake_p7_state("SATISFIED"), events=_make_p7_events("SATISFIED", "ev-other")))
         assert r7_mismatch_obl.by_must()["PD-CH2-045"].state is GateState.MISSING
-        assert r7_mismatch_obl.artifacts["closure_source"] == "state.obligations[obl-1]:SATISFIED"
+        assert r7_mismatch_obl.artifacts["closure_source"] == "events[obl-1]:SATISFIED"
         r7_miss_obl = run_p7(**_p7_kwargs(obligation_id="obl-missing"))
         assert r7_miss_obl.by_must()["PD-CH2-045"].state is GateState.MISSING
-        assert r7_miss_obl.artifacts["closure_source"] == "state.obligations[obl-missing]:MISSING"
+        assert r7_miss_obl.artifacts["closure_source"] == "events[obl-missing]:MISSING"
         r7_inv_obl = run_p7(**_p7_kwargs(obligation_id=""))
         assert r7_inv_obl.by_must()["PD-CH2-045"].state is GateState.MISSING
-        assert r7_inv_obl.artifacts["closure_source"] == "state.obligations:INVALID_ID"
+        assert r7_inv_obl.artifacts["closure_source"] == "events.obligations:INVALID_ID"
         r7_no_st = run_p7(**_p7_kwargs(state=None))
         assert r7_no_st.by_must()["PD-CH2-045"].state is GateState.MISSING
         assert r7_no_st.artifacts["closure_source"] == "NONE"
@@ -759,10 +832,10 @@ def test_6d_d1_derived_helper_mutant_kills() -> None:
 
     # P7 _derive_canonical_closure when evidence key is genuinely absent
     assert _derive_canonical_closure(
-        state=_fake_p7_state(None), evidence_id="ev-1", obligation_id="obl-1",
+        state=_fake_p7_state(None), events=(), evidence_id="ev-1", obligation_id="obl-1",
     ) == (None, "state.evidence[ev-1]:MISSING")
     assert _derive_canonical_closure(
-        state=None, evidence_id="ev-1", obligation_id="obl-1",
+        state=None, events=(), evidence_id="ev-1", obligation_id="obl-1",
     ) == (None, "NONE")
 
     # P10 _derive_release_verdict exact tuples (all branches + invalid args)

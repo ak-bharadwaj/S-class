@@ -16,7 +16,7 @@ import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from sclass_semantics_v6_0_1 import AuthorizationState, canonical_c1
-from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY
+from sclass.config.canonical import QUALIFIED_EVALUATOR_BOUNDARY, is_zero_digest
 from sclass.product.artifacts import ValidationResult, freeze_to_c1_compatible, get_registry
 from sclass.product.gate import GateOutput, GateState
 
@@ -155,6 +155,7 @@ def evaluate_f5_gate(
     kernel_execution_gate: Optional[str] = None,
     skill_added_checks: Optional[Sequence[Dict[str, Any]]] = None,
     caller_authority: Optional[str] = None,
+    require_relevant_input_digests: bool = False,
 ) -> F5Result:
     """Pure deterministic F5 gate evaluation projection function."""
     res = _evaluate_f5_gate_impl(
@@ -174,6 +175,7 @@ def evaluate_f5_gate(
         kernel_execution_gate=kernel_execution_gate,
         skill_added_checks=skill_added_checks,
         caller_authority=caller_authority,
+        require_relevant_input_digests=require_relevant_input_digests,
     )
     vres = validate_gate_output_payload(res.to_f5_dict())
     if not vres.is_valid:
@@ -219,6 +221,7 @@ def _evaluate_f5_gate_impl(
     kernel_execution_gate: Optional[str] = None,
     skill_added_checks: Optional[Sequence[Dict[str, Any]]] = None,
     caller_authority: Optional[str] = None,
+    require_relevant_input_digests: bool = False,
 ) -> F5Result:
     """Pure deterministic F5 gate evaluation projection function.
 
@@ -298,6 +301,37 @@ def _evaluate_f5_gate_impl(
     state_binding_digest = _extract_state_binding_digest(canonical_state_binding)
     pinned_guidance_digest = _extract_guidance_digest(pinned_guidance)
     rel_digests = tuple(relevant_input_digests) if relevant_input_digests is not None else ()
+    if require_relevant_input_digests and (
+        not rel_digests
+        or any(
+            type(d) is not str
+            or not d.strip()
+            or d.strip().lower().removeprefix("sha256:") in ("", "0")
+            or is_zero_digest(d)
+            for d in rel_digests
+        )
+    ):
+        fail_entry = FailureEntry(
+            must_id="PD-F5-004",
+            check_id="RELEVANT_INPUT_DIGESTS_REQUIRED",
+            inputs_digest="MISSING_OR_ZERO",
+        )
+        gate_out = GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-F5-004",
+            detail="PD-F5-004 requires non-empty non-zero relevant_input_digests (R34-01)",
+            failures=["PD-F5-004"],
+            explain={"failure_entries": [fail_entry.to_dict()]},
+        )
+        return F5Result(
+            product_gate=gate_out,
+            kernel_decision=eff_kernel,
+            combined="MISSING[PD-F5-004]",
+            action_result="BLOCKED",
+            failures=(fail_entry,),
+            explain={"blocked": []},
+            cache_key="",
+        )
 
     cache_key = compute_f5_cache_key(
         phase=phase,

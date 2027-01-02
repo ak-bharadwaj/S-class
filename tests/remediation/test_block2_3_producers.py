@@ -687,18 +687,18 @@ def _build_cases() -> Dict[str, ProducerCase]:
         ProducerCase("PD-F3-005", "F3-T5/F3-FT5", ArtifactDigestVerificationInput(f3_form, f3_digest), ArtifactDigestVerificationInput(f3_form, _H_D)),
         ProducerCase("PD-F3-006", "F3-T6/F3-FT6", ConfirmationSurfaceInput("host_native", False, False, True), ConfirmationSurfaceInput("agent_chat", True, True, False)),
         # F4 (6)
-        ProducerCase("PD-F4-001", "F4-T1/F4-FT1", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1"), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2")),
-        ProducerCase("PD-F4-002", "F4-T3/F4-FT3", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1"), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2")),
-        ProducerCase("PD-F4-003", "F4-T4/F4-FT4", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1"), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2")),
-        ProducerCase("PD-F4-004", "F4-T7/F4-FT7", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1"), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2")),
-        ProducerCase("PD-F4-005", "F4-T6/F4-FT6", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1"), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2")),
+        ProducerCase("PD-F4-001", "F4-T1/F4-FT1", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1", lane_selection_mode="deterministic"), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2", lane_selection_mode="deterministic")),
+        ProducerCase("PD-F4-002", "F4-T3/F4-FT3", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1", floor_enforcement_checked=True), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2", floor_enforcement_checked=False)),
+        ProducerCase("PD-F4-003", "F4-T4/F4-FT4", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1", f1_artifact_class="data", f1_required_representation="DDL", ddl_present=True), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2", f1_artifact_class="data", f1_required_representation="DDL", ddl_present=False)),
+        ProducerCase("PD-F4-004", "F4-T7/F4-FT7", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1", budget_exhausted=False), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2", budget_exhausted=True)),
+        ProducerCase("PD-F4-005", "F4-T6/F4-FT6", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D1", replayed_profile_revision=1), CeremonyComputationInputs("FEATURE", "LOW", "MICRO", "D2")),
         ProducerCase("PD-F4-006", "F4-T5/F4-FT5", CeremonyComputationInputs("FEATURE", "STANDARD", "STANDARD", "D2"), CeremonyComputationInputs("FEATURE", "UNKNOWN", "STANDARD", "BOGUS")),
         # F5 (5)
         ProducerCase("PD-F5-001", "F5-T1/F5-FT1", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z"), DeterminismInputs("", {}, {}, "", "", "")),
-        ProducerCase("PD-F5-002", "F5-T2/F5-FT2", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z"), DeterminismInputs("", {}, {}, "", "", "")),
-        ProducerCase("PD-F5-003", "F5-T3/F5-FT3", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z"), DeterminismInputs("", {}, {}, "", "", "")),
-        ProducerCase("PD-F5-004", "F5-T4/F5-FT4", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z"), DeterminismInputs("", {}, {}, "", "", "")),
-        ProducerCase("PD-F5-005", "F5-T5a/F5-FT5a", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z"), DeterminismInputs("", {}, {}, "", "", "")),
+        ProducerCase("PD-F5-002", "F5-T2/F5-FT2", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z", checks=({"check_id": "C-01", "must_id": "PD-F5-002", "status": "SATISFIED"},)), DeterminismInputs("", {}, {}, "", "", "")),
+        ProducerCase("PD-F5-003", "F5-T3/F5-FT3", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z", timeout_ms=5000, elapsed_ms=100, budget_exhausted=False), DeterminismInputs("", {}, {}, "", "", "")),
+        ProducerCase("PD-F5-004", "F5-T4/F5-FT4", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z", relevant_input_digests=(_H_A,)), DeterminismInputs("", {}, {}, "", "", "")),
+        ProducerCase("PD-F5-005", "F5-T5a/F5-FT5a", DeterminismInputs("P5", {"target": "t1"}, {"skill": "s1"}, "v1", "1.0", "2026-11-22T00:00:00Z", kernel_execution_gate="ALLOW"), DeterminismInputs("", {}, {}, "", "", "")),
         # F6 (6)
         ProducerCase("PD-F6-001", "F6-T1/F6-FT1", TraceabilityInputs(f6_spec_ok, f6_resolver_ok, lambda _r: True, "realized"), TraceabilityInputs({}, f6_resolver_bad, lambda _r: False, "realized")),
         ProducerCase("PD-F6-002", "F6-T2/F6-FT2", TraceabilityInputs(f6_spec_ok, f6_resolver_ok, lambda _r: True, "realized"), TraceabilityInputs({}, f6_resolver_bad, lambda _r: False, "realized")),
@@ -723,7 +723,7 @@ def _build_cases() -> Dict[str, ProducerCase]:
         ),
         ProducerCase(
             "PD-CH3-011", "SYNTHETIC:CH3-T11(master)",
-            AdapterQualificationDisclosureInput("adapter_v1", True, qualified_adapters_override={"adapter_v1": {"qualification_status": "QUALIFIED"}}),
+            AdapterQualificationDisclosureInput("adapter_v1", True, qualified_adapters_override={"adapter_v1": {"status": "QUALIFIED"}}),
             AdapterQualificationDisclosureInput("adapter_v1", True, qualified_adapters_override={}),
         ),
         ProducerCase(

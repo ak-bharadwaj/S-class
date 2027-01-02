@@ -632,12 +632,16 @@ def test_registry_adapters_remaining_shard0_survivors_and_uncovered() -> None:
         "evaluator_version": "e1",
         "evaluation_instant": "2026-12-21T00:00:00Z",
     }
-    f5_4_pv = ra.evaluate_pd_f5_004(dict(f5_base, pinned_evaluator_version="e1"), authority=AUTH)
-    assert f5_4_pv.state is GateState.SATISFIED
+    # B7-R13 / MASTER-ERRATUM-R34 R34-01: missing relevant_input_digests is ALWAYS MISSING even with pinned_evaluator_version
+    _assert_missing(
+        ra.evaluate_pd_f5_004(dict(f5_base, pinned_evaluator_version="e1"), authority=AUTH),
+        "PD-F5-004",
+        "PD-F5-004 relevant_input_digests must contain valid non-zero digests",
+    )
     _assert_missing(
         ra.evaluate_pd_f5_004(dict(f5_base, pinned_evaluator_version="   "), authority=AUTH),
         "PD-F5-004",
-        "PD-F5-004 requires non-empty relevant_input_digests or pinned_evaluator_version",
+        "PD-F5-004 relevant_input_digests must contain valid non-zero digests",
     )
     _assert_missing(
         ra.evaluate_pd_f5_005(f5_base, authority=AUTH),

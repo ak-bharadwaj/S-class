@@ -51,20 +51,47 @@ def cmd_audit(args: argparse.Namespace) -> None:
 
 
 def cmd_audit_export(args: argparse.Namespace) -> None:
-    from sclass.product.audit_export import export_audit_bundle, write_audit_bundle
-    from sclass.product.registry import evaluate, list_musts
+    from sclass.product.audit_export import (
+        AuditBundleTamperError,
+        export_audit_bundle,
+        open_bundle_readonly,
+        rerun_bundle_gates,
+        write_audit_bundle,
+    )
 
     out_path = pathlib.Path(args.out)
-    musts = list_musts()
+    source_bundle_arg = getattr(args, "source_bundle", None)
+    if not source_bundle_arg:
+        print(
+            "ERROR: audit export requires --source-bundle pointing to a recorded run bundle "
+            "(refusing to synthesize empty {} gate inputs; DEBT-18).",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+    source_path = pathlib.Path(source_bundle_arg)
+    if not source_path.is_file():
+        print(f"ERROR: recorded bundle not found: {source_path}", file=sys.stderr)
+        sys.exit(1)
+    try:
+        fd, loaded = open_bundle_readonly(source_path)
+        os.close(fd)
+        replayed = rerun_bundle_gates(loaded, authority=None)
+    except AuditBundleTamperError as exc:
+        print(f"ERROR: recorded bundle integrity check failed: {exc}", file=sys.stderr)
+        sys.exit(1)
     records = []
-    for m in musts:
-        out = evaluate(m.must_id, {}, authority=None)
+    for gate_entry, replay_out in zip(loaded.get("gates", ()), replayed):
         records.append({
-            "must_id": m.must_id,
-            "inputs": {},
-            "output": out,
+            "must_id": gate_entry["must_id"],
+            "inputs": dict(gate_entry["inputs"]),
+            "output": replay_out,
         })
-    bundle = export_audit_bundle(records, max_entries=getattr(args, "max_entries", None))
+    bundle = export_audit_bundle(
+        records,
+        workspace_id=loaded.get("workspace_id", getattr(args, "workspace", "default")),
+        event_store_digest=loaded.get("event_store_digest"),
+        max_entries=getattr(args, "max_entries", None),
+    )
     write_audit_bundle(bundle, out_path)
     print(f"Audit bundle exported to {out_path} ({bundle['exported_count']} gates, sha256={bundle['bundle_sha256']})")
 
@@ -158,6 +185,7 @@ def main(argv: list[str] | None = None) -> None:
 
     audit_export_parser = audit_subparsers.add_parser("export", help="Export audit bundle")
     audit_export_parser.add_argument("--out", default="audit_bundle.json", help="Path to export bundle JSON")
+    audit_export_parser.add_argument("--source-bundle", default=None, help="Path to a recorded run audit bundle JSON containing real gate inputs")
     audit_export_parser.add_argument("--max-entries", type=int, default=None, help="Max entries to export")
     audit_export_parser.set_defaults(func=cmd_audit_export)
 

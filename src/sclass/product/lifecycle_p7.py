@@ -123,6 +123,7 @@ def evaluate_pd_ch2_043_independence_floor(
     independence_level: int,
     required_floor: int,
     *,
+    depth: Optional[str] = None,
     authority: Optional[str] = None,
 ) -> GateOutput:
     """PD-CH2-043: Independence MUST meet F4 depth-derived floor."""
@@ -140,11 +141,35 @@ def evaluate_pd_ch2_043_independence_floor(
             detail="Arguments must be exact ints",
         )
 
-    if required_floor < 1 or independence_level < 1:
+    if required_floor < 0 or independence_level < 0:
         return GateOutput(
             state=GateState.MISSING,
             must_id="PD-CH2-043",
-            detail="independence_level and required_floor must be positive integers (>= 1)",
+            detail="independence_level and required_floor must be non-negative integers (>= 0)",
+        )
+
+    if depth is not None:
+        from sclass.product.f4_lane_selection import INDEPENDENCE_FLOOR_DIMENSIONS, required_independence_dimensions
+
+        if type(depth) is not str or depth not in INDEPENDENCE_FLOOR_DIMENSIONS:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-043",
+                detail=f"depth must be an exact str in D0..D5, got {depth!r}",
+            )
+        min_floor = required_independence_dimensions(depth)
+        if required_floor < min_floor:
+            return GateOutput(
+                state=GateState.MISSING,
+                must_id="PD-CH2-043",
+                detail=f"required_floor ({required_floor}) weakens B7-R7 floor ({min_floor}) for depth {depth}",
+            )
+
+    if required_floor == 0 and depth not in ("D0", "D1"):
+        return GateOutput(
+            state=GateState.MISSING,
+            must_id="PD-CH2-043",
+            detail="required_floor=0 is only valid for depth D0/D1 (B7-R7)",
         )
 
     if independence_level < required_floor:
