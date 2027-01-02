@@ -10,12 +10,12 @@ MUSTs covered:
 - PD-F10-006: CRITICAL-lane independent verification MUST use qualified independent verifier.
 """
 from __future__ import annotations
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 
 import pytest
 from sclass.product.gate import GateOutput, GateState
 from sclass.qualification.f10_validation import (
     DEFAULT_RESOURCE_LIMITS,
-    build_approval_context_payload,
 )
 from sclass.product.adapter_qualification_contract import (
     QUALIFIED_EVALUATOR_BOUNDARY,

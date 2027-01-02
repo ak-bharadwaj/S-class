@@ -1,0 +1,49 @@
+{
+  "licenses": {
+    "Apache-2.0": {
+      "file": "product/knowledge/spdx/Apache-2.0.txt",
+      "sha256": "sha256:074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "size_bytes": 10280,
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/Apache-2.0.txt",
+      "spdx_list_version": "v3.25.0"
+    },
+    "BSD-2-Clause": {
+      "file": "product/knowledge/spdx/BSD-2-Clause.txt",
+      "sha256": "sha256:f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+      "size_bytes": 1267,
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/BSD-2-Clause.txt",
+      "spdx_list_version": "v3.25.0"
+    },
+    "BSD-3-Clause": {
+      "file": "product/knowledge/spdx/BSD-3-Clause.txt",
+      "sha256": "sha256:5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d",
+      "size_bytes": 1460,
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/BSD-3-Clause.txt",
+      "spdx_list_version": "v3.25.0"
+    },
+    "ISC": {
+      "file": "product/knowledge/spdx/ISC.txt",
+      "sha256": "sha256:f2ec607f67bb0dd3053b49835b02110d5cd0f8eb6da3aac4dc0b142a6b299be9",
+      "size_bytes": 823,
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/ISC.txt",
+      "spdx_list_version": "v3.25.0"
+    },
+    "MIT": {
+      "file": "product/knowledge/spdx/MIT.txt",
+      "sha256": "sha256:b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+      "size_bytes": 1078,
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/MIT.txt",
+      "spdx_list_version": "v3.25.0"
+    },
+    "PSF-2.0": {
+      "file": "product/knowledge/spdx/PSF-2.0.txt",
+      "sha256": "sha256:ab745c5061d1dea43a3885e5b4b6befc7e983954954775c5736debeefcdfd89b",
+      "size_bytes": 2427,
+      "source_url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.25.0/text/PSF-2.0.txt",
+      "spdx_list_version": "v3.25.0"
+    }
+  },
+  "schema_version": "1.0",
+  "source_repo": "https://github.com/spdx/license-list-data",
+  "tag": "v3.25.0"
+}

@@ -7,5 +7,14 @@
     "BSD-3-Clause",
     "ISC",
     "PSF-2.0"
-  ]
+  ],
+  "spdx_text_sha256": {
+    "Apache-2.0": "sha256:074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+    "MIT": "sha256:b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+    "BSD-2-Clause": "sha256:f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+    "BSD-3-Clause": "sha256:5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d",
+    "ISC": "sha256:f2ec607f67bb0dd3053b49835b02110d5cd0f8eb6da3aac4dc0b142a6b299be9",
+    "PSF-2.0": "sha256:ab745c5061d1dea43a3885e5b4b6befc7e983954954775c5736debeefcdfd89b"
+  },
+  "spdx_provenance_file": "product/knowledge/spdx/PROVENANCE.json"
 }

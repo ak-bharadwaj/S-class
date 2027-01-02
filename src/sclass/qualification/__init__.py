@@ -24,7 +24,6 @@ from sclass.qualification.record_generator import (
 )
 from sclass.qualification.f10_validation import (
     DEFAULT_RESOURCE_LIMITS,
-    build_approval_context_payload,
     check_stale_evidence,
     detect_differential_disagreement,
     validate_resource_limits,
@@ -69,7 +68,6 @@ __all__ = [
     "ConformanceSuiteResult",
     "ConformanceVerdict",
     "ReferenceFixture",
-    "build_approval_context_payload",
     "check_stale_evidence",
     "detect_differential_disagreement",
     "run_conformance_suite",

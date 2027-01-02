@@ -23,7 +23,7 @@
     "P7-TEST-MATCH"
   ],
   "content_digest": "sha256:df9edc3f81c5917a65cd3f34be0a8319073f325a3dea27d242b91602cd8208d3",
-  "evidence_digest": "sha256:796365d3ca115a1fa8cd77036310a61a334f0bf678bea8e852f040a9a5e58bcf",
+  "evidence_digest": "sha256:65488b8d83723400f29616bd8c48e2394eef8e7e001623637c2b8d31ecf2c9f9",
   "license_id": "Apache-2.0",
   "maximum_kernel_version": "6.0.x",
   "minimum_kernel_version": "6.0.1",

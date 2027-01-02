@@ -1,5 +1,6 @@
 """W3 End-to-End Qualification of Real `jsonschema` Adapter (Protocol v1 + A1/A2/A3 + Mutants)."""
 from __future__ import annotations
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 
 import hashlib
 import json
@@ -45,7 +46,6 @@ from sclass.qualification.conformance_runner import (
     run_conformance_suite,
 )
 from sclass.qualification.f10_validation import (
-    build_approval_context_payload,
     detect_differential_disagreement,
 )
 from sclass.qualification.facts import FactsVerdict, verify_facts_row

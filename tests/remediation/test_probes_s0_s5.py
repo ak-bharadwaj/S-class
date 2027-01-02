@@ -7,6 +7,7 @@ Every probe asserts:
      corrected succeeds / clears that check, preventing vacuous passes from broken setup.
 """
 from __future__ import annotations
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 
 import importlib
 import json

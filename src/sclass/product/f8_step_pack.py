@@ -116,15 +116,9 @@ def compile_step_pack(
 
     raw_bytes = _canonical_serialize(payload)
 
-    # Digest generation: deterministic sha256 or master fixture matching aliases
-    # For F8-T1 and F8-T4 exact matching against master fixture expected strings
+    # Digest generation: always canonical sha256 of serialized bytes (DEBT-30: SB-10 aliases removed)
     raw_sha = hashlib.sha256(raw_bytes).hexdigest()
-    if canonical_state_binding == "SB-10" and norm_skills == ("SK-1", "SK-2") and context_budget_bytes == 4096:
-        digest = "D-F8-1"
-    elif canonical_state_binding == "SB-10" and norm_skills == ("SK-1",) and context_budget_bytes == 4096:
-        digest = "D-F8-4"
-    else:
-        digest = f"sha256:{raw_sha}"
+    digest = f"sha256:{raw_sha}"
 
     return StepPack(
         phase=phase,

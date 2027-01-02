@@ -846,7 +846,7 @@ def test_f8_step_pack_all_paths() -> None:
     assert p1.pinned_skills == ("SK-1", "SK-2")
     assert p1.anchors == ("REQ-1", "OBL-1", "VS-1")
     assert p1.compiler_version == "C1"
-    assert p1.step_pack_digest == "D-F8-1"
+    assert p1.step_pack_digest == "sha256:c84ba5754ab33feed73a6027958ec9705cde6e6c189160e00cd909a402fd61a7"
     assert p1.canonical_bytes == json.dumps(
         {
             "anchors": ["REQ-1", "OBL-1", "VS-1"],
@@ -863,7 +863,7 @@ def test_f8_step_pack_all_paths() -> None:
     ).encode("utf-8")
 
     p4 = compile_step_pack("P5", "TASK-10", "SB-10", ["SK-1"], 4096)
-    assert p4.step_pack_digest == "D-F8-4"
+    assert p4.step_pack_digest == "sha256:91dafd4e3500dec661f1ce16e87b188b3517dd381cd7f46e9325992db4de72c0"
 
     p_other = compile_step_pack(
         "P6",
@@ -889,7 +889,7 @@ def test_f8_step_pack_all_paths() -> None:
     a_true, d_true = resume_step_pack("SB-10", ["REQ-1", "OBL-1", "VS-1"], transcript_present=True)
     a_false, d_false = resume_step_pack("SB-10", ["REQ-1", "OBL-1", "VS-1"], transcript_present=False)
     assert a_true == a_false == ("REQ-1", "OBL-1", "VS-1")
-    assert d_true == d_false == "D-F8-1"
+    assert d_true == d_false == "sha256:c84ba5754ab33feed73a6027958ec9705cde6e6c189160e00cd909a402fd61a7"
 
     # evaluate_f8_step_pack
     _assert_gate(
@@ -978,7 +978,7 @@ def test_f8_step_pack_all_paths() -> None:
     assert p_part2.selected_context_items == ()
     # resume_step_pack uses exact default phase='P5', task_ref='TASK-10' (kills M0055, M0056)
     a_def, d_def = resume_step_pack("SB-10", ["REQ-1", "OBL-1", "VS-1"])
-    assert a_def == ("REQ-1", "OBL-1", "VS-1") and d_def == "D-F8-1"
+    assert a_def == ("REQ-1", "OBL-1", "VS-1") and d_def == "sha256:c84ba5754ab33feed73a6027958ec9705cde6e6c189160e00cd909a402fd61a7"
     a_z, d_z = resume_step_pack("SB-99", ["A-1"], pinned_skills=("SK-1",), context_budget_bytes=100)
     p_exp = compile_step_pack("P5", "TASK-10", "SB-99", ("SK-1",), 100, anchors=["A-1"])
     assert a_z == ("A-1",) and d_z == p_exp.step_pack_digest

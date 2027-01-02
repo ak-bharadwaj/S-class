@@ -8,7 +8,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import pathlib
-from typing import Any, Mapping, Optional
+from typing import Any, Callable, Mapping, Optional
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from sclass.config.canonical import (
     canonical_json_bytes,
@@ -43,6 +46,8 @@ class DecisionLogState:
     valid: bool
     head_digest: str
     reasons: tuple[str, ...]
+    signed: bool = False
+    signer_key_id: Optional[str] = None
 
 
 def default_decision_log_path(workspace_root: pathlib.Path | str) -> pathlib.Path:
@@ -160,6 +165,137 @@ def load_decision_log(log_path: pathlib.Path | str) -> DecisionLogState:
     )
 
 
+
+def decision_head_signature_path(log_path: pathlib.Path | str) -> pathlib.Path:
+    """Return the companion head-signature file path for a workspace decision log."""
+    p = pathlib.Path(log_path)
+    return p.with_name(p.name + ".head.sig.json")
+
+
+def decision_head_signing_preimage(head_digest: str, record_count: int) -> bytes:
+    """Canonical bytes signed to anchor decision log head_digest and record_count (DEBT-33)."""
+    return canonical_json_bytes({
+        "head_digest": head_digest,
+        "record_count": record_count,
+        "schema": "sclass-decision-log-head-v1",
+    })
+
+
+def verify_decision_log_signatures(
+    log_path: pathlib.Path | str,
+    *,
+    trusted_keys: Optional[Mapping[str, bytes]] = None,
+) -> dict[str, Any]:
+    """Verify hash-chain integrity and optional Ed25519 head signature (DEBT-33).
+
+    Production mode without a companion head signature file returns ``signed=False`` honestly.
+    When a head signature file exists, chain forgery, tail truncation, unknown key, or bad
+    signature all return ``valid=False`` with explicit reasons.
+    """
+    state = load_decision_log(log_path)
+    sig_path = decision_head_signature_path(log_path)
+    if not sig_path.exists():
+        return {
+            "valid": state.valid,
+            "signed": False,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": None,
+            "reasons": state.reasons,
+        }
+    if not state.valid:
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": None,
+            "reasons": state.reasons,
+        }
+    try:
+        sig_obj = strict_json_loads(sig_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError, TypeError) as exc:
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": None,
+            "reasons": (f"decision_log_head_sig_invalid:{type(exc).__name__}",),
+        }
+    if not isinstance(sig_obj, Mapping) or sig_obj.get("schema") != "sclass-decision-log-head-v1":
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": None,
+            "reasons": ("decision_log_head_sig_schema_invalid",),
+        }
+    key_id = sig_obj.get("key_id")
+    sig_hex = sig_obj.get("signature_hex")
+    rec_count = sig_obj.get("record_count")
+    rec_head = sig_obj.get("head_digest")
+    if type(key_id) is not str or not key_id or type(sig_hex) is not str or not sig_hex:
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": None,
+            "reasons": ("decision_log_head_sig_fields_invalid",),
+        }
+    if type(rec_count) is not int or type(rec_count) is bool or rec_count != len(state.records):
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": key_id,
+            "reasons": ("decision_log_head_count_mismatch",),
+        }
+    if rec_head != state.head_digest:
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": key_id,
+            "reasons": ("decision_log_head_digest_mismatch",),
+        }
+    if not isinstance(trusted_keys, Mapping) or key_id not in trusted_keys:
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": key_id,
+            "reasons": (f"decision_log_head_untrusted_key:{key_id}",),
+        }
+    try:
+        sig_bytes = bytes.fromhex(sig_hex)
+        pk_raw = trusted_keys[key_id]
+        pub = Ed25519PublicKey.from_public_bytes(pk_raw)
+        pub.verify(sig_bytes, decision_head_signing_preimage(state.head_digest, len(state.records)))
+    except (ValueError, InvalidSignature):
+        return {
+            "valid": False,
+            "signed": True,
+            "head_digest": state.head_digest,
+            "record_count": len(state.records),
+            "key_id": key_id,
+            "reasons": ("decision_log_head_signature_invalid",),
+        }
+    return {
+        "valid": True,
+        "signed": True,
+        "head_digest": state.head_digest,
+        "record_count": len(state.records),
+        "key_id": key_id,
+        "reasons": (),
+    }
+
+
 def append_decision_record(
     log_path: pathlib.Path | str,
     *,
@@ -172,6 +308,8 @@ def append_decision_record(
     kernel_version: str,
     stack_id: str,
     authority_bundle_digest: str,
+    signer: Optional[Callable[[bytes], bytes]] = None,
+    signer_key_id: Optional[str] = None,
 ) -> dict[str, Any]:
     """Append a hash-chained ACTIVATE/REVOKE record; refuses to append onto a corrupt log."""
     if type(action) is not str or action not in VALID_DECISION_ACTIONS:
@@ -205,6 +343,21 @@ def append_decision_record(
     line = json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n"
     with path.open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(line)
+    if signer is not None:
+        if type(signer_key_id) is not str or not signer_key_id.strip():
+            raise ValueError("signer_key_id must be a non-empty exact str when signer is provided")
+        new_count = len(state.records) + 1
+        sig_bytes = signer(decision_head_signing_preimage(body["record_digest"], new_count))
+        sig_obj = {
+            "head_digest": body["record_digest"],
+            "key_id": signer_key_id,
+            "record_count": new_count,
+            "schema": "sclass-decision-log-head-v1",
+            "signature_hex": sig_bytes.hex(),
+            "signed": True,
+        }
+        sig_path = decision_head_signature_path(path)
+        sig_path.write_text(json.dumps(sig_obj, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n")
     return body
 
 

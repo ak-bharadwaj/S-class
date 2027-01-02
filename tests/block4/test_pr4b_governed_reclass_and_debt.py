@@ -40,7 +40,8 @@ from sclass.qualification.adapter_registry import (
     register_qualified_adapter,
     write_empty_registry,
 )
-from sclass.qualification.f10_validation import build_approval_context_payload, compute_sha256_json
+from sclass.qualification.f10_validation import compute_sha256_json
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 from sclass.qualification.trust_keys import load_trusted_registry_keys
 from sclass_runtime_v6_0_1 import SClassControlPlane, SignatureBlock, signature_preimage
 from tests.helpers.qualification_helpers import (

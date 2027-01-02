@@ -449,7 +449,7 @@ HAPPY_EVIDENCE_BY_MUST: Dict[str, Dict[str, Any]] = {
     },
     "PD-F8-004": {
         "step_pack_args": dict(_F8_STEP_PACK_ARGS),
-        "expected_digest": "D-F8-1",
+        "expected_digest": "sha256:c84ba5754ab33feed73a6027958ec9705cde6e6c189160e00cd909a402fd61a7",
     },
     "PD-F9-001": {"events": ["EV-1", "EV-2"]},
     "PD-F9-002": {

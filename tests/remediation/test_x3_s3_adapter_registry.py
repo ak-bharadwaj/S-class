@@ -16,7 +16,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from sclass.qualification import adapter_registry as ar
 from sclass.qualification.conformance_runner import ConformanceSuiteResult, ConformanceVerdict
 from sclass.qualification.contract_constants import ADDITIONAL_PRODUCT_TESTS, FROZEN_ADAPTER_TESTS
-from sclass.qualification.f10_validation import build_approval_context_payload, compute_sha256_json
+from sclass.qualification.f10_validation import compute_sha256_json
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 from sclass.qualification.facts import FactsVerdict, FactsVerificationResult
 from sclass.qualification.record_generator import ORDERED_16_FIELDS, generate_qualification_record
 from sclass.qualification.sandbox_runner import SandboxInstallResult, SandboxVerdict
