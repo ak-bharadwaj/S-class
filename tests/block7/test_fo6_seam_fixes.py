@@ -244,19 +244,36 @@ def test_pd_ch6_014_hardens_nested_status_qualified_and_uncontextualized_verifie
     out_real, _ = produce_pd_ch6_014_oss_qualification_record(verified_real, pack_dir=tmp_path, authority=auth)
     assert out_real.state.value == "SATISFIED"
 
-    # Nested top-level status="QUALIFIED" without digests MUST NOT bypass _check_qualified_oss_digests
-    # (also covers when only "status" is present without "qualification_status", M0163)
-    for include_qstat in (True, False):
+    # Nested top-level status/qualification_status="QUALIFIED" without digests MUST NOT bypass
+    # _check_qualified_oss_digests (covers both and status-only [M0162]).
+    for mode in ("both", "status_only"):
         nested_qual = json.loads(json.dumps(honest))
         nested_qual["status"] = "QUALIFIED"
-        if include_qstat:
+        if mode == "both":
             nested_qual["qualification_status"] = "QUALIFIED"
         else:
             nested_qual.pop("qualification_status", None)
         nested_qual["fields"]["install_digest"] = {"status": "UNVERIFIED", "evidence_ref": None}
         nested_qual["fields"]["record_digest"] = {"status": "UNVERIFIED", "evidence_ref": None}
         out_nq, _ = produce_pd_ch6_014_oss_qualification_record(nested_qual, authority=auth)
-        assert out_nq.state.value == "MISSING"
+        assert out_nq.state.value == "MISSING", f"expected MISSING for mode={mode}, got {out_nq.state.value}"
+
+    # Top-level qualification_status="QUALIFIED" forwarded into flattened record when omitted from
+    # nested fields and paired with verified canonical digests (kills M0163).
+    inst_dig = sha256_prefixed(b"install-dig-m0163")
+    rec_dig = sha256_prefixed(b"record-dig-m0163")
+    top_qstat_only = json.loads(json.dumps(honest))
+    top_qstat_only.pop("status", None)
+    top_qstat_only["qualification_status"] = "QUALIFIED"
+    top_qstat_only["fields"].pop("qualification_status", None)
+    top_qstat_only["fields"]["install_digest"] = {"status": "VERIFIED", "evidence_ref": inst_dig}
+    top_qstat_only["fields"]["record_digest"] = {"status": "VERIFIED", "evidence_ref": rec_dig}
+    out_qso, _ = produce_pd_ch6_014_oss_qualification_record(
+        top_qstat_only,
+        known_digests={inst_dig, rec_dig},
+        authority=auth,
+    )
+    assert out_qso.state.value == "SATISFIED"
 
 
 # --- 5. revocation_records parity into verify_and_resolve_pack / PD-CH6-012 ---
