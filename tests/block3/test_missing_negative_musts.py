@@ -1,5 +1,6 @@
 """Permanent negative tests for all 51 MUSTs identified by tools/audit_negative_branches.py (W6: reasons + twins)."""
 from __future__ import annotations
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 
 import hashlib
 import json
@@ -33,7 +34,6 @@ from sclass.product.registry_table import REGISTRY_TABLE_ROWS
 from sclass.product.traceability import InMemorySourceRefResolver
 from sclass.qualification.f10_validation import (
     DEFAULT_RESOURCE_LIMITS,
-    build_approval_context_payload,
 )
 from sclass_semantics_v6_0_1 import (
     Authority,
@@ -967,7 +967,7 @@ def test_negative_pd_f8_004() -> None:
     neg, twin = _twin_pair(
         {"step_pack_args": dict(_F8_STEP_PACK_ARGS), "expected_digest": "wrong-digest"},
         "expected_digest",
-        "D-F8-4",
+        "sha256:91dafd4e3500dec661f1ce16e87b188b3517dd381cd7f46e9325992db4de72c0",
     )
     out = _assert_negative_domain_failure(
         "PD-F8-004", neg, twin_payload=twin, violated_field="expected_digest",

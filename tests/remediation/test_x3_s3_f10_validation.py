@@ -1,5 +1,6 @@
-"""X3 Session S3: Exact-outcome mutation-kill & branch-closure tests for sclass.qualification.f10_validation."""
 from __future__ import annotations
+from tests.helpers.f10_approval_payload import build_approval_context_payload
+"""X3 Session S3: Exact-outcome mutation-kill & branch-closure tests for sclass.qualification.f10_validation."""
 
 import importlib.util
 import math
@@ -65,7 +66,7 @@ def test_f10_validation_import_time_and_fallback_import_branch() -> None:
         assert probe.validate_resource_limits(ex) == (
             False, ("LIMIT_EXCEEDS_DEFAULT_WITHOUT_OVERRIDE:max_executions",)
         )
-        dp = probe.build_approval_context_payload(
+        dp = build_approval_context_payload(
             requester_principal_id="alice", approver_principal_id="bob", adapter_digest="deadbeef"
         )
         d_aset = dp["approval_set"]
@@ -141,7 +142,7 @@ def test_validate_resource_limits_all_branches() -> None:
 
 
 def test_build_and_verify_non_agent_approval_set_all_branches() -> None:
-    payload = f10.build_approval_context_payload(
+    payload = build_approval_context_payload(
         requester_principal_id="alice",
         approver_principal_id="bob",
         adapter_digest="deadbeef",
@@ -231,21 +232,21 @@ def test_build_and_verify_non_agent_approval_set_all_branches() -> None:
     assert f10.verify_non_agent_approval_set(aset_obj, ctx) == (True, "ApprovalSet VALID (non-agent authority)")
 
     # Agent requester, agent approver principal_id, agent approver role
-    agent_req = f10.build_approval_context_payload(
+    agent_req = build_approval_context_payload(
         requester_principal_id="agent-1", approver_principal_id="bob", adapter_digest="sha256:" + "a" * 64
     )
     assert f10.verify_non_agent_approval_set(agent_req["approval_set"], agent_req["approval_context"]) == (
         False,
         "Agent cannot act as adapter registration authority",
     )
-    agent_pid = f10.build_approval_context_payload(
+    agent_pid = build_approval_context_payload(
         requester_principal_id="alice", approver_principal_id="Agent-2", adapter_digest="sha256:" + "a" * 64
     )
     assert f10.verify_non_agent_approval_set(agent_pid["approval_set"], agent_pid["approval_context"]) == (
         False,
         "Agent approval record rejected for adapter registration",
     )
-    agent_role = f10.build_approval_context_payload(
+    agent_role = build_approval_context_payload(
         requester_principal_id="alice",
         approver_principal_id="bob",
         approver_role="agent",

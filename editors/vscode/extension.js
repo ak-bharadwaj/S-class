@@ -50,7 +50,28 @@ function activate(context) {
         });
     });
 
-    context.subscriptions.push(auditCmd, doctorCmd);
+    // Command: Guide Current Task
+    const guideCmd = vscode.commands.registerCommand('sclass.guideTask', () => {
+        const workspaceFolders = vscode.workspace.workspaceFolders;
+        if (!workspaceFolders) {
+            vscode.window.showErrorMessage('No workspace open');
+            return;
+        }
+        const root = workspaceFolders[0].uri.fsPath;
+        outputChannel.appendLine('[S-Class] Requesting canonical task guidance...');
+
+        exec('python -m sclass.cli status', { cwd: root }, (err, stdout, stderr) => {
+            if (err) {
+                vscode.window.showErrorMessage(`S-Class Guide Failed: ${stderr || stdout}`);
+                outputChannel.appendLine(`[Guide Error] ${stderr || stdout}`);
+            } else {
+                outputChannel.appendLine(stdout);
+                vscode.window.showInformationMessage(`S-Class Guide: ${stdout.trim()}`);
+            }
+        });
+    });
+
+    context.subscriptions.push(auditCmd, doctorCmd, guideCmd);
     outputChannel.appendLine('S-Class Governance Extension activated.');
 }
 

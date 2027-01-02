@@ -1,5 +1,6 @@
 """WI-112 Adapter Conformance Runner + 8-Mutant Battery (including fail-before proofs)."""
 from __future__ import annotations
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 
 import hashlib
 import json
@@ -15,7 +16,6 @@ from sclass.qualification.conformance_runner import (
     ConformanceCheckFlags,
     ConformanceVerdict,
     ReferenceFixture,
-    build_approval_context_payload,
     run_conformance_suite,
     validate_resource_limits,
 )

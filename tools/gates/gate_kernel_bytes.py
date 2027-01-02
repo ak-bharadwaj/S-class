@@ -25,15 +25,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_COMMIT = "5420797"
 
-# Pinned SHA256 hashes of canonical authority files at baseline 5420797 / accepted errata (normalized LF)
-BASELINE_HASHES = {
-    "00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md": "53c02b13085dc3e1dcf75b9e8c306704d83bf37175b73a6be1a4b6ab7823ebb1",
-    "10-CONFORMANCE/sclass_semantics_v6_0_1.py": "a389b4a3da726ef75adc7a06cb14c5f40a456a431f26d48439bff5565fbe9880",
-    "20-RUNTIME/sclass_runtime_v6_0_1.py": "629eae9d7c52be865dbc66a72f9359b5732bddfc90055464fa2ccfadabe6526a",
-    "10-CONFORMANCE/sclass_kernel_v6_0_1.py": "d0f8f124dd55aab5cfb68d8c7d644eccf2694f52016c2e4a2132e6d6cef5575c",
-    "10-CONFORMANCE/c1-vectors.v6.0.1.json": "db58744d9829f7cac2ec7715a93d30d20a0d9ba6912d01f563504564e85b2da8",
-    "10-CONFORMANCE/state-machines.v6.0.1.json": "4fc82f4035ce5c89858b63fbeb10eb0d61c31c61747b44eff662c4f90c1a106e",
-}
+# Derived directly from governance/TRUST-ANCHORS.json (DEBT-28, Block 8 8a-1; no stale H1b literal)
+_TRUST_ANCHORS_FILES = (
+    "00-SPEC/S-CLASS-v6.0.1-FINAL-FIXED-DESIGN.md",
+    "10-CONFORMANCE/sclass_semantics_v6_0_1.py",
+    "20-RUNTIME/sclass_runtime_v6_0_1.py",
+    "10-CONFORMANCE/sclass_kernel_v6_0_1.py",
+    "10-CONFORMANCE/c1-vectors.v6.0.1.json",
+    "10-CONFORMANCE/state-machines.v6.0.1.json",
+)
+
+
+def _derive_baseline_hashes_from_trust_anchors(trust_anchors_path: Path) -> dict[str, str]:
+    anchors = json.loads(trust_anchors_path.read_text(encoding="utf-8"))
+    orig = anchors["package_original_hashes"]
+    errata = anchors.get("authorized_errata", {})
+    derived: dict[str, str] = {}
+    for rel in _TRUST_ANCHORS_FILES:
+        if rel in errata and errata[rel].get("authorized_hashes"):
+            derived[rel] = str(errata[rel]["authorized_hashes"][-1])
+        else:
+            derived[rel] = str(orig[rel])
+    return derived
+
+
+BASELINE_HASHES = _derive_baseline_hashes_from_trust_anchors(ROOT / "governance" / "TRUST-ANCHORS.json")
 
 PACKAGE_STATE_MACHINES_SHA256 = "24f159e6f72179ea66365b585f085727f6ef48420a09eae8c6024cb0bb51fdad"
 E_SM_1_STATE_MACHINES_SHA256 = "0ae2a05cfdaf67afd94b0364187fc33caadaacee448b5ef09fea0f1546c2e176"
@@ -59,15 +75,7 @@ def strip_e_sm_1_erratum(sm_bytes: bytes) -> bytes:
             obl[src] = targets[:-1]
     return (json.dumps(data, indent=2) + "\n").encode("utf-8")
 
-# Update 20-RUNTIME baseline only via docs/KERNEL-CHANGES.md
-KERNEL_CHANGES_FILE = ROOT / "docs" / "KERNEL-CHANGES.md"
-if KERNEL_CHANGES_FILE.exists():
-    for line in KERNEL_CHANGES_FILE.read_text(encoding="utf-8").splitlines():
-        if line.startswith("BASELINE_20_RUNTIME_SHA256:"):
-            declared_hash = line.split(":", 1)[1].strip()
-            if declared_hash:
-                BASELINE_HASHES["20-RUNTIME/sclass_runtime_v6_0_1.py"] = declared_hash
-                break
+# (BASELINE_HASHES derived directly from governance/TRUST-ANCHORS.json above.)
 
 
 def sha256_lf(path: Path) -> str:

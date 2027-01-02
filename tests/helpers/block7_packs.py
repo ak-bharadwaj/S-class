@@ -60,7 +60,7 @@ def write_signed_rehearsal_pack(
     version: str = "1.0.0",
     publisher_key_ref: str = "rehearsal-pub-1",
     license_id: str = "Apache-2.0",
-    license_text: bytes = b"Apache License 2.0 (rehearsal test fixture)\n",
+    license_text: bytes = (pathlib.Path(__file__).resolve().parents[2] / "product" / "knowledge" / "spdx" / "Apache-2.0.txt").read_bytes(),
     content_files: Optional[Mapping[str, bytes]] = None,
     check_refs: Optional[list[str]] = None,
     capabilities: Optional[list[str]] = None,

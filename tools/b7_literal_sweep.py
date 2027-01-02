@@ -31,6 +31,8 @@ PRODUCER_GLOBS = (
     "guidance/producers.py",
     "guidance/wire_producers.py",
     "lifecycle/*.py",
+    "assurance/*.py",
+    "assurance/*/*.py",
     "lifecycle/phases/*.py",
     "lifecycle/collectors/*.py",
     "mcp/wire/*.py",

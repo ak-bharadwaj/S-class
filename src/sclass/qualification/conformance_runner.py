@@ -21,7 +21,6 @@ from sclass.qualification.contract_constants import (
 )
 from sclass.qualification.f10_validation import (
     DEFAULT_RESOURCE_LIMITS,
-    build_approval_context_payload,
     canonical_json,
     check_stale_evidence,
     compute_sha256_json,

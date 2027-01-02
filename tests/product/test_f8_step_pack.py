@@ -24,7 +24,7 @@ from sclass.product.f8_step_pack import (
 from sclass.product.gate import GateOutput, GateState
 
 GOLDEN_TUPLE = ("SB-10", ["SK-1"], 4096, "C1")
-EXPECTED_GOLDEN_DIGEST = "D-F8-4"
+EXPECTED_GOLDEN_DIGEST = "sha256:91dafd4e3500dec661f1ce16e87b188b3517dd381cd7f46e9325992db4de72c0"
 
 
 # =============================================================================
@@ -51,7 +51,7 @@ def test_pd_f8_001_deterministic_step_pack_fixture_f8_t1():
     )
     assert p1.canonical_bytes == p2.canonical_bytes
     assert p1.step_pack_digest == p2.step_pack_digest
-    assert p1.step_pack_digest == "D-F8-1"
+    assert p1.step_pack_digest == "sha256:c84ba5754ab33feed73a6027958ec9705cde6e6c189160e00cd909a402fd61a7"
 
     payload = {
         "canonical_state_binding": "SB-10",

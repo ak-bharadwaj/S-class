@@ -26,7 +26,7 @@ from tests.helpers.qualification_helpers import (
     test_only_trusted_keys,
     use_test_only_qualified_registry,
 )
-from sclass.qualification.f10_validation import build_approval_context_payload
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 from sclass.qualification.facts import FactsVerdict, verify_facts_row
 from sclass.qualification.record_generator import (
     compute_record_generator_sha256,

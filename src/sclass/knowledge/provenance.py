@@ -29,19 +29,31 @@ class ProvenanceLicenseOutcome:
     reasons: tuple[str, ...]
 
 
-def _load_allowed_spdx(path: pathlib.Path) -> frozenset[str]:
+def _load_license_policy(path: pathlib.Path) -> tuple[frozenset[str], dict[str, str]]:
     if not path.is_file():
-        return frozenset()
+        return frozenset(), {}
     try:
         data = strict_json_loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError, TypeError):
-        return frozenset()
+        return frozenset(), {}
     if not isinstance(data, Mapping) or data.get("schema_version") != "1.0":
-        return frozenset()
+        return frozenset(), {}
     allowed = data.get("allowed_spdx")
     if not isinstance(allowed, list):
-        return frozenset()
-    return frozenset(x for x in allowed if type(x) is str and x.strip())
+        return frozenset(), {}
+    allowed_set = frozenset(x for x in allowed if type(x) is str and x.strip())
+    pinned_raw = data.get("spdx_text_sha256")
+    pinned: dict[str, str] = {}
+    if isinstance(pinned_raw, Mapping):
+        for k, v in pinned_raw.items():
+            if type(k) is str and is_nonzero_sha256_digest_any(v, lowercase_only=True):
+                pinned[k] = v
+    return allowed_set, pinned
+
+
+def _load_allowed_spdx(path: pathlib.Path) -> frozenset[str]:
+    allowed_set, _ = _load_license_policy(path)
+    return allowed_set
 
 
 def _safe_pack_file(pack_dir: pathlib.Path, rel: str) -> Optional[pathlib.Path]:
@@ -107,7 +119,7 @@ def verify_pack_provenance_and_license(
     """Derive ``license_verified``, ``provenance_verified``, and ``public_url_only`` from real pack bytes."""
     reasons: list[str] = []
     pol_path = pathlib.Path(license_policy_path) if license_policy_path is not None else DEFAULT_LICENSE_POLICY_PATH
-    allowed_spdx = _load_allowed_spdx(pol_path)
+    allowed_spdx, pinned_spdx_digests = _load_license_policy(pol_path)
 
     lic_id = pack.manifest.get("license_id")
     lic_ok = False
@@ -124,14 +136,17 @@ def verify_pack_provenance_and_license(
             try:
                 lic_rec = strict_json_loads(lic_rec_file.read_text(encoding="utf-8"))
                 actual_dig = sha256_prefixed(lic_file.read_bytes())
-                if (
+                pinned_dig = pinned_spdx_digests.get(lic_id)
+                if not (
                     isinstance(lic_rec, Mapping)
                     and lic_rec.get("license_id") == lic_id
                     and lic_rec.get("license_sha256") == actual_dig
                 ):
-                    lic_ok = True
-                else:
                     reasons.append("license_digest_mismatch")
+                elif pinned_dig is not None and actual_dig != pinned_dig:
+                    reasons.append(f"license_spdx_text_digest_mismatch:{lic_id}")
+                else:
+                    lic_ok = True
             except (OSError, UnicodeDecodeError, ValueError, TypeError):
                 reasons.append("license_record_invalid")
 

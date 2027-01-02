@@ -1,8 +1,8 @@
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 """Happy evidence payloads for 75 previously uncovered MUSTs."""
 
 from sclass.qualification.f10_validation import (
     DEFAULT_RESOURCE_LIMITS,
-    build_approval_context_payload,
 )
 
 _F10_003_APPROVAL = build_approval_context_payload(

@@ -1,0 +1,23 @@
+{
+  "seed": 20270102,
+  "sample_count_min": 100,
+  "fuzz_checks": {
+    "f8_step_pack-M0010": {
+      "inputs": 120,
+      "mismatches": 0
+    },
+    "f8_step_pack-M0030": {
+      "inputs": 120,
+      "mismatches": 0
+    },
+    "f10_validation-M0044": {
+      "inputs": 120,
+      "mismatches": 0
+    },
+    "decisions-M0287": {
+      "inputs": 120,
+      "mismatches": 0
+    }
+  },
+  "equivalents_count": 26
+}

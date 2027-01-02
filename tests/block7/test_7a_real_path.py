@@ -64,7 +64,8 @@ from sclass.qualification.adapter_registry import (  # noqa: E402
 )
 from sclass.qualification.adapters import bandit_adapter_v1  # noqa: E402
 from sclass.qualification.contract_constants import OSS_QUALIFICATION_FIELDS  # noqa: E402
-from sclass.qualification.f10_validation import build_approval_context_payload, compute_sha256_json  # noqa: E402
+from sclass.qualification.f10_validation import compute_sha256_json
+from tests.helpers.f10_approval_payload import build_approval_context_payload  # noqa: E402
 from sclass.qualification.trust_keys import load_trusted_registry_keys  # noqa: E402
 from tests.helpers.qualification_helpers import test_only_registry_authority  # noqa: E402
 

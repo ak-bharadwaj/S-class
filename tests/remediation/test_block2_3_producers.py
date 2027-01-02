@@ -104,7 +104,8 @@ from sclass.product.producers import (
 )
 from sclass.product.traceability import InMemorySourceRefResolver
 from sclass.product.trust_model import CheckRecord, InMemoryCheckRecordSource, freeze_to_c1_compatible
-from sclass.qualification.f10_validation import DEFAULT_RESOURCE_LIMITS, build_approval_context_payload
+from sclass.qualification.f10_validation import DEFAULT_RESOURCE_LIMITS
+from tests.helpers.f10_approval_payload import build_approval_context_payload
 from tests.helpers.qualification_helpers import test_only_registry_authority
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -714,7 +715,7 @@ def _build_cases() -> Dict[str, ProducerCase]:
         ProducerCase("PD-F8-001", "F8-T1/F8-FT1", StepPackCompilationInputs("P5", "TASK-10", "SB-10", ("SK-1", "SK-2"), 4096), StepPackCompilationInputs("", "", "", (), 0)),
         ProducerCase("PD-F8-002", "F8-T2/F8-FT2", ContextTruncationInputs(("it1", "it2"), {"it1": 100, "it2": 200}, ("it1", "it2"), 250), ContextTruncationInputs((), {}, (), -1)),
         ProducerCase("PD-F8-003", "F8-T3/F8-FT3", CanonicalResumeInputs("SB-10", ("REQ-1", "OBL-1", "VS-1"), False), CanonicalResumeInputs("", (), False)),
-        ProducerCase("PD-F8-004", "F8-T4/F8-FT4", StepPackCompilationInputs("P5", "TASK-10", "SB-10", ("SK-1", "SK-2"), 4096, expected_digest="D-F8-1"), StepPackCompilationInputs("P5", "TASK-10", "SB-10", ("SK-1", "SK-2"), 4096, expected_digest="WRONG-DIGEST")),
+        ProducerCase("PD-F8-004", "F8-T4/F8-FT4", StepPackCompilationInputs("P5", "TASK-10", "SB-10", ("SK-1", "SK-2"), 4096, expected_digest="sha256:c84ba5754ab33feed73a6027958ec9705cde6e6c189160e00cd909a402fd61a7"), StepPackCompilationInputs("P5", "TASK-10", "SB-10", ("SK-1", "SK-2"), 4096, expected_digest="WRONG-DIGEST")),
         # Block 3 (9)
         ProducerCase(
             "PD-CH2-062", "CH2-T70 / CH2-T69",

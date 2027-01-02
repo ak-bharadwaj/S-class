@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 
+
 def _strict_json_loads(raw: str) -> Any:
     def _no_dup(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -24,6 +25,21 @@ def _strict_json_loads(raw: str) -> Any:
         raise ValueError(f"Non-standard JSON constant rejected: {tok!r}")
 
     return json.loads(raw, object_pairs_hook=_no_dup, parse_constant=_no_const)
+
+
+
+def _read_product_version() -> str:
+    """Read authoritative PRODUCT_VERSION from src/sclass/version.py without <root> import."""
+    import ast as _ast
+
+    ver_path = Path(__file__).resolve().parents[1] / "version.py"
+    tree = _ast.parse(ver_path.read_text(encoding="utf-8"), filename=str(ver_path))
+    for node in tree.body:
+        if isinstance(node, _ast.AnnAssign) and isinstance(node.target, _ast.Name) and node.target.id == "PRODUCT_VERSION":
+            val = _ast.literal_eval(node.value) if node.value is not None else None
+            if type(val) is str and val:
+                return val
+    raise RuntimeError("PRODUCT_VERSION not found in src/sclass/version.py")
 
 
 class VSCodeAdapter:
@@ -52,7 +68,7 @@ class VSCodeAdapter:
                 settings = {}
 
         settings["sclass.enabled"] = True
-        settings["sclass.version"] = "6.0.1"
+        settings["sclass.version"] = _read_product_version()
         settings["sclass.enforceGating"] = True
         settings["sclass.dbPath"] = "sclass.sqlite"
 

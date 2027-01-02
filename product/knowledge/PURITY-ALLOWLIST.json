@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "entries": [
+    {
+      "file": "src/sclass/knowledge/decisions.py",
+      "symbol": "append_decision_record",
+      "reason": "Documented append-only hash-chained workspace decision log writer (decisions.jsonl); not a pack state machine."
+    },
+    {
+      "file": "src/sclass/lifecycle/run.py",
+      "symbol": "EventType",
+      "reason": "T0 control-plane orchestrator consumes kernel EventType for work/lease/obligation lifecycle events, never for pack lifecycle state."
+    }
+  ]
+}
