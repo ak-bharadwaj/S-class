@@ -7,6 +7,7 @@ from sclass.knowledge.decisions import (
     derive_pack_decision_state,
     load_decision_log,
 )
+from sclass.knowledge.verify import VerifiedPackVerdict, verify_and_resolve_pack
 from sclass.knowledge.digest import (
     MAX_ARTIFACT_BYTES,
     MAX_REFERENCE_COUNT,
@@ -75,5 +76,7 @@ __all__ = [
     "default_decision_log_path",
     "derive_pack_decision_state",
     "load_decision_log",
+    "VerifiedPackVerdict",
+    "verify_and_resolve_pack",
     "verify_projection_purity",
 ]

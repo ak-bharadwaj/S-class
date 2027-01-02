@@ -1,0 +1,10 @@
+{
+  "author_review_ref": "S-CLASS-OWNED:BLOCK7-PR-7C:OWNER-SIGNING-PENDING",
+  "file_sha256": {
+    "content/checks.json": "sha256:b5b6ae63f5901e97a489e87628d723375eefcf51d97d6a3f38651076e4dc082e",
+    "content/playbook-bugfix.md": "sha256:ed61a9e6b830906da0c451650b7cc4858f649f6fcff106e323bd94847491cd7e",
+    "content/playbook-feature.md": "sha256:73ea66290dd1efdc2870f335c3799ecaf9a8cd2ce1696c5a00ddd8a1a965b87c"
+  },
+  "revision": "a5cee98fb027456a4860805dbdb94cb8b88dec45",
+  "source_url": "https://github.com/ak-bharadwaj/S-class/tree/integration-r30-b1/packs/python-backend"
+}

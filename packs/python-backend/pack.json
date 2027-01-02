@@ -1,0 +1,45 @@
+{
+  "adapter_refs": [
+    "schema",
+    "type",
+    "contract",
+    "property",
+    "mutation-calibration",
+    "repository-intelligence",
+    "test-runner",
+    "lint",
+    "coverage",
+    "security"
+  ],
+  "capabilities": [
+    "feature-playbook",
+    "bugfix-playbook",
+    "python-backend-stack"
+  ],
+  "check_refs": [
+    "P4-ENTRY-APPLICABILITY",
+    "P5-INPUT-BINDING",
+    "P6-TESTS-FROZEN",
+    "P7-TEST-MATCH"
+  ],
+  "content_digest": "sha256:37211d1739423c8eb7279d5708e2ce6e821ecd364a85ecc4b7b7a0aedc8de431",
+  "evidence_digest": "sha256:a6166e6c50ee36fdc5e59092954c6b7ef9579a3e8fdebbd78f5436b562b235ba",
+  "license_id": "Apache-2.0",
+  "maximum_kernel_version": "6.0.x",
+  "minimum_kernel_version": "6.0.1",
+  "pack_id": "python-backend",
+  "provenance_refs": [
+    "provenance/source.json"
+  ],
+  "publisher_key_ref": "sclass-owner-pending",
+  "revocation_ref": null,
+  "supported_stack_ids": [
+    "python-backend"
+  ],
+  "supported_work_types": [
+    "FEATURE",
+    "BUG_FIX"
+  ],
+  "trust_tier": "CANDIDATE",
+  "version": "1.0.0"
+}
