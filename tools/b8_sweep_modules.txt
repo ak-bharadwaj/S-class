@@ -1,0 +1,5 @@
+src/sclass/knowledge/decisions.py
+src/sclass/knowledge/projection.py
+src/sclass/knowledge/provenance.py
+src/sclass/product/f8_step_pack.py
+src/sclass/qualification/f10_validation.py
